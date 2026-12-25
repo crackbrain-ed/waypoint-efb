@@ -149,8 +149,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -1207,8 +1207,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -2259,8 +2259,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -3277,8 +3277,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -3722,8 +3722,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -4930,8 +4930,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -6135,8 +6135,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -7313,8 +7313,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -7744,8 +7744,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -8209,8 +8209,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -9279,8 +9279,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -10346,8 +10346,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -11375,8 +11375,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -11855,8 +11855,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -12270,8 +12270,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -14196,8 +14196,8 @@
   ],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,
@@ -14761,8 +14761,8 @@
   "buttons": [],
   "stop": {
    "kind": "link",
-   "icon": "stopped",
-   "label": "Stop here",
+   "icon": "x",
+   "label": "Stop Dispatch",
    "press": "more.cancel"
   },
   "atc": null,

@@ -1,10 +1,12 @@
-// "Stop here" while Dispatch runs, and the press at the airline under the values to copy.
+// "Stop Dispatch" while Dispatch runs, and the press at the airline under the values to copy.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
 import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { stageModel } from '../../stage/model.ts';
 import { activities } from '../../wire/activities.ts';
+import type { Snapshot } from '../../state.ts';
+import { answers } from '../../testing/wire.ts';
 import { clipboard, close, document, media } from '../../testing/dom.ts';
 
 after(close);
@@ -13,11 +15,11 @@ const stop = () => [...document.querySelectorAll<HTMLButtonElement>('.wl-app-she
 const dialog = () => document.querySelector<HTMLElement>('.wl-dialog');
 const words = () => dialog()!.textContent;
 
-test('F14: "Stop here" stands beside the running step, asks what More asks, and sends nothing before the answer', async () => {
+test('F14: "Stop Dispatch" stands beside the running step, asks what More asks, and sends nothing before the answer', async () => {
   for (const name of ['book', 'fill', 'failed', 'asks', 'three'] as const) for (const phone of [false, true]) {
     media.phone = phone;
     const { page, sent, end } = await openLine(dispatchViews[name]()[0]), all = stop();
-    assert.deepEqual(all.map((b) => [b.textContent, b.classList.contains('wl-button--link')]), [['Stop here', true]], `${name}, ${phone}`);
+    assert.deepEqual(all.map((b) => [b.textContent, b.classList.contains('wl-button--link')]), [['Stop Dispatch', true]], `${name}, ${phone}`);
     page.click(all[0]);
     const here = words();
     assert.match(here, /Cancel this flight\?.*wayPoint cancels nothing in any other system/);
@@ -34,15 +36,19 @@ test('F14: "Stop here" stands beside the running step, asks what More asks, and 
   }
 });
 
-test('F14: on a phone it shares the row of a link or of one press, never that of two, and with several questions it stands in a row of theirs', async () => {
+test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands in a row of theirs', async () => {
   media.phone = true;
   const beside = () => { const row = stop()[0].closest('.wl-app-shell__pair, .wl-app-shell__presses'); return row && [...row.querySelectorAll('button')].map((b) => b.textContent); };
-  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop here']], ['three', ['Not this time', 'Stop here']], ['count', ['Leave it to me', 'Stop here']]] as const) {
+  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', ['Not this time', 'Stop Dispatch']], ['count', ['Leave it to me', 'Stop Dispatch']]] as const) {
     const { end } = await openLine(dispatchViews[name]()[0]);
     assert.equal(stop().length, 1, name);
     assert.deepEqual(beside(), stands, name);
     end();
   }
+  const held = await openLine(load('starting-held-skipped'));
+  assert.match(document.querySelector('.wl-app-shell__side')!.textContent!, /Start the apps anywayStop Dispatch$/);
+  assert.equal(beside(), null, 'the only button keeps its row');
+  held.end();
   media.phone = false;
   const { end } = await openLine(dispatchViews.three()[0]);
   assert.ok(stop()[0].closest('.wl-app-shell__side'), 'on a PC beside the questions');
@@ -101,4 +107,23 @@ test('F4: "Then press Create Booking" stands under the values, and nothing copie
   assert.ok(![...open.querySelectorAll('[role="menuitem"]')].some((b) => /Create Booking/.test(b.textContent!)));
   clipboard.text = null;
   end();
+});
+
+test('F3: in every stage, what a phone leaves out of the sentence stands in the list of a stop on its line', async () => {
+  media.phone = true;
+  let left = 0, kept = 0, taxi = 0;
+  const calls = (s: Snapshot) => { s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXA_TWR', frequency: '120.500', at: s.now, text: 'XAMPLE1, contact me please.' }]; return s; };
+  const all: [string, Snapshot][] = [...Object.entries(dispatchViews).map(([name, make]): [string, Snapshot] => [name, make()[0]]), ...answers().live.map(([name, s]): [string, Snapshot] => [name, s as Snapshot]), ['vatsim-taxi-out-connect', load('vatsim-taxi-out-connect')]];
+  for (const [name, told] of all.flatMap(([name, s]): [string, Snapshot][] => [[name, s], ...(s.flight?.asks?.some((a) => a.state === 'current') ? [[`${name}, called`, calls(structuredClone(s))] as [string, Snapshot]] : [])])) {
+    const m = stageModel(told, { lost: false, acts: activities });
+    const said = m.built ? [m.sentence, ...(m.step?.questions ?? []).map((q) => q.sentence)].filter((x) => x?.second === 'wayPoint will see it.') : [];
+    if (!m.built || !said.length) continue;
+    const { end } = await openLine(told), drawn = /wayPoint will see it\./.test(document.querySelector('.wl-app-shell__said')!.textContent!);
+    if (drawn) kept++;
+    else { left++; assert.ok(m.line.nodes.some((n) => m.stops[n.id]?.rows.some((r) => r.label === 'How it ends' && r.text === 'wayPoint will see it.')), name); }
+    // On its way to the runway the line has no stop to connect at.
+    if (/taxi-out-connect/.test(name)) { taxi++; assert.ok(drawn, name); }
+    end();
+  }
+  assert.ok(left > 3 && kept > 3 && taxi > 0, `${left} ${kept} ${taxi}`);
 });

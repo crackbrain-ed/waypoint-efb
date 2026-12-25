@@ -89,8 +89,8 @@ function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElem
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
 
-/** On a phone it shares the row of a link, or of the only press, and never that of two. */
-const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key !== 'pair' && (drawn.length === 1 || drawn.at(-1)?.key?.startsWith('link')) ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
+/** On a phone it shares the row of a link, and of nothing else. */
+const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key?.startsWith('link') ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
 
 /** With little room the line that says only how it ends is left to the list. */
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => <Sentence {...s} second={little && ends ? undefined : second}>{words}</Sentence>;

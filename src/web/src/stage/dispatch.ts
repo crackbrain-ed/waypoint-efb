@@ -8,7 +8,7 @@ import { isOnline } from '../viewModel.ts';
 import { endingOf } from './dialogs.ts';
 import { ofPlan } from './more.ts';
 import { pluginOff, type AskPress, type Copy } from './asks.ts';
-import { beforeOf, offBlocks, passedOn, sourceOf, stopAt, typeOf, type Before } from './before.ts';
+import { ENDS, beforeOf, offBlocks, passedOn, sourceOf, stopAt, typeOf, type Before } from './before.ts';
 import { drawingOf } from './drawing.ts';
 import type { StopId } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -127,8 +127,17 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   return led(s, page, { ...drawing, stops, stop: page.lost ? null : endingOf(s), ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
+/** How it ends may be left out of the sentence only where a stop on the line has it in its list. */
+function listed<T extends Pick<StageStep, 'sentence'>>(d: StageDrawing, step: T): T {
+  const said = step.sentence;
+  if (!said?.ends || d.line.nodes.some((n) => d.stops[n.id]?.rows.some((r) => r.label === ENDS && r.text === said.second))) return step;
+  const { ends: _, ...sentence } = said;
+  return { ...step, sentence };
+}
+
 /** One button and one more as a link. The others are in the menu beside them. */
-function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, last: number | null): StageDrawing {
+function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, last: number | null): StageDrawing {
+  const step = its && { ...listed(d, its), ...(its.also && { also: its.also.map((x) => listed(d, x)) }) };
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
   if (!step) return whole;
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.

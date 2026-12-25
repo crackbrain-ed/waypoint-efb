@@ -48,7 +48,7 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
     }) }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: ordered((['filled', 'quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind]))),
-    ...(m.stop && { stop: { kind: 'link', icon: 'stopped', label: 'Stop here', press: m.stop.kind === 'cancel' ? 'more.cancel' : 'more.end' } }),
+    ...(m.stop && { stop: { kind: 'link', icon: 'x', label: 'Stop Dispatch', press: m.stop.kind === 'cancel' ? 'more.cancel' : 'more.end' } }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined, ...(w.why && { note: w.why, disabled: true }) })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
