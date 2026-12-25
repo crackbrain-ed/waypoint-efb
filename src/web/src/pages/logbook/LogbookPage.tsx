@@ -1,5 +1,5 @@
 // The Logbook: its tabs, the flights as they are read, and the part that is open. A part comes from tabs/, else it is today's.
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 import { BookContext, type Book, type Tab } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
 import { newestOf, tabNames, words } from '../../stage/logbook.ts';
@@ -9,24 +9,12 @@ import { tabId, Tabs } from '../../ui/form/Tabs.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { Head, Sim, Today } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
-import { Before } from './Before.tsx';
-import { markedFor, placeIn, tabFor, type TabEntry, type TabProps } from './tab.ts';
+import { Before, Rest } from './Before.tsx';
+import { markedFor, placeIn, tabFor } from './tab.ts';
+import { usePart } from './usePart.ts';
 import { useView } from './useView.ts';
 
 const PANEL = 'logbook-part', TABS = Object.entries(tabNames).map(([id, text]) => ({ id, text }));
-
-const loaded = new Map<TabEntry, ComponentType<TabProps>>();
-/** The code of a part comes when it is first shown. Undefined until then, null where it did not come. */
-function usePart(entry: TabEntry | undefined): ComponentType<TabProps> | null | undefined {
-  const [, seen] = useState(0), [failed, setFailed] = useState<TabEntry | null>(null);
-  useEffect(() => {
-    if (!entry || loaded.has(entry)) return;
-    let gone = false;
-    entry.load().then((m) => { loaded.set(entry, m.default); if (!gone) seen((n) => n + 1); }, () => { if (!gone) setFailed(entry); });
-    return () => { gone = true; };
-  }, [entry]);
-  return !entry || failed === entry ? null : loaded.get(entry);
-}
 
 /** The ring, and rows the size of what is coming. */
 const Waiting = ({ lost }: { lost: boolean }) => (
@@ -40,11 +28,12 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const { view, failed, again, change, calls } = useView(book, newestOf(told));
   const sub = placeIn(view, book.sub), entry = tabFor(sub.tab), Part = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed, and the frame changes with the part: what had the focus is gone then.
-  const today = view !== null && Part === null, was = useRef<{ tab: Tab; today: boolean; byTab: boolean } | null>(null);
+  const today = view !== null && Part === null, gone = view && !today ? entry?.rest?.(view, (tab) => !!tabFor(tab)) ?? null : null;
+  const frame = today ? 'today' : gone ? 'both' : 'new', was = useRef<{ tab: Tab; frame: string; byTab: boolean } | null>(null);
   useLayoutEffect(() => {
     const last = was.current, byTab = last ? last.byTab || last.tab !== sub.tab : false;
-    was.current = { tab: sub.tab, today, byTab };
-    if (last && last.tab === sub.tab && last.today === today) return;
+    was.current = { tab: sub.tab, frame, byTab };
+    if (last && last.tab === sub.tab && last.frame === frame) return;
     if ((document.activeElement ?? document.body) === document.body) page.current?.querySelector<HTMLElement>(byTab ? '[role="tab"][aria-selected="true"]' : 'h1')?.focus();
   });
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
@@ -58,13 +47,30 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   // Until the flights are read every part says the same. Today's page draws what has no part of its own, or whose code did not come.
   if (today) return <div ref={page}><Today nav={nav} head={head} sim={<Sim told={told} />}><Before today={book.today} calls={calls} tabs={tabs} panel={PANEL} label={label} /></Today></div>;
   const { onSub, open, start, network, approaches, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, open, start, network, approaches, history, again, change, code: sub.key };
+  // The new part above and the rest of today's under it, in one page that scrolls.
+  if (gone) {
+    return (
+      <div ref={page}>
+        <Today nav={nav} head={head} sim={<Sim told={told} />}>
+          <div className="wl-page-logbook__both">
+            <div className="wl-root wl-page-logbook__both-new"><h1 className="wl-said" tabIndex={-1}>{words.title}</h1>{tabs}</div>
+            <div id={PANEL} role="tabpanel" aria-labelledby={label}>
+              {unread && <div className="wl-root wl-page-logbook__both-new">{unread}</div>}
+              {Part && <Part {...props} rest={<Rest today={book.today} calls={calls} gone={gone} />} />}
+            </div>
+          </div>
+        </Today>
+      </div>
+    );
+  }
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} place={place} nav={nav} header={head}>
         <div className="wl-page-logbook__tabs">{tabs}</div>
         <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
           {unread}
-          {view ? Part && <Part {...{ view, lost, place, actions, still, onSub, open, start, network, approaches, history, again, change }} code={sub.key} /> : !failed && <Waiting lost={lost} />}
+          {view ? Part && <Part {...props} /> : !failed && <Waiting lost={lost} />}
         </div>
       </AppShell>
     </div>

@@ -10,6 +10,7 @@ const VIEWS: Record<string, [string, ProfileChartProps][]> = {
   focus: [['the reading by the arrow keys', flight]],
   ahead: [['under way: what is ahead has its estimate as a small dot', underWay]],
   real: [['over the distance, with the real flight', distance]],
+  cities: [['with the cities at its ends', { ...flight, stages: [], levels: [], ticks: [], cities: { from: 'cologne', to: 'sofia' } }], ['an airport without a drawing, and one that was not recorded', { ...flight, stages: [], levels: [], ticks: [], cities: { from: 'airfield', to: null } }]],
   parts: [['only the plan', { ...flight, flown: [], gaps: [], lineWords: 'the plan', marks: flight.marks.map(({ flown: _, height: __, ...m }) => m) }], ['only flown', { ...flight, plan: [], marks: [], lineWords: 'flown' }]],
   empty: [['nothing was recorded', { ...flight, flown: [], plan: [], gaps: [], marks: [], stages: [], levels: [], ticks: [], label: 'No track was recorded', lineWords: '' }]],
 };

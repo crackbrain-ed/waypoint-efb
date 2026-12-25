@@ -7,7 +7,7 @@ const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 
 // ---- The last flight
 
-const PARTS: Partial<Record<PartId, string>> = {
+export const PARTS: Partial<Record<PartId, string>> = {
   stable: 'Stable at the gates', touchdown: 'Touchdown', attitude: 'Pitch and bank', aiming: 'Touchdown point',
 };
 export const NO_RUNWAY = 'Not measured yet: wayPoint has no runway data';
@@ -76,7 +76,7 @@ export interface FlownProfile { flown: string[]; area: string[]; plan: string | 
 
 const line = (nodes: string[]) => `M${nodes.join(' L')}`;
 
-function planNodes(plan: DebriefPlan): Node[] {
+export function planNodes(plan: DebriefPlan): Node[] {
   const fixes = plan.fixes.flatMap((f): Node[] => (f.minutesFromTakeOff !== null && f.altitudeFt !== null ? [[f.minutesFromTakeOff, f.altitudeFt]] : []));
   if (fixes.length < 2) return [];
   const nodes: Node[] = fixes[0][0] > 0 ? [[0, 0], ...fixes] : fixes;
@@ -84,7 +84,7 @@ function planNodes(plan: DebriefPlan): Node[] {
   return air !== null && air > nodes.at(-1)![0] ? [...nodes, [air, 0]] : nodes;
 }
 
-function against(flown: number | null, planned: number | null): string | null {
+export function against(flown: number | null, planned: number | null): string | null {
   if (flown === null || planned === null) return null;
   const off = Math.round(flown - planned);
   return off === 0 ? 'as planned' : `${Math.abs(off)} min ${off > 0 ? 'later' : 'sooner'}`;
