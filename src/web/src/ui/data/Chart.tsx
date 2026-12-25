@@ -6,8 +6,11 @@ import { isStill } from '../line/lineClock.ts';
 
 /** What a point says: in the band, not in it, not recorded, or where it stood before. */
 export type PointSign = 'in' | 'out' | 'none' | 'before';
-/** What a key can explain: the points, the newest one, the line and the band. */
-export type Sign = PointSign | 'newest' | 'line' | 'band';
+/** How a bar is filled. The four of a stack differ by more than their colour; `quiet` stands under a line, `marked` is the one to see. */
+export type BarLook = 'bar' | 'bar-white' | 'bar-hollow' | 'bar-ruled' | 'bar-quiet' | 'bar-marked';
+/** What a key can explain: the points, the newest one, the lines, the band, the mark over a point, and the bars. */
+export type Sign = PointSign | 'newest' | 'line' | 'quiet' | 'dash' | 'band' | 'best' | BarLook;
+export type Signs = readonly { kind: Sign; text: string }[];
 export interface Table { head: readonly string[]; rows: readonly { id: string; cells: readonly string[] }[] }
 /** Room the drawing keeps for its words beside the plot. */
 export interface Edges { left?: number; right?: number; top?: number; bottom?: number }
@@ -35,7 +38,8 @@ export interface ChartProps<D> {
   height?: (width: number) => number;
   /** Stands in place of the drawing where there is nothing to draw. */
   empty?: string;
-  signs?: readonly { kind: Sign; text: string }[];
+  /** The key. As a function it names only what is shown. */
+  signs?: Signs | ((shown: D) => Signs);
   pick?: Picking<D>;
 }
 
@@ -51,7 +55,7 @@ function useSame<D>(data: D): D {
 }
 
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
-export function Chart<D>({ label: named, data: given, draw, table, short, edges, height: high = usual, empty, signs = [], pick }: ChartProps<D>) {
+export function Chart<D>({ label: named, data: given, draw, table, short, edges, height: high = usual, empty, signs: told = [], pick }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given);
   const width = measured || USUAL, height = high(width), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
@@ -63,7 +67,7 @@ export function Chart<D>({ label: named, data: given, draw, table, short, edges,
   const words = useMemo(() => table(data), [table, data]);
   if (empty !== undefined) return <p className="wl-chart__empty">{empty}</p>;
 
-  const label = typeof named === 'string' ? named : named(data);
+  const label = typeof named === 'string' ? named : named(data), signs = typeof told === 'function' ? told(data) : told;
   const points = pick?.of(data) ?? [], n = points.length, at = points.findIndex((p) => p.id === pick?.value), point = points[at];
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); };
   const under = (along: number | null) => { if (along !== null) go(slotAt((along / 100) * width, n, box)); };
@@ -92,16 +96,22 @@ export function Chart<D>({ label: named, data: given, draw, table, short, edges,
   );
 }
 
-const NEWEST = { kind: 'in', newest: true } as const;
+const isBar = (kind: Sign): kind is BarLook => kind.startsWith('bar');
+function swatch(kind: Sign) {
+  if (kind === 'line' || kind === 'quiet' || kind === 'dash') return <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} quiet={kind === 'quiet'} dash={kind === 'dash'} />;
+  if (kind === 'band') return <rect className="wl-chart__band" x="1" y="2" width="22" height="12" />;
+  if (kind === 'best') return <BestMark x={12} y={20} />;
+  if (isBar(kind)) return <Bar x={5} y={1} width={14} height={14} look={kind} />;
+  return kind === 'newest' ? <Dot x={12} y={8} kind="in" newest /> : <Dot x={12} y={8} kind={kind} />;
+}
 /** What each sign of a chart means. A chart shows it by `signs`; alone it stands over several tapes. */
-export function ChartKey({ signs }: { signs: readonly { kind: Sign; text: string }[] }) {
+export function ChartKey({ signs }: { signs: Signs }) {
   return (
     <ul className="wl-chart__key">
       {signs.map(({ kind, text }) => (
         <li className="wl-chart__sign" key={text}>
           <svg className="wl-chart__swatch" viewBox="0 0 24 16" aria-hidden="true">
-            {kind === 'line' ? <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} /> : kind === 'band' ? <rect className="wl-chart__band" x="1" y="2" width="22" height="12" />
-              : <Dot x={12} y={8} {...(kind === 'newest' ? NEWEST : { kind })} />}
+            {swatch(kind)}
           </svg>{text}
         </li>
       ))}
@@ -141,15 +151,31 @@ export function FootWords({ box, words }: { box: Box; words: readonly { x: numbe
   });
 }
 
-/** One line. Null is a gap: nothing is drawn over it. `straight` for many points close together, `quiet` for what is only there to compare. */
-export function Line({ points, straight, quiet }: { points: readonly (Point | null)[]; straight?: boolean; quiet?: boolean }) {
+/** One line. Null is a gap: nothing is drawn over it. `straight` for many points close together, `quiet` for what is only there to compare, `dash` for a second measure or an aim: that one stands there at once. */
+export function Line({ points, straight, quiet, dash }: { points: readonly (Point | null)[]; straight?: boolean; quiet?: boolean; dash?: boolean }) {
   return runs(points).map((run, i) => {
     const d = straight ? linePath(run, 1) : curve(run);
-    return d && <path className="wl-chart__line" data-quiet={quiet || undefined} d={d} pathLength="1" key={i} />;
+    return d && <path className="wl-chart__line" data-quiet={quiet || undefined} data-dash={dash || undefined} d={d} pathLength={dash ? undefined : 1} key={i} />;
   });
 }
 
 /** One flight: filled in the band, hollow outside of it, small and muted where it was not recorded: that one stands under the plot, never where a value of 0 would. The newest one is white. */
 export function Dot({ x, y, kind, newest, chosen, size = 4 }: Point & { kind: PointSign; newest?: boolean; chosen?: boolean; size?: number }) {
   return <circle className="wl-chart__dot" data-sign={kind} data-newest={newest || chosen || undefined} data-chosen={chosen || undefined} cx={x} cy={y} r={kind === 'none' ? 2 : chosen ? size * 2 : size} />;
+}
+
+/** Over a point: the best there was. */
+export function BestMark({ x, y }: Point) {
+  return <path className="wl-chart__best" d={`M${x - 5} ${y - 16}h10l-5 7z`} />;
+}
+
+/** One bar, or one piece of a stack, standing at `y` with its height below. */
+export function Bar({ x, y, width, height, look }: Point & { width: number; height: number; look: BarLook }) {
+  const edge = look === 'bar-hollow' || look === 'bar-ruled' ? 1 : 0, rules = look === 'bar-ruled' ? Math.floor((height - 2) / 4) : 0;
+  return (
+    <>
+      <rect className="wl-chart__bar" data-look={look} x={x + edge} y={y + edge} width={Math.max(0, width - 2 * edge)} height={Math.max(0, height - 2 * edge)} rx="2" />
+      {rules > 0 && <path className="wl-chart__rules" d={Array.from({ length: rules }, (_, i) => `M${x + 1} ${+(y + 4 * (i + 1)).toFixed(1)}h${+(width - 2).toFixed(1)}`).join('')} />}
+    </>
+  );
 }
