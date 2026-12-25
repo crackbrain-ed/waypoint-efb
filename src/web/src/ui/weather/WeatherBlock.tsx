@@ -56,7 +56,7 @@ export interface WeatherBlockProps {
   none?: string | null;
   /** Over the name: an event at this airport. */
   event?: ReactNode;
-  /** Keeps the place of an event, also while there is none: something hangs down to the block. */
+  /** Keeps the place of an event, also while there is none: on the ground, where something can hang down to the block. */
   room?: boolean;
   columns?: 1 | 2;
 }

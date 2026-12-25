@@ -83,10 +83,28 @@ export function measureFoot(landmarks: { left: number; right: number }): string[
   return wrong;
 }
 
-/** Nothing that hangs from the line, and no distance, stands on an event of the foot. */
+/** Nothing of the line and nothing over it stands on an event of the foot: no word, no button, no value, no distance. The press on all the steps is as large as their list, and its last row has room under its words. */
+const OVER_EVENTS = '.wl-line text, .wl-aircraft, .wl-line-node, .wl-line__apps, .wl-steps-under__name, .wl-steps-under__why, .wl-steps-under__count, .wl-app-shell__line button:not(.wl-steps-under__all), .wl-app-shell__top button, .wl-value, .wl-lead-value, .wl-between > *';
+/** From a finger's middle on these words, so many pixels up and down lead to its press. */
+function reach(press: HTMLElement, words: Element): number {
+  const { left, top, bottom } = words.getBoundingClientRect(), hits = (y: number) => press.contains(document.elementFromPoint(left + 8, y));
+  let [up, down] = [(top + bottom) / 2, (top + bottom) / 2];
+  if (!hits(up)) return 0;
+  while (hits(up - 1)) up--;
+  while (hits(down + 1)) down++;
+  return down - up + 1;
+}
 export function eventsFree(): string[] {
-  const wrong: string[] = [];
-  for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft, .wl-line-node, .wl-line__steps, .wl-line__apps, .wl-between > *')) for (const event of document.querySelectorAll('.wl-event-line')) if (cross(boxOf(over)!, boxOf(event)!, 2)) wrong.push(`"${over.textContent || over.getAttribute('class')}" stands on the event "${event.textContent}"`);
+  const wrong: string[] = [], stage = boxOf(document.querySelector('.wl-app-shell__stage'));
+  for (const event of document.querySelectorAll<HTMLElement>('.wl-event-line')) {
+    const box = boxOf(event)!;
+    if (!box.height) continue;
+    for (const over of document.querySelectorAll(OVER_EVENTS)) if (cross(boxOf(over)!, box, 1)) wrong.push(`"${over.textContent || over.getAttribute('class')}" stands on the event "${event.textContent}"`);
+    // The event and the name under it each have the whole height a finger needs, and each its own. What an open list covers, and what is scrolled away, is not asked.
+    const name = event.closest('.wl-weather-block')!.querySelector<HTMLElement>('.wl-weather-block__open');
+    if (document.querySelector('.wl-popover, .wl-bottom-sheet, .wl-dialog, [role="listbox"]') || !stage || (name ? boxOf(name)! : box).bottom > stage.bottom || box.top < stage.top) continue;
+    for (const [press, words] of [[event, event.querySelector('.wl-event-line__name')!], ...(name ? [[name, name.firstElementChild!] as const] : [])] as const) { const high = reach(press, words); if (high < 43) wrong.push(`a press on "${words.textContent}" has ${high} px`); }
+  }
   return wrong;
 }
 

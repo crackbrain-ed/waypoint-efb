@@ -420,6 +420,13 @@
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Step away",
+    "press": "away.leave",
+    "icon": "coffee",
+    "note": "Available in cruise",
+    "disabled": true
    }
   ],
   "lists": {
@@ -479,6 +486,11 @@
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
       "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
      }
     ]
    },

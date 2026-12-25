@@ -10,6 +10,7 @@
   .wl-app-shell__main { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .wl-app-shell__head { min-width: 0; }
   .wl-app-shell__page { min-height: 0; padding: var(--wl-space-6) var(--wl-space-page) var(--wl-space-10); overflow-y: auto; }
+  .wl-app-shell__about { padding-bottom: var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* The line is as high as the small steps under it, and the foot as its words, however many: then the stage scrolls.
      It reaches under the places, so that what it cuts off begins at the window's edge; the bands themselves do not. */
   .wl-app-shell__stage { position: relative; display: grid; grid-template: min-content minmax(min-content, 1fr) min-content / minmax(0, 1fr); min-height: 0; margin-left: calc(var(--wl-size-rail) * -1); padding-left: var(--wl-size-rail); overflow-x: hidden; overflow-y: auto; }
@@ -53,8 +54,8 @@
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
-    /* Between the line and the weather, with room to both, and over the place of an event. */
-    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: calc(var(--wl-space-6) + var(--wl-space-10)); transform: none; }
+    /* Between the line and the weather, with room to both. */
+    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     /* The route in large is whole beside the button of a case. */
     .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-4); }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }

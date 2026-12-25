@@ -141,5 +141,5 @@ test('an event stands over the block and takes no room; where something hangs do
   assert.equal(find('section').getAttribute('data-room'), null);
   assert.equal(block({ room: true }).find('section').getAttribute('data-room'), 'true');
   assert.match(css, /\.wl-weather-block__event \{[^}]*align-content: end;[^}]*height: 0;/);
-  assert.match(css, /\.wl-weather-block\[data-room="true"\] \{ padding-top: var\(--wl-space-10\); \}/);
+  assert.match(css, /\.wl-weather-block\[data-room="true"\] \{ padding-top: var\(--wl-space-8\); \}/);
 });
