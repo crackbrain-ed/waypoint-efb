@@ -13,7 +13,7 @@ export type Ends = readonly Colour[];
 
 /** The core keeps how strong the sky lies over the picture, 0 to 90. The page says how much of the picture shows through: what is left of 100. */
 export const LEAST_SHOWN = 10, MOST_SHOWN = 60;
-/** The flat ground of a theme and the colours of its words, as in design-system/line/tokens.css (behind.test.ts holds them to it). */
+/** The flat ground of a theme and the colours of its words, as in the colour tokens of Line (behind.test.ts holds them to it). */
 export const GROUND: Record<Theme, Colour> = { dark: [11, 13, 16], light: [243, 245, 248] };
 export const PANEL: Record<Theme, Colour> = { dark: [23, 27, 33], light: [255, 255, 255] };
 export const WORDS: Record<Theme, Record<string, Colour>> = {

@@ -14,7 +14,7 @@ export const pages = {
   'set.name': { shows: 'What wayPoint calls the pilot', reads: ['setup.callMe'], shape: ['text'], missing: { says: 'nothing; the row is not shown on a device' }, pace: 'press' },
   'set.bg.picture': { shows: 'Behind the page: the sky, the pictures, own pictures', reads: ['setup.picture', 'setup.ownPictures'], shape: ['stage/behind.ts'], missing: { says: 'the sky is chosen' }, pace: 'press' },
   'set.bg.show': { shows: 'How much of the picture shows through', reads: ['setup.strength'], shape: ['stage/behind.ts'], missing: NO_PICTURE, pace: 'press' },
-  'set.bg.limit': { shows: "The slider's highest value", reads: ['setup.picture'], page: "the picture's thumbnail, measured", shape: ['stage/behind.ts', 'wire/pictureLight.ts'], missing: { says: 'the lowest limit until it is measured' }, pace: 'once' },
+  'set.bg.limit': { shows: "The slider's highest value", reads: ['setup.picture'], page: 'the picture itself, measured', shape: ['stage/behind.ts', 'wire/pictureLight.ts'], missing: { says: 'the lowest limit until it is measured' }, pace: 'once' },
   'set.bg.tint': { shows: 'Accent over the picture', reads: ['setup.tint'], shape: ['text'], missing: NO_PICTURE, pace: 'press' },
   'set.bg.boxes': { shows: 'Boxes and lists, solid', reads: ['setup.panels'], shape: ['text'], missing: NO_PICTURE, pace: 'press' },
   'set.bg.aircraft': { shows: 'My aircraft on the picture', reads: ['setup.pictureAircraft'], shape: ['text'], missing: NO_PICTURE, pace: 'press' },
