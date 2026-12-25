@@ -1,0 +1,3972 @@
+{
+ "line": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "You press Submit",
+     "on": false,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  }
+ },
+ "booking": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: book the flight.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": false,
+     "notes": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected."
+     ],
+     "says": [
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "wayPoint submits it in Example Tracker",
+     "on": true,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  }
+ },
+ "apps": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "You press Submit",
+     "on": false,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "start"
+ },
+ "app": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is your own order",
+       "note": "It is the same in every flow.",
+       "control": {
+        "kind": "button",
+        "press": "flows.suggested",
+        "args": {},
+        "text": "Use the suggested order"
+       }
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "You press Submit",
+     "on": false,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "start",
+  "app": "x-1"
+ },
+ "report": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "You press Submit",
+     "on": false,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "report"
+ },
+ "off": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "3",
+   "of": "of 6 steps",
+   "yours": "Yours: file the plan, connect to the network, send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet, plugin off",
+     "on": false,
+     "notes": [],
+     "says": [
+      "ExNet is off in Plugins."
+     ],
+     "rows": [],
+     "wire": "plg.off",
+     "link": {
+      "press": "plg.toPlugins",
+      "args": {
+       "plugin": "live"
+      },
+      "text": "Plugins",
+      "name": "Plugins: ExNet, for file the plan"
+     }
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "3 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": false,
+       "state": {
+        "text": "plugin off",
+        "wire": "plg.off"
+       },
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": "Example Client later"
+       },
+       "says": [],
+       "rows": [],
+       "link": {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "chat"
+        },
+        "text": "Plugins",
+        "name": "Plugins: Example Client"
+       },
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": false,
+       "state": {
+        "text": "plugin off",
+        "wire": "plg.off"
+       },
+       "notes": [],
+       "way": {
+        "earlier": "Example Tracker earlier",
+        "later": null
+       },
+       "says": [
+        "Example Tracker is off in Plugins."
+       ],
+       "rows": [],
+       "link": {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "track"
+        },
+        "text": "Plugins",
+        "name": "Plugins: Example Tracker"
+       }
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client, plugin off",
+     "on": false,
+     "notes": [],
+     "says": [
+      "You start it."
+     ],
+     "rows": [],
+     "wire": "plg.off",
+     "link": {
+      "press": "plg.toPlugins",
+      "args": {
+       "plugin": "chat"
+      },
+      "text": "Plugins",
+      "name": "Plugins: Example Client, for connect to the network"
+     }
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "Example Tracker, plugin off",
+     "on": false,
+     "notes": [],
+     "says": [
+      "Example Tracker is off in Plugins."
+     ],
+     "rows": [],
+     "wire": "plg.off",
+     "link": {
+      "press": "plg.toPlugins",
+      "args": {
+       "plugin": "track"
+      },
+      "text": "Plugins",
+      "name": "Plugins: Example Tracker, for send the report"
+     }
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "start"
+ },
+ "marks": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "planned",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "3",
+   "of": "of 4 steps",
+   "yours": "Yours: make the plan.",
+   "steps": [
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": false,
+     "notes": [],
+     "says": [
+      "You press Generate in the planner."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Not set up",
+        "name": "Not set up: Example Plans"
+       }
+      }
+     ],
+     "state": {
+      "text": "Not set up",
+      "tone": "caution"
+     },
+     "link": {
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "plans"
+      },
+      "text": "Set up",
+      "name": "Set up: Example Plans"
+     }
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Not signed in",
+        "name": "Not signed in: ExNet"
+       }
+      }
+     ],
+     "state": {
+      "text": "Not signed in",
+      "tone": "caution"
+     }
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "2 of 5 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "state": {
+        "text": "Not found",
+        "tone": "caution"
+       },
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [],
+       "rows": [
+        {
+         "key": "app-x-1-locate",
+         "label": "wayPoint can't find its file.",
+         "control": {
+          "kind": "button",
+          "press": "flows.add.open",
+          "args": {},
+          "text": "Locate",
+          "name": "Locate Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": false,
+       "state": {
+        "text": "Not found",
+        "tone": "caution"
+       },
+       "notes": [],
+       "way": {
+        "earlier": "Example Client before MSFS",
+        "later": null
+       },
+       "says": [],
+       "rows": [
+        {
+         "key": "app-chat-locate",
+         "label": "wayPoint can't find its file.",
+         "control": {
+          "kind": "button",
+          "press": "flows.add.open",
+          "args": {},
+          "text": "Locate",
+          "name": "Locate Example Client"
+         }
+        }
+       ],
+       "word": "Not started",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint can't find Example Client on this PC."
+     ],
+     "rows": [],
+     "state": {
+      "text": "Not found",
+      "tone": "caution"
+     }
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "connect"
+ },
+ "free": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "free",
+   "nets": null,
+   "net": "offline"
+  },
+  "flow": {
+   "does": "1",
+   "of": "of 1 step",
+   "yours": "You only press Dispatch.",
+   "steps": [
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "3 of 6 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": null,
+        "later": "Example Weather later"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": {
+        "earlier": "Example Moving Map earlier",
+        "later": "Example Moving Map after MSFS"
+       },
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-x-1-moment",
+         "label": "When it starts",
+         "wide": true,
+         "control": {
+          "kind": "box",
+          "press": "flows.app.moment",
+          "args": {
+           "id": "x-1"
+          },
+          "value": "beforeSim",
+          "hint": "Choose",
+          "options": [
+           {
+            "id": "withWayPoint",
+            "text": "With wayPoint"
+           },
+           {
+            "id": "beforeSim",
+            "text": "Before MSFS"
+           },
+           {
+            "id": "simRuns",
+            "text": "After MSFS is ready"
+           }
+          ],
+          "close": "Close",
+          "none": "None fits"
+         }
+        },
+        {
+         "key": "app-x-1-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.app.close",
+          "args": {
+           "id": "x-1"
+          },
+          "name": "Close Example Moving Map after the flight",
+          "on": true
+         }
+        },
+        {
+         "key": "app-x-1-options",
+         "label": "Start options",
+         "wide": true,
+         "note": "Words this app needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts before MSFS.",
+         "control": {
+          "kind": "field",
+          "press": "flows.app.options",
+          "args": {
+           "id": "x-1"
+          },
+          "type": "text",
+          "value": "--full",
+          "text": "Save",
+          "name": "Save: start options of Example Moving Map"
+         }
+        },
+        {
+         "key": "app-x-1-forget",
+         "label": "Added by you",
+         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "control": {
+          "kind": "button",
+          "press": "flows.app.forget",
+          "args": {
+           "id": "x-1",
+           "name": "Example Moving Map"
+          },
+          "text": "Forget this app",
+          "name": "Forget this app: Example Moving Map"
+         }
+        }
+       ],
+       "press": "flows.app.on"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.app.on"
+      }
+     ],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      },
+      {
+       "key": "flow-order",
+       "label": "This is the order wayPoint suggests",
+       "note": "It is the same in every flow."
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  }
+ },
+ "device": {
+  "title": "Flows",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "device",
+  "header": {
+   "callsign": "XMP123",
+   "route": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "head": {
+   "ways": [
+    {
+     "id": "airline",
+     "text": "Example Air",
+     "second": "booked with your airline",
+     "icon": "ticket"
+    },
+    {
+     "id": "planned",
+     "text": "Example Plans",
+     "second": "your own route, planned",
+     "icon": "route-plane"
+    },
+    {
+     "id": "free",
+     "text": "Free flight",
+     "second": "nothing booked or planned",
+     "icon": "flight"
+    }
+   ],
+   "way": "airline",
+   "nets": [
+    {
+     "id": "online",
+     "text": "ExNet",
+     "icon": "globe"
+    },
+    {
+     "id": "offline",
+     "text": "Offline",
+     "icon": "power"
+    }
+   ],
+   "net": "online"
+  },
+  "flow": {
+   "does": "5",
+   "of": "of 6 steps",
+   "yours": "Yours: send the report.",
+   "flown": "Last flown 20 Dec.",
+   "steps": [
+    {
+     "id": "book",
+     "icon": "ticket",
+     "name": "Book the flight",
+     "by": "Example Air",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+     ],
+     "rows": [
+      {
+       "key": "flow-book-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "site"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Air"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plan",
+     "icon": "route-plane",
+     "name": "Make the plan",
+     "by": "Example Plans",
+     "on": true,
+     "notes": [],
+     "says": [
+      "Example Air makes the plan, wayPoint reads it."
+     ],
+     "rows": [
+      {
+       "key": "flow-plan-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Saved",
+        "name": "Saved: Example Plans"
+       }
+      }
+     ],
+     "word": "By itself"
+    },
+    {
+     "id": "file",
+     "icon": "globe",
+     "name": "File the plan",
+     "by": "ExNet",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint files the plan once every value matches.",
+      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+     ],
+     "rows": [
+      {
+       "key": "flow-file-account",
+       "label": "Account",
+       "control": {
+        "kind": "button",
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "Saved",
+        "name": "Saved: ExNet"
+       }
+      }
+     ]
+    },
+    {
+     "id": "start",
+     "icon": "power",
+     "name": "Start your apps",
+     "by": "5 of 8 found",
+     "on": true,
+     "notes": [],
+     "apps": [
+      {
+       "id": "wx",
+       "name": "Example Weather",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-wx-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "wx"
+          },
+          "name": "Close Example Weather after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "Before MSFS"
+      },
+      {
+       "id": "x-1",
+       "name": "Example Moving Map",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Change this on the PC."
+       ],
+       "rows": [],
+       "word": "On"
+      },
+      {
+       "id": "msfs2024",
+       "name": "MSFS 2024",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [],
+       "rows": [],
+       "press": "flows.startTool.start",
+       "part": "The sim"
+      },
+      {
+       "id": "load",
+       "name": "Example Loader",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Starts with the sim; wayPoint follows boarding."
+       ],
+       "rows": [
+        {
+         "key": "app-load-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "load"
+          },
+          "name": "Close Example Loader after the flight",
+          "on": true
+         }
+        }
+       ],
+       "word": "With the sim"
+      },
+      {
+       "id": "chat",
+       "name": "Example Client",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [
+        {
+         "key": "app-chat-close",
+         "label": "Close it after the flight",
+         "control": {
+          "kind": "switch",
+          "press": "flows.startTool.close",
+          "args": {
+           "id": "chat"
+          },
+          "name": "Close Example Client after the flight",
+          "on": true
+         }
+        }
+       ],
+       "press": "flows.startTool.start",
+       "part": "After MSFS is ready"
+      },
+      {
+       "id": "track",
+       "name": "Example Tracker",
+       "on": true,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running."
+       ],
+       "rows": [],
+       "press": "flows.startTool.start"
+      },
+      {
+       "id": "talk",
+       "name": "Example Voice Chat",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Change this on the PC."
+       ],
+       "rows": [],
+       "word": "Off",
+       "part": "Not started by wayPoint"
+      },
+      {
+       "id": "charts",
+       "name": "Example Charts",
+       "on": false,
+       "notes": [],
+       "way": null,
+       "says": [
+        "It is not running.",
+        "Change this on the PC."
+       ],
+       "rows": [],
+       "word": "Off"
+      }
+     ],
+     "says": [
+      "The start order can be changed only on the PC."
+     ],
+     "rows": [
+      {
+       "key": "flow-closing",
+       "label": "Close my apps when MSFS closes",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing",
+        "args": {},
+        "name": "Close my apps when MSFS closes",
+        "on": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "connect",
+     "icon": "headset",
+     "name": "Connect to the network",
+     "by": "Example Client",
+     "on": true,
+     "notes": [],
+     "says": [
+      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "Off: you press Connect in Example Client.",
+      "wayPoint's plugin is in Example Client."
+     ],
+     "rows": []
+    },
+    {
+     "id": "report",
+     "icon": "file",
+     "name": "Send the report",
+     "by": "You press Submit",
+     "on": false,
+     "notes": [],
+     "says": [],
+     "rows": [
+      {
+       "key": "flow-report-handle",
+       "label": "Handle the flight in Example Tracker",
+       "note": "On: wayPoint starts the flight in Example Tracker and completes it on stand. Off: you do these there.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.switch",
+        "args": {
+         "does": "tracker"
+        },
+        "name": "Handle the flight in Example Tracker",
+        "on": true
+       }
+      }
+     ],
+     "still": false
+    }
+   ],
+   "after": [
+    {
+     "key": "flow-real",
+     "label": "The real flight on your route",
+     "state": "Example Flights",
+     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "control": {
+      "kind": "button",
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "real"
+      },
+      "text": "No key",
+      "name": "No key: Example Flights"
+     }
+    }
+   ]
+  },
+  "step": "start"
+ }
+}

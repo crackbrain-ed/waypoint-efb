@@ -1,0 +1,94 @@
+import { useLayoutEffect } from 'react';
+import { Button } from '../../base/Button.tsx';
+import { LeadValue } from '../../base/LeadValue.tsx';
+import { Sentence } from '../../base/Sentence.tsx';
+import { ValueGrid } from '../../base/ValueGrid.tsx';
+import { AppRows, type ListedApp } from '../../data/AppRows.tsx';
+import { StepList, type ListedStep } from '../../data/StepList.tsx';
+import { Choice, type Option } from '../../form/Choice.tsx';
+import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
+import { SettingRows, type Setting, type SettingPress } from '../../form/SettingRows.tsx';
+import { AppShell } from '../../shell/AppShell.tsx';
+import { Header, type HeaderProps } from '../../shell/Header.tsx';
+import { NavRail, type Place } from '../../shell/NavRail.tsx';
+import flows from '../../../../../../design-system/line/scenes/flows.json';
+
+/**
+ * The Flows page, from data that was worked out once: `line` as it opens, `booking` with the pilot's own booking, `apps` with the found apps,
+ * `app` with one of them open, `report`, `off` with three plugins off, `marks` with what is not set up or not found, `free` without a
+ * network, `device` on a phone. pages/flows/flowsScene.test.ts holds the data to the page.
+ */
+type App = Omit<ListedApp, 'link' | 'more' | 'open'> & { says: string[]; rows: Setting[]; link?: SettingPress };
+type Step = Omit<ListedStep, 'link' | 'open' | 'children'> & { says: string[]; rows: Setting[]; apps?: App[]; link?: SettingPress };
+interface Drawn {
+  title: string; places: Place[]; place: 'pc' | 'device'; header: HeaderProps;
+  head: { ways: SelectOption[]; way: string; nets: [Option, Option] | null; net: string };
+  flow: { does: string; of: string; yours: string; flown?: string; steps: Step[]; after: Setting[] };
+  step?: string; app?: string;
+}
+const all = flows as unknown as Record<string, Drawn>, none = () => {};
+export const views = ['line', 'booking', 'apps', 'app', 'report', 'off', 'marks', 'free', 'device'];
+
+const texts = (list: string[]) => list.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>);
+const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list} words={{ saving: 'Saving', saved: 'Saved' }} onPress={none} link={(l) => <a className="wl-button wl-button--link" data-press="acct.find" href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} /></ul>;
+const link = (l?: SettingPress) => l && { text: l.text, name: l.name, press: l.press, onPress: none };
+
+export default function Scene({ view = 'line' }: { view?: string }) {
+  const { title, places, place, header, head, flow, step, app } = all[view], way = head.ways.find((w) => w.id === head.way)!;
+  // The open step is in view, as the pilot has it who has just opened it.
+  useLayoutEffect(() => {
+    const at = document.querySelector(app ? `[data-opens="${app}"]` : `[data-step="${step}"]`), page = document.querySelector('.wl-app-shell__page');
+    if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+  }, [step, app]);
+  const apps = (list: App[]) => (
+    <div data-v="flows.apps">
+      <AppRows press="flows.app.on" switchName={(name) => `Start ${name}`} onSwitch={none} opens={{ press: 'flows.app.open', onOpen: none }}
+        order={{ onMove: none, press: { earlier: 'flows.move', later: 'flows.move' }, earlier: (name) => `${name} earlier`, later: (name) => `${name} later` }}
+        apps={list.map(({ says, rows: own, link: to, ...a }) => { const more = says.length + own.length > 0, open = app === a.id; return { ...a, icon: a.id, link: link(to), open: more ? open : undefined, more: more && open ? <>{texts(says)}{rows(own)}</> : undefined }; })} />
+    </div>
+  );
+  return (
+    <div className="wl-root">
+      <AppShell title={title} place={place} nav={<NavRail places={places} value="flows" onPick={none} press="nav.place" label="Places" mark="wayPoint" />} header={<Header {...header} />}>
+        <div className="wl-page-flows">
+          <div className="wl-page-flows__head">
+            <ValueGrid lead={<LeadValue wire="flows.count" label="wayPoint does" figure={flow.does} unit={flow.of} />} />
+            <div className="wl-page-flows__yours" data-v="flows.yours"><Sentence second={flow.flown}>{flow.yours}</Sentence></div>
+            <div className="wl-page-flows__pick">
+              <SelectBox label="Fly with" press="flows.kind" value={{ id: way.id, text: way.text }} icon={way.icon} placeholder="Choose" options={head.ways} words={{ close: 'Close', reading: 'Reading', none: 'None fits', most: '', count: String }} onPick={none} />
+              {head.nets && <div className="wl-page-flows__net"><span className="wl-page-flows__label" aria-hidden="true">Network</span><Choice label="Network" press="flows.network" options={head.nets} value={head.net} onPick={none} /></div>}
+            </div>
+          </div>
+          <div data-v="flows.step">
+            <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(name) => `wayPoint does it: ${name}`} onOpen={none} onSwitch={none}
+              steps={flow.steps.map(({ says, rows: own, apps: list, link: to, ...s }) => ({
+                ...s, open: step === s.id, link: link(to),
+                children: (
+                  <div className="wl-page-flows__open" data-v="flows.options">
+                    {texts(list ? [] : says)}{list && apps(list)}
+                    {list && place === 'pc' && <div className="wl-page-flows__adds"><Button kind="quiet" press="flows.add.open" onPress={none}>Add an app</Button><Button kind="link" press="flows.scan" onPress={none}>Look again</Button></div>}
+                    {list && texts(says)}{rows(own)}
+                  </div>
+                ),
+              }))} />
+          </div>
+          {rows(flow.after)}
+        </div>
+      </AppShell>
+    </div>
+  );
+}
+
+/** Every control has its own 44 px and none lies on another one; each has a name of its own; the network has its word. */
+export function check(view = 'line'): string[] {
+  const wrong: string[] = [], page = document.querySelector<HTMLElement>('.wl-page-flows')!, controls = [...page.querySelectorAll<HTMLElement>('button, a, input')];
+  const boxes = controls.map((c) => ({ c, name: c.getAttribute('aria-label') ?? (c.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ') + (c.getAttribute('aria-labelledby') ? '' : c.textContent), b: c.getBoundingClientRect() })).filter(({ b }) => b.width);
+  for (const { name, b, c } of boxes) if (b.height < 43.5 && !c.matches('.wl-choice__option')) wrong.push(`"${name}" is ${Math.round(b.height)} px high`);
+  for (const [i, x] of boxes.entries()) for (const y of boxes.slice(i + 1)) if (x.b.left < y.b.right - 1 && y.b.left < x.b.right - 1 && x.b.top < y.b.bottom - 1 && y.b.top < x.b.bottom - 1) wrong.push(`"${x.name}" and "${y.name}" lie on each other`);
+  const names = boxes.map((x) => x.name), twice = names.filter((n, i) => !n.trim() || names.indexOf(n) !== i);
+  if (twice.length) wrong.push(`controls without a name of their own: ${twice.join(', ')}`);
+  if (page.scrollWidth > page.clientWidth + 1) wrong.push('the page is wider than its place');
+  if (view !== 'free' && !page.querySelector('.wl-page-flows__label')?.getBoundingClientRect().height) wrong.push('the network has no word');
+  if (innerWidth <= 700 && Math.abs(page.querySelector('.wl-select-box')!.getBoundingClientRect().width - page.clientWidth) > 1) wrong.push('"Fly with" does not take the whole width');
+  return wrong;
+}

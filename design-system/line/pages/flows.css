@@ -1,4 +1,21 @@
-/* Layout only: the width of the Flows and Settings pages. */
+/* The Flows page: the head with its two choices, and what stands in an open step. */
 @layer wl-pages {
-  .wl-page-flows { max-width: calc(var(--wl-size-row) + var(--wl-size-label)); }
+  .wl-page-flows { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-6); max-width: calc(var(--wl-size-row) + var(--wl-size-label)); }
+  .wl-page-flows__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--wl-space-4) var(--wl-space-10); }
+  /* Under the count and the two choices; on a phone right under the count. */
+  .wl-page-flows__yours { flex: 1 0 100%; order: 1; }
+  .wl-page-flows__pick { display: flex; flex-wrap: wrap; align-items: end; gap: var(--wl-space-4); }
+  .wl-page-flows__net { display: grid; gap: var(--wl-space-1); }
+  .wl-page-flows__label, .wl-page-flows__text { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-flows__text { max-width: var(--wl-size-row); padding-bottom: var(--wl-space-2); overflow-wrap: break-word; }
+  .wl-page-flows__open { padding-top: var(--wl-space-2); padding-bottom: var(--wl-space-4); }
+  .wl-page-flows__adds { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wl-space-3) var(--wl-space-5); padding: var(--wl-space-4) 0; }
+  .wl-page-flows__problem { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-3) var(--wl-space-5); }
+  .wl-page-flows__found { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--wl-space-3); min-height: var(--wl-size-label); padding-top: var(--wl-space-4); color: var(--wl-color-text); }
+  .wl-page-flows__found > ul { justify-self: stretch; }
+  @media (max-width: 700px) {
+    .wl-page-flows__head, .wl-page-flows__pick, .wl-page-flows__problem { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .wl-page-flows__yours { order: 0; }
+    .wl-page-flows__problem { justify-items: start; }
+  }
 }
