@@ -1,4 +1,10 @@
 [
+  {"says":"wayPoint can't use the flight file.","from":"viewModel.ts"},
+  {"says":"Nothing is being saved.","from":"viewModel.ts"},
+  {"says":"wayPoint can't save the flight.","from":"viewModel.ts"},
+  {"says":"It keeps trying.","from":"viewModel.ts"},
+  {"says":"wayPoint can't read your backups.","from":"viewModel.ts"},
+  {"says":"Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint.","from":"viewModel.ts"},
   "No data from MSFS for {time}.",
   "Values",
   "MSFS isn't sending data since {time}. Values read from the sim stopped at that moment.",

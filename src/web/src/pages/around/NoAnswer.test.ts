@@ -1,17 +1,15 @@
 // A page that never heard of the core, a page that lost it, and the settings that can't be read over the start page.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { Snapshot } from '../../state.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openLine, shown, tick } from '../../testing/line.ts';
 import { settingsGone } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
 after(close);
-const none = null as unknown as Snapshot;
 
 test('risk 7: without a snapshot and without the core there is the frame and one sentence, and no value and no press; the first answer draws the page', async () => {
-  const { page, end } = await openLine(none, { lost: true });
+  const { page, end } = await openLine(null, { lost: true });
   assert.equal(page.all('.wl-sentence').length, 1);
   assert.equal(page.text('.wl-sentence__words'), "wayPoint isn't answering.");
   assert.equal(page.find('.wl-sentence').dataset.tone, 'caution');
@@ -33,7 +31,7 @@ test('risk 7: without a snapshot and without the core there is the frame and one
 });
 
 test('before the first answer nothing is said to be lost', async () => {
-  const { page, end } = await openLine(none);
+  const { page, end } = await openLine(null);
   assert.doesNotMatch(document.body.textContent!, /isn't answering/);
   assert.equal(page.all('.wl-sentence').length, 0);
   end();

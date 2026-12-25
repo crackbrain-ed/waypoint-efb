@@ -112,9 +112,10 @@ function unread(s: Snapshot, rate: boolean): StageRow[] {
   return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, whyNot(s, live.groundSpeed(s))));
 }
 
+const told = (v: Value | undefined) => (v?.state === 'unavailable' ? undefined : v?.value);
 /** The lever's place, in words. In the climb it stands until the flaps are up. */
 export function flaps(s: Snapshot, page: Page, untilUp = false): StageRow[] {
-  const v = live.flaps(s), at = number(v), text = flapsText(at, live.flapName(s)?.value, live.flapPositions(s)?.value);
+  const v = live.flaps(s), at = number(v), text = flapsText(at, told(live.flapName(s)), told(live.flapPositions(s)));
   if (untilUp && at === 0) return [];
   if (text === null) return [row('more.why', 'Flaps, not read now', whyNot(s, v))];
   return [simRow(s, page, 'air.flaps', 'Flaps', text, v), measured('The position of the flap lever, read from the sim. Not the flaps themselves.', 'How the flaps are read')];

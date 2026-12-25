@@ -169,6 +169,7 @@ test('risk 1: a sample that shows a figure, a claim or a bare can\'t tell for an
   }
 });
 
+const unreadThere = (what: string, { flight }: Snapshot): boolean => (what === 'Altimeter setting' ? !flight!.altimeter : ['ATC that', 'Network state'].includes(what) && flight!.network?.state === 'unknown');
 test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have their sign and no figure, read they don\'t', () => {
   learn(wholeCatalogue());
   // A figure is left in what the core marks unread: it must not come through.
@@ -182,8 +183,8 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
   let seen = 0;
   for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of builtAnswers()) {
     const before = drawnBy(stageModel(answer, here) as Built);
-    // One that this flight does not have: the fuel of a free flight, the network of an offline one, an altimeter that was never read.
-    if (before.shown === '' && before.figure === null || before.shown === 'Offline' || (what === 'Altimeter setting' && !answer.flight!.altimeter)) continue;
+    // One that this flight does not have: the fuel of a free flight, the network of an offline one, and one that the answer itself has unread.
+    if (before.shown === '' && before.figure === null || before.shown === 'Offline' || unreadThere(what, answer)) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {
       const s = structuredClone(answer);

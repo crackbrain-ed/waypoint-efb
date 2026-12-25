@@ -1,5 +1,10 @@
 [
   "Sim not connected.",
   "Stage, not read now",
-  "Seen"
+  "Seen",
+  {"says":"MSFS isn't running.","from":"viewModel.ts"},
+  {"says":"MSFS isn't connected yet.","from":"viewModel.ts"},
+  {"says":"No flight is loaded.","from":"viewModel.ts"},
+  {"says":"Nothing is being tracked.","from":"viewModel.ts"},
+  {"says":"The aircraft doesn't say.","from":"viewModel.ts"}
 ]
