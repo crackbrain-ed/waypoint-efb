@@ -21,6 +21,7 @@ import { arrowsSeen, readable } from './readable.ts';
 import { footApart } from './weather.tsx';
 import { check as shell } from './scenes/AppShell.tsx';
 import { clockInHead, moreInBar, moreInHead } from './more.tsx';
+import { PLANE } from './plane.ts';
 
 /**
  * The page of a flight in one of its stages, from data that was worked out once. pages/fly/stageScenes.test.ts holds the data to the page.
@@ -50,7 +51,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[] };
+  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
@@ -59,7 +60,7 @@ const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ..
 export function StagePage({ drawn }: { drawn: Drawn }) {
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
-  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports);
+  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
@@ -75,9 +76,9 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
           actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={PLANE} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" of={({ end }) => ({ mode: 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
+            foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
         }} />

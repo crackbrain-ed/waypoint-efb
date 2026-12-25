@@ -31,7 +31,7 @@ export const chart = {
   gateWords: { yes: 'stable', not: 'not yet stable', none: 'not recorded' }, none: 'No score',
 };
 
-const gateOf = (stable: boolean | null): GateSaid => (stable === null ? 'none' : stable ? 'yes' : 'not');
+export const gateOf = (stable: boolean | null): GateSaid => (stable === null ? 'none' : stable ? 'yes' : 'not');
 /** Both gates in words, each with the sign it has in the chart. */
 export function gatesSay(high: boolean | null, low: boolean | null): string {
   if (high) return low === null ? 'stable by 1,000 ft, 500 ft not recorded' : low ? 'stable by 1,000 ft' : 'stable by 1,000 ft, no longer at 500 ft';

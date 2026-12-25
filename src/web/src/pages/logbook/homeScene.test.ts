@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { homeViews } from '../../testing/homeViews.ts';
 import { drawnForm } from '../../testing/formScene.ts';
+import { drawnPassport } from '../../testing/passportScene.ts';
 import { openLogbook } from '../../testing/logbook.ts';
 import { airports, type LogbookView } from '../../testing/logbookViews.ts';
 
@@ -23,7 +24,7 @@ function drawnOf({ insights: view, history }: LogbookView) {
   const last = home.lastFlight(view), { imported } = view;
   if (last) {
     const { id, ends, profile, ...said } = last, { label, ...line } = chart;
-    return { last: { ...said, open: home.lastWords.open, profile: profile && { ...profile, cities: { from: city(ends.from), to: city(ends.to) } } }, last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, habits: drawnForm(view), how: home.howHome(view) };
+    return { last: { ...said, open: home.lastWords.open, profile: profile && { ...profile, cities: { from: city(ends.from), to: city(ends.to) } } }, last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, habits: drawnForm(view), been: drawnPassport(view), how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };
   return { start: log.words.none, imported: { says: home.importedSay(imported), name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf), broughtIn: { ...hist.broughtIn(imported, view.now, history), step: undefined, ask: hist.removal.ask } } };
@@ -37,8 +38,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/insights.tsx');
   const plain = (part: Element) => part.outerHTML.replace(/(id="|url\(#|(labelledby|describedby|controls)=")[^")]*/g, '$1').split(/(?=<)/);
-  // In the page the new parts stand around what is left of today's.
-  const parts = () => [...document.querySelectorAll('.wl-page-logbook__part > *, .wl-page-logbook__both-new > .wl-page-logbook, .wl-page-logbook__both-new > [data-v="ins.how"]')].map(plain);
+  const parts = () => [...document.querySelectorAll('.wl-page-logbook__part > *')].map(plain);
   for (const [name, view] of Object.entries(homeViews)) {
     const { end } = await openLogbook(view(), 'Insights'), drawn = parts();
     end();

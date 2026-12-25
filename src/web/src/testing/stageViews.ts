@@ -1,6 +1,7 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
+import { footViews, type Modes } from './footViews.ts';
 import { load } from './snapshots.ts';
 
 function pause(s: Snapshot): Snapshot {
@@ -76,7 +77,8 @@ function leaving(s: Snapshot): Snapshot {
   s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [], next: [{ ...control, distanceNm: at, minutes: null }], nearUnplaced: [], spans: [span('station', 0, at, tower), span('station', at, toGo, control)] };
   return grounded(s);
 }
-type Views = Record<string, () => [Snapshot, boolean]>;
+/** What the core says, whether it is lost, and how the pilot has the weather of each airport told. */
+type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
 export const stageViews = {
   cruise: {
     flying: () => [online(), false], paused: () => [pause(online()), false], lost: () => [online(), true],
@@ -93,4 +95,6 @@ export const stageViews = {
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
   },
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
+  // The airports, with the invented stations on the way.
+  foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),
 } satisfies Record<string, Views>;

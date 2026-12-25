@@ -163,7 +163,7 @@ States: rolling, still. Where: Fly.
 
 The facts behind a value: plan, reading, source and age. Use it one press away from a value or a stop. Not for something the pilot must see now.
 
-States: short, scrolling. Where: Fly.
+States: short, scrolling, a row that is a caution. Where: Fly.
 
 ### Switch
 
@@ -391,7 +391,7 @@ States: normal, under 3 minutes. Where: Fly.
 
 One airport's weather, time, runway and ATIS. Use one per airport, at the foot of the page. Not for a value already shown at the top.
 
-States: brief, METAR, no report, old, the sim differs, opens a list, one or two columns. Where: Fly.
+States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list, one or two columns. Where: Fly.
 
 ### Conditions
 

@@ -24,6 +24,8 @@ test('risks 1 and 4: columns have a name and a table; 0 is a thin mark, and what
   const [four, none, two] = bars(place);
   assert.equal(bars(place).length, 3);
   assert.deepEqual([four.look, none.high, two.look], ['bar', 2, 'bar-marked']);
+  const named = draw(h(Bars, { ...frame, columns, marked: { id: '4' } })).place;
+  assert.deepEqual([bars(named).at(-1)!.look, named.querySelectorAll('.wl-chart__sign').length], ['bar-marked', 0], 'without words it is named under the column alone');
   assert.ok(Math.abs(four.high - 2 * two.high) < 0.01);
   assert.deepEqual([...place.querySelectorAll('svg.wl-chart circle')].map((c) => c.getAttribute('data-sign')), ['none']);
   assert.deepEqual([...place.querySelectorAll('.wl-chart__sign')].map((s) => s.textContent), ['a week', 'this week', 'not recorded']);

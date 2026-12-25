@@ -1,4 +1,4 @@
-// Insights: the last flight, then the sections that have a file in homeParts/, then how it all is measured. What has none yet is today's.
+// Insights: the last flight, then the sections that have a file in homeParts/, then how it all is measured. Notes that are muted are still today's.
 import { howHome } from '../../stage/insights/last.ts';
 import { FirstPage } from './FirstPage.tsx';
 import { homeFor, homeOrder, type HomeEntry } from './homePart.ts';

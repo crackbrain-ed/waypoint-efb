@@ -1,4 +1,4 @@
-// Insights whole (H1): the last flight in the page, what stands under it until H4, and the pages before the first flight.
+// Insights whole (H1, H4): the last flight and the sections under it, what is still today's, and the pages before the first flight.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
@@ -29,20 +29,31 @@ test('the last flight stands first, and Open debrief opens it and comes back', a
   end();
 });
 
-test("today's sections stand under it once, without their frame, their last flight and their history", async () => {
+const mutedNote = () => { const view = latest(); view.coaching = { ...view.coaching, muted: [{ topic: 'slowEarlier', until: null }] }; return view; };
+
+test("the page is whole: every section in its place, and nothing of today's page", async () => {
   const { page, end } = await open(latest());
-  const rest = page.find('.wl-page-logbook__rest');
-  assert.equal(rest.getAttribute('data-gone'), 'last last20 form focus next');
-  assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0);
-  // What before.css takes away is there under the names it uses: a new name in today's page would show the section twice.
-  for (const name of ['.ix-hero', '[aria-labelledby="strip-title"]', '[aria-labelledby="form-title"]', '[aria-labelledby="focus-title"]', '[aria-labelledby="next-title"]', '[aria-labelledby="passport-title"]', '[aria-labelledby="rhythm-title"]', '[aria-labelledby="history-seed"]']) assert.equal(rest.querySelectorAll(name).length, 1, name);
-  const order = page.all('.wl-page-insights__last, .wl-page-logbook__rest, [data-v="ins.how"]').map((e) => e.className.split(' ').at(-1) || e.getAttribute('data-v'));
-  assert.deepEqual(order, ['wl-page-insights__last', 'wl-page-logbook__rest', 'ins.how']);
+  assert.equal(page.all('.wp-app, .wl-page-logbook__rest').length, 0);
+  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'last-20', 'form', 'focus', 'next', 'passport', 'rhythm']);
+  assert.equal(page.all('.wl-page-logbook__part > [data-v="ins.how"]:last-child').length, 1);
   end();
 });
 
-test('a lost connection stands over the last flight, and comes with its own tree', async () => {
-  const { page, end } = await open(latest(), { lost: true }), lines = page.all('.wp-app__banner'), last = page.find('.wl-page-insights__last');
+test("a muted note stands under them until You has it, without the frame of today's page and the rest of it", async () => {
+  const { page, end } = await open(mutedNote());
+  const rest = page.find('.wl-page-logbook__rest');
+  assert.equal(rest.getAttribute('data-gone'), 'last last20 form focus next passport rhythm');
+  assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0);
+  // What before.css takes away is there under the names it uses: a new name in today's page would show the section twice.
+  for (const name of ['.ix-hero', '[aria-labelledby="strip-title"]', '[aria-labelledby="form-title"]', '[aria-labelledby="focus-title"]', '[aria-labelledby="next-title"]', '[aria-labelledby="passport-title"]', '[aria-labelledby="rhythm-title"]', '[aria-labelledby="muted-title"]', '[aria-labelledby="history-seed"]']) assert.equal(rest.querySelectorAll(name).length, 1, name);
+  const order = page.all('.wl-page-insights__last, .wl-page-logbook__rest, [data-v="ins.how"]').map((e) => e.className.split(' ').at(-1) || e.getAttribute('data-v'));
+  assert.deepEqual(order, ['wl-page-insights__last', 'wl-page-logbook__rest', 'ins.how']);
+  assert.equal(page.all('#passport, #rhythm').length, 2);
+  end();
+});
+
+for (const [name, view] of [['the new page', latest], ['a muted note', mutedNote]] as const) test(`a lost connection stands over everything, once: ${name}`, async () => {
+  const { page, end } = await open(view(), { lost: true }), lines = page.all('.wl-banner, .wp-app__banner'), last = page.find('.wl-page-insights__last');
   assert.equal(lines.length, 1);
   assert.ok(lines[0].compareDocumentPosition(last) & window.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.ok(lines[0].compareDocumentPosition(page.find('[role="tablist"]')) & window.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -94,7 +105,7 @@ test("risk 4: when the newest flight can't be read the head, its sentence and th
   const { page, end } = await open(homeViews.unread().insights as ReturnType<typeof latest>);
   assert.match(text(page, 'ins.last.head'), /^Last flight, 10 Jan/);
   assert.equal(text(page, 'ins.last.profile'), "The recording of this flight can't be read.");
-  assert.equal(page.all('.wl-page-logbook__rest [aria-labelledby="passport-title"], [data-v="ins.form"], [data-v="ins.how"]').length, 3);
+  assert.equal(page.all('[data-v="ins.pass"], [data-v="ins.form"], [data-v="ins.how"]').length, 3);
   end();
 });
 
