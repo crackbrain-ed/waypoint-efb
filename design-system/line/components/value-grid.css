@@ -5,8 +5,6 @@
 @layer wl-components {
   .wl-value-grid { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-value-grid__item { min-width: 0; }
-  /* A sign stands as high as a figure, so its label stays in line with the others. */
-  .wl-value-grid .wl-value__sign::before { content: ""; font: var(--wl-type-value); }
   .wl-value-grid__item:empty { display: none; }
   /* The large value stands beside both rows and begins with the first one, however high a row is. */
   .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-right: var(--wl-space-2); min-width: auto; }

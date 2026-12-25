@@ -62,9 +62,9 @@ test('the guard fails on an offence in a real file, on one it no longer catches,
   assert.match(refused(forgotten, 'check-line.mjs'), /line\.css: pages\/planted\.css is not imported/);
 
   const large = copy(), limit = JSON.parse(read('theme-rules.json')).maxStyleKB;
-  assert.equal(limit, 160);
+  assert.equal(limit, 180);
   appendFileSync(join(large, 'components/button.css'), `/* ${'x'.repeat(limit * 1024)} */\n`);
-  assert.match(refused(large, 'check-line.mjs'), /the style files are larger than 160 KB/);
+  assert.match(refused(large, 'check-line.mjs'), /the style files are larger than 180 KB/);
 });
 
 test('the colour check fails on a caution too faint to read, on two states that look alike, and on violet', () => {

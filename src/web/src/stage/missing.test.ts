@@ -240,3 +240,23 @@ test('no pinned answer of an open flight that moves goes to today\'s page for wh
   }
   assert.ok(seen > 60, `${seen}`);
 });
+
+test('risk 2: with something asked, what failed stands in front and both keep their presses; no sim gives way to the question', () => {
+  let seen = 0;
+  for (const [name, answer] of answers().live) {
+    const s = structuredClone(answer) as Snapshot, was = stageModel(s, here);
+    if (!was.built || !was.step || !was.sentence || was.sentence.tone === 'failed') continue;
+    const d = draw(unsaved(s)), said = d.step?.questions?.map((q) => q.sentence.text) ?? [];
+    assert.equal(d.sentence!.text, "wayPoint can't use the flight file.", name);
+    assert.ok(said.includes(d.sentence!.text) && said.some((x) => x !== d.sentence!.text), `${name}: the question is there too`);
+    const presses = (x: Built) => [x.buttons.filled, x.buttons.link, ...x.step!.ways, ...(x.step!.questions ?? []).flatMap((q) => [q.filled, q.quiet, ...q.ways])].flatMap((b) => (b ? [b.press] : []));
+    for (const press of presses(was)) assert.ok(presses(d).includes(press), `${name}: ${press}`);
+    seen++;
+  }
+  assert.ok(seen >= 5, `${seen}`);
+  const off = simOff(flight());
+  const asking = answers().live.map(([, a]) => a as Snapshot).find((a) => a.flight?.asks?.some((x) => x.state === 'current'))!;
+  off.flight!.asks = structuredClone(asking.flight!.asks);
+  const d = draw(off);
+  assert.ok(d.step && d.sentence && d.sentence.text !== 'Sim not connected.', d.sentence?.text);
+});

@@ -73,7 +73,7 @@ export const activities = {
     stopped: ['closed', 'noRuntime', 'limited', 'moved', 'elsewhere', 'otherAirline'],
     // The case "a booking is open" of the first screen.
     aside: ['bookingOpen', 'alreadyBooked'],
-    reads: ['live.asks', 'live.askActivity', 'live.askWindow'], slow: "the booking's limits", moves: { dots: 'Book' }, until: 'E7',
+    reads: ['live.asks', 'live.askActivity', 'live.askWindow'], slow: "the booking's limits", moves: { dots: 'Book' },
   },
   // One state more than in the map: notPressed, where all fitted and the press never went to the page.
   'act.jumpseat': {
@@ -92,11 +92,11 @@ export const activities = {
     // Done is no state of the making: the plan is there.
     done: [], yours: ['signedOut', 'robotCheck', 'yours', 'inBrowser'],
     failed: ['differs', 'missing', 'noButton', 'pageChanged', 'noAnswer', 'notRecorded', 'notFound'], stopped: ['closed', 'noRuntime', 'limited', 'changed'],
-    reads: ['live.asks', 'live.askActivity', 'live.plan'], asks: ['makePlan'], slow: "the making's limit", moves: { dots: 'Plan' }, until: 'E7',
+    reads: ['live.asks', 'live.askActivity', 'live.plan'], asks: ['makePlan'], slow: "the making's limit", moves: { dots: 'Plan' },
   },
   'act.read': {
     does: 'Read the plan again', under: 'Plan', state: 'planRead', steps: [{ name: 'Read the plan', at: ['checking'] }], done: ['idle'], yours: [], failed: ['failed'], stopped: [],
-    reads: ['live.planRead', 'live.planReadAt'], moves: 'the ring on the control', until: 'E7',
+    reads: ['live.planRead', 'live.planReadAt'], moves: 'the ring on the control',
   },
   'act.file': {
     does: 'File the plan', under: 'File', state: 'filing',
@@ -106,7 +106,7 @@ export const activities = {
     done: [], yours: ['signedOut', 'robotCheck'],
     failed: ['otherFiling', 'checksDiffer', 'noText', 'textDiffers', 'unread', 'differs', 'missing', 'pageError', 'noButton', 'buttonOff', 'pageChanged', 'noAnswer', 'noLongerFits', 'notRecorded', 'cantTell'],
     stopped: ['stillConnected', 'moved', 'closed', 'noRuntime', 'limited'],
-    reads: ['live.asks', 'live.askActivity', 'live.filingState'], asks: ['submitFiling'], slow: "the filing's limits", moves: { dots: 'File' }, until: 'E7',
+    reads: ['live.asks', 'live.askActivity', 'live.filingState'], asks: ['submitFiling'], slow: "the filing's limits", moves: { dots: 'File' },
   },
   'act.start': {
     does: 'Start the apps', under: 'Start', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
@@ -116,13 +116,13 @@ export const activities = {
   },
   'act.tracker': {
     does: 'Prepare the tracker', under: 'Start', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],
-    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Start' }, until: 'E7',
+    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Start' },
   },
   // One state more than in the map: alreadyConnected, where the client is connected as another callsign.
   'act.connect': {
     does: 'Connect to the network', under: 'Connect', state: 'client', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Connect', at: ['sent'] }], done: ['connected'], yours: [],
     failed: ['simNotReady', 'failed', 'noAnswer', 'noEvent', 'noFeed', 'notRecorded', 'alreadyConnected'], stopped: ['stopped'], aside: ['disconnected'],
-    reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['connect'], slow: "the core's wait for the client, then for the network", moves: { rings: 'Connect' }, until: 'E7',
+    reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['connect'], slow: "the core's wait for the client, then for the network", moves: { rings: 'Connect' },
   },
   'act.leave': {
     does: 'Leave the network', under: 'the aircraft', state: 'away', shares: true, steps: [{ name: 'Disconnect', at: ['leaving'] }], done: ['away'], yours: ['askLeave', 'leaveByHand'], failed: [], stopped: [],

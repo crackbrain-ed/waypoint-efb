@@ -8,12 +8,14 @@ import { hasPlan, reasonText } from '../viewModel.ts';
 import { degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import type { StageButton } from './buttons.ts';
 import { readText } from './old.ts';
 import { offPlan, ON_PLAN, type Page } from './values.ts';
 
 /** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
 export interface StageRow { wire: string; label: string; text: string; tag?: 'plan' }
-export interface StageList { title: string; rows: StageRow[] }
+/** `presses` stand under the rows; `charts`: the way to the charts too. */
+export interface StageList { title: string; rows: StageRow[]; presses?: StageButton[]; charts?: boolean }
 
 const kilos = (n: number) => `${formatNumber(n)} kg`;
 export const row = (wire: string, label: string, text: string): StageRow => ({ wire, label, text });

@@ -49,7 +49,9 @@ test('risk 8: only three whole numbers from 0 to 255 are a colour; anything else
 
 test('a picture lies under the sky; only one of wayPoint\'s own, and one that does not load leaves the sky alone', () => {
   const { find, place, again } = draw(h(SkyGround, { ...of([40, 40, 40]), picture: '/api/wallpapers/hills', veil: 0.45 })), at = find('.wl-sky-ground');
-  assert.deepEqual([...at.children].map((c) => c.className), ['wl-sky-ground__picture', 'wl-sky-ground__sky', 'wl-sky-ground__top']);
+  assert.deepEqual([...at.children].map((c) => c.className), ['wl-sky-ground__picture', 'wl-sky-ground__veil']);
+  assert.deepEqual([...find('.wl-sky-ground__veil').children].map((c) => c.className), ['wl-sky-ground__sky', 'wl-sky-ground__top'], 'the sky and its tone are one layer');
+  assert.deepEqual([...css.matchAll(/opacity: ([^;]+);/g)].map(([, to]) => to), ['var(--wl-sky-ground-veil, 1)'], 'and only that layer lets the picture through');
   assert.equal(at.style.getPropertyValue('--wl-sky-ground-veil'), '0.45');
   act(() => { find('img').dispatchEvent(new window.Event('error')); });
   assert.equal(place.querySelector('img'), null);

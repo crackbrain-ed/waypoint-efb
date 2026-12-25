@@ -241,11 +241,11 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 Settings drawn from what the page says of each. Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
 
-States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, being saved, saved, refused. Where: Settings.
+States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, pictures to choose from, a slider, being saved, saved, refused. Where: Settings.
 
 ### SelectBox
 
-A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service or a network has a sign. Not to step through values one by one.
+A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service, a network or a colour has a sign. Not to step through values one by one.
 
 States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Settings.
 
@@ -347,9 +347,9 @@ States: not running, running, failed, more than six. Where: Fly.
 
 ### Aircraft
 
-The booked type on the line, at its real pitch. Use it to mark where the flight is. Not as decoration.
+The booked type on the line at its real pitch, or a type of the logbook on its wheels. Use it to mark where the flight is, or to tell one type from another. Not as decoration.
 
-States: normal, dim without the sim. Where: Fly.
+States: normal, dim without the sim. Where: Fly, Logbook.
 
 ### SectorMark
 

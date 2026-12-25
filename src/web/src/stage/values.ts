@@ -5,6 +5,7 @@ import type { AltimeterSetting, Snapshot, Value } from '../state.ts';
 import { hasPlan } from '../viewModel.ts';
 import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
+import type { Activities } from './activity.ts';
 import { ownList, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince } from './sentence.ts';
@@ -35,7 +36,15 @@ export type StageValue = Drawn & (({ figure: string; unit?: string; sign?: undef
 /** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. */
 export interface LastPlace { flight: string; at: number; near?: number }
 /** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
-export interface Page { lost: boolean; last?: LastPlace | null }
+export interface Page {
+  lost: boolean; last?: LastPlace | null;
+  /** The ask the pilot brought forward, by its id. */
+  front?: string | null;
+  /** The flight for which the pilot put the page's own ask for the sim away. */
+  later?: string | null;
+  /** The map of the activities. Without it a step has its name and no small steps. */
+  acts?: Activities;
+}
 
 /** A reading that may be drawn: a number, now or an old one. Null for one that can't be read. */
 export function reading(v: Value | undefined, page: Page): { n: number; good: Good; at: string | null } | null {

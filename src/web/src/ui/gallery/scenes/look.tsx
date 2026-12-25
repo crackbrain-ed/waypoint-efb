@@ -1,0 +1,36 @@
+import { useSyncExternalStore } from 'react';
+import { RowGroup } from '../../form/RowGroup.tsx';
+import { SettingRows, type Setting } from '../../form/SettingRows.tsx';
+import look from '../../../../../../design-system/line/scenes/look.json';
+import { checkPage, LIST, none, Page } from '../page.tsx';
+import bright from '../pictures/bright.svg?no-inline';
+import dark from '../pictures/dark.svg?no-inline';
+import evening from '../pictures/evening.svg?no-inline';
+import morning from '../pictures/morning.svg?no-inline';
+import { check as rowsOf } from './settings.tsx';
+
+/**
+ * Settings, Look, in the day: the sky, a picture that ships, an own bright one and an own dark one at the limit of the theme, six of six with
+ * one still being read, a file that was refused, one being read, and a phone. The rows were worked out once for each theme;
+ * pages/settings/lookScene.test.ts holds them to the page. The pictures are the gallery's own.
+ */
+interface Drawn { rows: Setting[]; behind: { picture: string; veil: number; tint: [number, number, number] | null } | null; boxes: string | null; says: string | null }
+const PICTURES: Record<string, string> = { bright, dark, evening, morning };
+const all = JSON.parse(JSON.stringify(look).replace(/\{(bright|dark|evening|morning)\}/g, (_, name: string) => PICTURES[name])) as Record<string, Record<'dark' | 'light', Drawn>>;
+export const views = Object.keys(all);
+export const kept: Record<string, [number, number][]> = {
+  ...Object.fromEntries(views.map((v) => [v, []])), sky: [[1280, 800], [390, 844]], picture: [[1392, 814], [390, 844]], bright: [[1280, 800]], dark: [[1280, 800]], six: [[1280, 800], [390, 844]], refused: [[1280, 800]], device: [[390, 844]],
+};
+const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark');
+
+export default function Scene({ view = 'sky' }: { view?: string }) {
+  const { rows, behind, boxes, says } = all[view][useSyncExternalStore(() => () => {}, theme)], at = rows.find((r) => r.pictures)!.key;
+  return (
+    <div style={{ ['--wl-color-box' as string]: boxes ?? undefined }}>
+      <Page time="day" place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind ? { src: PICTURES[behind.picture], veil: behind.veil, tint: behind.tint } : undefined}>
+        <RowGroup title="Look"><SettingRows rows={rows} said={says ? { key: at, text: says } : null} words={{ saving: LIST.reading, saved: LIST.reading }} onPress={none} /></RowGroup>
+      </Page>
+    </div>
+  );
+}
+export const check = (): string[] => [...checkPage(), ...rowsOf()];

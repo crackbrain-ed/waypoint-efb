@@ -35,7 +35,7 @@ export const WallpaperContext = createContext<{ preview: number | null; setPrevi
 interface Composed { key: string; url: string }
 
 /** The scene with the booked aircraft in its slot, as a picture URL; null when the art for it is missing. */
-async function compose(id: string, code: string, phase: Phase | undefined): Promise<Composed | null> {
+export async function compose(id: string, code: string, phase: Phase | undefined): Promise<Composed | null> {
   const slot = slots[id];
   if (!slot) return null;
   const aircraft = resolve(code, types);

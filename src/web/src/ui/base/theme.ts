@@ -31,3 +31,16 @@ export function setTheme(root: HTMLElement, kept: unknown): () => void {
   list?.addEventListener?.('change', follow);
   return () => list?.removeEventListener?.('change', follow);
 }
+
+/** The same for as long as the page is open: another choice is on at once. `listen` tells of a new choice. */
+export function followTheme(root: HTMLElement, kept: () => unknown, listen: (told: () => void) => () => void): () => void {
+  let now = kept(), stop = setTheme(root, now);
+  const end = listen(() => {
+    const next = kept();
+    if (next === now) return;
+    now = next;
+    stop();
+    stop = setTheme(root, now);
+  });
+  return () => { end(); stop(); };
+}

@@ -42,7 +42,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     sentence: page.lost ? notAnswering(s, page) : withPause(s, page, mostUrgent(trouble(s), droppedSentence(s), call?.sentence ?? null, warningSentence(s, page), ...says, byItself(s))),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     buttons: { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
-    list, stops: stopsOf(s, page, line.nodes, line.aircraft.at), line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
     atc: atc && !call && !gone ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: gone ? clear : null, ways: waysOf(s, page),
   };
 }

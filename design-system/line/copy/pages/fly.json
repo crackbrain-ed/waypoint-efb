@@ -13,5 +13,19 @@
   "Cancel this flight",
   "End this flight",
   "More{count}",
-  "More"
+  "More",
+  "to come",
+  "at work",
+  "your turn",
+  "Your turn",
+  "All steps",
+  "Report a problem",
+  "Values to copy",
+  "Other ways",
+  "{value} copied",
+  "{count} to come",
+  "{count} stopped",
+  "{count} done",
+  "It can't be taken back.",
+  "Go back"
 ]

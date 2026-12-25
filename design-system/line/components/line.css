@@ -6,7 +6,8 @@
   .wl-line__room { position: relative; width: 100%; height: 100%; }
   /* At the top: under the drawing it would make the page a pixel longer than the window. */
   .wl-line__said { top: 0; }
-  .wl-line { display: block; width: 100%; height: 100%; overflow: hidden; font: var(--wl-type-small); mask-image: linear-gradient(90deg, transparent, var(--wl-color-mask) var(--wl-line-in, 0%), var(--wl-color-mask) calc(100% - var(--wl-line-out, var(--wl-size-fade))), transparent); }
+  /* Out of the flow: the room is as high as the page gives it, or as the small steps need. */
+  .wl-line { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: hidden; font: var(--wl-type-small); mask-image: linear-gradient(90deg, transparent, var(--wl-color-mask) var(--wl-line-in, 0%), var(--wl-color-mask) calc(100% - var(--wl-line-out, var(--wl-size-fade))), transparent); }
   .wl-line__path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .wl-line__path--flown { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-line); }
   .wl-line__path--away { stroke: var(--wl-color-edge-strong); stroke-width: var(--wl-size-line); }

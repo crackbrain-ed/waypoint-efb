@@ -22,6 +22,7 @@ export const JOBS = {
   'The ground and what lies on it': {
     ground: 'the page without a sky, and the inside of a stop on the line',
     panel: 'what opens over the page: a list, a dialog, a sheet',
+    box: 'a box in a form; over your own picture as solid as you set it',
     raised: 'a row or a button under the pointer',
     picked: 'the chosen one in a list',
     rule: 'the hairline between two rows',

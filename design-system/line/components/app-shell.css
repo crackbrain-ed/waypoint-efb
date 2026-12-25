@@ -10,23 +10,32 @@
   .wl-app-shell__main { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .wl-app-shell__head { min-width: 0; }
   .wl-app-shell__page { min-height: 0; padding: var(--wl-space-6) var(--wl-space-page) var(--wl-space-10); overflow-y: auto; }
-  /* The foot is as high as its words, however many: then the stage scrolls.
+  /* The line is as high as the small steps under it, and the foot as its words, however many: then the stage scrolls.
      It reaches under the places, so that what it cuts off begins at the window's edge; the bands themselves do not. */
-  .wl-app-shell__stage { position: relative; display: grid; grid-template: min-content minmax(var(--wl-size-foot), 1fr) min-content / minmax(0, 1fr); min-height: 0; margin-left: calc(var(--wl-size-rail) * -1); padding-left: var(--wl-size-rail); overflow-x: hidden; overflow-y: auto; }
-  .wl-app-shell__stage[data-foot="none"] { grid-template-rows: min-content minmax(var(--wl-size-foot), 1fr); }
+  .wl-app-shell__stage { position: relative; display: grid; grid-template: min-content minmax(min-content, 1fr) min-content / minmax(0, 1fr); min-height: 0; margin-left: calc(var(--wl-size-rail) * -1); padding-left: var(--wl-size-rail); overflow-x: hidden; overflow-y: auto; }
+  .wl-app-shell__stage[data-foot="none"] { grid-template-rows: min-content minmax(min-content, 1fr); }
   .wl-app-shell__stage[data-before="true"] { grid-template-rows: min-content var(--wl-size-stops) minmax(min-content, 1fr); }
   .wl-app-shell__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: var(--wl-space-3) var(--wl-space-10); min-height: var(--wl-size-top); padding: var(--wl-space-6) var(--wl-space-page) 0; }
   .wl-app-shell__now { display: grid; align-content: start; gap: var(--wl-space-4); min-width: 0; }
   /* Read out after the sentence, seen before it. */
   .wl-app-shell__values { order: -1; min-width: 0; }
+  /* Several questions at once: each has its presses beside its words. */
+  .wl-app-shell__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
+  .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
+  .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
+  /* Two presses that stand beside each other on a phone: those that open something, or the only two. */
+  .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
   .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
   .wl-app-shell__boxes { display: grid; grid-auto-flow: column; justify-content: start; gap: var(--wl-space-3); }
   /* The small steps hang from the line into the space above the weather: the drawings lie under them, and the empty part of the foot takes no press. */
-  .wl-app-shell__line { position: relative; min-width: 0; min-height: 0; }
+  .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
+  .wl-app-shell__stage[data-before="true"] .wl-app-shell__line { min-height: 0; }
   .wl-app-shell__foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); pointer-events: none; }
   .wl-app-shell__pictures { position: absolute; grid-area: 3 / 1 / 4 / 2; top: 0; right: 0; bottom: 0; left: calc(var(--wl-size-rail) * -1); pointer-events: none; }
+  /* In a low window the small steps and several questions leave no sky free of words, and the airport's own words say the weather. */
+  @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 1160px) {
@@ -36,6 +45,7 @@
   }
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
+    .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
     /* Between the line and the weather, with room to both. */
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     .wl-app-shell__boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; justify-content: normal; }
@@ -48,7 +58,13 @@
     .wl-app-shell__pictures { left: 0; }
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
+    .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
+    .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
+    /* With small steps under the line: the next frequency beside the call. */
+    .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
+    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }
+    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__call { grid-auto-flow: column; justify-content: space-between; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }
     /* The whole form, the stops and the distance fit one screen. */

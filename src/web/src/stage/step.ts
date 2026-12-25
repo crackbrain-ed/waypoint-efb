@@ -1,0 +1,216 @@
+// The step a flight is at before it moves, and every ask of it later: one sentence, the presses, how the step stands, and the small steps
+// of what wayPoint does, by the core's own states. It asks nothing and counts nothing: only the time at work follows the snapshot's now.
+import { askQueue, type AskItem } from '../asks.ts';
+import { stepOfAsk } from '../dispatchRun.ts';
+import { screenStage, simAsk } from '../flightScreen.ts';
+import { chainProgress, type ChainId, type ChainStep } from '../flyModel.ts';
+import { UNTIL_TOLD } from '../oldNames.ts';
+import { overFlight } from '../planScreen.ts';
+import type { PlanAsk, Snapshot } from '../state.ts';
+import { ticketShown } from '../ticket.ts';
+import { simComing } from '../viewModel.ts';
+import { calledFor, nameOf, say } from '../wire/names.ts';
+import type { ActivityId } from '../wire/rows.ts';
+import { live } from '../wire/select.ts';
+import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
+import { askSays, lookOf, nameFor, pluginOff, readPress, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import type { StageButton } from './buttons.ts';
+import { countdownOf } from './dialogs.ts';
+import type { StopId } from './linePlace.ts';
+import type { StageSentence, Tone } from './sentence.ts';
+import type { Page } from './values.ts';
+import { isSlow, LONGER, workedFor } from './working.ts';
+
+/** `words` and `press`: why it failed, or what the pilot has to do, and the press for it. */
+export interface SmallStep { name: string; state: StepState; words?: string; press?: AskPress }
+export interface StageStep {
+  /** What it is about: the id of an ask, or its own name. */
+  key: string;
+  /** Its stop; null for one that is asked later in the flight. */
+  stop: StopId | null;
+  act: ActivityId | null;
+  look: Look;
+  sentence: StageSentence | null;
+  activity: Activity | null;
+  /** What hangs under the stop. */
+  steps: SmallStep[];
+  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; copies: Copy[];
+  /** What stands beside it at the same time, each with its own sentence and presses. */
+  also?: StageStep[];
+}
+
+const NO_STEPS: ActivityMap = { steps: [], done: [], yours: [], failed: [], stopped: [], moves: 'nothing' };
+export const TURN = 'Your turn';
+/** The steps in the words of this flight, in the order of the map's. One more than the map has is what the core says at the end. */
+function namesOf(s: Snapshot, act: ActivityId | null): string[] {
+  const callsign = live.callsign(s)?.value ?? live.planCallsign(s), reg = live.registration(s)?.value ?? live.aircraftType(s)?.value, off = nameFor('airline');
+  switch (act) {
+    case 'act.book': return [say('Open {airline}'), callsign ? `Find ${callsign}` : 'Find the flight', 'Open the form', reg ? `Aircraft ${reg}` : 'Aircraft', 'Network and time', 'Check the form', off ? `Booked in ${off}` : 'Booked'];
+    case 'act.plan': return [say('Fill in {planner}'), 'Generate', 'Read the plan'];
+    case 'act.file': return ['Check it against the plan', 'Fill in the form', 'Send', say('{network} has it')];
+    case 'act.tracker': return ['Countdown', say('Press in {tracker}')];
+    case 'act.connect': { const as = live.connect(s)?.callsign ?? callsign; return ['Countdown', 'Connect', as ? `Connected as ${as}` : 'Connected']; }
+    default: return [];
+  }
+}
+/** The one step that waits, failed or stopped. The core does not say at which of its own it was, so it has the action's name. */
+const turnNames: Partial<Record<string, string>> = { robotCheck: 'Show that you are human', signedOut: 'Sign in', chooseAirline: 'Choose the airline', inBrowser: 'Generate in your browser' };
+
+/** What is said while wayPoint is at it. A state that is none of the steps has the core's own line: it works on, and says at what. */
+function working(s: Snapshot, row: ActivityMap | undefined, act: ActivityId | null, at: string | null, line: string): string {
+  const { from, to } = live.start(s) ?? {}, as = live.connect(s)?.callsign ?? live.callsign(s)?.value;
+  if (act === 'act.read') return say('wayPoint reads the plan from {planner}.');
+  if (at === null || !act || !row?.steps.some((x) => x.at.includes(at))) return line;
+  switch (act) {
+    case 'act.book': return from && to ? say(`wayPoint books ${from} to ${to} in {airline}.`) : say('wayPoint books your flight in {airline}.');
+    case 'act.plan': return say(at === 'pressed' ? 'Waiting for {planner}.' : at === 'reading' ? 'wayPoint reads the plan from {planner}.' : '{planner} makes the plan.');
+    case 'act.file': return at === 'pressed' ? say('Sent. wayPoint checks that {network} has it.') : at === 'working' ? say('wayPoint fills in the flight plan at {network}.') : line;
+    case 'act.connect': return at === 'sent' ? say(as ? `{client} connects as ${as}.` : '{client} connects.') : line;
+    default: return line;
+  }
+}
+
+const tones: Record<Look, Tone> = { work: 'working', turn: 'turn', failed: 'failed', stopped: 'caution', next: 'plain' };
+const marks = { failed: 'failed', stopped: 'stopped', turn: 'hand' } as const;
+
+/** The names of today's sentences are fixed ones until its page goes: here they are those of the catalogue. */
+export const renamed = (text: string): string => (['planner', 'airline', 'network'] as const).reduce((t, role) => t.replaceAll(UNTIL_TOLD[role], calledFor(role)), text);
+
+/** With the plugin off the step is the pilot's, and the way to switch it on stands with its presses. */
+function offPress(s: Snapshot, stop: StopId | null, lost: boolean): AskPress[] {
+  const off = stop && pluginOff(s, stop);
+  return off ? [{ press: 'plg.toPlugins', label: `${nameOf(off)} is off: see Plugins`, icon: 'plug', args: { plugin: off }, disabled: lost }] : [];
+}
+
+function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight: string): StageStep {
+  const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), look = lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
+  const { filled = null, ways, copies = [] } = row.presses(c), rest = ways.filter((w): w is AskPress => !!w), at = ask.activity?.at ?? null;
+  const checking = ask.id === 'makePlan' && live.planReadAt(s) === 'checking', booked = ask.window === 'booked', act = works && (checking || booked) ? 'act.read' : row.act;
+  // The plan was asked for and did not come: that is said, and what to do about it after it.
+  const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null;
+  const said = askSays(c, row, filled?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
+  const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
+  const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : unread ?? said.text), second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? (ask.anyway === false ? said.second : undefined) : unread ? [said.text, said.second].filter(Boolean).join(' ') : said.second;
+  // Where it stopped and only the pilot goes on, it is their turn.
+  const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
+  const sentence: StageSentence = {
+    tone: waits ? 'turn' : tones[stands], icon, text, ...(slow ? { second: LONGER } : second && { second }), ...(waits && { tag: TURN }),
+    ...(works && !counts && workedFor(since, live.now(s)) && { time: workedFor(since, live.now(s))! }),
+  };
+  // The press is made, so what is waited for is that the network has it. Only its own data says that it does.
+  const seen = live.filingState(s) === 'seen' ? 'done' : at === 'pressed' ? 'work' : undefined;
+  const activity = act && works ? activityOf(map(act) ?? NO_STEPS, act === 'act.read' ? 'checking' : at, act === 'act.file' ? { 'live.filingState': seen } : {}) : null;
+  const names = namesOf(s, act), all = activity?.steps.length ? [...activity.steps.map((x, i): SmallStep => ({ name: names[i] ?? x.name, state: x.state })), ...names.slice(activity.steps.length).map((name): SmallStep => ({ name, state: 'toCome' }))] : [];
+  const state = stands as 'turn' | 'failed' | 'stopped', does = act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
+  // A countdown is stopped with a button, and at the amber brake Done stands beside the way there.
+  const quiet = ask.countdown ? rest[0] : ask.amber ? rest.find((w) => w.press === 'dis.done') ?? null : null;
+  return {
+    key: ask.id, stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
+    steps: works ? all : [{ name: does ?? ask.title.replace(/\.$/, ''), state, ...(does && does !== text && { words: text }), ...(filled && { press: filled }) }],
+    filled, quiet, ways: [...rest.filter((w) => w !== quiet), ...offPress(s, row.stop, page.lost)], copies,
+  };
+}
+
+/** A plan that is not the flight as it was typed, or a filing that is not the plan. */
+function ofDifference(s: Snapshot, page: Page, flight: string): StageStep | null {
+  const over = overFlight(s), checks = live.checks(s), start = live.start(s), plan = live.plan(s);
+  if (!over) return null;
+  const differs = (id: string) => checks?.some((c) => c.id === id && c.state === 'differs'), stop: StopId = differs('tonights') ? 'plan' : differs('atOrigin') ? 'start' : 'file';
+  const go = (press: string, label: string, icon: string, args: object = {}, disabled = false): AskPress => ({ press, label, icon, args: { flight, ...args }, disabled: page.lost || disabled });
+  const mine = over.actions.map(({ what, words, disabled }): AskPress => {
+    switch (what) {
+      case 'useAirports': return go('dis.useAirports', words, 'route-plane', { requestId: plan!.requestId, from: start!.from, to: start!.to });
+      case 'open': return go('dis.open', renamed(words), 'external');
+      case 'filingRead': return go('dis.filingRead', words, 'refresh', {}, disabled);
+      case 'read': return go('dis.read', words, 'refresh');
+    }
+  });
+  const [filled = null, ...others] = mine, text = renamed(over.title);
+  return {
+    key: 'differs', stop, act: null, look: 'turn', activity: null, quiet: null, filled, ways: others, copies: [],
+    sentence: { tone: 'turn', icon: 'mismatch', text, tag: TURN, ...(over.line && { second: renamed(over.line) }) },
+    steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the filing' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { press: filled }) }],
+  };
+}
+
+/** The countdown to a press in the tracker, and that press. */
+export const trackerSteps: readonly string[] = ['continue', 'refresh', 'next', 'start', 'forward'];
+function ofTracker(s: Snapshot, page: Page): StageStep | null {
+  const step = live.trackerStep(s), count = step && trackerSteps.includes(step) ? countdownOf(s, page.lost) : null;
+  if (!count || count.press !== 'deb.leave') return null;
+  const names = namesOf(s, 'act.tracker'), activity = activityOf(page.acts?.['act.tracker'] ?? NO_STEPS, 'counting')!;
+  return {
+    key: 'tracker', stop: 'start', act: 'act.tracker', look: 'work', activity, steps: activity.steps.map((x, i) => ({ name: names[i], state: x.state })), filled: null, copies: [],
+    sentence: { tone: 'working', icon: 'record', text: count.text.replace(/([^.!?])$/, '$1.'), ...(count.second && { second: count.second }) },
+    quiet: { press: count.press, label: count.label, icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
+  };
+}
+
+const onTheLine: Partial<Record<ChainId, StopId>> = { book: 'book', plan: 'plan', file: 'file', start: 'start', connect: 'connect' };
+/** The steps this flight has, in their order: one that does not apply is not there. */
+export const stepsOf = (s: Snapshot): { stop: StopId; state: ChainStep['state'] }[] => (live.start(s) ? chainProgress(s, '').flatMap(({ id, state }) => (onTheLine[id] ? [{ stop: onTheLine[id], state }] : [])) : []);
+
+/** Nothing is asked: the step that is at work, else the next one. */
+function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
+  const all = stepsOf(s), now = all.find((x) => x.state === 'working' || x.state === 'needs') ?? all.find((x) => x.state === 'waiting') ?? all.at(-1);
+  if (!now) return null;
+  const step = (text: string, more: Partial<StageStep> = {}): StageStep => ({
+    key: 'chain', stop: now.stop, act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: offPress(s, now.stop, page.lost), copies: [], sentence: { tone: 'plain', icon: 'stage-prepare', text }, ...more,
+  });
+  if (live.planReadAt(s) === 'checking') return reads(s, page.acts, step('', { stop: 'plan' }));
+  if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading. Nothing for you now.' : 'No aircraft in the sim yet.');
+  if (live.planReadAt(s) === 'failed' && !live.plan(s)) return notRead(s, page, flight, step('', { stop: 'plan' }));
+  return step('Nothing for you now.');
+}
+const reads = (s: Snapshot, acts: Activities | undefined, step: StageStep): StageStep => {
+  const activity = activityOf(acts?.['act.read'] ?? NO_STEPS, 'checking')!;
+  return { ...step, act: 'act.read', look: 'work', activity, steps: activity.steps, filled: null, sentence: { tone: 'working', icon: 'route-plane', text: working(s, undefined, 'act.read', null, '') } };
+};
+const notRead = (s: Snapshot, page: Page, flight: string, step: StageStep): StageStep => {
+  const filled = readPress({ flight, lost: page.lost }), text = live.planRead(s)?.message ?? 'The plan could not be read.';
+  return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', words: text, press: filled }], filled, sentence: { tone: 'failed', icon: 'failed', text } };
+};
+
+/** The page's own ask, while no sim runs. */
+const ofSim = (item: AskItem, flight: string): StageStep => {
+  const { stop, icon, second, later } = simAskRow;
+  return {
+    key: item.id, stop, act: null, look: 'turn', activity: null, steps: [{ name: item.title, state: 'turn' }], filled: null, quiet: null, copies: [], sentence: { tone: 'turn', icon, text: `${item.title}.`, second, tag: TURN },
+    ways: [{ press: 'dis.later', label: later, icon: 'skipped', args: { flight }, disabled: false }],
+  };
+};
+
+/** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
+function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
+  const none: StageStep = { key: 'plan', stop: 'plan', act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: [], copies: [], sentence: null };
+  if (ticketShown(s)) return ofChain(s, page, flight);
+  if (live.planReadAt(s) === 'checking') return reads(s, page.acts, none);
+  if (live.planReadAt(s) === 'failed') return notRead(s, page, flight, none);
+  const idle = live.trackerIdle(s);
+  return idle ? { ...none, key: 'idle', stop: null, look: 'turn', sentence: { tone: 'turn', icon: 'record', text: idle, tag: TURN } } : null;
+}
+
+/**
+ * What is in front, and what stands beside it: the countdown in the tracker, the ask that counts down, the ask the pilot brought forward,
+ * what differs, and the ask that is due. None takes the place of another: each keeps its sentence and its own presses.
+ */
+export function stepOf(s: Snapshot, page: Page): StageStep | null {
+  const flight = live.flightId(s);
+  if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
+  const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
+  const asked = item ? (item.ask ? ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight) : ofSim(item, flight)) : null, plain = asked || !before ? null : unasked(s, page, flight);
+  const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
+  // With no press of its own the difference stands after the ask, whose presses are the way on.
+  const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);
+  const all = [tracker, ...(last ? [asked, differs] : [differs, asked])].filter((x) => x !== null);
+  // Nothing is asked, so only a read that failed or runs is said beside another.
+  if (plain && (all.length === 0 || plain.act === 'act.read')) all.push(plain);
+  const [first, ...also] = all;
+  return first ? { ...first, ...(also.length > 0 && { also }) } : null;
+}
+
+/** The step's word, large. */
+export const words: Record<StopId, string> = { book: 'Booking', plan: 'Planning', file: 'Filing', start: 'Starting', connect: 'Connecting' };
+/** For the press map: every press of a step, once. */
+export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step, ...(step.also ?? [])].flatMap((x) => [x.filled, x.quiet, ...x.ways]).filter((p) => p !== null) : []);
+export const askStop = (s: Snapshot, item: AskItem) => stepOfAsk(item, live.start(s)?.scenario);
