@@ -2,6 +2,6 @@
 export function saidWrong(text) {
   const wrong = [];
   if (/\bHi [^,\n]+,/.test(text)) wrong.push('a name in the greeting');
-  if (/\b[a-z]:[\\/]|[\\/]Users[\\/]/i.test(text)) wrong.push('a path of this PC');
+  if (/\b[a-z]:[\\/]|\\\\\w|[\\/](Users|home)[\\/]/i.test(text)) wrong.push('a path of this PC');
   return wrong;
 }
