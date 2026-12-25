@@ -24,7 +24,7 @@ import flows from '../../../../../../design-system/line/scenes/flows.json';
 type App = Omit<ListedApp, 'link' | 'more' | 'open'> & { says: string[]; rows: Setting[]; link?: SettingPress };
 type Step = Omit<ListedStep, 'link' | 'open' | 'children'> & { says: string[]; rows: Setting[]; apps?: App[]; link?: SettingPress };
 interface Drawn {
-  title: string; places: Place[]; place: 'pc' | 'device'; header: HeaderProps;
+  title: string; about?: string; places: Place[]; place: 'pc' | 'device'; header: HeaderProps;
   head: { ways: SelectOption[]; way: string; nets: [Option, Option] | null; net: string };
   flow: { does: string; of: string; yours: string; flown?: string; steps: Step[]; after: Setting[] };
   step?: string; app?: string; found?: { id: string; name: string }[];
@@ -37,7 +37,7 @@ const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list
 const link = (l?: SettingPress) => l && { text: l.text, name: l.name, press: l.press, onPress: none };
 
 export default function Scene({ view = 'line' }: { view?: string }) {
-  const { title, places, place, header, head, flow, step, app, found } = all[view], way = head.ways.find((w) => w.id === head.way)!;
+  const { title, about, places, place, header, head, flow, step, app, found } = all[view], way = head.ways.find((w) => w.id === head.way)!;
   // The open step is in view, as the pilot has it who has just opened it.
   useLayoutEffect(() => {
     const at = document.querySelector(app ? `[data-opens="${app}"]` : `[data-step="${step}"]`), page = document.querySelector('.wl-app-shell__page');
@@ -52,7 +52,7 @@ export default function Scene({ view = 'line' }: { view?: string }) {
   );
   return (
     <div className="wl-root">
-      <AppShell title={title} place={place} nav={<NavRail places={places} value="flows" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
+      <AppShell title={title} about={about} place={place} nav={<NavRail places={places} value="flows" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} />}>
         <div className="wl-page-flows">
           <div className="wl-page-flows__head">
             <ValueGrid lead={<LeadValue wire="flows.count" label="wayPoint does" figure={flow.does} unit={flow.of} />} />

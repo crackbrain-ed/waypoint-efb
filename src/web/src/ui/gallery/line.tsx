@@ -16,7 +16,7 @@ export function measure(hangs = false): string[] {
   if (!line) return ['no line is drawn'];
   const room = line.getBoundingClientRect(), fade = room.width < 600 ? 32 : 64, faded = (name: string) => line.style.getPropertyValue(name) !== '0%';
   const left = room.left + (faded('--wl-line-in') ? fade : 0), right = room.right - (faded('--wl-line-out') ? fade : 0);
-  const words = boxes('.wl-line text'), aircraft = boxes('.wl-aircraft'), list = boxes('.wl-line__steps'), marks = boxes('.wl-line-node__mark'), all = [...words, ...aircraft, ...list, ...marks];
+  const words = boxes('.wl-line text'), aircraft = boxes('.wl-line .wl-aircraft'), list = boxes('.wl-line__steps'), marks = boxes('.wl-line-node__mark'), all = [...words, ...aircraft, ...list, ...marks];
   for (const { name, box } of [...all, ...boxes('.wl-line__start')]) {
     if (box.left < left - 1 || box.right > right + 1) wrong.push(`${name} stands in the faded end or outside of the line`);
     if (box.top < room.top - 1 || (box.bottom > room.bottom + 1 && !(hangs && name === 'the steps'))) wrong.push(`${name} stands outside of the line's height`);
