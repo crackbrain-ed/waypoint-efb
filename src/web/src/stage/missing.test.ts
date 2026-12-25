@@ -333,3 +333,24 @@ test('risk 2: a lost connection keeps its sentence and Reconnect beside what is 
   assert.deepEqual(pressesOf(d), pressesOf(was));
   assert.equal(draw(unsaved(at('planWaits')), gone).step?.questions, undefined);
 });
+
+test('a silent or paused sim takes no sentence of a time away, and without the sim nobody is said to be watched', () => {
+  const said = (s: Snapshot) => (stageModel(s, { lost: false, last: null }) as StageDrawing).sentence!;
+  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
+    const [s, lost] = view();
+    if (lost || !s.flight!.away || s.flight!.away.step === 'away' || !stageModel(s, { lost: false, last: null }).built) continue;
+    const before = said(s), m = stageModel(silence(view()[0]), { lost: false, last: null }) as StageDrawing;
+    const all = m.step?.questions?.map((q) => q.sentence) ?? [m.sentence!];
+    assert.ok(all.some((x) => x.text === before.text), name);
+    assert.ok(all.some((x) => /No data from MSFS for 2 min\./.test(`${x.text} ${x.second ?? ''}`)), `${name}: the silence is said too`);
+    const held = view()[0];
+    held.sim.state = 'paused';
+    const paused = stageModel(held, { lost: false, last: null }) as StageDrawing, both = paused.step?.questions?.map((q) => q.sentence) ?? [paused.sentence!];
+    assert.ok(both.some((x) => x.text === before.text) && both.some((x) => /Sim paused\./.test(`${x.text} ${x.second ?? ''}`)), `${name}, paused`);
+  }
+  assert.match(said(silence(awayViews.stayOff()[0])).text, /You chose to stay off\.$/);
+  for (const [s, why] of [[silence(at('away')), /No data from MSFS for 2 min\./], [simOff(at('away')), /Sim not connected\./]] as const) {
+    assert.equal(said(s).text, "wayPoint can't tell when to call you back.");
+    assert.match(said(s).second!, why);
+  }
+});

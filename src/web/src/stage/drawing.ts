@@ -50,7 +50,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   const both = !!wrong && !!rest && (off || rest.tone === 'turn');
   const over = page.lost ? [] : [...(off && call && clear ? [question('call', call.sentence, [clear])] : []), ...(both ? [question('trouble', wrong!)] : [])];
   return {
-    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, both ? rest : wrong ?? rest),
+    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, both ? rest : wrong ?? rest, !!away),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
     list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
