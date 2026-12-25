@@ -9,8 +9,8 @@ public sealed record GoalChoice(string? Id, double? From = null, double? To = nu
 /// <summary>The focus goals that have a measure, and wayPoint's own pick.</summary>
 public static class FocusGoals
 {
-    public const string Stable = "stable", Rate = "rate", Descent = "descent", Pushback = "pushback";
-    public static IReadOnlyList<string> Choices { get; } = [Stable, Rate, Descent, Pushback];
+    public const string Stable = "stable", Touchdown = "touchdown", Rate = "rate", Descent = "descent", Pushback = "pushback";
+    public static IReadOnlyList<string> Choices { get; } = [Stable, Touchdown, Rate, Descent, Pushback];
     /// <summary>Never the softest landing: each band has its floor.</summary>
     public static IReadOnlyList<BandView> Bands { get; } = [new(100, 300), new(100, 250), new(150, 300), new(150, 250)];
     /// <summary>The topics a note can be muted by: the "try" notes.</summary>
@@ -23,6 +23,7 @@ public static class FocusGoals
         return goal.Id switch
         {
             Stable => row.Stable1000,
+            Touchdown => Insights.Touchdown.IsSoftOrGood(row.Touchdown.Word),
             Rate => row.Rate is { } rate && goal is { From: { } from, To: { } to } ? rate >= from && rate <= to : null,
             Descent => flight.Metric("flight.topOfDescent") is { } top && flight.Metric("flight.topOfDescentPlan") is { } plan
                 ? Math.Abs(top - plan) <= InsightsRules.DescentMinutes : null,
@@ -38,17 +39,18 @@ public static class FocusGoals
 
     /// <summary>
     /// From the flights up to the last full multiple of 20, so it stays put for 20 flights: the measure least often
-    /// met, among those judged five times in the last 20 of them. Pushback is a fact, never picked.
+    /// met, among those judged five times in the last 20 of them. Pushback is a fact, never picked; nor is
+    /// a band of the landing rate, which stays the pilot's own choice.
     /// </summary>
     /// <param name="rows">Oldest first.</param>
-    public static GoalChoice? Suggest(IReadOnlyList<BookRow> rows, ScoreDraft draft)
+    public static GoalChoice? Suggest(IReadOnlyList<BookRow> rows)
     {
         var stretch = rows.Count / InsightsRules.GoalFlights * InsightsRules.GoalFlights;
         if (stretch == 0) return null;
         var last = rows.Take(stretch).TakeLast(InsightsRules.Last).ToList();
         GoalChoice? lowest = null;
         var share = double.MaxValue;
-        foreach (var goal in new GoalChoice[] { new(Stable), new(Rate, draft.BandFromFpm, draft.BandToFpm), new(Descent) })
+        foreach (var goal in new GoalChoice[] { new(Stable), new(Touchdown), new(Descent) })
         {
             var judged = last.Select(r => Judge(goal, r)).OfType<bool>().ToList();
             if (judged.Count < InsightsRules.GoalWindow) continue;
@@ -75,7 +77,7 @@ public static class FocusGoals
         var chosen = stored.Where(r => r.Kind == "goal" && Choices.Contains(r.Topic))
             .Select(r => new GoalChoice(r.Topic, r.BandFrom, r.BandTo)).ToList();
         var goals = !open ? [] : chosen.Count > 0 ? chosen
-            : Suggest(rows, draft) is { } picked ? [picked] : [];
+            : Suggest(rows) is { } picked ? [picked] : [];
         var latest = rows.Count == 0 ? null : rows[^1].Flight;
         var notes = latest is null ? [] : CoachNotes.From(latest.Metrics, FlightScores.Gates(latest.Metrics, draft), [], draft, muted);
         GoalView Goal(GoalChoice goal)

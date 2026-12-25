@@ -181,7 +181,7 @@ public sealed class DebriefSessionTests : IDisposable
         var debrief = Debrief(session, "tonight");
         Assert.Equal(("scored", 4), (debrief.Landing!.State, debrief.Type!.Number));
         Assert.NotNull(debrief.Landing.Number);
-        Assert.Equal(("draft 1", 100d, 300d), (debrief.Method, debrief.Band!.From, debrief.Band.To));
+        Assert.Equal(("draft 2", 100d, 300d), (debrief.Method, debrief.Band!.From, debrief.Band.To));
         Assert.Equal(["inBand", "slowEarlier"], debrief.Notes.Select(n => n.Topic));
         Assert.Equal(before, Json(Debrief(session, "f1")));
     }

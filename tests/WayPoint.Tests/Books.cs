@@ -16,7 +16,7 @@ internal static class Books
 
     /// <summary>A flight of 60 block minutes with a Start 40 minutes before off blocks.</summary>
     public static BookRow Row(int day, string? from = "XEXA", string? to = "XEXB", double? rate = 150, bool? stable = true,
-        string? type = "XTWN", int? score = null, string? registration = "X-EXMP", string? scenario = "justFly")
+        string? type = "XTWN", int? score = null, string? registration = "X-EXMP", string? scenario = "justFly", double? g = null)
     {
         var at = Day0.AddDays(day);
         var off = at.AddMinutes(40);
@@ -24,7 +24,7 @@ internal static class Books
         {
             Id = "f" + day, At = at, FirstSampleAt = at, Departure = from, Destination = to, Type = type, Registration = registration,
             Scenario = scenario, On = scenario is null ? FlightPlugins.None : Roles.Of(scenario), StartAt = at, OffBlocks = off, TakeOff = off.AddMinutes(8), Landed = off.AddMinutes(55),
-            OnBlocks = off.AddMinutes(60), Metrics = [Told("landing.rate", rate)],
+            OnBlocks = off.AddMinutes(60), Metrics = g is null ? [Told("landing.rate", rate)] : [Told("landing.rate", rate), Told("landing.g", g)],
             Gates = [new(1000, stable, null, []), new(500, stable, null, [])],
         };
         return new(flight)

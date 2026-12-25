@@ -8,7 +8,7 @@ const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 // ---- The last flight
 
 const PARTS: Partial<Record<PartId, string>> = {
-  stable: 'Stable at the gates', rate: 'Landing rate in band', attitude: 'Pitch, bank and G', aiming: 'Touchdown point',
+  stable: 'Stable at the gates', touchdown: 'Touchdown', attitude: 'Pitch and bank', aiming: 'Touchdown point',
 };
 export const NO_RUNWAY = 'Not measured yet: wayPoint has no runway data';
 
@@ -49,6 +49,7 @@ function clause(line: string | null | undefined, name: string): string | null {
 export function answers(d: Debrief): Answer[] {
   const rate = metric(d, 'landing.rate'), air = metric(d, 'flight.airTime');
   const landing = rate === null ? null : clause(d.words?.landing, 'Landing');
+  const word = d.figures.touchdown?.word;
   const time = air === null ? null : clause(d.words?.airTime, 'Air time');
   const [high, low] = [1000, 500].map((feet) => d.gates.find((g) => g.feet === feet)?.stable ?? null);
   const stable: Pick<Answer, 'value' | 'flag' | 'tone'> = high === true
@@ -59,7 +60,7 @@ export function answers(d: Debrief): Answer[] {
         : { value: null, flag: null, tone: null };
   const minutes = air === null ? 0 : Math.round(air);
   return [
-    { name: 'Landing', value: rate === null ? null : numberText(rate), unit: 'ft/min', flag: landing, tone: landing?.startsWith('in ') ? 'ok' : null, none: 'Not recorded' },
+    { name: 'Landing', value: rate === null ? null : numberText(rate), unit: 'ft/min', flag: landing, tone: landing?.startsWith('in ') && word !== 'firm' && word !== 'hard' ? 'ok' : null, none: 'Not recorded' },
     { name: 'Stable', words: true, ...stable, none: 'Not judged' },
     {
       name: 'Air time', value: air === null ? null : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`, unit: 'h',
@@ -145,6 +146,7 @@ export const kicker = (row: LogRow, d: Debrief | null, today: string) => [
 const NOTES: Record<NoteTopic, (note: Note) => string> = {
   goAround: () => 'A go-around is a good decision, not a failure.',
   stableBoth: (n) => (n.count === null ? 'Stable at both gates.' : `Stable at both gates, ${n.count} in a row now.`),
+  // The core sends this run only for a landing without a G: beside one with a G stands the run by the G alone.
   inBand: (n) => (n.history === 'streak' ? `${n.count} landings in a row in your band.` : 'Landing in your band.'),
   slowEarlier: () => 'Slow a little earlier, before the glide path.',
   descentLate: () => 'Start down at the planned point.',
