@@ -345,8 +345,8 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
     const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
-    // While away the dotted line alone says that nobody is online, where the word has no room beside the place to be back by.
-    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? ((hanging && isWarning(s.kind)) || (p.away && s.kind === 'aheadNoAtc') ? null : clear[0] ?? tries[0]);
+    // While away the dotted line alone says that nobody is online, where the word has no room beside the place to be back by or the small steps.
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? ((hanging && isWarning(s.kind)) || ((hanging || p.away) && s.kind === 'aheadNoAtc') ? null : clear[0] ?? tries[0]);
     if (!at) return;
     taken.push(boxOf(at));
     stretches.set(i, at);
