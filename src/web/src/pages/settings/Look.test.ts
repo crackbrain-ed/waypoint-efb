@@ -299,13 +299,13 @@ test('risk 4: only pictures of this PC are drawn: those that ship, and those the
   o.end();
 });
 
-test('risk 7: each picture is measured once, on a canvas of 1280 by 800', async () => {
+test('risk 7: each picture is measured once, as wide as a screen', async () => {
   const o = await openLook({ look: { own: [own(7)], picture: own(7) } });
   slide(o.range('look-show'), [12, 13]);
   await tick();
   await theme('light');
   assert.equal(measured.filter((m) => m.src.includes(uuid(7))).length, 1);
-  assert.ok(measured.every(({ width, height }) => width === 1280 && height === 800));
+  assert.ok(measured.every(({ width }) => width === 2560));
   o.end();
 });
 
@@ -371,7 +371,7 @@ test('the page of a flight: over a picture no city is drawn, the booked aircraft
   const cruise = load('vatsim-cruise');
   const cities = async (look: Parameters<typeof told>[1]) => {
     const { page, end } = await openLine(told(cruise, look), { wallpaper: async () => new Blob(['x'], { type: 'image/jpeg' }) });
-    for (let i = 0; i < 6; i++) await tick();
+    for (let i = 0; i < 20; i++) await tick();
     const seen = [page.all('.wl-city-backdrop').length > 0, page.all('.wl-sky-ground__picture').map((i) => i.getAttribute('src')!.slice(0, 18))] as const;
     end();
     return seen;
@@ -386,14 +386,14 @@ test('the page of a flight: over a picture no city is drawn, the booked aircraft
 test('risk 1: another aircraft in the picture comes with its own light: how much shows never falls while it is measured', async () => {
   const flight = load('vatsim-cruise'), look = { picture: 'autumn-hills' }, { page, end } = await openLine(told(flight, look), {});
   const share = () => Math.round(100 * (1 - Number(page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil')))), src = () => page.find('.wl-sky-ground__picture').getAttribute('src')!;
-  for (let i = 0; i < 8; i++) await tick();
+  for (let i = 0; i < 20; i++) await tick();
   const before = src(), steady = share(), seen: number[] = [];
   assert.ok(before.startsWith('data:') && steady > 6, `${steady} %`);
   Object.assign(slow, { of: 'data:', ms: 60 });
   const { plan, values } = flight.flight!, code = values?.aircraftType?.value ?? plan!.aircraftIcao, type = { source: 'pilot', value: code === 'A320' ? 'B738' : 'A320' };
   const other = { ...flight, flight: { ...flight.flight!, values: { ...values, aircraftType: { ...values?.aircraftType, ...type } } } } as typeof flight;
   act(() => page.update(told(other, look)));
-  for (let i = 0; i < 20; i++) { await wait(10); seen.push(share()); }
+  for (let i = 0; i < 40; i++) { await wait(10); seen.push(share()); }
   Object.assign(slow, { of: '', ms: 0 });
   assert.notEqual(src(), before, 'the other aircraft is there');
   assert.deepEqual([...new Set(seen)], [steady]);

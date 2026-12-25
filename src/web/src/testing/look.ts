@@ -17,6 +17,8 @@ export const slow: { of: string; ms: number } = { of: '', ms: 0 };
 /** Pictures load, and a canvas reads the light the test gave them, by a part of their address. Any other picture is grey. */
 export function lit(lights: Lights): void {
   measured.length = 0;
+  /** A picture is read in many pieces, all of them alike here. */
+  const pieces = new Map<string, Uint8ClampedArray>();
   Object.defineProperty(window, 'Image', { configurable: true, value: class {
     onload?: () => void; onerror?: () => void; at = '';
     get src() { return this.at; }
@@ -25,11 +27,15 @@ export function lit(lights: Lights): void {
   window.HTMLCanvasElement.prototype.getContext = function getContext(this: HTMLCanvasElement) {
     let src = '';
     return {
-      drawImage: (image: { src?: string }) => { src = image.src ?? ''; if (src) measured.push({ src, width: this.width, height: this.height }); }, fillRect: () => {},
+      drawImage: (image: { src?: string }) => { src = image.src ?? ''; if (src && src !== measured.at(-1)?.src) measured.push({ src, width: this.width, height: this.height }); }, fillRect: () => {}, createImageData: (width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4) }), putImageData: () => {},
       getImageData: (_: number, __: number, width: number, height: number) => {
         const light = Object.entries(lights).find(([part]) => src.includes(part))?.[1] ?? [[128, 128, 128]];
         if (light === 'refused') throw new Error('tainted');
-        return { data: Uint8ClampedArray.from({ length: width * height * 4 }, (_x, i) => (i % 4 === 3 ? 255 : light[Math.floor(((i >> 2) % width) / (width / light.length))][i % 4])) };
+        const piece = `${width} ${height} ${JSON.stringify(light)}`, had = pieces.get(piece);
+        if (had) return { data: had };
+        const data = Uint8ClampedArray.from({ length: width * height * 4 }, (_x, i) => (i % 4 === 3 ? 255 : light[Math.floor(((i >> 2) % width) / (width / light.length))][i % 4]));
+        pieces.set(piece, data);
+        return { data };
       },
     };
   } as never;
@@ -57,7 +63,8 @@ export async function openLook({ look = {}, view: more, snapshot = load('start-e
     return blob;
   };
   const opened = await openSettings({ snapshot: first, holds: holds?.(view, first) ?? core(view, undefined, first, device), lock: { here: device ? 'device' : 'pc' }, lost, wallpaper: picture, wallpaperThumb: picture });
-  for (let i = 0; i < 5; i++) await tick();
+  // A picture is read in pieces, with a pause after each.
+  for (let i = 0; i < 20; i++) await tick();
   let now = look;
   const { page, holds: held, sent } = opened;
   return {

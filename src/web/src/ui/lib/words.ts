@@ -6,13 +6,15 @@ export interface Area { left: number; top: number; right: number; bottom: number
 /** What is only heard; the drawn sky, stars and weather, which have no words of their own; and what runs along the line or around the aircraft, which count themselves. */
 const UNSEEN = '.wl-said, .wl-app-shell__pictures, .wl-sun-mark__stars, .wl-conditions, .wl-line-activity__dot, .wl-line-activity__ring, defs, style, script, template';
 /** The one drawing as wide as the page. It is taken part by part; any other drawing counts whole. */
-const LINE = '.wl-line', ALONG = '.wl-line__path, .wl-stretch__path, .wl-line-activity__route', WHOLE = 'text, .wl-aircraft';
+const LINE = '.wl-line', ALONG = '.wl-line__path, .wl-stretch__path, .wl-line-activity__route', WHOLE = 'text, .wl-aircraft', DRIFTS = '.wl-wind-arrow';
 /** What draws by itself: what stands in it is no text of the page. */
 const DRAWN = /^(svg|canvas|img|input|textarea|select|video)$/i;
 /** So far apart are the points a long line is taken by. */
 const STEP = 12;
 /** What stands on the line glides from one reading to the next. It has so much more room around it, and as long as nothing has moved by more it is not measured again. */
 const GLIDE = 8, NEAR = 6;
+/** A sign may turn. It has the room that one of 24 or of 36 pixels takes when it does, so that it stands the same at every moment. */
+const TURNS = [34, 51];
 
 /** How far something can be moved by scrolling, and what cuts it off. */
 interface Room { cut: Area; up: number; down: number; left: number; right: number }
@@ -52,7 +54,11 @@ export function wordsIn(root: Element, beside: Element): Area[] {
     for (const part of at.children) {
       if (part.matches(UNSEEN)) continue;
       if (part.matches(ALONG)) along(part as SVGPathElement, room);
-      else if (part.tagName === 'g' && !part.matches(WHOLE)) line(part, room);
+      else if (part.matches(DRIFTS)) {
+        // What it holds goes to and fro: its place is the one it was given.
+        const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((name) => Number(part.getAttribute(name))), from = (part as SVGElement).ownerSVGElement!.getBoundingClientRect();
+        near({ left: from.left + x, top: from.top + y, right: from.left + x + width, bottom: from.top + y + height }, room);
+      } else if (part.tagName === 'g' && !part.matches(WHOLE)) line(part, room);
       else near(part.getBoundingClientRect(), room);
     }
   };
@@ -68,6 +74,12 @@ export function wordsIn(root: Element, beside: Element): Area[] {
       up: room.up + (y && y - one.scrollTop), down: room.down + (y && one.scrollTop), left: room.left + (x && x - one.scrollLeft), right: room.right + (x && one.scrollLeft),
     };
   };
+  const sign = (at: DOMRect, room: Room) => {
+    const turns = TURNS.find((most) => at.width <= most && at.height <= most);
+    if (!at.width || !at.height || !turns) return add(at, room);
+    const x = (at.left + at.right) / 2, y = (at.top + at.bottom) / 2, half = turns / 2;
+    add({ left: x - half, top: y - half, right: x + half, bottom: y + half }, room);
+  };
   const walk = (one: Element, room: Room) => {
     for (const child of one.childNodes) {
       if (child.nodeType === 3) {
@@ -79,7 +91,7 @@ export function wordsIn(root: Element, beside: Element): Area[] {
         if (at.matches(UNSEEN)) continue;
         if (at.matches(LINE)) line(at, room);
         // A part with nothing in it is a mark: a switch, a bar, a dot.
-        else if (DRAWN.test(at.tagName) || !at.firstChild) add(at.getBoundingClientRect(), room);
+        else if (DRAWN.test(at.tagName) || !at.firstChild) sign(at.getBoundingClientRect(), room);
         else walk(at, roomIn(at, room));
       }
     }

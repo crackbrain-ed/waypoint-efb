@@ -14,7 +14,7 @@ import { check as rowsOf } from './settings.tsx';
  * one still being read, a file that was refused, one being read, and a phone. The rows were worked out once for each theme;
  * pages/settings/lookScene.test.ts holds them to the page. The pictures are the gallery's own.
  */
-interface Drawn { rows: Setting[]; behind: { picture: string; veil: number; tint: [number, number, number] | null } | null; boxes: string | null; says: string | null }
+interface Drawn { rows: Setting[]; behind: { picture: string; veil: number; words: number; tint: [number, number, number] | null } | null; boxes: string | null; says: string | null }
 const PICTURES: Record<string, string> = { bright, dark, evening, morning };
 const all = JSON.parse(JSON.stringify(look).replace(/\{(bright|dark|evening|morning)\}/g, (_, name: string) => PICTURES[name])) as Record<string, Record<'dark' | 'light', Drawn>>;
 export const views = Object.keys(all);
@@ -27,7 +27,7 @@ export default function Scene({ view = 'sky' }: { view?: string }) {
   const { rows, behind, boxes, says } = all[view][useSyncExternalStore(() => () => {}, theme)], at = rows.find((r) => r.pictures)!.key;
   return (
     <div style={{ ['--wl-color-box' as string]: boxes ?? undefined }}>
-      <Page time="day" place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind ? { src: PICTURES[behind.picture], veil: behind.veil, tint: behind.tint } : undefined}>
+      <Page time="day" place="settings" clock="09:50Z" net={['notYet', 'Not online yet', 'Not online']} picture={behind ? { src: PICTURES[behind.picture], veil: behind.veil, words: behind.words, tint: behind.tint } : undefined}>
         <RowGroup title="Look"><SettingRows rows={rows} said={says ? { key: at, text: says } : null} words={{ saving: LIST.reading, saved: LIST.reading }} onPress={none} /></RowGroup>
       </Page>
     </div>

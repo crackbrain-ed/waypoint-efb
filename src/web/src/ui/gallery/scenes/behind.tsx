@@ -23,7 +23,7 @@ export const pages: Record<string, () => ReactNode> = {
 };
 const PICTURES: Record<string, string> = { bright, dark, busy };
 /** How much of each picture shows behind the words, in percent, as the page works it out of its light (stage/behind.test.ts). */
-export const BEHIND: Record<string, Record<'dark' | 'light', number>> = { bright: { dark: 5, light: 60 }, dark: { dark: 60, light: 7 }, busy: { dark: 5, light: 6 } };
+export const BEHIND: Record<string, Record<'dark' | 'light', number>> = { bright: { dark: 5, light: 60 }, dark: { dark: 60, light: 6 }, busy: { dark: 5, light: 6 } };
 export const MOST = 60;
 
 export const views = Object.keys(pages).flatMap((page) => Object.keys(PICTURES).map((picture) => `${page}-${picture}`));

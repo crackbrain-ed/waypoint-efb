@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { skyAt } from '../sky.ts';
 import type { WallpaperTint } from '../state.ts';
-import { endsOf, HIGH, WIDE } from '../wire/pictureLight.ts';
+import { endsOf } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
-import { contrast, GROUND, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { contrast, GROUND, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
 const themes = ['dark', 'light'] as const, tints = ['theme', ...Object.keys(TINTS)] as WallpaperTint[];
@@ -57,6 +57,7 @@ test('risk 1: over white, black, a chequered picture and 200 by chance every wor
   }
 });
 
+const [WIDE, HIGH] = [1280, 800];
 /** A picture as it is drawn for measuring, with one thing in it. */
 const drawn = (ground: Colour, thing: Colour, at: (x: number, y: number) => boolean) => {
   const all = new Uint8ClampedArray(WIDE * HIGH * 4);
@@ -84,6 +85,18 @@ test('a picture nobody has measured is taken for the worst, and never shows more
   const white = [[255, 255, 255]] as const, black = [[0, 0, 0]] as const;
   assert.deepEqual([showLimit(white, 'dark'), showLimit(white, 'light'), showLimit(black, 'dark'), showLimit(black, 'light')], [5, 60, 60, 6]);
   assert.deepEqual([showLimit(null, 'dark'), showLimit(null, 'light')], [5, 6]);
+});
+
+test('F8.3: the fainter line ahead keeps 3 to 1 at the limit, over white and black, at every height of the sun', () => {
+  const plain = /__path--ahead \{[^}]*opacity: var\(--wl-line-ahead, ([\d.]+)\)/.exec(readFileSync(new URL('../../../../design-system/line/components/line.css', import.meta.url), 'utf8'))![1];
+  assert.equal(LINE_AHEAD.dark, Number(plain));
+  for (const theme of themes) for (const tint of tints) for (const end of [[255, 255, 255], [0, 0, 0]] as Colour[]) {
+    const colour = tintOf(tint, theme), limit = showLimit([end], theme, colour);
+    for (let sun = -18; sun <= 12; sun++) for (const y of [0, 0.28, 0.5, 0.62, 1]) {
+      const sky = skyAt(theme, sun)!, over = (c: Colour) => (colour ? mix(c, colour, TINT) : c), ground = mix(mix(over(sky.sky), over(sky.ground), toneAt(y)), end, limit / 100);
+      assert.ok(contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= 3, `${theme}, ${tint}, ${end[0]}, ${sun}`);
+    }
+  }
 });
 
 test('risk 2: a saved strength shows as much as today, and one over the limit is drawn at the limit', () => {
