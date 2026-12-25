@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
@@ -238,24 +239,21 @@ internal sealed class SplashFont : IDisposable
 {
     public const string Regular = "B612-Regular.ttf", Bold = "B612-Bold.ttf";
     private readonly PrivateFontCollection _own = new();
-    private readonly List<IntPtr> _memory = [];
+    /// <summary>
+    /// The program's own two files, read once and kept to its end: GDI+ remembers a font by its place in memory, and would
+    /// take another file at the same place for the one before it.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, (IntPtr At, int Length)> Kept = new();
 
     /// <param name="open">Gives a font file by its name; null is the program's own.</param>
     public SplashFont(Func<string, Stream?>? open = null)
     {
-        open ??= name => typeof(SplashFont).Assembly.GetManifestResourceStream(name);
         try
         {
             foreach (var name in new[] { Regular, Bold })
             {
-                using var file = open(name) ?? throw new FileNotFoundException(name);
-                var bytes = new byte[file.Length];
-                file.ReadExactly(bytes);
-                var memory = Marshal.AllocCoTaskMem(bytes.Length);
-                // Kept until the end: Windows reads the font from here.
-                _memory.Add(memory);
-                Marshal.Copy(bytes, 0, memory, bytes.Length);
-                _own.AddMemoryFont(memory, bytes.Length);
+                var (at, length) = open is null ? Kept.GetOrAdd(name, n => Copied(typeof(SplashFont).Assembly.GetManifestResourceStream(n))) : Copied(open(name));
+                _own.AddMemoryFont(at, length);
             }
             Family = _own.Families.Single(f => f.IsStyleAvailable(FontStyle.Regular) && f.IsStyleAvailable(FontStyle.Bold));
         }
@@ -263,6 +261,16 @@ internal sealed class SplashFont : IDisposable
         catch (Exception) { Family = SystemFonts.MessageBoxFont!.FontFamily; }
         Words = [.. SplashDrawing.Stops.Select(s => Outline(s.Word, FontStyle.Regular, SplashDrawing.WordSize, s.At.X, s.Baseline)),
             Outline(SplashDrawing.Name, FontStyle.Bold, SplashDrawing.NameSize, SplashDrawing.Mark.X, SplashDrawing.NameBaseline)];
+    }
+
+    private static (IntPtr At, int Length) Copied(Stream? font)
+    {
+        using var file = font ?? throw new FileNotFoundException();
+        var bytes = new byte[file.Length];
+        file.ReadExactly(bytes);
+        var memory = Marshal.AllocCoTaskMem(bytes.Length);
+        Marshal.Copy(bytes, 0, memory, bytes.Length);
+        return (memory, bytes.Length);
     }
 
     public FontFamily Family { get; }
@@ -284,7 +292,5 @@ internal sealed class SplashFont : IDisposable
     {
         foreach (var word in Words) word.Dispose();
         _own.Dispose();
-        foreach (var memory in _memory) Marshal.FreeCoTaskMem(memory);
-        _memory.Clear();
     }
 }

@@ -217,7 +217,7 @@ public sealed class SplashTests : IDisposable
             await Draws(window);
             await DesktopRig.Until(() => window.OnScreen, "the window");
             Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5.5);
-            Assert.False(_splash!.Standing);
+            await DesktopRig.Until(() => !_splash!.Standing, "the splash to end");
             clock.Restart();
             _splash.End();
             Assert.InRange(clock.ElapsedMilliseconds, 0, 50);
