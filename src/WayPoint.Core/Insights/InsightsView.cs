@@ -24,19 +24,25 @@ public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, F
 {
     /// <summary>The debrief of the newest flight in the logbook. Null without a flight, and when that one can't be read.</summary>
     public DebriefView? Latest { get; init; }
-    /// <summary>The landings in a row, by <see cref="Milestones.BandRun"/>. Null below 3 flights.</summary>
+    /// <summary>The soft or good landings in a row, by <see cref="Milestones.TouchdownRun"/>. Null below 3 flights.</summary>
     public RunView? Run { get; init; }
 }
 /// <param name="Now">Up to the newest flight.</param>
 /// <param name="Longest">The most in the logbook; the run now counts too.</param>
 public sealed record RunView(int Now, int Longest);
 
-/// <summary>The first 10 flights against the last 10; the landing rate's are in <see cref="RateView"/>.</summary>
+/// <summary>The first 10 flights against the last 10; the landing rate's, beside the G, are in <see cref="RateView"/>.</summary>
 /// <param name="Approach">How many were stable at 1,000 ft.</param>
 /// <param name="Descent">Median minutes between the top of descent and the plan's, early or late.</param>
 /// <param name="AirTime">Median minutes between the air time and the plan's, shorter or longer.</param>
 /// <param name="Pushback">Median minutes from Start to pushback.</param>
-public sealed record FormView(FormRow Approach, FormRow Descent, FormRow AirTime, FormRow Pushback);
+public sealed record FormView(FormRow Approach, FormRow Descent, FormRow AirTime, FormRow Pushback)
+{
+    /// <summary>Median G at touchdown.</summary>
+    public required FormRow Touchdown { get; init; }
+    /// <summary>The aim: a G up to this, soft and good alike.</summary>
+    public double TouchdownTo { get; init; } = Insights.Touchdown.GoodTo;
+}
 /// <summary>Both tens are of the flights that have the value, so no flight is in both.</summary>
 /// <param name="First10">Null below 20 told values.</param>
 /// <param name="Told">Flights that have the value, of all.</param>
@@ -93,13 +99,13 @@ public sealed record AircraftHours(IReadOnlyList<string> Months, IReadOnlyList<M
 /// <param name="Name">The type, or null for a flight whose type can't be told and for the other types.</param>
 public sealed record MonthSeries(string? Name, bool Other, IReadOnlyList<double> Minutes);
 
-/// <param name="Kind">firstFlight, firstLanding, firstType, bandStreak, stableStreak, flights, hours or bestScore.</param>
+/// <param name="Kind">firstFlight, firstLanding, firstType, bandStreak (soft or good landings in a row), stableStreak, flights, hours or bestScore.</param>
 public sealed record Milestone(
     string Kind, DateOnly Date, string? Code = null, string? From = null, string? To = null, double? Value = null,
     int? Count = null, string? Type = null);
 /// <summary>The next hours mark, and the next mark of landings in a row.</summary>
 public sealed record NextMilestone(int Hours, int ToGo, NextStreak Streak);
-/// <param name="Landings">The next full ten of landings in a row in the band.</param>
+/// <param name="Landings">The next full ten of soft or good landings in a row.</param>
 public sealed record NextStreak(int Landings, int ToGo);
 
 /// <param name="Name">The type's code, else the title; null when neither is known.</param>

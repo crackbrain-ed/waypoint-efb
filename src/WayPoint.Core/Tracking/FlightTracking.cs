@@ -39,7 +39,8 @@ public sealed class FlightTracking(IProgramLog log, Filled<IFlightTracker> track
     public string Program => tracker.Plugin.Id;
 
     /// <param name="watch">The flight. A new one starts at the end of the log.</param>
-    public async Task<TrackerRead> ReadAsync(string watch, CancellationToken ct)
+    /// <param name="awaited">wayPoint's own Submit went out and its answer is not read yet: the plugin says what the lines mean although it is switched off.</param>
+    public async Task<TrackerRead> ReadAsync(string watch, CancellationToken ct, bool awaited = false)
     {
         if (watch != _watch) (_watch, _unheard, _cutShort, _missed) = (watch, [], false, false);
         if (_unheard.Count == 0)
@@ -49,7 +50,7 @@ public sealed class FlightTracking(IProgramLog log, Filled<IFlightTracker> track
         }
         var (lines, readable) = (_unheard, !_cutShort);
         if (lines.Count == 0) return readable ? TrackerRead.Nothing : TrackerRead.Unreadable;
-        var said = await tracker.AskAsync((t, _) => Task.FromResult(t.Hear(lines)), ct, HearWait);
+        var said = await tracker.AskAsync((t, _) => Task.FromResult(t.Hear(lines)), ct, HearWait, kept: awaited);
         // More signs than lines, or a sign there is not, is no answer to these lines.
         _missed = !said.Is(out var signs) || signs.Count > lines.Count || !signs.All(Enum.IsDefined);
         if (_missed) return TrackerRead.Unreadable;

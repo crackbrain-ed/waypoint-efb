@@ -35,7 +35,7 @@
     /* charts and the globe: never caution or danger */
     --wl-color-chart: var(--wl-color-accent); --wl-color-chart-newest: var(--wl-raw-paper-0);
     --wl-color-chart-band: rgb(127 217 154 / .21); --wl-color-chart-grid: var(--wl-raw-ink-700);
-    --wl-color-sea: #111a24; --wl-color-land: #2b3a4b;
+    --wl-color-sea: #14283a; --wl-color-land: #3a5876;
 
     /* space, one 4 px step */
     --wl-space-1: 4px; --wl-space-2: 8px; --wl-space-3: 12px; --wl-space-4: 16px; --wl-space-5: 20px; --wl-space-6: 24px;

@@ -3,14 +3,19 @@
    States: airport, chosen airport, route.
    Where: Logbook. */
 @layer wl-components {
-  .wl-globe { position: relative; width: 100%; }
   .wl-globe__sea { fill: var(--wl-color-sea); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-globe__land { fill: var(--wl-color-land); }
   .wl-globe__net { fill: none; stroke: var(--wl-color-chart-grid); stroke-width: var(--wl-size-hair); }
-  .wl-globe__route { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linecap: round; opacity: .8; }
-  .wl-globe__place { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
-  .wl-globe__place[data-chosen="true"] { fill: var(--wl-color-accent); }
-  .wl-globe__word { fill: var(--wl-color-text); font: var(--wl-type-label-strong); }
+  .wl-globe__route { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); stroke-linecap: round; }
+  .wl-globe__route[data-quiet] { opacity: .45; }
+  .wl-globe__route[data-dash] { stroke-dasharray: 7 5; }
+  .wl-globe__place { fill: var(--wl-color-text); }
+  .wl-globe__place[data-kind="focus"], .wl-globe__place[data-kind="event"], .wl-globe__place[data-kind="tour"] { fill: var(--wl-color-chart); }
+  .wl-globe__place[data-kind="network"] { fill: var(--wl-color-sea); stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
+  .wl-globe__around { fill: none; stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
+  .wl-globe__word { fill: var(--wl-color-text); stroke: var(--wl-color-sea); stroke-width: var(--wl-size-line); stroke-linejoin: round; paint-order: stroke; font: var(--wl-type-label); }
+  .wl-globe__word[data-chosen] { font: var(--wl-type-label-strong); }
   .wl-globe__size { position: absolute; right: 0; bottom: 0; display: grid; gap: var(--wl-space-2); }
   .wl-globe__button { display: grid; place-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel); }
+  .wl-globe__button:hover { border-color: var(--wl-color-edge-strong); }
 }

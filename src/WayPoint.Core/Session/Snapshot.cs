@@ -58,6 +58,14 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
 
+    /// <summary>Whether wayPoint may use each plugin, by the pilot's switches. A value or a step of one that is off is not wayPoint's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Setup.PluginUse>? Plugins { get; init; }
+
+    /// <summary>By way to fly, the plugins that a flight of it needs and that are off; null while none is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs { get; init; }
+
     /// <summary>The picture to draw now; null when none is chosen, and while "plain background in flight" applies.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WallpaperView? Wallpaper { get; init; }
@@ -321,6 +329,7 @@ public sealed record DebriefView(
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
+/// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
 public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
 /// <summary>The healthy band of the touchdown rate, ft/min.</summary>
 public sealed record BandView(double From, double To);

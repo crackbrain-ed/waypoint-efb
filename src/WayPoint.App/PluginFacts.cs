@@ -33,6 +33,8 @@ internal sealed class PluginFacts(SetupService setup, Func<IReadOnlyDictionary<s
     public ProgramFacts? Program(string id) => setup.Programs.Has(id)
         ? new(setup.Found.GetValueOrDefault(id), setup.Settings.Tools.GetValueOrDefault(id)) { Version = setup.VersionOf(id) } : null;
 
+    public string? Version => setup.Version;
+
     public string? Session(string site) => sessions()?.GetValueOrDefault(site);
 
     /// <summary>A planner is signed in to in the window its plan is made in: it has no press of its own.</summary>

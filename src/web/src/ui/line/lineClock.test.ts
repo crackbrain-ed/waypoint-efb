@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import '../../testing/ui.ts';
-import { GLIDE, makeClock } from './lineClock.ts';
+import { GLIDE, makeClock, onceAFrame } from './lineClock.ts';
 
 /** A page whose frames the test gives, one after another. */
 function page({ hidden = false, still = false } = {}) {
@@ -90,4 +90,19 @@ test('this is the only file of the new page that asks the browser for frames', (
     for (const file of files) if (/\.tsx?$/.test(file) && !/\.test\./.test(file) && /requestAnimationFrame|setInterval/.test(readFileSync(new URL(`${dir}/${file.replaceAll('\\', '/')}`, src), 'utf8'))) asks.push(`${dir}/${file.replaceAll('\\', '/')}`);
   }
   assert.deepEqual(asks, ['ui/line/lineClock.ts']);
+});
+
+test('a finger that moves a hundred times in a frame is drawn once, where it is last; dropped it is not drawn', () => {
+  let frame: ((now: number) => void) | null = null, asked = 0;
+  const once = onceAFrame({ ask: (f) => { frame = f; return ++asked; }, drop: () => { frame = null; } }), drawn: number[] = [], next = () => { const f = frame; frame = null; f?.(0); };
+  for (let i = 0; i < 100; i++) once.draw(() => drawn.push(i));
+  assert.deepEqual([asked, drawn], [1, []]);
+  next();
+  once.draw(() => drawn.push(100));
+  next();
+  assert.deepEqual([asked, drawn], [2, [99, 100]]);
+  once.draw(() => drawn.push(101));
+  once.drop();
+  next();
+  assert.deepEqual(drawn, [99, 100]);
 });

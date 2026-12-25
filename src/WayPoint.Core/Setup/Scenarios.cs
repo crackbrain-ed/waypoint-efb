@@ -10,7 +10,7 @@ public static class FlightFlow
 
     /// <summary>A program joins the flow only if it was ticked (only found ones can be), the planner unless it is known not to know who the pilot is.</summary>
     public static IReadOnlyList<string> Flow(this FlightPlugins on, SetupSettings setup, ProgramList programs) => on.InFlow()
-        .Where(id => id == on.Planner ? !setup.Of(programs.Declared(id)).Lacks : setup.Tools.GetValueOrDefault(id)).ToList();
+        .Where(id => !programs.KeptOut(id) && (id == on.Planner ? !setup.Of(programs.Declared(id)).Lacks : setup.Tools.GetValueOrDefault(id))).ToList();
 }
 
 /// <summary>The scenarios of this wayPoint, in the order they are shown.</summary>

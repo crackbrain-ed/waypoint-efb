@@ -21,8 +21,9 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
     {
         if (request.Start.IsLoopback) return inner.Open(request, ended);
         var site = SiteOf(request.Start, request.Plugin);
-        var turn = calls.Take(site);
         var window = new Gated(calls, clock, site);
+        // No turn is taken for a page of a plugin that is switched off.
+        var turn = calls.KeptOut(site) is { } off ? new(default, off) : calls.Take(site);
         if (turn.No)
         {
             // Whoever opens looks at Until first; this is the last check, so nothing gets past it.

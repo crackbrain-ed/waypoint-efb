@@ -87,7 +87,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     public async Task<KeptPlan> KeptAsync(string document)
     {
         if (_kept is not { } kept) return KeptPlan.NotNow;
-        var answer = await kept.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin).ConfigureAwait(false);
+        var answer = await kept.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin, kept: true).ConfigureAwait(false);
         if (answer.Is(out var plan)) return Held(plan) is { } held ? KeptPlan.Of(held) : KeptPlan.Broken;
         // A planner that has no such part will not read it later either.
         return !answer.Given || answer.Miss is { Why: NoAnswerReason.BadAnswer } ? KeptPlan.Broken : KeptPlan.NotNow;

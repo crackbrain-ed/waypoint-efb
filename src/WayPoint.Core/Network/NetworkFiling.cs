@@ -71,7 +71,7 @@ public sealed class NetworkFiling
     public async Task<FilingLook?> ReadAsync(string json, CancellationToken ct)
     {
         if (_form is null || json.Length > PluginPages.LongestAnswer) return null;
-        return (await _form.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct)).Is(out var look) && Holds(look) ? look with
+        return (await _form.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct, kept: true)).Is(out var look) && Holds(look) ? look with
         {
             Fields = FilingFields.All.ToImmutableDictionary(f => f.Key, f => look.Fields.GetValueOrDefault(f.Key) is { Length: <= FilingFields.Longest } value ? value : null),
         } : null;

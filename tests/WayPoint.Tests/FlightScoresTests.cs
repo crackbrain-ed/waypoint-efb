@@ -46,8 +46,8 @@ internal static class Made
 
 public class FlightScoresTests
 {
-    private static readonly ScoreContext Offline = new(3, Roles.Of(Tools.VamsysOffline), true);
-    private static readonly ScoreContext Online = new(3, Roles.Of(Tools.SimBriefVatsim), true);
+    private static readonly ScoreContext Offline = new(3, Roles.Of(Tools.VamsysOffline), true, "XTWN");
+    private static readonly ScoreContext Online = new(3, Roles.Of(Tools.SimBriefVatsim), true, "XTWN");
 
     private static (ScoreView Landing, ScoreView Flight) Scores(List<Metric> metrics, ScoreContext? context = null) =>
         FlightScores.From(metrics, context ?? Online, ScoreDraft.Current);
@@ -59,7 +59,7 @@ public class FlightScoresTests
     {
         var (landing, flight) = Scores(Made.Metrics());
         Assert.Equal(("landing", "scored", (int?)77, 3, 5), (landing.Id, landing.State, landing.Number, landing.Counted, landing.Of));
-        Assert.Equal((17.5, 25d, 15d), (Part(landing, "stable").Points, Part(landing, "rate").Points, Part(landing, "attitude").Points));
+        Assert.Equal((17.5, 25d, 15d), (Part(landing, "stable").Points, Part(landing, "touchdown").Points, Part(landing, "attitude").Points));
         Assert.Equal(("noRunwayData", "noRunwayData"), (Part(landing, "aiming").Reason, Part(landing, "centreline").Reason));
         Assert.Equal(("flight", "scored", (int?)94, 2, 4), (flight.Id, flight.State, flight.Number, flight.Counted, flight.Of));
         Assert.Equal((36d, 30d), (Part(flight, "plan").Points, Part(flight, "airTime").Points));
@@ -88,7 +88,8 @@ public class FlightScoresTests
         var (landing, _) = Scores(m);
         Assert.Equal((17.5, 15d), (Part(landing, "stable").Points, Part(landing, "attitude").Points));
         Assert.Equal(["flaps", "gear", "path"], Part(landing, "stable").Missing);
-        Assert.Equal(["g"], Part(landing, "attitude").Missing);
+        Assert.Empty(Part(landing, "attitude").Missing);
+        Assert.Equal(["g"], Part(landing, "touchdown").Missing);
     }
 
     [Fact]
@@ -135,16 +136,84 @@ public class FlightScoresTests
     [InlineData(99, 25 * (1 - 1 / 300.0))]
     [InlineData(600, 0)]
     [InlineData(900, 0)]
-    public void The_rate_outside_the_band_falls_off(double rate, double points) =>
-        Assert.Equal(points, Part(Scores(Made.Metrics(("landing.rate", rate))).Landing, "rate").Points!.Value, 8);
+    public void Without_a_g_the_rate_outside_the_band_falls_off(double rate, double points) =>
+        Assert.Equal(points, Part(Scores(Made.Metrics(("landing.rate", rate), ("landing.g", null))).Landing, "touchdown").Points!.Value, 8);
+
+    [Theory]
+    [InlineData("XTWN", 0.9, 25)]
+    [InlineData("XTWN", 1.5, 25)]
+    // Judged as it is shown.
+    [InlineData("XTWN", 1.504, 25)]
+    [InlineData("XTWN", 1.6, 15)]
+    [InlineData("XTWN", 1.75, 0)]
+    [InlineData("XTWN", 3d, 0)]
+    [InlineData(null, 1.6, 15)]
+    [InlineData("B738", 1.85, 12.5)]
+    [InlineData("B738", 2.2, 0)]
+    public void The_touchdown_is_judged_by_the_g_down_to_none_at_the_types_limit(string? type, double g, double points)
+    {
+        // The rate says nothing then, whether it is far off or not there.
+        foreach (var rate in new double?[] { 150, 900, null })
+        {
+            var part = Part(Scores(Made.Metrics(("landing.g", g), ("landing.rate", rate)), Online with { Type = type }).Landing, "touchdown");
+            Assert.Equal(points, part.Points!.Value, 8);
+            Assert.Empty(part.Missing);
+        }
+    }
+
+    [Fact]
+    public void A_limit_under_the_end_of_good_gives_none_from_the_limit_on()
+    {
+        var limit = Touchdown.LimitOf("DH8C", 43000);
+        Assert.Equal((1d, 0d, 0d), (Touchdown.Share(1.39, limit), Touchdown.Share(1.4, limit), Touchdown.Share(1.45, limit)));
+    }
+
+    [Fact]
+    public void Risk_1_the_landing_weights_are_100_and_one_part_alone_reads_the_g()
+    {
+        var before = Scores(Made.Metrics()).Landing;
+        Assert.Equal(100, before.Parts.Sum(p => p.Max));
+        foreach (var g in new double?[] { 1.7, 5, null })
+        {
+            var after = Scores(Made.Metrics(("landing.g", g), ("landing.rate", 400))).Landing;
+            var changed = before.Parts.Zip(after.Parts).Where(p => (p.First.Points, p.First.Reason, p.First.Missing.Count) != (p.Second.Points, p.Second.Reason, p.Second.Missing.Count));
+            Assert.Equal(["touchdown"], changed.Select(p => p.First.Id));
+        }
+    }
+
+    [Theory]
+    // The numbers of the rule before the G: 17.5 of 35 for the gates, the rate against its band, pitch and bank a half each.
+    [InlineData(150d, 4.5, 77)]
+    [InlineData(360d, 4.5, 70)]
+    [InlineData(700d, 4.5, 43)]
+    [InlineData(150d, 11.0, 67)]
+    [InlineData(null, 4.5, 65)]
+    public void Risk_2_a_landing_without_a_g_scores_as_before(double? rate, double pitch, int number)
+    {
+        // Nothing recorded; a reading that can't be one counts as none.
+        foreach (var g in new double?[] { null, 15 })
+        {
+            var landing = Scores(Made.Metrics(("landing.g", g), ("landing.rate", rate), ("landing.pitch", pitch))).Landing;
+            Assert.Equal((number, rate is null ? 2 : 3), (landing.Number, landing.Counted));
+            if (rate is null) Assert.Equal((null, "notRecorded"), (Part(landing, "touchdown").Points, Part(landing, "touchdown").Reason));
+        }
+    }
+
+    [Fact]
+    public void Risk_3_a_soft_landing_scores_no_more_than_a_good_one()
+    {
+        ScoreView Of(double g) => Scores(Made.Metrics(("landing.g", g))).Landing;
+        Assert.Equal((25d, 25d), (Part(Of(1.05), "touchdown").Points, Part(Of(1.45), "touchdown").Points));
+        Assert.Equal(Of(1.05).Number, Of(1.45).Number);
+        Assert.Equal((true, true), (Touchdown.IsSoftOrGood("soft"), Touchdown.IsSoftOrGood("good")));
+    }
 
     [Theory]
     [InlineData("landing.pitch", -0.1)]
     [InlineData("landing.pitch", 10.1)]
     [InlineData("landing.bank", -5.1)]
-    [InlineData("landing.g", 1.51)]
-    public void Each_attitude_limit_is_a_third(string key, double value) =>
-        Assert.Equal(10, Part(Scores(Made.Metrics((key, value))).Landing, "attitude").Points!.Value, 8);
+    public void Each_attitude_limit_is_a_half(string key, double value) =>
+        Assert.Equal(7.5, Part(Scores(Made.Metrics((key, value))).Landing, "attitude").Points!.Value, 8);
 
     [Fact]
     public void Flying_the_plan_loses_per_minute_and_per_thousand_feet()
@@ -186,7 +255,7 @@ public class FlightScoresTests
     {
         var bare = Made.Metrics(("flight.airTimeExpected", null), ("flight.topOfClimbPlan", null), ("flight.topOfDescentPlan", null),
             ("flight.levelPlan", null));
-        var (landing, flight) = Scores(bare, new(9, Roles.Of(Tools.JustFly), false));
+        var (landing, flight) = Scores(bare, new(9, Roles.Of(Tools.JustFly), false, null));
         Assert.Equal(("none", null, 0, 4), (flight.State, flight.Number, flight.Counted, flight.Of));
         Assert.Equal("scored", landing.State);
     }
@@ -194,12 +263,12 @@ public class FlightScoresTests
     [Fact]
     public void The_number_is_rescaled_from_unrounded_points_and_rounded_half_away_from_zero()
     {
-        var draft = ScoreDraft.Current with { StableWeight = 1, RateWeight = 1, AttitudeWeight = 0 };
+        var draft = ScoreDraft.Current with { StableWeight = 1, TouchdownWeight = 1, AttitudeWeight = 0 };
         var (landing, _) = FlightScores.From(Made.Metrics(("gate1000.speedChange", -12), ("gate500.speedChange", -1), ("landing.rate", 150)),
             Online, draft);
         // (0.5 + 1) of 2 is 75; 25 of 40 is 62.5, which goes up.
         Assert.Equal(75, landing.Number);
-        (landing, _) = FlightScores.From(Made.Metrics(), Online, ScoreDraft.Current with { StableWeight = 30, RateWeight = 10, AttitudeWeight = 0 });
+        (landing, _) = FlightScores.From(Made.Metrics(), Online, ScoreDraft.Current with { StableWeight = 30, TouchdownWeight = 10, AttitudeWeight = 0 });
         Assert.Equal(63, landing.Number);
     }
 

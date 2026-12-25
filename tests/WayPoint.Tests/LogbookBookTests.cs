@@ -87,6 +87,66 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal("scored", view.Logbook[0].Landing.State);
     }
 
+    private static Milestone? Streak(InsightsView view) => view.You.Milestones.SingleOrDefault(m => m.Kind == "bandStreak");
+
+    [Theory]
+    [InlineData("f6", 6, 6)]
+    [InlineData("f2", 2, 10)]
+    [InlineData("f0", 0, 12)]
+    public void A_flight_that_cant_be_read_ends_the_run(string unreadable, int now, int longest)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        for (var day = 12; day >= 0; day--) Save(store, "f" + day, day);
+        Assert.Equal((new RunView(13, 13), 13), (View(Session(store)).Home.Run, Streak(View(Session(store)))!.Count));
+        Sql($"UPDATE stage_changes SET basis = 'nonsense' WHERE flight_id = '{unreadable}'");
+
+        var view = View(Session(store));
+
+        Assert.Equal((12, 1), (view.Flights, view.Unreadable));
+        Assert.Equal(new RunView(now, longest), view.Home.Run);
+        Assert.Equal(new NextStreak(10, 10 - now), view.You.Next!.Streak);
+        Assert.Equal(now >= 5 ? now : null, Streak(view)?.Count);
+    }
+
+    [Fact]
+    public void Risk_4_a_book_from_before_is_judged_by_the_g_and_nothing_in_it_is_written_anew()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        double?[] peaks = [1.05, 1.45, 1.3, 1.6, 1.9, null];
+        for (var i = 0; i < peaks.Length; i++)
+            DebriefSessionTests.Store(store, "f" + i, 9 - i, type: "XTWN", change: s => s with { PeakG = peaks[i] });
+        // As the version before left it: the metrics stored, and a goal of the landing rate.
+        while (Session(store).FillBook(10).More) { }
+        store.SaveCoaching("goal", [new("goal", "rate", At(5), null, 100, 250)]);
+        string Held() => System.Text.Json.JsonSerializer.Serialize(new { Metrics = peaks.Select((_, i) => store.LoadMetrics("f" + i)), Coaching = store.LoadCoaching() });
+        var before = Held();
+        Assert.Contains("landing.g", before);
+
+        var session = Session(store);
+        var view = View(session);
+        PartView Touchdown(string id) => session.Debrief(id, At(3000)).Debrief!.Landing!.Parts.Single(p => p.Id == "touchdown");
+
+        Assert.Equal([25d, 25, 25, 15, 0, 25], peaks.Select((_, i) => Math.Round(Touchdown("f" + i).Points!.Value, 6)));
+        // The last one has no G: by its 150 ft/min, as before.
+        Assert.Equal(["g"], Touchdown("f5").Missing);
+        Assert.All(view.Logbook, r => Assert.Equal(session.Debrief(r.Id, At(3000)).Debrief!.Landing!.Number, r.Landing.Number));
+        Assert.Equal(new RunView(0, 3), view.Home.Run);
+        Assert.Equal(before, Held());
+    }
+
+    [Theory]
+    [InlineData(1.9, null)]
+    [InlineData(1.3, 6)]
+    public void A_firm_landing_by_its_g_ends_the_run_in_the_band_of_a_landing_without_one(double third, int? count)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        // Not stable at 1,000 ft, so the note is about the landing.
+        for (var day = 5; day >= 0; day--)
+            DebriefSessionTests.Store(store, "f" + day, day, type: "XTWN", change: s => s with { PeakG = day == 0 ? null : day == 3 ? third : 1.3 });
+        var note = Session(store).Debrief("f0", At(3000)).Debrief!.Notes.Single(n => n.Kind == "good");
+        Assert.Equal(("inBand", count), (note.Topic, note.Count));
+    }
+
     private void Sql(string sql)
     {
         using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");

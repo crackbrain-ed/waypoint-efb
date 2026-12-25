@@ -30,7 +30,8 @@ public abstract class PluginSource<TPart>(PluginManifest declared, PluginRegistr
         var answer = await ask.AskAsync(manifest, asked, key, what, ct);
         if (answer is RealRead<string>.NoAnswer no) return new RealRead<TValue>.NoAnswer(no.Why, no.RetryAfter, no.Held);
         var got = (RealRead<string>.Got)answer;
-        if ((await part.AskAsync((p, _) => Task.FromResult(read(p, got.Value)), ct)).Is(out var said) && check(said, got.ReceivedAt) is { } held)
+        // Asked before a switch went off: its answer is read all the same, or it would have been paid for nothing.
+        if ((await part.AskAsync((p, _) => Task.FromResult(read(p, got.Value)), ct, kept: true)).Is(out var said) && check(said, got.ReceivedAt) is { } held)
             return new RealRead<TValue>.Got(held.Value, got.ReceivedAt);
         log?.Invoke($"{what}: answer not read");
         return new RealRead<TValue>.NoAnswer(RealReason.BadAnswer);

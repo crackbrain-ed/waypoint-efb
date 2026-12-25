@@ -141,19 +141,28 @@ public sealed class SetupService
     /// <summary>Set by the worker: told of the programs whose tick a save takes away, before anyone can read the new settings.</summary>
     public Action<IReadOnlyList<string>> TicksTaken { get; set; } = _ => { };
 
+    /// <summary>Set by the worker: told of the plugins a save has switched off, and of those that can't do without one of them.</summary>
+    public Action<IReadOnlyList<string>> SwitchedOff { get; set; } = _ => { };
+
     /// <summary>The pilot's own pictures; without a store there are none and none can be added.</summary>
     public WallpaperStore? Wallpapers { get; init; }
 
     public SetupSettings Settings => _held.Settings;
 
     /// <summary>What is saved of this plugin.</summary>
-    public PluginValues Of(string? plugin) => Settings.Of(Programs.Declared(plugin));
+    public PluginValues Of(string? plugin) => Programs.Of(Settings, plugin);
+
+    /// <summary>What the plugins' gate goes by: whether the pilot has this one switched on, and null while the settings can't be read.</summary>
+    public bool? SwitchedOn(PluginManifest plugin) => _loaded || plugin.Kind is PluginKind.App or PluginKind.Aircraft ? Settings.HasOn(plugin) : null;
 
     /// <summary>The pilot's plugins while no flight says others.</summary>
     public FlightPlugins Pilots => Programs.Scenarios.Pilots;
 
     /// <summary>Whether a page's version is the one held now.</summary>
     public bool IsCurrent(string? shown) => shown == _held.Version;
+
+    /// <summary>What a page sends along with a change, to say which settings it showed.</summary>
+    public string Version => _held.Version;
 
     /// <summary>Set once the real-world service exists (it needs the settings first): the account as last read, never blocking.</summary>
     public Func<RealAccountView>? RealWorld { get; set; }
@@ -335,6 +344,16 @@ public sealed class SetupService
     internal Task<SetupResult> OwnProfilesAsync(Func<IReadOnlyList<OwnProfileOn>, IEnumerable<OwnProfileOn>> change) =>
         Write(s => s with { OwnProfiles = change(s.OwnProfiles ?? []).ToList() is { Count: > 0 } on ? on : null }, _ => true, unseen: true);
 
+    /// <summary>
+    /// Whether wayPoint uses a plugin that is no program: one of a service, an aircraft or the charts. Nothing else of it is saved or
+    /// forgotten with this. Only who has one here may be switched, also one that has failed.
+    /// </summary>
+    public Task<SetupResult> UsePluginAsync(PluginManifest plugin, bool on, string? shown) => FromPage(shown, s =>
+    {
+        var off = (s.PluginsOff ?? []).Where(id => id != plugin.Id).Concat(on ? [] : [plugin.Id]).Order(StringComparer.Ordinal).ToList();
+        return s with { PluginsOff = off.Count > 0 ? off : null };
+    });
+
     /// <param name="save">How the store keeps them; as ever without one.</param>
     /// <param name="unseen">No page shows what is changed: the version stays.</param>
     private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null, bool unseen = false)
@@ -351,7 +370,11 @@ public sealed class SetupService
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Programs.All.Where(t => _held.Settings.Tools.GetValueOrDefault(t) && next.Tools.TryGetValue(t, out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
+            var used = Programs.Plugins.Where(p => p.Off is null).ToList();
             _held = unseen ? _held with { Settings = next } : Fresh(next);
+            // From here on the gate is shut for them. Told before another save can open it again.
+            var off = used.Where(p => p.Off is not null).Select(p => p.Id).ToList();
+            if (off.Count > 0) SwitchedOff(off);
         }
         finally
         {

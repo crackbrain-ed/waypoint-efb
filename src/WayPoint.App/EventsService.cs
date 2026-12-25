@@ -26,6 +26,8 @@ public sealed class EventsService(NetworkEventsCache network, INetworkSource? fe
 
     public async Task<EventsView> ViewAsync()
     {
+        // Switched off, none of the network is asked for, and none of what was read before is shown.
+        if (worker.NetworkOff) return EventsView.Make(now(), worker.EventsView ?? new AirlineEventsView(EventsAt.None, null, []), EventsAt.NotInUse, null, null, places);
         var (at, read) = await network.GetAsync(CancellationToken.None);
         var atc = await Atc();
         var airline = worker.EventsView ?? new AirlineEventsView(EventsAt.None, null, []);
@@ -36,6 +38,7 @@ public sealed class EventsService(NetworkEventsCache network, INetworkSource? fe
     /// <returns>Whether they were read, and why they can't be read before a time.</returns>
     public async Task<(bool Read, OutsideHold? Held)> ReadNetworkAsync()
     {
+        if (worker.NetworkOff) return (false, OutsideHold.NotDeclared(system.GetUtcNow()));
         if (site is not null && outside?.Until(site, pressed: true) is { } held) return (false, held);
         return await network.ReadAsync(CancellationToken.None) ? (true, null) : (false, site is null ? null : outside?.Until(site));
     }

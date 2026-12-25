@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Sim;
 using static WayPoint.Tests.Plugins.OwnProfilesTests;
 
@@ -149,7 +150,10 @@ public sealed class OwnProfilesHostTests
         Assert.Equal(HttpStatusCode.OK, (await Send(host.Http, HttpMethod.Post, Route(Id), Body(row, true), pc)).Status);
     }
 
-    /// <summary>Risk 6, X28: nothing but a pilot's own profile, whatever is asked.</summary>
+    /// <summary>
+    /// Risk 6, X28: nothing but a pilot's own profile, whatever is asked. A built-in plugin that is no program has its switch there too:
+    /// the version of a profile is none of the setup's, so it changes nothing.
+    /// </summary>
     [Fact]
     public async Task Everything_but_a_pilots_own_profile_is_refused()
     {
@@ -165,7 +169,8 @@ public sealed class OwnProfilesHostTests
         foreach (var id in ids.Concat(["nothing", "aircraft.own", "..%2Fexample", "example.json", "EXAMPLE-XTWN"]))
         {
             var (status, answer) = await Send(host.Http, HttpMethod.Post, Route(id), $$"""{"key":"use","value":true,"version":"{{version}}"}""");
-            Assert.Equal((id, HttpStatusCode.BadRequest, "unknown-setting"), (id, status, Code(answer)));
+            var service = Support.BuiltIns().Find(id)?.Manifest is { Kind: not PluginKind.App };
+            Assert.Equal(service ? (id, HttpStatusCode.Conflict, "setup-changed") : (id, HttpStatusCode.BadRequest, "unknown-setting"), (id, status, Code(answer)));
         }
         foreach (var (body, code) in new[]
         {
