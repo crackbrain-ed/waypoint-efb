@@ -9,7 +9,8 @@ import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
-after(close);
+// A test that fails leaves its page open, and with it the clock of the page.
+after(() => { window.close(); return close(); });
 const { needOf } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const TAG = '<img src=x onerror=alert(1)>';
 const full = (more = {}) => ({ ...loadSetup('vamsys-done'), ...more }) as ReturnType<typeof loadSetup>;
@@ -166,8 +167,10 @@ test('risk 6: with settings that can\'t be read no switch is drawn and nothing i
   snapshot.plugins = [{ id: 'gsx', on: false, reason: why }] as unknown as Snapshot['plugins'];
   const { page, text, sent, end } = await openSettings({ snapshot, holds: core(full(), switches()) });
   await allOpen(page);
-  assert.equal(page.all('.wl-page-settings [role="switch"], .wl-page-settings input').length, 0);
+  assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) :is([role="switch"], input)').length, 0);
   assert.match(text('plugin-gsx'), /Switch not read/);
+  for (const key of ['window-onTop', 'window-keepAwake', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
+  assert.equal(page.all('[data-press="set.notify"], [data-press^="set.window"]').length, 0);
   assert.match(text('account-vatsim'), /^VATSIMAccount not read$/);
   assert.deepEqual(sent, []);
   end();
@@ -334,8 +337,8 @@ test('plugins that can\'t be read again say so on the page, and no row keeps wha
   await sent[0].answer(holds.view);
   await tick();
   assert.match(page.text('.wl-page-settings__problem'), /The plugins could not be read\.\s*It is busy\. Until they are read again their rows can't tell what is on\./);
-  assert.ok(page.all('.wl-page-settings .wl-row').every((r) => /Can't tell: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
-  assert.equal(page.all('.wl-page-settings .wl-row :is(input, button)').length, 0);
+  assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Can't tell: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
+  assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row :is(input, button)').length, 0);
   delete holds.fails;
   page.click(page.find('.wl-page-settings__problem button'));
   await tick();
@@ -350,11 +353,11 @@ test('an empty list, one that fails and one that is slow each say so', async () 
   empty.end();
   const failing = await openSettings({ holds: { ...core(full()), fails: { setup: Response.json(refuse('The file is locked.'), { status: 500 }) } } });
   assert.match(failing.page.text(), /Your settings could not be read\.\s*The file is locked\./);
-  assert.equal(failing.page.all('.wl-page-settings .wl-row').length, 0);
+  assert.equal(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row, #window-onTop, #notify-needsYou').length, 0);
   delete failing.holds.fails;
   failing.page.click(failing.page.button('Read again'));
   await tick();
-  assert.ok(failing.page.all('.wl-page-settings .wl-row').length > 10);
+  assert.ok(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').length > 10);
   failing.end();
   let answer: (c: PluginCatalogue) => void = () => {};
   const holds = core(full());
@@ -369,6 +372,7 @@ test('an empty list, one that fails and one that is slow each say so', async () 
 
 test('a lost connection asks nothing and keeps the rows; both are read when it is back', async () => {
   const s = load('start-empty'), { page, holds, row, end } = await openSettings({ snapshot: s, holds: core(full(), switches()) }), reads = holds.reads.length;
+  assert.deepEqual([...holds.reads].sort(), [...new Set(holds.reads)].sort(), 'each is asked once');
   page.update(s, true);
   await tick();
   assert.equal(holds.reads.length, reads);
@@ -376,7 +380,7 @@ test('a lost connection asks nothing and keeps the rows; both are read when it i
   assert.equal(page.all('.wl-page-settings__problem').length, 0);
   page.update(s);
   await tick();
-  assert.deepEqual(holds.reads.slice(reads).sort(), ['plugins', 'setup']);
+  assert.deepEqual(holds.reads.slice(reads).sort(), ['backup', 'phone', 'pin', 'plugins', 'reset', 'setup', 'tablet']);
   end();
 });
 
@@ -427,7 +431,9 @@ test('Account at each step of Flows opens that account with the focus on its nam
 test('risk 8: no file of the page or of what it says names a product', () => {
   const at = new URL('../../', import.meta.url), files = ['stage/accounts.ts', 'stage/plugins.ts', 'stage/settings.ts', 'wire/presses/plugins.ts', 'wire/values/plugins.ts', 'ui/form/SettingRows.tsx', ...readdirSync(new URL('pages/settings/', at), { recursive: true }).map((f) => `pages/settings/${String(f).replaceAll('\\', '/')}`).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))];
   assert.ok(files.length > 12);
-  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, at), 'utf8'), /vamsys|vatsim|simbrief|flightradar|fr24|vpilot|pegasus|gsx|navigraph|active ?sky/i, f);
+  // The one file that may: whose the marks and the data are, and under which licence.
+  assert.ok(files.includes('pages/settings/legal.ts'));
+  for (const f of files.filter((one) => one !== 'pages/settings/legal.ts')) assert.doesNotMatch(readFileSync(new URL(f, at), 'utf8'), /vamsys|vatsim|simbrief|flightradar|fr24|vpilot|pegasus|gsx|navigraph|active ?sky/i, f);
 });
 
 test('risk 8: under an invented catalogue, one without a name, an empty one and none, each sentence has a word in it', async () => {
@@ -458,7 +464,7 @@ test('the other settings open as today, and Back or a press on Settings in the r
   page.click(page.button('Back to the new Settings'));
   await tick();
   assert.deepEqual([old(), page.all('.wl-page-settings').length], [0, 1]);
-  assert.deepEqual(holds.reads.slice(reads).sort(), ['plugins', 'setup']);
+  assert.deepEqual(holds.reads.slice(reads).sort(), ['backup', 'phone', 'pin', 'plugins', 'reset', 'setup', 'tablet']);
   assert.equal(document.activeElement!.textContent, 'The other settings, as today');
   await open();
   reads = holds.reads.length;

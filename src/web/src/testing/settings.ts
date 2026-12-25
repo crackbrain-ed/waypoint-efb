@@ -5,23 +5,31 @@ import { document, type Page } from './dom.ts';
 import { type } from './flows.ts';
 import { openLine, tick } from './line.ts';
 import { catalogueFor } from './plugins.ts';
+import { others, type Others } from './settingsOthers.ts';
 import { load, loadSetup } from './snapshots.ts';
 
-export interface Core { view: SetupView; catalogue: PluginCatalogue; /** In place of an answer. */ fails?: { setup?: Response; plugins?: Response }; reads: string[] }
+export interface Core { view: SetupView; catalogue: PluginCatalogue; /** In place of an answer. */ fails?: Partial<Record<'setup' | 'plugins' | keyof Others, Response>>; reads: string[]; others?: Others }
+/** What was copied last. */
+export const board: { text: string | null } = { text: null };
+Object.defineProperty(navigator, 'clipboard', { value: { writeText: (text: string) => { board.text = text; return Promise.resolve(); } }, configurable: true });
 /** What the core holds. A test changes it between two answers. */
 export const core = (view: SetupView = loadSetup('done'), catalogue?: PluginCatalogue, snapshot?: Snapshot, onDevice = false): Core =>
   ({ view, catalogue: catalogue ?? catalogueFor(view, snapshot?.sessions, onDevice), reads: [] });
 
 export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean } = {}) {
-  const read = (what: 'setup' | 'plugins', now: () => unknown) => () => {
+  const more = (what: keyof Others) => read(what, () => (holds.others ??= others())[what]);
+  const read = (what: 'setup' | 'plugins' | keyof Others, now: () => unknown) => () => {
     holds.reads.push(what);
     return holds.fails?.[what]?.clone() ?? now();
   };
-  const opened = await openLine(snapshot, { lock, lost, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue) } });
+  const opened = await openLine(snapshot, { lock, lost, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue),
+    '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset') } });
   const { page } = opened;
   page.click(page.button('Settings'));
-  for (let i = 0; i < 100 && !page.all('.wl-page-settings').length; i++) await tick();
-  for (let i = 0; i < 50 && !page.all('.wl-page-settings .wl-row, .wl-page-settings__problem, .wl-page-settings__none').length; i++) await tick();
+  // The first page of a file is loaded and built now: on a busy PC that takes its time.
+  const until = async (ms: number, there: () => boolean) => { for (const end = Date.now() + ms; !there() && Date.now() < end;) await tick(); };
+  await until(20_000, () => page.all('.wl-page-settings').length > 0);
+  await until(3000, () => !!(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)));
   await tick();
   /** The row with this key, or with this label in the group. */
   const row = (key: string): HTMLElement => {
@@ -30,9 +38,9 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
     return name.closest<HTMLElement>('.wl-row')!;
   };
   /** A control in a row, not in the rows under it: by its press, and its text where there are two. */
-  const control = (key: string, press: string) => [...row(key).querySelectorAll<HTMLElement>(`[data-press="${press}"]`)].find((c) => c.closest('.wl-row') === row(key) && c.tagName !== 'INPUT');
-  const press = async (key: string, id: string) => {
-    const one = control(key, id);
+  const control = (key: string, press: string, text?: string) => [...row(key).querySelectorAll<HTMLElement>(`[data-press="${press}"]`)].find((c) => c.closest('.wl-row') === row(key) && c.tagName !== 'INPUT' && (text === undefined || c.textContent === text));
+  const press = async (key: string, id: string, text?: string) => {
+    const one = control(key, id, text);
     if (!one) throw new Error(`no ${id} in ${key}`);
     page.click(one);
     await tick();

@@ -165,7 +165,7 @@ export const activities = {
     does: 'Look for an update, and put it in', under: 'the control', state: 'update', steps: [{ name: 'Fetch it', at: ['installing'] }], done: ['ready'], yours: [], failed: [], stopped: [],
     aside: ['none', 'latest', 'ahead', 'newer'], reads: ['live.update'], moves: 'the ring on the control',
   },
-  'act.backup': { does: 'Back up, put a backup in place, bring in the history, reset', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: ['live.backupNotice'], moves: 'the ring on the control', until: 'F3' },
+  'act.backup': { does: 'Back up, put a backup in place, bring in the history, reset', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: ['live.backupNotice'], moves: 'the ring on the control' },
   'act.real': { does: 'Compare with the real flight', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'E10' },
   'act.press': { does: 'Every other press', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.history': {

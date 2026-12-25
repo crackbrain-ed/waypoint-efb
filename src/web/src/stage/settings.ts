@@ -26,7 +26,7 @@ export type RowControl =
   | { kind: 'switch'; press: string; args: Record<string, unknown>; name: string; on: boolean }
   | ({ kind: 'button'; quiet?: boolean } & RowPress)
   | { kind: 'field'; press: string; args: Record<string, unknown>; type: 'text' | 'number' | 'secret'; value: string; hint?: string; text: string; name: string; check: (typed: string) => Checked }
-  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; options: { id: string; text: string }[]; close: string; none: string };
+  | { kind: 'box'; press: string; args: Record<string, unknown>; value: string | null; hint: string; explain?: string; options: { id: string; text: string }[]; close: string; none: string };
 
 export interface SettingRow {
   /** Its own on the page: what is open, what is saved and where the focus goes are known by it. */
@@ -47,16 +47,46 @@ export interface SettingRow {
   control?: RowControl;
   /** The steps of "Where do I find it?", in place of a control. */
   steps?: { press: RowPress; list: string[]; cant: string; link: { url: string; words: string; page: PcPage } | null };
+  /** In place of a row: the fields of a PIN, an address for a camera, pages outside, a paragraph, what Windows shows. */
+  pins?: PinFields;
+  code?: { text: string; label: string };
+  outs?: OutLink[];
+  text?: string;
+  samples?: { app: string; title: string; body: string; when: string; buttons: string[]; label: string }[];
   under?: SettingRow[];
 }
+/** What was typed stands in the fields only: `check` is told it, and nothing here holds it. `field` is the place of a field. */
+export interface PinFields {
+  press: string; fields: { id: string; label: string; help?: string }[]; text: string; keys: { label: string; clear: string; back: string };
+  check: (typed: readonly string[]) => { field: number; text: string } | null;
+  wrong?: { field: number; text: string } | null;
+  waits?: string;
+}
+/** A page outside: its address for a browser, and its name for the program, which opens it from the tablet. */
+export interface OutLink { url: string; words: string; press: string; page: PcPage }
 
 export const ON_THE_PC = 'Change this on the PC.';
 export const NOT_READ = "Can't tell: not read again";
+
+/** Where the page stands. The tablet is a screen of this PC, but what a phone leaves to the PC it leaves too. */
+export type Where = 'pc' | 'device' | 'tablet';
+/** One switch; without a press where only the PC may change it. */
+export const switchRow = ({ key, label, note, on, press, args = {}, mayPress = true }: { key: string; label: string; note?: string; on: boolean; press: string; args?: Record<string, unknown>; mayPress?: boolean }): SettingRow => (
+  mayPress ? { key, label, note, control: { kind: 'switch', press, args, name: label, on } } : { key, label, note, state: on ? 'On' : 'Off', more: ON_THE_PC });
+/** A row whose setting is not told here: the PC alone reads and changes it. */
+export const pcRow = (key: string, label: string): SettingRow => ({ key, label, note: ON_THE_PC });
+/** Nothing was read: why, and the press that reads it again. Without a reason it is on its way. */
+export const unreadRow = (key: string, label: string, why: string | null, press: string): SettingRow => (
+  why === null ? { key, label, state: 'Not read yet' } : { key, label, state: 'Could not be read', tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: 'Read again', name: `Read again: ${label}` } });
 
 /** How the core begins the reason of a plugin that waits for another one. */
 export const NEEDS = 'needs ';
 /** The file of the settings is there and can't be read: then nobody knows what is switched on. The core says so of each service. */
 export const settingsUnread = (s: Snapshot): boolean => !!live.pluginReasons(s)?.some((why) => why && !why.startsWith(NEEDS));
+
+/** The switches of the settings' own file while it can't be read: what the core holds then is only the default. */
+export const orUnread = (s: Snapshot, rows: SettingRow[]): SettingRow[] => (settingsUnread(s) ? rows.map(({ key, label, note, control, state, under }) => (
+  control?.kind === 'switch' || state === 'On' || state === 'Off' ? { key, label, note, state: 'Switch not read' } : { key, label, note, control, state, under })) : rows);
 
 /** Only a route of these goes out with a press: anything else in a catalogue is no route of a setting. */
 export const isRoute = (route: PluginRoute | undefined): route is PluginRoute => !!route && /^\/api\/(setup|plugins|sessions)\/[\w.-]+(\/[\w.-]+)*$/.test(route.route) && !route.route.includes('..');
