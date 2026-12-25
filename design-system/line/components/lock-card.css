@@ -7,9 +7,10 @@
   .wl-lock-card__nav { grid-row: 1 / -1; }
   /* In the middle, and from its top in a window too low for it. */
   .wl-lock-card__middle { display: grid; justify-items: center; gap: var(--wl-space-6); min-height: 0; max-height: 100%; margin: auto 0; overflow-y: auto; text-align: center; }
-  /* The places show the mark; on a phone they do not, and it stands over the title. */
-  .wl-lock-card__mark { display: none; width: var(--wl-size-icon-l); height: var(--wl-size-icon-l); }
+  .wl-lock-card__mark { width: var(--wl-size-icon-l); height: var(--wl-size-icon-l); }
   .wl-lock-card__title { font: var(--wl-type-title); }
   .wl-lock-card__note { color: var(--wl-color-muted); }
-  @media (max-width: 700px) { .wl-lock-card { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } .wl-lock-card__nav { grid-row: 3; } .wl-lock-card__mark { display: block; } }
+  @media (max-width: 700px) { .wl-lock-card { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } .wl-lock-card__nav { grid-row: 3; } }
+  /* Unlock is reached without scrolling. */
+  @media (max-height: 640px) { .wl-lock-card__middle { gap: var(--wl-space-3); } }
 }

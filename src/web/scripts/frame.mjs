@@ -41,6 +41,6 @@ export function framed(page, url, outer) {
   };
   /** The same on the button with these words. */
   const press = (words) => tap(`[...document.querySelectorAll('button')].find((e) => (e.textContent.trim() === ${JSON.stringify(words)} || e.getAttribute('aria-label') === ${JSON.stringify(words)}) && !e.disabled)`, `the button ${words}`);
-  const letIn = () => page.send('Fetch.enable', { patterns: [{ urlPattern: `${url}tablet/`, requestStage: 'Response' }] });
+  const letIn = () => page.send('Fetch.enable', { patterns: [`${url}tablet/`, `${url}tablet/\\?*`].map((urlPattern) => ({ urlPattern, requestStage: 'Response' })) });
   return { inside, until, tap, press, letIn };
 }

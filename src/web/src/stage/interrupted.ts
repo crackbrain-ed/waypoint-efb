@@ -1,0 +1,85 @@
+// A flight that was interrupted: what was saved, where the aircraft was last, and what each of the two answers does. Nothing here is of now.
+import { cannotTell, lastPosition, resumeNote, stagesFlown } from '../recoveryWords.ts';
+import type { Interruption, Snapshot } from '../state.ts';
+import { ask, stageName } from '../viewModel.ts';
+import { altitudeText, degreesText, formatNumber, formatTime } from '../wire/format.ts';
+import { live } from '../wire/select.ts';
+import type { StageButtons } from './buttons.ts';
+import { headOf } from './head.ts';
+import { lineOf } from './line.ts';
+import { AT_STAND, DOWN, type Place } from './linePlace.ts';
+import { row, type StageList } from './more.ts';
+import { pictureOf, type StagePicture } from './picture.ts';
+import { notAnswering, type StageSentence } from './sentence.ts';
+import type { Page, StageValue } from './values.ts';
+
+export const interrupted = (s: Snapshot): boolean => !!live.interruption(s) && ['open', 'interrupted'].includes(live.status(s) ?? '');
+
+/** The question before the flight is ended: what is kept, what is not there, and what happens to what came after. */
+export interface EndQuestion { title: string; text: string; keep: string; go: string; limits: { icon: string; head?: string; text: string }[] }
+export interface InterruptedDrawing {
+  /** Which question this is: another one is asked anew. */
+  key: string;
+  sentence: StageSentence; values: StageValue[]; list: StageList; buttons: StageButtons; picture: StagePicture;
+  /** The last position, to be copied. Null where it is not known, and while Resume was not pressed. */
+  position: string | null;
+  end: EndQuestion & { args: { flight: string; question: Interruption } };
+}
+
+/** The part of the line for the stage before it, and where the aircraft is held when this page never saw it placed. */
+const shapes: Record<string, { camera: [number, number]; at: number; ground?: true }> = {
+  taxiOut: { camera: [-1.2, 3.2], at: 0.5, ground: true }, climb: { camera: [-0.2, 6], at: 2.7 }, cruise: { camera: [4, 11.9], at: 6.3 },
+  descent: { camera: DOWN, at: 9.4 }, approach: { camera: DOWN, at: 10.9 }, taxiIn: { camera: [10.6, 13.3], at: 12.05, ground: true },
+};
+const STAND = { camera: [-1.6, 5.4] as [number, number], at: AT_STAND, ground: true as const };
+
+function lastSeen(i: Interruption, position: string | null, list: StageList): StageValue[] {
+  const seen = i.lastSeen, level = seen && altitudeText(seen.pressureAltitudeFt, seen.altitudeFt);
+  if (!seen) return [];
+  // The sentence gives the time for all of them.
+  const old = { state: 'stale', at: seen.at, said: true } as const, more: StageList = { title: '', rows: [] };
+  const all: (StageValue | null)[] = [
+    position ? { ...old, more, wire: 'int.position', label: 'Last position', figure: position, code: true } : null,
+    level ? { ...old, more, wire: 'int.level', label: 'Level', figure: level.text, ...(level.unit && { unit: level.unit }) } : null,
+    seen.headingMagneticDeg === null ? null : { ...old, more, wire: 'int.heading', label: 'Heading', figure: degreesText(seen.headingMagneticDeg) },
+    seen.groundSpeedKt === null ? null : { ...old, more, wire: 'int.speed', label: 'Ground speed', figure: formatNumber(seen.groundSpeedKt), unit: 'kt' },
+  ];
+  return all.filter((v) => v !== null).map((v, n) => (n ? v : { ...v, lead: true, more: list }));
+}
+
+export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {
+  const i = live.interruption(s), flight = live.flightId(s), asked = ask(s);
+  if (!i || !flight || !asked || !interrupted(s)) return null;
+  const at = formatTime(i.at), started = formatTime(live.startedAt(s)!), position = lastPosition(s), args = { flight, question: i }, [what, why] = cannotTell[i.cause], before = i.stageBefore && stageName(i.stageBefore);
+  const list: StageList = { title: 'What wayPoint knows', rows: [
+    row('int.board', 'Recorded', i.offBlocksAt ? `Off blocks ${formatTime(i.offBlocksAt)} to ${at}` : `${started} to ${at}`), row('int.board', 'Stages', stagesFlown(i)),
+    ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []),
+    row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
+  ] };
+  const shape = shapes[i.stageBefore ?? ''] ?? STAND, last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
+  const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete…', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
+  // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
+  return {
+    key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting}`,
+    sentence: page.lost ? notAnswering(s, page) : i.resumeWaiting
+      ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `In MSFS, on the world map. wayPoint will see it. The time from ${at} stays marked as not recorded.` }
+      : { tone: 'turn', icon: 'needs-you', text: `This flight was interrupted at ${at}.`, second: `${causes[i.cause]} wayPoint saved the flight up to that moment. ${resumes(i)}` },
+    values: lastSeen(i, position, list), list, picture: pictureOf(line, headOf(s), null), position,
+    buttons: i.resumeWaiting
+      ? { filled: position ? { label: 'Copy position', press: 'int.copy', icon: 'copy', args: {}, disabled: false } : null, quiet: end, link: null }
+      : { filled: { label: 'Resume flight', press: 'int.resume', icon: 'play', args, disabled: page.lost }, quiet: end, link: null },
+    end: {
+      args, title: 'End this flight as incomplete?', keep: 'Keep the flight', go: 'End as incomplete',
+      text: `The flight is kept as incomplete, with what was recorded from ${started} to ${at}. You can't resume it afterwards.`,
+      limits: [
+        { icon: 'record', head: 'Kept:', text: `track, times and stages${before ? ` up to ${before}` : ''}.` },
+        { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight.' : 'a landing, the rest of the flight.' },
+        ...asked.consequences.map((text) => ({ icon: 'info', text })),
+      ],
+    },
+  };
+}
+
+const causes = { simClosed: 'MSFS stopped.', coreRestart: 'wayPoint was closed.', flightReplaced: 'The flight in MSFS changed.' };
+/** The first of what Resume does; the rest is in the list. */
+const resumes = (i: Interruption): string => resumeNote(i).split('. ')[0].replace(/\.?$/, '.');

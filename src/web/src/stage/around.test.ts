@@ -1,0 +1,83 @@
+// The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import { crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, start, working } from '../testing/standing.ts';
+import { wholeCatalogue } from '../testing/plugins.ts';
+import { load } from '../testing/snapshots.ts';
+import type { PluginCatalogue, Snapshot } from '../state.ts';
+import { learn } from '../tools.ts';
+import { closingBanner } from '../viewModel.ts';
+import { close } from '../testing/dom.ts';
+import { after } from 'node:test';
+import { lineText, linesOf, type AroundPage } from './around.ts';
+
+after(close);
+afterEach(() => learn(wholeCatalogue()));
+const pc: AroundPage = { lost: false, place: 'pc', page: 'start' };
+const told = (more: Partial<Snapshot>, at: Partial<AroundPage> = {}) => linesOf(start(more), { ...pc, ...at });
+const ids = (more: Partial<Snapshot>, at: Partial<AroundPage> = {}) => told(more, at).map((l) => l.id);
+const presses = (more: Partial<Snapshot>, at: Partial<AroundPage> = {}) => told(more, at).flatMap((l) => l.actions.map((a) => [a.press, a.args ?? null]));
+
+const all = { ...changed, ...noBackup, ...closing('closing', working), ...newer, ...crashed };
+
+test('the countdown is first, what needs an answer is next, and the news come last', () => {
+  assert.deepEqual(ids(all), ['app', 'backup', 'closing', 'update', 'crash']);
+  assert.deepEqual(ids({ ...all, ...closing('countdown', [], 8) }), ['count', 'app', 'backup', 'update', 'crash']);
+  // The news are for Start alone, and a backup never comes between the pilot and the flight.
+  assert.deepEqual(ids(all, { page: 'settings' }), ['app', 'backup', 'closing']);
+  assert.deepEqual(ids(all, { page: 'flight' }), ['app', 'closing']);
+  assert.deepEqual(ids(all, { page: 'firstRun' }), []);
+  assert.deepEqual(ids({}), []);
+});
+
+test('a lost core: only that is said, and at a flight its own sentence says it', () => {
+  const [only, ...rest] = told(all, { lost: true });
+  assert.match(lineText(only), /^wayPoint isn't answering\./);
+  assert.deepEqual([only.actions, rest], [[], []]);
+  assert.deepEqual(ids(all, { lost: true, page: 'flight' }), []);
+});
+
+test('risk 2: on a phone and in the tablet an app, a backup and an update have no press', () => {
+  assert.deepEqual(presses({ ...changed, ...noBackup, ...newer }), [
+    ['app.answer', { key: 'n1', start: true }], ['app.answer', { key: 'n1', start: false }], ['set.backup.again', null], ['set.backup.leave', null], ['update.press', { press: 'install' }], ['update.press', { press: 'later' }],
+  ]);
+  for (const page of ['start', 'settings', 'flows', 'logbook', 'debrief'] as const) assert.deepEqual(presses({ ...changed, ...noBackup, ...newer }, { place: 'device', page }), []);
+  assert.deepEqual(presses({ ...failed, ...damaged }, { place: 'device' }), []);
+  for (const line of told({ ...changed, ...noBackup }, { place: 'device' })) assert.match(lineText(line), /Answer on the PC\.$/);
+  assert.deepEqual(ids(newer, { place: 'device' }), []);
+});
+
+test('the update: newer, by hand, not gone through, on its way and ready', () => {
+  const [line] = told(notThrough);
+  assert.deepEqual([line.tone, /It could not be put in from here\./.test(lineText(line))], ['caution', true]);
+  const [work] = told(installing);
+  assert.deepEqual([work.act, work.work, work.actions], ['act.update', true, []]);
+  assert.deepEqual(presses(ready), [['update.press', { press: 'install' }]]);
+  assert.match(told(byHand)[0].actions[0].href!, /^https:\/\/github\.com\/.*\/releases\/latest$/);
+});
+
+test('closing: only what the core tells, and each app with its own state and why', () => {
+  const [line] = told(closing('closing', working));
+  assert.deepEqual([line.act, line.work, line.apps], ['act.closing', true, [{ label: 'Example Tracker', text: 'Closing' }, { label: 'Example Weather', text: "Waits: its flight isn't reported yet" }]]);
+  assert.deepEqual(told(closing('left', leftOpen))[0].title, 'Still open: Example Weather.');
+  assert.deepEqual(presses(closing('held')), [['close.keep', { round: 3 }]]);
+  assert.deepEqual(presses(closing('flightCantTell')), []);
+});
+
+test('risk 4: names come from the catalogue, else a plain word stands there, and a name is text', () => {
+  const left = load('closing-left-open'), title = () => linesOf(left, { ...pc, page: 'settings' })[0].title;
+  // The shipped catalogue: what today's line says.
+  assert.equal(title().replace(/\.$/, ''), closingBanner(left, false, () => {})!.title.replace(/\.$/, ''));
+  const shipped = wholeCatalogue(), page = shipped.page!;
+  const invented: PluginCatalogue = { ...shipped, plugins: shipped.plugins.map((p) => ({ ...p, name: `Example ${p.id}` })) };
+  learn(invented);
+  assert.equal(title(), 'Still open: Example pegasus, Example activeSky.');
+  learn({ plugins: shipped.plugins.filter((p) => p.id !== 'activeSky'), page: { ...page, tiles: page.tiles.filter((t) => t.id !== 'activeSky'), about: page.about.filter((a) => a.id !== 'activeSky') } });
+  assert.doesNotMatch(title(), /activeSky|undefined|null/);
+  assert.match(title(), /, an? \w+\.$/);
+  for (const none of [null, { plugins: [], page: { about: [], tiles: [], scenarios: [], asks: {} } as never }]) {
+    learn(none);
+    assert.doesNotMatch(title(), /pegasus|activeSky|undefined|null/i);
+    assert.match(linesOf(left, pc)[0].apps![0].label, /^\p{Lu}/u);
+  }
+});
