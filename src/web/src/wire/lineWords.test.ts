@@ -78,6 +78,7 @@ type Built = Extract<StageModel, { built: true }>;
 /** Every word of a drawing, those too that come from a file of today. A figure without a word is none. */
 const drawn = (m: Built): string[] => [
   m.sentence?.text, m.sentence?.second, m.sentence?.tag, m.net.text,
+  m.atc?.value.sign, /^.*, next$|(?<=, ).*$/.exec(m.atc?.next?.text ?? '')?.[0], m.clear?.label, ...m.ways.menu.flatMap((w) => [w.text, w.opens]), ...m.ways.outs.map((w) => w.text),
   ...m.values.flatMap((v) => [v.label, v.unit, v.sign, v.tag?.text, v.under?.text, /\p{Ll}{3}/u.test(v.figure ?? '') ? v.figure : null]),
   ...[m.buttons.filled, m.buttons.quiet, m.buttons.link].map((b) => b?.label),
   ...m.line.nodes.flatMap((n) => [n.label, n.note]), ...m.line.stretches.map((s) => s.label), ...m.line.marks.map((k) => k.label),
@@ -139,7 +140,7 @@ const signOf = (what: string): string => {
 const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built) => { shown: string; figure: string | null } }[] = [
   { what: 'Fuel', rows: ['air.fuel'], sign: 'Fuel, no reading', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'air.fuel'); return { shown: v?.sign ?? '', figure: v?.figure ?? null }; } },
   { what: 'Altimeter setting', rows: ['air.alt'], sign: 'not read', drawnBy: (m) => ({ shown: m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: null }) },
-  { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC" },
+  { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC", drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
   { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC' },
 ];
@@ -168,13 +169,14 @@ test('risk 1: a sample that shows a figure, a claim or a bare can\'t tell for an
   }
 });
 
-test('risk 1: fuel, altimeter and network of a stage: unread they have their sign and no figure, read they don\'t', () => {
+test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have their sign and no figure, read they don\'t', () => {
   learn(wholeCatalogue());
   // A figure is left in what the core marks unread: it must not come through.
   const unread: Record<string, ((s: Snapshot) => void)[]> = {
     Fuel: [(s) => { s.flight!.place = null; }, (s) => { s.flight!.place = { cantTell: 'The plan has no route to place the aircraft on.' }; },
       (s) => { if (s.flight!.place) Object.assign(s.flight!.place, { planFuelHereKg: null }); set(s, 'fuel', { state: 'unavailable', value: 77777 }); }],
     'Altimeter setting': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
+    'ATC that': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
     'Network state': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
   };
   let seen = 0;
@@ -196,7 +198,7 @@ test('risk 1: fuel, altimeter and network of a stage: unread they have their sig
   assert.ok(seen >= 12, `${seen}`);
 });
 
-test('risk 1: ATC and the squawk are on samples only until a stage draws them', () => {
+test('risk 1: the squawk is on samples only until a stage draws it', () => {
   // The task that draws one takes `until` from its row. Then its `drawnBy` belongs above, with the ways it can't be read.
   for (const { what, rows, drawnBy } of signed) if (!drawnBy) for (const row of rows) assert.ok(valueRow(row).until, `${what}: ${row} is drawn now, so it is tried against the stage too`);
 });

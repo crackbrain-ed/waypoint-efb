@@ -45,7 +45,8 @@ export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' |
 /** A later one is drawn over an earlier one. */
 export interface LineStretch { from: number; to: number; kind: StretchKind; label: string | null }
 /** What stands on the line beside its nodes: where a sector begins, a point of the plan, the sunset. A point without words is only a point. */
-export interface LineMark { at: number; kind: 'sector' | 'point' | 'light'; label: string }
+/** A sector has its station's frequency and kind, and is `likely` where that is worked out. */
+export interface LineMark { at: number; kind: 'sector' | 'point' | 'light'; label: string; frequency?: string | null; station?: 'delivery' | 'ground' | 'tower' | 'approach' | 'control'; likely?: boolean }
 export interface LineModel {
   nodes: LineNode[];
   /** Where the line begins: its first stop. */

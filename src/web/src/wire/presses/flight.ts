@@ -47,13 +47,18 @@ export const flight = {
     send: ({ flight, round }: Round) => postStopClient(flight, round), until: 'E7',
   },
 
-  'net.track': { ...ofFlight, on: 'Link "Radar" in the head and in the menu', does: 'open the flight on the radar', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'track' }), until: 'E3' },
-  'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight], until: 'E3' },
-  'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }), until: 'E3' },
+  'net.menu': { on: 'The online state beside the callsign', does: 'open its menu', who: 'all' },
+  'net.track': {
+    ...ofFlight, on: 'Link "Radar" in the head and in the menu', does: 'open the flight on the radar', opens: 'yes', send: ({ flight }: Flight & { at: string }) => postPlan(flight, { type: 'track' }),
+    // It is about that moment: a minute later the network may show the flight.
+    over: (s: Snapshot, args: Flight & { at: string }) => another(s, args) || Date.parse(live.now(s)) - Date.parse(args.at) > 60000,
+  },
+  'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight] },
+  'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
 
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
   'away.now': { ...ofFlight, on: 'Button that leaves the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }), until: 'E5' },
-  'away.stay': { ...ofFlight, on: 'Link "Stay online"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }), until: 'E5' },
+  'away.stay': { ...ofFlight, on: 'Link "Stay online", "Stay off"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }) },
   'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }), until: 'E5' },
   'away.connect': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is taken', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }), until: 'E5' },
   // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
@@ -61,7 +66,7 @@ export const flight = {
   'away.keep': { ...ofFlight, on: 'Link "Stay away", "Keep it"', does: 'keep it as it is', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }), until: 'E5' },
   'away.cancel': { ...ofFlight, on: 'Link "Cancel" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }), until: 'E5' },
   'away.end': { ...ofFlight, on: 'Link "End the away"', does: 'end it', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }), until: 'E5' },
-  'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }), until: 'E3' },
+  'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
   'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without), until: 'E10' },
   'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect), until: 'E10' },
