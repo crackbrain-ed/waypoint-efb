@@ -10,7 +10,8 @@ import { check as rows } from './Row.tsx';
 
 /**
  * Accounts and Plugins of the Settings page, from data that was worked out once: `accounts` as the page opens, `open` with two of them
- * open, `plugins`, `apps` and `aircraft` further down, `device` on a phone. pages/settings/settingsScene.test.ts holds the data to the page.
+ * open, `keys` with a saved key and a sign-in, `keysOnDevice` the same on a phone, `kept` with a key whose plugin is out, `plugins`,
+ * `apps` and `aircraft` further down, `device` on a phone. pages/settings/settingsScene.test.ts holds the data to the page.
  */
 interface Drawn {
   title: string;
@@ -23,7 +24,7 @@ interface Drawn {
   to?: string;
 }
 const all = settings as unknown as Record<string, Drawn>, words = { saving: 'Saving', saved: 'Saved' };
-export const views = ['accounts', 'open', 'plugins', 'apps', 'aircraft', 'device'];
+export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
   const { title, places, place, header, accounts, parts, to } = all[view];

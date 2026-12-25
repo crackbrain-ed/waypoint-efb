@@ -38,6 +38,16 @@ export function invented(onDevice = false): PluginCatalogue {
   return { plugins, page: { about, tiles: [], scenarios: [], asks: {} } } as unknown as PluginCatalogue;
 }
 
+/** A key of each kind: one the pilot saved, one whose plugin is out, one still to come; a sign-in that is a press. */
+function withKeys(onDevice = false): PluginCatalogue {
+  const c = invented(onDevice), of = (id: string) => c.plugins.find((p) => p.id === id)!;
+  Object.assign(of('real'), { state: 'on' });
+  Object.assign(of('real').settings![0], { value: 'set', ending: '1234', remove: { route: '/api/setup/fr24/remove' } });
+  Object.assign(of('live'), { state: 'signInNeeded', isOff: undefined });
+  c.page!.kept = [{ id: 'gone', name: 'Example Routes', label: 'Key for the route search', remove: { route: '/api/plugins/gone/settings', with: { key: 'key' } }, canChange: !onDevice }];
+  return c;
+}
+
 export interface SettingsView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; /** The rows that are opened, by their key and the press. */ opens: [string, string][]; /** The heading that is scrolled to. */ to?: string }
 const view = (): SetupView => ({ ...loadSetup('vamsys-done'), proof: null });
 const snapshot = (): Snapshot => ({ ...load('start-empty'), sessions: undefined });
@@ -45,6 +55,9 @@ const make = (more: Partial<SettingsView> = {}): SettingsView => ({ snapshot: sn
 export const settingsViews: Record<string, () => SettingsView> = {
   accounts: () => make(),
   open: () => make({ opens: [['account-plans', 'acct.open'], ['account-plans-where', 'acct.where'], ['account-real', 'acct.open']] }),
+  keys: () => make({ catalogue: withKeys(), opens: [['account-live', 'acct.open'], ['account-real', 'acct.open']] }),
+  keysOnDevice: () => make({ catalogue: withKeys(true), device: true, opens: [['account-real', 'acct.open']] }),
+  kept: () => make({ catalogue: withKeys() }),
   plugins: () => make({ to: 'Networks' }),
   apps: () => make({ to: 'Apps on this PC', opens: [['plugin-wx', 'plg.details']] }),
   aircraft: () => make({ to: 'Aircraft' }),
