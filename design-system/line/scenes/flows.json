@@ -1,6 +1,7 @@
 {
  "line": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -478,6 +479,7 @@
  },
  "booking": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -956,6 +958,7 @@
  },
  "apps": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -1434,6 +1437,7 @@
  },
  "app": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -1919,6 +1923,7 @@
  },
  "add": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -2407,6 +2412,7 @@
  },
  "report": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -2885,6 +2891,7 @@
  },
  "off": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -3376,6 +3383,7 @@
  },
  "marks": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -3828,6 +3836,7 @@
  },
  "free": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",
@@ -4123,6 +4132,7 @@
  },
  "device": {
   "title": "Flows",
+  "about": "What wayPoint does for this kind of flight, in order.",
   "places": [
    {
     "id": "fly",

@@ -7,6 +7,7 @@ import { act, close, createElement, createRoot, document, source } from '../../t
 import { openDebrief } from '../../testing/debrief.ts';
 import { activities as maps } from '../../wire/activities.ts';
 import { debriefViews, drawnViews, type DebriefView } from '../../testing/debriefViews.ts';
+import { airports } from '../../testing/logbookViews.ts';
 
 after(close);
 const { debriefTop } = await source('/src/stage/debrief/debrief.ts') as typeof import('../../stage/debrief/debrief.ts');
@@ -23,8 +24,12 @@ const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../st
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { approachWords } = await source('/src/approachWords.ts') as typeof import('../../approachWords.ts');
+const { airportLine, airportNames } = await source('/src/airports.ts') as typeof import('../../airports.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
+// The names the Logbook has in the tests, for the flight that has just ended too.
+airports.forEach((a) => airportNames.put(a));
+const nameOf = (code?: string | null) => airportLine(airportNames.get(code));
 function dataOf({ told, debrief: d, own }: DebriefView) {
   const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps }, offlineAt(d.aways ?? [], seenTimes(d)))!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
@@ -37,7 +42,7 @@ function dataOf({ told, debrief: d, own }: DebriefView) {
     outs: top.ways.outs.map(({ text, press }) => ({ text, press })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
-    below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
+    below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, names: { from: nameOf(d.start?.from), to: nameOf(d.start?.to) }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
     waits: moreOf(told, false).count ?? undefined,
     empty: { cantTell: approachWords.cantTell(d.approach?.reason ?? d.approach?.flapsReason ?? null), noPath: approachWords.noPath(d.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
   }));
