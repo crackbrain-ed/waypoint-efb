@@ -13,10 +13,12 @@ export const stepWords: StepsWords = {
 export const STEP_ROWS = { phone: 4, wide: 7 };
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
-export function underStop(step: StageAsk | null | undefined, phone: boolean): UnderStop | null {
+/** `said`: the sentence over the line. A phone has no room to say the same twice. */
+export function underStop(step: StageAsk | null | undefined, phone: boolean, said?: string): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
+  const stand = [said, ...(step.questions ?? []).map((q) => q.sentence.text)];
   const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} stopped`].filter(Boolean).join(', ');
-  return { under: step.under, steps: shown, work: step.work, ...(hidden.done > 0 && { before: `${hidden.done} done` }), ...(after && { after }) };
+  return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: `${hidden.done} done` }), ...(after && { after }) };
 }
 
 export type Panel = 'values' | 'ways';

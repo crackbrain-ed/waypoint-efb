@@ -100,6 +100,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && !questions && said(sentence), asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence), presses: q.presses.map(pressed) })),
+          tight: !!steps?.wide || !!questions,
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,

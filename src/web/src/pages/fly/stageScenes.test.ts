@@ -33,7 +33,7 @@ function dataOf([s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   // The two that open the other presses stand before the link.
-  const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone); return u && { ...u, all: m.step!.steps.length > 1 }; };
+  const opens = panelsOf(m.step).map((p) => ({ kind: 'quiet' as const, opens: false, ...panels[p] })), under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text); return u && { ...u, all: m.step!.steps.length > 1 }; };
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
   // The address itself stays out of the design system.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });

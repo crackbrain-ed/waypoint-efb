@@ -34,6 +34,8 @@ const ONE = 'one';
 export interface Asks {
   /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */
   full: boolean;
+  /** Small steps hang from the line, or several questions stand at once. */
+  tight: boolean;
   buttons: ReactNode[];
   /** Several that stand at once, each with its sentence and its presses. */
   questions: Bands['asks'];
@@ -94,7 +96,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   };
 
   const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
-  const under = underStop(step, phone), listed = (step?.steps.length ?? 0) > 1;
+  const under = underStop(step, phone, sentence?.text), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
     ...under, words: stepWords, steps: rows(under.steps),
     ...(listed && { onAll: () => { opener.current = document.querySelector('[data-press="steps.all"]'); setOpen({ panel: 'steps', of: ONE }); } }),
@@ -111,7 +113,7 @@ export function useDispatch({ sentence, buttons, step, atc, ways: { outs } }: St
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    full: phone && !!step && (many || !!atc), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: drawn, questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) ? (

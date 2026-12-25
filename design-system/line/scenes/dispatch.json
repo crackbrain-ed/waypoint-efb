@@ -2261,7 +2261,6 @@
      {
       "name": "Show that you are human",
       "state": "turn",
-      "words": "VATSIM asks for a security check. wayPoint goes on by itself after that.",
       "press": {
        "press": "dis.filingOpen",
        "label": "Do the security check",
@@ -5426,7 +5425,6 @@
      {
       "name": "Connect to the network",
       "state": "turn",
-      "words": "XAMPLE1 is already online, flown by someone else.",
       "press": {
        "press": "dis.connectAnyway",
        "label": "Connect anyway",
@@ -6475,7 +6473,6 @@
      {
       "name": "Generate in your browser",
       "state": "turn",
-      "words": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.",
       "press": {
        "press": "dis.read",
        "label": "I've generated it",
@@ -6858,7 +6855,6 @@
      {
       "name": "Make the plan",
       "state": "stopped",
-      "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. wayPoint fills in its form with this flight.",
       "press": {
        "press": "dis.open",
        "label": "Fill in SimBrief",
@@ -7239,7 +7235,6 @@
      {
       "name": "Book the flight",
       "state": "failed",
-      "words": "The page changed, so wayPoint did not press. wayPoint looks for a booking first.",
       "press": {
        "press": "dis.retry",
        "label": "Try again",
@@ -7705,7 +7700,6 @@
      {
       "name": "Connect to the network",
       "state": "failed",
-      "words": "vPilot says it is already connected: look in vPilot.",
       "press": {
        "press": "dis.connectAgain",
        "label": "Try again",
@@ -8878,7 +8872,6 @@
      {
       "name": "File the plan",
       "state": "failed",
-      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
       "press": {
        "press": "dis.filingOpen",
        "label": "Look at the form",
@@ -9875,7 +9868,6 @@
      {
       "name": "Book the flight",
       "state": "stopped",
-      "words": "vAMSYS's page is closed. Press Open vAMSYS again to go on.",
       "press": {
        "press": "dis.open",
        "label": "Open vAMSYS again",
@@ -16499,7 +16491,6 @@
      {
       "name": "File the plan",
       "state": "failed",
-      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
       "press": {
        "press": "dis.filingOpen",
        "label": "Look at the form",
@@ -20566,7 +20557,6 @@
      {
       "name": "Sign in",
       "state": "turn",
-      "words": "You are not signed in to vAMSYS. wayPoint goes on by itself after that.",
       "press": {
        "press": "dis.open",
        "label": "Sign in to vAMSYS",
