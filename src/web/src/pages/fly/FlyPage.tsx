@@ -1,9 +1,10 @@
 // The page of a flight. It draws what the stage model gives and knows nothing of the flight itself. A stage that is not built yet has the
 // page of today in the new frame.
-import { useContext, useEffect, useMemo } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import { DebriefContext } from '../../debriefPage.ts';
-import type { ScreenStage } from '../../flightScreen.ts';
+import { simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
+import { NOTHING_SEEN, saidBy, seenNow } from '../../stage/seen.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -11,6 +12,7 @@ import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { useTools } from '../../tools.ts';
+import { ToastContext } from '../../useToast.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Debrief } from '../debrief/Debrief.tsx';
 import { Head } from '../Frame.tsx';
@@ -53,6 +55,13 @@ export default function FlyPage(props: PageProps) {
   // The names in its sentences come with the catalogue, after the first picture.
   const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current, front: front.ask, later: front.later, acts: activities }), [told, lost, last, front.ask, front.later, names]);
   useEffect(() => { last.current = remember(told, model, last.current); }, [told, model, last]);
+  // What wayPoint saw for itself, in a short message. A page of today that was there and still is tells it by itself.
+  const tell = useContext(ToastContext), seen = useRef({ ...NOTHING_SEEN, today: false }), asks = simAsk(told)?.flightId, sim = !!asks && asks !== front.later;
+  useEffect(() => {
+    const now = seenNow(seen.current, told, sim), itself = seen.current.today && !model.built;
+    seen.current = { ...now.seen, today: !model.built };
+    if (now.tell && !itself && !saidBy(now.tell, model.built ? model.sentence?.text : undefined)) tell(now.tell);
+  }, [told, sim]);
   // The flight that has just ended: its debrief stands on the same line.
   const opened = useContext(DebriefContext), ended = ownEnded(told);
   if (opened && ended) return <Debrief {...props} from={opened} flight={ended} own key={ended} />;

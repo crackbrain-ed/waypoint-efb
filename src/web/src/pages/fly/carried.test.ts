@@ -5,7 +5,7 @@ import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { calling, droppedOut } from '../../testing/stageViews.ts';
 import { twoWarnings } from '../../testing/carriedViews.ts';
-import { close, document, media } from '../../testing/dom.ts';
+import { close, document, media, render, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -81,4 +81,56 @@ test('risk 2: the flight time stands between the airports at the stand, as the p
     assert.equal(all('.wl-between').length, 0);
     end();
   }
+});
+
+type Asks = NonNullable<NonNullable<Snapshot['flight']>['asks']>;
+/** The flight as it is, with some of its asks still open, and whether nothing may be raised now. */
+const asked = (name: Parameters<typeof load>[0], open: string[], quiet = false) => {
+  const s = load(name);
+  s.flight!.quiet = quiet;
+  s.flight!.asks = s.flight!.asks!.map((a) => (open.includes(a.id) ? { ...a, state: 'current', fact: null, closedAt: null } : a)) as Asks;
+  return s;
+};
+const other = (s: Snapshot) => { s.flight!.id = 'another'; s.flight!.alerts = []; return s; };
+const checked = (s: Snapshot) => { s.flight!.checks = [{ id: 'filing', state: 'matches' }] as unknown as NonNullable<Snapshot['flight']>['checks']; return s; };
+const cut = (s: Snapshot) => { s.flight!.status = 'interrupted'; return s; };
+const FILED = 'Filed on VATSIM as XAMPLE1, 10:00Z', ON = 'Connected as XAMPLE1', SAME = 'Same airports, alternate, level, aircraft and route as the plan.';
+const RUNS = 'MSFS 2024 is running wayPoint is connected to it.';
+const PLAN = 'Make the plan in SimBrief Plan made 10:00Z, XEXA to XEXB.';
+/** One snapshot after the other, and the message after each. */
+const told: [what: string, steps: [() => Snapshot, string | null][]][] = [
+  ['nothing of what was there as the page opened', [[() => load('vatsim-connected'), null], [() => load('vatsim-connected'), null]]],
+  ['connected', [[() => asked('vatsim-connected', ['connect']), null], [() => load('vatsim-connected'), ON]]],
+  ['filed, and it is the plan', [[() => asked('vatsim-filed', ['submitFiling']), null], [() => checked(load('vatsim-filed')), `${FILED} ${SAME}`]]],
+  ['filed, and it differs', [[() => asked('vatsim-differs', ['submitFiling']), null], [() => load('vatsim-differs'), FILED]]],
+  ['in a critical phase the newest waits', [[() => asked('vatsim-climb', ['submitFiling', 'connect'], true), null], [() => asked('vatsim-climb', ['connect'], true), null], [() => asked('vatsim-climb', [], true), null], [() => load('vatsim-climb'), ON]]],
+  ['of another flight nothing waits', [[() => asked('vatsim-climb', ['connect'], true), null], [() => asked('vatsim-climb', [], true), null], [() => other(load('vatsim-climb')), null]]],
+  ['the sim', [[() => load('started-sim-off'), null], [() => load('connected-no-sample'), RUNS]]],
+];
+const message = () => all('.wp-toast__content, .wl-toast').map((e) => [...e.querySelectorAll('.wp-toast__title, .wp-toast__body, .wl-toast__text')].map((p) => p.textContent).join(' '))[0] ?? null;
+
+for (const [what, steps] of told) test(`risk 6: what wayPoint saw for itself is told once, as today: ${what}`, async () => {
+  const run = async (page: Page) => { const heard = [message()]; for (const [next] of steps.slice(1)) { page.update(next()); await tick(); heard.push(message()); } return heard; };
+  const old = render(steps[0][0]()), was = await run(old);
+  old.unmount();
+  const { page, end } = await openLine(steps[0][0]()), now = await run(page);
+  end();
+  assert.deepEqual(now, steps.map(([, says]) => says));
+  assert.deepEqual(now, was, 'the same as on the page of today');
+});
+
+test('risk 6: an interruption drops what waited, and an ask for the sim that was put away tells nothing', async () => {
+  let { page, end } = await openLine(asked('vatsim-climb', ['connect'], true));
+  page.update(asked('vatsim-climb', [], true));
+  page.update(cut(load('vatsim-climb')));
+  page.update(load('vatsim-climb'));
+  await tick();
+  assert.equal(message(), null);
+  end();
+  ({ page, end } = await openLine(load('started-sim-off')));
+  page.click(all('button').find((b) => b.textContent === 'Not this time')!);
+  page.update(load('connected-no-sample'));
+  await tick();
+  assert.equal(message(), null);
+  end();
 });

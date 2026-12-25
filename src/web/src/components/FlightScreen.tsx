@@ -40,26 +40,10 @@ import { EndConfirm, RecoveryDialog } from './RecoveryDialog.tsx';
 import { RecordSheet } from './RecordSheet.tsx';
 import { lastPosition } from '../recoveryWords.ts';
 import { ResumeBoard } from './ResumeBoard.tsx';
-import type { ToastText } from './Toast.tsx';
+import { NOTHING_SEEN, seenNow } from '../stage/seen.ts';
 import { ToastContext } from '../useToast.ts';
 import { ToolsSheet } from './ToolsSheet.tsx';
 import { withRole } from '../tools.ts';
-
-/** What is told of an ask wayPoint saw closed. The two Prepare ones are silent unless the flight is open: they close with it. */
-function closedToast(ask: PlanAsk, flight: NonNullable<Snapshot['flight']>): ToastText | null {
-  if (!ask.fact) return null;
-  const told = flight.status === 'open';
-  switch (ask.id) {
-    case 'submitFiling': {
-      const matches = flight.checks?.some((c) => c.id === 'filing' && c.state === 'matches');
-      return !told ? null : { title: ask.fact, body: matches ? 'Same airports, alternate, level, aircraft and route as the plan.' : '', icon: 'eye' };
-    }
-    case 'connect':
-      return !told ? null : { title: ask.fact, body: '', icon: 'eye' };
-    default:
-      return { title: ask.title, body: ask.fact, icon: 'eye' };
-  }
-}
 
 /** The boxes under the band, as many columns as there are boxes. */
 function Boxes({ children }: { children: ReactNode }) {
@@ -175,19 +159,6 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const wanted = snapshot ? simAsk(snapshot) : null;
   const asked = wanted && !dismissed.has(wanted.flightId) ? wanted : null;
-  const seenAsk = useRef<string | null>(null);
-  useEffect(() => {
-    if (asked) {
-      seenAsk.current = asked.flightId;
-      return;
-    }
-    // Told only when the ask was on this page and the connection closed it.
-    if (seenAsk.current && snapshot?.flight?.id === seenAsk.current && snapshot.sim.state !== 'off') {
-      showToast({ title: `${snapshot.sim.name ?? snapshot.sim.lastName ?? 'MSFS'} is running`, body: 'wayPoint is connected to it.', icon: 'eye' });
-    }
-    seenAsk.current = null;
-  });
-
   // One plan press at a time; a refusal is told until the next one.
   const [pressing, setPressing] = useState(false);
   const [refused, setRefused] = useState<{ flightId: string; words: string } | null>(null);
@@ -210,26 +181,13 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   };
 
   // What wayPoint saw for itself is told as it closes.
-  const held = useRef<{ flightId: string; toast: ToastText } | null>(null);
-  const openAsks = useRef<{ flightId: string; ids: string[] } | null>(null);
+  const seen = useRef(NOTHING_SEEN);
   useEffect(() => {
-    const flight = snapshot?.flight;
-    if (!flight) return;
-    const before = openAsks.current?.flightId === flight.id ? openAsks.current.ids : [];
-    // The booking is told first: the jumpseat closes with it and would hide "plan picked up".
-    const newly = (flight.asks ?? []).filter((a) => a.state === 'seen' && before.includes(a.id));
-    const seen = newly.find((a) => a.id === 'makePlan') ?? newly[0];
-    const toast = seen && closedToast(seen, flight);
-    // In a critical phase no ask toast appears: the newest is kept for this flight and told with the first quiet-free snapshot.
-    if (held.current && (held.current.flightId !== flight.id || flight.status === 'interrupted')) held.current = null;
-    if (toast && flight.quiet) held.current = { flightId: flight.id, toast };
-    else if (toast) showToast(toast);
-    else if (held.current && !flight.quiet) {
-      showToast(held.current.toast);
-      held.current = null;
-    }
-    openAsks.current = { flightId: flight.id, ids: (flight.asks ?? []).filter((a) => a.state === 'current' || a.state === 'waiting').map((a) => a.id) };
-  }, [snapshot]);
+    if (!snapshot) return;
+    const now = seenNow(seen.current, snapshot, !!asked);
+    seen.current = now.seen;
+    if (now.tell) showToast(now.tell);
+  }, [snapshot, asked?.flightId]);
 
 
   const [front, setFront] = useState<string | null>(null);
@@ -259,7 +217,6 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   }, [filingWants]);
   const screen = snapshot ? flightScreen(snapshot) : null;
   const dismiss = (flightId: string) => {
-    seenAsk.current = null;
     setDismissed((held) => new Set([...held, flightId]));
   };
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
