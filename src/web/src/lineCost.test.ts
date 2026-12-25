@@ -123,9 +123,30 @@ test('risk 1: what a style moves without an end is drawn at most 30 times a seco
   for (const css of [`${on} linear infinite; } ${frames}`, `${on} steps(60) infinite; } ${frames}`, `${on} steps(18) infinite; } @keyframes wl-x { 0% { opacity: 0; transform: none; } 50% { opacity: 1; } 100% { opacity: 0; transform: none; } }`]) assert.ok(rates(css)[0].rate > FRAMES, css);
 });
 
+test('what stands is seen whole: nothing is paused on its way, where it may be faint or gone', () => {
+  const files = readdirSync(parts).filter((f) => f.endsWith('.css')), paused = (css: string) => /\bpaused\b|play-state/.test(css);
+  assert.deepEqual(files.filter((f) => paused(read(f))), []);
+  // All that repeats does so only while it is told to; without the mark there is no animation, so the drawing has its own full strength.
+  for (const f of files) for (const { on } of rates(read(f))) assert.match(on, /\[data-(move|work)="on"\]/, f);
+  assert.ok(paused('.wl-x[data-held] { animation-play-state: paused; }'), 'planted');
+});
+
+test('every reading, and every style that begins to move, puts what repeats into the beat of the clock', async () => {
+  const told = costView('cruise', 'rain'), TICK = 1000 / FRAMES, { page, end } = await openLine(told, { still: false });
+  const rain = { playState: 'running', startTime: 0, effect: { getComputedTiming: () => ({ iterations: Infinity }) } }, doc = document as unknown as { getAnimations?: () => unknown[] };
+  doc.getAnimations = () => [rain];
+  const after = (what: () => void) => { rain.startTime = TICK * 7 + 9; act(what); return Math.abs(rain.startTime - TICK * 7) < 0.01; };
+  try {
+    assert.equal(after(() => page.update(later(told, 1))), true, 'a reading');
+    for (const name of ['animationstart', 'transitionstart']) assert.equal(after(() => { page.find('.wl-line').dispatchEvent(new window.Event(name, { bubbles: true })); }), true, name);
+    assert.equal(after(() => {}), false, 'planted: nothing happened');
+  } finally { delete doc.getAnimations; }
+  end();
+});
+
 test('D3.4 and D3.5: each step of the ladder is on the page, another flight goes back to all movement, and Movement: Less keeps the sky', async () => {
   const told = costView('cruise', 'rain'), root = document.documentElement, { page, end } = await openLine(told, { still: false });
-  const weather = () => page.all('.wl-conditions').map((c) => c.hasAttribute('data-held')), sky = () => page.find('.wl-sky-ground').getAttribute('data-sky'), step = () => act(() => { for (let t = 0; t <= 5; t++) ladder.took(LATE * 2, (screen.now += 1000)); });
+  const weather = () => page.all('.wl-conditions').map((c) => !c.hasAttribute('data-move')), sky = () => page.find('.wl-sky-ground').getAttribute('data-sky'), step = () => act(() => { for (let t = 0; t <= 5; t++) ladder.took(LATE * 2, (screen.now += 1000)); });
   assert.deepEqual([root.getAttribute('data-wl-motion'), weather().includes(true), sky()], [null, false, null]);
   const seen: unknown[] = [];
   for (let i = 0; i < 6; i++) { step(); seen.push([root.getAttribute('data-wl-motion'), weather().every(Boolean), sky()]); }

@@ -16,12 +16,10 @@
   .wl-conditions__snow { fill: var(--wl-color-snow); }
   /* At most four things move in one picture: the clouds, the fog and two halves of what falls. In steps too small to be
      seen: 30 a second for what falls, 10 for what drifts. Between two steps nothing is drawn, so the sim keeps the frames. */
-  .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) steps(9) infinite alternate var(--wl-conditions-way, running); }
-  .wl-conditions[data-move="on"] .wl-conditions__back { animation: wl-conditions-back var(--wl-motion-drift) steps(9) infinite alternate var(--wl-conditions-way, running); }
-  .wl-conditions[data-move="on"] .wl-conditions__fall { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) infinite var(--wl-conditions-way, running), wl-conditions-fade var(--wl-motion-fall) steps(12) infinite var(--wl-conditions-way, running); }
-  .wl-conditions[data-move="on"] .wl-conditions__late { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) calc(var(--wl-motion-fall) / -2) infinite var(--wl-conditions-way, running), wl-conditions-fade var(--wl-motion-fall) steps(12) calc(var(--wl-motion-fall) / -2) infinite var(--wl-conditions-way, running); }
-  /* The window is behind another: each stays where it is. */
-  .wl-conditions[data-held] { --wl-conditions-way: paused; }
+  .wl-conditions[data-move="on"] .wl-conditions__drift { animation: wl-conditions-drift var(--wl-motion-drift) steps(9) infinite alternate; }
+  .wl-conditions[data-move="on"] .wl-conditions__back { animation: wl-conditions-back var(--wl-motion-drift) steps(9) infinite alternate; }
+  .wl-conditions[data-move="on"] .wl-conditions__fall { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) infinite, wl-conditions-fade var(--wl-motion-fall) steps(12) infinite; }
+  .wl-conditions[data-move="on"] .wl-conditions__late { animation: wl-conditions-fall var(--wl-motion-fall) steps(72) calc(var(--wl-motion-fall) / -2) infinite, wl-conditions-fade var(--wl-motion-fall) steps(12) calc(var(--wl-motion-fall) / -2) infinite; }
   [data-wl-motion="still"] .wl-conditions { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__drift { animation: none; }
   [data-wl-motion="still"] .wl-conditions .wl-conditions__back { animation: none; }

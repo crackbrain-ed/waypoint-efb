@@ -31,6 +31,6 @@ test('the style turns it at work only, and never in still mode', () => {
     // The second step of the ladder.
     ['[data-wl-motion="quiet"] .wl-working-ring .wl-working-ring__ring, [data-wl-motion="plain"] .wl-working-ring .wl-working-ring__ring', 'none'],
   ]);
-  // Still and without a share it is the plain ring, not a part of one.
-  assert.match(css, /\[data-wl-motion="still"\] \.wl-working-ring\[data-work="on"\] \.wl-working-ring__fill \{ stroke: none; \}/);
+  // Wherever it stands without a share it is the plain ring, not a part of one.
+  for (const how of ['still', 'quiet', 'plain']) assert.ok([...css.matchAll(/([^\n{}]+)\{ stroke: none; \}/g)].some(([, on]) => on.split(',').some((o) => o.trim() === `[data-wl-motion="${how}"] .wl-working-ring[data-work="on"] .wl-working-ring__fill`)), how);
 });

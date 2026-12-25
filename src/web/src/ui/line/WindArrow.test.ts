@@ -38,7 +38,7 @@ test('it moves only when it is told to, says its name or is hidden, and is longe
 
 test('the arrows of one sky never fade all at once, and each keeps its moment', () => {
   const css = readFileSync(new URL('../../../../../design-system/line/components/wind-arrow.css', import.meta.url), 'utf8');
-  assert.match(css, /animation: wl-wind-arrow \S+ steps\(45\) calc\(var\(--wl-motion-drift\) \* -1 \* var\(--wl-wind-arrow-phase, \.35\)\) infinite var\(--wl-wind-arrow-way, running\);/);
+  assert.match(css, /animation: wl-wind-arrow \S+ steps\(45\) calc\(var\(--wl-motion-drift\) \* -1 \* var\(--wl-wind-arrow-phase, \.35\)\) infinite;/);
   assert.match(css, /0% \{ opacity: 0;[^}]*\} 50% \{ opacity: 1;[^}]*\} 100% \{ opacity: 0;/);
   const moment = (nth: number, more = {}) => Number((arrow({ move: true, sky: { x: 0, y: 0, nth }, ...more }) as SVGElement).style.getPropertyValue('--wl-wind-arrow-phase'));
   for (const count of [4, 8]) {

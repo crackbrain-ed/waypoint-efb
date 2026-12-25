@@ -177,7 +177,7 @@ export const lineClock: LineClock = makeClock({
   drop: (id) => cancelAnimationFrame(id),
   hidden: () => document.hidden,
   still: isStill,
-  moving: () => document.querySelector('[data-move="on"]:not([data-held]), [data-work="on"]') !== null,
+  moving: () => document.querySelector('[data-move="on"], [data-work="on"]') !== null,
   now: () => performance.now(),
   onHidden: (changed) => document.addEventListener('visibilitychange', changed),
 }, ladder);

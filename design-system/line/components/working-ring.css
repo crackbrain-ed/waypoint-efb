@@ -12,5 +12,6 @@
   [data-wl-motion="quiet"] .wl-working-ring .wl-working-ring__ring, [data-wl-motion="plain"] .wl-working-ring .wl-working-ring__ring { animation: none; }
   /* It can't turn, and a part of a ring would look like a share: the plain ring stands. */
   [data-wl-motion="still"] .wl-working-ring[data-work="on"] .wl-working-ring__fill { stroke: none; }
+  [data-wl-motion="quiet"] .wl-working-ring[data-work="on"] .wl-working-ring__fill, [data-wl-motion="plain"] .wl-working-ring[data-work="on"] .wl-working-ring__fill { stroke: none; }
   @keyframes wl-working-ring { to { transform: rotate(270deg); } }
 }

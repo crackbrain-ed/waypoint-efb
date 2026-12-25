@@ -5,7 +5,7 @@
 //
 //   node scripts/windowCost.mjs [--rounds 3] [--seconds 20] [--only new-rain,old] [--out <folder>]
 //
-// Take the lock of the tests first (mkdir C:/dev/waypoint-fulltest.lock): other runs with real windows disturb it.
+// Take the tests' lock first: other runs with real windows disturb it.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -72,7 +72,7 @@ try {
     await sleep(4000);
     let second = 0;
     const flown = (s) => async () => { for (const end = performance.now() + s * 1000; performance.now() < end;) { await page.evaluate(`window.heldTell(${JSON.stringify(JSON.stringify(later(told, ++second)))})`); await sleep(990); } };
-    const is = await page.evaluate("({ hidden: document.hidden, focus: document.hasFocus(), size: innerWidth + 'x' + innerHeight, moving: document.querySelectorAll('[data-move=on]:not([data-held])').length, stage: document.querySelector('.wl-sentence, h1')?.textContent ?? '' })");
+    const is = await page.evaluate("({ hidden: document.hidden, focus: document.hasFocus(), size: innerWidth + 'x' + innerHeight, moving: document.querySelectorAll('[data-move=on]').length, stage: document.querySelector('.wl-sentence, h1')?.textContent ?? '' })");
     if (is.hidden !== hidden) throw new Error(`${name}: the page is ${is.hidden ? 'hidden' : 'shown'}`);
     const { pids, ...cost } = await measured(page, browser, flown(seconds)), many = Math.min(seconds, 15), [card] = await Promise.all([graphics([program.pid, ...pids], many), flown(many)()]), frames = await drawn(page, browser, flown(5));
     rows.push({ name, round, ...is, ...cost, ...card, ...frames });

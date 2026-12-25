@@ -1,6 +1,5 @@
 import { meet, type Box } from './geometry.ts';
 import type { CSSProperties } from 'react';
-import { useMove } from '../lib/moves.ts';
 
 export interface WindArrowProps {
   /** Where the wind blows to, in degrees; 0 is up. */
@@ -32,14 +31,14 @@ export const phaseOf = (nth: number) => Math.round(((0.35 + nth * 0.618) % 1) * 
 
 /** An arrow the way the wind blows, with one to four heads. Under 4 kt, or without a direction, nothing. */
 export function WindArrow({ toDeg, kt, gustKt, plan = false, old = false, move = false, label, sky }: WindArrowProps) {
-  const heads = headsOf(kt), moves = useMove(move);
+  const heads = headsOf(kt);
   if (!heads || !Number.isFinite(toDeg)) return null;
   const long = sky ? longOf(kt) : 18, head = sky ? 5 : 4.5, box = sky ? long + 2 * head : 24, tip = long / 2;
   const at = sky ? { x: sky.x - box / 2, y: sky.y - box / 2, width: box, height: box } : {};
   return (
     <svg className={`wl-wind-arrow${sky ? ' wl-wind-arrow--sky' : ''}`} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} {...at}
-      data-plan={plan || undefined} data-old={old || undefined} {...moves} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
-      style={sky && moves['data-move'] ? { '--wl-wind-arrow-phase': phaseOf(sky.nth) } as CSSProperties : undefined}>
+      data-plan={plan || undefined} data-old={old || undefined} data-move={move ? 'on' : undefined} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}
+      style={sky && move ? { '--wl-wind-arrow-phase': phaseOf(sky.nth) } as CSSProperties : undefined}>
       <g transform={`rotate(${Math.round(toDeg - 90)})`}>
         <g className="wl-wind-arrow__body">
           <path className="wl-wind-arrow__shaft" d={`M${-tip} 0H${tip}`} />
