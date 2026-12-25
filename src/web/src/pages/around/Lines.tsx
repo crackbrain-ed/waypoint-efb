@@ -19,6 +19,14 @@ const COUNTDOWNS: readonly SentId[] = ['close.keep', 'deb.leave', 'dis.stop'];
 /** The line as it reads after a press the core did not take: its words stand in the place of the second sentence. */
 const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone: 'caution', icon: 'needs-you', body: [r.says, r.fix].filter(Boolean).join(' ') });
 
+const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
+
+/** A newer wayPoint alone, over a page of today whose own head does not show: the other lines are that page's. */
+export function Newer({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
+  const line = __TABLET__ ? undefined : linesOf(told, { lost, place, page }).find((l) => l.id === 'update');
+  return line ? <Banner {...drawn(line)} actions={[]} /> : null;
+}
+
 export interface LinesProps { told: Told; lost: boolean; place: Place; page: PageId; actions: Actions }
 
 export function Lines({ told, lost, place, page, actions }: LinesProps) {
@@ -59,7 +67,6 @@ export function Lines({ told, lost, place, page, actions }: LinesProps) {
   };
   const pressed = (line: AroundLine): BannerAction[] => line.actions.map((a) => ({ text: a.label, press: a.press, href: a.href, busy: running.some((r) => r.id === a.press), onPress: () => void go(a) }));
   const opens = (what: 'lines' | 'apps', text: string, press: string): BannerAction => ({ text, press, opens: open === what, onPress: (from) => { opener.current = from; setOpen(what); } });
-  const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
   const apps = (line: AroundLine) => line.apps && <div data-act="act.closing"><MoreList names rows={line.apps.map((a) => ({ wire: 'close.count', ...a }))} /></div>;
   return (
     <>
