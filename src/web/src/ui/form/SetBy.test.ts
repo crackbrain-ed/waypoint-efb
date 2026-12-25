@@ -14,6 +14,11 @@ test('the facts in one line, then the link to the events', () => {
   assert.deepEqual([told, find('button').textContent, find('button').dataset.press], [1, '3 events', 'fly.events']);
 });
 
+test('without events there is no link', () => {
+  const { place } = draw(h(SetBy, { by: words.by, facts: words.facts }));
+  assert.equal(place.querySelectorAll('button').length, 0);
+});
+
 test('risk 6: nothing but the link can be pressed, and markup from the airline is only text', () => {
   const text = '<img src=x onerror=alert(1)>', { find, place, again } = draw(h(SetBy, { ...words, by: text, facts: [{ word: text, value: text }] }));
   assert.equal(place.querySelector('img'), null);

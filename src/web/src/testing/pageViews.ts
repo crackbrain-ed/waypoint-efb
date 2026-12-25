@@ -9,6 +9,7 @@ import type { Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
+import { beforeGets, beforeViews, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
@@ -84,6 +85,16 @@ const stages = Object.fromEntries(Object.entries(stageViews).map(([scene, views]
 const listOf = (view: () => Held, press: string): (() => Held) => () => ({ ...view(), opens: [press] });
 const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]`;
 
+/** The page before a flight. */
+const beforeOne = (view: BeforeView): Held => {
+  const says = beforeGets(view), typed = view.where ?? '';
+  return {
+    told: view.snapshot, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
+    answers: { 'airline/lists': view.lists!, setup: view.setup, 'sessions/check': view.snapshot, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
+    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+  };
+};
+
 /** The Logbook on one of its tabs, by the tab's name in the address. */
 const book = (tab: string, { told, insights, history }: LogbookView, held: Partial<Held> = {}, more: Record<string, Answer> = {}): Held => ({
   told, at: `&p=logbook&tab=${tab}`, flat: true, until: '[role="tabpanel"] > :not(:empty)', ...held,
@@ -154,19 +165,17 @@ const over = ({ told, pinSet, then = [], refusal }: MoreView): Held => ({
   opens: [more, ...then.map((id) => `:is(.wl-popover, .wl-bottom-sheet, .wl-dialog) [data-press="${id}"]`)],
 });
 
-/** Any page but Start has the lines in the head they share. */
+/** Any page has the lines in the head they share; what is new about wayPoint only the page before a flight says whole. */
 const line = ({ told, lost, place: here = 'pc', opens }: Standing): Held => ({
-  ...book('Flights', { told, insights: twenty(), history: historyAt() }, { hides: 'main > *' }), lost, lock: { here }, until: '.wl-header', only: `.wl-app-shell .wl-banner, ${OPEN}`, opens: opens ? [`[data-press="${opens}"]`] : undefined, says: [[VERSION, '1.1.0']],
+  ...beforeOne({ ...beforeViews.first(), snapshot: told }), flat: true, hides: 'main > *', lost, lock: { here }, until: '.wl-header', only: `.wl-app-shell .wl-banner, ${OPEN}`, opens: opens ? [`[data-press="${opens}"]`] : undefined, says: [[VERSION, '1.1.0']],
 });
-
-/** What only Start says. Until Start itself is new (pages/before) the old one says it: then these are held too, on Start. */
-const ON_START = ['newer', 'notThrough', 'byHand', 'installing', 'ready', 'crash', 'several'];
 
 export const pageViews: Record<string, Views> = {
   ...stages,
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
   'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
+  before: each(beforeViews as Record<string, () => BeforeView>, (make) => beforeOne(make())),
   debrief: debriefs,
   'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {
@@ -209,7 +218,7 @@ export const pageViews: Record<string, Views> = {
     question: () => ({ ...over({ told: () => load('vatsim-cruise'), pinSet: true, then: ['more.charts'] }), lock: { here: 'device', pinSet: true }, tablet: true }),
     'report-tablet': () => ({ ...report()(), lock: { here: 'device' }, tablet: true, presses: [...REPORT, { wait: '.wl-dialog' }] }),
   },
-  standing: each(Object.fromEntries(Object.entries(standing).filter(([view]) => !ON_START.includes(view))), line),
+  standing: each(standing, line),
   resume: each(interruptedViews as Record<string, { told: Parameters<typeof load>[0]; lost?: boolean; opens?: string }>, ({ told, lost, opens }) => ({
     told: load(told), lost, flat: true, until: '.wl-line', opens: opens ? [`[data-press="${opens}"]`] : undefined,
     // Behind its question the scene has no buttons.
@@ -224,7 +233,6 @@ export const notHeld: Record<string, string | Record<string, string>> = {
   weather: 'Every kind of weather on one sample flight, which no core tells at once. What the program draws of it is held in light, foot and stages.',
   'start-picture': 'The picture before the page is there, which no style of a page reaches. npm run test:start holds the built one.',
   around: { closed: 'Only the frame before anything is open; it is held around every page.' },
-  standing: Object.fromEntries(ON_START.map((view) => [view, 'Only Start says it, and Start is still the page of today, with its own line. To be held there once Start is new.'])),
 };
 
 /** The kept pictures of a scene by its views, from the names of their files. The still ones are the gallery's own: here the page moves. */

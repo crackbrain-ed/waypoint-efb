@@ -13,5 +13,5 @@ export const plugins = {
   'plg.use': { shows: 'The switch of a row', reads: ['plugins.ticked', 'plugins.off', 'plugins.use'], shape: ['stage/plugins.ts'], missing: { says: 'no switch, and why' }, pace: 'press' },
   'plg.version': { shows: "The plugin's version, and the program's own", reads: ['plugins.versions', 'plugins.programVersions'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'open' },
   'plg.off': { shows: '"plugin off" at a step, a value or a list', reads: ['live.pluginsOn', 'live.pluginReasons', 'live.pluginTicks', 'live.pluginLines', 'plugins.whenOff'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap' },
-  'plg.need': { shows: 'The plugin this flight needs, which is off', reads: ['live.needs'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap', until: 'E9a' },
+  'plg.need': { shows: 'The plugin this flight needs, which is off', reads: ['live.needs'], shape: ['stage/plugins.ts'], missing: 'hide', pace: 'snap' },
 } as const satisfies Record<string, ValueRow>;

@@ -1,0 +1,631 @@
+// The page before a flight, whole, by the numbered risks of its task. What a press sends is held against the page of today.
+import assert from 'node:assert/strict';
+import { after, afterEach, test } from 'node:test';
+import { cleaned, checks } from '../../stage/form.ts';
+import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { openBefore, write } from '../../testing/openBefore.ts';
+import { act, close, document, pageTools, render, window } from '../../testing/dom.ts';
+import { openDebrief } from '../../testing/debrief.ts';
+import { debriefViews } from '../../testing/debriefViews.ts';
+import { openLine, tick } from '../../testing/line.ts';
+import { wholeCatalogue } from '../../testing/plugins.ts';
+
+after(close);
+afterEach(() => act(() => pageTools.learn(wholeCatalogue())));
+
+const row = { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' };
+const booked = { to: 'XEXB', row, registration: 'XX-AAA' }, own = { to: 'XEXB', registration: 'XX-AAA', aircraftType: 'XTWN', callsign: 'XAMPLE1', departureTime: '10:30' };
+const ways = ['vamsysVatsim', 'vamsysOffline', 'simbriefVatsim', 'simbriefOffline', 'justFly'] as const;
+const whole = (way: (typeof ways)[number]): BeforeView => before(way, way.startsWith('vamsys') ? booked : way === 'justFly' ? { to: 'XEXB' } : own);
+type Open = Awaited<ReturnType<typeof openBefore>>;
+const dispatch = (b: Open) => b.page.all<HTMLButtonElement>('[data-press="fly.dispatch"], [data-press="fly.missing"]')[0];
+const net = (b: Open) => b.page.all('[data-v="pre.net"] [aria-checked="true"], [data-v="pre.net"] :checked, [data-v="pre.net"] [aria-pressed="true"]').map((e) => (e.closest('label') ?? e).textContent!.trim());
+
+/** What the page of today posts for the same draft. */
+async function today(view: BeforeView) {
+  const answered = async () => structuredClone(view.lists!);
+  const page = render(structuredClone(view.snapshot), { lists: { view: answered, read: answered, aircraft: answered, show: answered, choose: answered, profiles: async () => ({ state: 'ready', listed: [{ id: 'l1', name: 'Example Twinjet, long range' }], saved: [], remembered: null, readAt: null }) as never } });
+  for (let i = 0; i < 6; i++) await tick();
+  const go = page.all<HTMLButtonElement>('button').find((b) => /^Dispatch/.test(b.textContent!.trim()));
+  assert.ok(go && !go.disabled, `today: ${page.all('main').map((m) => m.textContent).join().slice(0, 300)}`);
+  page.click(go);
+  await tick();
+  const { started } = page;
+  page.unmount();
+  return JSON.parse(JSON.stringify(started));
+}
+
+test('risk 5: Dispatch posts what the page of today posts, field by field, once, for every way to fly', async () => {
+  const typed = () => before('simbriefVatsim', { ...own, registration: 'XX-ABC', aircraftType: 'XJET' });
+  const all: Record<string, () => BeforeView> = { ...Object.fromEntries(ways.map((w) => [w, () => whole(w)])), 'a plan already made': beforeViews.plan, 'a typed aircraft': typed };
+  for (const [name, view] of Object.entries(all)) {
+    const was = await today(view()), b = await openBefore(view());
+    assert.equal(b.said().startsWith('Ready.') || name === 'justFly', true, `${name}: ${b.said()}`);
+    b.page.click(dispatch(b));
+    b.page.click(dispatch(b));
+    await tick();
+    assert.equal(was.length, 1, name);
+    assert.deepEqual(b.starts(), was, name);
+    b.end();
+  }
+});
+
+test('risk 2: the network that is shown is the one that is sent, for all five ways, and also after a press on the other', async () => {
+  for (const way of ways) {
+    const b = await openBefore(whole(way)), online = way.endsWith('Vatsim');
+    if (way === 'justFly') assert.equal(b.page.all('[data-v="pre.net"]').length, 0);
+    else assert.deepEqual(net(b), [online ? 'VATSIM' : 'Offline'], way);
+    b.page.click(dispatch(b));
+    await tick();
+    assert.equal(b.starts()[0].scenario, way);
+    b.end();
+    if (way === 'justFly') continue;
+    const other = await openBefore(whole(way));
+    other.page.click(other.page.all<HTMLElement>('[data-v="pre.net"] [role="radio"], [data-v="pre.net"] button, [data-v="pre.net"] input').find((e) => ((e.closest('label') ?? e).textContent ?? '').includes(online ? 'Offline' : 'VATSIM'))!);
+    await tick();
+    assert.deepEqual(net(other), [online ? 'Offline' : 'VATSIM']);
+    other.page.click(dispatch(other));
+    await tick();
+    assert.equal(other.starts()[0].scenario, online ? way.replace('Vatsim', 'Offline') : way.replace('Offline', 'Vatsim'));
+    other.end();
+  }
+});
+
+test('risk 2: nobody chose and nobody flew yet: wayPoint sets no network', async () => {
+  const view = before('vamsysVatsim');
+  view.snapshot.setup.featured = null as never;
+  const b = await openBefore(view);
+  assert.deepEqual(net(b), ['Offline']);
+  await b.take('fly.pick.way', 'My own route');
+  assert.deepEqual(net(b), ['Offline']);
+  b.end();
+});
+
+test('risk 1: for a flight of the airline only its listed flights can be taken; an airport without one gets the sentence and no Dispatch', async () => {
+  const b = await openBefore(beforeViews.flights());
+  assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), airlineLists().flights.map((f) => f.callsign));
+  b.end();
+  const none = await openBefore(beforeViews.noFlight());
+  assert.match(none.said(), /Example Air has no flight from XEXA to XEXE\..*Take one of these, or fly it with SimBrief\./);
+  assert.equal(dispatch(none), undefined);
+  none.page.click(none.of('fly.ownRoute'));
+  await tick();
+  assert.deepEqual([none.value('fly.pick.from'), none.value('fly.pick.to'), none.starts().length], ['XEXA', 'XEXE', 0]);
+  none.end();
+  // One flight there is taken; of several the pilot chooses.
+  const one = await openBefore({ ...beforeViews.first(), where: 'XEXB' });
+  assert.equal(one.value('fly.lists.aircraft'), 'XAMPLE1');
+  one.end();
+  const two = await openBefore({ ...beforeViews.first(), where: 'XEXD' });
+  assert.equal(two.value('fly.lists.aircraft'), 'Choose');
+  assert.deepEqual(two.options().slice(0, 2).map((o) => o.querySelector('.wl-select-box__text')!.textContent), ['XAMPLE5', 'XAMPLE7']);
+  two.end();
+});
+
+test('risk 1: an aircraft that someone has booked can not be taken', async () => {
+  const b = await openBefore(beforeViews.craft()), held = b.options()[1];
+  assert.match(held.textContent!, /XX-AAB.*booked by someone/);
+  assert.equal(held.getAttribute('aria-disabled'), 'true');
+  b.page.click(held);
+  await tick();
+  assert.equal(b.value('fly.pick.craft'), 'Choose');
+  b.end();
+});
+
+test('risk 3: of what is typed for where to only four letters are taken, and nothing is asked for less', async () => {
+  const b = await openBefore(before('simbriefOffline')), field = b.of('fly.pick.where') as HTMLInputElement, was = b.asked().length;
+  for (const text of ['../../x', '<img onerror=alert(1)>', '12 34', 'XE?']) { write(field, text); write(field, ''); }
+  write(field, 'X/E');
+  await tick();
+  assert.equal(b.asked().length, was);
+  assert.equal(b.page.all('[data-press="fly.pick.where"]').length > 0, true, 'nothing is chosen yet');
+  write(field, 'xexb');
+  await tick();
+  assert.equal(b.value('fly.pick.to'), 'XEXB');
+  b.end();
+});
+
+test('risk 3: a typed registration, time and callsign are held to their letters', () => {
+  assert.deepEqual([checks.registration('XX-AAA'), checks.time('1040'), checks.call('XAMPLE1')], [null, null, null]);
+  assert.equal(cleaned.time('1040'), '10:40');
+  for (const [what, bad] of [['registration', '<b>'], ['registration', 'X'], ['time', '25:00'], ['time', 'x'], ['call', 'X'], ['call', 'XAMPLE12'], ['call', '<b>']] as const) assert.notEqual(checks[what](bad), null, `${what} ${bad}`);
+});
+
+test('risk 4: each needed field left out in turn names the field, sends nothing, and the quiet Dispatch opens its box', async () => {
+  const noType = before('simbriefVatsim', { ...own, registration: 'XX-ABC', aircraftType: null });
+  const cases: [string, BeforeView, string, string | null][] = [
+    ['the flight', before('vamsysVatsim'), 'Hi Captain, where do you want to go today?', 'fly.lists.aircraft'], ['the aircraft of the airline', before('vamsysVatsim', { ...booked, registration: null }), 'Which aircraft?', 'fly.pick.craft'],
+    ['from', before('simbriefVatsim', { ...own, from: '' }, { from: null }), 'Where from?', 'fly.pick.from'], ['to', before('simbriefVatsim', { ...own, to: null }), 'Hi Captain, where do you want to go today?', 'fly.pick.to'],
+    ['the aircraft', before('simbriefVatsim', { ...own, registration: null, aircraftType: null }), 'Which aircraft?', 'fly.pick.craft'], ['the type', noType, 'Which type is XX-ABC for SimBrief?', 'fly.pick.type'],
+    ['the callsign online', before('simbriefVatsim', { ...own, callsign: null }), 'VATSIM needs a callsign.', 'fly.pick.call'], ['from of a free flight', before('justFly', { from: '' }, { from: null }), 'Where from?', 'fly.pick.from'],
+    ['two that are the same', before('simbriefVatsim', { ...own, to: 'XEXA' }), 'From and To are the same airport. SimBrief needs two.', 'fly.pick.to'],
+  ];
+  for (const [name, view, says, press] of cases) {
+    const b = await openBefore(view), go = dispatch(b);
+    assert.ok(b.said().includes(says), `${name}: ${b.said()}`);
+    assert.deepEqual(b.page.all<HTMLElement>('.wl-select-box[data-need="true"]').map((e) => e.dataset.press), [press], name);
+    if (go) {
+      assert.equal(go.dataset.press, 'fly.missing', name);
+      b.page.click(go);
+      await tick();
+      assert.equal(b.boxOf(press!).getAttribute('aria-expanded'), 'true', name);
+    }
+    assert.equal(b.starts().length, 0, name);
+    b.end();
+  }
+});
+
+test('offline no callsign is asked for', async () => {
+  const b = await openBefore(before('simbriefOffline', { ...own, callsign: null }));
+  assert.match(b.said(), /Ready\./);
+  assert.equal(b.value('fly.pick.call'), 'Not needed');
+  b.end();
+});
+
+test('risk 7: Dispatch comes before the boxes on a wide page and is never inside what closes', async () => {
+  // Where it stands on the screen is held by the gallery's scene at 1024 x 768 and 390 (ui/gallery/scenes/before.tsx, check).
+  const b = await openBefore(whole('simbriefVatsim'));
+  assert.ok(dispatch(b).closest('.wl-app-shell__side'));
+  assert.equal(b.page.all('.wl-select-box').length, 7);
+  b.end();
+});
+
+test('risk 8: the name is only text, and a device is not told it', async () => {
+  const view = beforeViews.first();
+  view.setup.callMe = '<b>x</b>';
+  const b = await openBefore(view);
+  assert.match(b.said(), /^Hi <b>x<\/b>, where/);
+  assert.equal(b.page.all('.wl-greeting b').length, 0);
+  b.end();
+  const long = beforeViews.first();
+  long.setup.callMe = 'x'.repeat(40);
+  const l = await openBefore(long);
+  assert.ok(l.said().startsWith(`Hi ${'x'.repeat(20)}, where`));
+  l.end();
+  const phone = await openBefore({ ...beforeViews.first(), device: true });
+  assert.equal(phone.said().trim(), 'Hi, where do you want to go today?');
+  assert.equal(phone.page.all('*').some((e) => e.textContent!.includes('Captain')), false);
+  phone.end();
+});
+
+test('risk 9: what is off is not offered, a flight that needs it says so with the press to Plugins, and there is no Dispatch', async () => {
+  for (const [id, way, says] of [['vamsys', 'vamsysVatsim', 'This flight needs vAMSYS, which is off.'], ['simbrief', 'simbriefVatsim', 'This flight needs SimBrief, which is off.'], ['vatsim', 'simbriefVatsim', 'This flight needs VATSIM, which is off.']] as const) {
+    const view = switchedOff(whole(way), [id]);
+    if (id === 'simbrief') view.snapshot.needs!.vamsysVatsim = view.snapshot.needs!.vamsysOffline = [];
+    const b = await openBefore(view);
+    assert.ok(b.said().includes(says), b.said());
+    assert.equal(dispatch(b), undefined, id);
+    assert.equal(b.of('plg.toPlugins').textContent, 'Go to Plugins');
+    if (id === 'vatsim') assert.equal(b.page.all('[data-v="pre.net"] [aria-disabled="true"], [data-v="pre.net"] :disabled').length, 1);
+    assert.equal(b.starts().length, 0);
+    b.end();
+    if (id === 'vatsim') continue;
+    // Whoever has not chosen it is not offered it.
+    const free = switchedOff(whole('justFly'), [id]);
+    if (id === 'simbrief') free.snapshot.needs!.vamsysVatsim = free.snapshot.needs!.vamsysOffline = [];
+    const other = await openBefore(free);
+    other.page.click(other.boxOf('fly.pick.way'));
+    await tick();
+    assert.deepEqual(other.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), id === 'vamsys' ? ['My own route', 'Free flight'] : ['Example Air', 'Free flight']);
+    other.end();
+  }
+});
+
+test('risk 10: every product is named by the catalogue: an invented one, none at all, an empty one, one that lacks a name, and the shipped one', async () => {
+  const shipped = /VATSIM|vPilot|SimBrief|vAMSYS|Volanta|Pegasus|GSX/i;
+  const drawn = async () => {
+    const out: string[] = [];
+    for (const view of [beforeViews.first(), beforeViews.noFlight(), beforeViews.ownCall(), beforeViews.plan(), beforeViews.off(), beforeViews.ways()]) {
+      const b = await openBefore(view);
+      out.push(document.body.textContent!, ...[...document.querySelectorAll('[aria-label], [placeholder], title')].map((e) => [e.getAttribute('aria-label'), e.getAttribute('placeholder'), e.textContent].filter(Boolean).join(' ')));
+      b.end();
+    }
+    return out.join('\n');
+  };
+  assert.match(await drawn(), /VATSIM needs a callsign\./);
+  const invented = wholeCatalogue();
+  const name = (text: string) => text.replace(/VATSIM/g, 'Example Net').replace(/vPilot/g, 'Example Client').replace(/SimBrief/g, 'Example Planner').replace(/vAMSYS/g, 'Example Bookings').replace(/Volanta/g, 'Example Tracker');
+  for (const p of invented.plugins) p.name = name(p.name);
+  for (const a of invented.page!.about as { name?: string; called?: string }[]) { if (a.name) a.name = name(a.name); if (a.called) a.called = name(a.called); }
+  pageTools.learn(invented);
+  const now = await drawn();
+  assert.match(now, /Example Net needs a callsign\./);
+  assert.match(now, /fly it with Example Planner/);
+  assert.doesNotMatch(now, shipped);
+  const hostile = wholeCatalogue(), bad = '<img src=x onerror=alert(1)>';
+  for (const p of hostile.plugins) p.name = bad;
+  for (const a of hostile.page!.about as { name?: string }[]) if (a.name) a.name = bad;
+  pageTools.learn(hostile);
+  const b = await openBefore(beforeViews.ownCall());
+  assert.equal(document.querySelectorAll('img[src="x"]').length, 0);
+  assert.ok(b.said().includes(`${bad} needs a callsign.`));
+  b.end();
+  pageTools.learn(null);
+  assert.doesNotMatch(await drawn(), shipped);
+  const lacks = wholeCatalogue();
+  lacks.plugins = lacks.plugins.filter((p) => !/VATSIM/.test(p.name));
+  lacks.page!.about = lacks.page!.about.filter((a) => !/VATSIM/.test(a.name ?? ''));
+  pageTools.learn(lacks);
+  assert.doesNotMatch(await drawn(), /VATSIM needs|undefined|null/);
+});
+
+test('the settings can not be read: that line stands first, and the form keeps its presses', async () => {
+  const view = whole('vamsysVatsim');
+  view.snapshot.plugins = [{ id: 'gsx', state: 'off', reason: "wayPoint can't read its settings." }] as never;
+  const b = await openBefore(view), first = b.page.all('[data-v="set.unread"]')[0], boxes = b.page.find('.wl-app-shell__boxes');
+  assert.ok(first, 'the line is there');
+  assert.ok(first.compareDocumentPosition(b.page.find('.wl-app-shell__stage')) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(boxes.querySelectorAll('button:not(:disabled)').length > 3);
+  b.end();
+});
+
+test('nothing is read by itself but the lists, and the sign-in once; opening the lists posts nothing', async () => {
+  const b = await openBefore(whole('simbriefVatsim')), was = b.asked();
+  assert.deepEqual(was.filter((u) => u !== '/api/sessions/check'), []);
+  for (const box of b.page.all<HTMLButtonElement>('.wl-select-box')) { b.page.click(box); await tick(); b.page.click(box); await tick(); }
+  assert.deepEqual(b.asked(), was);
+  b.end();
+});
+
+test('a choice moves the focus to the box that is still missing, and keys alone go through a list', async () => {
+  const b = await openBefore(beforeViews.first());
+  await b.take('fly.lists.aircraft', 'XAMPLE1');
+  assert.ok(document.activeElement === b.boxOf('fly.pick.craft'));
+  await b.sent.find((x) => x.url === '/api/airline/aircraft')!.answer(airlineLists());
+  act(() => b.boxOf('fly.pick.craft').click());
+  await tick();
+  const key = (name: string) => act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+  key('ArrowDown');
+  // Enter presses the row that has the focus, as the browser does it for a button.
+  assert.equal(document.activeElement!.getAttribute('role'), 'option');
+  act(() => (document.activeElement as HTMLElement).click());
+  await tick(); await tick();
+  assert.equal(b.value('fly.pick.craft').startsWith('XX-AAA'), true, b.value('fly.pick.craft'));
+  assert.match(b.said(), /Ready\./);
+  b.end();
+});
+
+test('every box can be changed: from, to, aircraft, type, time, callsign and profile go into the request', async () => {
+  const b = await openBefore(before('simbriefOffline', own));
+  await b.take('fly.pick.to', 'XEXC');
+  await b.typed('fly.pick.craft', 'XX-ABC');
+  await b.take('fly.pick.type', 'XJET');
+  await b.typed('fly.pick.time', '1145');
+  await b.typed('fly.pick.call', 'XAMPLE9');
+  b.page.click(dispatch(b));
+  await tick();
+  const { from, to, registration, aircraftType, departureTime, callsign } = b.starts()[0];
+  assert.deepEqual([from, to, registration, aircraftType, departureTime, callsign], ['XEXA', 'XEXC', 'XX-ABC', 'XJET', '11:45', 'XAMPLE9']);
+  b.end();
+});
+
+test('another airline is set by its own press, by the airline that is chosen', async () => {
+  const view = { ...beforeViews.first(), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never }) }, b = await openBefore(view);
+  await b.take('fly.pick.way', 'Sample Wings');
+  assert.deepEqual(b.sent.filter((x) => /switch/.test(x.url)).map((x) => x.body), [{ id: 'a2', name: 'Sample Wings' }]);
+  assert.equal(b.starts().length, 0);
+  b.end();
+});
+
+test('the page of today stands in for each case that is not built here yet', async () => {
+  const views: Record<string, () => BeforeView> = {
+    'no account': () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
+    'the pilot books alone': () => before('vamsysVatsim', null, {}, { bookForMe: false, airlineTerms: false } as never),
+    'signed out': () => { const v = before('vamsysVatsim'); v.lists = airlineLists({ at: 'signedOut', flights: [], fleet: null }); return v; },
+    'a robot check': () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'robotCheck', flights: [], fleet: null }) }),
+  };
+  for (const [name, view] of Object.entries(views)) {
+    const b = await openLine(view().snapshot, { gets: { '/api/airline/lists': () => view().lists }, lists: { view: async () => view().lists! } });
+    for (let i = 0; i < 6; i++) await tick();
+    assert.equal(b.page.all('.wl-page-around__today').length, 1, name);
+    assert.ok(b.page.all('.wl-page-around__today button').length > 3, name);
+    b.end();
+  }
+});
+
+
+test('"Fly on from here" of the debrief arrives here: from where the aircraft stands, nothing kept of the last flight, the cursor in where to', async () => { for (const early of [false, true]) {
+  const last = debriefViews.done(), { snapshot } = before('simbriefOffline', null, { from: { icao: 'XEXC', source: 'sim' } }), { page, sent, end } = await openDebrief(last);
+  page.click(page.find('[data-press="deb.flyOn"]'));
+  await tick();
+  // The closed flight may be on the page before the answer of the press, or after it.
+  const closed = { ...snapshot, now: last.told.now };
+  if (early) { page.update(closed); await tick(); }
+  await sent[0].answer(closed);
+  if (!early) page.update(closed);
+  for (let i = 0; i < 8; i++) await tick();
+  const field = page.find<HTMLInputElement>('.wl-where-to__field');
+  assert.ok(document.activeElement === field, document.activeElement!.className);
+  assert.match(page.find('.wl-where-to__route').textContent!, /^XEXC to/);
+  assert.equal(field.value, '');
+  assert.equal(sent.filter((x) => x.url === '/api/flights').length, 0);
+  end();
+} });
+
+test('what became of a switch of the airline is said, also beside "Ready."', async () => {
+  const view = { ...whole('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'notPressed', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never }) }, b = await openBefore(view);
+  assert.match(b.said(), /^wayPoint could not make the press in vAMSYS\. Nothing was pressed\..*Ready\./);
+  assert.equal(b.page.find('.wl-app-shell__stage .wl-sentence').getAttribute('data-tone'), 'failed');
+  assert.ok(dispatch(b) && !dispatch(b).disabled);
+  b.end();
+});
+
+const sw = (at: string, name = 'Sample Wings') => airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at, name }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never });
+const urls = (b: Open, end: string) => b.asked().filter((u) => u.endsWith(end)).length;
+
+test('the outcome of a switch never goes unsaid, and "Open the window" is there where today has it', async () => {
+  const plain = await openBefore({ ...whole('vamsysVatsim'), lists: sw('done') });
+  assert.match(plain.said(), /^Ready\. vAMSYS now has you at Sample Wings\./);
+  assert.equal(plain.page.all('[data-press="fly.airline.choose"]').length, 0);
+  plain.end();
+  for (const at of ['unreadable', 'signedOut', 'chooseInWindow', 'notPressed']) for (const other of [false, true]) {
+    // Beside a sentence of its own, too: a plugin that is off, and an airport without a flight.
+    const view = { ...whole('vamsysVatsim'), lists: sw(at) }, b = await openBefore(other ? switchedOff(view, ['vatsim']) : view);
+    assert.match(b.page.find('.wl-app-shell__stage').textContent!, /Nothing was pressed|Choose it in the window/, at);
+    if (other) assert.match(b.said(), /This flight needs VATSIM, which is off\./);
+    const open = b.page.all('[data-press="fly.airline.choose"]');
+    assert.deepEqual(open.map((e) => e.textContent), ['Open the window'], at);
+    b.page.click(open[0]);
+    await tick();
+    assert.deepEqual([urls(b, '/api/airline/choose'), b.starts().length], [1, 0]);
+    b.end();
+  }
+});
+
+test('signed out of the planner or the network: it says so with "Sign in", which opens that sign-in and starts nothing', async () => {
+  for (const [site, way, name] of [['simbrief', 'simbriefOffline', 'SimBrief'], ['vatsim', 'vamsysVatsim', 'VATSIM']] as const) for (const device of [undefined, true] as const) {
+    const view = { ...whole(way), device };
+    view.snapshot.sessions![site] = 'signedOut';
+    const b = await openBefore(view);
+    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You are signed out of ${name}\\.`));
+    b.page.click(b.of('fly.signIn'));
+    await tick();
+    assert.deepEqual([urls(b, `/api/sessions/${site}/sign-in`), b.starts().length], [1, 0]);
+    assert.ok(!dispatch(b).disabled);
+    b.end();
+  }
+});
+
+test('while the flights are read "Show the window" shows it', async () => {
+  const b = await openBefore({ ...beforeViews.first(), lists: airlineLists({ at: 'reading' }) });
+  b.page.click(b.of('fly.lists.show'));
+  await tick();
+  assert.deepEqual([urls(b, '/api/airline/show'), b.starts().length], [1, 0]);
+  b.end();
+});
+
+test('a reading that brought nothing is said beside the older flights, with "Read again" where it helps', async () => {
+  const view = (at: string, more = {}) => ({ ...beforeViews.first(), lists: airlineLists({ at: at as never, ...more }) });
+  for (const [at, says, again, more] of [['noAnswer', 'vAMSYS did not answer.', 1, {}], ['noWindow', "wayPoint can't open its window on this PC.", 0, {}], ['unreadable', "wayPoint can't read this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
+    const b = await openBefore(view(at, more)), under = b.page.find('.wl-page-before__under').textContent!;
+    assert.equal(under.includes(`${says} These are the flights from before.`), says !== null, `${at}: ${under}`);
+    assert.equal(b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length, again, at);
+    assert.equal(b.page.all('.wl-where-to__idea').length, 3, 'the older flights stay');
+    b.page.click(b.boxOf('fly.lists.aircraft'));
+    await tick();
+    if (says) assert.ok(document.body.textContent!.split(says).length > 2, `${at}: also in the open list`);
+    b.end();
+  }
+});
+
+test('only an airport the directory holds is taken: ROME is none, and nothing goes out with it', async () => {
+  for (const way of ['simbriefOffline', 'justFly', 'vamsysVatsim'] as const) {
+    const b = await openBefore({ ...before(way), where: 'ROME' });
+    await tick(); await tick();
+    assert.match(b.said(), /wayPoint knows no airport ROME\./, way);
+    assert.equal(dispatch(b), undefined);
+    assert.equal(b.page.all('.wl-where-to__field').length, 1, 'where to stays open');
+    write(b.of('fly.pick.where') as HTMLInputElement, 'ROM');
+    await tick();
+    assert.doesNotMatch(b.said(), /ROME/);
+    if (way !== 'vamsysVatsim') {
+      write(b.of('fly.pick.where') as HTMLInputElement, 'XEXB');
+      await tick(); await tick();
+      assert.equal(b.value('fly.pick.to'), 'XEXB');
+    }
+    assert.equal(b.starts().length, 0);
+    b.end();
+  }
+});
+
+/** The reads of airports by their code, held back until the test answers. After the page is open: it brings its own reads. */
+function heldNames() {
+  const real = globalThis.fetch, out: { code: string; ok: (r: Response) => void; no: (e: Error) => void }[] = [];
+  globalThis.fetch = ((url: string, init?: RequestInit) => (String(url).startsWith('/api/airports/names') ? new Promise<Response>((ok, no) => { out.push({ code: String(url).slice(-4), ok, no }); }) : real(url, init))) as typeof fetch;
+  const steady = async () => { for (let i = 0; i < 4; i++) await tick(); };
+  return {
+    /** Every read of the code that waits is answered: found, unknown, or not at all. */
+    answer: async (code: string, how: 'found' | 'none' | 'lost') => {
+      const mine = out.filter((o) => o.code === code);
+      assert.ok(mine.length > 0, `${code} was asked for`);
+      for (const o of mine) { out.splice(out.indexOf(o), 1); if (how === 'lost') o.no(new Error('lost')); else o.ok(Response.json(how === 'found' ? { [code]: { icao: code, name: 'Testfield', lat: 1, lon: 1 } } : {})); }
+      await steady();
+    },
+    steady, back: () => { globalThis.fetch = real; },
+  };
+}
+const field = (b: Open) => b.page.all<HTMLInputElement>('.wl-where-to__field')[0];
+/** Where to as the page shows it: the field, or the route in its place. */
+const shownTo = (b: Open) => field(b)?.value ?? /to (\w{4})$/.exec(b.page.find('[data-v="pre.to"]').textContent!)![1];
+/** The one rule of a free flight: Dispatch is on when nothing is typed, or an airport that is known. */
+const holds = (b: Open, at: string) => assert.equal(!!dispatch(b) && !dispatch(b).disabled, !field(b) || field(b).value === '', `${at}: "${shownTo(b)}"`);
+
+test('risk 3: letters in where to hold Dispatch back also after a choice in From', async () => {
+  for (const [text, how] of [['RO', null], ['ZZZZ', 'none'], ['ZZZY', 'lost'], ['ZZZX', 'out']] as const) {
+    const b = await openBefore(before('justFly')), names = heldNames();
+    try {
+      write(field(b), text);
+      await names.steady();
+      if (how === 'none' || how === 'lost') await names.answer(text, how);
+      holds(b, 'typed');
+      await b.take('fly.pick.from', 'XEXD');
+      await names.steady();
+      assert.deepEqual([b.value('fly.pick.from'), shownTo(b)], ['XEXD', text]);
+      holds(b, 'after From');
+      if (dispatch(b)) b.page.click(dispatch(b));
+      await tick();
+      assert.equal(b.starts().length, 0, text);
+      if (how === 'out') {
+        // The answer takes the airport, and the choice in From stays.
+        await names.answer(text, 'found');
+        assert.deepEqual([b.value('fly.pick.from'), shownTo(b)], ['XEXD', text]);
+        b.page.click(dispatch(b));
+        await tick();
+        assert.deepEqual(b.starts().map((x) => [x.from, x.to]), [['XEXD', text]]);
+      }
+    } finally { names.back(); }
+    b.end();
+  }
+});
+
+test('risk 3: letters in where to stay in the field, and hold Dispatch back, when the page of today stood in between', async () => {
+  const view = before('justFly'), b = await openBefore(view);
+  write(field(b), 'RO');
+  await tick();
+  for (const on of [true, false]) { b.page.update(unsent(view, on)); await tick(); await tick(); }
+  assert.equal(todays(b), 0);
+  assert.equal(shownTo(b), 'RO');
+  holds(b, 'back');
+  assert.match(b.said(), /Type all four letters, or leave it empty\./);
+  write(field(b), '');
+  holds(b, 'emptied');
+  b.page.click(dispatch(b));
+  await tick();
+  assert.deepEqual(b.starts().map((x) => x.to || ''), ['']);
+  b.end();
+});
+
+test('risk 3: on every way in and out of where to, Dispatch is on only for an empty field or a known airport, and sends what is shown', async () => {
+  let names: ReturnType<typeof heldNames>, n = 0;
+  const view = before('justFly'), type = async (b: Open, text: string) => { write(field(b), text); await names.steady(); };
+  const between = async (b: Open) => { for (const on of [true, false]) { b.page.update(unsent(view, on)); await names.steady(); } };
+  const steps: Record<string, (b: Open) => Promise<unknown>> = {
+    nothing: async () => {}, typed: (b) => type(b, 'RO'), out: (b) => type(b, 'ZZYA'),
+    known: async (b) => { await type(b, 'XEXB'); }, unknown: async (b) => { await type(b, 'ZZYB'); await names.answer('ZZYB', 'none'); },
+    failed: async (b) => { await type(b, 'ZZYC'); await names.answer('ZZYC', 'lost'); },
+    'an answer for letters that are gone': async (b) => { const code = `ZY${String.fromCharCode(65 + (n >> 4), 65 + (n++ & 15))}`; await type(b, code); await type(b, 'ZZY'); await names.answer(code, 'found'); assert.equal(shownTo(b), 'ZZY'); },
+  };
+  const then: Record<string, (b: Open) => Promise<unknown>> = {
+    nothing: async () => {}, emptied: async (b) => { if (field(b)) await type(b, ''); }, 'picked in To': (b) => b.take('fly.pick.to', 'XEXC'), 'picked in From': (b) => b.take('fly.pick.from', 'XEXD'),
+    swap: async (b) => { const link = b.page.all('[data-press="fly.swap"]')[0]; if (link) b.page.click(link); },
+    'another way and back': async (b) => { await b.take('fly.pick.way', 'My own route'); await b.take('fly.pick.way', 'Free flight'); },
+    'the airline and back': async (b) => { await b.take('fly.pick.way', 'Example Air'); await b.take('fly.pick.way', 'Free flight'); },
+    'another airline and back': async (b) => { await b.take('fly.pick.way', 'Sample Wings'); await b.take('fly.pick.way', 'Free flight'); },
+    'the page of today': between,
+  };
+  for (const [first, one] of Object.entries(steps)) for (const [second, two] of Object.entries(then)) {
+    const b = await openBefore({ ...view, lists: sw('done') }), at = `${first}, ${second}`;
+    names = heldNames();
+    await one(b);
+    holds(b, first);
+    await two(b);
+    await names.steady();
+    holds(b, at);
+    const shown = shownTo(b), on = !!dispatch(b) && !dispatch(b).disabled;
+    if (dispatch(b)) b.page.click(dispatch(b));
+    await tick();
+    assert.deepEqual(b.starts().map((x) => x.to || ''), on ? [shown] : [], at);
+    names.back();
+    b.end();
+  }
+});
+
+test('while a typed airport is looked up Dispatch waits and the page says so; a free flight never starts without it', async () => {
+  for (const [ends, says] of [['XEXF', null], ['ROME', /wayPoint knows no airport ROME\./], ['late', /wayPoint could not look up XEXH\./]] as const) {
+    const code = ends === 'late' ? 'XEXH' : ends, b = await openBefore(before('justFly')), field = b.of('fly.pick.where') as HTMLInputElement;
+    assert.ok(!dispatch(b).disabled, 'where to may stay empty');
+    for (const typed of ['X', 'XEX']) {
+      write(field, typed);
+      assert.match(b.said(), /Type all four letters, or leave it empty\./);
+      assert.ok(dispatch(b).disabled);
+      b.page.click(dispatch(b));
+    }
+    write(field, '');
+    assert.ok(!dispatch(b).disabled);
+    // The answer is held back.
+    const real = globalThis.fetch;
+    let answer: (r: Response) => void = () => {}, refuse: (e: Error) => void = () => {};
+    globalThis.fetch = ((url: string, init?: RequestInit) => (String(url).startsWith('/api/airports/names') ? new Promise<Response>((ok, no) => { answer = ok; refuse = no; }) : real(url, init))) as typeof fetch;
+    try {
+      write(field, code);
+      await tick();
+      assert.match(b.said(), new RegExp(`Looking up ${code}`));
+      assert.ok(dispatch(b).disabled);
+      b.page.click(dispatch(b));
+      await tick();
+      assert.equal(b.starts().length, 0);
+      if (ends === 'late') refuse(new Error('lost'));
+      else answer(new Response(JSON.stringify(ends === 'XEXF' ? { XEXF: { icao: 'XEXF', name: 'Testfield', lat: 0, lon: 0 } } : {})));
+      await tick(); await tick(); await tick();
+    } finally { globalThis.fetch = real; }
+    if (says) assert.match(b.said(), says);
+    else {
+      b.page.click(dispatch(b));
+      await tick();
+      assert.deepEqual(b.starts().map((x) => x.to), ['XEXF']);
+    }
+    b.end();
+  }
+});
+
+/** The page with a report that was not seen as sent, or without: the page of today stands in, or the form. */
+const unsent = (view: BeforeView, on: boolean) => Object.assign(structuredClone(view.snapshot), { lists: { version: 'v1', at: 'ready' }, unsentReport: on ? 'XAMPLE1' : undefined });
+const todays = (b: Open) => b.page.all('.wl-page-around__today .wp-app').length;
+
+test('the form and the page of today that stands in for a case are one form: one look at the sign-in, one reading, the same draft', async () => {
+  Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true });
+  const view = whole('vamsysVatsim'), b = await openBefore({ ...view, snapshot: unsent(view, true) });
+  assert.equal(todays(b), 1);
+  assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
+  b.page.update(unsent(view, false));
+  await tick(); await tick();
+  assert.equal(todays(b), 0);
+  assert.deepEqual([net(b), b.value('fly.lists.aircraft'), b.value('fly.pick.craft').slice(0, 6)], [['VATSIM'], 'XAMPLE1', 'XX-AAA']);
+  await b.take('fly.pick.way', 'My own route');
+  assert.deepEqual(net(b), ['VATSIM'], 'as on the page of today, which has the network of who has one');
+  b.page.update(unsent(view, true));
+  await tick(); await tick();
+  assert.equal(todays(b), 1);
+  assert.match(b.page.find('.wl-page-around__today').textContent!, /NetworkVATSIM/);
+  assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
+  b.end();
+});
+
+test('while a Dispatch runs the page does not change, and a second one can not be pressed', async () => {
+  for (const first of [false, true]) {
+    const view = whole('simbriefOffline'), b = await openBefore({ ...view, snapshot: unsent(view, first) }), go = () => b.page.all<HTMLButtonElement>('button').filter((e) => /^Dispatch/.test(e.textContent!.trim()));
+    b.page.click(go()[0]);
+    await tick();
+    assert.equal(b.starts().length, 1);
+    b.page.update(unsent(view, !first));
+    await tick(); await tick();
+    assert.equal(todays(b), first ? 1 : 0, 'the page it was pressed on');
+    for (const again of go()) b.page.click(again);
+    await tick();
+    assert.equal(b.starts().length, 1);
+    await b.sent.find((x) => x.url === '/api/flights')!.answer({ error: { message: 'Not now.', code: 'x' } }, 409);
+    await tick(); await tick();
+    assert.equal(todays(b), first ? 0 : 1, 'refused: now it does');
+    assert.match(document.body.textContent!, /Not now\./);
+    b.end();
+  }
+});
+
+test('where the two airports came from is said, and when the plan was read', async () => {
+  const under = (b: Open) => b.page.find('.wl-page-before__under').textContent!;
+  const kept = await openBefore(whole('simbriefOffline'));
+  assert.match(under(kept), /XEXA and XEXB are from the flight you cancelled\./);
+  kept.end();
+  const typed = await openBefore({ ...before('simbriefOffline'), where: 'XEXD' });
+  await tick(); await tick();
+  assert.match(under(typed), /XEXA is where your aircraft stands, XEXD is typed by you\./);
+  typed.end();
+  const flown = await openBefore(before('simbriefOffline'));
+  flown.page.click(flown.page.all('.wl-where-to__idea')[0]);
+  await tick(); await tick();
+  assert.match(under(flown), /XEXB is from a flight before\./);
+  flown.end();
+  const plan = await openBefore(beforeViews.plan());
+  assert.match(under(plan), /Your plan XEXA to XEXB, made 09:12Z, .*, read 09:49Z\./);
+  plan.end();
+});

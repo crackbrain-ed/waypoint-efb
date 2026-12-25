@@ -29,6 +29,7 @@ import { Lock } from './pages/around/Lock.tsx';
 import type { ReportKind } from './report.ts';
 import { FlowContext, type FlowView } from './flowView.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
+import { StartContext } from './startView.ts';
 import type { Debrief, PluginCatalogue, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
@@ -147,8 +148,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     if (!snapshot) return;
     if (shown.current && shown.current !== page) {
       const to = flownOn.current && page === 'start' ? document.getElementById('fly-to') : null;
-      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1, .wl-app-shell h1'))?.focus();
-      flownOn.current = false;
+      // The page before a flight of the new look has put the cursor there itself (pages/fly/useBefore.ts).
+      if (!document.activeElement?.matches('.wl-where-to__field')) (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1, .wl-app-shell h1'))?.focus();
+      if (to || !line || page !== 'start') flownOn.current = false;
     }
     shown.current = page;
   });
@@ -397,7 +399,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
+    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (

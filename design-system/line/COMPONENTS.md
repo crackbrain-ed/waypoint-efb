@@ -64,6 +64,7 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 |---|---|---|---|---|---|---|
 | figure | B612 | 700 | 88/92 | 68/74 | The one large figure of a stage. | 104 |
 | word | B612 | 700 | 64/72 | 40/50 | The one large word of a stage, when no figure leads. | Planning |
+| ask | B612 | 400 | 64/72 | 40/50 | What is asked for in the place of the large word, while nothing stands there. | where? |
 | call | B612 | 700 | 44/54 | 30/36 | The frequency to call next. | 126.700 |
 | title | B612 | 700 | 34/44 | 26/34 | A page's title, a score, the greeting. | Hi, where do you want to go today? |
 | value | B612 | 700 | 26/32 | 21/27 | A small figure at the top of a stage. | FL250 |
@@ -548,6 +549,18 @@ States: with a time, with an end date. Where: Events page, from Fly.
 An event at an airport, in one line above its weather. Use it when an event counts at that airport for this flight. A press opens the Events page. Not for the full list, not after landing, and not on a phone.
 
 States: one event. Where: Fly.
+
+### Greeting
+
+What the first screen asks before a flight is chosen. Use it once, over the field for where to. Not when something is asked or wrong; then the Sentence stands there.
+
+States: with a name, without, with a second line. Where: Fly.
+
+### WhereTo
+
+The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.
+
+States: empty, being typed, with airports to press. Where: Fly.
 
 ### SetBy
 

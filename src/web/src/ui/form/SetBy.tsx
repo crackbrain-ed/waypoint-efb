@@ -6,10 +6,10 @@ export interface SetByProps {
   by: string;
   /** What is set, as text only: { word: 'alternate', value: 'XEXC' }. With none, only the link stands there. */
   facts: readonly { word?: string; value: string; wire?: string }[];
-  /** The words of the link to the events. */
-  events: string;
-  press: string;
-  onEvents: () => void;
+  /** The words of the link to the events, where there is one. */
+  events?: string;
+  press?: string;
+  onEvents?: () => void;
 }
 
 /** What the airline has set for the flight. Nothing of it can be changed here, so nothing of it looks like a control. */
@@ -24,7 +24,7 @@ export function SetBy({ by, facts, events, press, onEvents }: SetByProps) {
           </b>
         </p>
       )}
-      <Button kind="link" press={press} onPress={onEvents}>{events}</Button>
+      {events && press && onEvents && <Button kind="link" press={press} onPress={onEvents}>{events}</Button>}
     </div>
   );
 }
