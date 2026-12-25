@@ -18,12 +18,13 @@
     .wl-page-insights-aircraft__figures { grid-template-columns: repeat(3, auto); }
   }
   @media (max-width: 1000px) {
+    .wl-page-insights-aircraft__words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wl-page-insights-aircraft__type { grid-template-columns: var(--wl-size-plane) minmax(0, 1fr) auto; }
     .wl-page-insights-aircraft__top > :nth-child(2) { grid-row: 1; }
     .wl-page-insights-aircraft__top > :last-child { grid-column: 1 / 3; }
   }
   @media (max-width: 700px) {
-    .wl-page-insights-aircraft__words, .wl-page-insights-aircraft__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wl-page-insights-aircraft__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wl-page-insights-aircraft__top { grid-template: none / minmax(0, 1fr); }
     .wl-page-insights-aircraft__top > :nth-child(2), .wl-page-insights-aircraft__top > :last-child { grid-column: 1; grid-row: auto; }
     .wl-page-insights-aircraft__type { grid-template-columns: var(--wl-size-rail) minmax(0, 1fr) auto; }
