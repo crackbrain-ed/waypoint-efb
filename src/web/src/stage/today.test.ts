@@ -8,9 +8,12 @@ import { level, openLeg } from '../openLeg.ts';
 import type { Snapshot, StageId, Value } from '../state.ts';
 import { load } from '../testing/snapshots.ts';
 import { values as map } from '../wire/values/index.ts';
+import { footOf } from './foot.ts';
+import { endsOf } from './light.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { flightToday, type TodayRow } from './todayMap.ts';
 
+Object.assign(globalThis, { __TABLET__: false });
 /** What stands on today's page: its key, its words, and whether it could be read. */
 interface Item { key: string; text: string; read: boolean; why?: string; of?: string }
 const words = (v: Text[] | null) => (v ?? []).map((t) => [t.text, t.unit].filter(Boolean).join(' ')).join(' ');
@@ -43,11 +46,14 @@ function today(s: Snapshot, lost: boolean): Item[] {
   ];
 }
 
+type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };
+const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage, d.line, endsOf(s, null, null), { from: null, to: null }, { lost, top: d.values });
 /** What the new page has under an id, where: on the screen, on the line, in a list. */
-function found(d: StageDrawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
+function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}`);
   if (at === 'list') return rows;
+  if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
   return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
@@ -69,8 +75,10 @@ function missing(s: Snapshot, lost: boolean, rows: Record<string, TodayRow> = fl
     if (row.until || (row.freshOnly && old)) return [];
     // A gate ahead without a plan is no stop of the new line: nothing is known of it.
     if (/ ?gate/.test(key) && !read && !planned) return [];
-    const there = found(m, key, row, of);
+    const there = found(s, lost, m, key, row, of);
     // One that can't be read has its reason in the list of the stage, or its sign.
+    // That of a report is in the list of its airport.
+    if (!read && !there.length && row.at === 'foot' && footThere(s, lost, m).some((a) => a.none && a.list.rows.some((r) => r.wire === 'more.why'))) return [];
     if (!read && !there.length) return m.values.flatMap((v) => v.more.rows).some((r) => r.wire === 'more.why' && !/\d/.test(r.text.replace(why ?? '', ''))) ? [] : [`${key}: it can't be read, and nothing says why`];
     if (!there.length) return [`${key}: it is not on the new page`];
     const said = numbers(there.join(' ')), lacks = numbers(text).filter((n) => !said.includes(n));

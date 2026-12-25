@@ -1,6 +1,6 @@
 // The airports of a flight on its page: their words in the foot, their cities and their weather behind it or on the line, and the light under
 // the line. One picture of it for the page and for the gallery. It is given everything it says.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { usePhone } from './phone.ts';
 import type { Box, View } from '../line/geometry.ts';
 import { WindArrow, WindArrows, type WindOver } from '../line/WindArrow.tsx';
@@ -8,13 +8,15 @@ import { CityBackdrop } from '../weather/CityBackdrop.tsx';
 import { Conditions } from '../weather/Conditions.tsx';
 import type { Weather } from '../weather/shapes.ts';
 import { SunMark, type SunMarkProps } from '../weather/SunMark.tsx';
-import { WeatherBlock, type WeatherBlockProps, type WeatherCell } from '../weather/WeatherBlock.tsx';
+import { WeatherBlock, type WeatherBlockProps, type WeatherCell, type WeatherWires } from '../weather/WeatherBlock.tsx';
 
 export interface Airport {
   end: 'from' | 'to';
   icao: string;
   word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; differs: string | null;
   cells: readonly (Omit<WeatherCell, 'icon'> & { icon?: string; wind?: { toDeg: number; kt: number; gustKt: number | null } })[];
+  /** Its clocks, and the weather the forecast has for the landing. */
+  times?: WeatherBlockProps['times']; forecast?: string | null;
   picture: Weather;
   /** The one that shows where only one has room. */
   first: boolean;
@@ -33,18 +35,18 @@ const onSize = (told: () => void) => { const one = query(); one?.addEventListene
 /** Those that have room now. On a phone one has the whole width. */
 export function useShown(airports: readonly Airport[]): { shown: readonly Airport[]; phone: boolean } {
   const both = useSyncExternalStore(onSize, () => query()?.matches ?? false), phone = usePhone();
-  return { shown: both ? airports : airports.filter((a) => a.first), phone };
+  return { shown: useMemo(() => (both ? airports : airports.filter((a) => a.first)), [airports, both]), phone };
 }
 
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
-/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of its values. */
-export function Foot({ airports, phone, modes, wire, of }: { airports: readonly Airport[]; phone: boolean; wire: string; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. */
+export function Foot({ airports, phone, modes, wire, wires, of }: { airports: readonly Airport[]; phone: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs}
-        cells={a.cells.map(({ wind, ...c }) => ({ ...c, wire, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires}
+        cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;
 }

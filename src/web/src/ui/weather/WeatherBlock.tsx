@@ -11,13 +11,17 @@ export interface WeatherCell {
   icon?: ReactNode;
   /** Null: not known. It keeps its place, and the others theirs. A cell that is not wanted here is not given. */
   text: string | null;
-  /** What follows in plain, muted words: "then 1,400". */
+  /** What follows in plain, muted words: "plan". */
   muted?: string;
+  /** What is forecast instead, muted as well: "then 1,400". */
+  then?: string;
   /** One bold word after it: "new". */
   mark?: string;
   /** What a screen reader hears before it, as "Visibility". */
   label?: string;
 }
+/** The rows of the clocks and of what is forecast, for the wiring. */
+export interface WeatherWires { local: string; zulu: string; light: string; then: string }
 
 export interface WeatherBlockProps {
   /** The airport, as "XEXA". A long name goes on in a second line. */
@@ -28,6 +32,7 @@ export interface WeatherBlockProps {
   /** What is forecast, when it is something else. */
   forecast?: string | null;
   cells: readonly WeatherCell[];
+  wires?: WeatherWires;
   /** The clocks as they are read out are one sentence. Without a local time only the Zulu time stands there. */
   times?: { local?: { time: string; word: string } | null; zulu: string; note?: string | null; said: string } | null;
   /** The report as it was sent, and the ATIS: it stands in the report's place when there is none. */
@@ -57,26 +62,26 @@ const CODE = 5;
 /** The cells under the name; the others stand under the clocks. */
 const FIRST = ['visibility', 'cloud'], kindOf = (cell: WeatherCell) => cell.key.slice(cell.key.lastIndexOf('.') + 1);
 
-const Cell = ({ cell }: { cell: WeatherCell }) => (
+const Cell = ({ cell, then }: { cell: WeatherCell; then?: string }) => (
   <p className="wl-weather-block__cell" data-cell={kindOf(cell)} data-v={cell.wire ?? cell.key}>
     {cell.text !== null && <>
       {cell.icon && <span className="wl-weather-block__sign">{typeof cell.icon === 'string' ? <Icon name={cell.icon} size={18} /> : cell.icon}</span>}
       {cell.label && <span className="wl-said">{cell.label} </span>}
-      <span className="wl-weather-block__words">{cell.text}{cell.muted && <span className="wl-weather-block__then">, {cell.muted}</span>}{cell.mark && <> <b>{cell.mark}</b></>}</span>
+      <span className="wl-weather-block__words">{cell.text}{cell.muted && <span className="wl-weather-block__then">, {cell.muted}</span>}{cell.then && <span className="wl-weather-block__then" data-v={then}>, {cell.then}</span>}{cell.mark && <> <b>{cell.mark}</b></>}</span>
     </>}
   </p>
 );
 /** Cells in fixed columns, the same at both airports. Where one is left out they close up. */
-const Cells = ({ cells, whole }: { cells: readonly WeatherCell[]; whole: number }) => (cells.length === 0 ? null
-  : <div className="wl-weather-block__cells" data-closed={cells.length < whole || undefined}>{cells.map((c) => <Cell key={c.key} cell={c} />)}</div>);
+const Cells = ({ cells, whole, then }: { cells: readonly WeatherCell[]; whole: number; then?: string }) => (cells.length === 0 ? null
+  : <div className="wl-weather-block__cells" data-closed={cells.length < whole || undefined}>{cells.map((c) => <Cell key={c.key} cell={c} then={then} />)}</div>);
 
 /** One airport's weather, clocks, runway and ATIS: exactly what it is given, in words or as the report was sent. */
-export function WeatherBlock({ name, word, icon, forecast, cells, times, metar, atis, mode, onMode, modes, age, source, differs, more, none, event, columns = 1 }: WeatherBlockProps) {
+export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, differs, more, none, event, columns = 1 }: WeatherBlockProps) {
   const sent = metar || atis, raw = mode === 'metar' && !!sent, wind = cells.find((c) => kindOf(c) === 'wind');
   const first = cells.filter((c) => FIRST.includes(kindOf(c))), rest = cells.filter((c) => c !== wind && !first.includes(c)), long = name.length > CODE;
   const title = <><span className="wl-weather-block__name" data-long={long || undefined}>{name}</span>{word && `${long ? ' ' : ', '}${word}`}</>;
   return (
-    <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}`} data-old={!!age || undefined} aria-label={name}>
+    <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} aria-label={name}>
       {event && <div className="wl-weather-block__event">{event}</div>}
       <div className="wl-weather-block__head">
         {icon && <Icon name={icon} />}
@@ -92,17 +97,17 @@ export function WeatherBlock({ name, word, icon, forecast, cells, times, metar, 
         <div className="wl-weather-block__times">
           <span className="wl-said">{times.said}</span>
           <span className="wl-weather-block__clocks" aria-hidden="true">
-            {times.local && <><b className="wl-weather-block__time">{times.local.time}</b><span className="wl-weather-block__word">{times.local.word}</span></>}
-            <b className="wl-weather-block__time">{times.zulu}</b>{times.note && <span className="wl-weather-block__word">{times.note}</span>}
+            {times.local && <><b className="wl-weather-block__time" data-v={wires?.local}>{times.local.time}</b><span className="wl-weather-block__word">{times.local.word}</span></>}
+            <b className="wl-weather-block__time" data-v={wires?.zulu}>{times.zulu}</b>{times.note && <span className="wl-weather-block__word" data-v={wires?.light}>{times.note}</span>}
           </span>
         </div>
       )}
       <div className="wl-weather-block__report">
         {none && <p className="wl-weather-block__none">{none}</p>}
         {raw ? <p className="wl-weather-block__metar">{sent}</p> : <>
-          {forecast && <p className="wl-weather-block__then">{forecast}</p>}
+          {forecast && <p className="wl-weather-block__then" data-v={wires?.then}>{forecast}</p>}
           {wind && <Cell cell={wind} />}
-          <Cells cells={first} whole={2} />
+          <Cells cells={first} whole={2} then={wires?.then} />
         </>}
       </div>
       {!raw && rest.length > 0 && <div className="wl-weather-block__more"><Cells cells={rest} whole={3} /></div>}

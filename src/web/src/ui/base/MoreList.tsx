@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Icon } from './Icon.tsx';
 import { Tag } from './Tag.tsx';
 
 export interface MoreRow {
@@ -8,6 +9,8 @@ export interface MoreRow {
   /** Left out where the label says it all. */
   text?: string;
   tag?: string;
+  /** It is to be looked at: `icon` says it beside the colour. */
+  tone?: 'caution'; icon?: string;
 }
 
 /** Longer than this a text stands under its label: beside it, it would be a narrow column. */
@@ -24,8 +27,8 @@ export function MoreList({ title, rows, names, actions }: { title?: string; rows
       {title !== undefined && <p className="wl-more-list__title" id={id}>{title}</p>}
       <dl>
         {rows.map((row, i) => (
-          <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} key={i}>
-            <dt className="wl-more-list__name">{row.label}</dt>
+          <div className="wl-more-list__row" data-long={(row.text?.length ?? 0) > LONG || undefined} data-tone={row.tone} key={i}>
+            <dt className="wl-more-list__name">{row.icon && <Icon name={row.icon} size={18} />}{row.label}</dt>
             <dd className="wl-more-list__text" data-v={row.wire}>{row.text}{row.tag && <>{' '}<Tag>{row.tag}</Tag></>}</dd>
           </div>
         ))}

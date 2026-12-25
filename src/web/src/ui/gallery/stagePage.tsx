@@ -50,7 +50,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[] };
+  around: { sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
@@ -77,7 +77,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           actions: buttons.length > 0 && buttons.map(({ label, ...b }) => <Button key={b.kind} {...b} onPress={() => {}}>{label}</Button>),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={null} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : null}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" of={({ end }) => ({ mode: 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
+            foot: <Foot airports={shown} phone={phone} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: <Pictures airports={shown} phone={phone} still={false} />,
           }),
         }} />

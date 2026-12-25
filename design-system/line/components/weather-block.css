@@ -1,6 +1,6 @@
 /* WeatherBlock: One airport's weather, time, runway and ATIS.
    Use one per airport, at the foot of the page. Not for a value already shown at the top.
-   States: brief, METAR, no report, old, the sim differs, opens a list, one or two columns.
+   States: brief, METAR, Zulu only, no report, old, the sim differs, opens a list, one or two columns.
    Where: Fly. */
 @layer wl-components {
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. */
@@ -32,6 +32,8 @@
   .wl-weather-block--two .wl-weather-block__times { grid-column: 2; grid-row: 2; }
   .wl-weather-block--two .wl-weather-block__report { grid-column: 1; grid-row: 3; }
   .wl-weather-block--two .wl-weather-block__more { grid-column: 2; grid-row: 3; }
+  /* As it was sent it has the whole width: it can be long. */
+  .wl-weather-block--two[data-raw="true"] .wl-weather-block__report { grid-column: 1 / -1; }
   @media (max-width: 1160px) { .wl-weather-block__report, .wl-weather-block__more { font: var(--wl-type-small); } }
   @media (max-width: 900px) { .wl-weather-block--two { grid-template: auto auto auto / repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-4); width: 100%; } }
   @media (max-width: 700px) {

@@ -57,11 +57,12 @@ try {
     await windows(theme);
     await page.size(1280, 800, false);
     page.url = `${program.url}?look=line`;
+    // How each airport is told is this browser's own choice.
+    const { from = 'brief', to = 'brief' } = views[view]()[2] ?? {}, told = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('wl-weather-from', '${from}'); localStorage.setItem('wl-weather-to', '${to}')` });
     await fed('vatsim-cruise.json', '.wl-line', () => views[view]()[0])(page);
-    for (const [width, height] of SIZES) {
+    await page.send('Page.removeScriptToEvaluateOnNewDocument', told);
+    for (const [width, height] of keptSizes[scene] ?? SIZES) {
       const at = `${width}x${height}-${theme}`;
-      // A scene keeps its pictures at some sizes only; one that is missing at those fails.
-      if (keptSizes[scene] && !keptSizes[scene].some(([w, h]) => w === width && h === height)) continue;
       await page.size(width, height, width <= 700);
       await hold(scene, `${view}-${at}`);
       if (view !== 'flying') continue;

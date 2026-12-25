@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { airportViews, reported } from '../../testing/airportViews.ts';
+import { footViews } from '../../testing/footViews.ts';
 import { act, close, createElement, createRoot, document, source, window } from '../../testing/dom.ts';
 import { openLine } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -156,4 +157,53 @@ test('S10: a page without a flight has the sky of now where the last flight bega
   act(() => airportNames.put({ icao: from, iata: null, name: null, city: null, country: null, lat: -35, lon: -25 }));
   assert.equal(drawn(start), false);
   assert.equal(drawn(load('vatsim-cruise')), false);
+});
+
+test('risk 6: in a minute of the cruise the foot is drawn at most twice, while every reading of the sim draws the page', async () => {
+  const { useAround } = await source('/src/pages/fly/airports.tsx') as typeof import('./airports.tsx'), { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
+  const feet = new Set<unknown>(), places = new Set<unknown>();
+  let pages = 0;
+  const Page = ({ told }: { told: Snapshot }) => {
+    const m = stageModel(told, { lost: false });
+    assert.ok(m.built);
+    const { bands } = useAround({ told, lost: false, still: true }, m);
+    pages++;
+    feet.add(bands.foot);
+    places.add(bands.pictures);
+    return null;
+  };
+  const root = createRoot(document.createElement('div')), at = (seconds: number) => {
+    const s = load('vatsim-cruise'), now = new Date(Date.parse(s.now) + seconds * 1000).toISOString(), place = s.flight!.place as { toGoNm: number };
+    // The aircraft goes on, and so does every reading.
+    Object.assign(s, { now });
+    s.sim.lastSampleAt = now;
+    place.toGoNm -= seconds * 0.12;
+    Object.assign(s.values.groundSpeed, { value: 440 + (seconds % 5) });
+    return s;
+  };
+  // The first drawing asks for the names of the airports; what it learns is no drawing of the minute.
+  await act(async () => { root.render(createElement(Page, { told: at(0) })); await new Promise((ok) => setTimeout(ok, 0)); });
+  feet.clear();
+  pages = 0;
+  for (let second = 1; second <= 60; second++) act(() => root.render(createElement(Page, { told: at(second) })));
+  assert.ok(pages >= 60, `${pages} drawings of the page`);
+  assert.ok(feet.size <= 2 && places.size <= 3, `${feet.size} of the foot, ${places.size} of the pictures`);
+  act(() => root.unmount());
+});
+
+test('the choice of the pilot is on the page at once: the cells go, the report has the width, and the times stay', async () => {
+  const { page, end } = await openLine(footViews.whole()[0]);
+  const cells = () => page.all('.wl-weather-block__cell').length, clocks = page.find('.wl-weather-block__clocks').textContent;
+  assert.ok(cells() > 4);
+  page.click(option(page, 0, 'metar'));
+  assert.deepEqual([cells(), page.find('.wl-weather-block').getAttribute('data-raw'), page.find('.wl-weather-block__clocks').textContent], [0, 'true', clocks]);
+  end();
+});
+
+test('a caution of the report stands in its list with a word, a sign and the colour', async () => {
+  const { page, end } = await openLine(footViews.whole()[0]);
+  page.click('[data-press="wx.more"]');
+  const [row] = document.querySelectorAll('.wl-popover .wl-more-list__row');
+  assert.deepEqual([row.getAttribute('data-tone'), row.textContent, row.querySelector('use')?.getAttribute('href')], ['caution', 'Wind shear reportedrunway 34', '#wl-i-needs-you']);
+  end();
 });

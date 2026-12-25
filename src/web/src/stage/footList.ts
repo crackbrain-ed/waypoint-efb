@@ -1,0 +1,76 @@
+// The list behind an airport's name: where its report is from and how old it is, all that the report says, in the sentences of today, and the
+// brief for that airport. Wind shear stands first, as a caution.
+import { briefBox } from '../brief.ts';
+import type { AirportWeather, BriefLine, Snapshot } from '../state.ts';
+import { weatherCard, type WeatherRow } from '../weatherWords.ts';
+import { formatAge, formatTime } from '../wire/format.ts';
+import { nameOf } from '../wire/names.ts';
+import { live } from '../wire/select.ts';
+import type { End } from './runway.ts';
+import { madeAt } from './weather.ts';
+
+export interface AirportList { title: string; rows: { wire?: string; label: string; text?: string; tone?: 'caution'; icon?: string }[] }
+type Rows = AirportList['rows'];
+
+const parts: Record<string, string> = {
+  departure: 'Departure', cruise: 'Cruise', warnings: 'On the route', arrival: 'Arrival', runway: 'Runway', crosswind: 'Runway', fuel: 'Fuel', alternate: 'Alternate', landing: 'Landing', stable: 'Approach', times: 'Times',
+};
+/** A line of the core, whole. The name of its part stands before it once. */
+function briefLine(line: BriefLine): { wire: string; label: string; text: string } {
+  const label = parts[line.id] ?? 'Brief', text = `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
+  return { wire: 'wx.brief', label, text: text.startsWith(`${label}: `) ? text.slice(label.length + 2).replace(/^./, (c) => c.toUpperCase()) : text };
+}
+/** The brief of today, as text or as figures, as the pilot has it in More. It stands with the airport it is about. */
+function briefRows(s: Snapshot, end: End): Rows {
+  const box = briefBox(s, []);
+  if (!box || (box.title === 'Flight brief' ? 'from' : 'to') !== end) return [];
+  const rows = box.lines ? box.lines.map(briefLine) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
+  return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Brief read from', text: box.foot }] : [])] : [];
+}
+
+const said: Partial<Record<WeatherRow['key'], [wire: string, label: string]>> = {
+  wind: ['foot.wind', 'Wind'], visibility: ['foot.vis', 'Visibility'], recent: ['foot.said', 'Before the report'], clouds: ['foot.cloud', 'Cloud'], temperature: ['foot.temp', 'Temperature'], approach: ['foot.rwy', 'Approach'],
+  about: ['foot.said', 'Kind of report'], unread: ['foot.said', 'Not read, as it was sent'],
+};
+/** What stands before a sentence with a colon is its label. */
+const split = (wire: string, text: string): Rows[number] => { const at = text.indexOf(': '); return { wire, label: text.slice(0, at), text: text.slice(at + 2) }; };
+/** Every sentence today's page has for a report, one row each. */
+function reportRows(w: AirportWeather): Rows {
+  const { rows, more } = weatherCard(w, ['runway']);
+  return [...rows, ...more].flatMap(({ key, text }): Rows => {
+    if (key === 'shear') return [];
+    if (key === 'temperature') return text.split(' · ').flatMap((t) => {
+      const [, qnh] = /^QNH (.*)$/.exec(t) ?? [];
+      // Without the inches it is the figure of the foot.
+      return qnh === undefined ? [{ wire: said.temperature![0], label: said.temperature![1], text: t }] : w.report!.qnhInHg === null ? [] : [{ wire: 'foot.qnh.inhg', label: 'QNH', text: qnh }];
+    });
+    const [wire, label] = said[key] ?? [];
+    return [wire && label ? { wire, label, text } : split('foot.said', text)];
+  });
+}
+function shearRow(w: AirportWeather): Rows {
+  const row = weatherCard(w, ['runway']).more.find((r) => r.key === 'shear');
+  return row ? [{ ...split('foot.said', row.text), tone: 'caution', icon: 'needs-you' }] : [];
+}
+/** The part of the wind across the runway, as the core gives it: with its gusts and the side it comes from. */
+function acrossRow(w: AirportWeather): Rows {
+  if (w.acrossKt === undefined) return [];
+  const text = w.acrossSide ? `${w.acrossKt} kt from the ${w.acrossSide}${w.acrossGustKt === undefined ? '' : `, gusts ${w.acrossGustKt}`}` : 'no wind across it';
+  return [{ wire: 'foot.wind', label: 'Across the runway', text }];
+}
+
+const sourceOf = (w: AirportWeather): string | null =>
+  (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${w.was ? `, was ${w.was}` : ''}` : w.source === 'sim' ? 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
+export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean): AirportList {
+  const now = live.now(s), source = sourceOf(w), at = madeAt(w);
+  return {
+    title: name ? `${w.icao}, ${name}` : w.icao,
+    rows: [
+      ...shearRow(w),
+      ...(w.report ? [] : [{ wire: 'more.why', label: 'No weather report', text: w.why ?? '' }]),
+      ...(source ? [{ wire: 'wx.source', label: 'Weather read from', text: source }] : []),
+      ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
+      ...briefRows(s, end), ...reportRows(w), ...acrossRow(w),
+    ],
+  };
+}
