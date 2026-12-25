@@ -1,7 +1,7 @@
 // What every stage gives the page, put together the same way: a stage names its sentence, its values, its list and the shape of its line.
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
-import { awayOf } from './away.ts';
+import { awayOf, canAnswer } from './away.ts';
 import { atcOf, callOf } from './atc.ts';
 import { stepAway, type StageButton } from './buttons.ts';
 import { dropped, droppedRows, droppedSentence, reconnect, stayOff } from './dropped.ts';
@@ -30,7 +30,7 @@ export interface Told {
 }
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), call = gone || live.away(s)?.offline ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), call = gone || (away && !canAnswer(s)) ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;

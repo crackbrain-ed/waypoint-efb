@@ -75,7 +75,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   if (!draw || elsewhere(s)) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...(early ?? withCall(withStep(s, page, draw(s, page)))) };
+  return { built: true, stage, ...withCall(early ?? withStep(s, page, draw(s, page))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

@@ -145,7 +145,7 @@ test('risk 1: an open ask stands beside the time away, and neither takes a press
 });
 
 test('risk 1: while connected in a time away a controller\'s call has its words, its frequency and its press beside the step', () => {
-  for (const step of ['askLeave', 'leaving', 'leaveByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'] as const) for (const here of [null, HERE]) {
+  for (const step of ['askLeave', 'leaving', 'leaveByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back', 'observer', 'coordinate', 'connectedAs'] as const) for (const here of [null, HERE]) {
     const plain = built(at(step, { here })), m = built(called(at(step, { here }))), all = m.step!.questions!, call = all.find((q) => q.key === 'call')!, own = all.find((q) => q.key === 'stage')!;
     assert.equal(all.length, 2, step);
     assert.match(call.sentence.text, /wants to talk to you/, step);

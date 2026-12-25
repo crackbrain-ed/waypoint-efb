@@ -121,7 +121,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
   }
   for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
     // What the core says itself is no text of the pages.
-    const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc]);
+    const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc, view()[0].flight!.messages]);
     assert.deepEqual(unlisted(m, inventory(), view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
   }
   assert.ok(seen >= 40, `${seen}`);
