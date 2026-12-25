@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source, type Page } from '../../testing/dom.ts';
-import { formViews, newer } from '../../testing/formViews.ts';
+import { formViews, newer, REFUSED, sheets } from '../../testing/formViews.ts';
 import { openLogbook } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -14,13 +14,8 @@ import type { Insights } from '../../state.ts';
 after(close);
 const { bandChoice, bandOf, bandOptions, choiceOf, draftOf, firstOptions, hasBand, NO_SECOND, nowSay, secondOptions, withFirst, words } = await source('/src/stage/insights/focus.ts') as typeof import('../../stage/insights/focus.ts');
 const { chart, last20, words: words20 } = await source('/src/stage/insights/last20.ts') as typeof import('../../stage/insights/last20.ts');
-const REFUSED = 'Your goals have changed since this page showed them. Nothing was saved: check them and try again.';
 const press = (page: Page, id: string) => act(() => document.querySelector<HTMLElement>(`[data-press="${id}"]`)!.click());
 
-/** The sheet as a pilot brings it there. */
-const sheets: Record<string, { view: () => Insights; first?: 'rate'; band?: string; stale?: true }> = {
-  sheet: { view: formViews.full }, 'sheet with a band': { view: formViews['less good'], band: '150-300' }, 'sheet refused': { view: formViews.full, first: 'rate', stale: true },
-};
 function sheetOf({ view, first, band, stale }: (typeof sheets)[string]) {
   const { coaching } = view(), begun = draftOf(coaching), draft = { ...(first ? withFirst(begun, first) : begun), ...(band && { band: bandOf(coaching, band)! }) };
   return {

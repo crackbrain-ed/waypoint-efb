@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { approachViews, openApproaches, type ApproachCase } from '../../testing/approachViews.ts';
+import { approachViews, type ApproachCase } from '../../testing/approachViews.ts';
+import { openApproaches } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 
 after(close);

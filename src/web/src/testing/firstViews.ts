@@ -5,6 +5,8 @@ import { load } from './snapshots.ts';
 
 export interface FirstView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; /** The question that is asked, by its title's press of Next. */ at: 'apps' | 'name' | 'ways' | 'airline' | 'planner' | 'network' | 'pin'; app?: string; pinSet?: boolean }
 
+/** The titles of the questions, in their order; the first one counts the apps. */
+export const QUESTION: Record<FirstView['at'], string> = { apps: '', name: 'What should wayPoint call you?', ways: 'How do you fly?', airline: "Your airline's site", planner: 'Your Example Plans name', network: 'Your ExNet ID', pin: 'A PIN' };
 const APPS = ['wx', 'msfs2024', 'load', 'chat', 'track'];
 /** What the core says before anything is chosen: the apps are found, and no tick, start or line knows of it yet. */
 export function freshSetup(): SetupView {

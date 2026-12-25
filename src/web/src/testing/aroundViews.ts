@@ -6,6 +6,8 @@ import { act, document, media, window, type Page } from './dom.ts';
 import { openLine, tick } from './line.ts';
 import { load } from './snapshots.ts';
 
+export { refusedKey, wide, WIDEST } from './moreViews.ts';
+
 type Tree = string | [tag: string, attributes: Record<string, string>, children: Tree[]];
 export interface Shown {
   kind: 'panel' | 'dialog' | 'toast';
@@ -52,11 +54,6 @@ export function shownNow(): Shown {
   return { kind: 'panel', title: title.textContent!, inside: inside(copy) };
 }
 
-/** As wide as a callsign can be: the longest there is, in the widest letters. */
-export const WIDEST = 'WWW88WW';
-export const wide = () => { const s = load('vatsim-cruise'); s.flight!.plan!.callsign = WIDEST; return s; };
-/** The service of the real flights did not accept the saved key. */
-export const refusedKey = () => { const s = load('twin-taxi-out'); s.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' }; return s; };
 const pressIn = (press: string) => act(() => document.querySelector<HTMLElement>(`:is(.wl-popover, .wl-dialog, .wl-bottom-sheet) [data-press="${press}"]`)!.click());
 export const openMore = (page: Page) => page.click(page.find(media.phone ? '.wl-nav-rail__more' : '.wl-header [data-press="more.open"]'));
 export const pressThere = pressIn;

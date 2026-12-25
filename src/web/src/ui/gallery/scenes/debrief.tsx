@@ -13,8 +13,8 @@ import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import { NetState } from '../../shell/NetState.tsx';
 import { SkyGround } from '../../shell/SkyGround.tsx';
-import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
-import { PLANE } from '../plane.ts';
+import { clockInHead, moreInBar, moreWith } from '../more.tsx';
+import { AIRLINER } from '../plane.ts';
 import { APPROACH_WORDS } from '../recorded.ts';
 import { checkStage, type Drawn } from '../stagePage.tsx';
 
@@ -22,6 +22,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
   questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null };
+  waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
 const { done, ...others } = data as unknown as Record<string, View>;
@@ -32,22 +33,22 @@ export const kept: Record<string, [number, number][]> = Object.fromEntries(views
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops, outs, menus, questions } = all[view], [open, setOpen] = useState<string | null>(null);
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
   return (
     <div className="wl-root" data-act={act ?? undefined}>
-      <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
-        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />} header={<Header {...header} clockMore={clockInHead} more={moreInHead} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
+      <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
+        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
         stage={{
           sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
-          line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={PLANE} steps={steps} activity={activity}>
+          line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
-          below: <DebriefRows below={below} approach={approach} approachWords={APPROACH_WORDS} ends={ends} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
+          below: <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
         }} />
     </div>
   );

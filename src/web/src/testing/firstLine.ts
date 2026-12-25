@@ -3,7 +3,7 @@ import type { LockState } from '../answer.ts';
 import type { HistoryState, SetupView } from '../state.ts';
 import { type } from './flows.ts';
 import { document, type Page } from './dom.ts';
-import { firstViews, ticked, type FirstView } from './firstViews.ts';
+import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { openLine, tick, type Sent } from './line.ts';
 
 type Body = Record<string, unknown>;
@@ -76,8 +76,8 @@ export async function openFirst(told: FirstView = firstViews.apps(), { lock, los
 export const stops = (page: Page) => page.all('.wl-page-first__stop .wl-line-node').map((n) => `${n.querySelector('.wl-line-node__word')!.textContent} ${n.dataset?.state ?? n.getAttribute('data-state')}`);
 /** Opens a view at its question. */
 export async function openView(make: () => FirstView, options: Parameters<typeof openFirst>[1] = {}) {
-  const told = make(), one = await openFirst(told, options), ask: Record<FirstView['at'], string> = { apps: '', name: 'What should wayPoint call you?', ways: 'How do you fly?', airline: "Your airline's site", planner: 'Your Example Plans name', network: 'Your ExNet ID', pin: 'A PIN' };
-  if (ask[told.at]) await one.to(ask[told.at]);
+  const told = make(), one = await openFirst(told, options);
+  if (told.at !== 'apps') await one.to(QUESTION[told.at]);
   if (told.app) await one.press(one.page.find(`[data-opens="${told.app}"]`));
   return one;
 }

@@ -21,6 +21,8 @@ const { stepWords } = await source('/src/pages/fly/steps.ts') as typeof import('
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
+const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
+const { approachWords } = await source('/src/approachWords.ts') as typeof import('../../approachWords.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
 function dataOf({ told, debrief: d, own }: DebriefView) {
@@ -36,6 +38,8 @@ function dataOf({ told, debrief: d, own }: DebriefView) {
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
+    waits: moreOf(told, false).count ?? undefined,
+    empty: { cantTell: approachWords.cantTell(d.approach?.reason ?? d.approach?.flapsReason ?? null), noPath: approachWords.noPath(d.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
   }));
 }
 /** Each mark has names of its own, and the page draws the type's own aircraft where the scene has one for all. */
@@ -45,8 +49,6 @@ const plain = (shell: Element) => {
   for (const more of copy.querySelectorAll('.wl-header__more, .wl-nav-rail__more')) more.remove();
   aircraft?.setAttribute('transform', aircraft.getAttribute('transform')!.replace(/ scale.*/, '').replace(/(translate\(\S+) \S+\)/, '$1)'));
   for (const said of copy.querySelectorAll('[id], [aria-labelledby], [aria-controls]')) for (const name of ['id', 'aria-labelledby', 'aria-controls']) if (said.hasAttribute(name)) said.setAttribute(name, '');
-  // Why a lane is empty is said by the page's own words.
-  for (const why of copy.querySelectorAll('.wl-approach-chart text, .wl-chart text, td, th, li')) if (/^(Can't tell|Not drawn): /.test(why.textContent!)) why.textContent = '';
   return copy.outerHTML.replace(/url\(#[^)]*/g, 'url(#').split(/(?=<)/);
 };
 

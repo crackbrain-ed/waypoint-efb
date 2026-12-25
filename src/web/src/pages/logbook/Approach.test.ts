@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { ApproachesView } from '../../state.ts';
-import { answerOf, approachViews, openApproaches as open } from '../../testing/approachViews.ts';
+import { approachViews } from '../../testing/approachViews.ts';
+import { answerOf, openApproaches as open } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
 
