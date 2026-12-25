@@ -1,5 +1,7 @@
 // What every Insights page shares: the rail, the header, the tabs and the panel's own shape.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { BannerPlace } from '../bannerPlace.ts';
 import type { Measure as Told } from '../flightScreen.ts';
 import type { Snapshot } from '../state.ts';
 import { usePageBanners } from '../useClosing.ts';
@@ -55,13 +57,13 @@ export function InsightsShell({ snapshot, lost, sub, onSub, told, subtitle, head
   }, [sub.tab]);
   const { popups } = usePopups(app, !!dialog, false, { pinned: false, hide: () => {} });
   const banners: BannerText[] = told ? [{ tone: 'needs-you', icon: 'needs-you', title: told, body: '' }] : [];
-  const lines = usePageBanners(banners, snapshot, lost);
+  const lines = usePageBanners(banners, snapshot, lost), above = useContext(BannerPlace);
   return (
     <PopupsContext.Provider value={popups}>
       <div className="wp-app" ref={app}>
         <NavRail snapshot={snapshot} page="logbook" />
         <StartHeader now={snapshot.now} place="logbook" update={snapshot.flight ? undefined : snapshot.update} />
-        <Banner banners={lines} />
+        {above === undefined ? <Banner banners={lines} /> : above && createPortal(<Banner banners={lines} />, above)}
         <main className="wp-app__main">
           <div className="wp-app__content wp-page ix-page">
             <div className="ix-head">

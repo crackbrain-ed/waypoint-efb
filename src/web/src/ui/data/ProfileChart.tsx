@@ -44,6 +44,8 @@ export interface ProfileChartProps {
   from: string;
   to: string;
   lineWords: string;
+  /** The city drawings at its two ends, by the drawing's name as "sofia". Only decoration; null: there is none. */
+  cities?: { from: string | null; to: string | null };
   /** Instead of the lines, where there is nothing to draw. */
   empty?: string;
   /** The reading under the finger, the mouse or the keys: the page reads it from the recording. `step`: how far an arrow goes; `none`: what is said of the chart before anything is read. */
@@ -53,6 +55,8 @@ export interface ProfileChartProps {
 const pc = (n: number) => `${+n.toFixed(2)}%`;
 /** Before it is measured it is drawn as on a tablet. */
 const USUAL = 700;
+/** The size of a city drawing, and the width of a chart from which it is drawn whole. */
+const CITY = { width: 400, height: 120, from: 900 };
 
 /** Which of the stages have room for their names; the signs alone need less. */
 function roomFor(stages: readonly { name: string; at: number }[], x: (at: number) => number, width: number): ('name' | 'sign' | null)[] {
@@ -74,7 +78,7 @@ function roomFor(stages: readonly { name: string; at: number }[], x: (at: number
 
 /** The height that was flown, over the height that was planned, for one whole flight. */
 export function ProfileChart(props: ProfileChartProps) {
-  const { label, scale, flown, plan = [], real = [], gaps = [], marks = [], stages = [], levels = [], ticks = [], from, to, lineWords, empty, reading } = props;
+  const { label, scale, flown, plan = [], real = [], gaps = [], marks = [], stages = [], levels = [], ticks = [], from, to, lineWords, cities, empty, reading } = props;
   const [place, measured] = useWidth<HTMLDivElement>(), width = measured || USUAL, pinned = useRef(false);
   const x = (at: number) => xOf(at, scale), known = flown.filter((p) => p.height !== null), last = known.at(-1);
   const heightBefore = (at: number) => known.filter((p) => p.at <= at).at(-1)?.height ?? 0;
@@ -93,8 +97,12 @@ export function ProfileChart(props: ProfileChartProps) {
   const lost = gaps.filter((g) => g.to > scale.from && g.from < scale.to);
   // The page has taken the reading away, by Escape too: the mouse reads again.
   useEffect(() => { if (!now) pinned.current = false; }, [now]);
+  const small = Math.min(1, width / CITY.from), city = { width: CITY.width * small, height: CITY.height * small };
   const picture = (
     <svg className="wl-chart" aria-hidden="true">
+      {cities && ([['from', cities.from, 0], ['to', cities.to, width - city.width]] as const).map(([end, name, left]) => name && (
+        <svg className="wl-profile-chart__city" x={left} y={pc(GROUND)} overflow="visible" key={end}><use href={`#sky-${name}`} xlinkHref={`#sky-${name}`} y={-city.height} {...city} /></svg>
+      ))}
       {levels.map((l) => (
         <g key={l.name}>
           <line className="wl-chart__grid" x1="0" x2="100%" y1={pc(yOf(l.height))} y2={pc(yOf(l.height))} />
