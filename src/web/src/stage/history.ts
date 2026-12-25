@@ -23,6 +23,8 @@ export interface ReadStep {
   lines: string[];
   /** What is missing from the preview, or why there is none. */
   alert?: string;
+  /** What the facts are of. */
+  caption?: string;
   facts?: Fact[];
   main?: HistoryPress;
   /** The way out of the preview. */
@@ -37,7 +39,7 @@ function previewLines(preview: HistoryPreview): string[] {
     preview.controllers > 0 && plural(preview.controllers, 'controller session'), preview.unfinished > 0 && `${preview.unfinished} not finished`, preview.unreadable > 0 && `${preview.unreadable} that can't be read`,
   ].filter(Boolean).join(', ');
   return [
-    preview.last && `Last session ${dayText(preview.last.slice(0, 10), preview.readAt.slice(0, 10))}.`, told(`{network}'s total for you: ${total}.`), left && `Left out: ${left}.`,
+    [preview.last && `Last session ${dayText(preview.last.slice(0, 10), preview.readAt.slice(0, 10))}.`, told(`{network}'s total for you: ${total}.`)].filter(Boolean).join(' '), left && `Left out: ${left}.`,
     preview.new > 0 ? null : preview.gainRoute > 0 ? `Nothing new, but ${plural(preview.gainRoute, 'session')} ${preview.gainRoute === 1 ? 'gets its' : 'get their'} route.` : 'Nothing new: all of it is already here.',
   ].filter((text) => !!text) as string[];
 }
@@ -49,7 +51,7 @@ function readOf(now: HistoryState): ReadStep | null {
     return { reading: { text: told('Reading your {network} history…'), share: total ? (read ?? 0) / total : undefined, count }, lines: [], main: { press: 'hist.drop', text: 'Stop' } };
   }
   if (state === 'preview' && preview) return {
-    lines: previewLines(preview), alert: preview.incomplete ?? undefined, facts: preview.sessions > 0 ? factsOf(told('Preview: what {network} has'), preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) : undefined,
+    lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
   if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Try again' } };

@@ -34,7 +34,7 @@ export function History({ view, lost, actions, again, network, history: look }: 
     };
     return <Button key={of.press + of.text} kind={kind} press={of.press} disabled={(lost && of.press !== 'hist.id') || on} busy={running.some((r) => r.id === of.press)} onPress={run}>{of.text}</Button>;
   };
-  const step = ({ reading, lines, alert, facts }: ReadStep) => (
+  const step = ({ reading, lines, alert, caption, facts }: ReadStep) => (
     <>
       {reading && (
         <div className="wl-page-logbook__reading" data-act="act.history">
@@ -44,6 +44,7 @@ export function History({ view, lost, actions, again, network, history: look }: 
       )}
       {lines.map((text) => <p key={text}>{text}</p>)}
       {alert && <Sentence tone="caution" icon="needs-you">{alert}</Sentence>}
+      {caption && <h3 className="wl-page-logbook__quiet">{caption}</h3>}
       {facts && <Facts facts={facts} />}
     </>
   );

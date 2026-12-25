@@ -1,0 +1,3243 @@
+{
+ "frame": {
+  "title": "Logbook",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "tabs": [
+   {
+    "id": "home",
+    "text": "Insights"
+   },
+   {
+    "id": "logbook",
+    "text": "Flights"
+   },
+   {
+    "id": "you",
+    "text": "You"
+   },
+   {
+    "id": "aircraft",
+    "text": "Aircraft"
+   },
+   {
+    "id": "airports",
+    "text": "Airports"
+   },
+   {
+    "id": "evenings",
+    "text": "Evenings"
+   }
+  ],
+  "tabsLabel": "Parts of the Logbook"
+ },
+ "measured": {
+  "link": "How measured",
+  "close": "Close",
+  "words": {
+   "source": "Source",
+   "age": "Age",
+   "method": "Method"
+  }
+ },
+ "foot": [
+  "foot",
+  "asking",
+  "preview",
+  "network"
+ ],
+ "drawn": {
+  "flights": {
+   "landings": {
+    "line": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5,
+      "text": "good, 1.2 to 1.5 G"
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.65
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Touchdown rate",
+      "none": "Not recorded"
+     },
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "none": "not recorded",
+      "newest": "the newest"
+     }
+    },
+    "label": "G at touchdown of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "said": "20 Oct 2025: 220 ft/min, in your band."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "said": "6 Dec 2025: the landing was not recorded."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+     }
+    ],
+    "first": "f0",
+    "lead": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    }
+   },
+   "flights": {
+    "name": "Flights",
+    "count": "20 flights. Newest first; a row opens its debrief.",
+    "left": "1 flight can't be read and is left out.",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "date": "10 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "52 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 92 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXB",
+      "date": "2 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.29 G",
+      "rate": "185 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "53 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 91 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "date": "27 Dec 2025",
+      "aircraft": "Type not told",
+      "figure": "1.42 G",
+      "rate": "260 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "Block time not recorded",
+       "aircraft": "XAMPLE1",
+       "figure": "Score 90 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXA to XEXB",
+      "date": "20 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "55 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Parts only"
+      },
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "date": "19 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.23 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "56 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 88 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXB",
+      "date": "14 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.57 G",
+      "rate": "390 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "57 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 87 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "date": "13 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.33 G",
+      "rate": "210 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "58 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 86 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "date": "7 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "160 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "59 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 85 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "date": "6 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "Not recorded",
+      "recorded": false,
+      "under": {
+       "date": "1 h 00 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "No score"
+      },
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "date": "29 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.30 G",
+      "rate": "190 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 01 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 83 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "date": "23 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.31 G",
+      "rate": "200 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 02 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 82 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "date": "21 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.27 G",
+      "rate": "170 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 03 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 81 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f12",
+      "route": "XEXB to XEXA",
+      "date": "15 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.19 G",
+      "rate": "120 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 04 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 80 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f13",
+      "route": "XEXA to XEXB",
+      "date": "9 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.38 G",
+      "rate": "240 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 05 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 79 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f14",
+      "route": "XEXB to XEXA",
+      "date": "8 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.17 G",
+      "rate": "130 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 06 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 78 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f15",
+      "route": "XEXA to XEXB",
+      "date": "2 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.21 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 07 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 77 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f16",
+      "route": "XEXB to XEXA",
+      "date": "1 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.56 G",
+      "rate": "410 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "1 h 08 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 76 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f17",
+      "route": "XEXA to XEXB",
+      "date": "25 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 09 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 75 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f18",
+      "route": "XEXB to XEXA",
+      "date": "20 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "220 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "under": {
+       "date": "1 h 10 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 74 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f19",
+      "route": "XEXA to XEXB",
+      "date": "18 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.28 G",
+      "rate": "180 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 11 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 73 of 100"
+      },
+      "opens": true
+     }
+    ],
+    "how": {
+     "title": "Logbook",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   },
+   "imported": {
+    "name": "Flights, imported",
+    "rows": [
+     {
+      "id": "imported-0",
+      "route": "XEXA to XEXB, filed",
+      "date": "8 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-1",
+      "route": "XEXB to XHAA, filed",
+      "date": "3 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-2",
+      "route": "No route: no filing",
+      "date": "20 Dec 2025",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 00 min online"
+      }
+     }
+    ]
+   },
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 more is a flight wayPoint recorded; it counts there, once.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "3",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "4",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "2",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   },
+   "previewed": false
+  },
+  "foot": {
+   "landings": {
+    "line": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5,
+      "text": "good, 1.2 to 1.5 G"
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.65
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Touchdown rate",
+      "none": "Not recorded"
+     },
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "none": "not recorded",
+      "newest": "the newest"
+     }
+    },
+    "label": "G at touchdown of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "said": "20 Oct 2025: 220 ft/min, in your band."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "said": "6 Dec 2025: the landing was not recorded."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+     }
+    ],
+    "first": "f0",
+    "lead": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    }
+   },
+   "flights": {
+    "name": "Flights",
+    "count": "20 flights. Newest first; a row opens its debrief.",
+    "left": "1 flight can't be read and is left out.",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "date": "10 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "52 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 92 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXB",
+      "date": "2 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.29 G",
+      "rate": "185 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "53 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 91 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "date": "27 Dec 2025",
+      "aircraft": "Type not told",
+      "figure": "1.42 G",
+      "rate": "260 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "Block time not recorded",
+       "aircraft": "XAMPLE1",
+       "figure": "Score 90 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXA to XEXB",
+      "date": "20 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "55 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Parts only"
+      },
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "date": "19 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.23 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "56 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 88 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXB",
+      "date": "14 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.57 G",
+      "rate": "390 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "57 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 87 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "date": "13 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.33 G",
+      "rate": "210 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "58 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 86 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "date": "7 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "160 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "59 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 85 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "date": "6 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "Not recorded",
+      "recorded": false,
+      "under": {
+       "date": "1 h 00 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "No score"
+      },
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "date": "29 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.30 G",
+      "rate": "190 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 01 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 83 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "date": "23 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.31 G",
+      "rate": "200 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 02 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 82 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "date": "21 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.27 G",
+      "rate": "170 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 03 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 81 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f12",
+      "route": "XEXB to XEXA",
+      "date": "15 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.19 G",
+      "rate": "120 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 04 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 80 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f13",
+      "route": "XEXA to XEXB",
+      "date": "9 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.38 G",
+      "rate": "240 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 05 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 79 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f14",
+      "route": "XEXB to XEXA",
+      "date": "8 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.17 G",
+      "rate": "130 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 06 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 78 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f15",
+      "route": "XEXA to XEXB",
+      "date": "2 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.21 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 07 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 77 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f16",
+      "route": "XEXB to XEXA",
+      "date": "1 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.56 G",
+      "rate": "410 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "1 h 08 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 76 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f17",
+      "route": "XEXA to XEXB",
+      "date": "25 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 09 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 75 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f18",
+      "route": "XEXB to XEXA",
+      "date": "20 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "220 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "under": {
+       "date": "1 h 10 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 74 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f19",
+      "route": "XEXA to XEXB",
+      "date": "18 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.28 G",
+      "rate": "180 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 11 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 73 of 100"
+      },
+      "opens": true
+     }
+    ],
+    "how": {
+     "title": "Logbook",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   },
+   "imported": {
+    "name": "Flights, imported",
+    "rows": [
+     {
+      "id": "imported-0",
+      "route": "XEXA to XEXB, filed",
+      "date": "8 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-1",
+      "route": "XEXB to XHAA, filed",
+      "date": "3 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-2",
+      "route": "No route: no filing",
+      "date": "20 Dec 2025",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 00 min online"
+      }
+     }
+    ]
+   },
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 more is a flight wayPoint recorded; it counts there, once.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "3",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "4",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "2",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   },
+   "previewed": false
+  },
+  "asking": {
+   "landings": {
+    "line": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5,
+      "text": "good, 1.2 to 1.5 G"
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.65
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Touchdown rate",
+      "none": "Not recorded"
+     },
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "none": "not recorded",
+      "newest": "the newest"
+     }
+    },
+    "label": "G at touchdown of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "said": "20 Oct 2025: 220 ft/min, in your band."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "said": "6 Dec 2025: the landing was not recorded."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+     }
+    ],
+    "first": "f0",
+    "lead": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    }
+   },
+   "flights": {
+    "name": "Flights",
+    "count": "20 flights. Newest first; a row opens its debrief.",
+    "left": "1 flight can't be read and is left out.",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "date": "10 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "52 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 92 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXB",
+      "date": "2 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.29 G",
+      "rate": "185 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "53 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 91 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "date": "27 Dec 2025",
+      "aircraft": "Type not told",
+      "figure": "1.42 G",
+      "rate": "260 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "Block time not recorded",
+       "aircraft": "XAMPLE1",
+       "figure": "Score 90 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXA to XEXB",
+      "date": "20 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "55 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Parts only"
+      },
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "date": "19 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.23 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "56 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 88 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXB",
+      "date": "14 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.57 G",
+      "rate": "390 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "57 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 87 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "date": "13 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.33 G",
+      "rate": "210 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "58 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 86 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "date": "7 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "160 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "59 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 85 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "date": "6 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "Not recorded",
+      "recorded": false,
+      "under": {
+       "date": "1 h 00 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "No score"
+      },
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "date": "29 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.30 G",
+      "rate": "190 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 01 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 83 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "date": "23 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.31 G",
+      "rate": "200 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 02 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 82 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "date": "21 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.27 G",
+      "rate": "170 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 03 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 81 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f12",
+      "route": "XEXB to XEXA",
+      "date": "15 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.19 G",
+      "rate": "120 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 04 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 80 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f13",
+      "route": "XEXA to XEXB",
+      "date": "9 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.38 G",
+      "rate": "240 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 05 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 79 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f14",
+      "route": "XEXB to XEXA",
+      "date": "8 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.17 G",
+      "rate": "130 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 06 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 78 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f15",
+      "route": "XEXA to XEXB",
+      "date": "2 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.21 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 07 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 77 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f16",
+      "route": "XEXB to XEXA",
+      "date": "1 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.56 G",
+      "rate": "410 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "1 h 08 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 76 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f17",
+      "route": "XEXA to XEXB",
+      "date": "25 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 09 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 75 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f18",
+      "route": "XEXB to XEXA",
+      "date": "20 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "220 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "under": {
+       "date": "1 h 10 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 74 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f19",
+      "route": "XEXA to XEXB",
+      "date": "18 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.28 G",
+      "rate": "180 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 11 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 73 of 100"
+      },
+      "opens": true
+     }
+    ],
+    "how": {
+     "title": "Logbook",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   },
+   "imported": {
+    "name": "Flights, imported",
+    "rows": [
+     {
+      "id": "imported-0",
+      "route": "XEXA to XEXB, filed",
+      "date": "8 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-1",
+      "route": "XEXB to XHAA, filed",
+      "date": "3 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-2",
+      "route": "No route: no filing",
+      "date": "20 Dec 2025",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 00 min online"
+      }
+     }
+    ]
+   },
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 more is a flight wayPoint recorded; it counts there, once.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "3",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "4",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "2",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   },
+   "previewed": false,
+   "dialog": {
+    "title": "Remove the imported history",
+    "body": "It takes out all 4 imported sessions and nothing else.",
+    "keep": "Keep it",
+    "remove": "Remove the imported history"
+   }
+  },
+  "preview": {
+   "landings": {
+    "line": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5,
+      "text": "good, 1.2 to 1.5 G"
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.65
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Touchdown rate",
+      "none": "Not recorded"
+     },
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "none": "not recorded",
+      "newest": "the newest"
+     }
+    },
+    "label": "G at touchdown of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "said": "20 Oct 2025: 220 ft/min, in your band."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "said": "6 Dec 2025: the landing was not recorded."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+     }
+    ],
+    "first": "f0",
+    "lead": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    }
+   },
+   "flights": {
+    "name": "Flights",
+    "count": "20 flights. Newest first; a row opens its debrief.",
+    "left": null,
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "date": "10 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "52 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 92 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXB",
+      "date": "2 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.29 G",
+      "rate": "185 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "53 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 91 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "date": "27 Dec 2025",
+      "aircraft": "Type not told",
+      "figure": "1.42 G",
+      "rate": "260 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "Block time not recorded",
+       "aircraft": "XAMPLE1",
+       "figure": "Score 90 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXA to XEXB",
+      "date": "20 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "55 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Parts only"
+      },
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "date": "19 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.23 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "56 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 88 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXB",
+      "date": "14 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.57 G",
+      "rate": "390 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "57 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 87 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "date": "13 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.33 G",
+      "rate": "210 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "58 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 86 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "date": "7 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "160 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "59 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 85 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "date": "6 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "Not recorded",
+      "recorded": false,
+      "under": {
+       "date": "1 h 00 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "No score"
+      },
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "date": "29 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.30 G",
+      "rate": "190 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 01 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 83 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "date": "23 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.31 G",
+      "rate": "200 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 02 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 82 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "date": "21 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.27 G",
+      "rate": "170 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 03 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 81 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f12",
+      "route": "XEXB to XEXA",
+      "date": "15 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.19 G",
+      "rate": "120 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 04 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 80 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f13",
+      "route": "XEXA to XEXB",
+      "date": "9 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.38 G",
+      "rate": "240 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 05 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 79 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f14",
+      "route": "XEXB to XEXA",
+      "date": "8 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.17 G",
+      "rate": "130 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 06 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 78 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f15",
+      "route": "XEXA to XEXB",
+      "date": "2 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.21 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 07 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 77 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f16",
+      "route": "XEXB to XEXA",
+      "date": "1 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.56 G",
+      "rate": "410 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "1 h 08 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 76 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f17",
+      "route": "XEXA to XEXB",
+      "date": "25 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 09 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 75 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f18",
+      "route": "XEXB to XEXA",
+      "date": "20 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "220 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "under": {
+       "date": "1 h 10 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 74 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f19",
+      "route": "XEXA to XEXB",
+      "date": "18 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.28 G",
+      "rate": "180 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 11 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 73 of 100"
+      },
+      "opens": true
+     }
+    ],
+    "how": {
+     "title": "Logbook",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   },
+   "offer": {
+    "title": "Start with the flying you have already done",
+    "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.",
+    "lines": [
+     "Last session 8 Jan. VATSIM's total for you: 402 h.",
+     "Left out: 6 controller sessions, 1 not finished."
+    ],
+    "caption": "Preview: what VATSIM has",
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Sessions",
+      "figure": "214",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "391",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "41",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Mar 2021"
+     }
+    ],
+    "main": {
+     "press": "hist.bring",
+     "text": "Bring in my VATSIM history",
+     "preview": "s1"
+    },
+    "leave": {
+     "press": "hist.drop",
+     "text": "Not now"
+    }
+   },
+   "previewed": true
+  },
+  "network": {
+   "landings": {
+    "line": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5,
+      "text": "good, 1.2 to 1.5 G"
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.65
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Touchdown rate",
+      "none": "Not recorded"
+     },
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "none": "not recorded",
+      "newest": "the newest"
+     }
+    },
+    "label": "G at touchdown of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "said": "20 Oct 2025: 220 ft/min, in your band."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "said": "6 Dec 2025: the landing was not recorded."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+     }
+    ],
+    "first": "f0",
+    "lead": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    }
+   },
+   "flights": {
+    "name": "Flights",
+    "count": "20 flights. Newest first; a row opens its debrief.",
+    "left": null,
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "date": "10 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "52 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 92 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXB",
+      "date": "2 Jan",
+      "aircraft": "XTWN",
+      "figure": "1.29 G",
+      "rate": "185 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "53 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 91 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "date": "27 Dec 2025",
+      "aircraft": "Type not told",
+      "figure": "1.42 G",
+      "rate": "260 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "Block time not recorded",
+       "aircraft": "XAMPLE1",
+       "figure": "Score 90 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXA to XEXB",
+      "date": "20 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "55 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Parts only"
+      },
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "date": "19 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.23 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "56 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 88 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXB",
+      "date": "14 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.57 G",
+      "rate": "390 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "57 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 87 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "date": "13 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.33 G",
+      "rate": "210 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "58 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 86 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "date": "7 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "1.24 G",
+      "rate": "160 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "59 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 85 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "date": "6 Dec 2025",
+      "aircraft": "XTWN",
+      "figure": "Not recorded",
+      "recorded": false,
+      "under": {
+       "date": "1 h 00 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "No score"
+      },
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "date": "29 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.30 G",
+      "rate": "190 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 01 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 83 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "date": "23 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.31 G",
+      "rate": "200 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 02 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 82 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "date": "21 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.27 G",
+      "rate": "170 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 03 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 81 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f12",
+      "route": "XEXB to XEXA",
+      "date": "15 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.19 G",
+      "rate": "120 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 04 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 80 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f13",
+      "route": "XEXA to XEXB",
+      "date": "9 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.38 G",
+      "rate": "240 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 05 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 79 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f14",
+      "route": "XEXB to XEXA",
+      "date": "8 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.17 G",
+      "rate": "130 ft/min, soft",
+      "recorded": true,
+      "under": {
+       "date": "1 h 06 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 78 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f15",
+      "route": "XEXA to XEXB",
+      "date": "2 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.21 G",
+      "rate": "140 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 07 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 77 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f16",
+      "route": "XEXB to XEXA",
+      "date": "1 Nov 2025",
+      "aircraft": "XTWN",
+      "figure": "1.56 G",
+      "rate": "410 ft/min, firm",
+      "recorded": true,
+      "under": {
+       "date": "1 h 08 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 76 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f17",
+      "route": "XEXA to XEXB",
+      "date": "25 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.22 G",
+      "rate": "150 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 09 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 75 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f18",
+      "route": "XEXB to XEXA",
+      "date": "20 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "220 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "under": {
+       "date": "1 h 10 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 74 of 100"
+      },
+      "opens": true
+     },
+     {
+      "id": "f19",
+      "route": "XEXA to XEXB",
+      "date": "18 Oct 2025",
+      "aircraft": "XTWN",
+      "figure": "1.28 G",
+      "rate": "180 ft/min, good",
+      "recorded": true,
+      "under": {
+       "date": "1 h 11 min",
+       "aircraft": "XX-AAA, XAMPLE1",
+       "figure": "Score 73 of 100"
+      },
+      "opens": true
+     }
+    ],
+    "how": {
+     "title": "Logbook",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   },
+   "offer": {
+    "title": "Start with the flying you have already done",
+    "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.",
+    "reading": {
+     "text": "Reading your VATSIM history…",
+     "share": 0.4,
+     "count": "120 of 300 sessions"
+    },
+    "lines": [],
+    "main": {
+     "press": "hist.drop",
+     "text": "Stop"
+    }
+   },
+   "previewed": true
+  },
+  "none": {
+   "landings": null,
+   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+   "start": "No flights yet. Start one.",
+   "offer": {
+    "title": "Start with the flying you have already done",
+    "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. Nothing is kept until you bring it in.",
+    "lines": [],
+    "main": {
+     "press": "hist.read",
+     "text": "See what VATSIM has"
+    }
+   },
+   "previewed": false
+  },
+  "imported": {
+   "landings": null,
+   "start": "No flights yet. Start one.",
+   "imported": {
+    "name": "Flights, imported",
+    "rows": [
+     {
+      "id": "imported-0",
+      "route": "XQAB to XQAA, filed",
+      "date": "9 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "2 h 15 min online"
+      }
+     },
+     {
+      "id": "imported-1",
+      "route": "XEXA to XEXB, filed",
+      "date": "8 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-2",
+      "route": "XEXB to XHAA, filed",
+      "date": "3 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-3",
+      "route": "No route: no filing",
+      "date": "20 Dec 2025",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 00 min online"
+      }
+     }
+    ]
+   },
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "4",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "6",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "3",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   },
+   "previewed": false
+  },
+  "reading": {
+   "waiting": "Reading your logbook…"
+  },
+  "unread": {
+   "unread": {
+    "says": "Couldn't read your flights.",
+    "why": "The logbook file can't be opened.",
+    "again": "Try again"
+   }
+  }
+ }
+}

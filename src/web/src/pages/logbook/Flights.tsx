@@ -42,11 +42,11 @@ export default function Flights(props: TabProps) {
   const begin = none && <div data-v="log.empty"><Button press="log.start" onPress={start}>{words.none}</Button></div>;
   return (
     <>
+      {none && left && <p data-v="log.left">{left}</p>}
       {none ? !view.imported && <div className="wl-page-logbook__group"><Sentence>{words.first}</Sentence>{begin}</div> : <Landings view={view} open={open} />}
-      {left && <div data-v="log.left"><Sentence icon="info">{left}</Sentence></div>}
       {!none && (
         <section aria-label={list.name}>
-          <div className="wl-page-logbook__head"><p data-v="log.tabs">{countSay(view)}</p><div data-v="log.how"><Measured {...howFlights(view)} /></div></div>
+          <div className="wl-page-logbook__head"><div><p data-v="log.tabs">{countSay(view)}</p>{left && <p data-v="log.left">{left}</p>}</div><div data-v="log.how"><Measured {...howFlights(view)} /></div></div>
           <div data-v="log.rows"><FlightList rows={flightRows(view)} press="log.open" onOpen={open} /></div>
         </section>
       )}

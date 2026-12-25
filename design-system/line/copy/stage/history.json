@@ -23,6 +23,7 @@
   { "says": "Reading your {network} history…", "reads": "Reading your VATSIM history…" },
   "Stop",
   { "says": "Preview: what {network} has", "reads": "Preview: what VATSIM has" },
+  "Sessions",
   { "says": "Bring in my {network} history", "reads": "Bring in my VATSIM history" },
   "Not now",
   { "says": "wayPoint couldn't read your {network} history.", "reads": "wayPoint couldn't read your VATSIM history." },
