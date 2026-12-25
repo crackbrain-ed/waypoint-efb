@@ -66,7 +66,7 @@ function landingFigures(view: Insights): Figure[] {
   const rateFigure = medianRate === null ? { sign: NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
-    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { note: list(touch.word, 'G not recorded', rateNote) }) }];
+    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { unit: `ft/min, ${touch.word}`, note: `${rateNote ? `${rateNote}; ` : ''}G not recorded` }) }];
   }
   const shown = last10.value.toFixed(2), word = wordOf(Number(shown), view);
   return [{
@@ -149,7 +149,7 @@ export function landingsOf(view: Insights) {
   const byG = onG >= 2 || you.trend.points.length < 2, goal = rateGoal(view), { rangeFrom, rangeTo } = you.rate, without = you.trend.of - you.trend.points.length;
   const ready = view.flights >= FIRST && recorded >= 2, points = ready ? dotsOf(rows, view, byG) : [];
   return {
-    sub: byG ? 'G at touchdown, a dot for each.' : 'Touchdown rate, a dot for each. G was not recorded.',
+    sub: !ready ? null : byG ? 'G at touchdown, a dot for each.' : 'Touchdown rate, a dot for each. G was not recorded.',
     chart: ready ? { ...chartOf(rows, view, byG), points, first: [...points].reverse().find((p) => p.value !== null || p.other)!.id } : null,
     empty: 'A trend starts with your fifth flight and two landings that can be told.',
     notes: [
@@ -236,7 +236,7 @@ export function hoursOf(view: Insights) {
       label: 'Flights by local hour of Start', head: ['Hours', 'Flights'] as [string, string], ...stack, ...(usual !== null && !brought && { marked: { id: `h${usual}` } }),
       columns: from.map((hour) => column(`h${hour}`, `${clock(hour)} to ${clock(hour + 2)}`, clock(hour), hours.cells.filter((c) => c.hour === hour))),
     },
-    byDay: { label: 'Flights by weekday of Start', head: ['Weekday', 'Flights'] as [string, string], ...stack, columns: DAYS.map((name, day) => column(`d${day}`, name, name, hours.cells.filter((c) => c.weekday === day))) },
+    byDay: { label: 'Flights by weekday of Start', head: ['Weekday', 'Flights'] as [string, string], ...stack, keyless: true, columns: DAYS.map((name, day) => column(`d${day}`, name, name, hours.cells.filter((c) => c.weekday === day))) },
     note: `Flights by local hour of Start and by weekday${brought ? ', imported sessions by the hour they began' : ''}, in two hour blocks.${hours.noStart ? ` ${plural(hours.noStart, 'flight')} without a Start.` : ''}`,
     how: { title: 'Usual hours', measure: measuredBy(view, `Flights counted by weekday and by the local hour you pressed Start.${view.imported ? say(SESSIONS) : ''}`, { imported: true }) },
   };
