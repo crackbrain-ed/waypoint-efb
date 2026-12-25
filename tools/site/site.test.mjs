@@ -227,3 +227,57 @@ test('all of the page is there without scrolling to it, and it gives no number o
   assert.doesNotMatch(page, /class="[^"]*\breveal\b|animation-timeline/);
   assert.doesNotMatch(page, /ten minutes|10 min/i);
 });
+
+/** The film: two drawings in the page, a wide one and one for a phone. What is not hidden there is its last picture. */
+const FILM = /<!-- film: written by src\/web\/scripts\/siteFilm\.mjs -->([\s\S]*?)<!-- \/film -->/;
+const PLACES = { vAMSYS: 4, SimBrief: 4, VATSIM: 4, 'Active Sky': 2, Pegasus: 2, vPilot: 2 };
+/** What of the film is wrong as it stands, without a script and with less movement. */
+function lastPicture(html) {
+  const { document } = new JSDOM(html).window, wrong = [], film = document.querySelector('.film'), css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+  if (film?.getAttribute('role') !== 'img' || !/XAMPLE1[\s\S]+one press on Dispatch/.test(film.getAttribute('aria-label') ?? '')) wrong.push('no words for the picture');
+  if (/\.film[\w-]*[^{}]*\{[^}]*(?:opacity|visibility|animation)/.test(css)) wrong.push('a style that hides or moves the film');
+  const cuts = [...film?.querySelectorAll('svg.film__cut') ?? []];
+  if (cuts.length !== 2) wrong.push(`${cuts.length} cuts`);
+  for (const cut of cuts) {
+    const which = cut.classList[1], seen = (e) => !e.closest('[visibility="hidden"], [display="none"], [opacity="0"]'), words = [...cut.querySelectorAll('text')].filter(seen), said = words.map((t) => t.textContent);
+    const typed = words.filter((t) => t.hasAttribute('data-type'));
+    if (typed.length !== Object.values(PLACES).reduce((a, b) => a + b)) wrong.push(`${which}: ${typed.length} words typed by hand`);
+    for (const word of ['By hand', 'One press on Dispatch', ...Object.keys(PLACES), 'Top of climb']) if (!said.includes(word)) wrong.push(`${which}: "${word}" is not in the last picture`);
+    for (const word of ['Booking', 'Planning', 'Filing', 'Starting', 'Ready.']) if (said.includes(word)) wrong.push(`${which}: "${word}" lies under the last picture`);
+    if ([...cut.querySelectorAll('[data-fly]')].filter(seen).length !== 1) wrong.push(`${which}: no aircraft`);
+    // The phone's drawing is shown as wide as it is drawn, on a phone and in every window under 1024.
+    for (const t of words) if (+t.getAttribute('font-size') < 13) wrong.push(`${which}: "${t.textContent}" is under 13`);
+    for (const t of cut.querySelectorAll('text')) { const c = t.getAttribute('fill'); if (seen(t) && contrast(c, t.closest('[data-go]') ? '#8ccbff' : '#1f3345') < 4.5) wrong.push(`${which}: "${t.textContent}" in ${c} is hard to read`); }
+  }
+  return wrong;
+}
+const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+test('the last picture of the film stands there whole without scripts and with less movement', () => {
+  assert.deepEqual(lastPicture(page), []);
+  for (const [is, put] of [['data-fly>', 'data-fly visibility="hidden">'], ['<g data-hand>', '<g data-hand visibility="hidden">'], ['>One press on Dispatch<', '>Go<'], ['class="film" role="img"', 'class="film"'], ['.film__cut {', '.film__cut { opacity: 0;'], ['font-size="15"', 'font-size="9"'], ['fill="#a3acb8"', 'fill="#5a6470"'], ['film__cut film__cut--phone', 'gone']])
+    assert.ok(lastPicture(plant(page, is, put)).length, `${put} is not seen`);
+});
+
+test('the film has only the example flight, stays small and asks for nothing', () => {
+  const film = FILM.exec(page)[1], words = [...film.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+  assert.ok(Buffer.byteLength(film) < 300 * 1024, `${Math.round(Buffer.byteLength(film) / 1024)} KB`);
+  assert.deepEqual(saidWrong(words.join('\n')), []);
+  for (const m of words.join(' ').matchAll(/\bX[A-Z]{3}\b/g)) assert.match(m[0], /^(?:XEX[A-F]|XTWN)$/);
+  assert.doesNotMatch(words.join(' '), /XMP123|[–—!]/);
+  // Every address in it is a part of the page itself, and it holds no picture, script or window of another.
+  for (const to of [...attributes(film, 'href'), ...[...film.matchAll(/url\(([^)]*)\)/g)].map((m) => m[1])]) { assert.match(to, /^#/); assert.ok(page.includes(`id="${to.slice(1)}"`), to); }
+  assert.doesNotMatch(film, /<(?:image|script|foreignObject|animate|set|a)\b|\son\w+=/i);
+});
+
+test('the film plays once, can be stopped and played again with a button, and has its story in words', () => {
+  const player = /function film\(\) \{([\s\S]*?)\n\}\n/.exec(page)[1];
+  assert.doesNotMatch(player, /iterations|setInterval|for \(;;\)|Infinity/);
+  assert.match(player, /onfinish = stop/);
+  assert.match(player, /className !== 'anim'/);
+  assert.match(page, /prefers-reduced-motion: reduce\)'\)\.matches/);
+  assert.match(page, /<button class="btn film__btn" type="button" hidden>/);
+  const { document } = new JSDOM(page).window, story = document.querySelector('.film-fig .sr-only');
+  assert.equal(story.querySelectorAll('li').length, 5);
+  assert.ok(!story.closest('[aria-hidden]') && !document.querySelector('.film__btn').closest('[aria-hidden], [role="img"]'));
+});
