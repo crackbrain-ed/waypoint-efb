@@ -7,6 +7,7 @@ import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { clipboard, close, document, media } from '../../testing/dom.ts';
 import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
 import type { StageAsk } from '../../stage/dispatch.ts';
+import { stageViews } from '../../testing/stageViews.ts';
 import { STEP_ROWS, underStop } from './steps.ts';
 
 after(close);
@@ -101,6 +102,20 @@ test('E7.2a: the steps hang under their stop, shortened where there are more tha
   const { end } = await openLine(dispatchViews.failed()[0]);
   assert.ok(document.querySelectorAll('[data-press="dis.filingOpen"]').length >= 1);
   end();
+});
+
+test('a step with small steps and several questions are marked for the room they need, the stand and taxi are not', async () => {
+  for (const [views, name, tight] of [[dispatchViews, 'fill', 'true'], [dispatchViews, 'talks', 'true'], [stageViews.stages, 'stand', undefined], [stageViews.stages, 'taxiOut', undefined], [stageViews.stages, 'taxiIn', undefined]] as const) {
+    const { page, end } = await openLine((views as typeof dispatchViews)[name as 'fill']()[0]);
+    assert.equal(page.find('.wl-app-shell__stage').dataset.tight, tight, name);
+    end();
+  }
+});
+
+test('on a phone a small step leaves out the words that stand as the sentence, and keeps any other', () => {
+  const step = (words: string): StageAsk => ({ act: null, under: 'connect', steps: [{ name: 'Connect', state: 'failed', words }], work: false, moves: null, ways: [], copies: [], wrong: true });
+  const seen = (words: string, phone: boolean) => underStop(step(words), phone, 'It is refused.')!.steps[0].words;
+  assert.deepEqual([seen('It is refused.', true), seen('It is refused.', false), seen('No answer.', true)], [undefined, 'It is refused.', 'No answer.']);
 });
 
 test('E7.17: the page draws a refused connection that is tried again as at work', async () => {

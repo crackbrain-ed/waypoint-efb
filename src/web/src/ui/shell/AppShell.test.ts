@@ -99,6 +99,17 @@ test('the axis of an airport and the bands have a token for each kind of window,
   assert.equal(find('.wl-app-shell__pictures').getAttribute('aria-hidden'), 'true');
 });
 
+test('only a stage with small steps or several questions leaves the drawn weather out in a low window', () => {
+  const low: string[] = [];
+  postcss.parse(css).walkDecls('display', (d) => { const rule = d.parent as any; if (d.value === 'none') low.push(`${rule.parent.params} ${rule.selector}`); });
+  assert.deepEqual(low, ['(max-height: 700px) .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures']);
+  const { find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities' } }));
+  assert.equal(find('main').dataset.tight, undefined);
+  again(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities', tight: true } }));
+  assert.equal(find('main').dataset.tight, 'true');
+  assert.doesNotMatch(line('components/conditions.css'), /max-height|display: none/, 'the drawing itself knows nothing of the window');
+});
+
 test('the rows of steps: a number for each check size, fewer in a lower window, never none', () => {
   assert.deepEqual([[1280, 800], [1392, 814], [1024, 768], [800, 1280], [390, 844]].map(([w, high]) => stepRows(w, high)), [7, 7, 5, 16, 6]);
   assert.equal(stepRows(1280, 799), 6);

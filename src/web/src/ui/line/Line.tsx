@@ -86,15 +86,15 @@ export function Line(props: LineProps) {
   );
 }
 
-/** So much the line has over it, for the aircraft. */
-const HEADROOM = 44;
+/** So much the line has over it, for the aircraft: a small one on a phone. */
+const HEADROOM = { wide: 44, small: 34 };
 /** The least height that has room for the small steps, without the press that is among the buttons over the line as well. It does not depend on the height there is. */
 function leastFor({ model, steps, drawing = null }: LineProps, width: number): number {
   const hanging = { under: steps!.under, ...stepsSize({ ...steps!, steps: steps!.steps.map(({ press, ...s }) => s) }) }, now = drawnOf(model);
   let height = 0;
   for (let pass = 0; pass < 8; pass++) {
     // The line is lifted for the steps where it has to be, but not so far that the aircraft on it is cut off.
-    const view = viewOf(model, now, { width, height }, hanging), low = Math.max(0, Math.min(HEADROOM, viewOf(model, now, { width, height }).ground) - view.ground);
+    const view = viewOf(model, now, { width, height }, hanging), low = Math.max(0, Math.min(view.small ? HEADROOM.small : HEADROOM.wide, viewOf(model, now, { width, height }).ground) - view.ground);
     const at = layoutOf(model, now, view, hanging, unitsOf(drawing) || undefined).steps, need = at ? Math.ceil(at.top + low + hanging.height + EDGE) : 0;
     if (need <= height) break;
     height = need;
