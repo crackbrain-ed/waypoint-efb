@@ -3,9 +3,11 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { skyAt } from '../sky.ts';
 import type { WallpaperTint } from '../state.ts';
-import { endsOf, HIGH, WIDE } from '../wire/pictureLight.ts';
+import { endsOf } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
-import { contrast, GROUND, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { sharesOf } from '../ui/lib/fade.ts';
+import { contrast, EDGE, GROUND, limitsOf, LEAST_SHOWN, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { SOFT } from '../ui/lib/soft.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
 const themes = ['dark', 'light'] as const, tints = ['theme', ...Object.keys(TINTS)] as WallpaperTint[];
@@ -23,6 +25,7 @@ test('the colours are those of the tokens, the accents those of today, and the a
     const block = css.slice(css.indexOf(theme === 'dark' ? ':root {' : '[data-wl-theme="light"] {')), raw = Object.fromEntries([...css.matchAll(/(--wl-raw-[\w-]+): (#\w{6})/g)].map(([, name, to]) => [name, to]));
     const token = (name: string) => { const to = new RegExp(`--wl-color-${name}: (?:var\\((--wl-raw-[\\w-]+)\\)|(#\\w{6}))`).exec(block)!; return hex(to[2] ?? raw[to[1]]); };
     assert.deepEqual([GROUND[theme], PANEL[theme]], [token('ground'), token('panel')]);
+    assert.deepEqual(EDGE[theme], token('edge'));
     for (const [name, colour] of Object.entries(WORDS[theme])) assert.deepEqual(colour, token(name), `${theme} ${name}`);
   }
   for (const [tint, { dark, light }] of Object.entries(TINTS)) {
@@ -57,6 +60,7 @@ test('risk 1: over white, black, a chequered picture and 200 by chance every wor
   }
 });
 
+const [WIDE, HIGH] = [1280, 800];
 /** A picture as it is drawn for measuring, with one thing in it. */
 const drawn = (ground: Colour, thing: Colour, at: (x: number, y: number) => boolean) => {
   const all = new Uint8ClampedArray(WIDE * HIGH * 4);
@@ -86,6 +90,55 @@ test('a picture nobody has measured is taken for the worst, and never shows more
   assert.deepEqual([showLimit(null, 'dark'), showLimit(null, 'light')], [5, 6]);
 });
 
+test('F8.3: the fainter line ahead keeps 3 to 1 at the limit, over white and black, at every height of the sun', () => {
+  const plain = /__path--ahead \{[^}]*opacity: var\(--wl-line-ahead, ([\d.]+)\)/.exec(readFileSync(new URL('../../../../design-system/line/components/line.css', import.meta.url), 'utf8'))![1];
+  assert.equal(LINE_AHEAD.dark, Number(plain));
+  for (const theme of themes) for (const tint of tints) for (const end of [[255, 255, 255], [0, 0, 0]] as Colour[]) {
+    const colour = tintOf(tint, theme), limit = showLimit([end], theme, colour);
+    for (let sun = -18; sun <= 12; sun++) for (const y of [0, 0.28, 0.5, 0.62, 1]) {
+      const sky = skyAt(theme, sun)!, over = (c: Colour) => (colour ? mix(c, colour, TINT) : c), ground = mix(mix(over(sky.sky), over(sky.ground), toneAt(y)), end, limit / 100);
+      assert.ok(contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= 3, `${theme}, ${tint}, ${end[0]}, ${sun}`);
+    }
+  }
+});
+
+test('risk 1: each part of a picture shows only what words and signs on it allow, under every sky, accent and theme, and a dark part shows more in Dark than a bright one beside it', () => {
+  for (const theme of themes) for (const tint of tints) for (let sun = -18; sun <= 12; sun += 3) for (const flat of [false, true]) {
+    if (flat && sun > -18) continue;
+    const colour = tintOf(tint, theme), at = skyAt(theme, sun)!, beside = skyAt(theme, Math.min(12, sun + 6))!, sky = flat ? null : { colors: [at.sky, at.sky, beside.sky] as [Colour, Colour, Colour], ground: at.ground };
+    const colours: Colour[] = [[255, 255, 255], [0, 0, 0], ...Array.from({ length: 14 }, any)], parts = { cols: 4, rows: 4, side: 10, wide: 40, high: 40, least: colours.flat(), most: colours.flat() }, { shares, bands, least: whole } = limitsOf(parts, endsOf(points(...colours)), theme, colour, sky);
+    const over = (c: Colour) => (colour ? mix(c, colour, TINT) : c), veils = (flat ? [over(GROUND[theme])] : [at.sky, beside.sky]).flatMap((c) => [0, 0.14, 0.28, 0.5, 0.62, 0.9, 1].map((y) => ({ y, veil: flat ? c : mix(over(c), over(at.ground), toneAt(y)) })));
+    // Each height of the page has its own step of the tone.
+    colours.forEach((part, i) => veils.forEach(({ y, veil }) => {
+      const step = Math.min(bands - 1, Math.floor(toneAt(y) * bands)), ground = mix(veil, part, Math.max(shares[step * 16 + i], whole)), said = `${theme}, ${tint}, ${sun}, ${part}`;
+      for (const word of Object.values(WORDS[theme])) assert.ok(contrast(word, ground) >= 4.5, said);
+      for (const sign of [EDGE[theme], mix(ground, WORDS[theme].accent, LINE_AHEAD[theme])]) assert.ok(contrast(sign, ground) >= 3, said);
+    }));
+    assert.ok(theme === 'dark' ? shares[1] > shares[0] : shares[0] > shares[1]);
+  }
+});
+
+test('the picture is never fainter than one strength for the whole page, at any step of the slider: only the rings of the line, which need 3 to 1, take some of it', () => {
+  const rings = { ...EDGE }, less = { drawn: 0, away: 0 };
+  for (const ring of ['drawn', 'away'] as const) for (const theme of themes) for (const tint of tints) for (const sun of [null, -18, -4, 0, 12]) for (let n = 0; n < 3; n++) {
+    // Without the rings nothing takes any of it.
+    EDGE[theme] = ring === 'drawn' ? rings[theme] : theme === 'dark' ? [255, 255, 255] : [0, 0, 0];
+    const colour = tintOf(tint, theme), at = sun === null ? null : skyAt(theme, sun)!, flat = GROUND[theme], sky = at ? { colors: [at.sky, at.sky, at.sky] as [Colour, Colour, Colour], ground: at.ground } : colour ? { colors: [flat, flat, flat] as [Colour, Colour, Colour], ground: flat } : null;
+    const colours: Colour[] = [...(n === 1 ? [[255, 255, 255], [0, 0, 0]] as Colour[] : []), ...Array.from({ length: 40 }, any)].slice(0, 40), ends = endsOf(points(...colours)), limits = limitsOf({ cols: 8, rows: 5, side: 40, wide: 320, high: 200, least: colours.flat(), most: colours.flat() }, ends, theme, colour, sky);
+    const before = showLimit(ends, theme, colour), signs = Math.min(...limits.shares);
+    assert.equal(limits.even, before / 100);
+    for (const [width, height] of [[1280, 800], [390, 844]]) for (let slider = LEAST_SHOWN; slider <= MOST_SHOWN; slider += 5) {
+      const least = Math.min(...sharesOf(limits, slider / 100, width, height).all), was = shownOf(100 - slider, before) / 100;
+      // Nothing is as faint as this but a part on which a ring would not be seen, and what is beside it.
+      assert.ok(least >= Math.min(was, signs) - 1e-6, `${theme}, ${tint}, ${sun}, ${slider}: ${least} for ${was}`);
+      if (least < was - 1e-6) less[ring]++;
+    }
+  }
+  Object.assign(EDGE, rings);
+  assert.ok(less.drawn > 0);
+  assert.equal(less.away, 0);
+});
+
 test('risk 2: a saved strength shows as much as today, and one over the limit is drawn at the limit', () => {
   for (const strength of [40, 45, 60, 85, 90]) assert.equal(shownOf(strength, 60), 100 - strength);
   for (const strength of [0, 10, 39]) assert.equal(shownOf(strength, 60), 60);
@@ -100,6 +153,25 @@ test('a box at 70 % or more keeps its words readable over every veil', () => {
     for (const sun of [-18, -4, 0, 5, 12]) for (const solid of [0.7, 0.85, 1]) {
       const sky = skyAt(theme, sun)!, veil = mix(colour ? mix(sky.sky, colour, TINT) : sky.sky, end, limit / 100);
       for (const word of Object.values(WORDS[theme])) assert.ok(contrast(word, mix(veil, PANEL[theme], solid)) >= 4.5);
+    }
+  }
+});
+
+test('risk 1: over the plain ground a see-through fill or rule has the colour the page has without a picture', () => {
+  const css = readFileSync(new URL('../../../../design-system/line/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const block = (selector: string) => Object.fromEntries([...css.slice(css.indexOf(`${selector} {`)).split('}')[0].matchAll(/--wl-([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+  const dark = block(':root'), light = { ...dark, ...block('[data-wl-theme="light"]') };
+  const TOKENS = { '--wl-behind-fill': 'color-picked', '--wl-behind-rule': 'color-rule', '--wl-behind-grid': 'color-chart-grid', '--wl-behind-band': 'color-chart-band' };
+  for (const [name, plain] of [['dark', dark], ['light', light]] as const) {
+    const read = (value: string): number[] => {
+      const other = /^var\(--wl-([\w-]+)\)$/.exec(value);
+      if (other) return read((plain as Record<string, string>)[other[1]]);
+      return value.startsWith('#') ? [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)).concat(1) : value.match(/[\d.]+/g)!.map(Number);
+    };
+    const ground = read(plain['color-ground']), on = ([r, g, b, a]: number[]) => [r, g, b].map((v, i) => v * a + ground[i] * (1 - a));
+    for (const [token, value] of Object.entries(SOFT[name])) {
+      const now = on(read(value)), was = on(read((plain as Record<string, string>)[TOKENS[token as keyof typeof TOKENS]]));
+      assert.ok(read(value)[3] < 0.3 && now.every((v, i) => Math.abs(v - was[i]) <= 1), `${name} ${token}: ${now.map(Math.round)} for ${was.map(Math.round)}`);
     }
   }
 });

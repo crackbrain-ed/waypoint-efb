@@ -17,7 +17,7 @@
   .wl-page-logbook__reading { display: grid; grid-template-columns: auto auto; align-items: center; gap: var(--wl-space-4); }
   .wl-page-logbook__quiet { color: var(--wl-color-muted); }
   /* The bars that wait for the flights, in the columns of the list: a share of the row each, so none is wider than its place. */
-  .wl-page-logbook__wait { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-page-logbook__wait { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-page-logbook__bar { height: var(--wl-space-3); border-radius: var(--wl-radius-s); background: var(--wl-color-raised); }
   /* Today's part of a tab under the new tabs. */
   .wl-page-logbook__before { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }

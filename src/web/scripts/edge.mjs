@@ -54,7 +54,23 @@ export async function startEdge({ cookies = true, args = [] } = {}) {
     await ended(child);
     gone(profile);
   };
-  return { page, stop };
+  return { page, stop, profile, pid: child.pid };
+}
+
+/** Ends this Edge and removes its profile also when the script itself is stopped from outside: a small process of its own waits for that. */
+export function tidy({ profile, pid }) {
+  const waits = `const { existsSync, rmSync } = require('node:fs'), [profile, pid] = process.argv.slice(1);
+    process.stdin.resume().on('error', () => {}).on('close', () => {
+      // The script has ended as it should: nothing is left to do.
+      if (!existsSync(profile)) return;
+      try { process.kill(Number(pid)); } catch {}
+      let left = 20;
+      const again = () => { try { rmSync(profile, { recursive: true, force: true }); } catch { if (left--) setTimeout(again, 500); } };
+      setTimeout(again, 500);
+    });`;
+  const other = spawn(process.execPath, ['-e', waits, profile, String(pid)], { detached: true, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  other.unref();
+  other.stdin.unref();
 }
 
 async function connect(url) {

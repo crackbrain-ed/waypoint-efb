@@ -16,6 +16,17 @@ const type = (pin: string) => act(() => { Object.getOwnPropertyDescriptor(window
 const said = () => document.querySelector('.wl-pin-field__error')!.textContent;
 const enter = async () => { act(() => { field().dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }); await tick(); };
 
+test('no picture is behind the locked page, whatever was chosen', async () => {
+  const s = { ...load('vatsim-cruise'), wallpaper: { id: 'golden-coast', own: false, strength: 45, tint: 'theme', showAircraft: false } } as Snapshot, pictures = () => document.querySelectorAll('.wl-sky-ground__picture').length;
+  const open = await openLine(s, { lock: { pinSet: true } });
+  assert.equal(pictures(), 1);
+  open.end();
+  const shut = await openLine(s, { lock: lockOf() });
+  assert.equal(document.querySelectorAll('.wl-lock-card').length, 1);
+  assert.equal(pictures(), 0);
+  shut.end();
+});
+
 test('risk 5: a flight that was open leaves nothing in the document once the page is locked', async () => {
   for (const name of ['vatsim-cruise', 'interrupted-sim-closed', 'closing-countdown'] as const) {
     const s = load(name), { page, sent, end } = await openLine(s, { lock: { pinSet: true } });

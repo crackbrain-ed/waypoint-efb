@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
+import { IN_A_BOX } from '../lib/soft.ts';
 import { onSize, putSheet } from './place.ts';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay, type Overlay } from './useOverlay.ts';
@@ -24,7 +25,7 @@ function Sheet({ onClose, title, close, list = false, children, anchor, first, l
   return over(
     <>
       <Scrim ref={scrim} dim onPress={onClose} />
-      <div className={`wl-bottom-sheet${list ? ' wl-bottom-sheet--list' : ''}`} ref={box} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
+      <div className={`wl-bottom-sheet${list ? ' wl-bottom-sheet--list' : ''}`} style={IN_A_BOX} ref={box} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
         <div className="wl-bottom-sheet__head">
           <h2 className="wl-bottom-sheet__title" id={id}>{title}</h2>
           <Button kind="link" press="overlay.close" onPress={onClose}>{close}</Button>

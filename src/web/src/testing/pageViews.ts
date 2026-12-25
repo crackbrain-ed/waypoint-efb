@@ -19,7 +19,7 @@ import type { Modes } from './footViews.ts';
 import { homeViews } from './homeViews.ts';
 import { last20Views } from './last20Views.ts';
 import { airports, atFoot, historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
-import { lookViews, told as withLook, wall, type LookView } from './lookViews.ts';
+import { lookViews, own, told as withLook, wall, type LookView } from './lookViews.ts';
 import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
 import { passportViews } from './passportViews.ts';
 import { catalogueFor } from './plugins.ts';
@@ -158,6 +158,11 @@ const look = ({ look: chosen, picture, device, says, waits = [] }: LookView): He
   };
 };
 
+/** A page over a picture of the gallery, as an own one, with the slider at its highest (strength 40). */
+const behind = (held: Held, picture: string): Held => ({
+  ...held, told: withLook(held.told!, { picture: own(1), own: [own(1)], strength: 40, showAircraft: false }), flat: undefined, answers: { ...held.answers, [`wallpapers/${own(1)}`]: { picture } },
+});
+
 const REPORT = [place('Settings'), { press: '[data-press="report.open"]', text: 'Report a problem' }];
 const report = (...then: Press[]): (() => Held) => () => ({
   told: load('start-empty'), flat: true, hides: 'main > *', until: '.wl-nav-rail', only: OPEN, answers: { 'report/facts': JSON.parse(readFileSync(new URL('../../../../tests/fixtures/report/facts.json', import.meta.url), 'utf8')) },
@@ -217,6 +222,10 @@ export const pageViews: Record<string, Views> = {
   flows: each(flowsViews, (make) => flows(make())),
   settings: each(settingsViews, (make) => settings(make())),
   look: each(lookViews, look),
+  behind: {
+    'before-bright': () => behind(stages.dispatch.plan(), 'bright'), 'cruise-busy': () => behind(stages.cruise.flying(), 'busy'),
+    'insights-dark': () => behind(book('Insights', homeViews.last() as LogbookView), 'dark'),
+  },
   around: { ...each(moreViews, over), report: report(), opened: report('.wl-dialog [data-press="report.site"]'), toast: report('.wl-dialog [data-press="report.site"]', '.wl-dialog [data-press="report.copy"]', '.wl-dialog__actions [data-press="report.close"]'),
     // The tablet asks before it opens a window on the PC, and its report is written there.
     question: () => ({ ...over({ told: () => load('vatsim-cruise'), pinSet: true, then: ['more.charts'] }), lock: { here: 'device', pinSet: true }, tablet: true }),
@@ -236,6 +245,7 @@ export const notHeld: Record<string, string | Record<string, string>> = {
   themes: 'Sample pages put together to look at a theme: the program has none of them. Its own pages are held in their own scenes, in every theme of the run.',
   weather: 'Every kind of weather on one sample flight, which no core tells at once. What the program draws of it is held in light, foot and stages.',
   'start-picture': 'The picture before the page is there, which no style of a page reaches. npm run test:start holds the built one.',
+  behind: { 'settings-busy': 'The scene has a sky under the picture, and Settings without a flight has none. Settings over a picture is held in look.' },
   around: { closed: 'Only the frame before anything is open; it is held around every page.' },
 };
 

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 import { at, focused, key, none } from '../../testing/over.ts';
 import { put } from './place.ts';
+import { IN_A_BOX } from '../lib/soft.ts';
 
 const BottomSheet = await part('overlay/BottomSheet');
 
@@ -12,6 +13,7 @@ test('a sheet with its title, a close button and the page dimmed behind it', () 
   assert.ok(none('.wl-bottom-sheet'));
   again(sheet(true));
   const box = at('.wl-bottom-sheet');
+  for (const [name, value] of Object.entries(IN_A_BOX)) assert.equal(box.style.getPropertyValue(name), value, `${name}: a box has a ground of its own, and the plain fills and rules`);
   assert.deepEqual([box.getAttribute('role'), box.getAttribute('aria-modal'), at(`[id="${box.getAttribute('aria-labelledby')}"]`).textContent], ['dialog', 'true', 'Fuel']);
   assert.equal(focused(), box, 'the arrow keys scroll it');
   key('Tab');

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import data from '../../../../../../design-system/line/scenes/debrief.json';
 import { Button } from '../../base/Button.tsx';
 import { LeadValue } from '../../base/LeadValue.tsx';
@@ -14,6 +14,7 @@ import { NavRail } from '../../shell/NavRail.tsx';
 import { NetState } from '../../shell/NetState.tsx';
 import { SkyGround } from '../../shell/SkyGround.tsx';
 import { clockInHead, moreInBar, moreWith } from '../more.tsx';
+import { Over } from '../over.ts';
 import { AIRLINER } from '../plane.ts';
 import { APPROACH_WORDS } from '../recorded.ts';
 import { checkStage, type Drawn } from '../stagePage.tsx';
@@ -40,7 +41,7 @@ export default function Scene({ view = 'done' }: { view?: string }) {
   return (
     <div className="wl-root" data-act={act ?? undefined}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
-        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
+        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...useContext(Over)} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
         stage={{
           sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),

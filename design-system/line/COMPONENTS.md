@@ -296,7 +296,7 @@ States: PC, narrow, phone. Where: all pages.
 
 The sky behind the page, coloured by the sun's real height. Use it once, behind everything. Not to set a mood; without a known place or time it is one flat tone.
 
-States: sky, picture with the sky over it, flat. Where: all pages.
+States: sky, picture with the sky over it, picture faded for the words, flat. Where: all pages.
 
 ### NavRail
 

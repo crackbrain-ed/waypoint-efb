@@ -1,6 +1,8 @@
 // The invented airports, reports and skies of the scenes, and what is measured where they stand together in the foot of a page.
+import { useContext } from 'react';
 import sky from '../../../../../design-system/line/sky.json';
 import { SkyGround, type SkyColour } from '../shell/SkyGround.tsx';
+import { Over } from './over.ts';
 import type { Weather } from '../weather/shapes.ts';
 import { WeatherBlock, type WeatherBlockProps, type WeatherCell } from '../weather/WeatherBlock.tsx';
 import { WindArrow } from '../line/WindArrow.tsx';
@@ -12,7 +14,7 @@ const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 
 /** The sky of three lights, from the left to the right. */
 export function Sky({ lights: [left, middle = left, right = middle], ...more }: { lights: [Light, Light?, Light?] } & Omit<Parameters<typeof SkyGround>[0], 'colors' | 'ground'>) {
   const at = (light: Light) => sky[theme()][LIGHTS.indexOf(light)], c = (light: Light) => at(light).sky as unknown as SkyColour;
-  return <SkyGround colors={[c(left), c(middle), c(right)]} ground={at(middle).ground as unknown as SkyColour} {...more} />;
+  return <SkyGround colors={[c(left), c(middle), c(right)]} ground={at(middle).ground as unknown as SkyColour} {...more} {...useContext(Over)} />;
 }
 
 export const MODES = { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'example' };

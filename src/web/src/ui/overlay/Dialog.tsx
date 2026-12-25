@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
 import { Icon } from '../base/Icon.tsx';
+import { IN_A_BOX } from '../lib/soft.ts';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay } from './useOverlay.ts';
 
@@ -51,7 +52,7 @@ export function Dialog({ title, children, actions, onClose }: DialogProps) {
   return over(
     <>
       <Scrim ref={scrim} dim onPress={onClose} />
-      <div className="wl-dialog" ref={box} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} aria-describedby={`${id}d`} tabIndex={-1}>
+      <div className="wl-dialog" style={IN_A_BOX} ref={box} role="dialog" aria-modal="true" aria-labelledby={`${id}t`} aria-describedby={`${id}d`} tabIndex={-1}>
         <h2 className="wl-dialog__title" id={`${id}t`} ref={heading} tabIndex={-1}>{title}</h2>
         <div className="wl-dialog__text" id={`${id}d`}>{children}</div>
         <div className="wl-dialog__actions" onClickCapture={early}>

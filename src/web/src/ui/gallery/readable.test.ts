@@ -7,6 +7,8 @@ import { colourOf, contrast, endsOf, readable, toneAt } from './readable.ts';
 
 Object.assign(globalThis, { NodeFilter: window.NodeFilter, innerHeight: 800 });
 window.Element.prototype.checkVisibility = () => true;
+// jsdom lays nothing out.
+window.Range.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 0, 0);
 const page = (html: string, sky = '') => { window.document.body.innerHTML = `<div class="wl-sky-ground" style="${sky}"></div><main>${html}</main>`; return readable(); };
 const DUSK = '--wl-sky-ground-left: rgb(56, 52, 49); --wl-sky-ground-middle: rgb(64, 49, 42); --wl-sky-ground-right: rgb(22, 35, 52); --wl-sky-ground-tone: rgb(15, 22, 31)';
 

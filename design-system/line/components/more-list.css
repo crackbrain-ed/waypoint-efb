@@ -5,7 +5,7 @@
 @layer wl-components {
   .wl-more-list { display: grid; max-height: 100%; overflow-y: auto; }
   .wl-more-list__title { padding: var(--wl-space-2) var(--wl-space-3); font: var(--wl-type-control-strong); }
-  .wl-more-list__row { display: flex; justify-content: space-between; align-items: center; gap: var(--wl-space-5); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  .wl-more-list__row { display: flex; justify-content: space-between; align-items: center; gap: var(--wl-space-5); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-more-list__name { flex: none; color: var(--wl-color-muted); }
   .wl-more-list__text { min-width: 0; padding: var(--wl-space-2) 0; overflow-wrap: break-word; text-align: right; }
   .wl-more-list__row[data-long="true"] { display: block; padding: var(--wl-space-2) var(--wl-space-3); }

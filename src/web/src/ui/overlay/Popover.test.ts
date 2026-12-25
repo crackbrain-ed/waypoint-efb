@@ -3,6 +3,7 @@ import { afterEach, test } from 'node:test';
 import { useRef, useState } from 'react';
 import { click, createElement as h, draw, act, part, window } from '../../testing/ui.ts';
 import { all, at, focused, giveTopLayer, key, none, phone } from '../../testing/over.ts';
+import { IN_A_BOX } from '../lib/soft.ts';
 
 const Popover = await part('overlay/Popover'), Dialog = await part('overlay/Dialog'), LockCard = await part('shell/LockCard');
 Object.assign(globalThis, { MutationObserver: window.MutationObserver });
@@ -24,6 +25,7 @@ test('a panel with its name; closed there is nothing of it', () => {
   assert.ok(none('.wl-popover') && none('.wl-scrim'));
   press('one');
   const box = at('.wl-popover');
+  for (const [name, value] of Object.entries(IN_A_BOX)) assert.equal(box.style.getPropertyValue(name), value, `${name}: a box has a ground of its own, and the plain fills and rules`);
   assert.deepEqual([box.getAttribute('role'), box.getAttribute('aria-modal'), box.getAttribute('aria-label')], ['dialog', 'true', 'Title one']);
   assert.equal(focused(), box, 'the focus is in it');
   end();

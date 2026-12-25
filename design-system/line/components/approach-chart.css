@@ -8,7 +8,7 @@
   .wl-approach-chart__speed { fill: none; stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 6 5; }
   .wl-approach-chart__sink { fill: none; stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); }
   .wl-approach-chart__point { fill: var(--wl-color-chart-newest); }
-  .wl-approach-chart__flaps { fill: var(--wl-color-chart-grid); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
+  .wl-approach-chart__flaps { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
   .wl-approach-chart__gear { fill: var(--wl-color-chart-newest); }
   /* A word over a line stays readable. */
   .wl-approach-chart__word { font: var(--wl-type-small); paint-order: stroke; stroke: var(--wl-color-ground); stroke-width: var(--wl-size-line); }

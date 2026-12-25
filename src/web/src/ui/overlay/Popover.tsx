@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom';
 import { usePhone } from '../lib/phone.ts';
 import { BottomSheet } from './BottomSheet.tsx';
+import { IN_A_BOX } from '../lib/soft.ts';
 import { onSize, put, viewNow } from './place.ts';
 import { Scrim } from './Scrim.tsx';
 import { over, useOverlay, type Overlay } from './useOverlay.ts';
@@ -56,7 +57,7 @@ function Panel({ anchor, onClose, title, heading = false, narrow = false, list =
   return over(
     <>
       <Scrim ref={scrim} onPress={beside} />
-      <div className={['wl-popover', narrow && 'wl-popover--narrow', list && 'wl-popover--list'].filter(Boolean).join(' ')} ref={box} tabIndex={-1}
+      <div className={['wl-popover', narrow && 'wl-popover--narrow', list && 'wl-popover--list'].filter(Boolean).join(' ')} style={IN_A_BOX} ref={box} tabIndex={-1}
         {...(list ? {} : { role: 'dialog', 'aria-modal': true, ...(heading ? { 'aria-labelledby': id } : { 'aria-label': title }) })}>
         {heading && <h2 className="wl-popover__title" id={id}>{title}</h2>}
         {children}

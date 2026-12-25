@@ -562,14 +562,13 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 12,
+      "value": 55,
       "min": 10,
-      "max": 12,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
       "closed": false
@@ -709,7 +708,9 @@
    ],
    "behind": {
     "picture": "evening",
-    "veil": 0.88,
+    "veil": 0.45,
+    "words": 0.88,
+    "fades": true,
     "tint": [
      18,
      49,
@@ -873,17 +874,16 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read. This picture shows more in the Dark theme.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 8,
-      "min": 0,
-      "max": 8,
+      "value": 55,
+      "min": 10,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
-      "closed": true
+      "closed": false
      }
     },
     {
@@ -1020,7 +1020,9 @@
    ],
    "behind": {
     "picture": "evening",
-    "veil": 0.92,
+    "veil": 0.45,
+    "words": 0.92,
+    "fades": true,
     "tint": [
      214,
      228,
@@ -1192,17 +1194,16 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read. This picture shows more in the Light theme.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 5,
-      "min": 0,
-      "max": 5,
+      "value": 55,
+      "min": 10,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
-      "closed": true
+      "closed": false
      }
     },
     {
@@ -1340,7 +1341,9 @@
    ],
    "behind": {
     "picture": "bright",
-    "veil": 0.95,
+    "veil": 0.45,
+    "words": 0.95,
+    "fades": true,
     "tint": null
    },
    "boxes": "rgba(23, 27, 33, 0.85)",
@@ -1654,6 +1657,8 @@
    "behind": {
     "picture": "bright",
     "veil": 0.45,
+    "words": 0.45,
+    "fades": false,
     "tint": null
    },
    "boxes": "rgba(255, 255, 255, 0.85)",
@@ -1969,6 +1974,8 @@
    "behind": {
     "picture": "dark",
     "veil": 0.4,
+    "words": 0.4,
+    "fades": false,
     "tint": null
    },
    "boxes": "rgba(23, 27, 33, 0.7)",
@@ -2134,17 +2141,16 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read. This picture shows more in the Dark theme.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 6,
-      "min": 0,
-      "max": 6,
+      "value": 60,
+      "min": 10,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
-      "closed": true
+      "closed": false
      }
     },
     {
@@ -2282,7 +2288,9 @@
    ],
    "behind": {
     "picture": "dark",
-    "veil": 0.94,
+    "veil": 0.4,
+    "words": 0.94,
+    "fades": true,
     "tint": null
    },
    "boxes": "rgba(255, 255, 255, 0.7)",
@@ -3728,17 +3736,16 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read. This picture shows more in the Light theme.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 8,
-      "min": 0,
-      "max": 8,
+      "value": 55,
+      "min": 10,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
-      "closed": true
+      "closed": false
      }
     },
     {
@@ -3876,7 +3883,9 @@
    ],
    "behind": {
     "picture": "morning",
-    "veil": 0.92,
+    "veil": 0.45,
+    "words": 0.92,
+    "fades": true,
     "tint": null
    },
    "boxes": null,
@@ -4020,17 +4029,16 @@
      "label": "Picture shows through",
      "wide": true,
      "wire": "set.bg.show",
-     "note": "With more of it the words would be hard to read.",
      "control": {
       "kind": "slider",
       "press": "set.bg.show",
       "args": {},
-      "value": 10,
-      "min": 0,
-      "max": 10,
+      "value": 55,
+      "min": 10,
+      "max": 60,
       "unit": "%",
       "limit": "set.bg.limit",
-      "closed": true
+      "closed": false
      }
     },
     {
@@ -4168,7 +4176,9 @@
    ],
    "behind": {
     "picture": "morning",
-    "veil": 0.9,
+    "veil": 0.45,
+    "words": 0.9,
+    "fades": true,
     "tint": null
    },
    "boxes": null,
