@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { drawnAircraft } from '../../testing/aircraftScene.ts';
-import { aircraftViews, openAircraft } from '../../testing/aircraftViews.ts';
+import { aircraftViews } from '../../testing/aircraftViews.ts';
+import { openAircraft } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 
 after(close);

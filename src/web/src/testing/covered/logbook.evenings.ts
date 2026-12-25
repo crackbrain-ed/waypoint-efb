@@ -1,6 +1,7 @@
 // The tab Evenings for the check of the maps, on the PC and on a phone.
 import type { Scene } from '../coverage.ts';
-import { eveningsViews, openEvenings } from '../eveningsViews.ts';
+import { eveningsViews } from '../eveningsViews.ts';
+import { openEvenings } from '../openBook.ts';
 
 export default async function logbookEvenings(): Promise<Scene[]> {
   const scenes: Scene[] = [];

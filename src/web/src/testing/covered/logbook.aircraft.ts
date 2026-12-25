@@ -1,5 +1,6 @@
 // The tab Aircraft and the page of one type for the check of the maps, on the PC and on a phone.
-import { aircraftViews, openAircraft } from '../aircraftViews.ts';
+import { aircraftViews } from '../aircraftViews.ts';
+import { openAircraft } from '../openBook.ts';
 import type { Scene } from '../coverage.ts';
 
 export default async function logbookAircraft(): Promise<Scene[]> {

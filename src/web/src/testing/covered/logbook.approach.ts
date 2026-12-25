@@ -1,5 +1,6 @@
 // Approach in depth for the check of the maps, on the PC and on a phone.
-import { approachViews, openApproaches } from '../approachViews.ts';
+import { approachViews } from '../approachViews.ts';
+import { openApproaches } from '../openBook.ts';
 import type { Scene } from '../coverage.ts';
 
 export default async function logbookApproach(): Promise<Scene[]> {

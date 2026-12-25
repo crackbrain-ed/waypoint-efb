@@ -1,7 +1,8 @@
 // The tab Evenings in the page (H9): its parts, that nothing of it reads as a score, and what stands there with few evenings or none.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import { eveningsViews, openEvenings } from '../../testing/eveningsViews.ts';
+import { eveningsViews } from '../../testing/eveningsViews.ts';
+import { openEvenings } from '../../testing/openBook.ts';
 import { close, window, type Page } from '../../testing/dom.ts';
 
 after(close);
