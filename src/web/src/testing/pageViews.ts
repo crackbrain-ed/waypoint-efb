@@ -11,6 +11,7 @@ import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
 import { beforeGets, beforeViews, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
+import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
@@ -95,6 +96,16 @@ const beforeOne = (view: BeforeView): Held => {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
     answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
     presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+  };
+};
+
+/** The page of the events: by its link before a flight, during one by its address. */
+const eventsOne = (one: EventsCase): Held => {
+  const view = one.before, base = beforeOne(view), says = eventsGets(one), told: Snapshot = one.flight ? { ...one.flight, lists: { version: 'v1', at: null } } : base.told!;
+  return {
+    ...base, told, flat: true, until: one.flight ? '.wl-page-events' : '.wl-select-box', at: one.flight ? `&p=events&key=${one.picked}` : undefined,
+    answers: { ...base.answers, 'airline/': lists(one), events: one.events === 'reading' ? 'waits' : one.events === 'gone' ? { refuse: { error: { code: 'x', message: 'no answer' } }, status: 500 } : one.events, 'sessions/check': told, 'airports/names': says[`/api/airports/names?${directory.map((a) => a.icao).join()}`]() as object },
+    presses: one.flight ? undefined : ['[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
   };
 };
 
@@ -185,6 +196,7 @@ export const pageViews: Record<string, Views> = {
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
+  events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),
   debrief: debriefs,
   'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {

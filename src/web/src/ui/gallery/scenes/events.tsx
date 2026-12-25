@@ -23,7 +23,8 @@ interface Drawn {
   said: Say | null; to: string | null; picked: string | null;
 }
 const { places, words, globe, drawn } = scenes as unknown as { places: Place[]; words: Record<string, string>; globe: Pick<GlobeProps, 'label' | 'keys' | 'larger' | 'smaller' | 'head' | 'empty' | 'press'>; drawn: Record<string, Drawn> };
-export const views = Object.keys(drawn), stillAlike = true;
+// What moves is the sign of a reading, whose own scene (Sentence) keeps its still picture.
+export const views = Object.keys(drawn), stillElsewhere = true;
 /** The whole ones at all sizes, the others where a page is wide and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'full' && v !== 'flight').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 

@@ -10,7 +10,7 @@
   .wl-page-events__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-2); }
   .wl-page-events__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--wl-space-4); }
   .wl-page-events__name { min-width: 0; overflow-wrap: anywhere; font: var(--wl-type-lead-strong); }
-  .wl-page-events__read { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-events__read { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-page-events__links { display: flex; flex-wrap: wrap; gap: 0 var(--wl-space-5); }
   .wl-page-events__quiet { color: var(--wl-color-muted); }
   @media (max-width: 1000px) { .wl-page-events { grid-template-columns: minmax(0, 1fr); } .wl-page-events__lists, .wl-page-events__globe { grid-column: 1 / -1; } }
