@@ -38,7 +38,7 @@ export default function Approach({ view, lost, approaches, onSub }: TabProps) {
           </div></div></div>
           <div className="wl-page-insights__beside">
             <section className="wl-page-insights__section" aria-labelledby="approach-reads">
-              <h2 className="wl-page-logbook__title" id="approach-reads">{words.reads}</h2>
+              <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-reads">{words.reads}</h2></div>
               <div data-v="app.reads">{depth.reads.length ? <ul>{depth.reads.map((r) => <li className="wl-page-insights__read" key={r.name}><Icon name={r.icon} /><span><b>{r.name}</b> {r.text}</span></li>)}</ul> : <p className="wl-page-logbook__quiet">{words.few}</p>}</div>
             </section>
             {gates && (

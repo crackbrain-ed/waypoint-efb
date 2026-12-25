@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import book from '../../../../../../design-system/line/scenes/logbook.json';
 import data from '../../../../../../design-system/line/scenes/insights-approach.json';
 import { Button } from '../../base/Button.tsx';
@@ -22,12 +23,24 @@ const { frame, measured } = book as unknown as { frame: BookFrame; measured: How
 const { words, chart, step, drawn } = data as unknown as { words: Record<'back' | 'title' | 'unread' | 'again' | 'reads' | 'few', string>; chart: Pick<ApproachLanesProps, 'height' | 'speed' | 'gates' | 'ends' | 'head' | 'empty'>; step: { text: string; short: string }; drawn: Record<string, Drawn> };
 const stepOf = (n: number) => ({ text: step.text.replace('#', `${n}`), short: step.short.replace('#', `${n}`) });
 
-export const views = Object.keys(drawn), stillAlike = true;
+/** `foot` is the whole one from its lower end. */
+const of = (view: string) => (view === 'foot' ? 'ten' : view);
+export const views = [...Object.keys(drawn), 'foot'];
+/** Only the ring moves, and it keeps its still picture itself. */
+export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the whole one are kept at all, of the others wide and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'ten').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
 export default function Scene({ view = 'ten' }: { view?: string }) {
-  const { sub, line, how, reading, unread, none, depth, gates } = drawn[view];
+  const { sub, line, how, reading, unread, none, depth, gates } = drawn[of(view)];
+  useLayoutEffect(() => {
+    if (view !== 'foot') return;
+    // The pictures are taken in one page of many sizes, and a chart takes its height a moment later.
+    const main = document.querySelector('main')!, down = () => { main.scrollTop = main.scrollHeight; }, sizes = new ResizeObserver(down);
+    down();
+    for (const part of [main, ...main.children]) sizes.observe(part);
+    return () => sizes.disconnect();
+  }, [view]);
   return (
     <BookPage frame={frame} tab="home">
       <section className="wl-page-insights__section" aria-labelledby="approach">
@@ -45,11 +58,11 @@ export default function Scene({ view = 'ten' }: { view?: string }) {
       {depth && (
         <div className="wl-page-logbook">
           <div className="wl-page-insights__lanes" data-v="app.height"><div data-v="app.speed"><div data-v="app.config">
-            <ApproachLanes {...chart} label={depth.label} approaches={flown[view]} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: stepOf }} say={LANES.say} signs={depth.signs} />
+            <ApproachLanes {...chart} label={depth.label} approaches={flown[of(view)]} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: stepOf }} say={LANES.say} signs={depth.signs} />
           </div></div></div>
           <div className="wl-page-insights__beside">
             <section className="wl-page-insights__section" aria-labelledby="approach-reads">
-              <h2 className="wl-page-logbook__title" id="approach-reads">{words.reads}</h2>
+              <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-reads">{words.reads}</h2></div>
               <div data-v="app.reads">{depth.reads.length ? <ul>{depth.reads.map((r) => <li className="wl-page-insights__read" key={r.name}><Icon name={r.icon} /><span><b>{r.name}</b> {r.text}</span></li>)}</ul> : <p className="wl-page-logbook__quiet">{words.few}</p>}</div>
             </section>
             {gates && (
@@ -67,8 +80,8 @@ export default function Scene({ view = 'ten' }: { view?: string }) {
 
 /** Every approach has its lines, every flight its two gates, no word lies on another, and nothing of the lanes reaches into what stands beside them. */
 export function check(view = 'ten'): string[] {
-  const wrong = [...checkBook(), ...apart()], { gates } = drawn[view], count = (what: string) => document.querySelectorAll(what).length;
-  const lines = count('.wl-page-insights__lanes svg.wl-chart .wl-chart__line'), wanted = { ten: 20, 'less recorded': 8, one: 2 }[view] ?? 0;
+  const wrong = [...checkBook(), ...apart()], { gates } = drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
+  const lines = count('.wl-page-insights__lanes svg.wl-chart .wl-chart__line'), wanted = { ten: 20, foot: 20, 'less recorded': 8, one: 2 }[view] ?? 0;
   if (lines !== wanted) wrong.push(`${lines} lines, not ${wanted}`);
   const dots = count('[data-v="app.gates"] svg.wl-chart circle');
   if (dots !== (gates ? gates.flights.length * 2 : 0)) wrong.push(`${dots} gates`);

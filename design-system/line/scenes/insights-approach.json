@@ -141,7 +141,7 @@
       "text": "Tonight at 3.5 nm, usually at 4.3 nm."
      },
      {
-      "icon": "speed",
+      "icon": "target",
       "name": "Speed.",
       "text": "Usually settled by 5.3 nm. Tonight by 3.5 nm."
      }
@@ -509,7 +509,7 @@
       "text": "Tonight at 3.5 nm."
      },
      {
-      "icon": "speed",
+      "icon": "target",
       "name": "Speed.",
       "text": "Tonight settled by 3.5 nm."
      }

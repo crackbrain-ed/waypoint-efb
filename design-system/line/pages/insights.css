@@ -18,6 +18,8 @@
   /* Approach in depth: the drawing, and beside it what it shows and the gates. */
   .wl-page-insights__lanes { grid-column: span 8; min-width: 0; }
   .wl-page-insights__beside { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-8); }
+  /* Side by side the two headings stand on one line, with a link or without. */
+  .wl-page-insights__beside .wl-page-insights__head { min-height: var(--wl-size-hit); }
   .wl-page-insights__read { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--wl-space-3); padding: var(--wl-space-2) 0; font: var(--wl-type-control); }
   @media (max-width: 1160px) {
     .wl-page-insights__lanes, .wl-page-insights__beside { grid-column: 1 / -1; }

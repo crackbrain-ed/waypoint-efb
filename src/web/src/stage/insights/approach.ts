@@ -1,9 +1,8 @@
 // The last approaches in depth: height and speed on one axis from 10 nm to the runway, the flaps and the gear of the newest, what they show, and
 // the gates. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
-import { APPROACH_METHOD, gatesText, lanes, median, nm, oneType } from '../../approaches.ts';
+import { APPROACH_METHOD, atGate, gatesText, lanes, median, nm, oneType, speedOf } from '../../approaches.ts';
 import { dayText, plural, shareText } from '../../insights.ts';
 import type { ApproachesView, FlownApproach, Insights } from '../../state.ts';
-import { atGate, speedOf } from '../../ui/lib/approach.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { gateOf } from './last20.ts';
 import { measuredBy } from './measured.ts';
@@ -72,7 +71,7 @@ export function inDepth({ approaches }: ApproachesView, today: string) {
       why: all.missing.length ? [`${notDrawn}. ${all.missing.join(' ')}`] : [],
     },
     signs: { newest: day, before: before === 1 ? 'the one before' : `your ${before} before`, zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'your usual landing flaps' },
-    reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text })), ...(speed ? [{ icon: 'speed', name: 'Speed.', text: speed }] : [])],
+    reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text })), ...(speed ? [{ icon: 'target', name: 'Speed.', text: speed }] : [])],
   };
 }
 
