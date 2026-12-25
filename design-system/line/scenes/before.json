@@ -47,7 +47,10 @@
     "press": {
      "press": "fly.signIn",
      "text": "Sign in",
-     "icon": "external"
+     "icon": "external",
+     "args": {
+      "airline": true
+     }
     }
    },
    "steps": null,
@@ -1437,11 +1440,7 @@
    "to": "XEXB",
    "clock": "09:50Z"
   },
-  "net": {
-   "state": "notYet",
-   "text": "Not online yet",
-   "short": "Not online"
-  },
+  "net": null,
   "form": {
    "first": false,
    "from": "XEXA",
@@ -1504,183 +1503,11 @@
       }
      ],
      "explain": "Decides who books and where the plan comes from."
-    },
-    {
-     "id": "from",
-     "label": "From",
-     "press": "fly.pick.from",
-     "wire": "pre.from",
-     "placeholder": "Choose",
-     "value": {
-      "id": "XEXA",
-      "text": "XEXA"
-     },
-     "search": "Airport",
-     "airports": true,
-     "empty": "Type the airport.",
-     "explain": "Where you start. The first is where your aircraft is.",
-     "options": [
-      {
-       "id": "XEXA",
-       "text": "XEXA",
-       "second": "Exampleton Airport",
-       "note": "your aircraft stands here",
-       "find": "Exampleton Airport Exampleton Exampleland Exampleton Airport exampleton exampleton airport"
-      },
-      {
-       "id": "XEXD",
-       "text": "XEXD",
-       "second": "Demo Bay Airport",
-       "note": "flown from before",
-       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport"
-      }
-     ]
-    },
-    {
-     "id": "to",
-     "label": "To",
-     "press": "fly.pick.to",
-     "wire": "pre.to",
-     "placeholder": "Choose",
-     "search": "Airport",
-     "airports": true,
-     "empty": "Type the airport.",
-     "explain": "Where you flew before, or any airport you type.",
-     "options": [
-      {
-       "id": "XEXB",
-       "text": "XEXB",
-       "second": "Sampleville Airport, flown 7 times",
-       "note": "190 nm",
-       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
-       "group": "From XEXA"
-      },
-      {
-       "id": "XEXC",
-       "text": "XEXC",
-       "second": "Lakowo Airport, flown 4 times",
-       "note": "240 nm",
-       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
-       "group": "From XEXA"
-      },
-      {
-       "id": "XEXD XEXA",
-       "text": "XEXD to XEXA",
-       "second": "Exampleton Airport, flown once",
-       "note": "310 nm",
-       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport Exampleton Airport Exampleton Exampleland Exampleton Airport exampleton exampleton airport",
-       "group": "From other airports"
-      }
-     ]
-    },
-    {
-     "id": "craft",
-     "label": "Aircraft",
-     "wire": "pre.craft",
-     "notes": "pre.craft.note",
-     "placeholder": "Choose",
-     "search": "Registration or type",
-     "press": "fly.pick.craft",
-     "options": [
-      {
-       "id": "XX-AAA",
-       "text": "XX-AAA",
-       "second": "XTWN",
-       "find": "XXAAA",
-       "group": "In your sim"
-      },
-      {
-       "id": "XX-AAC",
-       "text": "XX-AAC",
-       "second": "XTRI",
-       "find": "XXAAC",
-       "group": "In your sim"
-      }
-     ],
-     "free": "registration",
-     "empty": "Type the registration.",
-     "explain": "One choice gives the registration and the type. Any other registration can be typed."
-    },
-    {
-     "id": "dep",
-     "label": "Off blocks",
-     "press": "fly.pick.time",
-     "wire": "pre.dep",
-     "notes": "pre.dep.options",
-     "placeholder": "Choose",
-     "value": {
-      "id": "10:30",
-      "text": "10:30",
-      "unit": "Z"
-     },
-     "options": [
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
-    },
-    {
-     "id": "call",
-     "label": "Callsign",
-     "press": "fly.pick.call",
-     "wire": "pre.call",
-     "placeholder": "Choose",
-     "options": [],
-     "search": "2 to 7 letters or digits",
-     "free": "call",
-     "empty": "Type the callsign.",
-     "explain": "SimBrief and VATSIM get it. Remembered."
-    },
-    {
-     "id": "prof",
-     "label": "SimBrief profile",
-     "press": "fly.pick.profile",
-     "wire": "pre.prof",
-     "value": {
-      "id": "default",
-      "text": "Default"
-     },
-     "placeholder": "Default",
-     "options": [
-      {
-       "id": "default",
-       "text": "Default"
-      }
-     ],
-     "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft."
     }
    ],
    "missing": null,
    "act": null,
-   "nets": {
-    "options": [
-     {
-      "id": "online",
-      "text": "VATSIM",
-      "icon": "globe"
-     },
-     {
-      "id": "offline",
-      "text": "Offline",
-      "icon": "power"
-     }
-    ],
-    "value": "online"
-   },
+   "nets": null,
    "dispatch": null,
    "way": null,
    "more": [
@@ -1705,11 +1532,6 @@
        "text": "Look again"
       }
      ]
-    },
-    {
-     "key": "ends",
-     "text": "XEXA is where your aircraft stands.",
-     "links": []
     }
    ],
    "minutes": null
@@ -3486,8 +3308,7 @@
     "wire": "pre.case.booked",
     "press": {
      "press": "fly.airline.open",
-     "text": "Change it in vAMSYS",
-     "icon": "external"
+     "text": "Change it in vAMSYS"
     }
    },
    "steps": null,

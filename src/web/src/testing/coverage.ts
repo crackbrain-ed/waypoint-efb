@@ -14,6 +14,8 @@ const onTheLine: Record<string, RegExp> = {
   'say.text': /class="wl-sentence"/, 'say.since': /class="wl-sentence__time"/,
   // The countdown is the sentence, with the press that stops it.
   'trk.count': /class="wl-sentence"[^]*data-press="deb\.leave"/,
+  // An unclear answer of the airline's site comes after Dispatch, as the sentence of its step.
+  'pre.case.unsure': /class="wl-sentence"[^]*Can't tell if the booking was made/,
   // The row of its own is the same drawing: the frame gives it one in a narrow window.
   'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
   'out.charts.show': /data-press="out\.charts"/, 'out.radar.show': /data-press="net\.track"/,
