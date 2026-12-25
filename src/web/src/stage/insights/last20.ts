@@ -16,7 +16,7 @@ export interface Last20 {
   all: Beside;
   few: Beside;
 }
-const LAST = 20, FEW = 10, none = 'not recorded';
+const LAST = 20, FEW = 10;
 
 export const words = {
   all: 'Your last 20 flights', few: 'Your last 10 flights', depth: 'Approach in depth',
@@ -27,21 +27,21 @@ export const words = {
 export const chart = {
   label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: GOOD, scale: { from: 1.05, to: 1.7 }, other: { name: 'ft/min' },
   head: ['Day', 'G at touchdown'] as const, also: { name: 'Touchdown rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' },
-  gateWords: { yes: 'stable', not: 'not yet stable', none }, none: 'No score',
+  gateWords: { yes: 'stable', not: 'not yet stable', none: 'not recorded' }, none: 'No score',
 };
 
 const gateOf = (stable: boolean | null): GateSaid => (stable === null ? 'none' : stable ? 'yes' : 'not');
 /** Both gates in words, each with the sign it has in the chart. */
 export function gatesSay(high: boolean | null, low: boolean | null): string {
-  if (high === null && low === null) return `gates ${none}`;
-  if (high) return `stable by 1,000 ft${low === null ? `, 500 ft ${none}` : low ? '' : ', no longer at 500 ft'}`;
-  if (low) return `stable by 500 ft, ${high === null ? `1,000 ft ${none}` : 'not yet at 1,000 ft'}`;
-  return low === null ? `not yet stable at 1,000 ft, 500 ft ${none}` : `not yet stable at 500 ft${high === null ? `, 1,000 ft ${none}` : ''}`;
+  if (high) return low === null ? 'stable by 1,000 ft, 500 ft not recorded' : low ? 'stable by 1,000 ft' : 'stable by 1,000 ft, no longer at 500 ft';
+  if (low) return high === null ? 'stable by 500 ft, 1,000 ft not recorded' : 'stable by 500 ft, not yet at 1,000 ft';
+  if (low === null) return high === null ? 'gates not recorded' : 'not yet stable at 1,000 ft, 500 ft not recorded';
+  return high === null ? 'not yet stable at 500 ft, 1,000 ft not recorded' : 'not yet stable at 500 ft';
 }
 
 function pointOf(row: LogRow, view: Insights): LastPoint {
   const touch = touchOf(row, view.band), byG = touch?.by === 'g', name = dayText(row.date, view.today), figure = touch ? `${touch.figure} ${touch.unit}` : null, score = row.landing.state === 'scored' && row.landing.number !== null ? `${row.landing.number}` : null;
-  const landing = touch ? [figure, touch.word, byG ? touch.rate ?? `touchdown rate ${none}` : `G ${none}`] : [`landing ${none}`];
+  const landing = touch ? [figure, touch.word, byG ? touch.rate ?? 'touchdown rate not recorded' : 'G not recorded'] : ['landing not recorded'];
   return {
     id: row.id, value: byG ? row.g : null, ...(touch && !byG && { other: true }), inBand: !!touch?.held, name, figure: figure ?? 'Not recorded', also: byG ? touch.rate : figure,
     gates: [gateOf(row.stable1000), gateOf(row.stable500)], score, said: `${name}: ${[...landing, gatesSay(row.stable1000, row.stable500), score ? `score ${score}` : 'no score'].join(', ')}.`,
@@ -57,7 +57,7 @@ function besideOf(rows: readonly LogRow[], view: Insights): Beside {
   const hard = hardFrom(rows, view), byRate = rows.some((r) => touchOf(r, view.band)?.by === 'rate');
   return {
     side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }, ...(hard === null ? [] : [{ at: hard, text: 'hard' }])],
-    signs: { in: byRate ? 'soft, good or in your band, stable' : 'soft or good, stable', out: byRate ? 'firm, hard or not in it, not yet stable' : 'firm or hard, not yet stable', none, newest: 'the last flight' },
+    signs: { in: byRate ? 'soft, good or in your band, stable' : 'soft or good, stable', out: byRate ? 'firm, hard or not in it, not yet stable' : 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' },
   };
 }
 

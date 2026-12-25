@@ -1,5 +1,5 @@
-import { FEW, freeRoom, NARROW, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
-import { useWidth } from '../lib/width.ts';
+import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
+import { fewOf, recorded } from '../lib/shown.ts';
 import { Band, BestMark, Chart, Dot, FootWords, Line, sideOf, SideWords, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
@@ -102,11 +102,8 @@ function table({ head, points, also, gates = [], gateWords, score, usual, second
     })),
   };
 }
-const recorded = (points: readonly TrendPoint[]) => points.filter((p) => p.value !== null || p.other).length;
 const briefly = <T extends Name>(row: T): T => ({ ...row, name: row.short ?? row.name });
-/** The last ten, unless there is nothing to compare in them. */
-function fewOf<P extends TrendPoint>(points: readonly P[]): readonly P[] { const last = points.slice(-FEW); return recorded(last) < 2 ? points : last; }
-/** Those, with the short names of the rows. */
+/** The last flights that a phone has, with the short names of the rows. */
 function lately(data: Data): Data {
   const { other, gates, score } = data;
   return { ...data, points: fewOf(data.points), other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
@@ -169,12 +166,6 @@ function draw(data: Data, box: Box) {
       {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x)]} />}
     </>
   );
-}
-
-/** What a line of the last flights shows in the width of the place it stands in, for the words around it: the points, whether they are the last ten, and whether there is a line at all. */
-export function useShown<P extends TrendPoint>(points: readonly P[]): [ReturnType<typeof useWidth<HTMLElement>>[0], { shown: readonly P[]; few: boolean; line: boolean }] {
-  const [place, width] = useWidth<HTMLElement>(), line = recorded(points) >= 2, ten = !!width && width < NARROW, shown = ten && line ? fewOf(points) : points;
-  return [place, { shown, few: ten && (shown !== points || !line), line }];
 }
 
 /** One measure over many flights, with its band. A finger, the mouse or the keys choose a flight. Fewer than two that were recorded are not drawn. */

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../base/Button.tsx';
-import { TrendLine, useShown, type TrendLineProps, type TrendPoint } from '../data/TrendLine.tsx';
+import { TrendLine, type TrendLineProps, type TrendPoint } from '../data/TrendLine.tsx';
+import { useShown } from '../lib/shown.ts';
 import { nothing } from './bookParts.tsx';
 
 type Beside = Pick<TrendLineProps, 'side' | 'signs'>;

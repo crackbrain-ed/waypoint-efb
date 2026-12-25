@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { chart, last20, words } from '../../stage/insights/last20.ts';
 import { Button } from '../../ui/base/Button.tsx';
-import { TrendLine, useShown } from '../../ui/data/TrendLine.tsx';
+import { TrendLine } from '../../ui/data/TrendLine.tsx';
+import { useShown } from '../../ui/lib/shown.ts';
 import type { TabProps } from './tab.ts';
 
 export default function Last20({ view, open, onSub }: TabProps) {
