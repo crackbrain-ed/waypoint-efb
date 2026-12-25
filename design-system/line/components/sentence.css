@@ -4,7 +4,7 @@
    Where: Fly. */
 @layer wl-components {
   .wl-sentence { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-space-7); font: var(--wl-type-lead); }
-  /* Every sign has the same place, so the words after one begin where they do after any other. */
+  /* The words begin at the same place after every sign. */
   .wl-sentence__sign { display: grid; flex: none; justify-content: center; align-items: center; width: var(--wl-size-icon); }
   .wl-sentence__words { min-width: 0; overflow-wrap: break-word; }
   .wl-sentence__time { flex: none; color: var(--wl-color-muted); font: var(--wl-type-body); }

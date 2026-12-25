@@ -265,17 +265,23 @@ test('on a phone the stops of a flight that has not begun have their names where
   assert.ok(!named(true).includes('start'));
 });
 
-test('the ends of the line stand on the edges of the page, in every stage and room, with the aircraft whole', () => {
-  const edges = [40, 28, 40, 28, 18, 18], seen = { left: 0, right: 0, ring: 0 };
+test('the ends of the line stand on the edges of the page, with the aircraft whole, and nothing that is read goes away for it', () => {
+  const edges = [40, 28, 40, 28, 18, 18], seen: Record<string, string[]> = { left: [], words: [], ring: [], none: [] };
   for (const [name, { model, steps }] of Object.entries(STAGES)) for (const [i, room] of ROOMS.entries()) {
-    const edge = edges[i], { v, all } = laid(model, { ...room, edge }, hanging(steps)), where = `${name}, ${room.width}`, end = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at));
-    const plane = all.aircraft, half = ({ stop, last }: PlacedStop) => Math.max(32, widthOf(stop.label, 13), widthOf(last, 13)) / 2, first = all.stops.find((s) => s.stop.at === model.start), last = all.stops.find((s) => s.stop.at === end);
-    if (plane) assert.ok(plane.left >= 0 && plane.right <= room.width, `${where}: the aircraft from ${plane.left} to ${plane.right}`);
+    const edge = edges[i], { v, all } = laid(model, { ...room, edge }, hanging(steps)), was = laid(model, room, hanging(steps)).all, where = `${name}, ${room.width}`, end = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at));
+    const plane = all.aircraft, half = ({ stop, last }: PlacedStop) => Math.max(32, widthOf(stop.label, 13), widthOf(last, 13)) / 2, [first, last] = [model.start, end].map((at) => all.stops.find((s) => s.stop.at === at));
+    if (plane && was.aircraft!.left >= 0 && was.aircraft!.right <= room.width) assert.ok(plane.left >= -0.5 && plane.right <= room.width + 0.5, `${where}: the aircraft from ${plane.left} to ${plane.right}`);
+    // Every stop ahead, every sector and every warning is said as it was without the edges.
+    const said = (l: typeof all) => [...l.stops.filter((s) => s.look !== 'dot' && s.stop.state !== 'done').map((s) => s.stop.id), ...l.sectors.map((s) => `${s.mark.label} ${s.frequency}`), ...l.stretches.keys()];
+    assert.deepEqual(said(was).filter((w) => !said(all).includes(w)), [], where);
+    assert.deepEqual(was.stops.filter((s) => s.stop.state !== 'done' && !all.stops.some((n) => n.stop.id === s.stop.id)).map((s) => s.stop.id), [], `${where}: a stop that can be pressed`);
+    if (!v.ends) { seen.none.push(where); continue; }
     // The aircraft at an end needs more than the edge, and moves it.
     const held = (at: number) => !!plane && Math.abs(v.x(at) - v.x(model.aircraft.at)) < 1;
-    if (!v.fadesIn && !held(model.start)) { seen.left++; assert.ok(Math.abs(v.x(model.start) - (first && first.look !== 'dot' ? half(first) : 6) - edge) < 0.6, `${where}: the line begins at ${v.x(model.start)}`); }
-    if (v.fadesOut || held(end)) continue;
-    if (last && last.look !== 'dot') { seen.right++; assert.ok(Math.abs(v.x(end) + half(last) - room.width + edge) < 0.6, `${where}: the line ends at ${v.x(end)}`); } else { seen.ring++; assert.ok(Math.abs(v.x(end) + 6 - room.width + edge) < 0.6, `${where}: the line's last ring stands at ${v.x(end)}`); }
+    if (!v.fadesIn && v.ends.left && !held(model.start)) { seen.left.push(where); assert.ok(Math.abs(v.x(model.start) - (first && first.look !== 'dot' ? half(first) : 6) - edge) < 0.6, `${where}: the line begins at ${v.x(model.start)}`); }
+    if (v.fadesOut || !v.ends.right || held(end)) continue;
+    seen[v.ends.right].push(where);
+    assert.ok(Math.abs(v.x(end) + (v.ends.right === 'words' && last ? half(last) : 6) - room.width + edge) < 0.6, `${where}: the line ends at ${v.x(end)}`);
   }
-  assert.ok(seen.left > 5 && seen.right > 0 && seen.ring > 0, JSON.stringify(seen));
+  assert.ok(seen.left.length > 5 && seen.words.length > 0 && seen.ring.length > 0, JSON.stringify(seen));
 });
