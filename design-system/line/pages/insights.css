@@ -27,6 +27,8 @@
   }
   @media (max-width: 1160px) { .wl-page-insights__last { column-gap: var(--wl-space-5); } .wl-page-insights__small { grid-template-columns: repeat(2, auto); } }
   @media (max-width: 700px) {
+    /* What comes is a sentence, and has no room beside the name. */
+    .wl-page-insights__coming[data-next] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
     .wl-page-insights__last { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-6); }
     .wl-page-insights__landing, .wl-page-insights__score { grid-column: 1; }
     .wl-page-insights__foot { grid-template-columns: minmax(0, 1fr); justify-items: start; }

@@ -3,6 +3,8 @@ import { act, source, type Options } from './dom.ts';
 import { openLine, tick } from './line.ts';
 import { airports, type LogbookView } from './logbookViews.ts';
 
+// A press that opens a flight waits for the code of the debrief: here it is there already.
+await source('/src/pages/debrief/DebriefPage.tsx');
 const { airportNames } = await source('/src/airports.ts') as typeof import('../airports.ts');
 
 export const settle = async () => { await tick(); await act(async () => { await new Promise((ok) => setTimeout(ok, 0)); }); };
