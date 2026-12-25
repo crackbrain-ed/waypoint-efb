@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '../testing/coverage.ts';
-import { close } from '../testing/dom.ts';
+import { cruiseViews } from '../testing/cruiseViews.ts';
+import { close, document, media } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
 import type { Snapshot } from '../state.ts';
 import { answers, sentByAll, type Answer } from '../testing/wire.ts';
@@ -18,9 +19,20 @@ const maps: Maps = { values, presses, activities };
 after(close);
 /** The pages, each from the pinned answers that show it. */
 const scenes: Scene[] = [];
-for (const [name, answer] of answers().live.filter(([n]) => /cruise/.test(n))) for (const place of ['pc', 'device'] as const) {
+const cruises: [string, unknown][] = [...answers().live.filter(([n]) => /cruise/.test(n)), ['a cruise off its route', cruiseViews.offroute()[0]]];
+for (const [name, answer] of cruises) for (const place of ['pc', 'device'] as const) {
   const { page, end } = await openLine(answer as Snapshot, { lock: { here: place } });
   if (page.all('.wl-app-shell').length) scenes.push({ name: `${name} on ${place}`, place, markup: page.app.outerHTML });
+  // Each list one press away, beside its value and on a phone.
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    for (const wire of page.all('[data-press="more.value"]').map((e) => e.dataset.v)) {
+      page.click(page.find(`[data-press="more.value"][data-v="${wire}"]`));
+      scenes.push({ name: `${name} on ${place}, the list of ${wire}`, place, markup: document.querySelector(phone ? '.wl-bottom-sheet' : '.wl-popover')!.outerHTML });
+      page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+    }
+  }
+  media.phone = false;
   if (place === 'pc' && page.all('[data-press="away.leave"]').length) {
     page.click(page.button('Step away'));
     scenes.push({ name: `${name}, a press on its way`, place, markup: page.app.outerHTML });

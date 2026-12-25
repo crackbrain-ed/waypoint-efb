@@ -19,14 +19,14 @@ const file = new URL('../../../../../design-system/line/scenes/cruise.json', imp
 function dataOf([s, lost]: [Snapshot, boolean]) {
   const m = stageModel(s, { lost });
   assert.ok(m.built);
-  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: valueProps(v, s.now, lost) }));
+  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...valueProps(v, s.now, lost), more: { press: 'more.value', open: false } } }));
   const { sentence, buttons: { quiet }, net: { state, text, short, stale }, picture } = m;
   return JSON.parse(JSON.stringify({
     title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined },
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, work: !lost },
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     button: quiet && { icon: quiet.icon, label: quiet.label, press: quiet.press, disabled: quiet.disabled },
-    line: picture.model, label: picture.label, list: picture.list,
+    lists: Object.fromEntries(m.values.map((v) => [v.wire, v.more])), line: picture.model, label: picture.label, list: picture.list,
   }));
 }
 

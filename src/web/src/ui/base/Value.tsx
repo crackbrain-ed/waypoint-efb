@@ -23,8 +23,8 @@ export interface ValueProps {
   under?: { wire?: string; text: string };
   /** Turns the wind's arrow; 0 points up. */
   toDeg?: number;
-  /** Makes it a button that opens its list, with a small arrow down. The list itself is drawn outside the value. */
-  more?: { press: string; open: boolean; onPress: () => void };
+  /** Makes it a button that opens its list, with a small arrow down. The list itself is drawn outside the value, beside the button that is given. */
+  more?: { press: string; open: boolean; onPress: (opener: HTMLElement) => void };
   /** The ATC station to call: its frequency is larger. */
   call?: boolean;
   /** The station after it: its frequency, the sign of its kind, its name and when. */
@@ -80,7 +80,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
   const name = [block, kind && `${block}--${kind}`, second && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
   const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown ? 'ok' : 'sign' };
   return more
-    ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={() => more.onPress()}>{inside}</button>
+    ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{inside}</button>
     : <div {...said}>{inside}</div>;
 }
 

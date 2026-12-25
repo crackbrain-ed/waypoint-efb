@@ -563,7 +563,8 @@
         "report": null,
         "text": null,
         "why": "wayPoint can\u0027t tell if Active Sky runs.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",

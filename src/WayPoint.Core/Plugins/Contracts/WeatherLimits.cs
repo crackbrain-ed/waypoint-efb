@@ -6,7 +6,7 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// </summary>
 public static class WeatherLimits
 {
-    public const int MostForecasts = 12, MostSpells = 30, MostCodes = 6, LongestCodes = 80, MostGustKt = 200;
+    public const int MostForecasts = 12, MostSpells = 30, MostCodes = 6, LongestCodes = 80, MostGustKt = 200, MostClouds = 8;
     public static readonly TimeSpan LongestSpell = TimeSpan.FromHours(48);
     /// <summary>A time of a forecast is not further from now than this.</summary>
     public static readonly TimeSpan ForecastNear = TimeSpan.FromDays(5);
