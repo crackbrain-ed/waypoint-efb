@@ -57,7 +57,7 @@ test('nothing recorded of the height: that lane is not drawn, and a line has a g
   const gap = draw(at({ approaches: [{ ...last, points: last.points.map((p, i) => (i > 9 && i < 14 ? { ...p, heightFt: null } : p)) }] }));
   assert.deepEqual(lines(gap.place), [0, 3]);
   const nothing = draw(at({ approaches: [{ id: 'a', touchdownSpeedKt: null, points: [] }], config: { ...LANES.config, usual: null } }));
-  assert.deepEqual([nothing.place.querySelector('svg'), nothing.place.querySelectorAll('.wl-approach-lanes__why li').length], [null, 2]);
+  assert.deepEqual([nothing.place.querySelectorAll('svg').length, nothing.place.querySelectorAll('.wl-approach-lanes__why li').length], [0, 2]);
 });
 
 test('flaps or gear that can not be told are left out, with the reason; before the first approach its words stand there', () => {
@@ -70,7 +70,7 @@ test('flaps or gear that can not be told are left out, with the reason; before t
 test('risk 5: ten approaches are drawn in under 16 ms, once for each change of the data', () => {
   const { place, again } = draw(at()), first = drawingOf(place);
   for (let i = 0; i < 5; i++) again(at({ approaches: copy(approaches) }));
-  assert.equal(drawingOf(place), first);
+  assert.ok(drawingOf(place) === first);
   const took: number[] = [];
   // Each time another one, so each time all is drawn; the best of them is what it costs without this PC's other work.
   for (let i = 1; i < 12; i++) {
@@ -79,6 +79,6 @@ test('risk 5: ten approaches are drawn in under 16 ms, once for each change of t
     again(at({ approaches: next }));
     took.push(performance.now() - began);
   }
-  assert.notEqual(drawingOf(place), first);
+  assert.ok(drawingOf(place) !== first);
   assert.ok(Math.min(...took) < 16, `${Math.min(...took).toFixed(1)} ms`);
 });
