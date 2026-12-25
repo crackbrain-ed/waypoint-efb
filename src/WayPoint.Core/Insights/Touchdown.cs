@@ -47,7 +47,7 @@ public static class Touchdown
     /// <summary>The landings a run and the goal count, soft and good alike. Null without a word.</summary>
     public static bool? IsSoftOrGood(string? word) => word is null ? null : word is Soft or Good;
 
-    /// <summary>The same for a reading. No type's limit is under the end of good, so it needs no type.</summary>
+    /// <summary>The same for a reading. No type's limit asked for here is under the end of good (the heavy Dash 8's 1.4 needs a weight nobody gives yet), so it needs no type.</summary>
     public static bool? IsSoftOrGood(double? reading) => IsSoftOrGood(Judge(reading, null).Word);
 
     /// <summary>The share of its points a landing keeps in the score: all while soft or good, alike, then evenly down to none at the limit.</summary>

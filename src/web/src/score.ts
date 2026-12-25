@@ -388,7 +388,9 @@ export function touchdownSay(d: Debrief): { strong: string; rest: string } | nul
   const band = `${d.band.from} to ${d.band.to} ft/min`;
   if (rate > d.band.to) return { strong: 'Above the healthy band', rest: ` of ${band}.` };
   if (rate < d.band.from) return { strong: 'Softer than the healthy band', rest: ` of ${band}. Softer is not better.` };
-  return { strong: 'Inside the healthy band', rest: `, ${band}. Anywhere in the band is fine; softer is not better.` };
+  // A landing that is firm or hard by its G is not called fine by its rate.
+  const word = d.figures.touchdown?.word, fine = word !== 'firm' && word !== 'hard';
+  return { strong: 'Inside the healthy band', rest: `, ${band}.${fine ? ' Anywhere in the band is fine; softer is not better.' : ''}` };
 }
 
 export interface Milestone { icon: string; tint?: string; name: string; when: string; next?: boolean }

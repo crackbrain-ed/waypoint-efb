@@ -146,8 +146,8 @@ export const kicker = (row: LogRow, d: Debrief | null, today: string) => [
 const NOTES: Record<NoteTopic, (note: Note) => string> = {
   goAround: () => 'A go-around is a good decision, not a failure.',
   stableBoth: (n) => (n.count === null ? 'Stable at both gates.' : `Stable at both gates, ${n.count} in a row now.`),
-  // The run on this page is the one by the G: no second one stands beside it.
-  inBand: () => 'Landing in your band.',
+  // The core sends this run only for a landing without a G: beside one with a G stands the run by the G alone.
+  inBand: (n) => (n.history === 'streak' ? `${n.count} landings in a row in your band.` : 'Landing in your band.'),
   slowEarlier: () => 'Slow a little earlier, before the glide path.',
   descentLate: () => 'Start down at the planned point.',
 };

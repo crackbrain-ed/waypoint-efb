@@ -221,6 +221,10 @@ test('the touchdown line', () => {
     return line && `${line.strong}${line.rest}`;
   };
   assert.equal(say(150), 'Inside the healthy band, 100 to 300 ft/min. Anywhere in the band is fine; softer is not better.');
+  for (const word of ['firm', 'hard'] as const) {
+    d.figures.touchdown!.word = word;
+    assert.equal(say(150), 'Inside the healthy band, 100 to 300 ft/min.');
+  }
   assert.equal(say(420), 'Above the healthy band of 100 to 300 ft/min.');
   assert.equal(say(60), 'Softer than the healthy band of 100 to 300 ft/min. Softer is not better.');
   assert.equal(say(null), null);

@@ -137,7 +137,9 @@ test('the ring closes whatever counted, and a short level part puts its words ou
 test('the notes are short, and say no day', () => {
   const d = loadDebrief('scored');
   d.notes = [{ kind: 'good', topic: 'inBand', values: {}, history: 'streak', count: 9, ofLast: null }, { kind: 'try', topic: 'slowEarlier', values: {}, history: null, count: null, ofLast: null }];
-  assert.deepEqual(homeNotes(d).map((n) => n.text), ['Landing in your band.', 'Slow a little earlier, before the glide path.']);
+  assert.deepEqual(homeNotes(d).map((n) => n.text), ['9 landings in a row in your band.', 'Slow a little earlier, before the glide path.']);
+  d.notes[0] = { ...d.notes[0], history: null, count: null };
+  assert.equal(homeNotes(d)[0].text, 'Landing in your band.');
 });
 
 test('the strip, the weeks and the stamps', () => {
