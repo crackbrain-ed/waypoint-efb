@@ -1,11 +1,7 @@
+import { lastPosition } from '../recoveryWords.ts';
 import type { Snapshot } from '../state.ts';
-import { altitudeText, degreesText, formatNumber, formatTime, positionText, simNotLinkedYet } from '../viewModel.ts';
+import { altitudeText, degreesText, formatNumber, formatTime, simNotLinkedYet } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
-
-export function lastPosition(snapshot: Snapshot): string | null {
-  const seen = snapshot.flight?.interruption?.lastSeen;
-  return seen && seen.latitude !== null && seen.longitude !== null ? positionText(seen.latitude, seen.longitude) : null;
-}
 
 function Seen({ lead, icon, label, value, line }: { lead?: boolean; icon: string; label: string; value: { text: string; unit?: string } | null; line?: string }) {
   return (

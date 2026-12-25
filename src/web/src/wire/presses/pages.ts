@@ -87,9 +87,9 @@ export const pages = {
   // The map has no window here. With a copy Windows' folder window opens first, so the tablet asks.
   'set.reset': { on: 'Reset, with its typed word', does: 'set wayPoint back', who: 'pc', opens: 'may', works: 'act.backup', send: ({ kind, word, copy }: { kind: 'settings' | 'everything'; word: string; copy: boolean }) => resetCalls.reset(kind, word, copy), until: 'F3' },
   'set.backup.on': { on: "Switch of the logbook's backup", does: 'on or off', who: 'pc', kind: 'switch', send: ({ on }: { on: boolean }) => backupCalls.turn(on), until: 'F3' },
-  'set.backup.again': { on: 'Button "Make one again"', does: 'make a backup', who: 'pc', works: 'act.backup', send: () => backupCalls.again(), until: 'F3' },
-  'set.backup.leave': { on: 'Link "Leave it"', does: 'close the notice', who: 'pc', send: () => backupCalls.leave(), until: 'F3' },
-  'set.backup.use': { on: 'Button "Use this backup"', does: 'put the backup in place', who: 'pc', works: 'act.backup', send: ({ at }: { at: string }) => backupCalls.use(at), until: 'F3' },
+  'set.backup.again': { on: 'Button "Make one again"', does: 'make a backup', who: 'pc', works: 'act.backup', send: () => backupCalls.again() },
+  'set.backup.leave': { on: 'Link "Leave it"', does: 'close the notice', who: 'pc', send: () => backupCalls.leave() },
+  'set.backup.use': { on: 'Button "Use this backup"', does: 'put the backup in place', who: 'pc', works: 'act.backup', send: ({ at }: { at: string }) => backupCalls.use(at) },
   'set.backup.folder': { on: 'Link "Open the folder"', does: 'show the folder in Windows', who: 'pc', opens: 'yes', send: () => backupCalls.folder(), until: 'F3' },
   // Not in the map: the card "In the sim's tablet" of Settings.
   'set.tablet.add': { on: "Button \"Add\" of the sim's tablet", does: 'put wayPoint into the tablet', who: 'pc', send: () => tabletCalls.add(), until: 'F3' },

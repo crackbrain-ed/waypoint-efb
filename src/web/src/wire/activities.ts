@@ -145,7 +145,7 @@ export const activities = {
   },
   'act.closing': {
     does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Countdown', at: ['countdown'] }, { name: 'Each app, by its name', at: ['closing'] }], done: [], yours: ['held', 'flightCantTell'],
-    failed: [], stopped: ['left'], reads: ['live.closing', 'live.closingState', 'live.closingTools'], moves: 'nothing', until: 'E11b',
+    failed: [], stopped: ['left'], reads: ['live.closing', 'live.closingState', 'live.closingTools'], moves: 'nothing',
   },
 
   'act.lists': {
@@ -163,7 +163,7 @@ export const activities = {
   'act.scan': { does: 'Look for apps on this PC', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.update': {
     does: 'Look for an update, and put it in', under: 'the control', state: 'update', steps: [{ name: 'Fetch it', at: ['installing'] }], done: ['ready'], yours: [], failed: [], stopped: [],
-    aside: ['none', 'latest', 'ahead', 'newer'], reads: ['live.update'], moves: 'the ring on the control', until: 'E11b',
+    aside: ['none', 'latest', 'ahead', 'newer'], reads: ['live.update'], moves: 'the ring on the control',
   },
   'act.backup': { does: 'Back up, put a backup in place, bring in the history, reset', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: ['live.backupNotice'], moves: 'the ring on the control', until: 'F3' },
   'act.real': { does: 'Compare with the real flight', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control', until: 'E10' },

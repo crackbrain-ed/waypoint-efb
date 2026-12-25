@@ -32,14 +32,16 @@ test('the lock card draws the card and none of the flight', () => {
 test('a locked device with the new look sees the lock card and nothing else, and gets the page after it', async () => {
   const { page, sent, end } = await openLine(load('vatsim-cruise'), { lock: lock({ here: 'device' }) });
   assert.equal(page.text('h1'), 'Unlock wayPoint');
-  assert.equal(page.all('[class*="wl-"], .wp-flight-header__callsign, .wp-panel').length, 0);
-  assert.doesNotMatch(page.app.textContent!, /XEXA|XEXB|XAMPLE/);
+  assert.equal(page.all('.wl-lock-card').length, 1);
+  assert.deepEqual(page.all('.wl-app-shell, .wl-page-around, .wl-banner, [class*="wp-"]').map((e) => e.className), []);
+  assert.doesNotMatch(window.document.body.textContent!, /XEXA|XEXB|XAMPLE/);
   assert.deepEqual(sent, []);
   page.update(load('vatsim-cruise'), false, open);
   await shown(page);
   assert.equal(page.all('.wl-app-shell').length, 1);
   page.update(load('vatsim-cruise'), false, lock());
-  assert.equal(page.all('[class*="wl-"]').length, 0);
+  assert.deepEqual([page.all('.wl-lock-card').length, page.all('.wl-app-shell, .wl-page-around').length], [1, 0]);
+  assert.doesNotMatch(window.document.body.textContent!, /XEXA|XEXB|XAMPLE/);
   end();
 });
 

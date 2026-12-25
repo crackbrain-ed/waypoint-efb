@@ -12,6 +12,7 @@ after(close);
 const log = await source('/src/stage/logbook.ts') as typeof import('../../stage/logbook.ts');
 const hist = await source('/src/stage/history.ts') as typeof import('../../stage/history.ts');
 const home = await source('/src/stage/insights/last.ts') as typeof import('../../stage/insights/last.ts');
+const { chart, last20, words: words20 } = await source('/src/stage/insights/last20.ts') as typeof import('../../stage/insights/last20.ts');
 const { skylineOf } = await source('/src/ui/lib/skyline.ts') as typeof import('../../ui/lib/skyline.ts');
 const { airportLine } = await source('/src/airports.ts') as typeof import('../../airports.ts');
 const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === code)), city = (code: string | null) => code && skylineOf(code).replace('sky-', '');
@@ -20,8 +21,8 @@ function drawnOf({ insights: view, history }: LogbookView) {
   if (view === 'reading' || 'refused' in view) throw new Error('not a view of Insights');
   const last = home.lastFlight(view), { imported } = view;
   if (last) {
-    const { id, ends, profile, ...said } = last;
-    return { last: { ...said, open: home.lastWords.open, profile: profile && { ...profile, cities: { from: city(ends.from), to: city(ends.to) } } }, how: home.howHome(view) };
+    const { id, ends, profile, ...said } = last, { label, ...line } = chart;
+    return { last: { ...said, open: home.lastWords.open, profile: profile && { ...profile, cities: { from: city(ends.from), to: city(ends.to) } } }, last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };
   return { start: log.words.none, imported: { says: home.importedSay(imported), name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf), broughtIn: { ...hist.broughtIn(imported, view.now, history), step: undefined, ask: hist.removal.ask } } };

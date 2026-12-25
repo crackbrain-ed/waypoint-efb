@@ -1,0 +1,891 @@
+{
+ "lost": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "wayPoint isn't answering. What you see may be old.",
+   "actions": []
+  },
+  "clock": "10:00Z",
+  "old": true
+ },
+ "count": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "MSFS closed. Closing your apps",
+   "count": " in 30 s",
+   "actions": [
+    {
+     "text": "Keep them open",
+     "press": "close.keep"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "held": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "MSFS closed. wayPoint can't tell if it is back, so your apps stay open.",
+   "actions": [
+    {
+     "text": "Keep them open",
+     "press": "close.keep"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "closing": {
+  "banner": {
+   "tone": "plain",
+   "icon": "power",
+   "text": "MSFS closed. Closing your apps.",
+   "work": true,
+   "actions": [
+    {
+     "text": "Which apps",
+     "press": "line.apps",
+     "opens": true
+    }
+   ]
+  },
+  "clock": "10:00Z",
+  "opens": "line.apps",
+  "panel": {
+   "kind": "panel",
+   "title": "Your apps",
+   "inside": [
+    [
+     "div",
+     {
+      "data-act": "act.closing"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-more-list",
+        "data-scroll": "",
+        "data-names": "true"
+       },
+       [
+        [
+         "dl",
+         {},
+         [
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Example Tracker"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "close.count"
+             },
+             [
+              "Closing"
+             ]
+            ]
+           ]
+          ],
+          [
+           "div",
+           {
+            "class": "wl-more-list__row",
+            "data-long": "true"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Example Weather"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "close.count"
+             },
+             [
+              "Waits: its flight isn't reported yet"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "left": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "Still open: Example Weather.",
+   "actions": [
+    {
+     "text": "Which apps",
+     "press": "line.apps",
+     "opens": true
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "app": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Example Tracker has changed since you added it. An update does that too. Start it?",
+   "actions": [
+    {
+     "text": "Start",
+     "press": "app.answer"
+    },
+    {
+     "text": "Don't start",
+     "press": "app.answer"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "app-phone": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Example Tracker has changed since you added it. An update does that too. Answer on the PC.",
+   "actions": []
+  },
+  "clock": "10:00Z"
+ },
+ "failed": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Example Tracker didn't start. It asks for administrator rights and Windows' prompt was not accepted. Start it yourself, or let wayPoint try again.",
+   "actions": [
+    {
+     "text": "OK",
+     "press": "app.answer"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "backup": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "The backup after XAMPLE1 could not be made. The disk has too little free space. Your flights are safe in the main file.",
+   "actions": [
+    {
+     "text": "Try again",
+     "press": "set.backup.again"
+    },
+    {
+     "text": "Not now",
+     "press": "set.backup.leave"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "damaged": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "wayPoint can't read your flights file. Nothing is being saved. The newest good backup is from 9 Jan, 20:00Z, with 12 flights.",
+   "actions": [
+    {
+     "text": "Use it",
+     "press": "set.backup.use"
+    },
+    {
+     "text": "Leave it",
+     "press": "set.backup.leave"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "newer": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "wayPoint 1.2.0 is out. You have 1.1.0.",
+   "actions": [
+    {
+     "text": "Update and restart",
+     "press": "update.press"
+    },
+    {
+     "text": "Later",
+     "press": "update.press"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "notThrough": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "wayPoint 1.2.0 is out. It could not be put in from here. You have 1.1.0.",
+   "actions": [
+    {
+     "text": "Update and restart",
+     "press": "update.press"
+    },
+    {
+     "text": "Later",
+     "press": "update.press"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "byHand": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "wayPoint 1.2.0 is out. You have 1.1.0. Run Setup.exe from the download page. If it says wayPoint is already installed, choose Repair. Your settings and flights stay.",
+   "actions": [
+    {
+     "text": "Open the download page",
+     "press": "update.page",
+     "href": "#"
+    },
+    {
+     "text": "Later",
+     "press": "update.press"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "installing": {
+  "banner": {
+   "tone": "plain",
+   "icon": "refresh",
+   "text": "Getting wayPoint 1.2.0. It closes and starts again by itself.",
+   "work": true,
+   "actions": []
+  },
+  "clock": "10:00Z"
+ },
+ "ready": {
+  "banner": {
+   "tone": "plain",
+   "icon": "refresh",
+   "text": "Version 1.2.0 is ready. Restart to update.",
+   "actions": [
+    {
+     "text": "Restart",
+     "press": "update.press"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "crash": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "wayPoint stopped unexpectedly last time.",
+   "actions": [
+    {
+     "text": "Report it",
+     "press": "report.crash"
+    },
+    {
+     "text": "Not now",
+     "press": "report.crashSeen"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "several": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Example Tracker has changed since you added it. An update does that too. Start it?",
+   "actions": [
+    {
+     "text": "Start",
+     "press": "app.answer"
+    },
+    {
+     "text": "Don't start",
+     "press": "app.answer"
+    },
+    {
+     "text": "4 more",
+     "press": "line.more",
+     "opens": true
+    }
+   ]
+  },
+  "clock": "10:00Z",
+  "opens": "line.more",
+  "panel": {
+   "kind": "panel",
+   "title": "Also about wayPoint",
+   "inside": [
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "caution",
+        "data-v": "backup.notice"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-needs-you",
+            "xlink:href": "#wl-i-needs-you"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "The backup after XAMPLE1 could not be made. The disk has too little free space. Your flights are safe in the main file."
+           ]
+          ]
+         ]
+        ],
+        [
+         "span",
+         {
+          "class": "wl-banner__actions"
+         },
+         [
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "set.backup.again"
+           },
+           [
+            "Try again"
+           ]
+          ],
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "set.backup.leave"
+           },
+           [
+            "Not now"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "plain",
+        "data-v": "close.count",
+        "data-act": "act.closing"
+       },
+       [
+        [
+         "span",
+         {
+          "class": "wl-working-ring",
+          "data-work": "on",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "svg",
+           {
+            "class": "wl-working-ring__ring",
+            "viewBox": "0 0 36 36"
+           },
+           [
+            [
+             "circle",
+             {
+              "class": "wl-working-ring__track",
+              "cx": "18",
+              "cy": "18",
+              "r": "16"
+             },
+             []
+            ],
+            [
+             "circle",
+             {
+              "class": "wl-working-ring__fill",
+              "cx": "18",
+              "cy": "18",
+              "r": "16",
+              "pathLength": "100"
+             },
+             []
+            ]
+           ]
+          ],
+          [
+           "svg",
+           {
+            "class": "wl-icon wl-icon--s",
+            "viewBox": "0 0 24 24",
+            "aria-hidden": "true"
+           },
+           [
+            [
+             "use",
+             {
+              "href": "#wl-i-power",
+              "xlink:href": "#wl-i-power"
+             },
+             []
+            ]
+           ]
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "MSFS closed. Closing your apps."
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      [
+       "div",
+       {
+        "data-act": "act.closing"
+       },
+       [
+        [
+         "div",
+         {
+          "class": "wl-more-list",
+          "data-scroll": "",
+          "data-names": "true"
+         },
+         [
+          [
+           "dl",
+           {},
+           [
+            [
+             "div",
+             {
+              "class": "wl-more-list__row"
+             },
+             [
+              [
+               "dt",
+               {
+                "class": "wl-more-list__name"
+               },
+               [
+                "Example Tracker"
+               ]
+              ],
+              [
+               "dd",
+               {
+                "class": "wl-more-list__text",
+                "data-v": "close.count"
+               },
+               [
+                "Closing"
+               ]
+              ]
+             ]
+            ],
+            [
+             "div",
+             {
+              "class": "wl-more-list__row",
+              "data-long": "true"
+             },
+             [
+              [
+               "dt",
+               {
+                "class": "wl-more-list__name"
+               },
+               [
+                "Example Weather"
+               ]
+              ],
+              [
+               "dd",
+               {
+                "class": "wl-more-list__text",
+                "data-v": "close.count"
+               },
+               [
+                "Waits: its flight isn't reported yet"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "plain",
+        "data-v": "update.line"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-info",
+            "xlink:href": "#wl-i-info"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "wayPoint 1.2.0 is out. You have 1.1.0."
+           ]
+          ]
+         ]
+        ],
+        [
+         "span",
+         {
+          "class": "wl-banner__actions"
+         },
+         [
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "update.press"
+           },
+           [
+            "Update and restart"
+           ]
+          ],
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "update.press"
+           },
+           [
+            "Later"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "plain",
+        "data-v": "crash.ask"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-info",
+            "xlink:href": "#wl-i-info"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "wayPoint stopped unexpectedly last time."
+           ]
+          ]
+         ]
+        ],
+        [
+         "span",
+         {
+          "class": "wl-banner__actions"
+         },
+         [
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "report.crash"
+           },
+           [
+            "Report it"
+           ]
+          ],
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "report.crashSeen"
+           },
+           [
+            "Not now"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "clock": {
+  "banner": null,
+  "clock": "10:00Z",
+  "opens": "head.time",
+  "panel": {
+   "kind": "panel",
+   "title": "Your time",
+   "inside": [
+    [
+     "div",
+     {
+      "class": "wl-more-list",
+      "data-scroll": ""
+     },
+     [
+      [
+       "dl",
+       {},
+       [
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Local time"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "head.local"
+           },
+           [
+            "11:00"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Date"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "head.local"
+           },
+           [
+            "Saturday 10 January"
+           ]
+          ]
+         ]
+        ],
+        [
+         "div",
+         {
+          "class": "wl-more-list__row"
+         },
+         [
+          [
+           "dt",
+           {
+            "class": "wl-more-list__name"
+           },
+           [
+            "Offset"
+           ]
+          ],
+          [
+           "dd",
+           {
+            "class": "wl-more-list__text",
+            "data-v": "head.local"
+           },
+           [
+            "UTC+1"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}
