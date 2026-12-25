@@ -39,6 +39,10 @@ public sealed class VersionTests : IDisposable
     [InlineData("1234567890123456789012 45", "1234567890123456789012 4")]
     [InlineData("12345678901234567890123 5", "12345678901234567890123")]
     [InlineData("12345678901234567890123\ud83d\ude00", "12345678901234567890123")]
+    [InlineData("1.2.3+build2026.01.10.1100", "1.2.3")]
+    [InlineData("1.2.3-4 +a+b", "1.2.3-4")]
+    [InlineData("12345678901234567890123456+1", "123456789012345678901234")]
+    [InlineData("+build", null)]
     [InlineData("\0\n ", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
@@ -48,7 +52,7 @@ public sealed class VersionTests : IDisposable
     public void A_program_s_version_with_markup_or_without_end_comes_out_short_and_as_it_is_written()
     {
         _pc.InstallAll();
-        _pc.Product = file => file.EndsWith("vPilot.exe") ? "<script>" : new string('9', 500);
+        _pc.Versions = file => (file.EndsWith("vPilot.exe") ? "<script>" : new string('9', 500), null);
         var rows = Shown(Setup()).Plugins.ToDictionary(p => p.Id);
         Assert.Equal("<script>", rows[ProgramId.VPilot].ProgramVersion);
         Assert.Equal(new string('9', 24), rows[ProgramId.Pegasus].ProgramVersion);
@@ -57,13 +61,40 @@ public sealed class VersionTests : IDisposable
         Assert.NotNull(ManifestCheck.Refuse(Manifested("one") with { Version = new string('9', 500) }));
     }
 
+    [Theory]
+    [InlineData("1.2.3", "9.8.7.6", "1.2.3")]
+    [InlineData(null, "9.8.7.6", "9.8.7.6")]
+    [InlineData(" \0", "9.8.7.6", "9.8.7.6")]
+    [InlineData("+build", "9.8.7.6+x", "9.8.7.6")]
+    [InlineData("", "0.0.0.0", null)]
+    [InlineData("", "0, 0, 0, 0", null)]
+    [InlineData("", "0.0.1.0", "0.0.1.0")]
+    [InlineData("", "", null)]
+    [InlineData(null, null, null)]
+    public void Without_a_product_version_a_program_shows_its_file_version(string? product, string? file, string? shown)
+    {
+        _pc.InstallAll();
+        _pc.Versions = path => path.EndsWith("couatl64_MSFS2024.exe") ? (product, file) : ("4.5.6", null);
+        Assert.Equal(shown, Shown(Setup()).Plugins.Single(p => p.Id == ProgramId.Gsx).ProgramVersion);
+    }
+
+    [Fact]
+    public void The_pilot_s_own_profile_shows_no_version()
+    {
+        var profile = Ours.All.First(p => p.Manifest!.Profile is not null).Manifest!.Profile! with { Own = "example" };
+        (OwnProfile, bool)[] files = [(new("example", "Example", "a.json", profile, null), true), (new("yours.2", "b.json", "b.json", null, "it is not written as a profile is"), false)];
+        var rows = PluginCatalogue.Of(Ours, own: files).Plugins.Where(p => p.Yours == true).ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.All(rows, r => Assert.True(r is { Version: null, ProgramVersion: null }));
+    }
+
     // Each row
 
     [Fact]
     public void Every_plugin_shows_its_own_version_and_a_found_program_the_one_of_its_file()
     {
         _pc.InstallAll();
-        _pc.Product = _ => "4.5.6";
+        _pc.Versions = _ => ("4.5.6", null);
         _pc.Registry.Remove(MadeUpPc.PegasusKey);
         var rows = Shown(Setup()).Plugins;
         Assert.Equal(Ours.All.Select(p => p.Manifest!.Version), rows.Select(r => r.Version));
@@ -78,7 +109,7 @@ public sealed class VersionTests : IDisposable
     {
         _pc.InstallAll();
         var (reads, version) = (0, "1.0");
-        _pc.Product = _ => { reads++; return version; };
+        _pc.Versions = _ => { reads++; return (version, null); };
         var setup = Setup();
         Assert.Equal(5, reads);
         version = "2.0";
@@ -99,7 +130,7 @@ public sealed class VersionTests : IDisposable
     public void The_answers_hold_the_version_and_no_place_of_a_program()
     {
         _pc.InstallAll();
-        _pc.Product = _ => "4.5.6";
+        _pc.Versions = _ => ("4.5.6", null);
         var setup = Setup();
         var said = JsonSerializer.Serialize(Shown(setup), Snapshot.Json) + JsonSerializer.Serialize(setup.View(), Snapshot.Json);
         Assert.Contains("\"programVersion\":\"4.5.6\"", said);
@@ -136,7 +167,7 @@ public sealed class VersionTests : IDisposable
         _pc.InstallAll();
         foreach (var no in new Exception[] { new FileNotFoundException(), new IOException(), new UnauthorizedAccessException(), new System.Security.SecurityException(), new ArgumentException(), new NotSupportedException() })
         {
-            _pc.Product = file => file.EndsWith("vPilot.exe") ? throw no : "4.5.6";
+            _pc.Versions = file => file.EndsWith("vPilot.exe") ? throw no : ("4.5.6", null);
             var read = Read();
             Assert.Null(read[ProgramId.VPilot]);
             Assert.Equal(4, read.Values.Count(v => v == "4.5.6"));

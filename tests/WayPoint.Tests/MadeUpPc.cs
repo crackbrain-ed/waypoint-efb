@@ -63,7 +63,7 @@ internal sealed class MadeUpPc : IDisposable
     public MadeUpRegistry Registry { get; } = new();
     public ProgramFinder Finder { get; }
     /// <summary>What a program file says of its version: what is in the file, unless a test says otherwise.</summary>
-    public Func<string, string?> Product { get; set; } = ProgramFinder.ProductOf;
+    public Func<string, (string? Product, string? File)> Versions { get; set; } = ProgramFinder.VersionsOf;
     public string Outside => _folder.Path;
     public string Home => Path.Combine(_folder.Path, User);
     public string Roaming => Path.Combine(Home, "Roaming");
@@ -73,7 +73,7 @@ internal sealed class MadeUpPc : IDisposable
     public MadeUpPc()
     {
         foreach (var folder in new[] { Roaming, Local }) Directory.CreateDirectory(folder);
-        Finder = new(Registry, Named, file => Product(file));
+        Finder = new(Registry, Named, file => Versions(file));
     }
 
     private string Named(Environment.SpecialFolder folder) => folder switch
