@@ -33,7 +33,7 @@ test('F3: each ask says how it ends', () => {
     ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
     ['filing stopped', dispatchViews.failed()[0], /^wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
-    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\./], ['a booking whose tip says nothing of it', asks('vamsys-book', { fact: null }), /Nothing is read until you press\.$/],
+    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\. Pegasus flies your oldest open booking first\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Pick your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
     ['the tracker', asks('vamsys-refresh'), /wayPoint can't see it: press Done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
     ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't see this\.$/],

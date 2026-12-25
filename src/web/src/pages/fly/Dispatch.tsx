@@ -93,6 +93,8 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.
   const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" icon="stopped" press={ends} onPress={() => onEnding(stop)}>Stop here</Button>] : [];
+  // On a phone it shares the row of a link, or of the only press.
+  const beside = phone && !many && halt.length > 0 && (drawn.length === 1 || drawn[drawn.length - 1]?.key === 'link');
   const filledIn = asked.findIndex((q) => q.filled);
   const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost), presses: drawnOf(asked[i], i === filledIn) }));
   const copy = async (name: string, text: string) => {
@@ -121,7 +123,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: phone && !many && drawn.length === 1 && halt.length ? [<div className="wl-app-shell__pair" key="pair">{drawn}{halt}</div>] : [...drawn, ...halt], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...halt], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) ? (

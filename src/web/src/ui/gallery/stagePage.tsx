@@ -1,4 +1,4 @@
-import { useContext, useRef, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
@@ -82,15 +82,15 @@ function hung(under: UnderStop | null | undefined, act?: string): LineProps['ste
 }
 
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
-function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode, phone: boolean, apps = false): ReactNode[] {
+function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
   const two = all.filter(opens), at = all.findIndex(opens);
   if (phone && apps && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2).map(draw)}</div>, draw(all[2])];
   if (phone && all.length === 2 && two.length < 2) return [<div className="wl-app-shell__pair" key="pair">{all.map(draw)}</div>];
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
 
-/** On a phone it shares the row of a single one. */
-const halted = (drawn: ReactNode[], stop: ReactNode, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.length === 1 ? [<div className="wl-app-shell__pair" key="pair">{drawn}{stop}</div>] : [...drawn, stop]);
+/** On a phone it shares the row of a link, or of the only press. */
+const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && (drawn.length === 1 || drawn.at(-1)?.key?.startsWith('link')) ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
 
 const said = ({ words, ...s }: NonNullable<Drawn['sentence']>) => <Sentence {...s}>{words}</Sentence>;
 const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} onPress={() => {}}>{label}</Button>;

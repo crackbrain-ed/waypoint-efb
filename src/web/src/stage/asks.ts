@@ -207,7 +207,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || /\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that)/i.test(ask.line)) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
-    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.fact ?? '') ? null : 'Nothing is read until you press.';
+    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
   }

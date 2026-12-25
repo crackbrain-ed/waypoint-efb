@@ -24253,7 +24253,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Book your flight in vAMSYS.",
-   "second": "Pick your flight in your browser, set network Offline and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan. Pegasus flies your oldest open booking first. Nothing is read until you press.",
+   "second": "Pick your flight in your browser, set network Offline and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan. Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
   },
