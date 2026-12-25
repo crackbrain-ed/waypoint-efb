@@ -12,7 +12,7 @@
   .wl-value--under .wl-value__figure { float: none; }
   .wl-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* A tag that would cut the label on a phone. */
-  .wl-value__low { display: flex; clear: left; margin-block: var(--wl-size-stroke); }
+  .wl-value__low { display: flex; clear: left; margin-top: var(--wl-size-stroke); padding-bottom: var(--wl-size-stroke); }
   /* A label longer than its place ends in dots; its list holds it in full. */
   .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
   .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

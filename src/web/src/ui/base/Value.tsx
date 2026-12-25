@@ -47,11 +47,13 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
 }) {
   const phone = usePhone();
   if (!isDrawn({ state, figure, sign, next })) return null;
-  const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale, second = aged ? { wire: undefined, text: old, whole: undefined } : under;
+  const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale;
+  // On a phone a caution with its sign, or a long tag, would cut the label: it stands under the figure then, a caution in place of
+  // the second line, which its list has too.
+  const low = phone && block === 'wl-value' && !!tag && !!shown && (tag.tone === 'caution' || tag.text.length > BESIDE);
+  const second = aged ? { wire: undefined, text: old, whole: undefined } : low && tag.tone === 'caution' ? undefined : under;
   // After the label or its tag, at every size; after the figure only where there is neither.
   const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
-  // On a phone a caution with its sign, or a long tag, would cut the label: it stands under the figure then.
-  const low = phone && block === 'wl-value' && !!tag && !!shown && (tag.tone === 'caution' || tag.text.length > BESIDE);
   const mark = tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.icon && <span className={`${block}__caution`}><Icon name={tag.icon} size={18} /></span>}{tag.text}{tag.said && <span className="wl-said">, {tag.said}</span>}</Tag></span>;
   const inside = (
     <>

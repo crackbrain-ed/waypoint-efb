@@ -24,6 +24,8 @@ test('on a phone a caution or a long tag stands whole under the figure, with its
     assert.equal(!!place.querySelector('.wl-value__low .wl-tag'), low, tag.text);
     assert.equal(!!place.querySelector('.wl-value__label .wl-tag'), !low, tag.text);
     assert.equal(place.querySelectorAll('.wl-tag svg').length, 'icon' in tag ? 1 : 0);
+    // The second line gives way to a caution alone.
+    assert.equal(/plan FL250/.test(place.textContent!), !('tone' in tag), tag.text);
   }
   assert.match(heard(draw(h(Value, { ...level, tag: { text: 'QNH 29.85', tone: 'caution', said: 'wrong now' } })).place), /QNH 29\.85, wrong now/);
   assert.equal(draw(h(LeadValue, { ...level, tag: { text: 'QNH 29.85', tone: 'caution' } })).place.querySelectorAll('.wl-lead-value__label .wl-tag').length, 1, 'the large one has room');
