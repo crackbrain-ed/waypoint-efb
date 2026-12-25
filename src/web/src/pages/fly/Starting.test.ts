@@ -87,3 +87,16 @@ test('the signs stand under Start while something else is asked, and never besid
     end();
   }
 });
+
+test('"Start it again" stands once, over the line, and what is left out of the steps is counted as more', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const one = await openLine(view('failed')[0]);
+    assert.equal(all('[data-press="dis.startRest"]').length, 1);
+    assert.equal(all('.wl-steps-under button:not([data-press="steps.all"])').length, 0);
+    one.end();
+    const { end } = await openLine(view('twelveRest')[0]);
+    assert.match(document.querySelector('.wl-steps-under')!.textContent!, /\d more running/);
+    end();
+  }
+});

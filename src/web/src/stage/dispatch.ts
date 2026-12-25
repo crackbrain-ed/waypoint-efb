@@ -112,7 +112,7 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.
   const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
   // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way.
-  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
+  const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
   const both = !!said && !!d.sentence && asks && (answers || !page.lost);
   if (both || beside.length > 0) {
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
@@ -121,7 +121,7 @@ function led(s: Snapshot, page: Page, d: StageDrawing, step: StageStep | null, l
       return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.link ? [...x.ways, x.link] : x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
     });
     if (both) {
-      const stage = d.sentence!, less = page.lost ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
+      const stage = d.sentence!, less = page.lost || step.aside ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
       questions.splice(less < 0 ? questions.length : less, 0, { key: 'stage', sentence: stage, filled, quiet: off ? quiet : null, ways: link ? [link] : [], copies: off?.copies ?? [], wrong: false });
     }
     return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet: off && both ? null : quiet, link: both ? null : link } };

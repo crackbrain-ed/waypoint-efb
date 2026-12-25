@@ -7,8 +7,8 @@ import { simComing } from '../viewModel.ts';
 import { calledOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { Activity, StepState } from './activity.ts';
-import type { AskPress } from './asks.ts';
 import { waitsForStep } from './held.ts';
+import { readText } from './old.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import type { SmallStep, StageStep } from './step.ts';
@@ -63,18 +63,22 @@ function othersOf(s: Snapshot): StageApp[] {
   });
 }
 
+/** Without the PC a state is the last one that was read, and says so. */
+export const asRead = (s: Snapshot, lost: boolean, said: string): string => { const when = lost ? readText(live.now(s), live.now(s), true) : null; return when ? `${said}, ${when}` : said; };
+
 const signs: Record<AppLook, 'dim' | 'lit' | 'failed'> = { notRunning: 'dim', unknown: 'dim', running: 'lit', failed: 'failed' };
 const rowOfApp = (a: StageApp): StageRow => ({ ...row(a.state === 'failed' ? 'dis.apps.failed' : a.id === SIM && a.state !== 'running' ? 'dis.apps.sim' : 'dis.apps.row', a.name, a.said), app: { icon: a.icon, state: signs[a.state] } });
 /** Every app with its state, one press away. */
-export function appRows(s: Snapshot): StageRow[] {
-  const run = live.starting(s), others = othersOf(s), withSim = others.filter((a) => WITH_SIM.includes(roleOf(a.id))), gone = run && !run.live ? lost(missingIn(run)) : null;
+export function appRows(s: Snapshot, lost = false): StageRow[] {
+  const run = live.starting(s), others = othersOf(s), withSim = others.filter((a) => WITH_SIM.includes(roleOf(a.id))), gone = run && !run.live ? loses(missingIn(run)) : null, waits = run?.held && !run.skipped ? runSays(run, live.start(s)?.scenario) : null;
   return [
-    ...[...(run ? appsIn(s, run) : []), ...others].map(rowOfApp),
+    ...(waits ? [row('dis.apps.row', waits.title!, waits.line)] : []),
+    ...[...(run ? appsIn(s, run) : []), ...others].map((a) => rowOfApp({ ...a, said: asRead(s, lost, a.said) })),
     ...(gone ? [row('dis.without', 'If you go on', gone)] : []),
     ...(run && withSim.length ? [row('dis.apps.row', 'Order', `In flow order. wayPoint never starts ${list(withSim.map((a) => calledOf(a.id)), 'or')}.`)] : []),
   ];
 }
-export const appList = (s: Snapshot): StageList => ({ title: 'Apps', rows: appRows(s) });
+export const appList = (s: Snapshot, lost: boolean): StageList => ({ title: 'Apps', rows: appRows(s, lost) });
 
 /** The signs under the stop. None while its small steps name them. */
 export function appSigns(s: Snapshot): StageApp[] {
@@ -86,7 +90,7 @@ export function appSigns(s: Snapshot): StageApp[] {
 export function appsValue(s: Snapshot, page: Page): StageValue | null {
   const run = live.starting(s);
   if (!run || run.of === 0) return null;
-  return { wire: 'dis.apps', label: 'Apps', figure: String(run.up), unit: `of ${run.of}`, ...(page.lost ? { state: 'stale' as const, at: live.now(s) } : { state: 'ok' as const }), more: appList(s) };
+  return { wire: 'dis.apps', label: 'Apps', figure: String(run.up), unit: `of ${run.of}`, ...(page.lost ? { state: 'stale' as const, at: live.now(s) } : { state: 'ok' as const }), more: appList(s, page.lost) };
 }
 
 /** What will not happen without it. Only what is sure whatever else is done; an app without a line here gets no sentence. */
@@ -99,7 +103,7 @@ const without = (id: string): { alone: string; short: string } | null => {
   }
 };
 /** One sentence for all of them. */
-function lost(all: { id: string }[]): string | null {
+function loses(all: { id: string }[]): string | null {
   const says = all.map((t) => without(t.id)).filter((x) => x !== null);
   return says.length > 1 ? `Without them: ${list(says.map((x) => x.short))}.` : says[0]?.alone ?? null;
 }
@@ -138,7 +142,8 @@ function whyOf(run: Starting, line: string): string {
   const all = missingIn(run), named = all.length <= NAMED && run.sim !== 'notReady' && run.sim !== 'closed' && !all.some((t) => t.name?.includes('. '));
   const rest = named ? line.replace(/^Still to start: .*?\.(?:\s|$)/, '') : line;
   // That they ran is said by "are not running".
-  return rest.replace(/(It|They) ran before and (is|are) not running now\.\s*/, (said) => (/not running\.$/.test(lacks(run)) ? '' : said)).replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said)).trim();
+  return rest.replace(/(It|They) ran before and (is|are) not running now\.\s*/, (said) => (/not running\.$/.test(lacks(run)) ? '' : said)).replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said))
+    .replace("wayPoint can't tell if it is running, so it started nothing.", (said) => (lacks(run).startsWith("Can't tell") ? 'wayPoint started nothing.' : said)).trim();
 }
 
 /** Those that didn't start so far, while the others go on. */
@@ -147,49 +152,50 @@ function failedSoFar(run: Starting): string | null {
   return [down.length && `${opens(down)} didn't start.`, ...changed.map((t) => `${first(t)} changed. Answer its notice.`)].filter(Boolean).join(' ') || null;
 }
 
-const small = (s: Snapshot, run: Starting, press?: AskPress | null): SmallStep[] => {
-  const all = appsIn(s, run), failed = all.filter((a) => a.step === 'failed');
-  return all.map((a) => ({
-    name: a.name, state: a.step, said: a.said, app: { icon: a.icon, state: signs[a.state] },
-    ...(a.step === 'failed' && { words: begins(a.said.replace(/^Didn't start(: )?/, '')) || undefined, ...(press && failed.length === 1 && { press }) }),
+/** Why one didn't start stands under it. The press is over the line, beside the sentence. */
+const small = (s: Snapshot, run: Starting, lost: boolean): SmallStep[] =>
+  appsIn(s, run).map((a) => ({
+    name: a.name, state: a.step, said: asRead(s, lost, a.said), app: { icon: a.icon, state: signs[a.state] },
+    ...(a.step === 'failed' && { words: begins(a.said.replace(/^Didn't start(: )?/, '')) || undefined }),
   })).map(({ words, ...x }) => (words ? { ...x, words: `${words}.` } : x));
-};
 const activity = (state: Activity['state']): Activity => ({ state, steps: [], moves: state === 'work' ? { dots: 'Start' } : 'nothing' });
 const TURN = 'Your turn';
 /** The way on without the app stands beside the button. */
 const apart = (step: StageStep): Pick<StageStep, 'ways' | 'link'> => { const link = step.ways.find((w) => w.press === 'dis.skip'); return { ways: step.ways.filter((w) => w !== link), ...(link && { link }) }; };
 
 /** The ask for what is missing: the sentence names it, the core's line says why, and what will not happen without it stands before the press. */
-export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep): StageStep {
+export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep, lost: boolean): StageStep {
   const run = live.starting(s);
   if (!run || run.missing.length === 0) return step;
   const all = missingIn(run), failed = run.sim === 'notReady' || run.sim === 'closed' || all.some((t) => t.state === 'didntStart'), alone = all.length === 1 ? all[0] : null;
-  const second = [whyOf(run, ask.line), lost(all)].filter(Boolean).join(' ');
+  const second = [whyOf(run, ask.line), loses(all)].filter(Boolean).join(' ');
   const sentence: StageSentence = { tone: failed ? 'failed' : 'turn', icon: failed ? 'failed' : 'hand', text: lacks(run), ...(second && { second }), ...(alone && { app: alone.id }), ...(!failed && { tag: TURN }) };
-  return { ...step, ...apart(step), look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, alone && step.filled?.press === 'dis.startRest' ? step.filled : null) };
+  return { ...step, ...apart(step), look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, lost) };
 }
 
 /** One app alone, which the pilot brought forward: its ask says as well what will not happen without it. */
 export function ofOne(s: Snapshot, ask: PlanAsk, step: StageStep): StageStep {
-  const says = lost([{ id: toolOfAsk(ask.id, live.start(s)?.scenario) }]);
+  const says = loses([{ id: toolOfAsk(ask.id, live.start(s)?.scenario) }]);
   return says && step.sentence ? { ...step, sentence: { ...step.sentence, second: [step.sentence.second, says].filter(Boolean).join(' ') } } : step;
 }
 
 /**
  * The run where no ask speaks for it: held for a step the pilot left out, going on, or looking at what runs. `asked`: something else is asked.
- * Then a run that goes on without a fault is not said: the value and the signs show how far it is.
+ * Then a run that goes on without a fault is not said: the value and the signs show how far it is. `moving`: the flight has a sentence of its
+ * own. Then only what the pilot can press now stands beside it, and all else is in the list of the apps.
  */
-export function ofRun(s: Snapshot, page: Page, flight: string, asked: boolean, aboutApps: boolean): StageStep | null {
+export function ofRun(s: Snapshot, page: Page, flight: string, asked: boolean, aboutApps: boolean, moving: boolean): StageStep | null {
   const run = live.starting(s);
   if (!run || waitsForStep(s) || aboutApps) return null;
   const step = (look: StageStep['look'], sentence: StageSentence, more: Partial<StageStep> = {}): StageStep => ({
-    key: 'apps', stop: 'start', act: 'act.start', look, sentence, activity: look === 'next' ? null : activity(look), steps: look === 'next' ? [] : small(s, run), filled: null, quiet: null, ways: [], copies: [], ...more,
+    key: 'apps', stop: 'start', act: 'act.start', look, sentence, activity: look === 'next' ? null : activity(look), steps: look === 'next' ? [] : small(s, run, page.lost), filled: null, quiet: null, ways: [], copies: [], ...more,
   });
   if (run.held) {
     if (!run.skipped) return null;
     const says = runSays(run, live.start(s)?.scenario)!;
-    return step('turn', { tone: 'turn', icon: 'hand', text: says.line, tag: TURN }, { filled: { press: 'dis.startAnyway', label: 'Start the apps anyway', icon: 'power', args: { flight }, disabled: page.lost } });
+    return step('turn', { tone: 'turn', icon: 'hand', text: says.line, tag: TURN }, { filled: { press: 'dis.startAnyway', label: 'Start the apps anyway', icon: 'power', args: { flight }, disabled: page.lost }, ...(moving && { aside: true as const }) });
   }
+  if (moving) return null;
   const failed = failedSoFar(run), next = run.next ?? 'the next app';
   if (run.live) {
     if (asked && !failed) return null;
@@ -204,10 +210,11 @@ export function ofRun(s: Snapshot, page: Page, flight: string, asked: boolean, a
   return run.tools.some((t) => t.state === 'waiting') ? step('next', { tone: 'plain', icon: 'power', text: `Waiting for MSFS, then ${next}.` }) : step('work', { tone: 'working', icon: 'power', text: 'wayPoint checks what runs.' });
 }
 
-/** The run is through. Those that were closed or left out are counted beside those that run; one that is gone since is not said to run. */
+const ran = (t: StartingTool) => t.state === 'running' || t.state === 'wasRunning';
+/** The run is through. Those the pilot closed or left out never ran and are counted beside those that run; one that ran and is gone since is not said to run. */
 export function throughSays(s: Snapshot): string | null {
   const run = live.starting(s);
-  if (!run || run.live || run.held || run.of === 0 || run.up < run.of || runHalted(run) || appsIn(s, run).some((a) => a.step !== 'done' && !run.closed && !run.leftOut)) return null;
+  if (!run || run.live || run.held || run.of === 0 || run.up < run.of || runHalted(run) || appsIn(s, run).some((a, i) => a.step !== 'done' && (ran(run.tools[i]) || (!run.closed && !run.leftOut)))) return null;
   if (!run.closed && !run.leftOut) return 'All running.';
   return `${[`${run.up} running`, run.closed && `${run.closed} closed by you`, run.leftOut && `${run.leftOut} left out`].filter(Boolean).join(', ')}.`;
 }

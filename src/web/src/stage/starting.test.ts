@@ -1,10 +1,11 @@
 // The apps of a flight as one state: each app by the core's own word, what is missing by its name, and nothing started twice.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { runSays } from '../startRun.ts';
 import type { PluginCatalogue, Snapshot, StartingTool } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
-import { lacks, startingViews } from '../testing/startingViews.ts';
+import { alone as unasked, lacks, startingViews } from '../testing/startingViews.ts';
 import { settingsGone, unsaved } from '../testing/missingViews.ts';
 import { answers } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
@@ -12,6 +13,7 @@ import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import { shortened, type Activities } from './activity.ts';
 import type { StageButton } from './buttons.ts';
+import { moreOf } from './dialogs.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { appSigns } from './starting.ts';
 
@@ -184,4 +186,66 @@ test('what is wrong with wayPoint stands first as its own question, and neither 
     assert.deepEqual(own([questions[1].filled, questions[1].quiet, ...questions[1].ways]), labels(alone).sort(), of);
     assert.deepEqual([d.step!.under, d.step!.steps.length], [alone.step!.under, alone.step!.steps.length], of);
   }
+});
+
+const moving = ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in'] as const;
+/** The runs of which nothing is asked: one that lacks an app, one that looks at what runs, one that goes on, and one that waits for the sim. */
+const quiet: Record<string, (s: Snapshot) => void> = {
+  lacks: (s) => { s.flight!.starting = lacks(load('starting-one-refused'), ['pegasus'], '').flight!.starting; },
+  looks: (s) => { const run = lacks(load('starting-one-refused'), ['pegasus'], '').flight!.starting!; s.flight!.starting = { ...run, missing: [] }; },
+  live: (s) => { s.flight!.starting = load('starting-one-failed').flight!.starting; },
+  waits: (s) => { s.flight!.starting = load('starting-waits-sim').flight!.starting; },
+};
+for (const at of moving) test(`${at}: the sentence of the flight stays while nothing is asked about the apps, and the list has them`, () => {
+  const alone = now(unasked(load(at)));
+  assert.ok(alone.sentence, 'the stage has one of its own');
+  for (const [name, put] of Object.entries(quiet)) {
+    const s = unasked(load(at));
+    put(s);
+    const d = now(s);
+    assert.deepEqual(d.sentence, alone.sentence, name);
+    assert.deepEqual([d.step?.questions, d.step?.act], [alone.step?.questions, alone.step?.act], name);
+    assert.deepEqual(offered(d).map((b) => b.press), offered(alone).map((b) => b.press), name);
+    assert.ok(moreOf(s, false).apps!.rows.length >= s.flight!.starting!.tools.length, name);
+  }
+  assert.match(moreOf((() => { const s = unasked(load(at)); quiet.lacks(s); return s; })(), false).apps!.rows.map((r) => `${r.label}: ${r.text}`).join('\n'), /Pegasus: Didn't start: it was not seen running/);
+  // Held for a step that was skipped, the pilot can start them now: it stands beside the flight's own sentence.
+  const s = unasked(load(at));
+  s.flight!.starting = load('starting-held-skipped').flight!.starting;
+  const d = now(s);
+  assert.deepEqual([d.sentence, d.step!.questions!.map((q) => q.key)], [alone.sentence, ['stage', 'apps']]);
+  assert.equal(d.step!.questions![1].filled!.press, 'dis.startAnyway');
+});
+
+test('a run that is held says in the list when the apps start, and that nothing was started', () => {
+  for (const name of ['starting-held-after-restart', 'starting-held-booking', 'starting-held-filing'] as const) {
+    const s = load(name), says = runSays(s.flight!.starting!, s.flight!.start?.scenario)!, d = now(s);
+    assert.match(says.line, /^They start in this order once the flight is .*\. Stop now and nothing was started\.$/);
+    for (const rows of [d.stops.start.rows, moreOf(s, false).apps!.rows]) assert.equal(rows.filter((r) => r.label === says.title && r.text === says.line).length, 1, name);
+  }
+  assert.ok(!moreOf(startingViews.held()[0] as Snapshot, false).apps!.rows.some((r) => /not started yet/.test(r.label)));
+});
+
+test('with one closed by the pilot or left out, one that ran and is gone is still not said to run', () => {
+  for (const change of [{ closed: 1 }, { leftOut: 1 }]) {
+    const s = startingViews.through()[0] as Snapshot, run = s.flight!.starting!, vpilot = s.tools.find((t) => t.id === 'vpilot')!;
+    Object.assign(run.tools.find((t) => t.id === 'pegasus')!, { state: 'didntStart', why: 'notSeen' });
+    Object.assign(run, change, { up: 3, of: 3 });
+    assert.match(now(s).sentence!.text, /^3 running, 1 (closed by you|left out)\. /);
+    vpilot.state = 'notRunning';
+    assert.equal(now(s).sentence!.text, 'No aircraft in the sim yet.');
+    vpilot.state = 'cantTell';
+    assert.equal(now(s).sentence!.text, 'No aircraft in the sim yet.');
+  }
+});
+
+test('that nobody can tell is said once', () => {
+  const { text, second } = view('unknown').sentence!;
+  assert.deepEqual([text, second], ["Can't tell if vPilot runs.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
+});
+
+test('without the PC every app\'s state is the last one read, and says when; with it none does', () => {
+  const s = startingViews.start()[0] as Snapshot, of = (lost: boolean) => { const d = now(s, lost); return [d.stops.start.rows, d.values.find((v) => v.wire === 'dis.apps')!.more.rows, moreOf(s, lost).apps!.rows].flat().filter((r) => r.app).map((r) => r.text).concat(d.step!.steps.map((x) => x.said!)); };
+  assert.ok(of(true).length > 12 && of(true).every((t) => /, last read \d\d:\d\dZ$/.test(t)), of(true).join('\n'));
+  assert.ok(of(false).every((t) => !/last read/.test(t)));
 });

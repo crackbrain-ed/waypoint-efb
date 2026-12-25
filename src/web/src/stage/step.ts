@@ -36,7 +36,7 @@ export interface StageStep {
   activity: Activity | null;
   /** What hangs under the stop. */
   steps: SmallStep[];
-  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; /** The way on without it, beside the button and not in the menu. */ link?: AskPress; copies: Copy[];
+  filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; /** The way on without it, beside the button and not in the menu. */ link?: AskPress; /** It stands beside the sentence of the stage, which stays in front. */ aside?: true; copies: Copy[];
   /** What stands beside it at the same time, each with its own sentence and presses. */
   also?: StageStep[];
 }
@@ -184,7 +184,7 @@ const ofSim = (item: AskItem, flight: string): StageStep => {
 
 const isStart = (item: AskItem): boolean => item.id === 'sim' || isStartAsk(item.id as PlanAsk['id']);
 /** An ask about the apps says what is missing and what will not happen without it. */
-const aboutApps = (s: Snapshot, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
+const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step, page.lost) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
 
 /** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
 function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
@@ -204,8 +204,8 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
-  const asked = item ? (item.ask ? aboutApps(s, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
-  const run = ofRun(s, page, flight, !!asked, !!item && isStart(item)), plain = asked || run || !before ? null : unasked(s, page, flight);
+  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
+  const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.
   const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);

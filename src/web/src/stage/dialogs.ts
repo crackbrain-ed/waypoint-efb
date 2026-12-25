@@ -112,7 +112,7 @@ export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.fli
 export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => live.flightId(s) === flight && (kind === 'cancel' ? !!live.mayCancel(s) : live.status(s) === 'open');
 
 export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
-  const apps = live.flightId(s) ? appRows(s) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
+  const apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, figures: !!live.figuresBrief(s),
     ...asks(s, shown), apps: apps.length ? { title: 'Apps', rows: apps } : null, record: record(s),
