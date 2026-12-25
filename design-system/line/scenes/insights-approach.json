@@ -1,0 +1,809 @@
+{
+ "words": {
+  "back": "Insights",
+  "title": "Is your approach repeatable?",
+  "unread": "Couldn't read your approaches.",
+  "again": "Try again",
+  "reads": "What it shows",
+  "few": "Too little was recorded to say."
+ },
+ "chart": {
+  "height": {
+   "name": "Height against a 3 degree path",
+   "scale": {
+    "from": -200,
+    "to": 200
+   },
+   "zone": {
+    "from": -60,
+    "to": 60
+   },
+   "side": [
+    {
+     "at": 175,
+     "text": "+200 ft"
+    },
+    {
+     "at": 0,
+     "text": "on path"
+    },
+    {
+     "at": -175,
+     "text": "-200 ft"
+    }
+   ]
+  },
+  "speed": {
+   "name": "Speed above your own touchdown speed",
+   "scale": {
+    "from": -6,
+    "to": 60
+   },
+   "zone": {
+    "from": -10,
+    "to": 10
+   },
+   "side": [
+    {
+     "at": 50,
+     "text": "+50 kt"
+    },
+    {
+     "at": 25,
+     "text": "+25"
+    },
+    {
+     "at": 0,
+     "text": "0"
+    }
+   ]
+  },
+  "gates": [
+   {
+    "feet": 1000,
+    "text": "1,000 ft",
+    "short": "1,000"
+   },
+   {
+    "feet": 500,
+    "text": "500 ft",
+    "short": "500"
+   }
+  ],
+  "ends": [
+   "10 nm",
+   "runway"
+  ],
+  "head": "Distance",
+  "empty": "Your approaches show here after your first landing."
+ },
+ "step": {
+  "text": "Flaps position #",
+  "short": "F#"
+ },
+ "drawn": {
+  "ten": {
+   "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
+   "line": "XTWN · from 10 nm to the runway · 2 flights left out: no approach was recorded",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 nm, flaps position 2 from 8.5 nm, flaps position 3 from 5 nm, flaps position 4 from 3.5 nm, gear down at 7.5 nm.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: no speed was recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": {
+      "nm": 4.25,
+      "text": "your usual landing flaps"
+     },
+     "why": []
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 9 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 nm on 9 of 10."
+     },
+     {
+      "icon": "arrow-down",
+      "name": "Gear down.",
+      "text": "Tonight at 7.5 nm, usually at 6.5 nm."
+     },
+     {
+      "icon": "gauge",
+      "name": "Landing flaps.",
+      "text": "Tonight at 3.5 nm, usually at 4.3 nm."
+     },
+     {
+      "icon": "speed",
+      "name": "Speed.",
+      "text": "Usually settled by 5.3 nm. Tonight by 3.5 nm."
+     }
+    ]
+   },
+   "gates": {
+    "title": "Gates, last 20",
+    "say": "16 of 19 stable by 1,000 ft. 1 not recorded.",
+    "label": "Gates: stable at 1,000 ft on 16 of 19, stable at 500 ft on 17 of 19",
+    "flights": [
+     {
+      "id": "f19",
+      "name": "18 Oct 2025"
+     },
+     {
+      "id": "f18",
+      "name": "20 Oct 2025"
+     },
+     {
+      "id": "f17",
+      "name": "25 Oct 2025"
+     },
+     {
+      "id": "f16",
+      "name": "1 Nov 2025"
+     },
+     {
+      "id": "f15",
+      "name": "2 Nov 2025"
+     },
+     {
+      "id": "f14",
+      "name": "8 Nov 2025"
+     },
+     {
+      "id": "f13",
+      "name": "9 Nov 2025"
+     },
+     {
+      "id": "f12",
+      "name": "15 Nov 2025"
+     },
+     {
+      "id": "f11",
+      "name": "21 Nov 2025"
+     },
+     {
+      "id": "f10",
+      "name": "23 Nov 2025"
+     },
+     {
+      "id": "f9",
+      "name": "29 Nov 2025"
+     },
+     {
+      "id": "f8",
+      "name": "6 Dec 2025"
+     },
+     {
+      "id": "f7",
+      "name": "7 Dec 2025"
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025"
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025"
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025"
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025"
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025"
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "none",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "none",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     }
+    ],
+    "head": "Day",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   }
+  },
+  "less recorded": {
+   "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
+   "line": "XTWN · from 10 nm to the runway · 1 flight left out: no approach was recorded",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: the touchdown speed was not recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": {
+      "nm": 4.25,
+      "text": "your usual landing flaps"
+     },
+     "why": [
+      "Not drawn for tonight. Flaps: The value never changed all flight, so wayPoint can't trust it."
+     ]
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 3 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 nm on 3 of 4."
+     },
+     {
+      "icon": "arrow-down",
+      "name": "Gear down.",
+      "text": "usually at 6.5 nm."
+     },
+     {
+      "icon": "gauge",
+      "name": "Landing flaps.",
+      "text": "usually at 4.3 nm."
+     }
+    ]
+   },
+   "gates": {
+    "title": "Gates, last 7",
+    "say": "6 of 7 stable by 1,000 ft.",
+    "label": "Gates: stable at 1,000 ft on 6 of 7, stable at 500 ft on 6 of 7",
+    "flights": [
+     {
+      "id": "f6",
+      "name": "13 Dec 2025"
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025"
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025"
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025"
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025"
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     }
+    ],
+    "head": "Day",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   }
+  },
+  "one": {
+   "sub": "One approach so far. The next ones are drawn over it.",
+   "line": "XTWN · from 10 nm to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. 0 of 1 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 nm, flaps position 2 from 8.5 nm, flaps position 3 from 5 nm, flaps position 4 from 3.5 nm, gear down at 7.5 nm.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: no speed was recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": null,
+     "why": []
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 0 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 nm on 0 of 1."
+     },
+     {
+      "icon": "arrow-down",
+      "name": "Gear down.",
+      "text": "Tonight at 7.5 nm."
+     },
+     {
+      "icon": "gauge",
+      "name": "Landing flaps.",
+      "text": "Tonight at 3.5 nm."
+     },
+     {
+      "icon": "speed",
+      "name": "Speed.",
+      "text": "Tonight settled by 3.5 nm."
+     }
+    ]
+   },
+   "gates": {
+    "title": "Gates",
+    "say": "1 of 1 stable by 1,000 ft.",
+    "label": "Gates: stable at 1,000 ft on 1 of 1, stable at 500 ft on 1 of 1",
+    "flights": [
+     {
+      "id": "f0",
+      "name": "10 Jan"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes"
+      ]
+     }
+    ],
+    "head": "Day",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   }
+  },
+  "nothing": {
+   "sub": "One approach so far. The next ones are drawn over it.",
+   "line": "XTWN · from 10 nm to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. Configuration, Tonight: not recorded.",
+    "height": {
+     "say": null,
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: the touchdown speed was not recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": null,
+     "why": [
+      "Not drawn for tonight. Flaps: The recording has a gap. Gear: The recording has a gap."
+     ]
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 0 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": []
+   },
+   "gates": {
+    "title": "Gates, last 20",
+    "say": "11 of 16 stable by 1,000 ft. 4 not recorded.",
+    "label": "Gates: stable at 1,000 ft on 11 of 16, stable at 500 ft on 12 of 16",
+    "flights": [
+     {
+      "id": "f19",
+      "name": "18 Oct 2025"
+     },
+     {
+      "id": "f18",
+      "name": "20 Oct 2025"
+     },
+     {
+      "id": "f17",
+      "name": "25 Oct 2025"
+     },
+     {
+      "id": "f16",
+      "name": "1 Nov 2025"
+     },
+     {
+      "id": "f15",
+      "name": "2 Nov 2025"
+     },
+     {
+      "id": "f14",
+      "name": "8 Nov 2025"
+     },
+     {
+      "id": "f13",
+      "name": "9 Nov 2025"
+     },
+     {
+      "id": "f12",
+      "name": "15 Nov 2025"
+     },
+     {
+      "id": "f11",
+      "name": "21 Nov 2025"
+     },
+     {
+      "id": "f10",
+      "name": "23 Nov 2025"
+     },
+     {
+      "id": "f9",
+      "name": "29 Nov 2025"
+     },
+     {
+      "id": "f8",
+      "name": "6 Dec 2025"
+     },
+     {
+      "id": "f7",
+      "name": "7 Dec 2025"
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025"
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025"
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025"
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025"
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025"
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "none",
+       "none",
+       "none",
+       "not",
+       "not",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "none"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "none",
+       "not",
+       "yes",
+       "none",
+       "not",
+       "yes",
+       "none",
+       "not",
+       "yes",
+       "none"
+      ]
+     }
+    ],
+    "head": "Day",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "stale": false
+     }
+    }
+   }
+  },
+  "none": {
+   "sub": null,
+   "line": "from 10 nm to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "none": "Your approaches show here after your first landing. 2 flights without a recorded approach."
+  },
+  "reading": {
+   "sub": null,
+   "line": "from 10 nm to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "reading": "Reading your approaches…"
+  },
+  "unread": {
+   "sub": null,
+   "line": "from 10 nm to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Method insights 1, scores draft 2.",
+     "stale": false
+    }
+   },
+   "unread": "wayPoint can't read the flight file."
+  }
+ }
+}

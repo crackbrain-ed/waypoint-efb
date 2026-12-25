@@ -15,11 +15,20 @@
   .wl-page-insights__sub { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-control); }
   .wl-page-insights__empty { display: grid; align-items: end; min-height: var(--wl-size-stops); padding-bottom: var(--wl-space-3); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); color: var(--wl-color-muted); }
   .wl-page-insights__coming { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-4); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-color-rule); }
+  /* Approach in depth: the drawing, and beside it what it shows and the gates. */
+  .wl-page-insights__lanes { grid-column: span 8; min-width: 0; }
+  .wl-page-insights__beside { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-8); }
+  .wl-page-insights__read { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--wl-space-3); padding: var(--wl-space-2) 0; font: var(--wl-type-control); }
+  @media (max-width: 1160px) {
+    .wl-page-insights__lanes, .wl-page-insights__beside { grid-column: 1 / -1; }
+    .wl-page-insights__beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-8) var(--wl-space-10); }
+  }
   @media (max-width: 1160px) { .wl-page-insights__last { column-gap: var(--wl-space-5); } .wl-page-insights__small { grid-template-columns: repeat(2, auto); } }
   @media (max-width: 700px) {
     .wl-page-insights__last { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-6); }
     .wl-page-insights__landing, .wl-page-insights__score { grid-column: 1; }
     .wl-page-insights__foot { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+    .wl-page-insights__beside { grid-template-columns: minmax(0, 1fr); }
     .wl-page-insights__notes { grid-auto-flow: row; }
   }
 }
