@@ -81,8 +81,10 @@ async function pressAll() {
     const there = await page.evaluate(`(() => { const e = ${inPage}[${i}]; e?.click(); return !!e; })()`);
     if (!there) { problems.push(`${name} is gone after a press`); break; }
     pressed++;
-    await sleep(100);
-    if (!await page.evaluate(`${question}?.closest('[role="dialog"]').textContent.includes("This opens on your PC's screen. It can cover the sim.")`)) { problems.push(`${name} doesn't ask first`); continue; }
+    // On a busy PC the question takes a moment.
+    const asks = () => page.evaluate(`!!${question}?.closest('[role="dialog"]').textContent.includes("This opens on your PC's screen. It can cover the sim.")`);
+    for (let n = 0; n < 20 && !await asks(); n++) await sleep(100);
+    if (!await asks()) { problems.push(`${name} doesn't ask first`); continue; }
     if (!i) problems.push(...await small(`${question}.closest('[role="dialog"]').querySelectorAll('button')`));
     const yes = i === 0;
     await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(yes ? 'Open on the PC' : 'Not now')}).click()`);
