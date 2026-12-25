@@ -52,7 +52,7 @@ const Boxes = ({ chosen, open }: { chosen?: boolean; open?: boolean }) => <>
   <Box label="Aircraft" value="XX-AAA" second="XTWN" /><Box label="Off blocks" value="10:03Z" /><Box label="Network" value="Online" icon="globe" />
 </>;
 const Under = ({ facts }: { facts?: string }) => (
-  <div className="wl-set-by">{facts && <p>Set by Example Air: <b className="wl-set-by__facts">{facts}</b></p>}<Button kind="link" {...press}>Events</Button></div>
+  <div className="wl-set-by" style={{ gridColumn: '1 / -1' }}>{facts && <p>Set by Example Air: <b className="wl-set-by__facts">{facts}</b></p>}<Button kind="link" {...press}>Events</Button></div>
 );
 
 /** The stops before the flight as they hang in the band, or the line of a flight in its middle. */

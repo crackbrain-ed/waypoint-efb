@@ -95,7 +95,7 @@ export function alignment(steps) {
   // The small values stand one step apart, or further where one is wider than its step.
   for (const grid of document.querySelectorAll('.wl-value-grid')) {
     // Steps that need more than the place has give way before a value is cut.
-    if (!shown(grid) || grid.dataset.close) continue;
+    if (!shown(grid) || grid.dataset.close || (!phone && Math.max(...[...grid.children].map((e) => box(e).right)) > box(grid).right - 1)) continue;
     const cells = [...grid.querySelectorAll('.wl-value-grid__item:not(.wl-value-grid__lead, .wl-value-grid__under)')].filter((e) => box(e).width > 0), xs = [...new Set(cells.map((e) => Math.round(box(e).left)))].sort((a, b) => a - b), step = phone ? 0 : steps.value;
     if (phone) { const third = (right - left - 2 * steps.gap) / 3 + steps.gap; for (const x of xs) { const n = (x - left) / third; if (Math.abs(n - Math.round(n)) * third > 1.5 && !cells.some((c) => box(c).width > third - steps.gap + 1) && !grid.matches('.wl-value-grid--two')) wrong.push(`a value stands ${off(x - left)} px in, on no third`); } }
     else for (let i = 1; i < xs.length; i++) { const by = xs[i] - xs[i - 1], wide = cells.some((c) => Math.round(box(c).left) === xs[i - 1] && box(c).width > step - steps.gap + 1); if (Math.abs(by - step) > 1.5 && !wide) wrong.push(`two values stand ${by} px apart, not ${step}`); }

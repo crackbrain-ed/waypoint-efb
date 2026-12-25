@@ -174,6 +174,9 @@ const WAYS: Ends[] = [{ left: true, right: 'words' }, { left: true, right: 'ring
 function keeps(was: Layout, now: Layout, hanging: Hanging | null): boolean {
   const said = (l: Layout) => l.stops.filter((s) => s.look !== 'dot'), has = said(now), lost = said(was).filter((s) => !has.some((n) => n.stop.id === s.stop.id));
   if (lost.some((s) => s.stop.state !== 'done') || has.length < said(was).length) return false;
+  // Words that found no free place lie on something: never on more than before.
+  const covers = ({ taken }: Layout) => taken.reduce((n, a, i) => n + taken.slice(i + 1).filter((b) => meet(a, b)).length, 0);
+  if (covers(now) > covers(was)) return false;
   // A point can be pressed too.
   if (was.stops.some((s) => s.stop.state !== 'done' && !now.stops.some((n) => n.stop.id === s.stop.id))) return false;
   const words = (l: Layout) => [...l.sectors.map((s) => `${s.mark.at} ${s.mark.label} ${s.frequency} ${s.likely}`), ...[...l.stretches.keys()].map(String), ...l.points.map((p) => `${p.mark.at} ${p.words !== null}`), `away ${l.away !== null}`], all = words(now);
