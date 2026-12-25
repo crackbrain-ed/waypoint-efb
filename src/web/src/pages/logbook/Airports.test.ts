@@ -137,6 +137,22 @@ test("risk 5: another network's name stands in the sentences, and a plain word w
   assert.doesNotMatch(renamed, /VATSIM/);
 });
 
+test('the names of the services come after the page: the airports and one airport say them then', async () => {
+  learn(null);
+  const { page, end } = await openAirports(airportsViews.full()), text = () => page.text('[role="tabpanel"]');
+  assert.doesNotMatch(text(), /VATSIM/);
+  act(() => learn(wholeCatalogue()));
+  assert.match(text(), /imported from VATSIM/);
+  act(() => learn(null));
+  act(() => page.all<HTMLElement>('[data-press="ap.open"]')[0]!.click());
+  await until(() => page.all('[data-v="ap.one"]').length > 0);
+  assert.match(text(), /imported from/);
+  assert.doesNotMatch(text(), /VATSIM/);
+  act(() => learn(wholeCatalogue()));
+  assert.match(text(), /imported from VATSIM/);
+  end();
+});
+
 test('a name from the list of airports is drawn as text', async () => {
   const { airportNames } = await source('/src/airports.ts') as typeof import('../../airports.ts');
   const { page, end } = await openAirports(airportsViews.full());
