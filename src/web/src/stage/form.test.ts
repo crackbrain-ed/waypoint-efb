@@ -46,11 +46,12 @@ test('risk 8: the model holds no name on a device, even if the setup had one', (
   assert.deepEqual(fromSetup(null, 'pc'), { name: null, apps: null });
 });
 
-test('risk 2: the network a pilot chose or flew last stays, any other is Offline', () => {
-  const both = { airline: true, planned: true }, nets = (draft: object, featured: string | null) => { const d = neverByItself({ ...emptyDraft, ...draft } as never, featured, both); return [d.nets.airline, d.nets.planned]; };
+test('risk 2: before the first flight the network is Offline until it is chosen; after one the draft is as it was', () => {
+  const both = { airline: true, planned: true }, nets = (draft: object, featured: string | null) => { const d = neverByItself({ ...emptyDraft, ...draft } as never, featured, both); return [d.nets?.airline, d.nets?.planned]; };
   assert.deepEqual(nets({}, null), [false, false]);
-  assert.deepEqual(nets({ nets: { planned: true } }, null), [false, true]);
-  assert.deepEqual(nets({}, 'vamsysVatsim'), [undefined, false]);
+  // Chosen for one way, it is the choice for the other too.
+  assert.deepEqual(nets({ nets: { planned: true } }, null), [true, true]);
+  assert.deepEqual(nets({}, 'vamsysVatsim'), [undefined, undefined]);
 });
 
 test('a route flown before is told from an airport', () => {

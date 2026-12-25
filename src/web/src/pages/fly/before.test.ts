@@ -343,6 +343,148 @@ test('"Fly on from here" of the debrief arrives here: from where the aircraft st
 
 test('what became of a switch of the airline is said, also beside "Ready."', async () => {
   const view = { ...whole('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'notPressed', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never }) }, b = await openBefore(view);
-  assert.match(b.said(), /^Ready\. wayPoint could not make the press in vAMSYS/);
+  assert.match(b.said(), /^wayPoint could not make the press in vAMSYS\. Nothing was pressed\..*Ready\./);
+  assert.equal(b.page.find('.wl-app-shell__stage .wl-sentence').getAttribute('data-tone'), 'failed');
+  assert.ok(dispatch(b) && !dispatch(b).disabled);
   b.end();
+});
+
+const sw = (at: string, name = 'Sample Wings') => airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at, name }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never });
+const urls = (b: Open, end: string) => b.asked().filter((u) => u.endsWith(end)).length;
+
+test('the outcome of a switch never goes unsaid, and "Open the window" is there where today has it', async () => {
+  const plain = await openBefore({ ...whole('vamsysVatsim'), lists: sw('done') });
+  assert.match(plain.said(), /^Ready\. vAMSYS now has you at Sample Wings\./);
+  assert.equal(plain.page.all('[data-press="fly.airline.choose"]').length, 0);
+  plain.end();
+  for (const at of ['unreadable', 'signedOut', 'chooseInWindow', 'notPressed']) for (const other of [false, true]) {
+    // Beside a sentence of its own, too: a plugin that is off, and an airport without a flight.
+    const view = { ...whole('vamsysVatsim'), lists: sw(at) }, b = await openBefore(other ? switchedOff(view, ['vatsim']) : view);
+    assert.match(b.page.find('.wl-app-shell__stage').textContent!, /Nothing was pressed|Choose it in the window/, at);
+    if (other) assert.match(b.said(), /This flight needs VATSIM, which is off\./);
+    const open = b.page.all('[data-press="fly.airline.choose"]');
+    assert.deepEqual(open.map((e) => e.textContent), ['Open the window'], at);
+    b.page.click(open[0]);
+    await tick();
+    assert.deepEqual([urls(b, '/api/airline/choose'), b.starts().length], [1, 0]);
+    b.end();
+  }
+});
+
+test('signed out of the planner or the network: it says so with "Sign in", which opens that sign-in and starts nothing', async () => {
+  for (const [site, way, name] of [['simbrief', 'simbriefOffline', 'SimBrief'], ['vatsim', 'vamsysVatsim', 'VATSIM']] as const) for (const device of [undefined, true] as const) {
+    const view = { ...whole(way), device };
+    view.snapshot.sessions![site] = 'signedOut';
+    const b = await openBefore(view);
+    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You are signed out of ${name}\\.`));
+    b.page.click(b.of('fly.signIn'));
+    await tick();
+    assert.deepEqual([urls(b, `/api/sessions/${site}/sign-in`), b.starts().length], [1, 0]);
+    assert.ok(!dispatch(b).disabled);
+    b.end();
+  }
+});
+
+test('while the flights are read "Show the window" shows it', async () => {
+  const b = await openBefore({ ...beforeViews.first(), lists: airlineLists({ at: 'reading' }) });
+  b.page.click(b.of('fly.lists.show'));
+  await tick();
+  assert.deepEqual([urls(b, '/api/airline/show'), b.starts().length], [1, 0]);
+  b.end();
+});
+
+test('a reading that brought nothing is said beside the older flights, with "Read again" where it helps', async () => {
+  const view = (at: string, more = {}) => ({ ...beforeViews.first(), lists: airlineLists({ at: at as never, ...more }) });
+  for (const [at, says, again, more] of [['noAnswer', 'vAMSYS did not answer.', 1, {}], ['noWindow', "wayPoint can't open its window on this PC.", 0, {}], ['unreadable', "wayPoint can't read this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
+    const b = await openBefore(view(at, more)), under = b.page.find('.wl-page-before__under').textContent!;
+    assert.equal(under.includes(`${says} These are the flights from before.`), says !== null, `${at}: ${under}`);
+    assert.equal(b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length, again, at);
+    assert.equal(b.page.all('.wl-where-to__idea').length, 3, 'the older flights stay');
+    b.page.click(b.boxOf('fly.lists.aircraft'));
+    await tick();
+    if (says) assert.ok(document.body.textContent!.split(says).length > 2, `${at}: also in the open list`);
+    b.end();
+  }
+});
+
+test('only an airport the directory holds is taken: ROME is none, and nothing goes out with it', async () => {
+  for (const way of ['simbriefOffline', 'justFly', 'vamsysVatsim'] as const) {
+    const b = await openBefore({ ...before(way), where: 'ROME' });
+    await tick(); await tick();
+    assert.match(b.said(), /wayPoint knows no airport ROME\./, way);
+    assert.equal(dispatch(b), undefined);
+    assert.equal(b.page.all('.wl-where-to__field').length, 1, 'where to stays open');
+    write(b.of('fly.pick.where') as HTMLInputElement, 'ROM');
+    await tick();
+    assert.doesNotMatch(b.said(), /ROME/);
+    if (way !== 'vamsysVatsim') {
+      write(b.of('fly.pick.where') as HTMLInputElement, 'XEXB');
+      await tick(); await tick();
+      assert.equal(b.value('fly.pick.to'), 'XEXB');
+    }
+    assert.equal(b.starts().length, 0);
+    b.end();
+  }
+});
+
+/** The page with a report that was not seen as sent, or without: the page of today stands in, or the form. */
+const unsent = (view: BeforeView, on: boolean) => Object.assign(structuredClone(view.snapshot), { lists: { version: 'v1', at: 'ready' }, unsentReport: on ? 'XAMPLE1' : undefined });
+const todays = (b: Open) => b.page.all('.wl-page-around__today .wp-app').length;
+
+test('the form and the page of today that stands in for a case are one form: one look at the sign-in, one reading, the same draft', async () => {
+  Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true });
+  const view = whole('vamsysVatsim'), b = await openBefore({ ...view, snapshot: unsent(view, true) });
+  assert.equal(todays(b), 1);
+  assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
+  b.page.update(unsent(view, false));
+  await tick(); await tick();
+  assert.equal(todays(b), 0);
+  assert.deepEqual([net(b), b.value('fly.lists.aircraft'), b.value('fly.pick.craft').slice(0, 6)], [['VATSIM'], 'XAMPLE1', 'XX-AAA']);
+  await b.take('fly.pick.way', 'My own route');
+  assert.deepEqual(net(b), ['VATSIM'], 'as on the page of today, which has the network of who has one');
+  b.page.update(unsent(view, true));
+  await tick(); await tick();
+  assert.equal(todays(b), 1);
+  assert.match(b.page.find('.wl-page-around__today').textContent!, /NetworkVATSIM/);
+  assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
+  b.end();
+});
+
+test('while a Dispatch runs the page does not change, and a second one can not be pressed', async () => {
+  for (const first of [false, true]) {
+    const view = whole('simbriefOffline'), b = await openBefore({ ...view, snapshot: unsent(view, first) }), go = () => b.page.all<HTMLButtonElement>('button').filter((e) => /^Dispatch/.test(e.textContent!.trim()));
+    b.page.click(go()[0]);
+    await tick();
+    assert.equal(b.starts().length, 1);
+    b.page.update(unsent(view, !first));
+    await tick(); await tick();
+    assert.equal(todays(b), first ? 1 : 0, 'the page it was pressed on');
+    for (const again of go()) b.page.click(again);
+    await tick();
+    assert.equal(b.starts().length, 1);
+    await b.sent.find((x) => x.url === '/api/flights')!.answer({ error: { message: 'Not now.', code: 'x' } }, 409);
+    await tick(); await tick();
+    assert.equal(todays(b), first ? 0 : 1, 'refused: now it does');
+    assert.match(document.body.textContent!, /Not now\./);
+    b.end();
+  }
+});
+
+test('where the two airports came from is said, and when the plan was read', async () => {
+  const under = (b: Open) => b.page.find('.wl-page-before__under').textContent!;
+  const kept = await openBefore(whole('simbriefOffline'));
+  assert.match(under(kept), /XEXA is .*, XEXB is from the flight you cancelled\./);
+  kept.end();
+  const typed = await openBefore({ ...before('simbriefOffline'), where: 'XEXD' });
+  await tick(); await tick();
+  assert.match(under(typed), /XEXA is where your aircraft stands, XEXD is typed by you\./);
+  typed.end();
+  const flown = await openBefore(before('simbriefOffline'));
+  flown.page.click(flown.page.all('.wl-where-to__idea')[0]);
+  await tick(); await tick();
+  assert.match(under(flown), /XEXB is from a flight before\./);
+  flown.end();
+  const plan = await openBefore(beforeViews.plan());
+  assert.match(under(plan), /Your plan XEXA to XEXB, made 09:12Z, .*, read 09:49Z\./);
+  plan.end();
 });

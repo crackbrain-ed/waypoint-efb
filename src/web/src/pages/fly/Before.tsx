@@ -5,6 +5,7 @@ import { useAirport } from '../../airports.ts';
 import type { FormBox, FormLine } from '../../stage/form.ts';
 import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
+import { HeldFly } from '../../startView.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Greeting } from '../../ui/base/Greeting.tsx';
@@ -68,12 +69,13 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
-          actions: (dispatch || way) && !alone && <>
+          actions: ((dispatch || way) && !alone || form.more.length > 0) && <>
             {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={held.dispatch}>Dispatch</Button>}
-            {on}
+            {!alone && on}
+            {form.more.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={() => held.press(l.press)}>{l.text}</Button>)}
           </>,
           boxes: <>
-            {form.boxes.map((box) => <Box key={box.id} box={box} held={held} />)}
+            {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Box box={box} held={held} /></div> : <Box key={box.id} box={box} held={held} />))}
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options as [Option, Option]} value={nets.value} disabled={nets.disabled} onPick={held.network} /></div>}
           </>,
           set: (
@@ -98,5 +100,5 @@ export default function Before(props: PageProps) {
   // The names in its sentences come with the catalogue, after the first picture.
   useTools();
   const held = useBefore(props);
-  return held.today ? props.today : <Form held={held} props={props} />;
+  return held.today ? <HeldFly.Provider value={held.fly}>{props.today}</HeldFly.Provider> : <Form held={held} props={props} />;
 }

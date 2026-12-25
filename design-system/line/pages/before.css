@@ -1,5 +1,6 @@
 /* The page before a flight: the network beside the boxes, and the lines under them. The boxes and their places are the library's. */
 @layer wl-pages {
+  .wl-page-before__way { display: grid; }
   .wl-page-before__net { display: grid; align-content: center; justify-items: start; }
   .wl-page-before__ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 6), max-content)); align-items: center; justify-items: start; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
@@ -11,4 +12,6 @@
     .wl-page-before__under { grid-template-columns: repeat(2, minmax(0, max-content)); }
     .wl-page-before__set, .wl-page-before__line[data-said="true"] { grid-column: 1 / -1; }
   }
+  /* With the network under them the boxes fill their rows, and the way to fly has room for its name. */
+  @media (max-width: 700px) { .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; } }
 }

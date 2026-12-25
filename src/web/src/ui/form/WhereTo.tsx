@@ -9,8 +9,8 @@ export interface WhereToProps {
   label: string;
   wire?: string;
   press: string;
-  /** Four letters are there: an airport's code, and nothing else is ever given. */
-  onCode: (code: string) => void;
+  /** Four letters are there, or one of the airports beside the field was pressed (`offered`). Nothing else is ever given. */
+  onCode: (code: string, offered: boolean) => void;
   /** It is changed again. */
   onChange?: () => void;
   /** Airports that can be taken with one press. */
@@ -26,7 +26,7 @@ export function WhereTo({ before, hint, label, wire, press, onCode, onChange, id
     const now = typed.trim().toUpperCase();
     if (now === text || !CODE.test(now)) return;
     setText(now);
-    if (now.length === LETTERS) onCode(now);
+    if (now.length === LETTERS) onCode(now, false);
     else onChange?.();
   };
   return (
@@ -38,7 +38,7 @@ export function WhereTo({ before, hint, label, wire, press, onCode, onChange, id
       {ideas && ideas.codes.length > 0 && (
         <div className="wl-where-to__ideas" role="group" aria-label={ideas.label} data-v={ideas.wire}>
           <span className="wl-where-to__label">{ideas.label}</span>
-          <span className="wl-where-to__codes">{ideas.codes.map((code) => <button type="button" className="wl-where-to__idea" key={code} data-press={press} aria-label={ideas.name(code)} onClick={() => onCode(code)}>{code}</button>)}</span>
+          <span className="wl-where-to__codes">{ideas.codes.map((code) => <button type="button" className="wl-where-to__idea" key={code} data-press={press} aria-label={ideas.name(code)} onClick={() => onCode(code, true)}>{code}</button>)}</span>
         </div>
       )}
     </div>

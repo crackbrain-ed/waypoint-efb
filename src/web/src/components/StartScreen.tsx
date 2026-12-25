@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { sameRow } from '../airlineRows.ts';
 import { airportLine, airportNames } from '../airports.ts';
 import type { ListCalls, PlanPost, StartRequest } from '../answer.ts';
@@ -13,6 +13,7 @@ import { SITE } from '../oldNames.ts';
 import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
+import { HeldFly } from '../startView.ts';
 import { bookLine, flyLines, hints } from '../tips.ts';
 import { toolNames } from '../tools.ts';
 import { usePageBanners } from '../useClosing.ts';
@@ -587,13 +588,20 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
 const stepWords = (steps: ChainStep[]) => `${steps.map((s, i) => (i ? s.name.toLowerCase() : s.name)).join(', ')}.`;
 
 /** Fly: how you fly on top, what there is to pick from on the left, and the pass with Dispatch on the right. What it does is in useFly.ts. */
-export function StartScreen({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, onOpen, plan: planPost, draft, change, ...calls }: SetupCalls & {
+interface StartProps extends SetupCalls {
   snapshot: Snapshot; lost: boolean; start: (typed: StartRequest) => Promise<void>; onOpen: (flightId: string) => void;
   plan: (flightId: string, what: PlanPost) => Promise<void>;
   signIn: (site: SessionSite) => Promise<void>; checkSessions: () => Promise<void>; checkPlan: () => Promise<void>; lists: ListCalls;
   draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
-}) {
-  const fly = useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, draft, change });
+}
+/** The form is its own, or the one of the new page it stands in for. */
+export function StartScreen(props: StartProps) {
+  const held = useContext(HeldFly);
+  return held ? <StartPage {...props} fly={held} /> : <OwnStart {...props} />;
+}
+const OwnStart = (props: StartProps) => <StartPage {...props} fly={useFly(props)} />;
+
+function StartPage({ fly, snapshot, lost, onOpen, plan: planPost, draft, ...calls }: StartProps & { fly: Fly }) {
   const {
     go, setup, offer, scenario, kind, airline, online, lacks, identity, airlineOut, row, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, plan, airframe, typed, fields,
     typedType, byPlan, from, to, same, registration, type, callsign, departure, hhmm, chosen, missingSlot, bar, signedOut, disabled, busy, send, sign, wrong,

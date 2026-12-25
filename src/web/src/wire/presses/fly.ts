@@ -30,16 +30,16 @@ export const fly = {
   'fly.dispatch': { on: 'Button "Dispatch"', does: 'start the flight', who: 'all', opens: 'may', snapshot: true, works: 'act.book', send: (typed: StartRequest) => postStart(typed) },
   'fly.checkPlan': { on: 'Link "Plan already made?"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan() },
   'fly.sessions': { on: 'The first screen, once a visit', does: 'look whether the pilot is signed in', who: 'all', snapshot: true, works: 'act.sessions', send: () => postCheckSessions() },
-  'fly.signIn': { on: 'Button "Sign in"', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site), until: 'E9b' },
+  'fly.signIn': { on: 'Button "Sign in"', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site) },
   'fly.lists.read': { on: 'Opening the flight list; "Read again"', does: "read the airline's lists", who: 'all', works: 'act.lists', send: ({ again }: { again: boolean }) => lists.read(again) },
   'fly.lists.aircraft': {
     on: 'Choosing a flight', does: 'read its aircraft', who: 'all', works: 'act.lists', newest: true,
     each: ({ to, callsign, departs }: { to: string; callsign: string | null; departs: string | null; version: string }) => JSON.stringify([to, callsign, departs]),
     send: ({ to, callsign, departs, version }: { to: string; callsign: string | null; departs: string | null; version: string }) => lists.aircraft(to, callsign, departs, version),
   },
-  'fly.lists.show': { on: "The button that opens the airline's site", does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show(), until: 'E9b' },
+  'fly.lists.show': { on: 'Link "Show the window" while the flights are read', does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show() },
   'fly.airline.open': { on: "The link that changes it at the airline's site", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open(), until: 'E9b' },
-  'fly.airline.choose': { on: 'Option "Another airline"', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
+  'fly.airline.choose': { on: '"Open the window", where a switch of the airline needs the pilot', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
   // The map has no window here. The core marks the route as one that opens a window, so the tablet asks.
   'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name) },
   // As fly.airline.switch. "It did not go through" opens nothing.

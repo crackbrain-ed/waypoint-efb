@@ -36,7 +36,7 @@ interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
     first: boolean; greets: boolean; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string } | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
-    dispatch: { opens: string | null; busy: boolean; disabled: boolean } | null; way: { press: string; text: string } | null; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
+    dispatch: { opens: string | null; busy: boolean; disabled: boolean } | null; way: { press: string; text: string } | null; more: { press: string; text: string }[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; between: { nm: string | null; time: string | null } | null; airports: Airport[];
 }
@@ -64,12 +64,13 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" onCode={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
             : <ValueGrid lead={<LeadValue word wire="pre.to" figure={`${form.from ?? ''} to ${form.to}`.trim()} />} />}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : said),
-          actions: (dispatch || way) && !alone && <>
+          actions: ((dispatch || way) && !alone || form.more.length > 0) && <>
             {dispatch && <Button kind={dispatch.opens ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
-            {on}
+            {!alone && on}
+            {form.more.map((l) => <Button key={l.press} kind="link" press={l.press} onPress={none}>{l.text}</Button>)}
           </>,
           boxes: <>
-            {form.boxes.map((box) => <Drawing key={box.id} box={box} />)}
+            {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
           </>,
           set: (
