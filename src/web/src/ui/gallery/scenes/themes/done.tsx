@@ -23,7 +23,7 @@ export default function Scene({ view }: { view?: string }) {
         </ValueGrid>
       ),
       sentence: <Sentence>Good landing, on time. Next time, start down 4 min earlier.</Sentence>, actions: <Button kind="quiet" icon="route-plane" {...press}>Fly on from here</Button>,
-      line: <InPage {...STAGES.done}>{light(time, landing(time))}</InPage>,
+      line: <InPage {...STAGES.done}>{light(time, landing(time), false)}</InPage>,
     })} />
   );
 }

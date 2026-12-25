@@ -11,7 +11,7 @@ import { checkStage, keptOf, Page, press, timeOf, TIMES } from '../../page.tsx';
 
 /** Cruise with everything at once: a warning ahead, who is online and who is not, seven values and the frequency. */
 export const views: string[] = TIMES;
-export const kept = keptOf({ day: [[1280, 800]], night: [[1280, 800]] });
+export const kept = keptOf();
 
 export default function Scene({ view }: { view?: string }) {
   const time = timeOf(view), arrival = landing(time);

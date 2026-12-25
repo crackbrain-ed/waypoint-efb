@@ -68,8 +68,8 @@ To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&t
 `gallery/scenes/themes/` holds the whole pages: the stages of a flight, Flows, Logbook and Settings, each at sunset (`low`), by `day` and at `night`. Every theme is looked at on them before it ships.
 
 - They stand in `Page` (`gallery/page.tsx`), the shell with its bands. A scene sets no size: what doesn't fit shows as a fault. `themes.test.ts` holds that.
-- `readable()` (`gallery/readable.ts`) measures every word against what is behind it: its own ground, or the sky at its height with a picture under it. Under 4.5 to 1 is a fault.
-- Kept are the sunset at 1280 x 800 and 390 x 844 in every theme, the cruise by day and at night, the open list, and Settings over a bright and a dark picture. The rest is measured in every run and not kept: it shows nothing new.
+- `readable()` (`gallery/readable.ts`) measures every word against what is behind it: its own ground, or the sky at its height with a picture under it. Under 4.5 to 1 is a fault. It does not count what is drawn behind a word: clouds, rain, a city, the line, a chart. Those are looked at in the pictures.
+- Kept are the sunset at 1280 x 800 and 390 x 844 in every theme, and the open list. The rest is measured in every run and not kept: it shows nothing new.
 - A new theme goes into `tokens.css` and into the run; the test then asks for its pictures.
 
 ## Pictures

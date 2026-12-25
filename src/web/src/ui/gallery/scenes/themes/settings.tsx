@@ -21,7 +21,7 @@ const BEHIND: Record<string, { src: string; name: string; most: { dark: number; 
   bright: { src: bright, name: 'Snow', most: { dark: 5, light: 60 } }, dark: { src: dark, name: 'Night', most: { dark: 60, light: 20 } },
 };
 export const views = [...TIMES, ...Object.keys(BEHIND)];
-export const kept = { ...keptOf(), bright: [[1280, 800]] as [number, number][], dark: [[1280, 800]] as [number, number][] };
+export const kept = { ...keptOf(), bright: [], dark: [] };
 
 export default function Scene({ view = 'low' }: { view?: string }) {
   const theme = document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark', behind = BEHIND[view], most = behind?.most[theme] ?? 60;

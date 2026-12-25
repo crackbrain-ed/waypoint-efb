@@ -13,10 +13,10 @@ export const call = (icon: string, name: string, figure: string, after: NonNulla
 const STARS: Record<Time, number> = { low: 0.3, day: 0, night: 1 };
 /** Where the sunset is on the line, and how far its words reach. */
 const SUNSET = 5.1, HALF = 46;
-/** Under the line: stars at night, the sunset where there is one, the wind above the highest stop's name, and the weather at the landing where it is in view. */
-export const light = (time: Time, landing?: Airport): NonNullable<LineProps['children']> => (view, steps) => {
+/** Under the line: stars at night, the sunset where there is one, the wind in the air, and the weather at the landing where it is in view. */
+export const light = (time: Time, landing?: Airport, wind = true): NonNullable<LineProps['children']> => (view, steps) => {
   const x = view.x(SUNSET), floor = steps && steps.left < x + HALF && steps.right > x - HALF ? steps.top : undefined;
-  return <Behind view={view} look={{ at: landing ?? DRY, sun: time === 'low' ? SUNSET : undefined, stars: STARS[time] }} move={false} high={Math.min(44, view.y(6) - 52 - 18 - 12)} floor={floor} />;
+  return <Behind view={view} look={{ at: landing ?? DRY, sun: time === 'low' ? SUNSET : undefined, stars: STARS[time] }} move={false} wind={wind} floor={floor} />;
 };
 
 /** One airport: the departure stands at the left, the arrival at the right. What the values say already is left out. */

@@ -4,7 +4,7 @@ import { Sentence } from '../../../base/Sentence.tsx';
 import { Value } from '../../../base/Value.tsx';
 import { ValueGrid } from '../../../base/ValueGrid.tsx';
 import type { LineStretch, View } from '../../../line/geometry.ts';
-import { WindArrow } from '../../../line/WindArrow.tsx';
+import { WindArrows, type WindOver } from '../../../line/WindArrow.tsx';
 import { AppShell } from '../../../shell/AppShell.tsx';
 import { Header } from '../../../shell/Header.tsx';
 import { NavRail } from '../../../shell/NavRail.tsx';
@@ -30,13 +30,15 @@ export const views = Object.keys(LOOKS);
 export const kept: [number, number][] = [[1392, 814], [390, 844]];
 
 /** The most arrows in one sky. */
-const ARROWS = 8;
-/** The light, the wind and the weather under the line. The arrows stand in a band so `high`, and there is none where it has no height. */
-export function Behind({ view: v, look: { at, sun, stars, old }, move = true, high = 44, floor }: { view: View; look: Pick<Look, 'at' | 'sun' | 'stars' | 'old'>; move?: boolean; high?: number; floor?: number }) {
-  const landing = v.x(11.5), arrows = high < 0 ? 0 : v.small ? ARROWS / 2 : ARROWS;
+const ARROWS = 12;
+/** A tailwind, measured as far as the aircraft flies here and planned after it. */
+const winds = (old = false): WindOver[] => [{ from: -1, to: 6, kt: -34, plan: false, old, label: 'Tailwind 34 kt' }, { from: 6, to: 13, kt: -22, plan: true, old: false, label: 'Tailwind 22 kt, plan' }];
+/** The light, the wind and the weather under the line. `wind`: whether there is one to show; not after the flight. */
+export function Behind({ view: v, look: { at, sun, stars, old }, move = true, wind = true, floor }: { view: View; look: Pick<Look, 'at' | 'sun' | 'stars' | 'old'>; move?: boolean; wind?: boolean; floor?: number }) {
+  const landing = v.x(11.5);
   return <>
     <SunMark width={v.width} height={v.height} at={sun === undefined ? null : { x: v.x(sun), y: v.y(sun) }} kind="sunset" time="Sunset 10:21Z" floor={floor} stars={stars} />
-    {Array.from({ length: arrows }, (_, i) => { const x = ((i + 0.6) / arrows) * v.width, ahead = x > v.width / 2; return <WindArrow key={i} sky={{ x, y: 18 + ((i * 0.618) % 1) * high, nth: i }} toDeg={ahead ? 80 : 96} kt={ahead ? 22 : 34} plan={ahead} old={old && !ahead} move={move} />; })}
+    {wind && <WindArrows winds={winds(old)} view={v} move={move} />}
     <Conditions {...at.weather} at={{ x: Math.min(landing, v.width - 60), y: v.y(11.5) + 90, scale: v.small ? 0.7 : 1 }} move={move} />
   </>;
 }

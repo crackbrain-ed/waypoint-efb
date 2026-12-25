@@ -59,7 +59,7 @@ function behind(one: Element, skies: () => Colour[]): Colour[] {
   return solid.map((from) => grounds.reduceRight((under, c) => over(c, under), from));
 }
 
-/** A sentence for each word with less than 4.5 to 1 to what is behind it. What can't be pressed now and what only a screen reader hears are left out. */
+/** A sentence for each word with less than 4.5 to 1 to what is behind it. Drawings behind a word (clouds, rain, a city, the line, a chart) are not counted. What can't be pressed now and what only a screen reader hears are left out. */
 export function readable(): string[] {
   const skies = sky(), wrong = new Set<string>();
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
