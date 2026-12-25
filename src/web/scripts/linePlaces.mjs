@@ -25,6 +25,7 @@ export const APART = [
   [/^flows\//, 'swapping, moving and adding programs is on the PC'], [/^first\/(apps?|device)$/, 'which programs are used is chosen on the PC'],
   [/^(settings|look)\//, 'the rows of the window, of phones, of backups, of updates and of own pictures say there that the PC changes them'],
   [/^lock/, 'the lock has its own keys in the tablet'],
+  [/^standing\/(newer|notThrough|byHand|ready|several)$/, 'an update of wayPoint is told on the PC'],
   [/^around\/(question|report-tablet)$/, 'the question before something opens on the PC, and what stands in place of the report, are in the tablet alone'],
 ];
 

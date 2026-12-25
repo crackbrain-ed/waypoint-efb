@@ -255,7 +255,7 @@ async function walkLine() {
   };
   await outside('the name of a controller', ['cruise', 'flying'], ({ told: { flight } }, text) => { flight.atc.here[0].name = text('controller'); });
   await outside('a VATSIM message', ['dispatch', 'talks'], ({ told: { flight } }, text) => { Object.assign(flight.messages.at(-1), { from: text('sender'), text: text('message') }); });
-  await outside('the weather', ['foot', 'metar'], ({ told: { flight } }, text) => { Object.assign(flight.weather.arrival, { source: null, text: null, report: null, why: text('weather') }); });
+  await outside('the weather', ['foot-list', ''], ({ told: { flight } }, text) => { Object.assign(flight.weather.arrival, { source: null, text: null, report: null, why: text('weather') }); });
   await outside('the airline and its flights', ['before', 'flights'], ({ answers }, text) => { Object.assign(answers['airline/'].flights[0], { operator: text('airline'), callsign: text('callsign') }); });
   await outside("an event's name", ['before', 'events'], ({ answers }, text) => { answers.events.airline.events[0].name = text('event'); });
 }

@@ -3,21 +3,16 @@
    States: recorded, not recorded, phone.
    Where: Logbook. */
 @layer wl-components {
-  .wl-flight-list { container: flight-list / inline-size; }
-  .wl-flight-list__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--wl-size-landing) var(--wl-size-icon); align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); font: var(--wl-type-control); overflow-wrap: break-word; }
+  .wl-flight-list__row { display: grid; grid-template-columns: minmax(var(--wl-size-box), 1fr) repeat(2, minmax(0, 1fr)) var(--wl-size-landing) var(--wl-size-icon); align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); font: var(--wl-type-control); overflow-wrap: break-word; }
   .wl-flight-list__row--opens:hover { background: var(--wl-color-raised); }
   .wl-flight-list__route, .wl-flight-list__figure { font: var(--wl-type-control-strong); }
   .wl-flight-list__rate { margin-left: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-flight-list__quiet { color: var(--wl-color-muted); }
   .wl-flight-list__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  /* The names of two airports have the most words. */
-  @container flight-list (max-width: 740px) { .wl-flight-list__row { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) var(--wl-size-landing) var(--wl-size-icon); } }
-  @container flight-list (max-width: 600px) {
-    .wl-flight-list__row { grid-template-columns: minmax(0, 1fr) auto var(--wl-size-icon-s); font: var(--wl-type-label); }
-    .wl-flight-list__route, .wl-flight-list__date, .wl-flight-list__aircraft { grid-column: 1; }
-    .wl-flight-list__date .wl-flight-list__under, .wl-flight-list__aircraft .wl-flight-list__under { display: inline; margin-left: var(--wl-space-2); }
-    .wl-flight-list__landing { grid-column: 2; grid-row: 1 / 4; align-self: start; text-align: right; white-space: nowrap; }
-    .wl-flight-list__go { grid-column: 3; grid-row: 1 / 4; }
-    .wl-flight-list__rate { display: block; margin-left: 0; }
-  }
+  .wl-flight-list[data-narrow] .wl-flight-list__row { grid-template-columns: minmax(0, 1fr) auto var(--wl-size-icon-s); font: var(--wl-type-label); }
+  .wl-flight-list[data-narrow] :is(.wl-flight-list__route, .wl-flight-list__date, .wl-flight-list__aircraft) { grid-column: 1; }
+  .wl-flight-list[data-narrow] :is(.wl-flight-list__date, .wl-flight-list__aircraft) .wl-flight-list__under { display: inline; margin-left: var(--wl-space-2); }
+  .wl-flight-list[data-narrow] .wl-flight-list__landing { grid-column: 2; grid-row: 1 / 4; align-self: start; text-align: right; white-space: nowrap; }
+  .wl-flight-list[data-narrow] .wl-flight-list__go { grid-column: 3; grid-row: 1 / 4; }
+  .wl-flight-list[data-narrow] .wl-flight-list__rate { display: block; margin-left: 0; }
 }

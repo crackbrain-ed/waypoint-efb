@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { click, createElement as h, draw, part } from '../../testing/ui.ts';
+import { click, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
 const FlightList = await part('data/FlightList');
 const flight = { id: '1', route: 'XEXA to XEXB', date: '2 Jan', aircraft: 'Example Twinjet', figure: '1.24 G', rate: '150 ft/min, good', recorded: true, opens: true };
@@ -23,4 +23,10 @@ test('a landing that was not recorded says so and has no figure; a flight withou
   const { place, find } = draw(h(FlightList, { press: 'flight', onOpen: () => {}, rows: [{ ...flight, figure: 'Not recorded', rate: undefined, recorded: false, opens: false, mark: 'Imported' }] }));
   assert.deepEqual([place.querySelector('button'), place.querySelector('.wl-flight-list__figure')], [null, null]);
   assert.deepEqual([find('.wl-flight-list__landing').textContent, find('.wl-flight-list__route').textContent], ['Not recorded', 'XEXA to XEXBImported']);
+});
+
+test('in a narrow place, on a phone or in half a page, the day stands under the route; a wide one has columns', () => {
+  const list = h(FlightList, { press: 'flight', onOpen: () => {}, rows: [flight] }), own = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  const narrow = (width: number) => { Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => width }); return draw(list).find('ul').hasAttribute('data-narrow'); };
+  try { assert.deepEqual([390, 493, 600, 601, 1200].map(narrow), [true, true, true, false, false]); } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', own); }
 });
