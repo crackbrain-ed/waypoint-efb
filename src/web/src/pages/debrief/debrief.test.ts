@@ -4,10 +4,10 @@ import { after, test } from 'node:test';
 import { act, close, document, media, pageTools, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews, whole } from '../../testing/debriefViews.ts';
-import { tick } from '../../testing/line.ts';
+import { openLine, tick } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
-import { loadDebrief } from '../../testing/snapshots.ts';
+import { load, loadDebrief } from '../../testing/snapshots.ts';
 
 after(close);
 const press = (page: Page, id: string) => page.all(`[data-press="${id}"]`);
@@ -170,4 +170,18 @@ test("the pilot's own word stands in the list of the report; on a phone it asks 
     end();
   }
   media.phone = false;
+});
+
+test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {
+  const { page, sent, end } = await openLine(load('start-recent'), { debrief: async () => whole() });
+  page.click(page.button('Fly'));
+  await settle();
+  page.click(page.all('.fx-recent__item')[0]);
+  for (let i = 0; i < 100 && !press(page, 'deb.back').length; i++) await settle();
+  for (const id of ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop']) assert.equal(press(page, id).length, 0, id);
+  page.click(press(page, 'deb.back')[0]);
+  await settle();
+  assert.ok(page.all('.fx-recent__item').length > 0);
+  assert.equal(sent.length, 0);
+  end();
 });
