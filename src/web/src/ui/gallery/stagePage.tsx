@@ -5,6 +5,7 @@ import { MoreList, type MoreRow } from '../base/MoreList.tsx';
 import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
+import type { StripApp } from '../data/AppStrip.tsx';
 import type { LinePicture } from '../line/geometry.ts';
 import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
@@ -37,6 +38,8 @@ export interface Drawn {
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
   steps?: Record<'wide' | 'phone', UnderStop | null>;
+  /** The signs of the apps under Start. */
+  apps?: StripApp[];
   moves?: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null; work: boolean } | null;
   route?: number;
   values: ValueProps[];
@@ -66,16 +69,19 @@ export interface Drawn {
 
 type StepOf = StepsUnderProps['steps'][number];
 type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: (Omit<StepOf, 'press'> & { press?: { press: string; label: string; icon?: string | null; disabled: boolean } })[] };
-const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped' }, turn: 'Your turn', all: 'All steps' };
-function hung(under: UnderStop | null | undefined): LineProps['steps'] {
+const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
+const appWords: typeof stepWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
+const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
+function hung(under: UnderStop | null | undefined, act?: string): LineProps['steps'] {
   if (!under) return null;
   const { all, steps, ...rest } = under;
-  return { ...rest, words: stepWords, steps: steps.map(({ press, ...s }) => ({ ...s, ...(press && { press: { id: press.press, label: press.label, icon: press.icon ?? undefined, disabled: press.disabled, run: () => {} } }) })), ...(all && { onAll: () => {} }) };
+  return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ press, ...s }) => ({ ...s, ...(press && { press: { id: press.press, label: press.label, icon: press.icon ?? undefined, disabled: press.disabled, run: () => {} } }) })), ...(all && { onAll: () => {} }) };
 }
 
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
-function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode, phone: boolean): ReactNode[] {
+function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactNode, phone: boolean, apps = false): ReactNode[] {
   const two = all.filter(opens), at = all.findIndex(opens);
+  if (phone && apps && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2).map(draw)}</div>, draw(all[2])];
   if (phone && all.length === 2 && two.length < 2) return [<div className="wl-app-shell__pair" key="pair">{all.map(draw)}</div>];
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
@@ -87,7 +93,7 @@ const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.ki
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
 
 export function StagePage({ drawn }: { drawn: Drawn }) {
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, moves, route, waits, questions, around } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: { title: string; rows: MoreRow[] } } | null>(null), opener = useRef<HTMLElement>(null);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
@@ -105,8 +111,8 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions),
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          actions: buttons.length > 0 && paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'),
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} />,

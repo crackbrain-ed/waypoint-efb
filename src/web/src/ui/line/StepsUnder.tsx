@@ -1,7 +1,7 @@
 import { Button } from '../base/Button.tsx';
 import { Tag } from '../base/Tag.tsx';
 
-export type StepState = 'toCome' | 'work' | 'done' | 'turn' | 'failed' | 'stopped';
+export type StepState = 'toCome' | 'work' | 'done' | 'turn' | 'failed' | 'stopped' | 'unknown';
 export interface Step {
   name: string;
   state: StepState;
@@ -11,7 +11,7 @@ export interface Step {
 }
 /** The list has no words of its own. */
 export interface StepsWords {
-  /** What is said of a step beside its name. Failed and stopped are drawn too; the others are seen by their tick. */
+  /** What is said of a step beside its name. Failed, stopped and not known are drawn too; the others are seen by their tick. */
   states: Record<StepState, string>;
   /** The tag before the step that waits for the pilot. */
   turn: string;
@@ -32,7 +32,7 @@ export interface StepsUnderProps {
   left?: boolean;
 }
 
-const SEEN: readonly StepState[] = ['failed', 'stopped'];
+const SEEN: readonly StepState[] = ['failed', 'stopped', 'unknown'];
 
 const ROW = 28, PRESS = 52, LETTER = 8.6, TICK = 28;
 /** How high and wide the list is at most, before it is drawn. */
@@ -46,7 +46,7 @@ export function stepsSize({ steps, words, before, after, onAll }: Pick<StepsUnde
 
 /** The small steps of an action, under their stop. It draws what it is given: what is left out was left out before, and is counted. */
 export function StepsUnder({ steps, words, before, after, work, onAll, left = false }: StepsUnderProps) {
-  const now = steps.find((s) => s.state === 'work') ?? steps.find((s) => s.state === 'turn' || s.state === 'failed');
+  const now = steps.find((s) => s.state === 'work') ?? steps.find((s) => s.state === 'turn' || s.state === 'failed' || s.state === 'unknown');
   return (
     <div className={`wl-steps-under__whole${onAll ? ' wl-steps-under__whole--press' : ''}`} onClick={onAll && (() => onAll())}>
       {/* The press of the keyboard and the screen reader; the finger may press anywhere on the list. */}

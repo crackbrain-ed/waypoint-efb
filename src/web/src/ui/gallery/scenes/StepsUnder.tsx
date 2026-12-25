@@ -7,7 +7,7 @@ const LONG = 'Check the plan against the one the network has for XAMPLE1 this mo
 const press = { id: 'example', label: 'Start it again', icon: 'refresh', run: () => {} };
 const ALL: Step[] = [
   { name: 'Open the page', state: 'done' }, { name: 'Fill in the form', state: 'work' }, { name: 'Tick the box on its page', state: 'turn' },
-  { name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press }, { name: 'Example Client', state: 'stopped' }, { name: 'Send', state: 'toCome' },
+  { name: 'Example Tracker', state: 'failed', words: 'It closed again after 4 s.', press }, { name: 'Example Client', state: 'stopped' }, { name: 'Send', state: 'toCome' }, { name: 'Example App', state: 'unknown' },
 ];
 const onAll = () => {};
 const APPS: Omit<StepsUnderProps, 'left'> & { under: string } = {
@@ -48,7 +48,7 @@ export function check(view = 'states'): string[] {
   }
   for (const state of document.querySelectorAll('.wl-steps-under__state')) if (state.getBoundingClientRect().right > state.closest('.wl-steps-under')!.getBoundingClientRect().right + 1) wrong.push(`"${state.textContent}" is cut`);
   if (view === 'states') for (const step of document.querySelectorAll<HTMLElement>('.g-state:first-child .wl-steps-under__step')) {
-    const tick = step.firstElementChild!, s = getComputedStyle(tick), look = [s.borderRadius, s.backgroundColor, s.borderTopColor === s.borderBottomColor, getComputedStyle(tick, '::after').content, s.transform === 'none' || step.dataset.state === 'work'].join(), same = ticks.get(look);
+    const tick = step.firstElementChild!, s = getComputedStyle(tick), look = [s.borderRadius, s.borderTopStyle, s.backgroundColor, s.borderTopColor === s.borderBottomColor, getComputedStyle(tick, '::after').content, s.transform === 'none' || step.dataset.state === 'work'].join(), same = ticks.get(look);
     if (same) wrong.push(`${step.dataset.state} has the tick of ${same}`);
     ticks.set(look, step.dataset.state!);
   }

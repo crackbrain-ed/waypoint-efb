@@ -7,14 +7,14 @@ import type { StageValue } from './values.ts';
 export type Kind = 'wind' | 'across' | 'visibility' | 'cloud' | 'runway' | 'qnh' | 'atis';
 export type AirportFact = `${'dep' | 'arr'}.${Kind}`;
 /** Of the flight and the aircraft itself. The setting of its altimeter and the wind around it are not those of a report. */
-type OwnFact = `own.${'route' | 'toGo' | 'level' | 'altimeter' | 'airspeed' | 'groundSpeed' | 'wind' | 'vertical' | 'fuel' | 'cargo' | 'passengers' | 'squawk' | 'offBlocks' | 'takeOff' | 'onBlocks' | 'touchdown' | 'step' | 'type' | 'network' | 'radio' | 'backBy' | 'descent' | 'nextAtc' | 'away'}`;
+type OwnFact = `own.${'route' | 'toGo' | 'level' | 'altimeter' | 'airspeed' | 'groundSpeed' | 'wind' | 'vertical' | 'fuel' | 'cargo' | 'passengers' | 'squawk' | 'offBlocks' | 'takeOff' | 'onBlocks' | 'touchdown' | 'step' | 'apps' | 'type' | 'network' | 'radio' | 'backBy' | 'descent' | 'nextAtc' | 'away'}`;
 export type Fact = AirportFact | OwnFact | 'zulu';
 
 export const factAt = (end: End, kind: Kind): AirportFact => `${end === 'from' ? 'dep' : 'arr'}.${kind}`;
 
 /** By the id of the value in the maps. */
 const FACTS: Partial<Record<string, readonly Fact[]>> = {
-  'dis.step': ['own.step'], 'dis.dep': ['own.offBlocks'], 'dis.type': ['own.type'], 'dis.net': ['own.network'],
+  'dis.step': ['own.step'], 'dis.dep': ['own.offBlocks'], 'dis.type': ['own.type'], 'dis.net': ['own.network'], 'dis.apps': ['own.apps'],
   'sim.route': ['own.route'], 'std.off': ['own.offBlocks'], 'std.pax': ['own.passengers'], 'std.fuel': ['own.fuel'], 'std.cargo': ['own.cargo'], 'std.rwy': ['dep.runway'],
   // On the ground the wind at the aircraft is the wind at the airport.
   'txo.gs': ['own.groundSpeed'], 'txo.wind': ['dep.wind'], 'txo.alt': ['own.altimeter'], 'txo.squawk': ['own.squawk'], 'txo.toff': ['own.takeOff'],

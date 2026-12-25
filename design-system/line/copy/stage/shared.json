@@ -1,4 +1,5 @@
 [
+  "Apps",
   {"says":"wayPoint can't use the flight file.","from":"viewModel.ts"},
   {"says":"Nothing is being saved.","from":"viewModel.ts"},
   {"says":"wayPoint can't save the flight.","from":"viewModel.ts"},

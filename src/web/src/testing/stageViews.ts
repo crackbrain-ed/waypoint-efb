@@ -6,6 +6,7 @@ import { dispatchViews } from './dispatchViews.ts';
 import { footViews, type Modes } from './footViews.ts';
 import { missingViews } from './missingViews.ts';
 import { load } from './snapshots.ts';
+import { startingViews } from './startingViews.ts';
 
 function pause(s: Snapshot): Snapshot {
   s.sim.state = 'paused';
@@ -108,7 +109,7 @@ export const stageViews = {
     inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
     around: () => [around(setting(only(load('vatsim-approach')), {})), false],
   },
-  dispatch: dispatchViews,
+  dispatch: dispatchViews, starting: startingViews,
   // Who is online, and what comes from there.
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
