@@ -1,0 +1,396 @@
+// The first start: every field and answer of the first run before it goes out by the same route, and every question has a way on.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { close, document, window, type Page } from '../../testing/dom.ts';
+import { openFirst, openView, STALE, stops, tick } from '../../testing/firstLine.ts';
+import { firstViews, ticked, without } from '../../testing/firstViews.ts';
+import { row } from '../../testing/flowsLine.ts';
+import { differentPin, newPin } from '../../testing/pins.ts';
+import { type } from '../../testing/flows.ts';
+import type { SetupView } from '../../state.ts';
+
+after(close);
+const NAME = 'What should wayPoint call you?', WAYS = 'How do you fly?', AIRLINE = "Your airline's site", PLANNER = 'Your Example Plans name', NETWORK = 'Your ExNet ID', PIN = 'A PIN';
+const way = (page: Page, name: string) => { const all = page.all('.wl-row').filter((r) => r.querySelector('.wl-row__name')?.textContent === name); if (all.length !== 1) throw new Error(`${all.length} rows ${name}: ${page.all('.wl-row__name').map((l) => l.textContent).join(', ')}`); return all[0].querySelector<HTMLElement>('[role="switch"]')!; };
+const ways = (page: Page) => page.all('[data-press="first.way"]').map((s) => s.getAttribute('aria-checked') === 'true');
+const pins = (page: Page) => page.all<HTMLInputElement>('.wl-page-first__pins input');
+const button = (page: Page, text: string) => page.all('button').find((b) => b.textContent === text) as HTMLButtonElement | undefined;
+const history = () => document.querySelector<HTMLElement>('.wl-dialog');
+
+test('risk 1: every answer goes out as the first run sent it: the same routes, the same fields, one after another', async () => {
+  const { page, core, press, title, write, next, end } = await openFirst(), pin = newPin();
+  assert.equal(title(), '7 apps found');
+  await next();
+  assert.equal(title(), NAME);
+  write('  Example  ');
+  await next();
+  assert.equal(title(), WAYS);
+  await press(way(page, 'Example Air online on ExNet'));
+  assert.deepEqual(core.posts.length, 2, 'a pick is saved by Next');
+  await next();
+  assert.equal(title(), AIRLINE);
+  await press(page.find('[data-press="first.save.book"]'));
+  write(' https://air.example.com ');
+  await next();
+  assert.equal(title(), PLANNER);
+  write(' example-pilot ');
+  await next();
+  assert.equal(title(), PLANNER, 'the plan that was found is read first');
+  assert.match(page.text('.wl-page-first'), /XEXA/);
+  await next();
+  assert.equal(title(), NETWORK);
+  write('100');
+  await next();
+  assert.equal(title(), 'Your past flights');
+  await next();
+  assert.equal(title(), PIN);
+  for (const one of pins(page)) type(one, pin);
+  await press('Done');
+  const sent = core.posts.map(([to, { version, ...body }]) => { if (to !== '/api/settings/pin') assert.ok(version, to); return [to, body]; });
+  assert.deepEqual(sent, [
+    ['tools', { ticked: ['wx', 'msfs2024', 'load', 'chat', 'track'] }], ['name', { name: 'Example' }], ['scenarios', { scenarios: ['vamsysVatsim'] }], ['airline/window', { on: false }],
+    ['airline', { value: 'https://air.example.com' }], ['simbrief', { value: 'example-pilot', from: 'firstRun' }], ['vatsim', { value: '100' }], ['/api/settings/pin', { pin }], ['done', { later: false }],
+  ]);
+  end();
+});
+
+test('risk 2: with nothing typed and everything skipped there is a way on at every question, to the end', async () => {
+  for (const make of [firstViews.apps, firstViews.none, firstViews.device]) {
+    const { page, core, press, title, end } = await openFirst(make()), seen: string[] = [];
+    for (let i = 0; i < 12 && core.posts.at(-1)?.[0] !== 'done'; i++) {
+      seen.push(title());
+      if (title() === WAYS) await press(way(page, 'Example Air online on ExNet'));
+      await press(button(page, 'Skip') ?? (title() === PIN ? 'Done' : 'Next'));
+    }
+    assert.deepEqual(core.posts.at(-1)![1].later, false, seen.join(', '));
+    assert.deepEqual(core.posts.map(([to]) => to), ['tools', 'scenarios', 'airline/skip', 'simbrief/skip', 'vatsim/skip', 'done']);
+    assert.equal(seen.includes(NAME), !core.view.apps || core.view.apps.canChange !== false, 'a phone is not asked for the name');
+    end();
+  }
+});
+
+test('the line shows the stops that are needed, with what became of each, and leads back to one that is behind', async () => {
+  const { page, press, title, next, end } = await openFirst();
+  assert.deepEqual(stops(page), ['This PC at', 'You ahead', 'Network ahead', 'Phone ahead'].flatMap((s) => (s.startsWith('Network') ? ['Planner ahead', s] : [s])).map((s) => s.replace('Network', 'ExNet')));
+  await next();
+  await press('Skip');
+  await press(way(page, 'Example Plans offline'));
+  await next();
+  assert.deepEqual([title(), stops(page)], [PLANNER, ['This PC done', 'You done', 'Planner at', 'Phone ahead']]);
+  await press('Skip');
+  assert.deepEqual(stops(page), ['This PC done', 'You done', 'Planner skipped', 'Phone at']);
+  await press('Back to Planner, skipped');
+  assert.equal(title(), PLANNER);
+  assert.ok(document.activeElement === page.find('.wl-page-first__title'), 'the new question is read out');
+  end();
+});
+
+test('every app that was found stands there with its switch, what it does and how it was found; a switch is saved at once', async () => {
+  const { page, core, press, title, next, end } = await openFirst();
+  assert.equal(page.all('[data-press="flows.app.on"], [data-press="flows.startTool.start"]').length + page.all('.wl-app-rows__app').filter((a) => a.textContent!.includes('With the sim')).length > 3, true);
+  assert.equal(page.all('[data-press="flows.move"]').length, 0, 'they have no order here');
+  const all = page.all('.wl-app-rows__app').length;
+  await press(row(page, 'Example Client').querySelector<HTMLElement>('[role="switch"]')!);
+  assert.deepEqual(core.posts.map(([to, { version: _, ...b }]) => [to, b]), [['tools', { ticked: ['wx', 'msfs2024', 'load', 'chat', 'track'] }], ['starting/tool', { id: 'chat', start: false }]], 'the found ones are ticked first; the plugin itself stays on');
+  assert.equal(page.all('.wl-app-rows__app').length, all);
+  assert.equal(row(page, 'Example Client').querySelector('[role="switch"]')!.getAttribute('aria-checked'), 'false');
+  await next();
+  assert.deepEqual([title(), core.posts.length], [NAME, 2], 'what is saved is not sent again');
+  end();
+});
+
+test('while the apps are still looked for it says so and the pilot can go on; what is found comes in', async () => {
+  const told = firstViews.none();
+  told.view = without(told.view, false);
+  let found!: (body: unknown) => void;
+  const looks = new Promise((ok) => { found = ok; });
+  const { page, core, title, end } = await openFirst(told, { gets: { '/api/apps/choices?from=installed': () => looks } });
+  assert.deepEqual([title(), page.all('[data-act="act.scan"]').length], ['No app found yet', 1]);
+  assert.match(page.text('.wl-page-first'), /Looking on this PC\./);
+  assert.equal(button(page, 'Next')!.disabled, false);
+  core.view = { ...firstViews.apps().view, version: core.view.version };
+  found({ apps: [] });
+  for (let i = 0; i < 5; i++) await tick();
+  assert.deepEqual([title(), page.all('[data-act="act.scan"]').length], ['7 apps found', 0]);
+  end();
+});
+
+test('with no app found it says so, and one can be added, looked for again, or left', async () => {
+  const { page, title, next, end } = await openView(firstViews.none);
+  assert.equal(title(), 'No app found');
+  assert.ok(button(page, 'Add an app') && button(page, 'Look again'));
+  await next();
+  assert.equal(title(), NAME);
+  end();
+  const phone = await openFirst({ ...firstViews.none(), device: true });
+  assert.match(phone.page.text('.wl-page-first__says'), /on the PC/);
+  assert.ok(!button(phone.page, 'Add an app'));
+  phone.end();
+});
+
+test('without a connection it says so, keeps what is typed and sends nothing; what cannot be read can be read again', async () => {
+  const { page, core, write, field, press, end } = await openView(firstViews.name), told1 = firstViews.name().snapshot;
+  write('Example');
+  page.update(told1, true);
+  assert.match(page.text('.wl-root'), /isn't answering/);
+  assert.equal(field().value, 'Example');
+  for (const text of ['Next', 'Skip', 'Finish later']) assert.equal(button(page, text)!.disabled, true, text);
+  await press('Next');
+  assert.equal(core.posts.length, 0);
+  page.update(told1, false);
+  await press('Next');
+  assert.deepEqual(core.posts.map(([to, b]) => [to, b.name]), [['name', 'Example']], 'the connection is back, and so is what was typed');
+  end();
+  const gone = await openFirst(firstViews.apps(), { lost: true });
+  assert.match(gone.page.text('.wl-root'), /isn't answering|is back|not answering/i);
+  assert.deepEqual([button(gone.page, 'Next')?.disabled ?? true, gone.core.posts.length], [true, 0]);
+  gone.end();
+  let broken = true;
+  const told = firstViews.apps(), half = await openFirst(told, { gets: { '/api/setup': () => (broken ? new Response('', { status: 500 }) : { ...told.view, version: 'v1' }) } });
+  assert.match(half.page.text('.wl-page-first'), /Your setup could not be read\./);
+  broken = false;
+  await half.press('Read again');
+  assert.equal(half.title(), '7 apps found');
+  half.end();
+  const plugins = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
+  assert.match(plugins.page.text('.wl-page-first'), /The apps could not be read\./);
+  await plugins.next();
+  assert.equal(plugins.title(), NAME, 'nothing holds the pilot up');
+  plugins.end();
+});
+
+test('a refused save says why, stays, and keeps what was typed; then it can be saved', async () => {
+  for (const [make, to, typed] of [[firstViews.name, 'name', 'Example'], [firstViews.airline, 'airline', 'https://air.example.com'], [firstViews.network, 'vatsim', '100']] as const) {
+    const { page, core, title, field, write, next, end } = await openView(make), was = title();
+    core.refuses[to] = { code: 'bad', message: 'That did not work.' };
+    write(typed);
+    await next();
+    assert.deepEqual([title(), field().value, page.text('.wl-text-field__error')], [was, typed, 'That did not work.'], to);
+    core.refuses = {};
+    await next();
+    assert.notEqual(title(), was);
+    end();
+  }
+  const { page, core, title, next, end } = await openView(firstViews.apps);
+  core.refuses.tools = { code: 'bad', message: 'The setup file is held.' };
+  await next();
+  assert.equal(title(), '7 apps found');
+  assert.match(page.text('.wl-page-first'), /The setup file is held\./);
+  end();
+});
+
+test('a planner name nobody has says so and stays; Skip goes on without it and it can be typed again', async () => {
+  const { page, core, press, title, write, next, field, end } = await openView(firstViews.planner);
+  core.view = { ...core.view, simbrief: 'none', identifier: null, proof: null };
+  await press('Back to You');
+  await press('Skip');
+  await next();
+  if (title() === AIRLINE) await press('Skip');
+  assert.equal(title(), PLANNER);
+  core.refuses.simbrief = { code: 'unknown', message: 'Nobody there has that name.' };
+  write('nobody');
+  await next();
+  assert.deepEqual([title(), page.text('.wl-text-field__error')], [PLANNER, 'Nobody there has that name.']);
+  await press('Skip');
+  assert.equal(title(), NETWORK);
+  await press('Back to Planner, skipped');
+  core.refuses = {};
+  assert.equal(field().value, '');
+  write('example-pilot');
+  await next();
+  await next();
+  assert.equal(title(), NETWORK);
+  end();
+});
+
+test("another page's save is not written over: the refusal says so, the stored picks are shown and can then be changed", async () => {
+  const { page, core, press, title, next, end } = await openView(firstViews.ways);
+  assert.deepEqual(ways(page), [true, false, false, false, false]);
+  await press(way(page, 'Free flight'));
+  core.save({ scenarios: ['simbriefOffline'] } as Partial<SetupView>);
+  await next();
+  assert.equal(title(), WAYS);
+  assert.match(page.text('.wl-page-first'), new RegExp(STALE.slice(0, 30)));
+  assert.deepEqual(ways(page), [false, false, false, true, false]);
+  await press(way(page, 'Free flight'));
+  await next();
+  assert.deepEqual(core.posts.at(-1)![1], { version: core.posts.at(-1)![1].version, scenarios: ['simbriefOffline', 'justFly'] });
+  assert.equal(title(), PLANNER);
+  end();
+});
+
+test('a refused name stands there with the stored one beside it; one that is not sent gives way to another page\'s', async () => {
+  const { page, core, press, write, next, field, title, end } = await openView(firstViews.planner);
+  assert.equal(field().value, 'example-pilot');
+  write('other');
+  assert.match(page.text('.wl-text-field'), /Saved now: example-pilot\. Next replaces it\./);
+  core.refuses.simbrief = { code: 'unknown', message: 'Nobody there has that name.' };
+  await next();
+  assert.deepEqual([field().value, page.text('.wl-text-field__error')], ['other', 'Nobody there has that name.']);
+  assert.match(page.text('.wl-text-field'), /Saved now: example-pilot/);
+  // Another page saves a name; the next answer of the core brings it.
+  core.save({ identifier: 'newer' } as Partial<SetupView>);
+  core.refuses = {};
+  await press('Back to You');
+  await press('Skip');
+  await next();
+  if (title() === WAYS) await next();
+  if (title() === AIRLINE) await press('Skip');
+  assert.deepEqual([title(), field().value], [PLANNER, 'newer']);
+  end();
+});
+
+test('Finish later is not held up by a refused site or name, but by picks that could not be saved', async () => {
+  for (const [make, to] of [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.network, 'vatsim']] as const) {
+    const { core, write, press, end } = await openView(make);
+    core.refuses[to] = { code: 'bad', message: 'No.' };
+    write(to === 'vatsim' ? '100' : 'something');
+    await press('Finish later');
+    assert.deepEqual(core.posts.map(([one]) => one), [to, 'done']);
+    end();
+  }
+  const { page, core, press, end } = await openView(firstViews.ways);
+  core.refuses.scenarios = { code: 'bad', message: 'The setup file is held.' };
+  await press('Finish later');
+  assert.deepEqual(core.posts.map(([one]) => one), ['scenarios']);
+  assert.match(page.text('.wl-page-first'), /The setup file is held\./);
+  end();
+});
+
+test('another page chose the apps meanwhile: its ticks are shown and kept', async () => {
+  const { page, core, press, next, title, end } = await openFirst();
+  core.save({ ...ticked(core.view, ['wx']) });
+  await next();
+  assert.match(page.text('.wl-page-first'), new RegExp(STALE.slice(0, 30)));
+  const client = () => row(page, 'Example Client').querySelector<HTMLElement>('[role="switch"]')!;
+  assert.equal(client().getAttribute('aria-checked'), 'false');
+  assert.equal(page.all('.wl-page-first [data-press="plg.toPlugins"]').length, 0, 'nothing leads out of the first start');
+  await press(client());
+  assert.deepEqual(core.posts.at(-1)![1].ticked, ['wx', 'chat']);
+  assert.equal(client().getAttribute('aria-checked'), 'true');
+  core.save({ ...ticked(core.view, ['wx']) });
+  core.posts.length = 1;
+  await next();
+  assert.deepEqual([title(), core.posts.length, core.view.tools.filter((t) => t.ticked).map((t) => t.id)], [NAME, 1, ['wx']]);
+  end();
+});
+
+test('a question that is no longer needed gives way to the ways to fly', async () => {
+  const { core, title, write, next, end } = await openView(firstViews.network);
+  write('100');
+  core.save({ scenarios: ['justFly'] } as Partial<SetupView>);
+  await next();
+  assert.equal(title(), WAYS);
+  end();
+});
+
+test('Finish later keeps what stands there, sends no ID that is wrong and no PIN', async () => {
+  const at = async (make: typeof firstViews.apps, typed?: string) => {
+    const one = await openView(make);
+    if (typed) one.write(typed);
+    await one.press('Finish later');
+    one.end();
+    return one.core.posts.map(([to, b]) => [to, b.value ?? b.name ?? b.later ?? b.ticked ?? b.scenarios]);
+  };
+  assert.deepEqual(await at(firstViews.apps), [['tools', ['wx', 'msfs2024', 'load', 'chat', 'track']], ['done', true]]);
+  assert.deepEqual(await at(firstViews.name, 'Example'), [['name', 'Example'], ['done', true]]);
+  assert.deepEqual(await at(firstViews.ways), [['scenarios', ['vamsysVatsim']], ['done', true]]);
+  assert.deepEqual(await at(firstViews.network, '12ab'), [['done', true]]);
+  const { page, core, press, end } = await openView(firstViews.pin);
+  type(pins(page)[0], newPin());
+  await press('Finish later');
+  assert.deepEqual(core.posts.map(([to]) => to), ['done']);
+  end();
+});
+
+test('an ID that is not a number is not sent and says why', async () => {
+  const { page, core, write, next, title, end } = await openView(firstViews.network);
+  write('12ab');
+  await next();
+  assert.deepEqual([title(), core.posts.length], [NETWORK, 0]);
+  assert.match(page.text('.wl-text-field__error'), /Digits only/);
+  end();
+});
+
+test('risk 5: a changed or skipped ID asks about imported history; each of the three answers is one request or none', async () => {
+  const cases = [["Don't change the ID", null], ['Keep it', 'keep'], ['Remove the imported history', 'remove']] as const;
+  for (const how of ['Next', 'Skip']) for (const [words, choice] of cases) {
+    const told = firstViews.network();
+    Object.assign(told.view, { vatsim: 'saved', vatsimId: '100' });
+    const { core, press, title, write, end } = await openFirst(told, { imported: true });
+    for (let i = 0; i < 8 && title() !== NETWORK; i++) await press('Next');
+    core.posts.length = 0;
+    if (how === 'Next') write('200');
+    await press(how);
+    assert.equal(core.posts.length, 1);
+    assert.match(history()!.textContent!, /You have imported ExNet history/);
+    await press([...history()!.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === words)!);
+    assert.ok(!history());
+    assert.deepEqual(core.posts.slice(1).map(([to, b]) => [to, b.history, b.value]), choice ? [[how === 'Next' ? 'vatsim' : 'vatsim/skip', choice, how === 'Next' ? '200' : undefined]] : [], `${how}, ${words}`);
+    assert.equal(title() === NETWORK, !choice);
+    end();
+  }
+  const plain = await openView(firstViews.network);
+  plain.write('200');
+  await plain.next();
+  assert.ok(!history());
+  plain.end();
+});
+
+test('risk 3: a PIN is checked, sent once to its own route, and stands nowhere in the page, the storage or a log', async () => {
+  const pin = newPin(), other = differentPin(pin), said: string[] = [], real = { ...console };
+  for (const how of ['log', 'info', 'warn', 'error', 'debug'] as const) console[how] = (...a: unknown[]) => { said.push(a.map(String).join(' ')); };
+  try {
+    const { page, core, press, end } = await openView(firstViews.pin);
+    const wrong = async (a: string, b: string) => { type(pins(page)[0], a); type(pins(page)[1], b); await press('Done'); return page.text('.wl-page-first__pins'); };
+    assert.match(await wrong('12', '12'), /Use 4 to 8 digits\./);
+    assert.match(await wrong(pin, other), /The two PINs are different\./);
+    assert.equal(core.posts.length, 0);
+    core.refuses['/api/settings/pin'] = { code: 'bad', message: 'The PIN could not be saved.' };
+    assert.match(await wrong(pin, pin), /The PIN could not be saved\./);
+    assert.deepEqual(core.posts.map(([to]) => to), ['/api/settings/pin'], 'the first start is not ended over it');
+    core.refuses = {};
+    const held = () => document.documentElement.outerHTML + JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }, window.location.href, core.view]);
+    assert.ok(!held().includes(pin));
+    await press('Done');
+    assert.deepEqual(core.posts.slice(1).map(([to]) => to), ['/api/settings/pin', 'done']);
+    assert.ok(!held().includes(pin) && !JSON.stringify(core.posts.at(-1)).includes(pin));
+    end();
+  } finally { Object.assign(console, real); }
+  assert.ok(!said.join().includes(pin) && !said.join().includes(other));
+});
+
+test('risk 3: a PIN that is on is said and not asked again; on a phone it is left to the PC', async () => {
+  const on = await openView(() => ({ ...firstViews.pin(), at: 'apps', pinSet: true }));
+  await on.to('The PIN is on');
+  assert.deepEqual([pins(on.page).length, !!button(on.page, 'Skip')], [0, false]);
+  await on.press('Done');
+  assert.deepEqual(on.core.posts.map(([to]) => to), ['done']);
+  on.end();
+  const phone = await openView(() => ({ ...firstViews.device(), at: 'pin' }));
+  assert.deepEqual([pins(phone.page).length, /on the PC/.test(phone.page.text('.wl-page-first__says'))], [0, true]);
+  phone.end();
+});
+
+test('risk 4: the name goes only to its own route and is kept nowhere in the browser', async () => {
+  const { core, write, next, title, end } = await openView(firstViews.name);
+  write('Example Filler');
+  await next();
+  assert.equal(title(), WAYS);
+  assert.deepEqual(core.posts.map(([to, b]) => [to, b.name]), [['name', 'Example Filler']]);
+  assert.ok(!JSON.stringify([{ ...window.localStorage }, { ...window.sessionStorage }, window.location.href]).includes('Example Filler'));
+  await next();
+  assert.ok(!JSON.stringify(core.posts.slice(1)).includes('Example Filler'));
+  end();
+});
+
+test('"Where do I find it?" stands at each field of a service, closed until it is pressed', async () => {
+  for (const make of [firstViews.planner]) {
+    const { page, press, title, end } = await openView(make), row = page.all('.wl-page-first button').find((b) => /Where do I find it/.test(b.textContent! + (b.getAttribute('aria-label') ?? '')) || b.getAttribute('data-press') === 'acct.help');
+    assert.ok(row, title());
+    const before = page.text('.wl-page-first').length;
+    await press(row!);
+    assert.ok(page.text('.wl-page-first').length > before, title());
+    end();
+  }
+});

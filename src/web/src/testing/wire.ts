@@ -83,6 +83,7 @@ export const samples: Record<string, unknown[]> = {
   'set.reset': [{ kind: 'settings', word: '', copy: false }, { kind: 'settings', word: '', copy: true }],
   'set.backup.on': [{ on: true }], 'set.backup.use': [{ at: '2026-01-02T10:00:00Z' }],
   'hist.question.change': [{ version, value: '1', history: 'keep', save: { route: '/api/setup/vatsim', field: 'value' } }], 'hist.question.skip': [{ version, history: 'remove' }], 'hist.bring': [{ preview: 's1' }],
+  'first.save.name': [{ version, value: 'example' }, { version, value: '' }],
   'first.save.scenarios': [{ version, scenarios: ['justFly'] }], 'first.save.tools': [{ version, ticked: ['example'] }], 'first.done': [{ version, later: false }],
   'ins.goals.save': [{ goals: [{ id: 'stable', from: null, to: null }], version }],
 };

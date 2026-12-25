@@ -35,7 +35,7 @@ export interface FlowApp {
   state?: Mark;
   notes: string[];
   /** The press behind its switch. Without one a word or a link stands there. */
-  press?: 'flows.app.on' | 'flows.startTool.start';
+  press?: 'flows.app.on' | 'flows.startTool.start' | 'first.save.tools';
   word?: string;
   link?: RowPress;
   way: { earlier: string | null; later: string | null } | null;
@@ -118,7 +118,8 @@ export function openFlight(s: Snapshot): string | null {
 const toAccount = (id: string, text: string): RowPress => ({ press: 'plg.toAccount', args: { plugin: id }, text, name: `${text}: ${nameOf(id)}` });
 const toPlugins = (id: string, text: string, name: string): RowPress => ({ press: 'plg.toPlugins', args: { plugin: id }, text, name: `${text}: ${name}` });
 
-function help(id: string, key: string, told: FlowTold): SettingRow[] {
+/** "Where do I find it?" as a row that opens its steps. */
+export function help(id: string, key: string, told: Pick<FlowTold, 'open'>): SettingRow[] {
   const found = findHelp(id), at = `${key}-where`;
   if (!found) return [];
   const link = findLink(found);

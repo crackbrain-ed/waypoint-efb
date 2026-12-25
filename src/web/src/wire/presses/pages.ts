@@ -1,7 +1,7 @@
 // The presses of the other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts). Those of the setup send the version the page
 // showed with them: the core refuses a write over a setup it has since changed.
 import {
-  backupCalls, getAppChoices, postAppBrowse, postSetup, resetCalls, tabletCalls, type SetupPost,
+  backupCalls, getAppChoices, postAppBrowse, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
 } from '../../answer.ts';
 import { SITE } from '../../oldNames.ts';
 import type { AppMoment, SetupView, WallpaperTint } from '../../state.ts';
@@ -96,11 +96,16 @@ export const pages = {
   'set.tablet.remove': { on: "Button \"Remove\" of the sim's tablet", does: 'take wayPoint out of the tablet', who: 'pc', send: () => tabletCalls.remove() },
   'set.tablet.folder': { on: 'Button that chooses the folder', does: "Windows' folder window", who: 'pc', opens: 'yes', send: () => tabletCalls.folder() },
 
-  'first.save.scenarios': { ...ofSetup, on: 'Next at "How do you fly?"', does: 'save the ways to fly', kind: 'choice', send: ({ version, scenarios }: Shown & { scenarios: string[] }) => postSetup(version, 'scenarios', { scenarios }), until: 'F4' },
-  'first.save.tools': { ...ofSetup, on: 'Next at the found apps', does: 'save the ticks', kind: 'switch', send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }), until: 'F4' },
-  'first.save.planner': { ...ofSetup, on: "Next at the planner's name", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, SITE.planner, { value, from: 'firstRun' }), until: 'F4' },
-  'first.save.network': { ...ofSetup, on: "Next at the network's ID", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, SITE.network, { value }), until: 'F4' },
-  'first.save.airline': { ...ofSetup, on: "Next at the airline's site", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, 'airline', { value }), until: 'F4' },
-  'first.save.book': { ...ofSetup, on: 'Switch "Book for me"', does: 'on or off', kind: 'switch', send: (on: On) => turn('airline/window', on), until: 'F4' },
-  'first.done': { ...ofSetup, on: 'Button "Done", "Start a flight"', does: 'end the first start', send: ({ version, later }: Shown & { later: boolean }) => postSetup(version, 'done', { later }), until: 'F4' },
+  'first.stop': { on: 'A stop of the line that is behind', does: 'go back to it', who: 'all' },
+  'first.next': { on: 'Button "Next" where nothing is to be saved', does: 'the next question', who: 'all' },
+  'first.skip': { on: 'Link "Skip" at the name', does: 'the next question; nothing is saved', who: 'all' },
+  'first.way': { on: 'Switch of a way to fly', does: 'pick it, or not; Next saves the picks', who: 'all', kind: 'switch' },
+  'first.save.name': { ...ofApps, on: 'Next at "What should wayPoint call you?"', does: 'save the name', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, 'name', { name: value }) },
+  'first.save.scenarios': { ...ofSetup, on: 'Next at "How do you fly?"', does: 'save the ways to fly', kind: 'choice', send: ({ version, scenarios }: Shown & { scenarios: string[] }) => postSetup(version, 'scenarios', { scenarios }) },
+  'first.save.tools': { ...ofSetup, on: 'Next at the found apps', does: 'save the ticks', kind: 'switch', send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }) },
+  'first.save.planner': { ...ofSetup, on: "Next at the planner's name", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, SITE.planner, { value, from: 'firstRun' }) },
+  'first.save.network': { ...ofSetup, on: "Next at the network's ID", does: 'save it', kind: 'field', send: ({ version, value, history }: Typed & { history?: HistoryChoice }) => postSetup(version, SITE.network, { value, ...(history && { history }) }) },
+  'first.save.airline': { ...ofSetup, on: "Next at the airline's site", does: 'save it', kind: 'field', send: ({ version, value }: Typed) => postSetup(version, 'airline', { value }) },
+  'first.save.book': { ...ofSetup, on: 'Switch "Book for me"', does: 'on or off', kind: 'switch', send: (on: On) => turn('airline/window', on) },
+  'first.done': { ...ofSetup, on: 'Button "Done", "Start a flight"', does: 'end the first start', send: ({ version, later }: Shown & { later: boolean }) => postSetup(version, 'done', { later }) },
 } as const satisfies Record<string, PressRow>;
