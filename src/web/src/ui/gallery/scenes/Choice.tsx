@@ -11,7 +11,7 @@ export const sizes: [number, number][] = [[360, 800]];
 export const views = ['states', 'long', 'closed', 'focus'];
 export const keys = { focus: ['Tab', 'ArrowRight'] };
 
-function Live({ options, label, ...more }: Pick<ChoiceProps, 'options' | 'label' | 'small'>) {
+function Live({ options, label, ...more }: Pick<ChoiceProps, 'options' | 'label' | 'small' | 'boxed'>) {
   const [value, setValue] = useState(options[0].id);
   return <Choice options={options} label={label} value={value} press="example" onPick={setValue} {...more} />;
 }
@@ -25,6 +25,7 @@ export default function Scene({ view }: { view?: string }) {
       <div className="g-states">
         <State name="being saved"><Choice options={THEME} value="light" label="Theme" busy {...words} /></State>
         <State name="being saved, with signs"><Choice options={NETWORK} value="off" label="Network" busy {...words} /></State>
+        <State name="being saved, beside boxes"><Choice options={NETWORK} value="off" label="Network" boxed busy {...words} /></State>
         <State name="disabled"><Choice options={NETWORK} value="net" label="Network" disabled {...words} /></State>
         <State name="one can't be had"><Choice options={[THEME[0], THEME[1], { id: 'pc', text: 'As Windows', disabled: true }]} value="dark" label="Theme" {...words} /></State>
         <State name="what is chosen is not known"><Choice options={THEME} value={null} label="Theme" {...words} /></State>
@@ -35,6 +36,7 @@ export default function Scene({ view }: { view?: string }) {
     <div className="g-states">
       <State name="services, each with its sign"><Live options={NETWORK} label="Network" /></State>
       <State name="three words"><Live options={THEME} label="Theme" /></State>
+      <State name="as high as the boxes beside it"><Live options={NETWORK} label="Network" boxed /></State>
       <State name="small, beside a name"><Live options={[{ id: 'brief', text: 'Brief' }, { id: 'metar', text: 'METAR' }]} label="XEXA weather as" small /></State>
     </div>
   );

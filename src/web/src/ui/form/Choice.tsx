@@ -40,10 +40,10 @@ export function Choice({ options, value, label, press, onPick, boxed = false, sm
       {boxed && <span className="wl-choice__label" data-align="label" aria-hidden="true">{label}</span>}
       {options.map((o) => {
         const chosen = o.id === value, words = <>
-            {busy && chosen && !small ? <WorkingRing icon={o.icon ?? 'hourglass'} work /> : o.icon && <Icon name={o.icon} size={18} />}
-            {o.text}
-            {signs && chosen && <Icon name="check" size={18} />}
-          </>;
+          {busy && chosen && !small ? <WorkingRing icon={o.icon ?? 'hourglass'} work /> : o.icon && <Icon name={o.icon} size={18} />}
+          {o.text}
+          {signs && chosen && <Icon name="check" size={18} />}
+        </>;
         return (
           <button type="button" className="wl-choice__option" role="radio" key={o.id} value={o.id} aria-checked={chosen} tabIndex={o === entry ? 0 : -1}
             data-press={press} disabled={disabled || o.disabled} onClick={() => { if (!busy && !chosen) onPick(o.id); }}>

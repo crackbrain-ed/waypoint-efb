@@ -164,7 +164,8 @@ function eventMoves(): string[] {
 /** The small steps come and go, and the line stands still. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. */
 function stepsMove(): string[] {
   const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect(), steps = box('.wl-line__steps');
-  if (!steps || innerWidth <= 700) return [];
+  // The debrief has a page of its own, whose steps are there from the start.
+  if (!steps || !bare || innerWidth <= 700) return [];
   const stops = () => new Map([...document.querySelectorAll('.wl-line-node')].map((n) => [n.querySelector('text')?.textContent ?? '', n.querySelector('circle')?.getBoundingClientRect().top ?? 0]));
   const held = stops(), room = box('.wl-line__room')!;
   flushSync(() => bare!(true));

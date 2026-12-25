@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
+import { widthOf } from '../lib/letters.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
 import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, HIT, lifted } from './geometry.ts';
 
@@ -262,4 +263,19 @@ test('on a phone the stops of a flight that has not begun have their names where
   const named = (busy: boolean) => laid(p(busy), { width: 354, height: 300 }).all.stops.filter((s) => s.look === 'full').map((s) => s.stop.id);
   assert.ok(named(false).includes('start') && named(false).includes('connect'), named(false).join());
   assert.ok(!named(true).includes('start'));
+});
+
+test('the ends of the line stand on the edges of the page, in every stage and room, with the aircraft whole', () => {
+  const edges = [40, 28, 40, 28, 18, 18], seen = { left: 0, right: 0, ring: 0 };
+  for (const [name, { model, steps }] of Object.entries(STAGES)) for (const [i, room] of ROOMS.entries()) {
+    const edge = edges[i], { v, all } = laid(model, { ...room, edge }, hanging(steps)), where = `${name}, ${room.width}`, end = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at));
+    const plane = all.aircraft, half = ({ stop, last }: PlacedStop) => Math.max(32, widthOf(stop.label, 13), widthOf(last, 13)) / 2, first = all.stops.find((s) => s.stop.at === model.start), last = all.stops.find((s) => s.stop.at === end);
+    if (plane) assert.ok(plane.left >= 0 && plane.right <= room.width, `${where}: the aircraft from ${plane.left} to ${plane.right}`);
+    // The aircraft at an end needs more than the edge, and moves it.
+    const held = (at: number) => !!plane && Math.abs(v.x(at) - v.x(model.aircraft.at)) < 1;
+    if (!v.fadesIn && !held(model.start)) { seen.left++; assert.ok(Math.abs(v.x(model.start) - (first && first.look !== 'dot' ? half(first) : 6) - edge) < 0.6, `${where}: the line begins at ${v.x(model.start)}`); }
+    if (v.fadesOut || held(end)) continue;
+    if (last && last.look !== 'dot') { seen.right++; assert.ok(Math.abs(v.x(end) + half(last) - room.width + edge) < 0.6, `${where}: the line ends at ${v.x(end)}`); } else { seen.ring++; assert.ok(Math.abs(v.x(end) + 6 - room.width + edge) < 0.6, `${where}: the line's last ring stands at ${v.x(end)}`); }
+  }
+  assert.ok(seen.left > 5 && seen.right > 0 && seen.ring > 0, JSON.stringify(seen));
 });
