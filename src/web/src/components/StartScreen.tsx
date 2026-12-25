@@ -272,7 +272,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const here = listFrom ?? airport?.icao ?? null;
   const read = (listFrom || openBooking || !airport) && lists.view?.readAt ? readWords(lists.view.readAt, snapshot.now) : airport ? { words: airportSays(airport.at).split(', ')[1], old: true } : null;
   // The jumpseat has its own words and its own press while it is not over, and so has a page that asks something.
-  const again = fly.listed && !fly.vamsysOut && jumpseatOver(snapshot.jumpseat) && ['ready', 'none', 'noAnswer', 'limited'].includes(at);
+  const again = fly.listed && !fly.airlineOut && jumpseatOver(snapshot.jumpseat) && ['ready', 'none', 'noAnswer', 'limited'].includes(at);
   const elsewhere = openBooking ? null : fly.simElsewhere(here);
   const { jumpseat } = snapshot;
   const [other, setOther] = useState(false);
@@ -523,7 +523,7 @@ function flightChoices({ flights, pickAirline }: Fly): Choice[] {
 /** From and To. For a route of the pilot's own they are two fields, for an airline's flight To is one; a plan gives both. */
 function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
   const narrow = useNarrow();
-  const { from, to, fromSays, toSays, airline, plan, kind, lacks, missingSlot, same, offered, stands, vamsysOut, typing, at, flights } = fly;
+  const { from, to, fromSays, toSays, airline, plan, kind, lacks, missingSlot, same, offered, stands, airlineOut, typing, at, flights } = fly;
   if (!airline && !plan && !lacks) {
     const missing = (slot: string) => missingSlot === slot && !same;
     return (
@@ -543,7 +543,7 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
     );
   }
   const elsewhere = fly.simElsewhere(from);
-  const out = !!lacks || (airline && vamsysOut);
+  const out = !!lacks || (airline && airlineOut);
   if (airline && !fly.listed) {
     const unknown = <><span className="fx-route__ghost" aria-hidden="true">• • • •</span><span className="fx-route__city">comes from your booking</span></>;
     return (
@@ -595,9 +595,9 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
 }) {
   const fly = useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, draft, change });
   const {
-    go, setup, offer, scenario, kind, airline, online, lacks, identity, vamsysOut, row, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, plan, airframe, typed, fields,
+    go, setup, offer, scenario, kind, airline, online, lacks, identity, airlineOut, row, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, plan, airframe, typed, fields,
     typedType, byPlan, from, to, same, registration, type, callsign, departure, hhmm, chosen, missingSlot, bar, signedOut, disabled, busy, send, sign, wrong,
-    open, setOpen, setAirline, setSimBrief, setTyped, openAircraft, events, eventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
+    open, setOpen, setAirline, setPlanned, setTyped, openAircraft, events, eventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
     served, lists, profiles,
   } = fly;
   const { view } = useSetup(calls);
@@ -633,7 +633,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   // Left.
   // The core offers a start exactly while no flight is open.
   const flightOpen = !snapshot.offer;
-  const missingAccount = lacks ?? (airline && vamsysOut ? 'signedOut' : null);
+  const missingAccount = lacks ?? (airline && airlineOut ? 'signedOut' : null);
   const others = ([['planned', setup.simbrief === 'saved'], ['free', true]] as [FlightKind, boolean][]).filter(([k, ready]) => k !== kind && ready);
   const without = (
     <div className="fx-or"><span>Or fly now without it:</span>
@@ -779,10 +779,10 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                           pick={(c) => {
                             if (airline) setAirline({ fleet: c.registration });
                             else if (c.airframe) {
-                              setSimBrief({ airframe: c.airframe, simType: null });
+                              setPlanned({ airframe: c.airframe, simType: null });
                               setTyped({ pick: null, another: false, registration: null, type: null, anotherType: false });
                             } else {
-                              setSimBrief({ airframe: null, simType: null });
+                              setPlanned({ airframe: null, simType: null });
                               setTyped({ pick: offer?.aircraft.find((a) => a.registration === c.registration) ?? null, another: false, registration: null, type: null, anotherType: false });
                             }
                             if (airline || !(offer?.aircraft.find((a) => a.registration === c.registration)?.typeFrom !== 'found' && !c.airframe)) setOpen(null);
@@ -796,9 +796,9 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                           ))}
                           {!airline && (
                             <OwnAircraftExtras fields={fields} type={typedType} airframe={!!airframe} types={offer?.types ?? []}
-                              another={() => { setSimBrief({ airframe: null, simType: null }); setTyped({ another: true, pick: null, registration: typed.registration ?? '', type: null, anotherType: false }); }}
+                              another={() => { setPlanned({ airframe: null, simType: null }); setTyped({ another: true, pick: null, registration: typed.registration ?? '', type: null, anotherType: false }); }}
                               setRegistration={(value) => setTyped({ registration: cleanRegistration(value), type: null, anotherType: false })}
-                              setType={(value) => setSimBrief({ simType: value })} />
+                              setType={(value) => setPlanned({ simType: value })} />
                           )}
                         </AircraftList>
                       )}

@@ -43,7 +43,7 @@ export function before(way: Way, kept: Partial<KeptStart> | null = null, offer: 
   snapshot.now = NOW;
   snapshot.setup = { ...snapshot.setup, airline: 'saved', simbrief: 'saved', vatsim: 'saved', bookForMe: true, makePlan: true, fileForMe: true, featured: way, ...setup };
   snapshot.sessions = { vamsys: 'signedIn', simbrief: 'signedIn', vatsim: 'signedIn' } as Snapshot['sessions'];
-  Object.assign(snapshot, { recent: { flights: [], problem: null }, backup: undefined, update: undefined });
+  Object.assign(snapshot, { recent: [], backup: undefined, update: undefined });
   const view = loadSetup('apps');
   view.callMe = 'Captain';
   return { snapshot, lists: airlineLists(), setup: view };

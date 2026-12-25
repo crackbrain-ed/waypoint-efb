@@ -150,15 +150,15 @@ export const activities = {
 
   'act.lists': {
     does: "Read the airline's lists", under: 'the control', state: 'lists', steps: [{ name: 'Read', at: ['reading'] }], done: ['ready'], yours: ['signedOut', 'chooseAirline', 'robotCheck'],
-    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control', until: 'E9a',
+    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
   },
   'act.sessions': {
     does: 'Look whether the pilot is signed in', under: 'the control', state: 'session', steps: [{ name: 'Look', at: ['checking'] }], done: ['signedIn'], yours: ['signedOut'], failed: ['cantTell'], stopped: [],
-    reads: ['live.sessions'], moves: 'the ring on the control', until: 'E9a',
+    reads: ['live.sessions'], moves: 'the ring on the control',
   },
   'act.switch': {
     does: 'Switch the airline', under: 'the control', state: 'airlineSwitch', steps: [{ name: 'Switch', at: ['working'] }], done: ['done', 'already'], yours: ['signedOut', 'chooseInWindow'],
-    failed: ['notListed', 'unreadable', 'notConfirmed', 'noAnswer', 'notPressed'], stopped: ['bookingOpen', 'bookingUnknown'], reads: ['lists.switchAt'], moves: 'the ring on the control', until: 'E9a',
+    failed: ['notListed', 'unreadable', 'notConfirmed', 'noAnswer', 'notPressed'], stopped: ['bookingOpen', 'bookingUnknown'], reads: ['lists.switchAt'], moves: 'the ring on the control',
   },
   'act.scan': { does: 'Look for apps on this PC', under: 'the control', state: null, steps: [], done: [], yours: [], failed: [], stopped: [], reads: [], moves: 'the ring on the control' },
   'act.update': {
