@@ -22,7 +22,7 @@ export function SkyOf({ heights }: { heights: Heights }) {
   const theme = useTheme(), { drawn } = useContext(BehindContext), sky = skyColours(theme, heights), flat = GROUND[theme];
   // An accent is mixed into the flat ground too, where no sky is known.
   const colors = sky ? sky.colors : drawn?.tint ? [flat, flat, flat] as const : null;
-  return <SkyGround colors={colors} ground={sky?.ground ?? (colors && flat)} picture={drawn?.src} veil={drawn?.veil} words={drawn?.words} tint={drawn?.tint} />;
+  return <SkyGround colors={colors} ground={sky?.ground ?? (colors && flat)} picture={drawn?.src} veil={drawn?.veil} words={drawn?.words} limits={drawn?.limits} tint={drawn?.tint} />;
 }
 
 /** The two airports of the flight, or the last one's departure, with their names and places as soon as the core has told them. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { endsOf, HIGH, pictureLight, ROWS, WIDE } from './pictureLight.ts';
+import { endsOf, HIGH, partsOf, pictureLight, ROWS, WIDE } from './pictureLight.ts';
 
 const world = globalThis as unknown as { window?: unknown; document?: unknown };
 const had = { window: world.window, document: world.document };
@@ -47,6 +47,28 @@ test('F8, risk 1: a line of 3 points in a picture of 2560 by 8192 counts with it
   const small = browser({ size: [320, 200] });
   await pictureLight('small', '/small');
   assert.deepEqual(small.pieces[0].slice(3), [2560, 1600]);
+});
+
+test('a narrow, high picture is not made higher than a picture can be, and a very high one is made smaller', async () => {
+  const narrow = browser({ size: [100, 8192] });
+  await pictureLight('narrow', '/narrow');
+  assert.deepEqual([narrow.pieces.length, ...narrow.pieces[0].slice(3)], [Math.ceil(8192 / ROWS), 100, 8192]);
+  const half = browser({ size: [500, 4000] });
+  await pictureLight('half', '/half');
+  assert.deepEqual(half.pieces[0].slice(3), [1024, 8192]);
+  const higher = browser({ size: [3000, 20000] });
+  await pictureLight('higher', '/higher');
+  assert.deepEqual(higher.pieces[0].slice(3), [1229, 8192]);
+});
+
+test('risk 1: each part of a picture knows the least and the most of each colour in it, over the pieces it is read in', async () => {
+  browser({ size: [2560, 1000], light: (x, y) => (x === 1290 && y === 410 ? [255, 9, 200] : [5, 6, 7]) });
+  await pictureLight('lamp', '/lamp');
+  const { cols, rows, side, wide, high, least, most } = partsOf('lamp')!, at = (Math.floor(410 / side) * cols + Math.floor(1290 / side)) * 3;
+  assert.deepEqual([cols, rows, side, wide, high], [64, 25, 40, 2560, 1000]);
+  assert.deepEqual([[...least.slice(at, at + 3)], [...most.slice(at, at + 3)]], [[5, 6, 7], [255, 9, 200]]);
+  assert.equal(most.filter((v, i) => v !== [5, 6, 7][i % 3]).length, 3, 'and no other part has any of it');
+  assert.equal(partsOf('never asked for'), null);
 });
 
 test('risk 7: the light of a piece of a picture is worked out in under 50 ms', () => {

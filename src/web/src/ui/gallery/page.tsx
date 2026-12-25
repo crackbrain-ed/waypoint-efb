@@ -3,7 +3,7 @@ import { useEffect, useReducer, type ReactNode } from 'react';
 import { AppShell, type Stage } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail } from '../shell/NavRail.tsx';
-import type { SkyColour } from '../shell/SkyGround.tsx';
+import type { LimitsUnder, SkyColour } from '../shell/SkyGround.tsx';
 import { NetState, type NetStateName } from '../shell/NetState.tsx';
 import { PLACES } from './frame.ts';
 import { measure } from './line.tsx';
@@ -37,7 +37,7 @@ export interface PageProps {
   /** Charts and the radar can be used now. */
   outs?: boolean;
   /** A picture behind the page, and how strong the sky lies over it. */
-  picture?: { src: string; veil: number; words?: number; tint?: SkyColour | null };
+  picture?: { src: string; veil: number; words?: number; limits?: LimitsUnder | null; tint?: SkyColour | null };
 }
 
 /** The frame of a page as every scene of themes/ has it. A stage is made again for each size: what stands in it follows the window. */
@@ -46,7 +46,7 @@ export function Page({ time, place = 'fly', clock, net: [state, text, short], ba
   const [, again] = useReducer((n: number) => n + 1, 0);
   useEffect(() => { addEventListener('resize', again); return () => removeEventListener('resize', again); }, []);
   const frame = {
-    place: 'pc' as const, sky: <Sky lights={LIGHT[time]} picture={picture?.src} veil={picture?.veil} words={picture?.words} tint={picture?.tint} />,
+    place: 'pc' as const, sky: <Sky lights={LIGHT[time]} picture={picture?.src} veil={picture?.veil} words={picture?.words} limits={picture?.limits} tint={picture?.tint} />,
     nav: <NavRail places={PLACES} value={place} onPick={none} press="example" label="Places" mark="wayPoint" more={{ text: 'More', ...press }} />,
     header: <Header callsign={bare ? undefined : 'XAMPLE1'} route={bare ? undefined : <><b>XEXA</b> to <b>XEXB</b></>} meta={bare ? undefined : 'Example Air, XTWN'} clock={clock}
       net={<NetState state={state} text={text} short={short} {...press} />} outs={outs ? [{ text: 'Charts', ...press }, { text: 'Radar', press: 'radar', onPress: none }] : []} />,

@@ -5,7 +5,7 @@ import { skyAt } from '../sky.ts';
 import type { WallpaperTint } from '../state.ts';
 import { endsOf } from '../wire/pictureLight.ts';
 import { toneAt } from '../ui/gallery/readable.ts';
-import { contrast, GROUND, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
+import { contrast, EDGE, GROUND, limitsOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, strengthOf, tintOf, TINT_SHARE, TINTS, WORDS, type Colour, type Theme } from './behind.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
 const themes = ['dark', 'light'] as const, tints = ['theme', ...Object.keys(TINTS)] as WallpaperTint[];
@@ -23,6 +23,7 @@ test('the colours are those of the tokens, the accents those of today, and the a
     const block = css.slice(css.indexOf(theme === 'dark' ? ':root {' : '[data-wl-theme="light"] {')), raw = Object.fromEntries([...css.matchAll(/(--wl-raw-[\w-]+): (#\w{6})/g)].map(([, name, to]) => [name, to]));
     const token = (name: string) => { const to = new RegExp(`--wl-color-${name}: (?:var\\((--wl-raw-[\\w-]+)\\)|(#\\w{6}))`).exec(block)!; return hex(to[2] ?? raw[to[1]]); };
     assert.deepEqual([GROUND[theme], PANEL[theme]], [token('ground'), token('panel')]);
+    assert.deepEqual(EDGE[theme], token('edge'));
     for (const [name, colour] of Object.entries(WORDS[theme])) assert.deepEqual(colour, token(name), `${theme} ${name}`);
   }
   for (const [tint, { dark, light }] of Object.entries(TINTS)) {
@@ -96,6 +97,21 @@ test('F8.3: the fainter line ahead keeps 3 to 1 at the limit, over white and bla
       const sky = skyAt(theme, sun)!, over = (c: Colour) => (colour ? mix(c, colour, TINT) : c), ground = mix(mix(over(sky.sky), over(sky.ground), toneAt(y)), end, limit / 100);
       assert.ok(contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= 3, `${theme}, ${tint}, ${end[0]}, ${sun}`);
     }
+  }
+});
+
+test('risk 1: each part of a picture shows only what words and signs on it allow, under every sky, accent and theme, and a dark part shows more in Dark than a bright one beside it', () => {
+  for (const theme of themes) for (const tint of tints) for (let sun = -18; sun <= 12; sun += 3) for (const flat of [false, true]) {
+    if (flat && sun > -18) continue;
+    const colour = tintOf(tint, theme), at = skyAt(theme, sun)!, beside = skyAt(theme, Math.min(12, sun + 6))!, sky = flat ? null : { colors: [at.sky, at.sky, beside.sky] as [Colour, Colour, Colour], ground: at.ground };
+    const colours: Colour[] = [[255, 255, 255], [0, 0, 0], ...Array.from({ length: 14 }, any)], parts = { cols: 4, rows: 4, side: 10, wide: 40, high: 40, least: colours.flat(), most: colours.flat() }, { shares, least: whole } = limitsOf(parts, endsOf(points(...colours)), theme, colour, sky);
+    const over = (c: Colour) => (colour ? mix(c, colour, TINT) : c), veils = flat ? [over(GROUND[theme])] : [at.sky, beside.sky].flatMap((c) => [0, 0.28, 0.5, 0.62, 1].map((y) => mix(over(c), over(at.ground), toneAt(y))));
+    colours.forEach((part, i) => veils.forEach((veil) => {
+      const ground = mix(veil, part, Math.max(shares[i], whole)), said = `${theme}, ${tint}, ${sun}, ${part}`;
+      for (const word of Object.values(WORDS[theme])) assert.ok(contrast(word, ground) >= 4.5, said);
+      for (const sign of [EDGE[theme], mix(ground, WORDS[theme].accent, LINE_AHEAD[theme])]) assert.ok(contrast(sign, ground) >= 3, said);
+    }));
+    assert.ok(theme === 'dark' ? shares[1] > shares[0] : shares[0] > shares[1]);
   }
 });
 

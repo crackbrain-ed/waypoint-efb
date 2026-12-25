@@ -2,11 +2,12 @@
 // (PageSky.tsx) draws it. What Settings has under a slider is drawn here before it is saved.
 import { createContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { compose, shippedWallpapers } from '../components/Wallpaper.tsx';
-import { behindOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends } from '../stage/behind.ts';
+import { behindOf, limitsOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends, type SkyNow } from '../stage/behind.ts';
 import { canFade } from '../ui/lib/fade.ts';
 import type { Theme } from '../ui/base/theme.ts';
+import type { LimitsUnder } from '../ui/shell/SkyGround.tsx';
 import { aircraftFor } from '../wallpaperAircraft.ts';
-import { pictureLight } from '../wire/pictureLight.ts';
+import { partsOf, pictureLight } from '../wire/pictureLight.ts';
 import type { Told } from './registry.ts';
 
 /** The pilot's own pictures, which only App can read: they need the page's token. */
@@ -14,8 +15,8 @@ export interface Pictures { ownUrl?: string; thumb: (id: string) => Promise<Blob
 /** What a slider stands at and the core does not have yet. */
 export interface Draft { show?: number; solid?: number }
 export interface BehindNow {
-  /** The picture that is drawn, and the sky over it, where the page is empty and behind its words: from 0 to 1. Null: the sky alone. */
-  drawn: { src: string; veil: number; words: number; tint: Colour | null } | null;
+  /** The picture that is drawn, and the sky over it, where it is clearest and, unless it is faded, on the whole page: from 0 to 1. Null: the sky alone. */
+  drawn: { src: string; veil: number; words: number; limits: LimitsUnder | null; tint: Colour | null } | null;
   /** The light of what is drawn, by the id of its picture: the slider ends where the page does. */
   light: { id: string; ends: Ends | null } | null;
   thumb: Pictures['thumb'];
@@ -47,15 +48,17 @@ export function useEnds(id: string | null, src: string | undefined): Ends | null
   return seen && seen.id === id ? seen.ends : null;
 }
 
+/** A picture whose light is not known, or not yet: it may have black and white anywhere. */
+const UNREAD = { cols: 1, rows: 1, side: 1, wide: 1, high: 1, least: [0, 0, 0], most: [255, 255, 255] };
 /** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. */
-function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { url: string; ends: Ends | null } | null {
-  const [made, setMade] = useState<{ of: string; url: string; ends: Ends | null } | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
+function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { key: string; url: string; ends: Ends | null } | null {
+  const [made, setMade] = useState<{ of: string; key: string; url: string; ends: Ends | null } | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
   useEffect(() => {
     if (id === null || code === null) return setMade(null);
     let gone = false;
     compose(id, code, phase).then(async (next) => {
       const ends = next && await pictureLight(next.key, next.url);
-      if (!gone && next) setMade({ of: id, url: next.url, ends });
+      if (!gone && next) setMade({ of: id, key: next.key, url: next.url, ends });
     }).catch(() => {});
     return () => { gone = true; };
   }, [id, code, phase]);
@@ -69,7 +72,9 @@ export function Behind({ told, pictures, children }: { told: Told; pictures: Pic
   const alone = useEnds(id, plain), ends = scene ? scene.ends : alone, tint = tintOf(now?.shown.tint, theme);
   const limit = useMemo(() => showLimit(ends, theme, tint), [ends, theme, tint?.join()]), light = useMemo(() => (id === null ? null : { id, ends }), [id, ends]);
   const strength = now?.shown.strength ?? 0, most = canFade() ? MOST_SHOWN : limit, share = Math.min(most, draft.show ?? shownOf(strength, most)), behind = Math.min(limit, share), solid = draft.solid ?? now?.solid ?? 100;
-  const drawn = useMemo(() => (src === undefined ? null : { src, veil: 1 - share / 100, words: 1 - behind / 100, tint }), [src, share, behind, tint?.join()]), boxes = drawn && solid < 100 ? `rgba(${[...PANEL[theme], solid / 100].join(', ')})` : null;
+  // What every word can be read on at the slider's highest value needs no fade.
+  const part = scene?.key ?? id, limits = useMemo(() => { return limit < MOST_SHOWN ? (sky: SkyNow | null) => limitsOf((part !== null && partsOf(part)) || UNREAD, ends, theme, tint, sky) : null; }, [part, ends, limit, theme, tint?.join()]);
+  const drawn = useMemo(() => (src === undefined ? null : { src, veil: 1 - share / 100, words: 1 - behind / 100, limits, tint }), [src, share, behind, limits, tint?.join()]), boxes = drawn && solid < 100 ? `rgba(${[...PANEL[theme], solid / 100].join(', ')})` : null;
   useLayoutEffect(() => {
     if (!boxes) return;
     const { style } = document.documentElement;

@@ -28,7 +28,7 @@ export interface LookTold {
   sky: SkyNow | null;
   /** The light of the chosen picture, null while it isn't known. */
   ends: Ends | null;
-  /** The picture is faded behind the words alone: then every picture shows as much as the pilot likes where the page is empty. Without it one strength has to do for both. */
+  /** Each part of the picture shows as much as a word on it allows, and the slider takes from all of it alike. Without it one strength has to do for the whole picture. */
   fades: boolean;
   draft: { show?: number; solid?: number };
   /** The picture that is being chosen or taken away, and whether a new one is being read. */

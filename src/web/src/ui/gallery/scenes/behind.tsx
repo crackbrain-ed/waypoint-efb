@@ -1,7 +1,9 @@
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { MOST_FADE_STEP, stepsOf } from '../fadeStep.ts';
 import { Ground } from '../../shell/AppShell.tsx';
 import { Over } from '../over.ts';
+import { keptLimits } from '../keptLimits.ts';
+import type { LimitsUnder } from '../../shell/SkyGround.tsx';
 import { checkPage } from '../page.tsx';
 import bright from '../pictures/bright.svg?no-inline';
 import busy from '../pictures/busy.svg?no-inline';
@@ -16,14 +18,14 @@ import Logbook from './logbook.tsx';
 import Settings from './settings.tsx';
 import Stages from './stages.tsx';
 
-/** A picture behind each page at the slider's highest value: clear where the page is empty, faint behind the words. A bright one, a dark one and a busy one. */
+/** A picture behind each page at the slider's highest value: faint at the top, clear towards the foot. A bright one, a dark one and a busy one. */
 export const pages: Record<string, () => ReactNode> = {
   before: () => <Dispatch view="plan" />, cruise: () => <Cruise view="flying" />, alert: () => <Stages view="warned" />,
   logbook: () => <Logbook view="flights" />, insights: () => <Insights view="last" />, settings: () => <Settings view="accounts" />, first: () => <First view="ways" />,
 };
 const PICTURES: Record<string, string> = { bright, dark, busy };
-/** How much of each picture shows behind the words, in percent, as the page works it out of its light (stage/behind.test.ts). */
-export const BEHIND: Record<string, Record<'dark' | 'light', number>> = { bright: { dark: 5, light: 60 }, dark: { dark: 60, light: 6 }, busy: { dark: 5, light: 6 } };
+/** In these themes every word can be read on all of a picture, and it is not faded. */
+export const WHOLE: Record<string, string> = { bright: 'light', dark: 'dark' };
 export const MOST = 60;
 
 export const views = Object.keys(pages).flatMap((page) => Object.keys(PICTURES).map((picture) => `${page}-${picture}`));
@@ -37,12 +39,12 @@ const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 
 /** As the page sets it over a picture. */
 export const AHEAD = { dark: 0.7, light: 0.8 };
 
-export function OverPicture({ page, src, most, words, tint, ahead }: { ahead: number; page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
-  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
+export function OverPicture({ page, src, most, words, limits, tint, ahead }: { limits?: LimitsUnder | null; ahead: number; page: string; src: string; most: number; words: number; tint?: [number, number, number] | null }) {
+  return <Over.Provider value={{ picture: src, veil: 1 - most / 100, words: 1 - words / 100, limits, tint }}><Ground.Provider value={<Sky lights={['day']} />}><div style={{ ['--wl-line-ahead' as string]: ahead }}>{pages[page]()}</div></Ground.Provider></Over.Provider>;
 }
 export default function Scene({ view = views[0] }: { view?: string }) {
-  const [page, picture] = view.split('-'), now = useSyncExternalStore(() => () => {}, theme);
-  return <OverPicture page={page} src={PICTURES[picture]} most={MOST} words={BEHIND[picture][now]} ahead={AHEAD[now]} />;
+  const [page, picture] = view.split('-'), now = useSyncExternalStore(() => () => {}, theme), limits = useMemo(() => (WHOLE[picture] === now ? null : keptLimits(picture, now)), [picture, now]);
+  return <OverPicture page={page} src={PICTURES[picture]} most={MOST} words={MOST} limits={limits} ahead={AHEAD[now]} />;
 }
 /** Every word can be read on what is really behind it, the drawn fade included, and the fade has no edge. */
 export function check(view = views[0]): string[] {

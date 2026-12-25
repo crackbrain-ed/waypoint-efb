@@ -1,12 +1,14 @@
 // The words over a picture, by the pixels of a real browser: every page of the gallery's scene "behind", and a time away with one question and with two, is drawn over each of the shipped pictures and
 // over hard ones of a pilot's own, at the slider's highest value, with the light the page itself measures. Then the words are hidden, and every pixel that
-// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. It also looks for an edge in the fade, and
-// changes, moves and scrolls the words, opens lists, puts another page in the place and turns the window: in the first frame after each change the fade has to be behind them, and nothing is asked for while nothing changes.
+// was behind a word, a sign or the line is held against its colour: 4.5 to 1 for words, 3 to 1 for signs. A page that scrolls is measured at its top and at its foot.
+// An accent is mixed in over some of the pictures too. It also looks for an edge in the fade, and changes, moves and scrolls the words, opens lists, puts another
+// page in the place and turns the window: the fade is drawn anew only for another size, and that in the first frame.
 //
 //   npm run test:behind                        all of it, some minutes
 //   npm run test:behind -- cruise white        only the pages and pictures with these names
 //   npm run test:behind -- --out <folder>      keeps the pictures there
-import { mkdirSync, writeFileSync } from 'node:fs';
+//   npm run test:behind -- --keep              only writes what the gallery has to know of its own pictures (design-system/line/scenes/behind.json)
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,7 +60,7 @@ function leastOf({ at: [left, top, right, bottom], colour: [r, g, b, a], grounds
   return least;
 }
 
-let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0, slowest = [0, 0];
+let edge, taken = 0, failed = 0, looked = 0, lowest = { words: Infinity, signs: Infinity }, step = 0, longest = 0, slowest = 0;
 const fail = (what) => { failed++; if (failed <= 60) console.log(`FAIL ${what}`); };
 try {
   edge = await startEdge({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb'] });
@@ -67,6 +69,9 @@ try {
   await page.size(1280, 800, false);
   await page.send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/src/testing/behind.html` });
   await page.until('Boolean(window.behind)', 'the page');
+  const scene = join(web, '../../design-system/line/scenes/behind.json'), kept = `${JSON.stringify(await page.evaluate('window.behind.kept()'), null, 1)}\n`;
+  if (args.includes('--keep')) writeFileSync(scene, kept);
+  else if (readFileSync(scene, 'utf8') !== kept) fail('the gallery knows its own pictures as they were before: run it with --keep');
   // A white line and a black one, each 3 points thin, in a picture as large as wayPoint keeps one. It is made by the browser, as the pilot's own is.
   for (const [name, ground, line] of [['line-white', '#000', '#fff'], ['line-black', '#fff', '#000']]) {
     const data = await page.evaluate(`(() => { const c = document.createElement('canvas'); [c.width, c.height] = [2560, 8192]; const p = c.getContext('2d'); p.fillStyle = '${ground}'; p.fillRect(0, 0, 2560, 8192); p.fillStyle = '${line}'; for (const y of [3500, 4095, 4600]) p.fillRect(0, y, 2560, 3); return c.toDataURL('image/jpeg', 0.85).split(',')[1]; })()`);
@@ -74,34 +79,41 @@ try {
   }
   const pictures = [...await page.evaluate('window.behind.shipped'), ...[...files.keys()].filter((f) => f.startsWith('/own/')).map((f) => [f.slice(5, -4), f])], pages = await page.evaluate('window.behind.pages');
   const chosen = (names) => { const some = names.filter((n) => only.includes(Array.isArray(n) ? n[0] : n)); return some.length ? some : names; };
-  for (const [picture, src] of chosen(pictures)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
+  // An accent changes the sky and not the picture: over a white and a black one, and two that ship.
+  const accents = await page.evaluate('window.behind.accents'), TINTED = ['white', 'black', 'golden-coast', 'winter-dawn'];
+  if (!args.includes('--keep')) for (const [picture, src] of chosen(pictures)) for (const accent of TINTED.includes(picture) ? accents : accents.slice(0, 1)) for (const theme of ['dark', 'light']) for (const name of chosen(pages)) {
     await page.size(...SIZES[0], false);
-    const { words, longest: held } = await page.evaluate(`window.behind.show('${name}', '${src}', '${theme}')`);
+    const { longest: held } = await page.evaluate(`window.behind.show('${name}', '${src}', '${theme}', '${accent}')`);
     longest = Math.max(longest, held);
     for (const [width, height] of SIZES) {
-      const where = `${name} over ${picture}, ${theme}, ${width}x${height}`;
+      const where = `${name} over ${picture}${accent === 'theme' ? '' : ` in ${accent}`}, ${theme}, ${width}x${height}`;
       await page.size(width, height, width <= 700);
       await page.evaluate(frames);
-      (await page.evaluate('window.behind.cost()')).forEach((ms, i) => { slowest[i] = Math.max(slowest[i], ms); });
+      slowest = Math.max(slowest, await page.evaluate('window.behind.cost()'));
       // What a change does is the same over every picture: over a white and a black one, and those that are named.
-      if (/^(white|black)$/.test(picture) || only.includes(picture)) for (const what of await page.evaluate('window.behind.changes()')) fail(`${where}: ${what}`);
+      if (accent === 'theme' && (/^(white|black)$/.test(picture) || only.includes(picture))) for (const what of await page.evaluate('window.behind.changes()')) fail(`${where}: ${what}`);
       for (const what of await page.evaluate('window.behind.turned()')) fail(`${where}: ${what}`);
       if (await page.evaluate('window.behind.moves()')) fail(`${where}: the ground moves`);
-      const read = await page.evaluate('window.behind.words()'), [most, limit] = await page.evaluate('window.behind.step()');
+      const [most, limit] = await page.evaluate('window.behind.step()');
       step = Math.max(step, most);
       if (most > limit) fail(`${where}: the fade has an edge, ${most.toFixed(2)} %`);
-      if (out) writeFileSync(join(out, `${name}-${picture}-${theme}-${width}x${height}.png`), await page.shot());
-      // Hidden, everything keeps its place.
-      await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = '.wl-app-shell > :not(.wl-sky-ground) { opacity: 0 !important; }'; document.head.append(s); })()`);
-      await page.evaluate(frames);
-      const ground = decode(await page.shot()), per = ground.data.length / (ground.width * ground.height);
-      await page.evaluate(`document.getElementById('bare').remove()`);
-      taken++;
-      for (const one of read) {
-        const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
-        looked++;
-        lowest[kind] = Math.min(lowest[kind], least);
-        if (least < one.least - 0.005) fail(`${where}: ${one.what} has ${least.toFixed(2)} to 1 (${words} % behind words)`);
+      if (out) writeFileSync(join(out, `${name}-${picture}${accent === 'theme' ? '' : `-${accent}`}-${theme}-${width}x${height}.png`), await page.shot());
+      for (const foot of [false, true]) {
+        if (foot && !await page.evaluate('window.behind.foot()')) break;
+        await page.evaluate(frames);
+        const read = await page.evaluate('window.behind.words()');
+        // Hidden, everything keeps its place.
+        await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = '.wl-app-shell > :not(.wl-sky-ground) { opacity: 0 !important; }'; document.head.append(s); })()`);
+        await page.evaluate(frames);
+        const ground = decode(await page.shot()), per = ground.data.length / (ground.width * ground.height);
+        await page.evaluate(`document.getElementById('bare').remove()`);
+        taken++;
+        for (const one of read) {
+          const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
+          looked++;
+          lowest[kind] = Math.min(lowest[kind], least);
+          if (least < one.least - 0.005) fail(`${where}${foot ? ', at its foot' : ''}: ${one.what} has ${least.toFixed(2)} to 1`);
+        }
       }
     }
   }
@@ -111,5 +123,5 @@ try {
   server.closeAllConnections();
   server.close();
 }
-console.log(`${taken} pages, ${looked} words and signs; the least: words ${lowest.words.toFixed(2)}, signs ${lowest.signs.toFixed(2)} to 1; the largest step of the fade ${step.toFixed(2)} %; a look at the page took ${slowest[0].toFixed(1)} ms at the most and a new fade ${slowest[1].toFixed(1)}; measuring a picture held the page for ${longest.toFixed(0)} ms at the most; ${failed ? `${failed} failed` : 'no fault'}`);
+console.log(`${taken} pages, ${looked} words and signs; the least: words ${lowest.words.toFixed(2)}, signs ${lowest.signs.toFixed(2)} to 1; the largest step of the fade ${step.toFixed(2)} %; a new fade took ${slowest.toFixed(1)} ms at the most; measuring a picture held the page for ${longest.toFixed(0)} ms at the most; ${failed ? `${failed} failed` : 'no fault'}`);
 if (failed) process.exitCode = 1;

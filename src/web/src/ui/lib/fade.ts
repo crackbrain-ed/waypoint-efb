@@ -1,46 +1,23 @@
-// The fade of a picture behind the page: whole behind the words, gone where the page is empty, and one soft change between them.
-import type { Area } from './words.ts';
+// The fade of a picture behind the page: one calm, even change over the whole page, faint at the top where most words stand and clear towards the foot.
+// No word has a patch of its own. Each part of the picture shows as much as a word on it allows, whether one stands there or not, and what is hard to read
+// on makes it fainter far around. So words may stand, move and scroll anywhere, and nothing has to be looked up while they do.
 
+/** All that says how the fade looks. */
+export const FADE = {
+  /** At the top of the page there is so much of what may show, and from `from` to `to` all of it comes: shares of the page's height. */
+  top: 0.5, from: 0.1, to: 0.7,
+  /** A part of the picture that is hard to read on makes it fainter so far around: a share of the page's longer side, and no less than so many pixels. */
+  calm: 0.1, calmLeast: 64,
+};
 /** The fade is worked out in squares of so many pixels, and the browser draws it soft between them. */
 export const CELL = 8;
-/** So many squares it takes from the words to where nothing of it is left: as long as the page has room for, evenly, so that no edge and no shape is seen. A small window has less room. */
-export const wayOf = (width: number, height: number): number => (Math.min(width, height) < 600 ? 11 : 19);
-/** It begins so much over the whole: what the smoothing takes away at a word, and the square beside it that the browser mixes in. */
-const OVER = 3.3;
-/** Smoothed so many times with the squares beside: no ridge is left between two words. */
-const PASSES = 5;
-/** How slowly the picture comes at first. Without it the place where the fade begins is seen as the outline of the words. */
-const SLOW = 0.2;
+/** A change that begins and ends slowly. */
+const soft = (v: number): number => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
 
-export interface Marks { cols: number; rows: number; way: number; on: Uint8Array }
-
-/** The squares with something to read. */
-export function marksOf(areas: readonly Area[], width: number, height: number): Marks {
-  const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL)), on = new Uint8Array(cols * rows), x = cols / width, y = rows / height;
-  for (const { left, top, right, bottom } of areas) {
-    const from = Math.max(0, Math.floor(left * x)), to = Math.min(cols, Math.ceil(right * x));
-    if (to <= from) continue;
-    for (let row = Math.max(0, Math.floor(top * y)), end = Math.min(rows, Math.ceil(bottom * y)); row < end; row++) on.fill(1, row * cols + from, row * cols + to);
-  }
-  return { cols, rows, way: wayOf(width, height), on };
-}
-export const sameMarks = (a: Marks | null, b: Marks): boolean => a !== null && a.cols === b.cols && a.rows === b.rows && a.way === b.way && a.on.every((v, i) => v === b.on[i]);
-
-/** How far each square is from the nearest word, in squares; not looked for further than `far`. */
-function distances({ cols, rows, on }: Marks, far: number): Float32Array {
-  const down = new Float32Array(on.length).fill(far), all = new Float32Array(on.length), most = far * far;
-  for (let col = 0; col < cols; col++) {
-    for (let row = 0, last = -far; row < rows; row++) { const i = row * cols + col; if (on[i]) last = row; down[i] = Math.min(far, row - last); }
-    for (let row = rows - 1, last = rows + far; row >= 0; row--) { const i = row * cols + col; if (on[i]) last = row; down[i] = Math.min(down[i], last - row); }
-  }
-  for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-    const first = row * cols, end = Math.min(cols - 1, col + far);
-    let least = most;
-    for (let at = Math.max(0, col - far); at <= end; at++) { const d = down[first + at], by = d * d + (at - col) * (at - col); if (by < least) least = by; }
-    all[first + col] = Math.sqrt(least);
-  }
-  return all;
-}
+/** How much of a picture may show behind words in each part of it, 0 to 1, and how much everywhere. The parts are square and go across from the top. */
+export interface Limits { cols: number; rows: number; shares: ArrayLike<number>; least: number; /** The size of the picture, and of one part. */ wide: number; high: number; side: number }
+/** How much of the picture shows in each square of the page, across from the top. */
+export interface Shares { cols: number; rows: number; all: Float32Array }
 
 /** Each square with the two beside it, along the rows (step 1) or the columns (step `cols`). At the edge it goes on as there. */
 function smooth(from: Float32Array, to: Float32Array, cols: number, rows: number, across: boolean): void {
@@ -51,15 +28,50 @@ function smooth(from: Float32Array, to: Float32Array, cols: number, rows: number
   }
 }
 
-/** How far the picture is faded in each square, 0 to 1. Behind the words, and in the square beside them, it is 1. */
-export function fadeOf(marks: Marks): Float32Array {
-  const { cols, rows, way } = marks, most = (way + OVER) / way;
-  let now = distances(marks, Math.ceil(way + OVER)).map((d) => Math.max(0, most - d / way)), other = new Float32Array(now.length);
-  for (let pass = 0; pass < PASSES; pass++) {
-    smooth(now, other, cols, rows, true);
-    smooth(other, now, cols, rows, false);
+/** How much may show in each square of the page, for a picture that fills it from its middle. A square counts with those beside it. */
+export function allowedOf(cols: number, rows: number, { cols: across, rows: down, shares, least, wide, high, side }: Limits, width: number, height: number): Float32Array {
+  const all = new Float32Array(cols * rows), by = Math.max(width / wide, height / high), part = side * by, left = (width - wide * by) / 2, top = (height - high * by) / 2, w = width / cols, h = height / rows;
+  const ends = (at: number, size: number, from: number, many: number) => [Math.max(0, Math.min(many - 1, Math.floor(((at - 1) * size - from) / part))), Math.max(0, Math.min(many - 1, Math.floor(((at + 2) * size - from) / part)))];
+  const xs = Array.from({ length: cols }, (_, col) => ends(col, w, left, across));
+  for (let row = 0, i = 0; row < rows; row++) {
+    const [y0, y1] = ends(row, h, top, down);
+    for (let col = 0; col < cols; col++, i++) {
+      const [x0, x1] = xs[col];
+      let most = 1;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) most = Math.min(most, shares[y * across + x]);
+      all[i] = Math.max(most, least);
+    }
   }
-  return now.map((v) => { const shown = Math.max(0, 1 - v); return 1 - (shown * shown * (1 + SLOW)) / (shown + SLOW); });
+  return all;
+}
+
+/** The least of each square and so many on both sides of it, along the rows or the columns. */
+function leastBeside(from: Float32Array, cols: number, rows: number, far: number, across: boolean): Float32Array {
+  const to = new Float32Array(from.length), step = across ? 1 : cols, long = across ? cols : rows;
+  for (let row = 0, i = 0; row < rows; row++) for (let col = 0; col < cols; col++, i++) {
+    const at = across ? col : row, first = Math.max(-at, -far), last = Math.min(long - 1 - at, far);
+    let least = 1;
+    for (let k = first; k <= last; k++) least = Math.min(least, from[i + k * step]);
+    to[i] = least;
+  }
+  return to;
+}
+/** The same, soft: no square has more than it may, for each of those mixed into it has no more. */
+export function calmOf(allowed: Float32Array, cols: number, rows: number): Float32Array {
+  const far = Math.round(Math.max(FADE.calm * Math.max(cols, rows), FADE.calmLeast / CELL));
+  let now = leastBeside(leastBeside(allowed, cols, rows, far, true), cols, rows, far, false), other = new Float32Array(now.length);
+  for (let pass = 0; pass < far; pass++) { smooth(now, other, cols, rows, true); smooth(other, now, cols, rows, false); }
+  return now;
+}
+
+/** How much of the picture shows in each square, 0 to `most`, where the slider is at its highest. */
+export function sharesOf(limits: Limits, most: number, width: number, height: number): Shares {
+  const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL)), all = calmOf(allowedOf(cols, rows, limits, width, height), cols, rows);
+  for (let row = 0, i = 0; row < rows; row++) {
+    const comes = FADE.top + (1 - FADE.top) * soft(((row + 0.5) / rows - FADE.from) / (FADE.to - FADE.from));
+    for (let col = 0; col < cols; col++, i++) all[i] = Math.min(most, all[i]) * comes;
+  }
+  return { cols, rows, all };
 }
 
 export type Colour = readonly number[];
@@ -72,20 +84,20 @@ function toneAt(down: number): number {
   return between(was, is, (down - from) / (to - from));
 }
 
-/** The fade as points of a small drawing: the sky's own colour, so that nothing but less of the picture is seen. `most`: how much of the picture it takes away behind the words, 0 to 1. */
-export function pointsOf(fade: Float32Array, { cols, rows }: Marks, { across, tone }: SkyOver, most: number): Uint8ClampedArray<ArrayBuffer> {
+/** The fade as points of a small drawing: the sky's own colour, so that nothing but less of the picture is seen. `most`: the highest share there can be. */
+export function pointsOf({ cols, rows, all }: Shares, { across, tone }: SkyOver, most: number): Uint8ClampedArray<ArrayBuffer> {
   const points = new Uint8ClampedArray(cols * rows * 4);
   for (let row = 0, i = 0; row < rows; row++) {
     const over = toneAt((row + 0.5) / rows);
     for (let col = 0; col < cols; col++, i += 4) {
       const at = ((col + 0.5) / cols) * (across.length - 1), n = Math.max(0, Math.min(Math.floor(at), across.length - 2)), from = across[n], to = across[n + 1] ?? from;
       for (let c = 0; c < 3; c++) points[i + c] = between(between(from[c], to[c], at - n), tone[c], over);
-      // Never less than asked for.
-      points[i + 3] = Math.ceil(fade[i / 4] * most * 255 - 0.01);
+      // Never more of the picture than asked for.
+      points[i + 3] = Math.ceil((1 - all[i / 4] / most) * 255 - 0.01);
     }
   }
   return points;
 }
 
-/** Whether this browser can tell what changes before it draws. The one of the sim's tablet can't: there the picture is as faint everywhere as behind the words. */
+/** Whether the picture is faded here. The browser of the sim's tablet is too old for it: there the picture is as faint everywhere as words need it. */
 export const canFade = (): boolean => !__TABLET__ && typeof ResizeObserver !== 'undefined';

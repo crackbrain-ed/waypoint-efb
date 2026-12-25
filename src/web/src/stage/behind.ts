@@ -22,6 +22,8 @@ export const WORDS: Record<Theme, Record<string, Colour>> = {
 };
 /** How strong the line ahead is drawn over a picture. In Light it is a little stronger than over the sky alone, where it has just the 3 to 1 a line needs. */
 export const LINE_AHEAD: Record<Theme, number> = { dark: 0.7, light: 0.8 };
+/** The rings and dots of the line. They are no words: 3 to 1. */
+export const EDGE: Record<Theme, Colour> = { dark: [123, 134, 147], light: [108, 118, 131] };
 /** The accents over a picture: the page of today's own. The theme's is none: the sky as it is. */
 export const TINTS: Record<Exclude<WallpaperTint, 'theme'>, Record<Theme, Colour>> = {
   blue: { dark: [18, 49, 92], light: [214, 228, 247] }, green: { dark: [18, 63, 58], light: [211, 235, 228] },
@@ -38,7 +40,8 @@ export function contrast(a: Colour, b: Colour): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 /** What a word needs to what is behind it: 4.5 to 1, and a little for the whole steps a screen draws in. */
-const LEAST = 4.55;
+const LEAST = 4.55, LEAST_SIGN = 3.05;
+const signsRead = (theme: Theme, ground: Colour) => contrast(EDGE[theme], ground) >= LEAST_SIGN && contrast(mix(ground, WORDS[theme].accent, LINE_AHEAD[theme]), ground) >= LEAST_SIGN;
 
 /** The veils that are hardest to read on. A word of the dark theme is lighter than its ground, so only a veil that no other one is lighter than in every colour counts; in the light theme the other way round. */
 const kept = new Map<string, readonly Colour[]>();
@@ -55,11 +58,34 @@ function hardest(theme: Theme, tint: Colour | null): readonly Colour[] {
 }
 
 /** The highest share of a picture, 0 to 60, at which every word can still be read on it. While its light is not known it is taken for the worst there is: white in Dark, black in Light. */
-export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null = null): number {
-  const parts: Ends = ends ?? [theme === 'dark' ? [255, 255, 255] : [0, 0, 0]], veils = hardest(theme, tint), words = Object.values(WORDS[theme]);
+export function showLimit(ends: Ends | null, theme: Theme, tint: Colour | null = null, veils = hardest(theme, tint), signs = false): number {
+  const parts: Ends = ends ?? [theme === 'dark' ? [255, 255, 255] : [0, 0, 0]], words = Object.values(WORDS[theme]);
+  const read = (share: number) => parts.every((part) => veils.every((veil) => { const ground = mix(veil, part, share / 100); return words.every((word) => contrast(word, ground) >= LEAST) && (!signs || signsRead(theme, ground)); }));
   let share = 0;
-  while (share < MOST_SHOWN && parts.every((part) => veils.every((veil) => { const ground = mix(veil, part, (share + 1) / 100); return words.every((word) => contrast(word, ground) >= LEAST); }))) share++;
+  // Halved each time: more of a picture that is hard to read on is never easier.
+  for (let step = 32; step; step >>= 1) if (share + step <= MOST_SHOWN && read(share + step)) share += step;
   return share;
+}
+
+/** The parts of a picture as far as they are needed here (wire/pictureLight.ts). */
+interface PartsOf { cols: number; rows: number; side: number; wide: number; high: number; least: ArrayLike<number>; most: ArrayLike<number> }
+/** Colours this near to one another are taken for one, the one that is harder to read on. */
+const ALIKE = 8;
+/** The sky of now as it lies over a picture, at each height of the page where its tone changes. Without one the flat ground. */
+function veilsOf(sky: SkyNow | null, theme: Theme, tint: Colour | null): readonly Colour[] {
+  const over = (c: Colour) => (tint ? mix(c, tint, TINT_SHARE) : c);
+  return sky ? sky.colors.flatMap((c) => [0, 0.38, 0.82, 1].map((share) => mix(over(c), over(sky.ground), share))) : [over(GROUND[theme])];
+}
+/** How much of each part of a picture may show behind words and signs under this sky, and how much everywhere, each 0 to 0.6. */
+export function limitsOf({ least, most, ...rest }: PartsOf, ends: Ends | null, theme: Theme, tint: Colour | null = null, sky: SkyNow | null = null) {
+  const veils = veilsOf(sky, theme, tint), hard = theme === 'dark' ? most : least, to = (v: number) => (theme === 'dark' ? Math.min(255, Math.ceil(v / ALIKE) * ALIKE) : Math.floor(v / ALIKE) * ALIKE), had = new Map<number, number>();
+  const shares = Float32Array.from({ length: rest.cols * rest.rows }, (_, i) => {
+    const colour = [0, 1, 2].map((c) => to(hard[i * 3 + c])) as unknown as Colour, key = colour[0] * 65536 + colour[1] * 256 + colour[2];
+    let share = had.get(key);
+    if (share === undefined) had.set(key, share = showLimit([colour], theme, tint, veils, true) / 100);
+    return share;
+  });
+  return { ...rest, shares, least: showLimit(ends, theme, tint, veils, true) / 100 };
 }
 
 /** What is drawn of a saved strength. One that shows more than the words allow is drawn at the limit; what is saved stays. */

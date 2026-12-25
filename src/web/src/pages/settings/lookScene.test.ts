@@ -29,8 +29,8 @@ function dataOf({ look, picture, device, says, reading = false, waits = [] }: Lo
   const day = skyAcross(theme, [90, 90, 90]);
   const rows = lookRows({ s: snapshot, view, catalogue: core(view).catalogue, where: device ? 'device' : 'pc', theme, choice: null, sky: day && { colors: [day.left, day.middle, day.right], ground: day.tone }, ends, fades: true, draft: {}, busy: null, reading,
     shipped: shippedWallpapers.map(({ id, name }, i) => ({ id, name, src: src(id, i) })), thumbs: Object.fromEntries(wallpaper.own.map((id, i) => [id, waits.includes(id) ? undefined : src(id, i)])) });
-  const shown = shownOf(wallpaper.strength, MOST_SHOWN), veil = Math.round(100 - shown) / 100, words = Math.round(100 - Math.min(shown, showLimit(ends, theme, tint))) / 100;
-  return { rows, behind: picture ? { picture, veil, words, tint } : null, boxes: picture && wallpaper.panelOpacity < 100 ? `rgba(${[...PANEL[theme], wallpaper.panelOpacity / 100].join(', ')})` : null, says: says ?? null };
+  const shown = shownOf(wallpaper.strength, MOST_SHOWN), limit = showLimit(ends, theme, tint), veil = Math.round(100 - shown) / 100, words = Math.round(100 - Math.min(shown, limit)) / 100;
+  return { rows, behind: picture ? { picture, veil, words, fades: limit < MOST_SHOWN, tint } : null, boxes: picture && wallpaper.panelOpacity < 100 ? `rgba(${[...PANEL[theme], wallpaper.panelOpacity / 100].join(', ')})` : null, says: says ?? null };
 }
 
 test('the scene has the data of the page, and draws what the page draws', async () => {
@@ -58,11 +58,12 @@ test('the scene has the data of the page, and draws what the page draws', async 
   }
 });
 
-test('the gallery draws its pictures behind the words as faint as the page does', () => {
-  const scene = readFileSync(new URL('../../ui/gallery/scenes/behind.tsx', import.meta.url), 'utf8'), shown = (name: string) => JSON.parse(new RegExp(`${name}: (\\{ dark: \\d+, light: \\d+ \\})`).exec(scene)![1].replace(/(\w+):/g, '"$1":'));
+test('the gallery draws a picture behind the pages as the page does', () => {
+  const scene = readFileSync(new URL('../../ui/gallery/scenes/behind.tsx', import.meta.url), 'utf8');
   // The busy one has white, and black but for a little.
   const ends = { bright: LIGHT.bright, dark: LIGHT.dark, busy: [[10, 14, 20], [255, 255, 255]] as [number, number, number][] };
-  for (const [name, light] of Object.entries(ends)) assert.deepEqual(shown(name), { dark: showLimit(light, 'dark'), light: showLimit(light, 'light') }, name);
+  const whole = Object.entries(ends).flatMap(([name, light]) => (['dark', 'light'] as const).filter((theme) => showLimit(light, theme) === MOST_SHOWN).map((theme) => `${name}: '${theme}'`));
+  assert.ok(scene.includes(`WHOLE: Record<string, string> = { ${whole.join(', ')} };`), whole.join());
   assert.match(scene, new RegExp(`MOST = ${MOST_SHOWN};`));
   assert.match(scene, new RegExp(`AHEAD = \\{ dark: ${LINE_AHEAD.dark}, light: ${LINE_AHEAD.light} \\}`));
 });

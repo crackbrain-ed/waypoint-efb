@@ -79,36 +79,58 @@ test('every colour it writes has commas, as a tablet of 2017 needs it', () => {
   for (const colour of written) assert.match(colour, /^(rgb\(\d+, \d+, \d+\)|rgba\(\d+, \d+, \d+, (0|0\.\d+)\))$/);
 });
 
-test('F8: where the browser can tell what changes, the picture is clear where the page is empty and faint behind the words; anywhere else it is faint everywhere', () => {
-  const props = { ...of([40, 40, 40]), picture: '/a', veil: 0.4, words: 0.95 }, veil = (at: HTMLElement) => at.style.getPropertyValue('--wl-sky-ground-veil');
-  const plain = draw(h(SkyGround, props));
-  assert.deepEqual([veil(plain.find('.wl-sky-ground')), plain.place.querySelectorAll('canvas').length], ['0.95', 0]);
-  const world = globalThis as { ResizeObserver?: unknown; MutationObserver?: unknown }, told: (() => void)[] = [], put: Uint8ClampedArray[] = [], proto = window.HTMLCanvasElement.prototype, had = proto.getContext, box = window.Element.prototype.getBoundingClientRect;
-  world.MutationObserver = window.MutationObserver;
-  world.ResizeObserver = class { constructor(say: () => void) { told.push(say); } observe() {} unobserve() {} disconnect() {} };
+/** A browser that tells of sizes, and what was drawn into the fade. */
+function fading() {
+  const world = globalThis as { ResizeObserver?: unknown }, told: ((width: number, height: number) => void)[] = [], put: Uint8ClampedArray[] = [], proto = window.HTMLCanvasElement.prototype, had = proto.getContext;
+  world.ResizeObserver = class { constructor(say: (all: unknown[]) => void) { told.push((width, height) => act(() => say([{ contentRect: { width, height } }]))); } observe() {} unobserve() {} disconnect() {} };
   proto.getContext = (() => ({ createImageData: (w: number, n: number) => ({ data: new Uint8ClampedArray(w * n * 4) }), putImageData: ({ data }: { data: Uint8ClampedArray }) => { put.push(data); } })) as never;
-  window.Element.prototype.getBoundingClientRect = () => new window.DOMRect(0, 0, 800, 600);
+  return { told, put, noPen: () => { proto.getContext = (() => null) as never; }, end: () => { delete world.ResizeObserver; proto.getContext = had; } };
+}
+const limits = (share: number) => () => ({ cols: 1, rows: 1, side: 100, wide: 100, high: 100, shares: [share], least: share });
+const veilOf = (at: HTMLElement) => at.style.getPropertyValue('--wl-sky-ground-veil');
+
+test('F8: a picture with its limits is faded; without them, or in a browser that can\'t, it is faint everywhere', () => {
+  const props = { ...of([40, 40, 40]), picture: '/a', veil: 0.4, words: 0.95, limits: limits(0.06) };
+  const plain = draw(h(SkyGround, props));
+  assert.deepEqual([veilOf(plain.find('.wl-sky-ground')), plain.place.querySelectorAll('canvas').length], ['0.95', 0]);
+  const { told, put, noPen, end } = fading();
   try {
-    const { find, place, again } = draw(h('div', {}, h(SkyGround, props), h('svg'))), alpha = () => put.at(-1)![3] / 255;
+    const { find, place, again } = draw(h(SkyGround, props)), foot = () => put.at(-1)!.at(-1)! / 255;
     assert.deepEqual([...find('.wl-sky-ground').children].map((c) => c.className), ['wl-sky-ground__picture', 'wl-sky-ground__fade', 'wl-sky-ground__veil']);
-    assert.equal(veil(find('.wl-sky-ground')), '0.4');
-    act(() => told.at(-1)!());
-    // Of the 60 % that show, 5 are left: the drawing fills the whole window here.
-    assert.ok(alpha() >= 1 - 0.05 / 0.6 && alpha() < 1 - 0.05 / 0.6 + 0.005, `${alpha()}`);
-    assert.equal(put.length, 1);
-    act(() => told.at(-1)!());
-    assert.equal(put.length, 1, 'the same places are not drawn again');
-    again(h('div', {}, h(SkyGround, { ...props, words: 0.7 }), h('svg')));
-    assert.ok(alpha() >= 0.5 && alpha() < 0.51 && put.length === 2, 'another strength is drawn at once');
-    again(h('div', {}, h(SkyGround, { ...props, words: 0.4 }), h('svg')));
-    assert.equal(place.querySelectorAll('canvas').length, 0, 'nothing to fade');
-    again(h('div', {}, h(SkyGround, { ...props, picture: null }), h('svg')));
+    assert.equal(veilOf(find('.wl-sky-ground')), '0.4');
+    told.at(-1)!(800, 600);
+    // Of the 60 % that can show, 6 are left at the foot, and less at the top.
+    assert.ok(foot() >= 0.9 && foot() < 0.905 && put.at(-1)![3] / 255 > 0.94, `${foot()}`);
+    told.at(-1)!(800, 600);
+    again(h(SkyGround, { ...props }));
+    assert.equal(put.length, 1, 'the same size, sky and picture are not drawn again');
+    told.at(-1)!(600, 800);
+    assert.equal(put.length, 2, 'a turned device');
+    again(h(SkyGround, { ...props, limits: limits(0.3) }));
+    assert.ok(foot() >= 0.5 && foot() < 0.505 && put.length === 3, 'another picture is drawn at once');
+    again(h(SkyGround, { ...props, limits: null }));
+    assert.deepEqual([veilOf(find('.wl-sky-ground')), place.querySelectorAll('canvas').length], ['0.95', 0], 'no limits');
+    again(h(SkyGround, { ...props, picture: null }));
     assert.equal(place.querySelectorAll('canvas').length, 0, 'the sky alone');
-    proto.getContext = (() => null) as never;
-    again(h('div', {}, h(SkyGround, props), h('svg')));
-    act(() => told.at(-1)!());
-    assert.deepEqual([veil(find('.wl-sky-ground')), place.querySelectorAll('canvas').length], ['0.95', 0], 'a canvas that can\'t be drawn on: faint everywhere');
-  } finally { delete world.ResizeObserver; proto.getContext = had; window.Element.prototype.getBoundingClientRect = box; }
+    noPen();
+    again(h(SkyGround, props));
+    told.at(-1)!(800, 600);
+    assert.deepEqual([veilOf(find('.wl-sky-ground')), place.querySelectorAll('canvas').length], ['0.95', 0], 'a canvas that can\'t be drawn on: faint everywhere');
+  } finally { end(); }
+});
+
+test('without a sky the fade has the flat ground of the theme that is on, also right after the theme was changed', async () => {
+  const { told, put, end } = fading(), root = window.document.documentElement;
+  const style = window.document.head.appendChild(window.document.createElement('style'));
+  style.textContent = '.wl-sky-ground { background-color: rgb(11, 13, 16); } [data-wl-theme="light"] .wl-sky-ground { background-color: rgb(243, 245, 248); }';
+  try {
+    draw(h(SkyGround, { picture: '/a', veil: 0.4, limits: limits(0.06) }));
+    told.at(-1)!(800, 600);
+    assert.deepEqual([...put.at(-1)!.slice(0, 3)], [11, 13, 16]);
+    root.setAttribute('data-wl-theme', 'light');
+    await new Promise((ok) => { setTimeout(ok, 0); });
+    assert.deepEqual([...put.at(-1)!.slice(0, 3)], [243, 245, 248]);
+  } finally { root.removeAttribute('data-wl-theme'); style.remove(); end(); }
 });
 
 test('F8.6: nothing on the ground moves, in still mode or not', () => { assert.doesNotMatch(css, /transition|animation/); });

@@ -1,4 +1,4 @@
-// Settings, Look, in a browser that can fade a picture behind the words: every picture has its whole slider. Look.test.ts holds the rest, and the browser that can't.
+// Settings, Look, in a browser that can fade a picture: every picture has its whole slider. Look.test.ts holds the rest, and the browser that can't.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { act, close, window } from '../../testing/dom.ts';
@@ -12,7 +12,7 @@ const WHITE = [[250, 250, 250]] as const, BLACK = [[4, 4, 4]] as const;
 lit({ 'night-approach': BLACK, 'spring-hills': WHITE, 'golden-coast': 'refused', [uuid(1)]: WHITE });
 afterEach(() => { root.removeAttribute('data-wl-theme'); });
 type Open = Awaited<ReturnType<typeof openLook>>;
-/** What the ground is given, in percent of the picture: where the page is empty. The fade in it: a picture that is fainter behind the words has one. */
+/** How much of the picture the ground is given, in percent, and the fades in it: one, or none for a picture every word can be read on. */
 const seen = (o: Open) => [o.share(), o.page.all('.wl-sky-ground__fade').length];
 
 test('risk 4: each of the ten pictures and an own one has a slider from 10 to 60, and its lowest, middle and highest value are three grounds', async () => {
@@ -28,7 +28,7 @@ test('risk 4: each of the ten pictures and an own one has a slider from 10 to 60
   }
 });
 
-test('F8.1: a picture is faded behind the words only as far as they need it, and one that is as faint everywhere has no fade', async () => {
+test('F8.1: a picture is faded where words need it, and one that every word can be read on has no fade', async () => {
   root.setAttribute('data-wl-theme', 'dark');
   for (const [picture, strength, ground] of [['spring-hills', 45, [55, 1]], ['golden-coast', 45, [55, 1]], ['night-approach', 45, [55, 0]], ['night-approach', 0, [60, 0]]] as const) {
     const o = await openLook({ look: { picture, strength } });
