@@ -185,7 +185,8 @@ export function drawApproach<R extends string, D extends FlownApproach<R>>(d: D,
     const y = round(heightY(gate.feet));
     dots.push({ x, y, gate: true });
     const said = words.path(d, gate);
-    if (said) notes.push({ x, y, dy: -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1), lane: words.lanes.path, gate: label(gate) });
+    // At the first gate the path still comes down from the left: under it there is room.
+    if (said) notes.push({ x, y, dy: i === 0 ? 16 : -8, ...beside(i), text: said.charAt(0).toLowerCase() + said.slice(1), lane: words.lanes.path, gate: label(gate) });
   });
   marks.forEach(({ gate, point, x }, i) => {
     if (point.speedKt === null) return;

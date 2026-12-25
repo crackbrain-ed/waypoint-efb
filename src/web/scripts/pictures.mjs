@@ -118,8 +118,8 @@ export function difference(kept, now) {
 }
 export const differs = (kept, now) => (difference(kept, now)?.pixels ?? 0) > PIXELS;
 
-/** Whether the picture of a view at a size as "390x844-dark" is kept: `kept` of a scene, for all of its views or by their names. */
-export const isKept = (kept, view, size) => !kept || ((Array.isArray(kept) ? kept : kept[view]) ?? []).some((s) => size.startsWith(`${s.join('x')}-`));
+/** Whether the picture of a view at a size as "390x844-dark" is kept: `kept` of a scene, for all of its views or by their names; a view that is not named keeps all, so that none is forgotten. */
+export const isKept = (kept, view, size) => !kept || !(Array.isArray(kept) || kept[view]) || (Array.isArray(kept) ? kept : kept[view]).some((s) => size.startsWith(`${s.join('x')}-`));
 
 /** What --update writes for this picture, or null where the kept file is that already. A change too small for the run is renewed too. A drawing whose colours fit a table is no sky, also where few of its sizes are kept. */
 export function renewed(keptFile, now, sky = false) {

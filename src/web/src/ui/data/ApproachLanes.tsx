@@ -150,7 +150,7 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
 
   const own = newest?.touchdownSpeedKt ?? null, [, over] = all, by = new Map(over.newest.map((p) => [p.nm, p.value])), cell = (value: number | null | undefined, write: (n: number) => string) => (value === null || value === undefined ? say.none : write(value));
   // What a word in the drawing says of the newest is a row too, after its points.
-  const words = [...lanes.flatMap((l) => (l.say && valueAt(l.newest, l.say.nm) !== null ? [[l.name, l.say]] as const : [])), ...(usual ? [[config.flaps, usual]] as const : [])].map(([name, { nm, text }]) => ({ id: `${name}, ${text}`, cells: [name, `${text}, ${say.nm(nm)}`] }));
+  const words = [...[height, speed].map(({ name }) => { const l = lanes.find((lane) => lane.name === name); return l?.say && valueAt(l.newest, l.say.nm) !== null ? l.say : null; }), usual].flatMap((w, column) => (w ? [{ id: `${column}, ${w.text}`, cells: [say.nm(w.nm), ...[0, 1, 2, 3].map((c) => (c === column ? w.text : ''))] }] : []));
   const table: Table = {
     head: [head, height.name, speed.name, config.flaps, config.gear],
     rows: [...pathOf({ points }).map((p, i) => ({ id: `${p.nm}`, cells: [say.nm(p.nm), cell(p.value, say.height), cell(own === null ? null : by.get(p.nm), say.speed), cell(points[i].flaps, (n) => config.step(n).text), points[i].gearDown === null ? say.none : points[i].gearDown ? say.down : say.up] })), ...words],

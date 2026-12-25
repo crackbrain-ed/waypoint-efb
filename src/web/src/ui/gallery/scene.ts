@@ -8,7 +8,7 @@ export interface Scene {
   views?: string[];
   /** Window sizes beside the check sizes, as [1920, 1080]. */
   sizes?: [width: number, height: number][];
-  /** The sizes whose pictures are kept, for a scene with a sky, whose pictures are large and kept without its grain; every size is measured all the same. Without it, all are kept. By the name of a view it is for that view alone; one that is not named keeps none. */
+  /** The sizes whose pictures are kept, for a scene with a sky, whose pictures are large and kept without its grain; every size is measured all the same. Without it, all are kept. By the name of a view it is for that view alone; one that is not named keeps all, one with an empty list none. */
   kept?: [width: number, height: number][] | Record<string, [width: number, height: number][]>;
   /** Keys pressed in a view before its picture, as { focus: ['Tab'] }. */
   keys?: Record<string, string[]>;

@@ -77,7 +77,7 @@ test('a picture is read as it was written; only shades beside the main colours a
 
 test('a scene says which sizes are kept, for all of its views or for each', () => {
   const both = ['1392x814-dark', '390x844-light'], seen = (kept: unknown, view = 'a') => both.map((size) => isKept(kept, view, size));
-  assert.deepEqual([seen(undefined), seen([[390, 844]]), seen({ a: [[1392, 814]] }), seen({ a: [[1392, 814]] }, 'b')], [[true, true], [false, true], [true, false], [false, false]]);
+  assert.deepEqual([seen(undefined), seen([[390, 844]]), seen({ a: [[1392, 814]] }), seen({ a: [[1392, 814]] }, 'b'), seen({ a: [] })], [[true, true], [false, true], [true, false], [true, true], [false, false]]);
 });
 
 test('a sky is kept without its grain, by 2 at most, and everything on it as it is', () => {

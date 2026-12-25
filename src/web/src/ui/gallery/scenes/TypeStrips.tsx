@@ -10,7 +10,7 @@ const VIEWS: Record<string, [name: string, shown: StripType[]][]> = {
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
 const both: [number, number][] = [[1392, 814], [390, 844]];
-export const kept = { three: both, long: both.slice(1) };
+export const kept = { three: both, long: both.slice(1), few: [] };
 
 export default function Scene({ view = 'three' }: { view?: string }) {
   return (
