@@ -1,0 +1,136 @@
+// What stage/flows.ts makes of the core's answers: the names in its sentences (section 9.2 of the plan), the order's notes and the odd cases.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, test } from 'node:test';
+import { close, source } from '../testing/dom.ts';
+import { change, flowsCatalogue, flowsSetup, flowsViews } from '../testing/flowsViews.ts';
+import { wholeCatalogue } from '../testing/plugins.ts';
+import { load, loadSetup } from '../testing/snapshots.ts';
+import type { ScenarioId } from '../viewModel.ts';
+import type { Flow, FlowTold } from './flows.ts';
+
+after(close);
+const { flowFor, flowHead, flowOf, lineAt, openFlight, savedOf } = await source('/src/stage/flows.ts') as typeof import('./flows.ts');
+const { learn } = await source('/src/tools.ts') as typeof import('../tools.ts');
+const told = (more: Partial<FlowTold> = {}): FlowTold => ({ s: load('start-empty'), view: flowsSetup(), catalogue: flowsCatalogue(), lost: false, place: 'pc', tablet: false, scenario: 'vamsysVatsim', open: new Set(), ...more });
+const flow = (more: Partial<FlowTold> = {}) => { const t = told(more); learn(t.catalogue); return flowOf(t); };
+const step = (f: Flow, id: string) => f.steps.find((s) => s.id === id)!;
+const app = (f: Flow, id: string) => step(f, 'start').apps!.find((a) => a.id === id)!;
+/** Every text of the flow and its head, and no id or press. */
+const words = (of: unknown, key = ''): string[] => (typeof of === 'string' ? (['id', 'icon', 'press', 'key', 'plugin', 'kind', 'value', 'wire', 'tone', 'url', 'does'].includes(key) && !/ /.test(of) ? [] : [of])
+  : Array.isArray(of) ? of.flatMap((one) => words(one, key)) : of && typeof of === 'object' ? Object.entries(of).flatMap(([k, v]) => words(v, k)) : []);
+const PRODUCTS = /vAMSYS|SimBrief|VATSIM|vPilot|Pegasus|Flightradar24|Active Sky|GSX/;
+
+test('risk 7: with other names the sentences have those, and none of the shipped ones', () => {
+  for (const scenario of ['vamsysVatsim', 'simbriefVatsim', 'justFly'] as ScenarioId[]) {
+    const all = [...words(flow({ scenario })), ...words(flowHead(scenario))];
+    for (const one of all) assert.doesNotMatch(one, PRODUCTS);
+  }
+  const f = flow();
+  assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
+  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your filing is on ExNet/);
+});
+
+test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {
+  const empty = { ...flowsCatalogue(), plugins: [] }, bare = flowsSetup();
+  empty.page = { ...empty.page!, about: [], tiles: [], scenarios: [] };
+  // The core has no line of a plugin it does not have.
+  for (const lines of Object.values(bare.flows!)) lines.splice(0, lines.length, ...lines.filter((l) => l.group || l.id === 'msfs2024'));
+  for (const known of [null, empty]) {
+    learn(known);
+    const f = flowOf(told({ view: bare, catalogue: empty }));
+    for (const one of words(f)) assert.doesNotMatch(one, /\{|undefined|null/);
+    for (const s of f.steps.filter((s) => s.id !== 'start')) assert.match(s.by, /^\S.*, plugin missing$/, s.id);
+  }
+  const c = flowsCatalogue();
+  c.plugins = c.plugins.filter((p) => p.id !== 'live');
+  c.page!.about = c.page!.about.filter((a) => a.id !== 'live');
+  const f = flow({ catalogue: c });
+  assert.match(step(f, 'file').by, /plugin missing$/);
+  assert.equal(step(f, 'book').by, 'Example Air', 'the others keep their names');
+  for (const one of [...words(f), ...words(flowHead('vamsysVatsim'))]) assert.doesNotMatch(one, /ExNet|\{|undefined/);
+});
+
+test('risk 7: a name of markup is text, a long name of the network gives way to a word, and the shipped names read as today', () => {
+  const c = flowsCatalogue();
+  c.plugins.find((p) => p.id === 'site')!.name = '<img src=x onerror=alert(1)>';
+  c.plugins.find((p) => p.id === 'live')!.name = 'Example Network of the World';
+  const f = flow({ catalogue: c });
+  assert.equal(step(f, 'book').by, '<img src=x onerror=alert(1)>');
+  assert.equal(flowHead('vamsysVatsim').nets![0].text, 'Online');
+  const view = loadSetup('apps'), shipped = flow({ view, catalogue: wholeCatalogue() });
+  assert.deepEqual([flowHead('vamsysVatsim').ways.map((w) => w.text), flowHead('vamsysVatsim').nets!.map((n) => n.text)], [['vAMSYS', 'SimBrief', 'Free flight'], ['VATSIM', 'Offline']]);
+  assert.deepEqual(shipped.steps.map((s) => s.id), ['book', 'plan', 'file', 'start', 'connect', 'report']);
+});
+
+test('the choice of the head keeps the network over a free flight', () => {
+  assert.deepEqual(flowFor('vamsysVatsim', { way: 'free' }), { picked: 'justFly', online: true });
+  assert.deepEqual(flowFor('justFly', { way: 'planned' }, true), { picked: 'simbriefVatsim', online: true });
+  assert.deepEqual(flowFor('justFly', { way: 'airline' }), { picked: 'vamsysOffline', online: false });
+  assert.deepEqual(flowFor('vamsysOffline', { net: 'online' }), { picked: 'vamsysVatsim', online: true });
+});
+
+test('risk 1: what a switch says is what is saved, also where the flight could not do it now', () => {
+  const view = flowsSetup();
+  for (const [id, set] of [['book', () => { view.bookForMe = false; }], ['plan', () => { view.makePlan = false; }], ['file', () => { view.fileForMe = false; }], ['start', () => { view.starting.on = false; }], ['connect', () => { view.vPilot.on = false; }], ['tracker', () => { view.pegasus.on = false; }]] as const) {
+    assert.equal(savedOf(view, id), true, id);
+    set();
+    assert.equal(savedOf(view, id), false, id);
+  }
+  view.pegasus.submit = true;
+  assert.equal(savedOf(view, 'report'), false, 'the report goes only with the handling');
+  const f = flow({ view });
+  assert.deepEqual([step(f, 'report').still, step(f, 'report').on, step(f, 'report').by], [true, false, 'You press Submit']);
+});
+
+test("the plan of an airline's flight has a word, one made in the pilot's browser a link to its account", () => {
+  assert.equal(step(flow(), 'plan').word, 'By itself');
+  const view = flowsSetup();
+  change(view, 'plans', { byWayPoint: false, does: 'You make the plan in Example Plans, wayPoint reads it' });
+  assert.deepEqual([step(flow({ view }), 'plan').word, step(flow({ view }), 'plan').on], ['Yours', false]);
+  view.simBriefInBrowser = true;
+  const own = step(flow({ view, scenario: 'simbriefVatsim' }), 'plan');
+  assert.deepEqual([own.on, own.link!.press, own.link!.args], [false, 'plg.toAccount', { plugin: 'plans' }]);
+});
+
+test('what booking brings is read before it is switched on, and in the opened step after it', () => {
+  const view = flowsSetup();
+  assert.deepEqual([step(flow({ view }), 'book').notes.length, step(flow({ view }), 'book').says.length], [0, 2]);
+  view.bookForMe = false;
+  assert.match(step(flow({ view }), 'book').notes[0], /could be affected\.$/);
+});
+
+test('what there is to know of the apps stands under them', () => {
+  const view = flowsSetup();
+  view.apps!.simListReadable = false;
+  view.apps!.groups.at(-1)!.apps.push(...['SimAppPro', 'SimAppPro2'].map((name) => ({ id: name.toLowerCase(), name, tool: false, on: true, moment: 'beforeSim' as const, close: false, state: 'cantTell' as const })));
+  view.starting.tools = [];
+  const says = step(flow({ view }), 'start').says.join(' ');
+  for (const one of [/drive the same hardware/, /sim's start list could not be read/, /found and ticked at the first start/]) assert.match(says, one);
+  assert.equal(step(flow({ view }), 'start').says.length, 3);
+  assert.match(says, /SimAppPro and SimAppPro2 are both on/);
+  assert.match(JSON.stringify(app(flow(), 'x-1').rows), /Example: ReShade's inject64\.exe needs FlightSimulator2024\.exe here/);
+  // The core says when an app of the pilot's own stands on the wrong side of the sim.
+  change(view, 'x-1', { does: 'Needs MSFS running. Move it below MSFS.' });
+  assert.deepEqual(app(flow({ view }), 'x-1').notes, ['Needs MSFS running. Move it below MSFS.']);
+});
+
+test('N5: the file names no app of its own', () => {
+  assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
+});
+
+test('the real flight has a row under the steps: no key, the end of the key, and it is no step', () => {
+  const f = flow(), view = flowsSetup();
+  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('No key')], [1, 6, true]);
+  change(view, 'real', { state: 'account' });
+  view.realWorld = { ...view.realWorld!, hasKey: true, last4: 'abcd' };
+  assert.ok(words(flow({ view }).after).includes('Key, ending abcd'));
+});
+
+test('a line of a plugin is found again: its step, its app or its row; and an open flight is told', () => {
+  const f = flow();
+  assert.deepEqual(['site', 'chat', 'track', 'wx', 'real', 'nobody'].map((id) => lineAt(f, id)), [{ step: 'book' }, { step: 'connect' }, { step: 'report' }, { step: 'start', app: 'wx' }, { row: 'flow-real' }, {}]);
+  assert.equal(openFlight(load('start-empty')), null);
+  assert.ok(openFlight(load('cruise')));
+  assert.ok(flowsViews.line());
+});
