@@ -20,7 +20,7 @@ import { measure } from './line.tsx';
 import { arrowsSeen, readable } from './readable.ts';
 import { footApart } from './weather.tsx';
 import { check as shell } from './scenes/AppShell.tsx';
-import { moreInBar, moreInHead } from './more.tsx';
+import { clockInHead, moreInBar, moreInHead } from './more.tsx';
 
 /**
  * The page of a flight in one of its stages, from data that was worked out once. pages/fly/stageScenes.test.ts holds the data to the page.
@@ -67,7 +67,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
     <div className="wl-root">
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} />}
-        header={<Header {...header} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} clockMore={clockInHead} more={moreInHead} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && <Sentence {...sentence}>{sentence.words}</Sentence>,

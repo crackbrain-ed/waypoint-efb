@@ -79,7 +79,7 @@ export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, acti
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear'];
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. */
-export function useSaid({ sentence, buttons }: StageDrawing, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
+export function useSaid({ sentence, buttons }: Pick<StageDrawing, 'sentence' | 'buttons'>, lost: boolean, actions: Actions): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   const refused = useSyncExternalStore(actions.subscribe, () => ids.map(actions.refusal).find((r) => r !== null) ?? null);
   if (refused && !lost) return { refused: true, drawn: <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence> };

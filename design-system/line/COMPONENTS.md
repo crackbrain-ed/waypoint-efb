@@ -213,6 +213,24 @@ A field for the PIN, shown as dots. Use it for the lock and to set the PIN. Not 
 
 States: empty, typed, wrong, wait, with the tablet's own keys. Where: lock screen, Settings.
 
+### PinForm
+
+The fields of a PIN and the button that saves them. Use it to set, change or take away the PIN. Not to unlock; that is one PinField.
+
+States: empty, two that differ, refused at a field, wait, being saved. Where: Settings.
+
+### ResetAsk
+
+The question before something is taken away for good. Use it where the pilot must see what goes and what stays, and type a word. Not for a plain question; that is a Dialog.
+
+States: with a word to type, without one, refused, on its way, done. Where: Settings.
+
+### WindowsNote
+
+How a notification looks in Windows, as a picture. Use it beside the switches of the notifications. Not for a message of the page; that is a Toast.
+
+States: drawn. Where: Settings.
+
 ### Tabs
 
 The places inside one page. Use them to move between parts of a page. Not to change a setting.
@@ -223,7 +241,7 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 Settings drawn from what the page says of each. Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
 
-States: a switch, a press, a field, a box, open with rows under it, steps to read, being saved, saved, refused. Where: Settings.
+States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, being saved, saved, refused. Where: Settings.
 
 ### SelectBox
 
@@ -403,13 +421,13 @@ States: sunset, sunrise, stars. Where: Fly.
 
 The steps of a flight from top to bottom. Use it to choose who does each step. Not to show how far a flight is; that is the Line.
 
-States: wayPoint does it, you do it. Where: Flows, first start.
+States: wayPoint does it, you do it, not set up, nobody switches it. Where: Flows, first start.
 
 ### AppRows
 
 The apps wayPoint found, in the order they start. Use it to choose the apps and their order. Not to turn a plugin on or off; that is in Settings.
 
-States: on, off, not found, first and last. Where: Flows, first start.
+States: on, off, not found, first and last, open, under a word of its own. Where: Flows, first start.
 
 ### Chart
 

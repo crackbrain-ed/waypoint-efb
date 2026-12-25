@@ -1,7 +1,7 @@
 // The one place that reads the core's answers: a reader for each source of the maps (wire/values). The rest of the new page asks
 // here by the reader's name. A reader reads one path and works nothing out: with a second path in it, a field that is gone would
 // not show. The names go by the role; a field that still has an older name is read as a property, and is in stateWords.json.
-import type { BackupView, LockState, PhoneView, PinSettings, ResetView } from '../answer.ts';
+import type { BackupView, LockState, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';
 import type { AirportInfo } from '../airports.ts';
 import type { EventsView } from '../events.ts';
 import type {
@@ -66,6 +66,7 @@ export const live = {
   handlesTracker: (s: Snapshot) => s.setup.handlePegasus,
   startsTools: (s: Snapshot) => s.setup.startTools,
 
+  offer: (s: Snapshot) => s.offer,
   offerFrom: (s: Snapshot) => s.offer?.from,
   offerNear: (s: Snapshot) => s.offer?.near,
   offerFlown: (s: Snapshot) => s.offer?.flown,
@@ -82,6 +83,7 @@ export const live = {
   mayCancel: (s: Snapshot) => s.flight?.canCancel,
   raisesNothing: (s: Snapshot) => s.flight?.quiet,
   start: (s: Snapshot) => s.flight?.start,
+  active: (s: Snapshot) => s.flight?.active,
   stages: (s: Snapshot) => s.flight?.stages,
   interruption: (s: Snapshot) => s.flight?.interruption,
   profile: (s: Snapshot) => s.flight?.profile.points,
@@ -283,7 +285,16 @@ export const lists = {
 export const setup = {
   scenarios: (v: SetupView) => v.scenarios,
   flows: (v: SetupView) => v.flows,
+  suggestedOrder: (v: SetupView) => v.suggestedOrder,
+  featured: (v: SetupView) => v.featured,
+  featuredAt: (v: SetupView) => v.featuredAt,
+  books: (v: SetupView) => v.bookForMe,
+  makesPlan: (v: SetupView) => v.makePlan,
+  files: (v: SetupView) => v.fileForMe,
   apps: (v: SetupView) => v.apps?.groups,
+  appsHere: (v: SetupView) => v.apps?.canChange,
+  appsLooked: (v: SetupView) => v.apps?.scanned,
+  simListRead: (v: SetupView) => v.apps?.simListReadable,
   tools: (v: SetupView) => v.tools,
   detected: (v: SetupView) => v.detected,
   callMe: (v: SetupView) => v.callMe,
@@ -299,6 +310,7 @@ export const setup = {
   network: (v: SetupView) => v.vatsim,
   networkId: (v: SetupView) => v.vatsimId,
   traffic: (v: SetupView) => v.realWorld?.hasKey,
+  trafficEnding: (v: SetupView) => v.realWorld?.last4,
   trafficUsage: (v: SetupView) => v.realWorld?.fr24Last30Days,
   trafficLimit: (v: SetupView) => v.realWorld?.ceiling,
   trafficLeft: (v: SetupView) => v.realWorld?.left,
@@ -452,9 +464,10 @@ export const pin = { set: (p: PinSettings) => p.pinSet, lockAfter: (p: PinSettin
 export const phone = { on: (p: PhoneView) => p.on, address: (p: PhoneView) => p.address };
 export const reset = { allowed: (r: ResetView) => r.allowed, reason: (r: ResetView) => r.reason };
 export const backup = { on: (b: BackupView) => b.on, last: (b: BackupView) => b.last };
+export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletView) => t.reason };
 
 /** Every reader, by the answer it reads. */
-export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup };
+export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet };
 type Readers = typeof readers;
 /** "live.now": the answer and the reader in it. */
 export type ReaderId = { [A in keyof Readers]: `${A}.${keyof Readers[A] & string}` }[keyof Readers];

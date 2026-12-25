@@ -19,6 +19,13 @@ test('two lanes on one axis, nine lines and the newest over them, with the gates
   assert.deepEqual(above(last)!.nm, atGate(last, 1000)!.nm);
 });
 
+test('the usual landing flaps are marked also when the newest has none recorded', () => {
+  const bare = { ...last, points: last.points.map((p) => ({ ...p, flaps: null })) }, { place, find } = draw(at({ approaches: [bare, ...before] }));
+  assert.equal(place.querySelectorAll('svg.wl-chart .wl-approach-lanes__config').length, 0);
+  assert.ok(find('svg.wl-chart').textContent!.includes('your usual landing flaps'));
+  assert.ok([...place.querySelectorAll('.wl-chart__key li')].some((k) => k.textContent === 'usual landing flaps'));
+});
+
 test('risk 1: its name is a sentence, and the newest is a table with each of its points', () => {
   const { place, find } = draw(at()), rows = [...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
   assert.equal(find('[role="img"]').getAttribute('aria-label'), LANES.label);
@@ -49,12 +56,12 @@ test('nothing recorded of the height: that lane is not drawn, and a line has a g
   assert.ok([...none.place.querySelectorAll('tbody tr')].some((r) => r.children[1].textContent === '' && r.children[2].textContent === 'still slowing'));
   const gap = draw(at({ approaches: [{ ...last, points: last.points.map((p, i) => (i > 9 && i < 14 ? { ...p, heightFt: null } : p)) }] }));
   assert.deepEqual(lines(gap.place), [0, 3]);
-  const nothing = draw(at({ approaches: [{ id: 'a', touchdownSpeedKt: null, points: [] }] }));
-  assert.deepEqual([nothing.place.querySelector('svg'), nothing.place.querySelectorAll('.wl-approach-lanes__why li').length], [null, 2]);
+  const nothing = draw(at({ approaches: [{ id: 'a', touchdownSpeedKt: null, points: [] }], config: { ...LANES.config, usual: null } }));
+  assert.deepEqual([nothing.place.querySelectorAll('svg').length, nothing.place.querySelectorAll('.wl-approach-lanes__why li').length], [0, 2]);
 });
 
 test('flaps or gear that can not be told are left out, with the reason; before the first approach its words stand there', () => {
-  const { place, find } = draw(at({ approaches: [{ ...last, points: last.points.map((p) => ({ ...p, flaps: null })) }], config: { ...LANES.config, why: ['Flaps: the value never changed.'] } }));
+  const { place, find } = draw(at({ approaches: [{ ...last, points: last.points.map((p) => ({ ...p, flaps: null })) }], config: { ...LANES.config, usual: null, why: ['Flaps: the value never changed.'] } }));
   assert.deepEqual([place.querySelectorAll('.wl-approach-lanes__config').length, place.querySelectorAll('svg.wl-chart .wl-chart__mark').length, find('svg.wl-chart').textContent!.includes('gear down')], [0, 0, true]);
   assert.match(find('.wl-approach-lanes__why').textContent!, /^Flaps: the value never changed\.$/);
   assert.equal(draw(at({ approaches: [] })).place.textContent, LANES.empty);
@@ -63,7 +70,7 @@ test('flaps or gear that can not be told are left out, with the reason; before t
 test('risk 5: ten approaches are drawn in under 16 ms, once for each change of the data', () => {
   const { place, again } = draw(at()), first = drawingOf(place);
   for (let i = 0; i < 5; i++) again(at({ approaches: copy(approaches) }));
-  assert.equal(drawingOf(place), first);
+  assert.ok(drawingOf(place) === first);
   const took: number[] = [];
   // Each time another one, so each time all is drawn; the best of them is what it costs without this PC's other work.
   for (let i = 1; i < 12; i++) {
@@ -72,6 +79,6 @@ test('risk 5: ten approaches are drawn in under 16 ms, once for each change of t
     again(at({ approaches: next }));
     took.push(performance.now() - began);
   }
-  assert.notEqual(drawingOf(place), first);
+  assert.ok(drawingOf(place) !== first);
   assert.ok(Math.min(...took) < 16, `${Math.min(...took).toFixed(1)} ms`);
 });

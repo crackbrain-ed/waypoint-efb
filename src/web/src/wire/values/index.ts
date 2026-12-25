@@ -18,10 +18,11 @@ import { logbookPassport } from './logbook.passport.ts';
 import { logbookYou } from './logbook.you.ts';
 import { pages } from './pages.ts';
 import { plugins } from './plugins.ts';
+import { settings } from './settings.ts';
 import { weather } from './weather.ts';
 
 export const values = {
-  ...always, ...before, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...pages, ...plugins,
+  ...always, ...before, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...pages, ...plugins, ...settings,
   ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type ValueId = keyof typeof values;

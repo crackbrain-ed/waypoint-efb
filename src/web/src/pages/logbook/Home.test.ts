@@ -1,4 +1,4 @@
-// Insights whole (H1): the last flight in the page, what stands under it until H2 to H4, and the pages before the first flight.
+// Insights whole (H1): the last flight in the page, what stands under it until H4, and the pages before the first flight.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
@@ -32,7 +32,7 @@ test('the last flight stands first, and Open debrief opens it and comes back', a
 test("today's sections stand under it once, without their frame, their last flight and their history", async () => {
   const { page, end } = await open(latest());
   const rest = page.find('.wl-page-logbook__rest');
-  assert.equal(rest.getAttribute('data-gone'), 'last');
+  assert.equal(rest.getAttribute('data-gone'), 'last last20 form focus next');
   assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0);
   // What before.css takes away is there under the names it uses: a new name in today's page would show the section twice.
   for (const name of ['.ix-hero', '[aria-labelledby="strip-title"]', '[aria-labelledby="form-title"]', '[aria-labelledby="focus-title"]', '[aria-labelledby="next-title"]', '[aria-labelledby="passport-title"]', '[aria-labelledby="rhythm-title"]', '[aria-labelledby="history-seed"]']) assert.equal(rest.querySelectorAll(name).length, 1, name);
@@ -59,7 +59,7 @@ test('a flight on a network says so in its head, and one offline does not', asyn
   }
 });
 
-test('the places of H2 to H4: their order, and today\'s part goes when all have come', () => {
+test('the places of the sections: their order, and today\'s part goes when all have come', () => {
   assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'next', 'passport', 'rhythm']);
   const view = latest(), muted = latest();
   muted.coaching = { ...muted.coaching, muted: [{ topic: 'slowEarlier', until: null }] };
@@ -94,7 +94,7 @@ test("risk 4: when the newest flight can't be read the head, its sentence and th
   const { page, end } = await open(homeViews.unread().insights as ReturnType<typeof latest>);
   assert.match(text(page, 'ins.last.head'), /^Last flight, 10 Jan/);
   assert.equal(text(page, 'ins.last.profile'), "The recording of this flight can't be read.");
-  assert.equal(page.all('.wl-page-logbook__rest [aria-labelledby="form-title"], [data-v="ins.how"]').length, 2);
+  assert.equal(page.all('.wl-page-logbook__rest [aria-labelledby="passport-title"], [data-v="ins.form"], [data-v="ins.how"]').length, 3);
   end();
 });
 

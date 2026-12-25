@@ -1,7 +1,8 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import type { BackupView } from '../answer.ts';
 import type { BackupNotice } from '../state.ts';
-import { BackupContext, backupWhen, backupWords, useBackupPresses } from '../useBackup.ts';
+import { backupWhen, backupWords } from '../backupWords.ts';
+import { BackupContext, useBackupPresses } from '../useBackup.ts';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
 import { wordsOf } from './PinFields.tsx';

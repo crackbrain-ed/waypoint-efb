@@ -227,7 +227,7 @@ function ReportOnThePc({ kind, actions, onClose }: { kind: ReportKind; actions: 
     ]}>
       <div className="wl-page-around__report">
         <p>You write it on GitHub, in your PC's browser. The form opens empty.</p>
-        <p>To have wayPoint fill in its details, open Settings, About in wayPoint on the PC.</p>
+        <p>To have wayPoint fill in its details, open Settings, wayPoint on the PC.</p>
         <p>{ACCOUNT}</p>
       </div>
     </Dialog>

@@ -7,7 +7,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
   SETUP = 'WayPoint.App/SetupService.cs', EVENTS = 'WayPoint.Core/Events/EventsView.cs', AIRLINE = 'WayPoint.Core/Events/AirlineEvents.cs',
   INSIGHTS = 'WayPoint.Core/Insights/InsightsView.cs', HISTORY = 'WayPoint.App/HistoryService.cs', PROFILES = 'WayPoint.App/SessionWorker.cs',
   AIRPORT = 'WayPoint.App/AirportView.cs', LOCK = 'WayPoint.App/LockRoutes.cs', PHONE = 'WayPoint.App/PhoneAccess.cs', RESET = 'WayPoint.App/ResetService.cs',
-  BACKUP = 'WayPoint.App/BackupService.cs';
+  BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs';
 
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'],
@@ -31,6 +31,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.visibilityLowest': [REPORT, 'WeatherReport.LowestM'], 'live.cloudKinds': [REPORT, 'CloudLayer.Kind'], 'live.weatherUnread': [REPORT, 'WeatherReport.Unread'],
   'live.transitionLevel': [REPORT, 'WeatherReport.TransitionLevel'],
   'lists.switchAt': ['WayPoint.Core/Booking/AirlineIdentity.cs', 'AirlineSwitch.At'],
+  'setup.featuredAt': [S, 'SetupBrief.FeaturedAt'], 'setup.trafficEnding': [SETUP, 'RealAccountView.Last4'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
   // Pinned as nothing: no fixture holds a name.
@@ -60,4 +61,5 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'phone.on': [PHONE, 'PhoneView.On'], 'phone.address': [PHONE, 'PhoneView.Address'],
   'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
   'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],
+  'tablet.state': [TABLET, 'TabletView.State'], 'tablet.reason': [TABLET, 'TabletView.Reason'],
 };

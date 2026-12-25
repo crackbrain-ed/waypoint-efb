@@ -1,5 +1,7 @@
 // The Settings page as the page is given it, by the views of the gallery's scene. Every plugin is invented: one of each state.
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
+import type { PhoneTold } from '../stage/setPhone.ts';
+import { backupNow, FIX, others, phoneOn, resetNow, type Others } from './settingsOthers.ts';
 import { load, loadSetup } from './snapshots.ts';
 
 const VERSION = '1.0.14', info = (key: string, label: string, more: Partial<PluginSetting>): PluginSetting => ({ key, kind: 'info', label, ...more });
@@ -48,10 +50,12 @@ function withKeys(onDevice = false): PluginCatalogue {
   return c;
 }
 
-export interface SettingsView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; /** The rows that are opened, by their key and the press. */ opens: [string, string][]; /** The heading that is scrolled to. */ to?: string }
+export interface SettingsView { snapshot: Snapshot; view: SetupView; catalogue: PluginCatalogue; device: boolean; /** The rows that are opened, by their key and the press. */ opens: [key: string, press: string, text?: string][]; /** The heading that is scrolled to. */ to?: string; others: Others; /** The PIN fields that are open. */ area?: PhoneTold['area'] }
 const view = (): SetupView => ({ ...loadSetup('vamsys-done'), proof: null });
 const snapshot = (): Snapshot => ({ ...load('start-empty'), sessions: undefined });
-const make = (more: Partial<SettingsView> = {}): SettingsView => ({ snapshot: snapshot(), view: view(), catalogue: invented(more.device), device: false, opens: [], ...more });
+const make = (more: Partial<SettingsView> = {}): SettingsView => ({ snapshot: snapshot(), view: view(), catalogue: invented(more.device), device: false, opens: [], to: 'Accounts', others: others(), ...more });
+const withPin = (more: Partial<Others> = {}) => others({ pin: { pinSet: true, lockAfterMinutes: 15 }, phone: phoneOn(), ...more });
+const updating = (): Snapshot => ({ ...snapshot(), flight: null, update: { state: 'newer', version: '1.0.15', build: 1, newBuild: false, inApp: true, prompt: true, failed: false, checkedAt: '2026-01-02T10:00:00Z', couldNotCheck: false } });
 export const settingsViews: Record<string, () => SettingsView> = {
   accounts: () => make(),
   open: () => make({ opens: [['account-plans', 'acct.open'], ['account-plans-where', 'acct.where'], ['account-real', 'acct.open']] }),
@@ -62,4 +66,14 @@ export const settingsViews: Record<string, () => SettingsView> = {
   apps: () => make({ to: 'Apps on this PC', opens: [['plugin-wx', 'plg.details']] }),
   aircraft: () => make({ to: 'Aircraft' }),
   device: () => make({ device: true, to: 'Networks' }),
+  top: () => make({ to: undefined }),
+  samples: () => make({ to: 'In flight', opens: [['notify-samples', 'set.notify.samples']] }),
+  phoneOff: () => make({ to: 'Phone and tablet', opens: [['phone-on', 'set.pin.open']], area: 'phone' }),
+  phone: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ addresses: [{ address: '192.168.0.20', name: 'Wi-Fi', preferred: true }, { address: '192.168.0.21', name: 'Ethernet', preferred: false }], firewall: 'likely-blocked', fix: FIX }) }) }),
+  pin: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ url: null, address: null }) }), opens: [['pin', 'set.pin.open', 'Change']], area: 'change' }),
+  logbook: () => make({ to: 'Logbook', others: others({ tablet: { state: 'failed', wanted: true, unsure: false, reason: 'Access is denied.' }, backup: backupNow({ upgrade: true, notice: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } }) }) }),
+  waypoint: () => make({ to: 'wayPoint', snapshot: updating() }),
+  topOnDevice: () => make({ device: true, to: undefined }),
+  phoneOnDevice: () => make({ device: true, to: 'Phone and tablet', others: withPin() }),
+  waypointInFlight: () => make({ to: 'wayPoint', snapshot: { ...updating(), flight: snapshot().flight }, others: others({ reset: resetNow(false) }) }),
 };

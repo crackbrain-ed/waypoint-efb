@@ -39,6 +39,16 @@ test('a phone has ten: its name counts the same flights as its points and its ta
   }
 });
 
+test('whole: a phone keeps every flight, with the short names', () => {
+  const many = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, name: `${i + 1} Nov` })), values = many.map((_, i) => (i < 5 ? 'not' : 'yes'));
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => 340 });
+  try {
+    const { place, find } = draw(h(GateDots, { ...frame, flights: many, rows: [{ id: 'a', name: '1,000 ft', short: '1,000', values }], whole: true }));
+    assert.deepEqual([find('[role="img"]').getAttribute('aria-label'), place.querySelectorAll('svg.wl-chart circle').length, place.querySelectorAll('tbody tr').length, find('.wl-gate-dots__name').textContent], ['a 15 of 20', 20, 20, '1,000']);
+  } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+});
+
 test('the key does not name a white point that is not drawn', () => {
   const { place } = draw(h(GateDots, { ...frame, flights, rows: [rows[0]], newest: 'the last flight' }));
   assert.ok(![...place.querySelectorAll('.wl-chart__sign')].some((s) => s.textContent === 'the last flight'));

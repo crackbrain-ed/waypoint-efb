@@ -1,0 +1,7 @@
+/* PinForm: The fields of a PIN and the button that saves them.
+   Use it to set, change or take away the PIN. Not to unlock; that is one PinField.
+   States: empty, two that differ, refused at a field, wait, being saved.
+   Where: Settings. */
+@layer wl-components {
+  .wl-pin-form { display: grid; justify-items: start; gap: var(--wl-space-3); }
+}
