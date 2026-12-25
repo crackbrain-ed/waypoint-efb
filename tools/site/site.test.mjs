@@ -299,7 +299,7 @@ async function played(html, { less = false } = {}) {
   for (let i = 0; i < 20; i++) await Promise.resolve();
   const step = (ms) => { const does = next; next = null; clock += ms; typed = []; does?.(clock); return !!does; };
   const cut = document.querySelector('.film__cut--wide'), button = document.querySelector('.film__again');
-  return { button, errors, see: (yes) => sees?.([{ isIntersecting: yes }]), press: () => button.click(), running: () => !!next, typed: () => typed, still: () => document.querySelector('.film').classList.contains('is-still'),
+  return { button, errors, see: (yes) => sees?.([{ intersectionRect: { height: yes ? 500 : 0 }, boundingClientRect: { height: 500 } }]), press: () => button.click(), running: () => !!next, typed: () => typed, still: () => document.querySelector('.film').classList.contains('is-still'),
     run: (seconds) => { let n = 0; while (n < seconds * 20 && step(50)) n++; return n / 20; }, say: () => document.querySelector('.film__say').textContent,
     page: () => (cut.style.visibility === 'hidden' ? '' : [...cut.querySelectorAll('text')].filter((e) => { for (let p = e; p && p !== cut; p = p.parentElement) if (p.getAttribute('visibility') === 'hidden') return false; return true; }).map((e) => e.textContent).join(' ')),
     calm: () => { for (const m of media.values()) for (const does of m.all) does({ matches: true }); }, print: () => window.dispatchEvent(new window.Event('beforeprint')), film: document.querySelector('.film').film };
@@ -308,11 +308,11 @@ async function playing(html) {
   const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); };
   const calm = await played(html, { less: true }); is('it moves though less movement is wanted', !calm.running() && calm.button.hidden && calm.still() && calm.typed().includes('EHAM') && calm.typed().includes('09:50:'));
   const a = await played(html); a.run(3); is('it plays though nobody sees it', !a.page() && a.say().startsWith('By hand.') && a.typed().length === 0);
-  a.see(true); is('the button does not stop it', !a.button.hidden && a.button.textContent === 'Stop the film');
-  a.run(12.2); is('the wrong airport is not there', a.typed().includes('EHMA') && a.say().includes('EHMA is not Amsterdam'));
-  a.run(2.2); is('it does not end by hand at 09:50Z', a.typed().includes('09:50:') && a.typed().includes('EHAM') && !a.typed().includes('EHMA'));
+  a.see(true); is('the button is not there', !a.button.hidden && a.button.textContent === 'Stop the film');
+  a.run(12); is('the wrong airport is not there', a.typed().includes('EHMA') && a.say().includes('EHMA is not Amsterdam'));
+  a.run(2.1); is('it does not end by hand at 09:50Z', a.typed().includes('09:50:') && a.typed().includes('EHAM') && !a.typed().includes('EHMA'));
   a.run(1.9); is('the program is not there for the press', a.page().includes('Dispatch') && a.say().startsWith('With wayPoint.'));
-  const rest = a.run(60), whole = 16.3 + rest; is(`it is ${whole.toFixed(1)} seconds long`, whole >= 20 && whole <= 30.5);
+  const rest = a.run(60), whole = 16 + rest; is(`it is ${whole.toFixed(1)} seconds long`, whole >= 20 && whole <= 30.5);
   is('it does not end on the page in cruise', a.page().includes('On VATSIM') && !a.page().includes('Ready.') && a.button.textContent === 'Play again');
   a.run(5); a.see(true); is('it plays again by itself', !a.running());
   a.press(); a.run(1); is('the button does not play it again', a.running() && a.button.textContent === 'Stop the film' && !a.page());

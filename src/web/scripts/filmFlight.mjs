@@ -82,23 +82,13 @@ function ready(small) {
   for (const value of Object.values(answers)) for (const p of Object.values(value ?? {})) if (p && spot[p.icao]) [p.lat, p.lon] = spot[p.icao];
   return { ...held, told, answers };
 }
-/** The pages of the film, in their order. */
+/** The pages of the film, in their order. vPilot's own page is not one of them: it counts down to off blocks, and so would say how long all this took. */
 export const PAGES = {
   ready,
   book: () => { const s = load('vamsys-window-setting'); s.flight.network = nothingFiled(network()); return page(seconds(s, 3)); },
   plan: () => { const s = load('vamsys-window-booked'); s.flight.network = nothingFiled(network()); return page(seconds(s, 4)); },
   file: () => { const s = planned(), filing = load('vatsim-file-working').flight.asks.find((a) => a.state === 'current'); s.flight.asks = [...s.flight.asks.filter((a) => a.id !== filing.id), filing]; return page(seconds(s, 3)); },
   start: () => { const s = alone(load('starting-tools')), n = network(); s.flight.network = { ...n, filing: { ...n.filing, state: 'seen', differences: [] } }; return page(s); },
-  connect: () => {
-    const s = alone(load('starting-tools')), n = network(), sent = load('vatsim-connect-sent').flight.asks.find((a) => a.id === 'connect');
-    for (const x of [...s.flight.starting.tools, ...s.tools]) if (['starting', 'waiting'].includes(x.state)) x.state = 'running';
-    Object.assign(s.flight.starting, { live: false, up: 4 });
-    s.flight.network = { ...n, filing: { ...n.filing, state: 'seen', differences: [] } };
-    s.flight.asks = [...s.flight.asks.filter((a) => a.state !== 'waiting'), sent];
-    // The aircraft is loaded and stands there; how long until it leaves counts from the same time the forms were done by hand.
-    seconds(s, 3); s.now = time('09:50');
-    return page(s);
-  },
   cruise: () => cruising(372),
 };
 export const setup = (held) => ({ ...renamed(held.answers?.setup ?? loadSetup('done')), callMe: null });

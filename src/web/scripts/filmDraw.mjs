@@ -84,11 +84,10 @@ function look(p, used, shapeOf) {
   return at(id ? `<use href="#${id}"${paint()}${turn()}` : `<path d="${p.d}"${paint()}${turn()}`) + '/>';
 }
 
-/** The pages on which Dispatch is at work: there the line can go on, every other page is a page of its own. */
-const GOES_ON = (page) => page > 0 && page < 6;
 
 function drawCut(cut, moments, { from = 0, to, low }, used, shapeOf) {
-  const ready = moments[0].parts, last = moments.length - 1, rail = cut === 'phone' ? from : 88;
+  const ready = moments[0].parts, last = moments.length - 1, GOES_ON = (page) => page > 0 && page < last, rail = cut === 'phone' ? from : 88;
+  // GOES_ON: the pages on which Dispatch is at work. There the line can go on, every other page is a page of its own.
   /** The line goes on from one page to the next: only then its stops move. */
   const flownOf = (page) => moments[page]?.lines.find((o) => o.kind === 'flown'), heightOf = (page) => { const l = moments[page]?.lines[0]; return l && pointsOf(l)[0][1]; };
   const goesOn = (page) => GOES_ON(page) && Math.abs(heightOf(page) - heightOf(page - 1)) < 1;
