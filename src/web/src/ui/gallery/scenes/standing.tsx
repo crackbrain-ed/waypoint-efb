@@ -5,7 +5,7 @@ import { Banner, type BannerProps } from '../../shell/Banner.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import page from '../../../../../../design-system/line/scenes/standing.json';
-import { moreInBar, moreInHead } from '../more.tsx';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { inWindow, Opens } from '../Opens.tsx';
 import { draw, places, type Shown } from '../tree.tsx';
 
@@ -23,7 +23,7 @@ export default function Scene({ view = 'lost' }: { view?: string }) {
     <Opens now={!!opens} press={`[data-press="${opens}"]`}><div className="wl-root">
       <AppShell title="Fly" place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
         banner={banner && <Banner {...banner} actions={banner.actions.map(({ href, opens: opening, ...a }) => ({ ...a, href: href && 'https://example.test/', opens: opening && open && opens === a.press, onPress: (from) => { if (a.press === opens) show(from); } }))} />}
-        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock={clock} old={old} clockMore={{ press: 'head.time', name: 'your time', open: open && opens === 'head.time', onPress: show }} more={moreInHead} />}
+        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock={clock} old={old} clockMore={{ ...clockInHead, open: open && opens === 'head.time', onPress: show }} more={moreInHead} />}
         stage={{ line: null }} />
       {panel && <Popover anchor={opener} open={open} onClose={() => setOpen(false)} title={panel.title} heading close="Close" narrow={opens === 'head.time'}>{panel.inside.map(draw)}</Popover>}
     </div></Opens>

@@ -1,9 +1,12 @@
 // The clock's list: the time, the date and the offset of the PC, at midnight, in three zones, and on the day the clocks change.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { yourTime } from './format.local.ts';
 
-const at = (iso: string, zone: string) => Object.values(yourTime(iso, zone)).join(' | ');
+const own = process.env.TZ;
+after(() => { if (own === undefined) delete process.env.TZ; else process.env.TZ = own; });
+/** As a PC in that zone says it. */
+const at = (iso: string, zone: string) => { process.env.TZ = zone; return Object.values(yourTime(iso)).join(' | '); };
 
 test('E11b.10: around midnight each zone has its own date', () => {
   assert.equal(at('2026-01-09T23:59:59Z', 'Europe/Amsterdam'), '00:59 | Saturday 10 January | UTC+1');

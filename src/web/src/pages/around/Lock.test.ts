@@ -40,10 +40,11 @@ test('risk 5: it asks the core for nothing the lock of today does not ask for', 
   const asked = async (line: boolean) => {
     const { page, end } = await openLine(null as unknown as Snapshot, { lock: lockOf() }), urls: string[] = [], real = globalThis.fetch;
     globalThis.fetch = ((url: string) => { urls.push(url); return new Promise(() => {}); }) as typeof fetch;
-    if (!line) { page.unmount(); render(null, { lock: lockOf() }); }
+    let today: { unmount(): void } | null = null;
+    if (!line) { page.unmount(); today = render(null, { lock: lockOf() }); }
     await tick();
     globalThis.fetch = real;
-    if (line) end();
+    if (today) today.unmount(); else end();
     return urls;
   };
   assert.deepEqual(await asked(true), await asked(false));

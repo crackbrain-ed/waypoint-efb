@@ -12,7 +12,7 @@ import { AppShell } from '../../shell/AppShell.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import page from '../../../../../../design-system/line/scenes/resume.json';
-import { moreInBar, moreInHead } from '../more.tsx';
+import { clockInHead, moreInBar, moreInHead } from '../more.tsx';
 import { inWindow, Opens } from '../Opens.tsx';
 import { draw, places, type Shown } from '../tree.tsx';
 
@@ -35,7 +35,7 @@ export default function Scene({ view = 'interrupted' }: { view?: string }) {
   return (
     <Opens now={!!opens} press={panel?.kind === 'dialog' ? '.wl-header__clock' : `[data-press="${opens}"]`}><div className="wl-root">
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />}
-        header={<Header {...header} callsign={callsign ?? undefined} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} clockMore={{ press: 'head.time', name: 'your time', open: false, onPress: show }} more={moreInHead} />}
+        header={<Header {...header} callsign={callsign ?? undefined} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} clockMore={{ ...clockInHead, onPress: show }} more={moreInHead} />}
         stage={{
           sentence: <Sentence {...sentence}>{sentence.words}</Sentence>,
           values: lead && <ValueGrid lead={<LeadValue {...lead} more={lead.more && { ...lead.more, open: open && opens === 'more.value', onPress: show }} />}>{values.map((v) => <Value key={v.wire} {...v} />)}</ValueGrid>,

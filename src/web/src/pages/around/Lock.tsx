@@ -1,6 +1,7 @@
 // The locked page of the new look: the PIN, the time, the places and how much waits. The core tells a locked page nothing else.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { waitWords, waits } from '../../lockWords.ts';
+import { useSecond } from '../../useSecond.ts';
 import { LockCard } from '../../ui/shell/LockCard.tsx';
 import type { Actions } from '../../wire/actions.ts';
 import { formatTime } from '../../wire/format.ts';
@@ -13,11 +14,7 @@ export interface Locked { waitSeconds: number; asksWaiting: number; messagesWait
 
 /** The PIN goes from the field to the core and is kept nowhere. The app decides when it is locked; this only asks to open it. */
 export function Lock({ lock, actions }: { lock: Locked; actions: Actions }) {
-  const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), [now, setNow] = useState(() => new Date().toISOString());
-  useEffect(() => {
-    const tick = window.setInterval(() => setNow(new Date().toISOString()), 1000);
-    return () => window.clearInterval(tick);
-  }, []);
+  const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), now = useSecond();
   const unlock = async (pin: string) => {
     setBusy(true);
     setError(null);

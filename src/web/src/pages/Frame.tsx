@@ -6,7 +6,7 @@ import { Icon } from '../ui/base/Icon.tsx';
 import { MoreList } from '../ui/base/MoreList.tsx';
 import { Popover } from '../ui/overlay/Popover.tsx';
 import { Header, type Out } from '../ui/shell/Header.tsx';
-import { yourTime, zoneHere } from '../wire/format.local.ts';
+import { yourTime } from '../wire/format.local.ts';
 import type { Told } from './registry.ts';
 import './today.css';
 
@@ -18,7 +18,7 @@ export const HeadLines = createContext<ReactNode>(null);
 
 /** Behind the clock: this device's own time, the date and the offset. Only here; an airport's time never uses this zone. */
 function useYourTime(now: string, lost: boolean) {
-  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), { time, date, offset } = yourTime(now, zoneHere()), wire = 'head.local';
+  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), { time, date, offset } = yourTime(now), wire = 'head.local';
   return {
     press: { press: 'head.time', name: 'your time', open, onPress: (from: HTMLElement) => { opener.current = from; setOpen(true); } },
     list: (

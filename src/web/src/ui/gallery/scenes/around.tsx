@@ -8,6 +8,7 @@ import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
 import page from '../../../../../../design-system/line/scenes/around.json';
 import tablet from '../../../../../../design-system/line/scenes/around-tablet.json';
+import { clockInHead } from '../more.tsx';
 import { inWindow, Opens } from '../Opens.tsx';
 import { draw, places, type Shown } from '../tree.tsx';
 
@@ -26,7 +27,7 @@ export default function Scene({ view = 'closed' }: { view?: string }) {
     <Opens now={shown?.kind === 'panel'} press=".wl-header__more button"><div className="wl-root">
       <AppShell title="Cruise" place="pc"
         nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={{ text: 'More', press: 'more.open', onPress: none, open, count: view === 'before' || view === 'closed' ? { n: 2, words: 'more for you' } : undefined }} />}
-        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock="10:24Z" more={<span ref={(e) => { opener.current = e?.querySelector('button') ?? null; }}><Button kind="quiet" press="more.open" onPress={() => setOpen(true)}>More{(view === 'before' || view === 'closed') && <> <span className="wl-page-around__count">2<span className="wl-said"> more for you</span></span></>}</Button></span>} />}
+        header={<Header callsign="WWW88WW" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example flight, XTWN" clock="10:24Z" clockMore={clockInHead} more={<span ref={(e) => { opener.current = e?.querySelector('button') ?? null; }}><Button kind="quiet" press="more.open" onPress={() => setOpen(true)}>More{(view === 'before' || view === 'closed') && <> <span className="wl-page-around__count">2<span className="wl-said"> more for you</span></span></>}</Button></span>} />}
         stage={{ line: null }} />
       {shown?.kind === 'panel' && <Popover anchor={opener} open={open} onClose={() => setOpen(false)} title={shown.title} heading close="Close">{shown.inside.map(draw)}</Popover>}
       {shown?.kind === 'dialog' && <Dialog title={shown.title} actions={shown.answers!.map(({ leads, ...a }) => ({ ...a, href: leads ? 'https://example.test/' : undefined, onPress: none }))}>{shown.inside.map(draw)}</Dialog>}
