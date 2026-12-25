@@ -22,6 +22,8 @@ const LAST = 20, WINDOW = 10, FIRST = 5, NONE = 'Not recorded';
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ');
 const nameOf = (type: TypeCard) => type.name ?? 'Type not told';
 const missing = ({ counted, of }: { counted: number; of: number }, what: string) => (counted < of ? `${formatNumber(of - counted)} without ${what}` : '');
+/** Kept on one line where the place is narrow. */
+const whole = (text: string) => text.replaceAll(' ', '\u00a0');
 const rowsOf = (view: Insights, type: TypeCard): LogRow[] => view.logbook.filter((r) => (r.aircraft ?? '') === type.key);
 
 const middle = (values: readonly number[]) => { const v = [...values].sort((a, b) => a - b); return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : null; };
@@ -103,8 +105,8 @@ const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
 export const typeRows = (view: Insights) => view.types.map((t) => ({
   key: t.key, name: nameOf(t), type: t.name,
   lines: [
-    `${upper(blockOf(t))}, ${plural(t.flights, 'landing')}, last flown ${dayText(t.lastFlown, view.today)}`,
-    upper(`${landingWords(t)}, ${t.stable.judged ? `stable ${shareText(t.stable)}` : t.stable.cantTell ? 'approaches not judged' : 'not enough approaches yet'}`),
+    `${upper(blockOf(t))}, ${plural(t.flights, 'landing')}, last flown ${whole(dayText(t.lastFlown, view.today))}`,
+    upper(`${landingWords(t)}, ${t.stable.judged ? `stable ${list(...shareText(t.stable).split(', ').map(whole))}` : t.stable.cantTell ? 'approaches not judged' : 'not enough approaches yet'}`),
     limitWords(t.limit),
   ],
 }));
@@ -120,9 +122,9 @@ export function airframesOf(view: Insights, type: TypeCard) {
       const own = flown.filter((r) => r.registration === a.registration), gs = own.flatMap((r) => (r.g === null ? [] : [r.g])), g = own.length === a.flights ? middle(gs) : null;
       const byRate = a.rate.value === null ? NO_RATE : `${numberText(a.rate.value)} ft/min`, recorded = g !== null || a.rate.value !== null;
       return {
-        id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${dayText(a.lastFlown, view.today)}`,
+        id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${whole(dayText(a.lastFlown, view.today))}`,
         figure: g !== null ? `${g.toFixed(2)} G` : recorded ? byRate : NONE, rate: g !== null ? byRate : recorded ? 'G not recorded' : undefined, recorded,
-        under: { date: upper(blockOf(a)), figure: list(g !== null && missing({ counted: gs.length, of: a.flights }, 'G'), a.rate.value !== null && missing(a.rate, 'a landing rate')) || undefined }, opens: false,
+        under: { date: upper(blockOf(a)), figure: list(g !== null && missing({ counted: gs.length, of: a.flights }, 'G'), a.rate.value !== null && missing(a.rate, 'a rate')) || undefined }, opens: false,
       };
     }),
     how: { title: words.airframes, measure: measuredBy(view, 'Per airframe: flights, block hours, the median landing and the last flight.') },
@@ -191,7 +193,7 @@ export function typeOf(view: Insights, key: string | undefined) {
   if (!type) return null;
   const { g, general } = type.limit;
   return {
-    title: nameOf(type), type: type.name, sub: `${plural(type.flights, 'flight')} since ${dayText(type.firstFlown, view.today)}, last flown ${dayText(type.lastFlown, view.today)}`,
+    title: nameOf(type), type: type.name, sub: `${plural(type.flights, 'flight')} since ${dayText(type.firstFlown, view.today)}, last flown ${whole(dayText(type.lastFlown, view.today))}`,
     figures: figuresOf(view, type), limit: general ? `Hard from ${g} G, a general limit: wayPoint has no figure for this type.` : `Hard from ${g} G, the limit of this type.`,
     how: { title: 'This type', measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${limitSay(nameOf(type), type.limit)}`) },
     trend: trendOf(view, type), airframes: airframesOf(view, type), fuel: fuelOf(view, type),

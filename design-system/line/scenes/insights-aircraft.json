@@ -393,8 +393,8 @@
       "name": "XTWN",
       "type": "XTWN",
       "lines": [
-       "62 h 29 min (1 without a value), 34 landings, last flown 10 Jan",
-       "1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged",
+       "62 h 29 min (1 without a value), 34 landings, last flown 10 Jan",
+       "1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged",
        "Hard from 2.2 G"
       ]
      },
@@ -403,8 +403,8 @@
       "name": "XPRP",
       "type": "XPRP",
       "lines": [
-       "16 h 48 min, 9 landings, last flown 1 Jan",
-       "1.24 G, 169 ft/min, stable 8 of 9",
+       "16 h 48 min, 9 landings, last flown 1 Jan",
+       "1.24 G, 169 ft/min, stable 8 of 9",
        "Hard from 2.2 G"
       ]
      },
@@ -413,8 +413,8 @@
       "name": "XTRI",
       "type": "XTRI",
       "lines": [
-       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-       "1.44 G, 289 ft/min, stable 4 of 5",
+       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
+       "1.44 G, 289 ft/min, stable 4 of 5",
        "Hard from 1.75 G, a general limit"
       ]
      }
@@ -426,13 +426,13 @@
        "id": "XX-AAA",
        "route": "XX-AAA",
        "date": "21 flights",
-       "aircraft": "Last flown 10 Jan",
+       "aircraft": "Last flown 10 Jan",
        "figure": "1.33 G",
        "rate": "220 ft/min",
        "recorded": true,
        "under": {
         "date": "37 h 32 min (1 without a value)",
-        "figure": "1 without G, 1 without a landing rate"
+        "figure": "1 without G, 1 without a rate"
        },
        "opens": false
       },
@@ -440,7 +440,7 @@
        "id": "XX-AAB",
        "route": "XX-AAB",
        "date": "13 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "1.31 G",
        "rate": "217 ft/min",
        "recorded": true,
@@ -759,8 +759,8 @@
       "name": "B738",
       "type": "B738",
       "lines": [
-       "26 h 23 min, 14 landings, last flown 10 Jan",
-       "1.31 G, 214 ft/min, stable 12 of 14",
+       "26 h 23 min, 14 landings, last flown 10 Jan",
+       "1.31 G, 214 ft/min, stable 12 of 14",
        "Hard from 2.2 G"
       ]
      },
@@ -769,8 +769,8 @@
       "name": "AT76",
       "type": "AT76",
       "lines": [
-       "16 h 48 min, 9 landings, last flown 1 Jan",
-       "1.24 G, 169 ft/min, stable 8 of 9",
+       "16 h 48 min, 9 landings, last flown 1 Jan",
+       "1.24 G, 169 ft/min, stable 8 of 9",
        "Hard from 1.75 G, a general limit"
       ]
      },
@@ -779,8 +779,8 @@
       "name": "B77W",
       "type": "B77W",
       "lines": [
-       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-       "1.44 G, 289 ft/min, stable 4 of 5",
+       "8 h 50 min, 5 landings, last flown 23 Dec 2025",
+       "1.44 G, 289 ft/min, stable 4 of 5",
        "Hard from 1.9 G"
       ]
      },
@@ -789,8 +789,8 @@
       "name": "Type not told",
       "type": null,
       "lines": [
-       "5 h 03 min, 3 landings, last flown 14 Dec 2025",
-       "1.41 G, 271 ft/min, stable 3 of 3",
+       "5 h 03 min, 3 landings, last flown 14 Dec 2025",
+       "1.41 G, 271 ft/min, stable 3 of 3",
        "Hard from 1.75 G, a general limit"
       ]
      }
@@ -802,7 +802,7 @@
        "id": "XX-AAA",
        "route": "XX-AAA",
        "date": "9 flights",
-       "aircraft": "Last flown 10 Jan",
+       "aircraft": "Last flown 10 Jan",
        "figure": "1.31 G",
        "rate": "211 ft/min",
        "recorded": true,
@@ -815,7 +815,7 @@
        "id": "XX-AAB",
        "route": "XX-AAB",
        "date": "5 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "1.32 G",
        "rate": "217 ft/min",
        "recorded": true,
@@ -1028,8 +1028,8 @@
       "name": "XTWN",
       "type": "XTWN",
       "lines": [
-       "22 h 30 min, 12 landings, last flown 10 Jan",
-       "220 ft/min, G not recorded, stable 10 of 12",
+       "22 h 30 min, 12 landings, last flown 10 Jan",
+       "220 ft/min, G not recorded, stable 10 of 12",
        "Hard from 2.2 G"
       ]
      },
@@ -1038,8 +1038,8 @@
       "name": "XPRP",
       "type": "XPRP",
       "lines": [
-       "10 h 39 min, 6 landings, last flown 1 Jan",
-       "172 ft/min, G not recorded, stable 5 of 6",
+       "10 h 39 min, 6 landings, last flown 1 Jan",
+       "172 ft/min, G not recorded, stable 5 of 6",
        "Hard from 2.2 G"
       ]
      }
@@ -1051,7 +1051,7 @@
        "id": "XX-AAA",
        "route": "XX-AAA",
        "date": "8 flights",
-       "aircraft": "Last flown 10 Jan",
+       "aircraft": "Last flown 10 Jan",
        "figure": "220 ft/min",
        "rate": "G not recorded",
        "recorded": true,
@@ -1064,7 +1064,7 @@
        "id": "XX-AAB",
        "route": "XX-AAB",
        "date": "4 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "232 ft/min",
        "rate": "G not recorded",
        "recorded": true,
@@ -1135,8 +1135,8 @@
       "name": "XTWN",
       "type": "XTWN",
       "lines": [
-       "1 h 19 min, 1 landing, last flown 9 Jan",
-       "1.21 G, 160 ft/min, stable 0 of 1",
+       "1 h 19 min, 1 landing, last flown 9 Jan",
+       "1.21 G, 160 ft/min, stable 0 of 1",
        "Hard from 1.75 G, a general limit"
       ]
      }
@@ -1148,7 +1148,7 @@
        "id": "XX-QAA",
        "route": "XX-QAA",
        "date": "1 flight",
-       "aircraft": "Last flown 9 Jan",
+       "aircraft": "Last flown 9 Jan",
        "figure": "1.21 G",
        "rate": "160 ft/min",
        "recorded": true,
@@ -1195,7 +1195,7 @@
    "one": {
     "title": "XTWN",
     "type": "XTWN",
-    "sub": "34 flights since 26 Jun 2025, last flown 10 Jan",
+    "sub": "34 flights since 26 Jun 2025, last flown 10 Jan",
     "figures": [
      {
       "id": "landing",
@@ -1566,13 +1566,13 @@
        "id": "XX-AAA",
        "route": "XX-AAA",
        "date": "21 flights",
-       "aircraft": "Last flown 10 Jan",
+       "aircraft": "Last flown 10 Jan",
        "figure": "1.33 G",
        "rate": "220 ft/min",
        "recorded": true,
        "under": {
         "date": "37 h 32 min (1 without a value)",
-        "figure": "1 without G, 1 without a landing rate"
+        "figure": "1 without G, 1 without a rate"
        },
        "opens": false
       },
@@ -1580,7 +1580,7 @@
        "id": "XX-AAB",
        "route": "XX-AAB",
        "date": "13 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "1.31 G",
        "rate": "217 ft/min",
        "recorded": true,
@@ -1629,7 +1629,7 @@
    "one": {
     "title": "XTRI",
     "type": "XTRI",
-    "sub": "5 flights since 25 Aug 2025, last flown 23 Dec 2025",
+    "sub": "5 flights since 25 Aug 2025, last flown 23 Dec 2025",
     "figures": [
      {
       "id": "landing",
@@ -1794,7 +1794,7 @@
        "id": "XX-CCA",
        "route": "XX-CCA",
        "date": "3 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "1.46 G",
        "rate": "301 ft/min",
        "recorded": true,
@@ -1807,7 +1807,7 @@
        "id": "-",
        "route": "No registration recorded",
        "date": "2 flights",
-       "aircraft": "Last flown 24 Sep 2025",
+       "aircraft": "Last flown 24 Sep 2025",
        "figure": "1.36 G",
        "rate": "241 ft/min",
        "recorded": true,
@@ -1848,7 +1848,7 @@
    "one": {
     "title": "XTWN",
     "type": "XTWN",
-    "sub": "12 flights since 5 Nov 2025, last flown 10 Jan",
+    "sub": "12 flights since 5 Nov 2025, last flown 10 Jan",
     "figures": [
      {
       "id": "landing",
@@ -2078,7 +2078,7 @@
        "id": "XX-AAA",
        "route": "XX-AAA",
        "date": "8 flights",
-       "aircraft": "Last flown 10 Jan",
+       "aircraft": "Last flown 10 Jan",
        "figure": "220 ft/min",
        "rate": "G not recorded",
        "recorded": true,
@@ -2091,7 +2091,7 @@
        "id": "XX-AAB",
        "route": "XX-AAB",
        "date": "4 flights",
-       "aircraft": "Last flown 23 Dec 2025",
+       "aircraft": "Last flown 23 Dec 2025",
        "figure": "232 ft/min",
        "rate": "G not recorded",
        "recorded": true,
@@ -2139,7 +2139,7 @@
    "one": {
     "title": "XTWN",
     "type": "XTWN",
-    "sub": "4 flights since 15 May 2025, last flown 10 Jun 2025",
+    "sub": "4 flights since 15 May 2025, last flown 10 Jun 2025",
     "figures": [
      {
       "id": "landing",
@@ -2201,7 +2201,7 @@
        "id": "XX-QAA",
        "route": "XX-QAA",
        "date": "3 flights",
-       "aircraft": "Last flown 10 Jun 2025",
+       "aircraft": "Last flown 10 Jun 2025",
        "figure": "1.21 G",
        "rate": "240 ft/min",
        "recorded": true,
@@ -2214,7 +2214,7 @@
        "id": "XX-QAB",
        "route": "XX-QAB",
        "date": "1 flight",
-       "aircraft": "Last flown 3 Jun 2025",
+       "aircraft": "Last flown 3 Jun 2025",
        "figure": "1.21 G",
        "rate": "165 ft/min",
        "recorded": true,
@@ -2255,7 +2255,7 @@
    "one": {
     "title": "Type not told",
     "type": null,
-    "sub": "3 flights since 15 Oct 2025, last flown 14 Dec 2025",
+    "sub": "3 flights since 15 Oct 2025, last flown 14 Dec 2025",
     "figures": [
      {
       "id": "landing",
@@ -2317,7 +2317,7 @@
        "id": "-",
        "route": "No registration recorded",
        "date": "3 flights",
-       "aircraft": "Last flown 14 Dec 2025",
+       "aircraft": "Last flown 14 Dec 2025",
        "figure": "1.41 G",
        "rate": "271 ft/min",
        "recorded": true,

@@ -31,6 +31,8 @@ export function check(view = 'full'): string[] {
   const planes = [...document.querySelectorAll('.wl-page-insights-aircraft__plane')], wanted = one ? 1 : tab?.types.length ?? 0;
   if (planes.length !== wanted) wrong.push(`${planes.length} drawings, not ${wanted}`);
   for (const plane of planes) { const room = plane.getBoundingClientRect(), it = plane.querySelector('.wl-aircraft')?.getBoundingClientRect(); if (!it || it.left < room.left - 1 || it.right > room.right + 1 || it.top < room.top - 1 || it.bottom > room.bottom + 1) wrong.push('a drawing is cut'); }
+  const [plane] = planes.map((p) => p.getBoundingClientRect());
+  for (const beside of one ? document.querySelectorAll('.wl-page-insights-aircraft__top .wl-value, .wl-page-insights-aircraft__top .wl-page-insights__head') : []) { const b = beside.getBoundingClientRect(); if (plane && b.right > plane.left + 1 && b.left < plane.right - 1 && b.bottom > plane.top + 1 && b.top < plane.bottom - 1) wrong.push('the drawing lies on its figures'); }
   const points = count('[data-v="ac.rates"] svg.wl-chart .wl-chart__dot'), landings = tab?.rates.chart?.types.reduce((n, t) => n + t.landings.length, 0) ?? 0;
   if (points !== landings) wrong.push(`${points} landings, not ${landings}`);
   for (const cut of document.querySelectorAll<HTMLElement>('.wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign')) if (cut.scrollWidth > cut.clientWidth + 1 && getComputedStyle(cut).overflow === 'hidden') wrong.push(`"${cut.textContent}" is cut`);
