@@ -25,6 +25,7 @@
   .wl-weather-block--two .wl-weather-block__cells .wl-weather-block__cell { margin-right: var(--wl-space-2); }
   /* One is left out: the others move together. */
   .wl-weather-block__cells[data-closed="true"] .wl-weather-block__cell { min-width: 0; margin-right: var(--wl-space-3); }
+  .wl-weather-block__cells .wl-weather-block__cell:last-child { margin-right: 0; }
   .wl-weather-block--two .wl-weather-block__clocks { display: block; }
   .wl-weather-block--two .wl-weather-block__time, .wl-weather-block--two .wl-weather-block__word { display: inline-block; margin-right: var(--wl-space-2); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
@@ -42,6 +43,7 @@
   @media (max-width: 900px) { .wl-weather-block--two { grid-template: auto auto auto / repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-4); width: 100%; } }
   @media (max-width: 700px) {
     .wl-weather-block__cell { min-height: var(--wl-space-5); }
+    .wl-weather-block--two .wl-weather-block__cells:not([data-closed]) .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-1); }
     .wl-weather-block--two { grid-template: none / minmax(0, 1fr); width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); }
     .wl-weather-block--two .wl-weather-block__head, .wl-weather-block--two .wl-weather-block__times, .wl-weather-block--two .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__more { grid-column: 1; grid-row: auto; }
   }

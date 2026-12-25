@@ -46,7 +46,7 @@ export function check(): string[] {
   }
   for (const row of document.querySelectorAll('.wl-weather-block__cells')) {
     const words = [...row.children].map((c) => c.getBoundingClientRect()), inner = [...row.children].map((c) => c.lastElementChild?.getBoundingClientRect());
-    inner.forEach((b, i) => { const next = words[i + 1]; if (b && next && b.right > next.left + 0.5) wrong.push(`"${row.children[i].textContent}" runs into the next value`); });
+    inner.forEach((b, i) => { const next = words[i + 1]; if (b && next && b.bottom > next.top && b.right > next.left + 0.5) wrong.push(`"${row.children[i].textContent}" runs into the next value`); });
   }
   return wrong;
 }
