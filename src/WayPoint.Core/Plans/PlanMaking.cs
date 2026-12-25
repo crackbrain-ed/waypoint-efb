@@ -112,7 +112,7 @@ public sealed class PlanMaking
     public async Task<PageLook?> ReadAsync(string json, IReadOnlyList<PlanField> sent, CancellationToken ct)
     {
         if (_form is null || json.Length > PluginPages.LongestAnswer) return null;
-        if (!(await _form.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct).ConfigureAwait(false)).Is(out var look)
+        if (!(await _form.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct, kept: true).ConfigureAwait(false)).Is(out var look)
             || look is not { Fields: { } fields, Airframes: { } airframes, Buttons: >= 0 } || !double.IsFinite(look.Origin)) return null;
         return new(look.Ready, look.SignIn, look.Buttons, look.Origin,
             sent.ToDictionary(f => f.Name, f => fields.GetValueOrDefault(f.Name) is { } value ? Cut(value, Longest) : null), look.Robot)

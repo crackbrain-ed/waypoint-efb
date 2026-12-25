@@ -16,9 +16,16 @@ public interface IPluginFacts
 
     /// <summary>The press that shows the site's own page to sign in at; null when wayPoint has none.</summary>
     SettingRoute? SignIn(string site);
+
+    /// <summary>The settings as they are shown, which a switch sends back; null where nothing can be switched.</summary>
+    string? Version => null;
 }
 
-public sealed record ProgramFacts(bool Found, bool Ticked);
+public sealed record ProgramFacts(bool Found, bool Ticked)
+{
+    /// <summary>The program's own version, as it was read when the program was last looked for.</summary>
+    public string? Version { get; init; }
+}
 
 /// <param name="Route">The route's pattern, as the server has it.</param>
 /// <param name="Field">The field of the body that takes the value; null for a press without one.</param>

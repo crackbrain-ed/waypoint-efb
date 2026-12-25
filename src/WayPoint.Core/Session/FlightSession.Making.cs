@@ -21,7 +21,9 @@ public sealed partial class FlightSession
     public bool WindowWanted(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && !_rowsUnread && _plan is { } plan && plan.FlightId == id
         && plan.StateOf(AskId.MakePlan) == "open" && !On.Booked && Planner.Making is { InWindow: true }
-        && Its(On.Planner) is var its && !its.On(Plugins.Contracts.SettingUse.InBrowser) && its.Pilot is not null;
+        && Its(On.Planner) is var its && !its.On(Plugins.Contracts.SettingUse.InBrowser) && its.Pilot is not null
+        // Of one that is switched off only the page that has wayPoint's press stays, for its answer.
+        && (!KeptOut(On.Planner) || PressMade(id));
 
     /// <summary>
     /// An open flight whose plan is still to come from the pilot's browser: generated at the planner, or made by the airline with
@@ -29,15 +31,15 @@ public sealed partial class FlightSession
     /// </summary>
     public bool PlanInBrowser(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && _plan is { } plan && plan.FlightId == id
-        && plan.StateOf(AskId.MakePlan) == "open" && !BooksForMe && Its(On.Planner).Pilot is not null;
+        && plan.StateOf(AskId.MakePlan) == "open" && !BooksForMe && Its(On.Planner).Pilot is not null && !KeptOut(On.Planner);
 
     /// <summary>wayPoint makes the plan at the flight's planner.</summary>
-    private bool MakesPlan => Its(On.Planner).On(Plugins.Contracts.SettingUse.MakePlan);
+    private bool MakesPlan => Does(On.Planner, Plugins.Contracts.SettingUse.MakePlan);
 
     /// <summary>The job for the window; null when the pilot chose their browser, the plan is the airline's or none is wanted.</summary>
     public PlanJob? PlanJobFor(string id, IPlanJobTold told)
     {
-        if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight || Planner.Making is not { } making) return null;
+        if (!WindowWanted(id) || KeptOut(On.Planner) || _plan is not { } plan || _flight is not { } flight || Planner.Making is not { } making) return null;
         plan.PageOpened();
         var sent = making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe);
         var givenBack = _pressGivenBack == id;

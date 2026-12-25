@@ -40,6 +40,7 @@ public sealed partial class FlightSession
         {
             if (_plan is not { } p || p.FlightId != _flight?.Id) return null;
             // Set on the way out, so a flow built anew shows the same step, and none once it is not wanted.
+            (p.PlannerOff, p.NetworkOff) = (KeptOut(On.Planner), KeptOut(On.Network));
             (p.Making, p.OpensWindow) = (MakingOf(p.FlightId), WindowWanted(p.FlightId));
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
@@ -56,7 +57,7 @@ public sealed partial class FlightSession
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id) };
 
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;
@@ -233,9 +234,12 @@ public sealed partial class FlightSession
 
     // A planner that is not here is read all the same, for nobody: the answer then says that nothing came from it.
     private ReadTicket? Ticket(ReadReason reason) =>
-        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && (Lacks(On.Planner) ? null : Its(On.Planner).Pilot ?? Setup.PlannerId.None) is { } identity
+        _flight is { Status: FlightStatus.Open } flight && Plan is { } plan && !KeptOut(On.Planner) && (Lacks(On.Planner) ? null : Its(On.Planner).Pilot ?? Setup.PlannerId.None) is { } identity
             ? new(flight.Id, _generation, reason, plan.ReadContext, identity, plan.ReadId) { Planner = On.Planner }
             : null;
+
+    /// <summary>The planner of this flight is switched off: no plan is read for it.</summary>
+    public bool PlannerOff(string id) => _flight?.Id == id && Plan is not null && KeptOut(On.Planner);
 
     /// <summary>A read the pilot asked for. The gate has the last word on the ticket.</summary>
     public (CommandResult Result, ReadTicket? Ticket) PlanRead(string id, ReadReason reason)

@@ -25,14 +25,14 @@ public sealed partial class AirlineSource
     {
         if (answer is { Check: true }) return BookingLook.Checking(answer.Address);
         if (Booking is null || JsonOf(answer) is not { } json) return null;
-        return (await Booking.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct)).Is(out var look) ? Held(look) : null;
+        return (await Booking.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct, kept: true)).Is(out var look) ? Held(look) : null;
     }
 
     public async Task<JumpseatLook?> ReadJumpseatAsync(PageAnswer? answer, CancellationToken ct)
     {
         if (answer is { Check: true }) return JumpseatLook.Checking(answer.Address);
         if (Jumpseat is null || JsonOf(answer) is not { } json) return null;
-        return (await Jumpseat.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct)).Is(out var look) ? Held(look) : null;
+        return (await Jumpseat.AskAsync((p, _) => Task.FromResult(p.Read(json)), ct, kept: true)).Is(out var look) ? Held(look) : null;
     }
 
     private static BookingLook? Held(BookingLook look)

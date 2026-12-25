@@ -189,6 +189,7 @@ public sealed class NetworkFlowTests
         Assert.Null(_flow.Filed);
         Assert.Equal("waiting", _flow.FilingCheck(Plan, false)!.State);
         Assert.Null(_flow.FilingCheck(Plan, true));
+        Assert.Null(_flow.FilingCheck(Plan, false, ownWord: true));
 
         Filings(50, Attached with { Altitude = "24000", FiledAt = At(35) }, Attached, Attached with { FiledAt = At(50) });
         Assert.Equal((At(40), "25000"), (_flow.Filed!.FiledAt!.Value, _flow.Filed.Altitude));
@@ -267,6 +268,8 @@ public sealed class NetworkFlowTests
         {
             var check = flow.FilingCheck(Plan, false)!;
             Assert.Equal((state, note, alternate), (check.State, check.Note, flow.Filed!.Alternate));
+            // The pilot had said it is filed, with the network off: what it shows later is told all the same.
+            Assert.Equal(check, flow.FilingCheck(Plan, false, ownWord: true));
         }
         Assert.Equal(_flow.Records(), again.Records());
         Assert.False(View(50).Filing.Same);

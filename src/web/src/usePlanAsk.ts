@@ -195,26 +195,32 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       ]),
     };
   }
+  // With the network's plugin off nobody sees the filing or the connection: the core has the pilot say that it is done.
+  const unseen = ask.kind === 'done';
+  const filingSeen = unseen ? "wayPoint can't see it: press Done" : 'wayPoint will see it, about 2 min after Submit';
+  const filingPresses = (canOpen: boolean): AskAction[] => [
+    skip,
+    ...(canOpen ? [{ words: myselfWords, primary: !unseen, icon: 'external' as const, disabled: busy, go: () => post({ type: 'filingOpen' }) }] : []),
+    ...(unseen ? [done] : []),
+  ];
+  // Sent already and never to be seen: the core's line says so, and nothing here opens a page to file it once more.
+  const sent = unseen && !!ask.mayBeFiled;
   if (ask.id === 'submitFiling' && filesOnBooking) {
-    const canOpen = !!network?.filing.canOpen;
+    const canOpen = !!network?.filing.canOpen && !sent;
     return {
       ...shared,
-      line: canOpen ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
-      close: 'wayPoint will see it, about 2 min after Submit',
-      actions: canOpen
-        ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]
-        : [skip],
+      line: canOpen || sent ? ask.line : `Press Send to ${networkOf(start?.scenario)} on your booking at your airline's site.`,
+      close: filingSeen,
+      actions: filingPresses(canOpen),
     };
   }
   if (ask.id === 'submitFiling') {
-    const canOpen = !!network?.filing.canOpen;
+    const canOpen = !!network?.filing.canOpen && !sent;
     return {
       ...shared,
-      line: canOpen ? ask.line : 'Submit the filing at myVATSIM.',
-      close: 'wayPoint will see it, about 2 min after Submit',
-      actions: canOpen
-        ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]
-        : [skip],
+      line: canOpen || sent ? ask.line : 'Submit the filing at myVATSIM.',
+      close: filingSeen,
+      actions: filingPresses(canOpen),
     };
   }
   if (ask.id === 'connect') {
@@ -230,8 +236,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       line,
       copies: [['Callsign', callsign], ['Type', type]],
       onCopy,
-      close: 'wayPoint will see it',
-      actions: [skip, ...(ask.canRetry ? [{ words: 'Try again', primary: true, disabled: busy, go: () => post({ type: 'connectAgain' }) }] : [])],
+      close: unseen ? "wayPoint can't see it: press Done" : 'wayPoint will see it',
+      actions: [skip, ...(ask.canRetry ? [{ words: 'Try again', primary: true, disabled: busy, go: () => post({ type: 'connectAgain' }) }] : []), ...(unseen ? [done] : [])],
     };
   }
   if (ask.id === ASK.start && ask.amber) {

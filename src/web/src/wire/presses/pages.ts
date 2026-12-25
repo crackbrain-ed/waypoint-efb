@@ -70,7 +70,7 @@ export const pages = {
     on: "Switch of an app's row", does: 'wayPoint may use the apps that are ticked', who: 'pc', with: 'setup', kind: 'switch', pageOnly: 'The Plugins page draws no switch on a device, for any plugin.',
     send: ({ version, ticked }: Shown & { ticked: string[] }) => postSetup(version, 'tools', { ticked }), until: 'F7',
   },
-  // Route and body are the row's own, as the core gave them: today for the pilot's aircraft profiles, with C11 for every plugin but an app.
+  // Route and body are the row's own, as the core gave them, for every plugin but an app.
   'plg.use.plugin': {
     on: "Switch of a plugin's row", does: 'wayPoint may use it, or not', who: 'pc', with: 'setup', kind: 'switch',
     send: ({ use: { route, with: more, field }, on }: { use: PluginRoute; on: boolean }) => postPlugin(route, { ...more, [field ?? 'value']: on }), until: 'F7',

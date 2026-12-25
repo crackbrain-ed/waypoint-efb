@@ -315,6 +315,13 @@ test('the Start step is done only when nothing is missing, and says what is', ()
     ['3 running, 2 closed by you', '4 running, 1 left out', '1 closed by you']);
 });
 
+test('a booking the pilot says is made, with no plan to be read, is ticked as booked and not as planned', () => {
+  const s = asking(during('vamsys-book'), 'makePlan', { state: 'done', window: null, open: null });
+  s.flight!.plan = null;
+  const of = (id: string) => chainProgress(s, '').filter((c) => c.id === id).map((c) => [c.state, c.tool]);
+  assert.deepEqual([of('book'), of('plan')], [[['done', 'Booked']], [['done', '']]]);
+});
+
 test('no run with something missing has a tick or says it is done', () => {
   for (const name of startingNames) {
     const s = load(name);

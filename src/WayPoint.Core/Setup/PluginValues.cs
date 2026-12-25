@@ -78,7 +78,8 @@ public static class PluginNames
 }
 
 /// <summary>What is saved of one plugin, by what it declares. Of a plugin that is not here nothing is known, and nothing of it is on.</summary>
-public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin)
+/// <param name="used">False while a switch of the pilot's keeps the whole plugin out: what is saved is as ever, and nothing of it is on.</param>
+public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin, bool used = true)
 {
     /// <summary>The value of one of its settings; null when none is saved, or it may not have one of this name.</summary>
     public object? Of(PluginSetting setting) =>
@@ -88,7 +89,7 @@ public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin)
     /// The switch that lets wayPoint do this. Off as long as the one it stands under is off, when nothing or no switch's value is
     /// saved, and when the plugin has no such switch.
     /// </summary>
-    public bool On(SettingUse use) => plugin?.Settings.FirstOrDefault(s => s.Use == use) is { } setting && Of(setting) is true && MayBeOn(setting);
+    public bool On(SettingUse use) => used && plugin?.Settings.FirstOrDefault(s => s.Use == use) is { } setting && Of(setting) is true && MayBeOn(setting);
 
     /// <summary>The value as the page shows it: a switch is off until it is saved, and off while the one it stands under is.</summary>
     public object? Shown(PluginSetting setting) => Of(setting) is var value && setting.Kind is SettingKind.Switch or SettingKind.Info ? value is true && MayBeOn(setting) : value;
@@ -115,7 +116,7 @@ public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin)
     /// wayPoint may read an airline by itself: the switch that lets it book there is on. An airline that has no pages and no such switch
     /// is asked by calls, as it was made to be.
     /// </summary>
-    public bool MayRead => plugin?.Settings.Any(s => s.Use == SettingUse.Book) == true ? On(SettingUse.Book) : plugin is { Airline: null };
+    public bool MayRead => used && plugin?.Settings.Any(s => s.Use == SettingUse.Book) == true ? On(SettingUse.Book) : used && plugin is { Airline: null };
 
     /// <summary>It asks who the pilot is, and that is not saved.</summary>
     public bool Lacks => Asked is not null && Account is null;
