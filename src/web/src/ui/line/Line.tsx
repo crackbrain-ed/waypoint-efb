@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
-import { aheadOf, changed, pieces, type Come } from './changed.ts';
+import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
 import { besideAircraft, between, drawnOf, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
@@ -91,7 +91,7 @@ function useCome(stretches: LinePicture['stretches']): Come[] {
 function Picture({ model, label, drawing = null, steps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
   const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, units = unitsOf(drawing) || undefined;
-  const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view, come = useCome(model.stretches);
+  const view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units), { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
   const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
   const on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
   // On a phone one airport is shown, so the route spans the page.
@@ -103,7 +103,7 @@ function Picture({ model, label, drawing = null, steps, activity, route, still =
     <>
       <svg className="wl-line" role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
         {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top })}
-        {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? `new ${p.id}` : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
+        {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" />}
         {!!route && room > 40 && <LineActivity kind="route" share={route} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}

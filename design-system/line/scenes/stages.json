@@ -2927,11 +2927,7 @@
     "open": false
    }
   },
-  "next": {
-   "figure": "124.200",
-   "icon": "atc-approach",
-   "text": "Approach, next"
-  },
+  "next": null,
   "calls": false,
   "clear": null,
   "outs": [
@@ -3172,14 +3168,14 @@
       "text": "122.100, at arrival"
      },
      {
-      "wire": "txi.freq",
-      "label": "XEXB Approach",
-      "text": "124.200, at arrival"
-     },
-     {
       "wire": "atc.here",
       "label": "Example Control",
       "text": "126.700, likely"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXB Approach",
+      "text": "124.200, at arrival"
      },
      {
       "wire": "more.source",

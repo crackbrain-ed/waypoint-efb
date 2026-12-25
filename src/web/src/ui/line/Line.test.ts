@@ -215,3 +215,20 @@ test('E3.9: where one station splits a stretch only what has changed fades, and 
   again(line(at([12, 'aheadNoAtc']), c));
   assert.deepEqual([of('--ahead').length, of('--none').length, of('--none[data-new]').length], [0, 3, 1]);
 });
+
+test('E3.9: a new part that a later station cuts in two keeps its first half, and no two parts have one key', () => {
+  const at = (...ends: [number, 'aheadAtc' | 'aheadNoAtc'][]) => { let from = 6; return { ...cruise(6), stretches: ends.map(([to, kind]) => { const s = { from, to, kind, label: null }; from = to; return s; }) }; };
+  const said: unknown[] = [], was = console.error;
+  console.error = (...a) => { said.push(a); };
+  try {
+    const c = { still: true }, { place, again } = draw(line(at([12, 'aheadAtc']), c));
+    again(line(at([12, 'aheadNoAtc']), c));
+    const [first] = place.querySelectorAll('[data-new]');
+    again(line(at([8, 'aheadNoAtc'], [9, 'aheadAtc'], [12, 'aheadNoAtc']), c));
+    assert.equal(place.querySelectorAll('[data-new]').length, 3);
+    assert.equal(place.querySelector('[data-new]'), first);
+    again(line(at([12, 'aheadAtc']), c));
+    assert.equal(place.querySelectorAll('.wl-line__path--none').length, 0, 'nothing of it is left over');
+  } finally { console.error = was; }
+  assert.deepEqual(said, []);
+});

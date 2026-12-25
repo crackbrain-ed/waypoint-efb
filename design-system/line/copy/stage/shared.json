@@ -204,6 +204,8 @@
   "Worked out from the sectors on the map, so a station is only likely the one to call.",
   "Your turn",
   "{station} wants to talk to you.",
+  "1 more message",
+  "{count} more messages",
   "Call on",
   "SELCAL from {station}",
   "Clear",

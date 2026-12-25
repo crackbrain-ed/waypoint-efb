@@ -54,11 +54,11 @@ export function nearLanding(s: Snapshot, last: Page['last']): number | null {
  * Who leads at an airport, by what the stage needs: the first that is online. `next` comes after it where it is online, else the next of the
  * row. The network's list has no order that means anything, and which station the pilot is tuned to is not read.
  */
-const chains: Record<string, { calls: Role[]; next?: Role }> = {
+const chains: Record<string, { calls: Role[]; next?: Role; /** Nobody else is next. */ only?: true }> = {
   prepare: { calls: ['delivery', 'ground', 'tower', 'departure', 'approach', 'control'] },
   taxiOut: { calls: ['ground', 'tower', 'departure', 'approach', 'control'] },
   approach: { calls: ['approach', 'control', 'tower'], next: 'tower' },
-  near: { calls: ['tower', 'approach', 'control'], next: 'ground' },
+  near: { calls: ['tower', 'approach', 'control'], next: 'ground', only: true },
   taxiIn: { calls: ['ground', 'tower', 'approach', 'control'] },
 };
 const ROLES: readonly Role[] = ['delivery', 'ground', 'tower', 'departure', 'approach', 'control'];
@@ -73,7 +73,7 @@ function stationsOf(s: Snapshot, page: Page) {
   // A Control or an Approach with an outline is told by that, and stays likely. Tower, Ground and Delivery are the airport's own.
   const can = [...here.filter((x) => !SURFACE.includes(x.role)), ...there.map((x) => (SURFACE.includes(x.role) ? undefined : next.find((n) => n.frequency === x.frequency)) ?? x)];
   const calls = (chain?.calls ?? []).flatMap((role) => can.filter((x) => x.role === role)), main = calls[0] ?? here[0] ?? null, other = (x: Station) => x.frequency !== main?.frequency;
-  const after = (main && chain?.next && can.find((x) => x.role === chain.next && other(x))) || calls.find(other) || next.find(other) || null;
+  const after = (main && chain?.next && can.find((x) => x.role === chain.next && other(x))) || (!chain?.only && (calls.find((x) => other(x) && x.role !== main?.role) || next.find(other))) || null;
   // One frequency stands once, under what matters most: who leads, then here, next, at the airport.
   const all = [main, after, ...here, ...next, ...there].filter((x, i, list): x is Station => !!x && list.findIndex((y) => y?.frequency === x.frequency) === i);
   return { all, main, after, airport, online, own: !!chain };
@@ -86,10 +86,10 @@ const aheadIsEmpty = (s: Snapshot, page: Page) => nobodyMissed(s, page) && live.
 /** What stands in place of a frequency. Nothing is said of ATC that is not known. */
 function instead(s: Snapshot, page: Page, { all, airport, online, own }: ReturnType<typeof stationsOf>): { wire: 'atc.here' | 'atc.none'; sign: string } {
   const unseen = { wire: 'atc.here', sign: "Can't see ATC" } as const, state = live.atc(s);
-  if (!fresh(s)) return unseen;
+  if (page.lost || !fresh(s)) return unseen;
   if (own && online && !online.length && airport?.icao) return { wire: 'atc.none', sign: `Nobody is online at ${airport.icao}.` };
   // Those who are online there are not called now, such as Delivery on the way in.
-  const others = own && airport?.icao ? all.filter((x) => x.wire === 'txi.freq').map((x) => wordOf(airport.icao, x.name)) : [];
+  const others = own && airport?.icao ? [...new Set(all.filter((x) => x.wire === 'txi.freq').map((x) => wordOf(airport.icao, x.name)))] : [];
   if (others.length) return { wire: 'atc.none', sign: `Only ${others.join(' and ')} online at ${airport!.icao}` };
   if (!nobodyMissed(s, page) || !inNobodys(s)) return unseen;
   return state === 'ok' ? { wire: 'atc.here', sign: 'You are between sectors' } : state === 'none' ? { wire: 'atc.none', sign: 'No ATC seen online here' } : unseen;
@@ -137,10 +137,10 @@ const sent = (m: AtcMessage): StageRow => row('atc.calls', m.kind === 'selcal' ?
 export function callOf(s: Snapshot): StageCall | null {
   const all = live.messages(s);
   if (!all?.length) return null;
-  const [{ from: who, text }] = all, station = [...(live.atcHere(s) ?? []), ...(live.atcNext(s) ?? [])].find((r) => r.callsign === who);
+  const [{ from: who, text }] = all, others = all.length - 1, second = [text, others > 0 && (others === 1 ? '1 more message' : `${others} more messages`)].filter(Boolean).join(' · '), station = [...(live.atcHere(s) ?? []), ...(live.atcNext(s) ?? [])].find((r) => r.callsign === who);
   const frequency = all.find((m) => m.from === who && m.frequency)?.frequency ?? station?.frequency, more: StageList = { title: 'ATC', rows: [] };
   return {
-    sentence: { tone: 'turn', icon: 'headset', tag: 'Your turn', text: `${station?.name ?? who} wants to talk to you.`, ...(text && { second: text }) }, rows: all.map(sent),
+    sentence: { tone: 'turn', icon: 'headset', tag: 'Your turn', text: `${station?.name ?? who} wants to talk to you.`, ...(second && { second }) }, rows: all.map(sent),
     value: frequency ? { wire: 'atc.calls', label: 'Call on', figure: frequency, code: true, state: 'ok', more } : null,
   };
 }

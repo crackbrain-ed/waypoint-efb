@@ -13,6 +13,7 @@ import { stationKind, stationSign } from './atc.ts';
 import { remember, stageModel, type StageDrawing } from './model.ts';
 import { CONNECTING } from './net.ts';
 import type { Page } from './values.ts';
+import { live } from '../wire/select.ts';
 
 learn(wholeCatalogue());
 const here: Page = { lost: false };
@@ -125,6 +126,9 @@ test('a controller\'s call leads: the frequency, whose turn it is, and the messa
   assert.deepEqual([d.buttons.link?.label, d.buttons.link?.press, d.clear], ['Clear', 'atc.clear', null]);
   const unnamed = drawn(calling(stations(load('vatsim-cruise')), { from: 'XEXD_OBS', kind: 'private', frequency: undefined }));
   assert.deepEqual([unnamed.values[0].wire, unnamed.sentence?.text, unnamed.sentence?.second], ['air.togo', 'XEXD_OBS wants to talk to you.', 'XAMPLE1, contact me on 126.700 please.'], 'without a frequency nothing is there to call on');
+  // Another station's message may not be missed behind the newest.
+  const more = (n: number) => { const s = stageViews.atc.call()[0], all = live.messages(s)!; for (let i = 0; i < n; i++) all.push({ ...all[0], from: `XEX${i}_CTR` }); return drawn(s).sentence?.second; };
+  assert.deepEqual([more(1), more(2)], ['XAMPLE1, contact me on 126.700 please. · 1 more message', 'XAMPLE1, contact me on 126.700 please. · 2 more messages']);
 });
 
 test('risk 4: a lost connection is the amber sentence with its way back, and the state beside the callsign', () => {
@@ -206,7 +210,7 @@ test('E3.10a: in each stage the first of its row that is online leads, however t
   // Every order that turns the row round, and the row backwards.
   const orders = (all: At[]) => [...all.map((_, i) => [...all.slice(i), ...all.slice(0, i)]), all.toReversed()];
   for (const where of Object.keys(at) as (keyof typeof at)[]) for (const missing of [null, ...ALL]) for (const feed of orders(ALL.filter((x) => x !== missing))) {
-    const { calls, next } = chain[where], left = calls.filter((x) => x !== missing), after = next && next !== missing && next !== left[0] ? next : left[1];
+    const { calls, next } = chain[where], left = calls.filter((x) => x !== missing), after = next && next !== missing && next !== left[0] ? next : where === 'near' ? null : left[1];
     assert.deepEqual(two(manned(where, feed)), [left[0], after], `${where} without ${missing}: ${feed}`);
     const { more } = drawn(manned(where, feed)).atc!.value;
     for (const x of feed) assert.ok(more.rows.some((r) => word(r.label) === x), `${where}: ${x} is in the list`);
@@ -222,6 +226,16 @@ test('E3.10a: an outline keeps its "likely", the airport\'s own Tower has none, 
   s.flight!.atc!.next = [{ ...control, callsign: 'XEXB_TWR', name: 'XEXB Tower', frequency: PORT.Tower, distanceNm: 6, minutes: 2 }];
   assert.deepEqual(drawn(s).atc!.next!.text, 'Tower, next');
   assert.deepEqual([drawn(manned('taxiOut', ['Delivery'])).atc!.value.sign, drawn(manned('taxiOut', ['Delivery'])).atc!.value.figure], ['Only Delivery online at XEXA', null]);
+});
+
+test('E3.10a: two of one kind count as one: the next is another kind, and a name is said once', () => {
+  const s = manned('taxiOut', ['Ground', 'Tower']), online = s.flight!.network!.departure.online!;
+  online.unshift({ name: 'XEXA Ground', frequency: '121.850' });
+  assert.deepEqual(two(s), ['Ground', 'Tower']);
+  assert.ok(['121.850', '121.900'].every((x) => drawn(s).atc!.value.more.rows.some((r) => r.text.includes(x))), 'both are in the list');
+  const only = manned('taxiOut', ['Delivery']);
+  only.flight!.network!.departure.online!.push({ name: 'XEXA Delivery', frequency: '121.750' });
+  assert.equal(drawn(only).atc!.value.sign, 'Only Delivery online at XEXA');
 });
 
 test('E3.10a: at 8 nm the Tower takes over once and stays, without a distance the Approach leads, and after a go-around it starts anew', () => {
@@ -246,4 +260,6 @@ test('E3.10a: at 8 nm the Tower takes over once and stays, without a distance th
 test('without the core the next station and its minutes are gone, and the one here is old', () => {
   const { value, next } = cruise(undefined, { lost: true }).atc!;
   assert.deepEqual([value.state, value.figure, next], ['stale', '126.700', null]);
+  // Nor does anybody know that nobody is there.
+  for (const there of [[], ['Delivery']] as At[][]) assert.equal(drawn(manned('taxiOut', there), { lost: true }).atc!.value.sign, "Can't see ATC");
 });

@@ -28,6 +28,16 @@ export function changed(was: Range[], now: Range[], before: Come[]): Come[] {
   return [...stands, ...now.flatMap((n) => outside(n, was)).map((r) => ({ ...r, id: ++id }))];
 }
 
+/** One that has come may be cut in two by a later station: the first part keeps its key, so it does not fade again. */
+export function keysOf() {
+  const times = new Map<number, number>();
+  return (id: number) => {
+    const n = (times.get(id) ?? 0) + 1;
+    times.set(id, n);
+    return n === 1 ? `new-${id}` : `new-${id}-${n}`;
+  };
+}
+
 /** A stretch in its pieces: those that have come, and what stood there already. */
 export function pieces({ from, to, kind }: Range, come: Come[]): { from: number; to: number; id?: number }[] {
   const out: { from: number; to: number; id?: number }[] = [];
