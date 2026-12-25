@@ -231,7 +231,7 @@ test('all of the page is there without scrolling to it, and it gives no number o
 /** The film: by hand it is drawn on a canvas, after that it is the program's own pages, in a drawing for each width. */
 const FILM = /<!-- film: written by src\/web\/scripts\/siteFilm\.mjs -->([\s\S]*?)<!-- \/film -->/;
 const PLAYER = /(\/\*\n \* The film\.[\s\S]*?\nfunction film\(\) \{[\s\S]*?\n\})\n/;
-const CUTS = { wide: 1160, mid: 832, small: 732, phone: 314 };
+const CUTS = { wide: 1160, mid: 832, small: 732, phone: 344 };
 /** The one drawing that stands at each width, how large its words are there, and its left edge. */
 function filmWidths(html) {
   const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1], wrong = [], { document } = new JSDOM(html).window;
@@ -260,6 +260,8 @@ function filmSays(html) {
     // Without a script, and at the end, it is the page in cruise, with the aircraft on its line.
     for (const word of ['LBSF', 'EHAM', 'On VATSIM', '372', 'Top of climb']) if (!last.replace(/ /g, '').includes(word.replace(/ /g, ''))) wrong.push(`${cut}: the last picture has no ${word}`);
     for (const word of ['Booking', 'Planning', 'Filing', 'Starting', 'Ready.']) { if (last.includes(word)) wrong.push(`${cut}: ${word} lies under the last picture`); if (!all.some((e) => e.textContent.includes(word))) wrong.push(`${cut}: no page ${word}`); }
+    if (all.some((e) => /…$/.test(e.textContent) && !/Kitewing/.test(e.textContent))) wrong.push(`${cut}: words cut short`);
+    if ((svg.innerHTML.match(/SimBrief|>Plan</g) ?? []).length < 1) wrong.push(`${cut}: no step for the plan`);
     if ([...svg.querySelectorAll('[data-fly]')].filter(seen).length !== 1) wrong.push(`${cut}: no aircraft on the line`);
     const words = all.map((e) => e.textContent).join('\n'); wrong.push(...saidWrong(words));
     for (const [flight] of words.matchAll(/\b[A-Z]{3}\d{2,4}\b/g)) if (flight !== 'XKW417') wrong.push(`another flight: ${flight}`);
@@ -289,7 +291,7 @@ async function played(html, { less = false } = {}) {
   window.HTMLCanvasElement.prototype.getContext = () => pen;
   window.matchMedia = (ask) => { if (!media.has(ask)) media.set(ask, { matches: ask.includes('reduce') && less, all: [], addEventListener(_, does) { this.all.push(does); } }); return media.get(ask); };
   window.IntersectionObserver = class { constructor(does) { this.does = does; } observe(e) { if (e.matches('.film')) sees = this.does; } disconnect() {} };
-  window.requestAnimationFrame = (does) => { next = does; };
+  window.requestAnimationFrame = (does) => { next = does; return 1; }; window.cancelAnimationFrame = () => { next = null; };
   window.getComputedStyle = (e) => ({ display: e.matches('.film__cut--wide') ? 'block' : 'none' });
   Object.defineProperty(document, 'fonts', { value: { load: () => Promise.resolve() } });
   Object.defineProperty(document.querySelector('.film'), 'clientWidth', { value: 1200 });
