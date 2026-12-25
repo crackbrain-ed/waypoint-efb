@@ -10359,7 +10359,8 @@
    "from": null,
    "to": {
     "name": "Example Focus Week",
-    "when": "Example Air, until 14 Jun"
+    "when": "until 14 Jun",
+    "who": "Example Air"
    }
   },
   "airports": [

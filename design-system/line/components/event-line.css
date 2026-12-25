@@ -9,7 +9,7 @@
   .wl-event-line__when { flex: none; font: var(--wl-type-label); }
   /* The name comes first. Whose it is goes whole before the name is cut: with no room its word goes into a second row, which is not seen. */
   .wl-event-line__who { flex: 0 9999 auto; overflow: hidden; min-width: 0; height: var(--wl-space-5); margin-left: calc(var(--wl-space-2) * -1); font: var(--wl-type-label); white-space: normal; }
-  .wl-event-line__who::before { content: ""; display: inline-block; width: 1px; }
+  .wl-event-line__who::before { content: ""; display: inline-block; width: var(--wl-size-hair); }
   .wl-event-line__word { display: inline-block; white-space: nowrap; }
   @media (max-width: 900px) { .wl-event-line__who, .wl-event-line__when { display: none; } }
   @media (max-width: 700px) { .wl-event-line { display: none; } }

@@ -48,7 +48,7 @@ test('risk 7: the foot has the line of each airport above its name on a wide pag
   assert.match(p.main(), /XEXB: Example Morning/);
   await p.press('evt.back');
   await p.press('evt.open', 'Example Summer Tour');
-  assert.match(p.main(), /XEXA: Example Summer Tour/);
+  assert.match(p.main(), /XEXA: [^:]*Example Summer Tour, until 31 Jul/);
   assert.equal(search(), '?p=events&key=XEXA');
   // The link names none, so the page chooses the arrival again.
   await p.press('evt.back');
@@ -57,7 +57,8 @@ test('risk 7: the foot has the line of each airport above its name on a wide pag
   p.end();
   // During a flight as well.
   const { load } = await import('../../testing/snapshots.ts'), flight = load('vatsim-ready'), s = eventsViews.flight();
-  const going = await openEvents({ ...s, flight: { ...flight, setup: s.flight!.setup }, events: eventsView({ now: '2026-01-10T10:24:10Z', network: [], airline: { events: [own('g', 'At the gate', { airports: [String(headOf(flight).from)], start: '2026-01-01T00:00:00Z', end: '2026-01-31T00:00:00Z' })] } }) }, { opened: false });
+  const going = await openEvents({ ...s, flight: { ...flight, setup: s.flight!.setup }, events: eventsView({ now: '2026-01-10T10:24:10Z', network: [], airline: { events: [own('g', 'At the gate', { airports: [String(headOf(flight).from)], start: '2026-01-01T00:00:00Z', end: '2026-01-31T00:00:00Z' }),
+    own('l', 'At the landing', { airports: [String(headOf(flight).to)], start: '2026-01-01T00:00:00Z', end: '2026-01-31T00:00:00Z' })] } }) }, { opened: false });
   await going.press('evt.open', 'At the gate');
   assert.match(going.main(), new RegExp(`${headOf(flight).from}: At the gate`));
   going.end();
