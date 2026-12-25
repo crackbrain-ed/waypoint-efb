@@ -11,3 +11,49 @@ test('each bar has its share, never more than all of it, and none where nothing 
   assert.deepEqual([...place.querySelectorAll('[role="row"]')].map((r) => r.textContent).slice(-1), ['Name eNot recorded']);
   assert.equal(place.querySelector('[role="table"]')!.getAttribute('aria-label'), 'Hours');
 });
+
+const column = (id: string, value: number | null, more = {}) => ({ id, name: `Week ${id}`, foot: `w${id}`, value, figure: value === null ? 'Not recorded' : `${value} h`, ...more });
+const cells = (place: Element) => [...place.querySelectorAll('tr')].map((r) => [...r.children].map((c) => c.textContent));
+const bars = (place: Element) => [...place.querySelectorAll('svg.wl-chart .wl-chart__bar')].map((b) => ({ look: b.getAttribute('data-look'), y: Number(b.getAttribute('y')), high: Number(b.getAttribute('height')), x: Number(b.getAttribute('x')) }));
+const frame = { label: 'Hours by week', head: ['Week', 'Hours'] };
+
+test('risks 1 and 4: columns have a name and a table; 0 is a thin mark, and what was not recorded is a point and words, never a 0', () => {
+  const columns = [column('1', 4), column('2', 0), column('3', null), column('4', 2)], { place, find } = draw(h(Bars, { ...frame, columns, marked: { id: '4', text: 'this week' }, bar: 'a week', none: 'not recorded' }));
+  assert.equal(find('[role="img"]').getAttribute('aria-label'), 'Hours by week');
+  assert.deepEqual(cells(place), [['Week', 'Hours'], ['Week 1', '4 h'], ['Week 2', '0 h'], ['Week 3', 'Not recorded'], ['Week 4', '2 h']]);
+  const [four, none, two] = bars(place);
+  assert.equal(bars(place).length, 3);
+  assert.deepEqual([four.look, none.high, two.look], ['bar', 2, 'bar-marked']);
+  assert.ok(Math.abs(four.high - 2 * two.high) < 0.01);
+  assert.deepEqual([...place.querySelectorAll('svg.wl-chart circle')].map((c) => c.getAttribute('data-sign')), ['none']);
+  assert.deepEqual([...place.querySelectorAll('.wl-chart__sign')].map((s) => s.textContent), ['a week', 'this week', 'not recorded']);
+});
+
+test('a stack has its pieces one on the other, each with its own look and its own column in the table', () => {
+  const parts = [4, 2, 0, 3].map((value) => ({ value, figure: `${value} h` })), { place } = draw(h(Bars, { ...frame, columns: [column('1', 9, { parts })], series: ['Twinjet', 'Prop', 'Trijet', 'Other types'] }));
+  const all = bars(place);
+  assert.deepEqual(all.map((b) => b.look), ['bar', 'bar-white', 'bar-ruled']);
+  for (const [i, b] of all.entries()) if (i) assert.ok(b.y + b.high <= all[i - 1].y, 'no piece covers the one below');
+  assert.deepEqual(cells(place), [['Week', 'Hours', 'Twinjet', 'Prop', 'Trijet', 'Other types'], ['Week 1', '9 h', '4 h', '2 h', '0 h', '3 h']]);
+  assert.deepEqual([...place.querySelectorAll('.wl-chart__sign')].map((s) => s.textContent), ['Twinjet', 'Prop', 'Trijet', 'Other types']);
+});
+
+test('a line stands over the columns with a gap where it has no value, and its values are in the table', () => {
+  const line = [30, 28, null, 26, 25].map((value) => (value === null ? null : { value, figure: `${value} min` })), { place } = draw(h(Bars, { ...frame, columns: line.map((l, i) => column(`${i}`, 20 + i, { line: l })), line: 'your usual', marked: { id: '4', text: 'the newest' }, none: 'None' }));
+  assert.equal(place.querySelectorAll('svg.wl-chart .wl-chart__line').length, 2);
+  assert.deepEqual(bars(place).map((b) => b.look), ['bar-quiet', 'bar-quiet', 'bar-quiet', 'bar-quiet', 'bar-marked']);
+  assert.deepEqual(cells(place).map((r) => r[2]), ['your usual', '30 min', '28 min', 'None', '26 min', '25 min']);
+});
+
+test('names without room are left out evenly, the last one stays, and with no column its words stand there', () => {
+  const many = Array.from({ length: 40 }, (_, i) => column(`${i}`, 1, { foot: `day ${i}` })), feet = [...draw(h(Bars, { ...frame, columns: many })).place.querySelectorAll('svg.wl-chart text')].map((t) => Number(t.textContent!.slice(4))).sort((a, b) => a - b);
+  assert.equal(feet.at(-1), 39);
+  assert.equal(new Set(feet.slice(1).map((f, i) => f - feet[i])).size, 1);
+  assert.equal(draw(h(Bars, { ...frame, columns: [], empty: 'Your first flight shows here.' })).place.textContent, 'Your first flight shows here.');
+});
+
+test('a name with markup in it shows as typed', () => {
+  const bad = '<img src=x onerror=y()>', { place } = draw(h(Bars, { ...frame, columns: [column('1', 1, { name: bad, foot: bad, over: bad, parts: [{ value: 1, figure: bad }] })], series: [bad] }));
+  assert.equal(place.querySelector('img'), null);
+  assert.ok(place.querySelectorAll('svg.wl-chart text').length >= 1);
+});

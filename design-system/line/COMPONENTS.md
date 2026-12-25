@@ -413,15 +413,15 @@ States: drawn, empty with a reason. Where: Logbook.
 
 ### TrendLine
 
-The last landings as a line, with the good band behind. Use it for one measure over many flights. Not for fewer than two.
+The last landings as a line or every landing as points, with the good band behind; or the scores. Use it for one measure over many flights. Not for fewer than two.
 
-States: in the band, outside it, newest. Where: Logbook.
+States: in the band, outside it, newest, chosen, not recorded, recorded in another measure. Where: Logbook.
 
 ### Bars
 
-Names with a bar and a figure. Use them to compare a few amounts. Not for change over many flights; that is a TrendLine.
+Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full. Where: Logbook.
+States: empty, part filled, full; a column marked, stacked, not recorded. Where: Logbook.
 
 ### ScoreBar
 

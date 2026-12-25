@@ -1,7 +1,8 @@
 // An invented recorded flight for the scenes and the tests of the charts. Data only.
 import type { ApproachPoint, ApproachWords, FlownApproach } from '../lib/approach.ts';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
-import type { TrendPoint } from '../data/TrendLine.tsx';
+import type { Gate } from '../data/GateDots.tsx';
+import type { Told, TrendKey, TrendPoint } from '../data/TrendLine.tsx';
 
 /** 12,500: written out here, as the scenes have no page around them. */
 const grouped = (n: number) => `${n}`.replace(/\B(?=(\d{3})+$)/g, ',');
@@ -15,7 +16,56 @@ export const landings: TrendPoint[] = G.map((g, i) => ({
   id: `f${i}`, value: g, inBand: g !== null && g <= 1.5, name: DAYS[i], figure: g === null ? 'Not recorded' : `${g.toFixed(2)} G`,
   said: g === null ? `${DAYS[i]}: the landing was not recorded.` : `${DAYS[i]}: ${g.toFixed(2)} G, ${wordOf(g)}, ${Math.round(g * 120)} ft/min.`,
 }));
-export const LANDINGS = { label: (shown: number) => `G at touchdown of your last ${shown} landings`, band: { from: 1.2, to: 1.5, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, head: ['Day', 'G at touchdown'] as const, press: 'example' };
+export const LANDINGS = { label: (shown: number) => `G at touchdown of your last ${shown} landings`, band: { from: 1.2, to: 1.5, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, head: ['Day', 'G at touchdown'] as const, press: 'example', signs: { in: 'soft or good', out: 'firm or hard', none: 'not recorded', newest: 'the newest' } as TrendKey };
+
+const middle = (values: number[]) => { const v = [...values].sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+/** The usual value of the last few up to each, once there are five. */
+const usually = (values: (number | null)[], of: number, say: (v: number) => string): (Told | null)[] => values.map((_, i) => { const told = values.slice(0, i + 1).filter((v) => v !== null); return told.length < 5 ? null : { value: middle(told.slice(-of)), figure: say(middle(told.slice(-of))) }; });
+
+const RATES = [180, 220, 150, 310, 140, 130, 240, 120, 170, 200, 190, null, 160, 210, 290, 150, 140, 260, 185, 150], SCORES = [78, 74, 70, 62, 88, 90, 72, 69, 86, 84, 80, null, 88, 77, 58, 87, 90, 73, 85, 92];
+export const GATES = (i: number): Gate[] => (i === 11 ? ['none', 'none'] : [[2, 7, 14].includes(i) ? 'not' : 'yes', i === 14 ? 'not' : 'yes']);
+const stable = (i: number) => (i === 11 ? 'gates not recorded' : GATES(i)[0] === 'yes' ? 'stable by 1,000 ft' : GATES(i)[1] === 'yes' ? 'stable by 500 ft' : 'not yet stable at 500 ft');
+/** The last 20 of the home page. `noG`: these were recorded without G, so their rate stands for them: in the band up to 250 ft/min. */
+export const last20 = (noG: readonly number[] = []): TrendPoint[] => landings.map((p, i) => {
+  const rate = RATES[i], extra = { gates: GATES(i), score: SCORES[i] === null ? null : `${SCORES[i]}` };
+  if (rate === null) return { ...p, ...extra };
+  const said = `${rate} ft/min, ${stable(i)}, score ${SCORES[i]}`, inBand = rate >= 100 && rate <= 250;
+  return noG.includes(i) ? { ...p, ...extra, value: null, other: true, inBand, figure: `${rate} ft/min`, said: `${p.name}: ${rate} ft/min, ${inBand ? 'in' : 'outside'} your band, G not recorded, ${stable(i)}, score ${SCORES[i]}` } : { ...p, ...extra, said: `${p.name}: ${p.figure}, ${wordOf(p.value!)}, ${said}` };
+});
+export const LAST20 = {
+  ...LANDINGS, label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: { from: 1.2, to: 1.5 }, scale: { from: 1.05, to: 1.7 }, side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }, { at: 2.2, text: 'hard' }],
+  other: { name: 'ft/min' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' }, gateWords: { yes: 'stable', not: 'not yet', none: 'not recorded' }, none: 'No score',
+  signs: { in: 'soft or good, stable', out: 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' } as TrendKey,
+};
+
+const MONTHS = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'], wave = (i: number, x: number) => Math.sin(i * 2.4 + x * 0.9) * 0.5 + Math.sin(i * 5.1 + x * 0.37) * 0.5;
+const monthOf = (i: number) => Math.floor((i * MONTHS.length) / 48);
+/** 48 landings since March: every one, in G or in ft/min. */
+const every = (values: (number | null)[], good: (v: number) => boolean, say: (v: number) => string, more: (i: number) => Partial<TrendPoint> = () => ({})): TrendPoint[] => {
+  const usual = usually(values, 10, say);
+  return values.map((value, i) => ({
+    id: `e${i}`, value, inBand: value !== null && good(value), name: `${(i * 7) % 28 + 1} ${MONTHS[monthOf(i)]}`, figure: value === null ? 'Not recorded' : say(value), said: `${(i * 7) % 28 + 1} ${MONTHS[monthOf(i)]}: ${value === null ? 'not recorded' : say(value)}.`,
+    usual: usual[i], best: i === 41, ...((i === 0 || monthOf(i) !== monthOf(i - 1)) && { month: MONTHS[monthOf(i)] }), ...more(i),
+  }));
+};
+const EVERY_G = Array.from({ length: 48 }, (_, i) => (i < 28 ? +(1.33 + wave(i, 3) * 0.2 + (28 - i) * 0.003).toFixed(2) : G[i - 28]));
+const EVERY = { form: 'dots', usual: 'Usual, last 10', none: 'Not yet', bestWord: 'best landing score', press: 'example' } as const;
+export const everyG = {
+  ...EVERY, label: (n: number) => `G at touchdown of your ${n} landings since March`, points: every(EVERY_G.map((g, i) => ([5, 6, 20].includes(i) ? null : g)), (g) => g <= 1.5, (g) => `${g.toFixed(2)} G`, (i) => ([5, 6].includes(i) ? { other: true, inBand: i === 5, figure: `${i === 5 ? 180 : 320} ft/min` } : {})),
+  band: { from: 1.2, to: 1.5 }, scale: { from: 1.05, to: 1.7 }, side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }], other: { name: 'ft/min' }, head: ['Day', 'G at touchdown'] as const,
+  signs: { in: 'soft, good or in your band', out: 'firm, hard or not in it', none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' } as TrendKey,
+};
+export const everyRate = {
+  ...EVERY, label: (n: number) => `Touchdown rate of your ${n} landings since March`, points: every(EVERY_G.map((g, i) => (g === null ? null : Math.round((g - 1) * 560 + 20 * wave(i, 9)))), (r) => r >= 100 && r <= 250, (r) => `${Math.round(r)} ft/min`),
+  band: { from: 100, to: 250 }, goal: { from: 120, to: 200 }, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, head: ['Day', 'Touchdown rate'] as const,
+  signs: { in: 'in your band', out: 'not in it', none: 'not recorded', newest: 'the newest', band: 'your band', goal: 'your goal, 120 to 200 ft/min', usual: 'your usual, last 10', best: 'your best landing score' } as TrendKey,
+};
+const FLIGHT_SCORES = SCORES.map((s, i) => (s === null || i === 3 ? null : Math.round(84 + 9 * wave(i, 2)))), USUAL_SCORE = usually(SCORES, 5, (v) => `${v}`);
+export const scores = {
+  form: 'scores', label: (n: number) => `Landing score and flight score of your last ${n} flights`, scale: { from: 50, to: 100 }, side: [100, 80, 60].map((at) => ({ at, text: `${at}` })), lines: true, head: ['Day', 'Landing score'] as const, usual: 'Usual, last 5', second: 'Flight score', none: 'No score', press: 'example',
+  points: landings.map((p, i): TrendPoint => ({ id: p.id, name: p.name, value: SCORES[i], inBand: true, figure: SCORES[i] === null ? 'No score' : `${SCORES[i]}`, said: SCORES[i] === null ? `${p.name}: no score.` : `${p.name}: landing score ${SCORES[i]}, flight score ${FLIGHT_SCORES[i] ?? 'not told'}.`, usual: USUAL_SCORE[i], second: FLIGHT_SCORES[i] === null ? null : { value: FLIGHT_SCORES[i]!, figure: `${FLIGHT_SCORES[i]}` } })),
+  signs: { line: 'landing score', newest: 'the last flight', second: 'flight score', usual: 'usual landing score, last 5', none: 'no score' } as TrendKey,
+} as const;
 
 // ---- The whole flight, in minutes
 

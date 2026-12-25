@@ -35,7 +35,10 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 | `edges(data, width, height)` | The room for words beside the plot; `sideOf` gives what the words at the side need |
 
 - Where something stands comes from `lib/chart.ts`: `xAt` for a flight, `yAt` for a value, `shareOf` on a tape or a bar, `freeRoom` for words that must not touch.
-- What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `straight` for many points) and `Dot`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
+- What is drawn comes from `data/Chart.tsx`: `Band`, `SideWords`, `FootWords`, `Line` (null is a gap, `quiet` to compare, `dash` for a second measure or an aim, `straight` for many points), `Dot`, `BestMark` over a point, and `Bar`. `GateMarks` of `data/GateDots.tsx` is a row of gates.
+- `TrendLine` has three forms: the last flights as a line, every landing as dots, and scores. Its scale, the words at the side, the rows of gates and scores under it and its key come by props. A landing without the measure of the scale has `other`: it stands in its own row under the scale, never on it.
+- `Bars` takes `rows`, or `columns` over time: plain, stacked by `series` (at most four), with a `line` over them, one of them `marked`. A column of 0 is a thin mark; null is a small point.
+- `signs` as a function of the data names only what is drawn, on a phone too.
 - Only the chart colours. In the band a point is filled, not in it hollow in the same colour, not recorded small and muted, the newest one white. Never amber or red.
 - A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.
 - A word from a flight is a text of React, in the SVG and in the table.
