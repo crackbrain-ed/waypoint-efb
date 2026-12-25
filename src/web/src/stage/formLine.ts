@@ -76,7 +76,7 @@ export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot;
   const line = lineBefore({ s, book, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
   return {
     // Dots run to the stop only while wayPoint is at it.
-    activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.under, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
+    activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.stop, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
     type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), net: netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
     ...wayBefore(s, ends, form.minutes, f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm)),

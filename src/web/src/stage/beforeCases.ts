@@ -34,7 +34,7 @@ export interface BeforeCase {
 
 /** The airport for a jumpseat, while the pilot chooses another one than wayPoint offers. */
 export interface JumpseatPick { opened: boolean; to: string }
-export interface JumpseatStep { under: 'book'; steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
+export interface JumpseatStep { stop: 'book'; steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
 
 const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', '').replace(/…$/, '.'));
 const caution = (text: string, second?: string): StageSentence => ({ tone: 'caution', icon: 'needs-you', text, ...(second && { second }) });
@@ -62,7 +62,7 @@ export function jumpseatStep(s: Snapshot, f: FormFly, map: ActivityMap): Jumpsea
   const steps = [...act.steps.map((x, i): SmallStep => ({ name: names[i], state: x.state })), { name: names[2], state: state === 'done' ? 'done' as const : 'toCome' as const }];
   // The core still looks where the pilot is, though the site gave no answer.
   const works = state === 'work' || view.at === 'noAnswer';
-  return { under: 'book', look: works ? 'working' : state as JumpseatStep['look'], work: works, steps: view.at === 'noAnswer' ? steps.map((x, i) => ({ ...x, state: i === 1 ? 'work' : 'toCome' })) : works || state === 'done' ? steps : [] };
+  return { stop: 'book', look: works ? 'working' : state as JumpseatStep['look'], work: works, steps: view.at === 'noAnswer' ? steps.map((x, i) => ({ ...x, state: i === 1 ? 'work' : 'toCome' })) : works || state === 'done' ? steps : [] };
 }
 
 function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | null {

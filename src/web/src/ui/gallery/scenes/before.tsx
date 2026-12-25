@@ -44,7 +44,7 @@ interface Drawn {
     dispatch: { opens: string | null; busy: boolean; disabled: boolean; quiet?: true } | null; way: Link | null; more: Link[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
   recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: { under: string; steps: Step[]; work: boolean; words: StepsWords } | null;
-  line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; between: { nm: string | null; time: string | null } | null; airports: Airport[];
+  line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[];
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
 export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'off', 'device'];
@@ -58,7 +58,7 @@ function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { bo
 
 export default function Scene({ view = 'first' }: { view?: string }) {
   const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
-  const sky = skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = phone ? null : steps;
+  const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = phone ? null : steps;
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const drawn = (
