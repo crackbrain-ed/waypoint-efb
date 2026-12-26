@@ -92,7 +92,8 @@ public sealed partial class SessionWorker
     {
         if (_plans is not { Sessions: { } sessions } plans || SignIns.FirstOrDefault(p => p.Site == site).Plugin is not { } plugin) return CommandResult.SwitchOff;
         if (KeptOut(plugin)) return CommandResult.PluginOff;
-        if (!SwitchedOn(plugin)) return CommandResult.SwitchOff;
+        // With the ID saved nothing is missing in the accounts: the filing itself is off, and its switch stands in Flows.
+        if (!SwitchedOn(plugin)) return Is<IFlyingNetwork>(plugin) && plans.Setup.Of(plugin).Member is not null ? CommandResult.FilingOff : CommandResult.SwitchOff;
         var airline = Is<IAirline>(plugin);
         if (airline && Jumpseating)
             return _jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck && plans.Jumpseat!.Show() ? CommandResult.Ok : CommandResult.Jumpseating;
