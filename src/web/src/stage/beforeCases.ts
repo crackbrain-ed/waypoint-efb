@@ -178,7 +178,8 @@ function ofLast(s: Snapshot): BeforeCase[] {
 /** Every case that stands now, the first in front. `act`: the row of the jumpseat in the map of the activities. Those that hold Dispatch back come before those that do not. */
 export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: ActivityMap): BeforeCase[] {
   if (!knowsWay(f.scenario)) {
-    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: { press: 'fly.otherWay', text: 'Choose another way' }, links: [] }, ...ofLast(s)];
+    // The box under the sentence is lit and holds the ways it knows: a button that opens it too would be the same press twice.
+    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: null, links: [] }, ...ofLast(s)];
   }
   const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = ofJumpseat(s, f, act);
   add(account);

@@ -70,7 +70,7 @@ async function through() {
     if (no && labels().some((x) => /^Read (vAMSYS )?again$/.test(x))) reads.push(name);
 
     const works = lists!.at === 'reading' || ['reading', 'noAnswer'].includes(jump ?? '');
-    if (!works && !b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button:not([data-press="evt.open"]), .wl-where-to__field, .wl-page-before__ask button').some((e) => !e.disabled)) stuck.push(name);
+    if (!works && !b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button:not([data-press="evt.open"]), .wl-where-to__field, .wl-page-before__ask button, .wl-select-box[data-press="fly.pick.way"][data-need="true"]').some((e) => !e.disabled)) stuck.push(name);
     b.end();
   }
   return { once, reads, stuck, named };

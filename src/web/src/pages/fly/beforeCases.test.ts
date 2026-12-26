@@ -243,7 +243,7 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', stillConnected: 'XAMPLE1' });
   const b = await openBefore(view);
   assert.match(text(b, '.wl-page-before__under'), /The report for XAMPLE9 was not seen as sent\..*It's sent.*XAMPLE1 is still connected\./);
-  assert.deepEqual([labels(b), !!dispatch(b)], [['Choose another way'], false]);
+  assert.deepEqual([labels(b), !!dispatch(b)], [[], false]);
   b.end();
 });
 
@@ -346,9 +346,11 @@ test('risk 7: a way this page does not know is named so, is no free flight, and 
     if (known) { const c = wholeCatalogue(); c.page!.scenarios.push({ id: 'sampleWay', tools: ['x'], asks: {} }); act(() => pageTools.learn(c)); }
     const b = await openBefore(caseViews.unknownWay());
     assert.match(words(b), /^wayPoint doesn't know this way of flying yet\./);
-    assert.deepEqual([labels(b), b.value('fly.pick.way')], [['Choose another way'], 'Choose']);
+    assert.deepEqual([labels(b), b.value('fly.pick.way')], [[], 'Choose']);
+    assert.equal(b.boxOf('fly.pick.way').dataset.need, 'true', 'the way on is lit');
     assert.equal(b.page.all('.wl-select-box').length, 1);
-    await press(b, 'Choose another way');
+    b.page.click(b.boxOf('fly.pick.way'));
+    await tick();
     assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), ['Example Air', 'My own route', 'Free flight']);
     assert.deepEqual(b.starts(), []);
     b.end();

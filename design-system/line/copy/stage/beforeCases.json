@@ -25,7 +25,6 @@
   { "says": "You pick the flight in {airline}.", "reads": "You pick the flight in vAMSYS." },
   "wayPoint doesn't know this way of flying yet.",
   "Choose one it knows.",
-  "Choose another way",
   { "says": "You are signed out of {airline}.", "reads": "You are signed out of vAMSYS." },
   { "says": "Change it in {airline}", "reads": "Change it in vAMSYS" },
   { "says": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its {planner} plan. Start {tracker} yourself.", "reads": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself." },

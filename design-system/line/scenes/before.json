@@ -6787,10 +6787,7 @@
    "title": null,
    "case": {
     "id": "unknownWay",
-    "press": {
-     "press": "fly.otherWay",
-     "text": "Choose another way"
-    }
+    "press": null
    },
    "steps": null,
    "greets": false,
