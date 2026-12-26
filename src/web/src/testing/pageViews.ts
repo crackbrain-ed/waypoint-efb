@@ -97,9 +97,8 @@ const beforeOne = (view: BeforeView): Held => {
   return {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
     answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
-    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`, ...(view.first ? [{ press: '[data-press="fly.events.first"]', text: FIRST[view.first] }] : [])] : undefined,
-    // Pressed again it would be off.
-    ...(view.first && { anew: true as const }),
+    // Which flights come first is pressed in the list, and stays as the list closes: it is opened again as it is in the gallery.
+    presses: view.first ? [`.wl-select-box[data-press="${view.open}"]`, { press: '[data-press="fly.events.first"]', text: FIRST[view.first] }, '.wl-scrim'] : view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
   };
 };
 
