@@ -159,7 +159,7 @@ export function warningStretch(s: Snapshot, here: number): LineStretch[] {
   const w = live.warning(s), place = milesAhead(s, here);
   if (!w || !place) return [];
   const [from, to] = [place(w.fromNm), place(w.toNm)];
-  return to > from ? [{ from, to, kind: w.kind, label: w.kind }] : [];
+  return to > from ? [{ from, to, kind: w.kind, label: w.kind === 'storms' ? 'thunderstorms' : w.kind }] : [];
 }
 
 /**

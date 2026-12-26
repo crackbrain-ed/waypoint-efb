@@ -31,7 +31,7 @@
   "your typical landing",
   "hard {}",
   "general limit",
-  "Touchdown rate of every landing by aircraft type, with your band",
+  "Landing rate of every landing by aircraft type, with your band",
   "under your band",
   "your band",
   "over your band",
@@ -58,7 +58,7 @@
   "soft, good or in your band",
   "firm, hard or outside your band",
   "firm or outside your band",
-  "Touchdown rate of your last # flights on this type",
+  "Landing rate of your last # flights on this type",
   "Your last # flights on this type",
   "Landings on this type",
   "G at touchdown. Softer is not better.",
@@ -80,8 +80,8 @@
   "G was not recorded.",
   "The landing rate is the vertical speed at main wheel contact.",
   "Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.",
-  "Your own landings only, touchdown rate. The upright line is your typical landing. {}",
+  "Your own landings only, landing rate. The upright line is your typical landing. {}",
   "Every landing as a dot on one axis per type. The upright line is the median. {}{} {}",
   "The landing is the median, stable is by 1,000 ft.",
-  "Touchdown rate. {}"
+  "Landing rate. {}"
 ]

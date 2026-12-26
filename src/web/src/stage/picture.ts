@@ -6,7 +6,7 @@ import type { LineMark, LineModel, LineNode, LineStretch } from './linePlace.ts'
 /** The words of the looks. The line has none of its own. */
 export const lineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'storms' },
+  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'thunderstorms' },
   likely: 'likely',
 } as const;
 
@@ -49,7 +49,7 @@ export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | nul
       ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),
       ...stretches.flatMap((s) => stretchSaid(nodes, s)), ...awaySaid(nodes, away),
       ...marks.filter((m) => m.kind === 'sector').map((m) => sectorSaid(nodes, m)),
-      ...marks.filter((m) => m.kind === 'point' && m.label).map((m) => `Next point ${m.label}`), ...winds.map((w) => w.label),
+      ...marks.filter((m) => m.kind === 'point' && m.label).map((m) => `Next waypoint ${m.label}`), ...winds.map((w) => w.label),
     ])],
   };
 }

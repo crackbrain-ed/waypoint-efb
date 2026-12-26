@@ -91,7 +91,7 @@ test('the counts, for one and for more; nothing is said when every flight could 
 test('risk 6: an imported session has its mark and its route as filed, and no figure of a landing', () => {
   const { imported, today } = loadInsights('imported'), rows = importedRows(imported!.rows, today, nameOf);
   assert.deepEqual(rows[0], { id: 'imported-0', route: 'XQAB to XQAA, filed', names: undefined, date: '9 Jan', aircraft: '', figure: '', recorded: false, opens: false, mark: 'Imported from VATSIM', under: { date: '2 h 15 min online' } });
-  assert.equal(rows[3].route, 'No route: no filing');
+  assert.equal(rows[3].route, 'No route: no flight plan');
   assert.ok(rows.every((r) => r.mark && !r.figure && !r.opens));
 });
 
@@ -122,7 +122,7 @@ test('risk 1: what was brought in names the part that counts elsewhere, and only
   assert.equal(of({ alsoRecorded: 0, noRoute: 0 }).length, 1);
   assert.match(of({})[0], /^Brought in at 09:00Z\./);
   assert.match(of({}, '2026-01-12T09:00:00+00:00')[0], /^Brought in on 10 Jan at 09:00Z\./);
-  assert.deepEqual(of({ alsoRecorded: 1, noRoute: 2 }).slice(1), ['1 more is a flight wayPoint recorded; it counts there, once.', '2 sessions have no filing, so no route. They count for hours and days, not for airports.']);
+  assert.deepEqual(of({ alsoRecorded: 1, noRoute: 2 }).slice(1), ['1 more is a flight wayPoint recorded; it counts there, once.', '2 sessions have no flight plan, so no route. They count for hours and days, not for airports.']);
   assert.equal(of({ alsoRecorded: 3, noRoute: 1 })[1], '3 more are flights wayPoint recorded; they count there, once.');
   // V1e: the question names all that goes, in the figures of the page, and says what stays.
   const asks = ([sessions, alsoRecorded]: number[]) => removal.body({ ...imported!, sessions, alsoRecorded });

@@ -60,7 +60,7 @@ type Told = Omit<Cell, 'key'>;
 function windOf(r: WeatherReport, across: number | null | undefined): Told | null {
   const { windKt: kt, windFromDeg: deg, gustKt, windVariable } = r;
   if (kt === null) return null;
-  const text = kt === 0 ? 'no wind' : `${deg !== null ? `${degreesText(deg)} ` : windVariable ? 'variable ' : ''}${kt} kt${gustKt === null ? '' : `, gusts ${gustKt}`}${across ? `, ${across} across` : ''}`;
+  const text = kt === 0 ? 'calm' : `${deg !== null ? `${degreesText(deg)} ` : windVariable ? 'variable ' : ''}${kt} kt${gustKt === null ? '' : `, gusts ${gustKt}`}${across ? `, crosswind ${across}` : ''}`;
   return { wire: 'foot.wind', label: 'Wind', text, ...(deg !== null && !windVariable && kt >= LEAST ? { wind: { toDeg: (deg + 180) % 360, kt, gustKt } } : { icon: 'wind' }) };
 }
 function sightOf(r: WeatherReport): Told {
@@ -70,8 +70,8 @@ function sightOf(r: WeatherReport): Told {
 /** The lowest base of a cloud that hides most of the sky; less than that has its word too. */
 function cloudOf(w: AirportWeather, r: WeatherReport): Told {
   const cell = { wire: 'foot.cloud', icon: 'cloud', label: 'Cloud' }, one = mostly(r);
-  if (!one) return { ...cell, text: isClear(w) ? 'clear' : r.noClouds ? 'none that matters' : null };
-  const cover = covers.get(one.cover)!, word = cover === 'hidden' ? 'sky hidden' : cover, storm = r.clouds.some((c) => c.kind === 'CB') && !codesOf(r).some((c) => c.how === 'TS');
+  if (!one) return { ...cell, text: isClear(w) ? 'clear' : r.noClouds ? 'none significant' : null };
+  const cover = covers.get(one.cover)!, word = cover === 'hidden' ? 'sky obscured' : cover, storm = r.clouds.some((c) => c.kind === 'CB') && !codesOf(r).some((c) => c.how === 'TS');
   const base = one.baseFt === null ? null : `${formatNumber(one.baseFt)} ft`;
   return { ...cell, text: base === null ? word : cover === 'broken' || cover === 'overcast' ? base : `${word}, ${base}`, ...(storm && { muted: 'storm cloud' }) };
 }
@@ -130,7 +130,7 @@ export function lightWord(s: Snapshot, spot: Spot | null, at: number): string | 
 function timesOf(s: Snapshot, zone: number | undefined, spot: Spot | null, landing: number | null, lost: boolean): Times {
   const at = landing ?? ms(live.now(s)), time = localAt(at, zone), zulu = landing === null ? formatTime(live.now(s)) : formatTime(new Date(landing).toISOString());
   const light = landing === null ? null : lightWord(s, spot, landing), note = landing === null ? (lost ? null : 'now') : light ? `landing, ${light}` : 'landing';
-  return { local: time === null ? null : { time, word: 'local' }, zulu, note, said: [time && `Local ${time}`, `${zulu.slice(0, -1)} Zulu`, note].filter(Boolean).join(', ') };
+  return { local: time === null ? null : { time, word: 'local' }, zulu, note, said: [time && `Local ${time}`, `${zulu.slice(0, -1)} UTC`, note].filter(Boolean).join(', ') };
 }
 
 export interface FootOptions { lost?: boolean; /** The values at the top of the page. */ top?: readonly StageValue[]; /** How the pilot has each airport told. */ modes?: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } }

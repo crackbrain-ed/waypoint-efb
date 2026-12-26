@@ -98,6 +98,6 @@ test('the gates: the heading has the flights that are shown, and what was not re
 test('how it is measured: every sentence of today, and the rule of the speed', () => {
   const view = last20Views.full(), { method } = howApproach(view).measure;
   assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Method /);
-  assert.match(howGates(view).measure.method, /^Each approach is judged at 1,000 ft and at 500 ft above the field\. A small point means not recorded\. \d+ of \d+.* were stable at 1,000 ft\./);
+  assert.match(howGates(view).measure.method, /^Each approach is judged at 1,000 ft and at 500 ft above your touchdown point\. A small point means not recorded\. \d+ of \d+.* were stable at 1,000 ft\./);
   assert.equal(words.few, 'Too little was recorded to say.');
 });

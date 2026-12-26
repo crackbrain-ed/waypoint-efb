@@ -94,5 +94,5 @@ export function gatesOf(view: Insights) {
 export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed, and settled within ${SETTLED_KT} kt of it.`) });
 export const howGates = (view: Insights) => ({
   title: 'Stable approaches',
-  measure: measuredBy(view, `Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded.${view.you.stable.judged ? ` ${shareText(view.you.stable)} were stable at 1,000 ft.` : ''}`),
+  measure: measuredBy(view, `Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded.${view.you.stable.judged ? ` ${shareText(view.you.stable)} were stable at 1,000 ft.` : ''}`),
 });

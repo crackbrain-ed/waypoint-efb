@@ -9,7 +9,7 @@ export const phoneOff: PhoneView = {
 export const phoneOn = (more: Partial<PhoneView> = {}): PhoneView => ({ ...phoneOff, on: true, listening: true, pinSet: true, address: '192.168.0.20', url: 'http://192.168.0.20:48800', firewall: 'open', devices: 2, ...more });
 export const FIX = 'netsh advfirewall firewall add rule name="wayPoint" dir=in action=allow protocol=TCP localport=48800';
 const outline = (kind: ResetOutline['kind']): ResetOutline => ({
-  kind, goes: ['Your settings, the app list, flows and switches'], stays: kind === 'settings' ? ['The logbook and its backups, recorded flights and debriefs'] : [], untouched: ['Bookings, plans and filings: nothing is cancelled'],
+  kind, goes: ['Your settings, the app list, flows and switches'], stays: kind === 'settings' ? ['The logbook and its backups, recorded flights and debriefs'] : [], untouched: ['Bookings and flight plans: nothing is cancelled'],
 });
 export const resetNow = (allowed = true): ResetView => ({
   allowed, reason: allowed ? null : 'Reset is off during a flight. Finish it, or end it on Fly, under More.', settings: outline('settings'), everything: outline('everything'), eraseWord: 'erase',

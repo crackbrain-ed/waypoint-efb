@@ -23,7 +23,7 @@ test("risk 1: the sentence of every flight has the point's own figures, and its 
     assert.ok(p.said.startsWith(`${p.name}: `));
     says(p.value === null && !p.other ? 'landing not recorded' : p.figure);
     if (p.value !== null) assert.equal(p.figure, `${p.value.toFixed(2)} G`);
-    if (p.value !== null) says(p.also ?? 'touchdown rate not recorded');
+    if (p.value !== null) says(p.also ?? 'landing rate not recorded');
     says(p.score ? `score ${p.score}.` : 'no score.');
     assert.equal(p.inBand, word === 'soft' || word === 'good' || word === 'in your band', p.said);
     const [high, low] = p.gates.map((g) => (g === 'none' ? null : g === 'yes'));
@@ -45,7 +45,7 @@ test('risk 2: each gate has three states with a word each, and one that was not 
 test('nothing that was not recorded is a zero: a landing, a rate and a score say so', () => {
   const [none, noRate] = newestFirst(last20Views['not recorded']());
   assert.deepEqual([none.value, none.other, none.figure, none.also, none.score, none.said], [null, undefined, 'Not recorded', null, null, '10 Jan: landing not recorded, gates not recorded, no score.']);
-  assert.deepEqual([noRate.figure, noRate.also, noRate.said], ['1.29 G', null, '2 Jan: 1.29 G, good, touchdown rate not recorded, stable by 1,000 ft, score 91.']);
+  assert.deepEqual([noRate.figure, noRate.also, noRate.said], ['1.29 G', null, '2 Jan: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91.']);
 });
 
 test('H2.7: a landing without a G is off the scale and has its rate and its band word; the key then says so', () => {

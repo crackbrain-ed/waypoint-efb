@@ -265,7 +265,7 @@ test('risk 6: imported flights alone: their rows and the panel, no line, no figu
   assert.equal(drawn.length, 4);
   for (const row of drawn) { assert.match(row.textContent!, /Imported from VATSIM/); assert.doesNotMatch(row.textContent!, / G\b|ft\/min|Score|Not recorded/); assert.equal(row.querySelector('button'), null); }
   assert.equal(page.all('[data-v="log.trend"], [data-v="log.lead"], [data-v="log.rows"], [data-v="log.say"]').length, 0);
-  assert.match(main(page), /Your VATSIM history is in.*Brought in at 09:00Z\..*1 session has no filing, so no route\..*Start a flight$/);
+  assert.match(main(page), /Your VATSIM history is in.*Brought in at 09:00Z\..*1 session has no flight plan, so no route\..*Start a flight$/);
   end();
 });
 

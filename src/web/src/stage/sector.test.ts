@@ -29,7 +29,7 @@ test('every warning ahead is in the list, not only the nearest', () => {
 test('risk 1: what was not read, not in full or is over is said in the list and on the line, and "none" only when all was read', () => {
   const cases: [SectorWeather['read'], string, string[]][] = [
     ['none', 'Warnings not read.', ['warnings not read']], ['part', 'Warnings not read in full.', ['warnings not read in full']],
-    ['over', "Can't tell the warnings: those read are over.", ["can't tell the warnings"]], ['whole', 'No storm or turbulence warnings on this stretch.', []],
+    ['over', "Can't tell the warnings: those read are over.", ["can't tell the warnings"]], ['whole', 'No thunderstorm or turbulence warnings on this stretch.', []],
   ];
   for (const name of ['vatsim-cruise', 'plan-cruise', 'vatsim-climb', 'plan-climb']) for (const [read, says, line] of cases) {
     const s = cruise({ read, warnings: [] }, name);
@@ -54,7 +54,7 @@ test('without a plan or a place that is said', () => {
   assert.deepEqual(text(load('cruise'), 'more.sector'), ['No plan, so only what the sim reads.']);
   const s = load('vatsim-cruise');
   s.flight!.sector = null;
-  assert.deepEqual([rows(s).length, text(s, 'more.sector')], [1, ["wayPoint can't place you on the plan route."]]);
+  assert.deepEqual([rows(s).length, text(s, 'more.sector')], [1, ["wayPoint can't place you on the planned route."]]);
 });
 
 test("risk 2: the plan's winds say that they are the plan's, and one it has not is told without a figure", () => {

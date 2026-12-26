@@ -56,15 +56,15 @@ function readLine(s: SectorWeather): string | null {
   if (s.read === 'none') return 'Warnings not read';
   if (s.read === 'over') return "Can't tell the warnings: those read are over";
   if (s.read === 'part') return 'Warnings not read in full';
-  return s.warnings.length ? null : 'No storm or turbulence warnings on this stretch';
+  return s.warnings.length ? null : 'No thunderstorm or turbulence warnings on this stretch';
 }
 
-/** `sector` null: not placed on the plan route. `lost`: nobody sees that a warning has ended, so none is shown. */
+/** `sector` null: not placed on the planned route. `lost`: nobody sees that a warning has ended, so none is shown. */
 export function sectorCard(here: Vital[], sector: SectorWeather | 'noPlan' | null, lost: boolean): SectorCardView {
   const rows = here.map(simRow);
   const say = (text: string): SectorLine => ({ icon: 'unknown', strong: null, text });
   if (sector === 'noPlan') return { until: null, rows, more: null, lines: [say('No plan, so only what the sim reads')], foot: null };
-  if (!sector) return { until: null, rows, more: null, lines: [say("wayPoint can't place you on the plan route")], foot: null };
+  if (!sector) return { until: null, rows, more: null, lines: [say("wayPoint can't place you on the planned route")], foot: null };
   const winds = sector.winds.map((w, i): SectorRow => {
     const row = { key: `plan${i}`, icon: 'waypoint', label: `Wind at ${tops[w.ident] ?? w.ident}`, source: null };
     return w.kt === null || w.fromDeg === null ? { ...row, value: '', state: 'unknown', flag: 'Not on the plan' }

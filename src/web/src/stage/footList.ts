@@ -64,8 +64,8 @@ function shearRow(w: AirportWeather): Rows {
 /** The part of the wind across the runway, as the core gives it: with its gusts and the side it comes from. */
 function acrossRow(w: AirportWeather): Rows {
   if (w.acrossKt === undefined) return [];
-  const text = w.acrossSide ? `${w.acrossKt} kt from the ${w.acrossSide}${w.acrossGustKt === undefined ? '' : `, gusts ${w.acrossGustKt}`}` : 'no wind across it';
-  return [{ wire: 'foot.wind', label: 'Across the runway', text }];
+  const text = w.acrossSide ? `${w.acrossKt} kt from the ${w.acrossSide}${w.acrossGustKt === undefined ? '' : `, gusts ${w.acrossGustKt}`}` : 'none';
+  return [{ wire: 'foot.wind', label: 'Crosswind', text }];
 }
 
 const sourceOf = (w: AirportWeather): string | null =>

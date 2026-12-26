@@ -41,7 +41,7 @@ test('a gate says what was seen, an estimate or the plan, and a missed one is a 
   const missed = flightBand(s, false).gates[1];
   assert.deepEqual([missed.state, missed.at, missed.note], ['missed', null, 'not seen']);
   assert.equal(flightBand(s, false).share, null);
-  s.flight!.place = { cantTell: "wayPoint can't place you on the plan route." };
+  s.flight!.place = { cantTell: "wayPoint can't place you on the planned route." };
   const planned = flightBand(s, false).gates[2];
   assert.deepEqual([planned.kind, planned.note], ['plan', 'plan']);
 });
@@ -106,7 +106,7 @@ test('the surface wind is the report\'s; without one the sim\'s stands under its
   assert.equal((openLeg(s, false).instrument!.view as { wind: number | null }).wind, null);
   s.flight!.weather!.arrival = { ...s.flight!.weather!.arrival!, source: null, report: null, text: null };
   assert.deepEqual([tile(s, 'wind')!.label, tile(s, 'wind')!.plan, tile(s, 'wind')!.measure.source, tile(s, 'qnh')!.flag], ['Wind here', 'From the sim', 'MSFS', 'No report']);
-  assert.match(openLeg(s, false).instrument!.label, /wind at the aircraft's height/);
+  assert.match(openLeg(s, false).instrument!.label, /wind at the aircraft's level/);
 });
 
 test('the sink rate for 3 degrees is five times the ground speed, and the airspeed stands only in the instrument', () => {
@@ -176,7 +176,7 @@ test('a flight that stopped keeps its stage and says when; no aircraft is an emp
 test('who is online: one station once, nobody in plain words, and a feed not read is never "nobody"', () => {
   const s = load('vatsim-descent');
   const box = atcBox(s)!;
-  assert.deepEqual(box.rows.map((r) => r.note), ['likely here', 'at arrival', 'at arrival']);
+  assert.deepEqual(box.rows.map((r) => r.note), ['likely here', 'at destination', 'at destination']);
   s.flight!.atc = { ...s.flight!.atc!, here: [], next: [] };
   s.flight!.network!.arrival!.online = [];
   assert.match(atcBox(s)!.empty!, /^Nobody is online at X/);
@@ -202,7 +202,7 @@ test('the weather card leaves out only the runway the open leg shows, and keeps 
 test('weather codes and wind directions in words', () => {
   assert.deepEqual(['-RA', '+TSRA', 'VCSH', 'FZFG', 'SHRA', 'TS', 'BR', 'XX', ''].map(codeWords),
     ['light rain', 'a thunderstorm with heavy rain', 'showers nearby', 'freezing fog', 'rain showers', 'a thunderstorm', 'mist', null, null]);
-  assert.deepEqual([noseWords(90, 38, 90), noseWords(270, 12, 90)], ['38 kt on the nose', '12 kt from behind']);
+  assert.deepEqual([noseWords(90, 38, 90), noseWords(270, 12, 90)], ['headwind 38 kt', 'tailwind 12 kt']);
   assert.deepEqual([roughly(220, 250), roughly(250, 250), roughly(160, 250), roughly(70, 250)], ['from ahead and left', 'from ahead', 'from the left', 'from behind']);
 });
 

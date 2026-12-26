@@ -57,7 +57,7 @@ export function goalName(goal: GoalChoice): string {
   if (goal.id === 'touchdown') return 'Soft or good touchdown';
   if (goal.id === 'rate') return `Landing rate ${goal.from} to ${goal.to} ft/min`;
   if (goal.id === 'descent') return 'Top of descent within 2 min of plan';
-  return 'Pushback within 45 min of Start';
+  return 'Off blocks within 45 min of Dispatch';
 }
 
 export interface MilestoneText { icon: string; name: string; when: string }
@@ -84,14 +84,14 @@ export const RUN_RULE = 'A run counts soft and good landings alike, by the G at 
   + 'Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.';
 
 const CAUGHT: Record<string, string> = {
-  tonights: "The plan was not tonight's", filing: 'The filing differed from the plan', atOrigin: 'The aircraft was not at the departure airport',
+  tonights: "The plan was not tonight's", filing: 'The filed plan differed from yours', atOrigin: 'The aircraft was not at the departure airport',
   aircraft: 'The aircraft differed from the plan', callsign: 'The callsign differed', planRead: 'A newer plan was read',
 };
 
 export const caughtText = (item: CaughtItem) => ({
   title: CAUGHT[item.what] ?? 'A check found a difference',
   detail: item.note ?? '',
-  badge: item.what === 'planRead' ? 'Read again' : item.stillSo ? 'Still so at pushback' : 'Fixed',
+  badge: item.what === 'planRead' ? 'Read again' : item.stillSo ? 'Still so at off blocks' : 'Fixed',
 });
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };

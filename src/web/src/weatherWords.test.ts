@@ -25,9 +25,9 @@ const said = (key: WeatherRow['key'], report: Partial<WeatherReport>, more: Part
 
 test('the wind and how it swings', () => {
   // 22012KT 180V240, VRB03KT 350V020, 22012KT 000V090
-  assert.equal(said('wind', { windFromDeg: 220, windKt: 12, swingFromDeg: 180, swingToDeg: 240 }), 'Wind from the south-west, 220°, 12 kt, swinging between 180° and 240°');
-  assert.equal(said('wind', { windVariable: true, windKt: 3, swingFromDeg: 350, swingToDeg: 20 }), 'Wind from changing directions, 3 kt, swinging between 350° and 020°');
-  assert.equal(said('wind', { windFromDeg: 50, windKt: 12, swingFromDeg: 0, swingToDeg: 90 }), 'Wind from the north-east, 050°, 12 kt, swinging between 360° and 090°');
+  assert.equal(said('wind', { windFromDeg: 220, windKt: 12, swingFromDeg: 180, swingToDeg: 240 }), 'Wind from the south-west, 220°, 12 kt, varying between 180° and 240°');
+  assert.equal(said('wind', { windVariable: true, windKt: 3, swingFromDeg: 350, swingToDeg: 20 }), 'Wind variable, 3 kt, varying between 350° and 020°');
+  assert.equal(said('wind', { windFromDeg: 50, windKt: 12, swingFromDeg: 0, swingToDeg: 90 }), 'Wind from the north-east, 050°, 12 kt, varying between 360° and 090°');
 });
 
 test('the lowest visibility, its side, and along a runway', () => {
@@ -43,7 +43,7 @@ test('the lowest visibility, its side, and along a runway', () => {
     { runway: '15', metres: 400, toMetres: 900, bound: null, tendency: null }] }),
   '800 m in fog. Runway 09L: more than 2,000 m along the runway, steady. Runway 33: less than 50 m along the runway, falling. Runway 15: 400 to 900 m along the runway');
   // NSW
-  assert.equal(said('visibility', { visibilityM: 10000, visibilityOrMore: true, noWeather: true }), 'More than 10 km. No weather that matters');
+  assert.equal(said('visibility', { visibilityM: 10000, visibilityOrMore: true, noWeather: true }), 'More than 10 km. No significant weather');
 });
 
 test('recent weather, the dew point and both pressures', () => {
@@ -62,16 +62,16 @@ test('wind shear at one runway, at some, at all', () => {
 });
 
 test('what comes next', () => {
-  assert.equal(said('trend', { noChange: true }), 'Next two hours: no change that matters');
+  assert.equal(said('trend', { noChange: true }), 'Next two hours: no significant change');
   // TEMPO TL1130 3000 SHRA BECMG FM1030 25020KT CAVOK PROB30 0800 FG
   assert.equal(said('trend', { trend: [
     trend('tempo', { visibilityM: 3000, weather: ['SHRA'] }, { until: '11:30' }),
     trend('becoming', { windFromDeg: 250, windKt: 20, visibilityM: 10000, visibilityOrMore: true, noClouds: true }, { from: '10:30' }),
     trend('chance', { visibilityM: 800, weather: ['FG'] }, { chance: 30 }),
-  ] }), 'Expected: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no clouds that matter, from 10:30Z; 30% chance of 800 m in fog');
+  ] }), 'Expected: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no significant cloud, from 10:30Z; 30% chance of 800 m in fog');
   // PROB40 TEMPO AT1200 NSW XYZ
   assert.equal(said('trend', { trend: [trend('tempo', { noWeather: true, notGiven: ['//'], unread: ['XYZ'] }, { chance: 40, at: '12:00' })] }),
-    'Expected: 40% chance, at times no weather that matters, not measured: //, XYZ, at 12:00Z');
+    'Expected: 40% chance, at times no significant weather, not measured: //, XYZ, at 12:00Z');
 });
 
 test('only a METAR without times of its own speaks of two hours', () => {
@@ -79,7 +79,7 @@ test('only a METAR without times of its own speaks of two hours', () => {
   assert.equal(said('trend', next), 'Next two hours: at times 3,000 m in rain showers');
   // TEMPORARILY 3000 METRES IN SHOWERS; NOSIG
   assert.equal(said('trend', next, { source: 'atis' }), 'Expected: at times 3,000 m in rain showers');
-  assert.equal(said('trend', { noChange: true }, { source: 'atis' }), 'Expected: no change that matters');
+  assert.equal(said('trend', { noChange: true }, { source: 'atis' }), 'Expected: no significant change');
   // TEMPO 2017/2019 3000: times nobody here reads
   assert.match(said('trend', { trend: [trend('tempo', { unread: ['2017/2019', '3000'] })] })!, /^Expected: /);
 });

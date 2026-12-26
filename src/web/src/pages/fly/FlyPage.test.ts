@@ -44,7 +44,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
   assert.match(stage['Outside air'], /\d+ °C/);
-  assert.match(stage['Read from'], /^the plan's route and the sim's position/);
+  assert.match(stage['Read from'], /^the planned route and the sim's position/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
@@ -230,7 +230,7 @@ test('an aircraft that cannot be placed any more stands where it was last, and d
   const s = load('vatsim-cruise'), { page, end } = await openLine(s);
   const at = () => /translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1], was = at();
   const off = structuredClone(s);
-  off.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  off.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' };
   page.update(off);
   await tick();
   assert.equal(at(), was);

@@ -53,7 +53,7 @@ function later(): Snapshot {
 /** Neither the way to the descent nor who is online ahead can be told: nothing can call the pilot back. */
 function untold(what: 'both' | 'descent' | 'atc' = 'both'): Snapshot {
   const s = at('away', what === 'atc' ? {} : { backBy: null }), f = s.flight!;
-  if (what !== 'atc') f.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  if (what !== 'atc') f.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' };
   if (what !== 'descent') f.atc = { state: 'cantTell', why: "The network's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
   return s;
 }

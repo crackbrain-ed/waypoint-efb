@@ -148,7 +148,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   submitFiling: {
     stop: 'file', act: 'act.file', icon: 'globe', presses: submitFiling,
     says: ({ s, ask }) => (ask.window || live.filing(s)?.canOpen || (unseen(ask) && ask.mayBeFiled) ? null
-      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the filing at {network}.') }),
+      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the flight plan at {network}.') }),
   },
   // The pilot's alone: wayPoint loads nothing into the aircraft.
   loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: (c) => own(c) },

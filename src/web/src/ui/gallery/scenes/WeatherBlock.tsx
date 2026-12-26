@@ -23,9 +23,9 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
   if (view === 'brief') return (
     <div className="g-states">
       <State name="Dry"><Block of={DRY} /></State>
-      <State name="Rain, with a forecast"><Block of={RAIN} forecast="storms possible at landing" /></State>
+      <State name="Rain, with a forecast"><Block of={RAIN} forecast="thunderstorms possible at landing" /></State>
       <State name="A value that is not known keeps its place"><Block of={FOG} cells={FOG.block.cells.map((c) => (/visibility|runway/.test(c.key) ? { ...c, text: null } : c))} /></State>
-      <State name="Calm, without a local time"><Block of={DRY} times={{ zulu: '09:50Z', note: 'now', said: '09:50 Zulu, now' }} cells={DRY.block.cells.map((c) => (/wind/.test(c.key) ? { ...c, icon: 'wind', text: 'calm' } : c))} /></State>
+      <State name="Calm, without a local time"><Block of={DRY} times={{ zulu: '09:50Z', note: 'now', said: '09:50 UTC, now' }} cells={DRY.block.cells.map((c) => (/wind/.test(c.key) ? { ...c, icon: 'wind', text: 'calm' } : c))} /></State>
     </div>
   );
   return (

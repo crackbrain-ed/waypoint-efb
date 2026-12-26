@@ -78,7 +78,7 @@ function chart(d: Debrief): PathView {
   for (let t = Math.ceil(start / (every * MINUTE)) * every * MINUTE; (t - start) / MINUTE <= to; t += every * MINUTE) ticks.push({ at: (t - start) / MINUTE, text: formatTime(new Date(t).toISOString()) });
   const miles = f.distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(f.distanceNm))} nm`, highest = Math.max(0, ...told.map((p) => p.height), ...plan.map((p) => p.height));
   return {
-    start, label: !told.length ? (planned ? 'The height that was planned. No track was recorded.' : 'No track was recorded') : planned ? 'The height that was flown, over the plan' : 'The height that was flown', scale: { from: 0, to }, flown: told.length ? flown : [], plan: planned ? plan : [],
+    start, label: !told.length ? (planned ? 'The altitude that was planned. No track was recorded.' : 'No track was recorded') : planned ? 'The altitude that was flown, over the plan' : 'The altitude that was flown', scale: { from: 0, to }, flown: told.length ? flown : [], plan: planned ? plan : [],
     gaps: d.profile.gaps.map((g) => ({ from: Math.max(0, minute(g.from)), to: Math.min(to, minute(g.to)), words: `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.` })).filter((g) => g.to > g.from),
     marks: [...mark('to', 'Take-off', f.takeOffAt, 'end'), ...mark('ld', 'Landing', f.landedAt, 'end'), ...mark('toc', 'Top of climb', d.topOfClimbAt, 'start'), ...mark('tod', 'Top of descent', d.topOfDescentAt, 'end')],
     levels: levels(fieldAltitude(points)).map((l) => ({ height: Math.max(0, l.feet - ground), name: `${formatNumber(l.feet)} ft` })).filter((l) => l.height > 0 && l.height < highest * 1.2), ticks,
@@ -93,7 +93,7 @@ export function readAt(d: Debrief, { start }: PathView, at: number | null): { at
   const read = probeAt(points, start + at * MINUTE, gaps);
   if (!read) return null;
   const shown = altitudeText(read.pressureAltitudeFt, read.altitudeFt === null ? null : Math.round(read.altitudeFt / 100) * 100);
-  return { at: (read.time - start) / MINUTE, height: read.gap ? null : read.heightFt, name: formatTime(new Date(read.time).toISOString()), text: read.gap ? NOT_RECORDED : read.onGround ? 'on the ground' : shown ? [shown.text, shown.unit].filter(Boolean).join(' ') : 'height not recorded' };
+  return { at: (read.time - start) / MINUTE, height: read.gap ? null : read.heightFt, name: formatTime(new Date(read.time).toISOString()), text: read.gap ? NOT_RECORDED : read.onGround ? 'on the ground' : shown ? [shown.text, shown.unit].filter(Boolean).join(' ') : 'altitude not recorded' };
 }
 
 function real(d: Debrief): RealView | null {
@@ -110,7 +110,7 @@ function real(d: Debrief): RealView | null {
   };
 }
 
-const ends = (d: Debrief) => (!d.start ? null : d.plan ? say('The airports are from the {planner} plan.') : 'The airports are as they were typed at Start.');
+const ends = (d: Debrief) => (!d.start ? null : d.plan ? say('The airports are from the {planner} plan.') : 'The airports are as they were typed at Dispatch.');
 
 /** `figures`: the pilot reads the brief as figures, so only what stands nowhere else on this page is told of the summary. */
 export function belowOf(d: Debrief, figures: boolean): Below {

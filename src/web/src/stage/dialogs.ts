@@ -138,7 +138,7 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
       limits: [
         { icon: 'record', head: 'Kept:', text: 'what you picked and typed on Fly.' },
         { icon: 'stopped', head: 'Starting stops:', text: 'no app that still waits is started. What already runs is left alone.' },
-        { icon: 'info', head: 'Stays as it is:', text: 'a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system.' },
+        { icon: 'info', head: 'Stays as it is:', text: 'a booking or flight plan already made elsewhere. wayPoint cancels nothing in any other system.' },
         ...(pressed ? [{ icon: 'ticket', text: say(`wayPoint pressed ${pressed.button} for this flight. If {airline} booked it, the booking stays there: wayPoint never cancels one.`) }] : []),
         ...(hasPlan(live.start(s)?.scenario) ? [{ icon: 'route', text: "wayPoint won't use that plan or booking for another flight." }] : []),
       ],

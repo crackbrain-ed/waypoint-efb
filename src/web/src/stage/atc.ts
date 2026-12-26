@@ -70,7 +70,7 @@ function stationsOf(s: Snapshot, page: Page) {
   // Where nobody can tell the stage, nothing is counted down.
   const known = fresh(s), here = known ? (live.atcHere(s) ?? []).map(placed('atc.here')) : [], next = known ? (live.atcNext(s) ?? []).map(placed('atc.next')).map((x) => (stage === 'unknown' ? { ...x, note: 'likely next' } : x)) : [];
   const order = (x: Station) => ROLES.indexOf(x.role!), by = (a: Station, b: Station) => order(a) - order(b) || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.frequency < b.frequency ? -1 : 1);
-  const there = known ? (online ?? []).map((o): Station => { const kind = kindAt(airport?.icao, o.name); return { wire: 'txi.freq', name: o.name, frequency: o.frequency, kind, role: roleOf(kind, o.name), note: end === 'to' && stage !== 'taxiIn' ? 'at arrival' : null }; }).sort(by) : [];
+  const there = known ? (online ?? []).map((o): Station => { const kind = kindAt(airport?.icao, o.name); return { wire: 'txi.freq', name: o.name, frequency: o.frequency, kind, role: roleOf(kind, o.name), note: end === 'to' && stage !== 'taxiIn' ? 'at destination' : null }; }).sort(by) : [];
   // A Control or an Approach with an outline is told by that, and stays likely. Tower, Ground and Delivery are the airport's own.
   const can = [...here.filter((x) => !SURFACE.includes(x.role)), ...there.map((x) => (SURFACE.includes(x.role) ? undefined : next.find((n) => n.frequency === x.frequency)) ?? x)];
   const calls = (chain?.calls ?? []).flatMap((role) => can.filter((x) => x.role === role)), main = calls[0] ?? here[0] ?? null, other = (x: Station) => x.frequency !== main?.frequency;

@@ -16,7 +16,7 @@ export interface Picture {
   storm?: true;
 }
 export const covers = new Map(Object.entries<Cover>({ FEW: 'few', SCT: 'scattered', BKN: 'broken', OVC: 'overcast', VV: 'hidden' }));
-const coverWords: Record<Cover, string> = { few: 'few clouds', scattered: 'scattered clouds', broken: 'broken cloud', overcast: 'overcast', hidden: 'sky hidden' };
+const coverWords: Record<Cover, string> = { few: 'few clouds', scattered: 'scattered clouds', broken: 'broken cloud', overcast: 'overcast', hidden: 'sky obscured' };
 const rank = [...covers.values()];
 
 /** The cloud that counts: the lowest layer that hides most of the sky, else the lowest one there is. */

@@ -186,7 +186,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
-      const says = [say('wayPoint connects {client} when your filing is on {network} and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
+      const says = [say('wayPoint connects {client} when your flight plan is on {network} and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
       return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;

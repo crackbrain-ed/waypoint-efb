@@ -140,7 +140,7 @@ function ofDifference(s: Snapshot, page: Page, flight: string): StageStep | null
   return {
     key: 'differs', stop, act: null, look: 'turn', activity: null, quiet: null, filled, ways: others, copies: [],
     sentence: { tone: 'turn', icon: 'mismatch', text, tag: TURN, ...(over.line && { second: renamed(over.line) }) },
-    steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the filing' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { asks: true as const }) }],
+    steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the flight plan' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { asks: true as const }) }],
   };
 }
 

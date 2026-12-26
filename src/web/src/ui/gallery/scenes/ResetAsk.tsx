@@ -6,7 +6,7 @@ import { check as inTheMiddle } from './Dialog.tsx';
 
 const lists = [
   { title: 'Goes', lines: ['Your settings, the app list, flows and switches', 'Your accounts and sign-ins', 'The logbook and its backups, recorded flights and debriefs'] },
-  { title: 'Never touched', lines: ['Bookings, plans and filings: nothing is cancelled', 'The sim, your apps and their files'] },
+  { title: 'Never touched', lines: ['Bookings and flight plans: nothing is cancelled', 'The sim, your apps and their files'] },
 ];
 export const views = ['closed', 'open', 'refused', 'done'];
 

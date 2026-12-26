@@ -36,7 +36,7 @@ export const tips = {
 export const noteSettings = [
   { key: 'needsYou', title: 'wayPoint needs you', help: "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it." },
   { key: 'countdown', title: 'Countdown starting', help: 'Before wayPoint connects or starts something by itself. Stop is on the notification.' },
-  { key: 'flightDone', title: 'Flight done', help: 'The report was sent through Pegasus, with the landing rate and the flight time.' },
+  { key: 'flightDone', title: 'Flight done', help: 'The report was sent through Pegasus, with the landing rate and the air time.' },
   { key: 'updates', title: 'Updates', help: 'A newer wayPoint is out.' },
 ] as const;
 /** The same page's second group, "In flight". */

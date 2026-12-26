@@ -50,10 +50,10 @@ export interface OpenLeg {
 }
 
 const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
-  prepare: { title: 'At the stand', icon: 'stage-prepare' }, taxiOut: { title: 'Taxi out', icon: 'stage-taxi-out' },
+  prepare: { title: 'On stand', icon: 'stage-prepare' }, taxiOut: { title: 'Taxi out', icon: 'stage-taxi-out' },
   climb: { title: 'Climbing', icon: 'stage-climb' }, cruise: { title: 'Cruise', icon: 'stage-cruise' },
   descent: { title: 'Descent', icon: 'stage-descent' }, approach: { title: 'Approach', icon: 'stage-approach' },
-  taxiIn: { title: 'Taxi in', icon: 'stage-taxi-in' }, onStand: { title: 'On the stand', icon: 'stage-on-stand' },
+  taxiIn: { title: 'Taxi in', icon: 'stage-taxi-in' }, onStand: { title: 'On stand', icon: 'stage-on-stand' },
   unknown: { title: 'Stage not known', icon: 'unknown' },
 };
 
@@ -148,7 +148,7 @@ function runwayWords({ runway, from, note }: RunwayInUse, landing: boolean, wind
   if (!runway) return `The runway is not known.${said}`;
   const what = from === 'atis' ? `Runway ${runway} from above, ${landing ? 'landing' : 'take-off'} direction up.${said}`
     : `Runway ${runway} from above as an outline: it is the plan's runway.${said}`;
-  const which = !landing ? 'wind' : aloft ? "wind at the aircraft's height" : 'surface wind';
+  const which = !landing ? 'wind' : aloft ? "wind at the aircraft's level" : 'surface wind';
   return [what, wind && `The ${which} comes ${wind}.`, 'Directions are rough.'].filter(Boolean).join(' ');
 }
 
@@ -162,7 +162,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const plan = flight?.plan ?? null;
   const planless = !plan || !hasPlan(flight?.start?.scenario);
   const place: RoutePlace | null = flight?.place && !('cantTell' in flight.place) ? flight.place : null;
-  const unplaced = flight?.place && 'cantTell' in flight.place ? flight.place.cantTell : "wayPoint can't place you on the plan route.";
+  const unplaced = flight?.place && 'cantTell' in flight.place ? flight.place.cantTell : "wayPoint can't place you on the planned route.";
   const network = flight?.network ?? null;
   const [departure, arrival] = [flight?.weather?.departure ?? null, flight?.weather?.arrival ?? null];
 
@@ -440,7 +440,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const route = planless ? 'No plan, so no route to draw.' : !place ? unplaced
         : `The route ahead, track up: ${[...marks.map((m, i) => `${m.ident} in ${formatNumber(m.nm)}${i ? '' : ' nautical miles'}`), ...(end ? ['then top of descent'] : [])].join(', ')}.`;
       const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'nm' }], {
-        source: "Plan route and the sim's position", stale, method: "Computed by wayPoint on the plan route: the distance between the plan's fixes from where you are.",
+        source: "Planned route and the sim's position", stale, method: "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
       const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
       // Beside the title until it is passed; what stopped the flight comes first.
@@ -451,7 +451,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
-          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last fix passed. ${FUEL_UNPROVEN}`, landingFuel)]),
+          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),
           aloft(), autopilot(),
         ],
         also: planless ? also.filter((r) => r.key !== 'groundSpeed') : also,
@@ -531,7 +531,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   for (const r of atc?.next.slice(0, 2) ?? []) {
     add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
   }
-  for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at arrival', o.frequency);
+  for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at destination', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()
     : airport?.icao ? `Nobody is online at ${airport.icao}.` : 'No ATC seen online ahead.';
   return { rows: rows.slice(0, 6), empty, foot: read && `${net} read ${read}` };

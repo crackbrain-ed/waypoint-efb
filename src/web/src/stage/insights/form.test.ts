@@ -13,7 +13,7 @@ const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.w
 test('H3.2: six rows named as today, the landing in G with its rate, and the fuel of the plan', () => {
   assert.deepEqual(said(formViews.full()), [
     'Approach | Steadier | Stable by 1,000 ft 8 of 9, was 6', 'Touchdown | In your aim | Landing 1.27 G, was 1.36. 185 ft/min, was 240', 'Descent | Closer | Descent 2 min off plan, was 6',
-    'Air time | As usual (quiet) | Air time 2 min off plan, was 3', 'Evening | Quicker | Pushback after 24 min, was 31', 'Fuel | - | Trip fuel, last flight 3,100 kg [plan]',
+    'Air time | As usual (quiet) | Air time 2 min off plan, was 3', 'Evening | Quicker | Off blocks after 24 min, was 31', 'Fuel | - | Trip fuel, last flight 3,100 kg [plan]',
   ]);
 });
 
@@ -63,7 +63,7 @@ test('what was not recorded says so, has no tape and no word, and is never a zer
 
 test('the landing without a G is its rate and says so; one without a rate is its G and says so', () => {
   assert.equal(said(formViews['not recorded']())[1], 'Touchdown | In your band | Landing 185 ft/min, was 240. G not recorded');
-  assert.equal(said(formViews['no goal']())[1], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Touchdown rate not recorded');
+  assert.equal(said(formViews['no goal']())[1], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
   assert.match(formOf(formViews['no goal']()).rows[1].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
 });
 

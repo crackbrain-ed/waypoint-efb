@@ -20,7 +20,7 @@ function differ(s: Snapshot): Section | null {
       title: `Plan goes ${fromDiffers ? 'from' : 'to'} ${theirs}. You typed ${mine}.`,
       sides: [
         side(`The plan in SimBrief, made ${formatTime(plan.madeAt)}`, 'route', theirs),
-        side(`You typed at Start, ${formatTime(start.at)}`, 'pencil', mine),
+        side(`You typed at Dispatch, ${formatTime(start.at)}`, 'pencil', mine),
       ],
       line: `Use the plan's airport makes this flight ${plan.from} to ${plan.to}. ${isAirline(start.scenario) ? "Open vAMSYS takes you back to your airline's site" : `Open SimBrief takes you back to plan ${start.from} to ${start.to}`}.`,
       actions: [{ what: 'useAirports', words: "Use the plan's airport" }, open, again],

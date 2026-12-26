@@ -29,7 +29,7 @@ export const DRY: Airport = {
   city: 'sofia', weather: {},
   block: {
     name: 'XEXA', word: 'dry', icon: 'weather-sun', metar: 'XEXA 100950Z 09008KT 9999 SKC 09/02 Q1013',
-    times: { local: { time: '11:50', word: 'local' }, zulu: '09:50Z', note: 'now', said: 'Local 11:50, 09:50 Zulu, now' },
+    times: { local: { time: '11:50', word: 'local' }, zulu: '09:50Z', note: 'now', said: 'Local 11:50, 09:50 UTC, now' },
     cells: [cell('dep.wind', wind(90, 8), 'Wind', '090° 8 kt, 3 across'), cell('dep.visibility', 'eye', 'Visibility', 'over 10 km'), cell('dep.cloud', 'cloud', 'Cloud', 'clear'), cell('dep.runway', 'runway', 'Runway', '07, ILS'), cell('dep.qnh', 'gauge', '', 'QNH 1013'), cell('dep.atis', 'radio', '', 'ATIS C')],
   },
 };
@@ -37,7 +37,7 @@ export const RAIN: Airport = {
   city: 'cologne', weather: { clouds: [{ cover: 'broken', baseFt: 1800 }], precip: { kind: 'rain', strength: 'light' } },
   block: {
     name: 'XEXB', word: 'light rain', icon: 'weather-rain', metar: 'XEXB 100950Z 29012G22KT 9999 -RA BKN018 07/05 Q1012',
-    times: { local: { time: '11:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'Local 11:39, 10:39 Zulu, landing, dark' },
+    times: { local: { time: '11:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'Local 11:39, 10:39 UTC, landing, dark' },
     cells: [cell('arr.wind', wind(290, 12, 22), 'Wind', '290° 12 kt, gusts 22, 9 across'), cell('arr.visibility', 'eye', 'Visibility', 'over 10 km'), cell('arr.cloud', 'cloud', 'Cloud', '1,800 ft', { muted: 'then rain, 1,400' }), cell('arr.runway', 'runway', 'Runway', '34, ILS'), cell('arr.qnh', 'gauge', '', 'QNH 1012, TL 70'), cell('arr.atis', 'radio', '', 'ATIS K')],
   },
 };

@@ -155,7 +155,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
   const all = [
     lead, stable(d),
-    lasted('deb.air', 'In the air', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
+    lasted('deb.air', 'Air time', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
     lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks), 'From the first movement to the stop at the stand, as wayPoint saw them.'),
     word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', ...(word.under && { under: { wire: 'deb.report', text: word.under } }), more: { title: 'Report', rows: [row('deb.report', [word.figure, word.under].filter(Boolean).join(' '), word.why), ...saved] } } satisfies StageValue),
   ].filter((v) => v !== null);

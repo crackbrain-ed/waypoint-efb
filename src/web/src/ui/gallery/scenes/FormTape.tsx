@@ -11,7 +11,7 @@ const FULL = [
 ];
 const OTHERS = [
   tape('Touchdown', undefined, undefined, 0.46, 0.2, 0.6, <>Typically <b>1.27 G</b> over your last 10</>), tape('Descent', 'Less steady lately', 0.3, 0.98, 0.1, 0.4, <>Starts <b>14 nm</b> from the plan, was 3</>, { quiet: true }),
-  tape('Evening', undefined, undefined, null, 0.2, 0.55, <>Not recorded</>), tape('A habit with a name that is much longer than those of the others', 'Quicker than it ever was', 0, 1, 0, 0.3, <><b>24 min</b> from the press on Dispatch to pushback, was 34 over the first ten evenings that were recorded</>),
+  tape('Evening', undefined, undefined, null, 0.2, 0.55, <>Not recorded</>), tape('A habit with a name that is much longer than those of the others', 'Quicker than it ever was', 0, 1, 0, 0.3, <><b>24 min</b> from the press on Dispatch to off blocks, was 34 over the first ten evenings that were recorded</>),
 ];
 
 export const views = ['full', 'others'];

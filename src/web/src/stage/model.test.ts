@@ -156,7 +156,7 @@ test('an aircraft that can\'t be placed is held, dim, and never moves by the pla
   const s = load('vatsim-cruise'), last = remember(s, stageModel(s, here), null)!, at = cruise().line.aircraft.at;
   assert.deepEqual(last, { flight: 'example', at });
   const lose: ((s: Snapshot) => void)[] = [
-    (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' }; }, (x) => { x.flight!.place = null; },
+    (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' }; }, (x) => { x.flight!.place = null; },
     // On the route, and too slow for a time: the band would go by the plan's.
     (x) => { Object.assign(x.flight!.place!, { todMinutes: null, todAbout: null, toGoMinutes: null, landingAbout: null }); },
   ];

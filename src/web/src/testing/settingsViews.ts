@@ -20,7 +20,7 @@ export function invented(onDevice = false): PluginCatalogue {
       { key: 'identity', kind: 'account', label: 'Pilot name', value: 'example-pilot', help: 'The name on your account page.', save: { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, canChange: true },
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedOut', canChange: false },
       { key: 'browser', kind: 'switch', label: 'Use my browser instead', value: false, help: 'For a sign-in with another account. The plan opens in your browser, and you press Generate there.', save: { route: '/api/setup/simbrief/browser', field: 'on' }, canChange: true }] }),
-    net('live', 'Example Network', 'globe', 'Who is online, and the filing check.', { state: 'off', isOff: true, whenOff: 'Flights are not looked for there. You file and check the plan yourself.', settings: [
+    net('live', 'Example Network', 'globe', 'Who is online, and the flight plan check.', { state: 'off', isOff: true, whenOff: 'Flights are not looked for there. You file and check the plan yourself.', settings: [
       { key: 'id', kind: 'account', label: 'Member number', value: '9000001', help: 'wayPoint reads public data for this number.', save: { route: '/api/setup/vatsim', field: 'value' }, canChange: true },
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedOut', save: { route: '/api/sessions/vatsim/sign-in' }, canChange: true }] }),
     net('real', 'Example Flights', 'plane', 'The real flight on your route.', { state: 'notSetUp', settings: [

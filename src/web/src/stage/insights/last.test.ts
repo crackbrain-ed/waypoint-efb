@@ -18,7 +18,7 @@ test('the head, the landing by its G, and the small figures with their flags', (
   assert.equal(last.head, 'Last flight, 10 Jan, XEXB to XEXA');
   assert.deepEqual(last.lead, { figure: '1.24', unit: 'G, a good landing' });
   assert.deepEqual(last.small.map((s) => [s.label, s.figure, s.unit, s.under?.text]), [
-    ['Touchdown rate', '150', 'ft/min', undefined], ['Stable', 'by 500 ft', undefined, 'not yet stable at 1,000 ft'], ['In the air', '0:35', 'h', 'as planned'], ['Flight score', '100', undefined, undefined],
+    ['Landing rate', '150', 'ft/min', undefined], ['Stable', 'by 500 ft', undefined, 'not yet stable at 1,000 ft'], ['In the air', '0:35', 'h', 'as planned'], ['Flight score', '100', undefined, undefined],
   ]);
   const of = (minutes: number) => small(latest((d) => { d.metrics['flight.airTime'].value = minutes; }), 'air')!.under!.text;
   assert.deepEqual([of(39.6), of(32)], ['5 min later', '3 min sooner']);

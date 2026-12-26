@@ -32,6 +32,6 @@ export function summaryFacts(summary: RealSummary | null | undefined): { name: s
         : summary.runwayOff ? `${summary.runwayOff}, landing runway ${NOT_IN_DATA}` : summary.runwayOn ? `${summary.runwayOn} for landing, take-off runway ${NOT_IN_DATA}` : null,
     },
     { name: 'Distance', value: summary.distanceNm === null ? null : `${Math.round(summary.distanceNm)} nm` },
-    { name: 'In the air', value: minutes(summary.airMinutes) },
+    { name: 'Air time', value: minutes(summary.airMinutes) },
   ];
 }

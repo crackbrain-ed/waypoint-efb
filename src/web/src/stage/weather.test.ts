@@ -76,8 +76,8 @@ test('"clear" is only said where the report says so, or was read whole', () => {
 
 test('the cells say wind, visibility, cloud, runway and QNH, and leave out what is not told', () => {
   const s = load('vatsim-cruise'), words = (end: 'from' | 'to') => airportAt(s, end, null, null, false)!.cells.map((c) => c.text);
-  assert.deepEqual(words('from'), ['250° 8 kt, 8 across', 'over 10 km', '2,500 ft', '16, ILS', 'QNH 1012', 'ATIS C']);
-  assert.deepEqual(words('to'), ['220° 12 kt, gusts 22, 10 across', 'over 10 km', '3,000 ft', '34, ILS', 'QNH 1012', 'ATIS K']);
+  assert.deepEqual(words('from'), ['250° 8 kt, crosswind 8', 'over 10 km', '2,500 ft', '16, ILS', 'QNH 1012', 'ATIS C']);
+  assert.deepEqual(words('to'), ['220° 12 kt, gusts 22, crosswind 10', 'over 10 km', '3,000 ft', '34, ILS', 'QNH 1012', 'ATIS K']);
   // The bolt in the picture stands in the words, once.
   const bolt = (r: Partial<WeatherReport>) => at(w({ clouds: [{ cover: 'SCT', baseFt: 1800, kind: 'CB' }], ...r })).cells.find((c) => c.key === 'arr.cloud')!.muted;
   assert.deepEqual([bolt({}), bolt({ weather: ['TS'] })], ['storm cloud', undefined]);

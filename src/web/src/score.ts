@@ -1,6 +1,7 @@
 // The words of the scores, the verdicts, the notes and the first flight. The core decides what is so; the words are
 // written here, and every code it can send has some.
 import type { Measure } from './flightScreen.ts';
+import { level as levelText } from './openLeg.ts';
 import type { CheckId, Debrief, Gate, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
 import { networkOf } from './viewModel.ts';
 import { angleText, durationText, formatNumber, formatTime, windText } from './wire/format.ts';
@@ -147,7 +148,7 @@ function flewPlan(d: Debrief, part: Part): string {
   const level = value(d, 'flight.level'), planned = value(d, 'flight.levelPlan');
   const levels = level === null || planned === null ? ''
     : Math.abs(level - planned) <= d.limits!.levelFt ? 'Levels as planned.'
-      : `Level ${formatNumber(level)} ft, planned ${formatNumber(planned)} ft.`;
+      : `${levelText(level)}, planned ${levelText(planned)}.`;
   const tops = [top(d, 'flight.topOfClimb', 'top of climb'), top(d, 'flight.topOfDescent', 'top of descent')].filter(Boolean).join(', ');
   return sentences(levels, tops && `${capital(tops)}, counted from take-off.`, untold(part.missing));
 }
@@ -358,7 +359,7 @@ const NOTE_LINES: Record<NoteTopic, (note: Note) => string> = {
     n.values.stable1000 ? `The ${n.values.goArounds > 1 ? 'last' : 'second'} approach was stable at 1,000 ft.` : '',
   ),
   stableBoth: (n) => (n.count === null ? 'Stable at both gates.' : `Stable at both gates again. ${IN_A_ROW[n.count - 5] ?? n.count} in a row now.`),
-  inBand: (n) => `A tidy arrival at ${formatNumber(n.values.rate)} ft/min, inside the healthy band.`,
+  inBand: (n) => `A tidy landing at ${formatNumber(n.values.rate)} ft/min, inside the healthy band.`,
   slowEarlier: (n) => `Tonight's approach was ${n.values.steady500 ? 'fast until' : 'still slowing at'} 500 ft. ${TRY_EARLIER}`,
   descentLate: (n) => `Top of descent came ${n.values.minutes} min later than the plan. Next time, try starting down at the planned point.`,
 };
