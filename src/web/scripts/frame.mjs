@@ -1,4 +1,5 @@
 // The tablet's version in a frame of another address, as the sim has it: lets that address in, and looks and presses in the frame.
+import { scriptText } from './scriptText.mjs';
 import { sleep } from './edge.mjs';
 
 // One process for both, so that a script can look into the frame. For the page they are two addresses all the same.
@@ -40,7 +41,7 @@ export function framed(page, url, outer) {
     for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: left + at[0], y: top + at[1], button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
   };
   /** The same on the button with these words. */
-  const press = (words) => tap(`[...document.querySelectorAll('button')].find((e) => (e.textContent.trim() === ${JSON.stringify(words)} || e.getAttribute('aria-label') === ${JSON.stringify(words)}) && !e.disabled)`, `the button ${words}`);
+  const press = (words) => tap(`[...document.querySelectorAll('button')].find((e) => (e.textContent.trim() === ${scriptText(words)} || e.getAttribute('aria-label') === ${scriptText(words)}) && !e.disabled)`, `the button ${words}`);
   const letIn = () => page.send('Fetch.enable', { patterns: [`${url}tablet/`, `${url}tablet/\\?*`].map((urlPattern) => ({ urlPattern, requestStage: 'Response' })) });
   return { inside, until, tap, press, letIn };
 }

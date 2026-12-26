@@ -41,7 +41,7 @@ Airport names and search use a trimmed copy of the OurAirports data (https://our
 - MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`.
 - Node.js for Windows in `C:\Program Files\nodejs` (or pass `-p:NodeDir=...`).
 - The first build needs nuget.org for the .NET Framework reference assemblies the vPilot plugin is built against.
-- For the vPilot plugin: vPilot installed (`%LOCALAPPDATA%\vPilot`, or pass `-p:VPilotDir=...`). Without it wayPoint builds and works, and says on **Connections** that the build holds no plugin.
+- For the vPilot plugin: vPilot installed (`%LOCALAPPDATA%\vPilot`, or pass `-p:VPilotDir=...`). Without it wayPoint builds and works, and says in **Settings, Plugins** that the build holds no plugin.
 
 ## Build and test
 
@@ -252,7 +252,7 @@ On the fake source nothing is asked of VATSIM: `--vatsim-history <name>` picks a
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight-approach.jsonl --vatsim-history normal --data <empty folder>
 ```
 
-Save any VATSIM ID on Connections, open Insights and press **See what VATSIM has**. The names: `normal` (the default: four sessions, one of them a flight of `--logbook full`), `empty` (no sessions), `refused` (VATSIM refuses part of the way), `slow` (to watch the progress and press **Stop**), `wrong-shape` (an answer wayPoint can't read), `very-long` (to the page limit). After a read wayPoint waits about 30 s before the next.
+Save any VATSIM ID in Settings, Plugins, open Insights and press **See what VATSIM has**. The names: `normal` (the default: four sessions, one of them a flight of `--logbook full`), `empty` (no sessions), `refused` (VATSIM refuses part of the way), `slow` (to watch the progress and press **Stop**), `wrong-shape` (an answer wayPoint can't read), `very-long` (to the page limit). After a read wayPoint waits about 30 s before the next.
 
 ## The four places
 
@@ -315,7 +315,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 
 ## File the plan for me (wayPoint's own myVATSIM window)
 
-**The window is unproven on the real site.** It is on by default, in the VATSIM row on **Connections** once a VATSIM ID is saved; only online scenarios use it. With it off nothing differs from today and nothing of WebView2 is created for it.
+**The window is unproven on the real site.** It is on by default, in the VATSIM row in **Settings, Plugins** once a VATSIM ID is saved; only online scenarios use it. With it off nothing differs from today and nothing of WebView2 is created for it.
 
 When the flight's plan is picked, the ask **Submit the filing** is raised and wayPoint first checks: the plan is tonight's (and, on airline flights, the aircraft matches), no filing of yours already stands on VATSIM for those airports, and the plan's own filing link says the same callsign, route, level, airports and off-block time as the plan. Then it opens the link in a window that stays hidden, reads the form back, and presses **File Plan (FPL)** once, only when callsign, type, departure, destination, alternate, level, off-block time and route all equal the link's and have not changed for 3 s. Speed, equipment, endurance and remarks are not compared. The press is written to the flight file before the click, so a restart, reload or Resume never presses again; only the flight's first plan is ever filed by itself. The ask closes only when the VATSIM feed shows the filing; after 3 minutes without it the ask says it can't tell.
 
@@ -345,7 +345,7 @@ Placed without a design frame (owner to confirm): the switch block in the VATSIM
 
 ## Connect vPilot for me (wayPoint's plugin)
 
-**The plugin is unproven in the real vPilot.** It is on by default, on **Connections**. wayPoint puts its one file, `WayPoint.VPilotPlugin.dll`, into vPilot's `Plugins` folder while the switch is on, setup is stored and vPilot is ticked, and removes it when not; only while vPilot is closed, and never another file. The row says `ready`, that it works from vPilot's next start, that it waits for vPilot to close, that the build holds no plugin, that vPilot was not found, that another file of that name is there, or that the folder could not be changed.
+**The plugin is unproven in the real vPilot.** It is on by default, in **Settings, Plugins**. wayPoint puts its one file, `WayPoint.VPilotPlugin.dll`, into vPilot's `Plugins` folder while the switch is on, setup is stored and vPilot is ticked, and removes it when not; only while vPilot is closed, and never another file. The row says `ready`, that it works from vPilot's next start, that it waits for vPilot to close, that the build holds no plugin, that vPilot was not found, that another file of that name is there, or that the folder could not be changed.
 
 **Connect** needs: the switch on, the plugin attached, an online scenario, your filing on VATSIM matching the plan with no other callsign, the sim running with the aircraft on the ground at the origin and before off blocks, you not already online, and a wayPoint page open on an unlocked PC. Then the connect ask counts down 10 s with **Stop**, and vPilot is asked to connect with the callsign and type (empty SELCAL). **Disconnect** counts the same way once the flight is completed, parked with engines off, and vPilot is connected under this flight's callsign. A condition lost while counting withdraws it; **Stop** is final. Each happens at most once per flight, also across a restart. The VATSIM feed still closes the connect ask. wayPoint sends nothing when it closes or when the link is lost.
 
@@ -355,7 +355,7 @@ Placed without a design frame (owner to confirm): the switch block in the VATSIM
 
 **The link** is one named pipe of this Windows user (`wayPoint-vpilot-1-<SID>`), open only while the switch is on; the plugin refuses a pipe another user owns. Lines carry the protocol version, callsign, type and command results and, since version 2, what a controller sends you: a private message, a text on frequency that names your callsign, or a SELCAL. The plugin drops everything else inside vPilot: other pilots' messages, broadcasts and other traffic. No line is logged or stored.
 
-**An older plugin.** vPilot loads its plugins only as it starts, so after an update the older one (version 1) may still run. Connecting and disconnecting go on as before; only messages wait, and **Connections** says: "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start."
+**An older plugin.** vPilot loads its plugins only as it starts, so after an update the older one (version 1) may still run. Connecting and disconnecting go on as before; only messages wait, and **Settings, Plugins** says: "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start."
 
 **ATC is calling you.** A private message from a controller, a controller's text on frequency with your callsign in it, and a SELCAL show on the flight page and as a notification, the newest five for ten minutes each. They are kept in memory only: not in the log, not in a file, gone after a restart. A locked PC shows their number alone. Voice is not heard and wayPoint never replies. If the connection to VATSIM ends in flight and wayPoint did not end it, the page says since when and asks whether to reconnect (below); without the plugin, VATSIM's own data shows it after two reads. A SELCAL arrives only on a connection made with a code: `"VPilot": { "PassSelcal": true }` in `appsettings.json` makes wayPoint connect with the code of the plan (`SEL/ABCD`). It is off, because the form vPilot wants is not proven.
 

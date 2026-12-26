@@ -67,8 +67,10 @@ export const debriefViews = {
     d.profile.points = d.profile.points.filter((p) => p.at < '2026-01-10T10:21' || p.at > '2026-01-10T10:26');
     d.aways = [{ from: '2026-01-10T10:31:00+00:00', to: '2026-01-10T10:37:00+00:00', fromShare: null, toShare: null }] as NonNullable<Debrief['aways']>;
   }), own: false }),
+  /** A compared flight after its 30 days: the answer is cleared, and what wayPoint worked out itself stays. */
+  cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'both', 'not saved', 'stored', 'first', 'unrecorded'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded'] as const;
