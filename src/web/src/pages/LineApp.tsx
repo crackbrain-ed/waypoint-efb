@@ -1,5 +1,5 @@
-// The new look: the frame with its places, the page registered for where the pilot is, and the parts around every page. A place without a
-// page of its own has the page of today in the new frame.
+// The new look: the frame with its places, the page registered for where the pilot is, and the parts around every page. The old page stands
+// in the new frame only where the code of a page did not come.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
 import type { OwnPage, PageId } from '../page.ts';
@@ -65,7 +65,7 @@ export interface LineAppProps {
   pictures: Pictures;
   /** The version of the setup now, for a press that changes it. */
   setupVersion: () => Promise<string>;
-  /** The page of today for this place. */
+  /** The old page for this place. */
   children: ReactNode;
 }
 
@@ -106,7 +106,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const pick = told && page !== 'firstRun' ? (id: string) => go(id === 'fly' ? null : id as Exclude<PlaceId, 'fly'>) : undefined;
   const nav = <NavRail places={places} value={placeFor(page, fromLogbook, entry)} onPick={pick} press="nav.place" label="Places" mark="wayPoint" more={more?.bar} />;
   const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />}>{what}</Today>;
-  if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : inFrame(children);
+  if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : inFrame(null);
   const common = { told, lost, place: placeOf(lock), actions, still };
   const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
   return (

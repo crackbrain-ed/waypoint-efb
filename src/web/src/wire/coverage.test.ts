@@ -1,5 +1,5 @@
-// Every row of the maps is drawn, or waits for its task, and what is drawn has a row. The pages are drawn here from the pinned answers;
-// each page task adds its own and takes its marks off.
+// Every row of the maps is drawn, and what is drawn has a row. The pages are drawn here from the pinned answers;
+// each page adds its own.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { after, test } from 'node:test';
@@ -114,14 +114,12 @@ for (const place of ['pc', 'device'] as const) {
 const unread = await openSettings({ holds: { ...settingsViews.accounts(), reads: [], fails: { setup: Response.json({ error: { code: 'x', message: 'The file is locked.' } }, { status: 500 }) } } });
 scenes.push({ name: 'Settings that could not be read', place: 'pc', markup: unread.page.app.outerHTML });
 unread.end();
-/** At G1a nothing waits any more: then this becomes true. */
-const NOTHING_WAITS = false;
-
-test('every row is drawn or waits for its task', (t) => {
+test('risk 1: every row is drawn, and none waits for a task or for the core', () => {
   assert.ok(scenes.filter((s) => s.place === 'device').length >= 2, 'the page of a flight is drawn');
   assert.deepEqual(coverageWrong(maps, scenes), []);
-  t.diagnostic(`rows that wait, by task: ${Object.entries(waiting(maps)).map(([task, n]) => `${task} ${n}`).join(', ')}`);
-  if (NOTHING_WAITS) assert.deepEqual(waiting(maps), {});
+  assert.deepEqual(waiting(maps), {});
+  const marked = Object.values(maps).flatMap((rows) => Object.entries(rows as Record<string, object>)).filter(([, r]) => 'until' in r || 'newInCore' in r).map(([id]) => id);
+  assert.deepEqual(marked, []);
   assert.ok(Object.keys(values).length > 200 && Object.keys(presses).length > 130 && Object.keys(activities).length === 22);
 });
 
