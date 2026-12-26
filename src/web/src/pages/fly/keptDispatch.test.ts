@@ -36,10 +36,10 @@ test('F14: "Stop Dispatch" stands beside the running step, asks what More asks, 
   }
 });
 
-test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands in a row of theirs', async () => {
+test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands under them in a row of its own', async () => {
   media.phone = true;
   const beside = () => { const row = stop()[0].closest('.wl-app-shell__pair, .wl-app-shell__presses'); return row && [...row.querySelectorAll('button')].map((b) => b.textContent); };
-  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', ['Not this time', 'Stop Dispatch']], ['count', ['Leave it to me', 'Stop Dispatch']]] as const) {
+  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', null], ['count', null], ['failedTalks', null]] as const) {
     const { end } = await openLine(dispatchViews[name]()[0]);
     assert.equal(stop().length, 1, name);
     assert.deepEqual(beside(), stands, name);
