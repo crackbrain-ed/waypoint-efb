@@ -182,12 +182,17 @@ export function unpressed(line: string, label: string | undefined): string {
   return names.some((n) => small.startsWith(n)) ? small : said;
 }
 
+/** The plan was looked for and is not there, and it is made in the pilot's own browser: the title says so, and the line why. In wayPoint's window the line says how that stands. */
+export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
+  ask.id === 'makePlan' && !!ask.stalled && !isAirline(scenario(s)) && (!ask.activity || ask.activity.at === 'inBrowser' || ask.activity.at === 'noRuntime');
+
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label);
+  if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
   if (ask.amber) return { text: `Parking brake released. ${line}` };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (ask.window || ask.activity || ask.said) return { text: line };

@@ -8248,6 +8248,1060 @@
    "modes": {}
   }
  },
+ "planNotThere": {
+  "act": "act.plan",
+  "steps": {
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "The new plan isn't there yet",
+      "state": "stopped",
+      "press": {
+       "press": "dis.read",
+       "label": "I've generated it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "The new plan isn't there yet",
+      "state": "stopped",
+      "press": {
+       "press": "dis.read",
+       "label": "I've generated it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "title": "Planning",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XMP123",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "stopped",
+   "words": "The new plan isn't there yet.",
+   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Planning",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've generated it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Planning",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "stopped"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "stopped"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "stopped",
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -10,
+   "own": "plan",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -10,
+     "to": -10,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -10,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -10,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -10.35,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ]
+  },
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "planNotThereOwn": {
+  "act": "act.plan",
+  "steps": {
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "The new plan isn't there yet",
+      "state": "turn",
+      "press": {
+       "press": "dis.read",
+       "label": "I've generated it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "The new plan isn't there yet",
+      "state": "turn",
+      "press": {
+       "press": "dis.read",
+       "label": "I've generated it",
+       "icon": "check",
+       "args": {
+        "flight": "example"
+       },
+       "disabled": false
+      }
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "title": "Planning",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XMP123",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "The new plan isn't there yet.",
+   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. Nothing is read until you press.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Planning",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've generated it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Planning",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": null,
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -10,
+   "own": "plan",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -10,
+     "to": -8,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -8,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -8,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -10.35,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Plan and Start"
+  ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ]
+  },
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
  "changed": {
   "act": "act.plan",
   "steps": {

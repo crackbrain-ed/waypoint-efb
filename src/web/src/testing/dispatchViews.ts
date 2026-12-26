@@ -20,6 +20,8 @@ const rests = (name: Name, at: string, line: string, more: Partial<PlanAsk> = {}
 const NONE_COMES = 'Press No booking there only if none comes.', LOOK = { open: 'Look at vAMSYS', canRetry: false };
 const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = {}, { at = 'cantTell', ...more }: { open?: string; canRetry?: boolean; at?: string } = {}): Snapshot =>
   rests('vamsys-window-working', at, line, { title: 'Check your booking in vAMSYS', canRetry: true, mayBeBooked: true, openPress: { of: 'flight', button: 'Create Booking', at: '2026-09-28T10:00:00+00:00', mayEnd: true, ...press }, ...more });
+/** What the core says of a plan that was looked for and is not there. */
+const NOT_THERE = "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made.";
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
 const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.', { open: 'Do the security check' });
 /** The countdown to a press in the tracker. */
@@ -37,6 +39,9 @@ export const dispatchViews = {
   taken: () => [after('vatsim-connect', 0, (_, ask) => { Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', anyway: true, line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.' }); }), false],
   // Without a window of wayPoint the page is in the pilot's browser.
   inBrowser: () => [rests('plan-window-working', 'inBrowser', "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.", { title: 'Generate the plan', window: undefined }), false],
+  // The pilot said that it is made, and it is not there: without the browser runtime, after a press of wayPoint's, and in the pilot's own browser.
+  planNotThere: () => [rests('plan-window-working', 'noRuntime', `${NOT_THERE} wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.`, { title: "The new plan isn't there yet", stalled: true }), false],
+  planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],
   changed: () => [rests('plan-window-working', 'changed', 'This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.', { open: 'Fill in SimBrief' }), false],
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],

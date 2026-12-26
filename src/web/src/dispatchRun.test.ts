@@ -1,11 +1,12 @@
 // Fly while Dispatch runs: the ticket with its steps.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { withoutPress } from './dispatchRun.ts';
 import { chainProgress } from './flyModel.ts';
 import { rowSays, type RowSays } from './startRun.ts';
 import type { PlanAsk, Snapshot, StartingTool } from './state.ts';
-import { load, startingNames } from './testing/snapshots.ts';
+import { activityNames, load, pegasusNames, planNames, startingNames, vamsysNames, vatsimNames } from './testing/snapshots.ts';
 const held = load('starting-held-booking').flight!.starting!;
 /** A fixture with the run still held, so Dispatch is at work in it. */
 const during = (name: string, heldFor: 'booking' | 'plan' | 'filing' = 'booking'): Snapshot => {
@@ -76,7 +77,37 @@ test("the ask's line does not name the button that stands under it", () => {
     ['Press Book now to go on, or I\'ve booked it if it is made.', 'Book now', 'Press Book now to go on, or I\'ve booked it if it is made.'],
     ['It shows none. Check it, then press Try again in a few minutes: wayPoint only looks.', 'Try again', 'It shows none. Check it, then press Try again in a few minutes: wayPoint only looks.'],
     ['It is open. Press Try again: wayPoint only looks for the booking.', 'Try again', 'It is open. wayPoint only looks for the booking.'],
+    ["It is not there. Press I've generated it again once it is made.", "I've generated it", "It is not there. Press I've generated it again once it is made."],
+    ["It is not there. Press I've booked it in a moment.", "I've booked it", "It is not there. Press I've booked it in a moment."],
+    ['It lists two. Press Choose the aircraft, then Create Booking there.', 'Choose the aircraft', 'It lists two. Press Choose the aircraft, then Create Booking there.'],
+    ['It waits. Press File it myself to file it now, or Look at the form after that time.', 'File it myself', 'It waits. Press File it myself to file it now, or Look at the form after that time.'],
     ['Nothing to press.', 'Anything', 'Nothing to press.'],
     ['A line.', null, 'A line.'],
   ] as const) assert.equal(withoutPress(line, words), said);
+});
+
+// Every line of the core that names a press, by its own list of them (PinnedAskPressesTests), and what the kept answers of the core say.
+const pinned = JSON.parse(readFileSync(new URL('../../../tests/fixtures/pin/ask-presses.json', import.meta.url), 'utf8')) as { lines: string[]; buttons: string[] };
+const kept = [...planNames, ...vatsimNames, ...vamsysNames, ...pegasusNames, ...activityNames].flatMap((name) => load(name).flight?.asks ?? []);
+/** How a sentence of the core begins where the button's name was before it. A new one is read by somebody first, and then stands here. */
+const begins = /^(wayPoint('s)? [a-z]|your airline's site opens|myVATSIM opens|(Check it|check it|correct it|set it|change the airline there|jumpseat there|open the one you want|book there|generate the plan there|make the plan there|press it there|see the site)\b)|^Press No booking there only if |^Pick your flight/i;
+
+test('B2: with the name of its button taken out, no line of the core is left with half a sentence', () => {
+  const lines = new Set([...pinned.lines, ...kept.map((a) => a.line)]), own = ['Try again', "I've booked it", "I've generated it", 'Use this plan', 'No booking there', 'Done', 'Connect anyway', 'Open SimBrief', 'Open vAMSYS', 'Open Pegasus'];
+  const buttons = new Set([...pinned.buttons, ...kept.flatMap((a) => a.open ?? []), ...own]);
+  let cut = 0, whole = 0;
+  for (const line of lines) for (const button of buttons) {
+    const at = line.indexOf(`Press ${button}`), said = withoutPress(line, button);
+    if (said === line) { if (at >= 0) whole++; continue; }
+    cut++;
+    const before = line.slice(0, at), after = said.slice(before.trimEnd().length).trim();
+    assert.ok(said.startsWith(before.trim()), `${button}: ${said}`);
+    assert.ok(/(^|[.!?] )$/.test(before), `the button is named in the middle of a sentence: ${line}`);
+    assert.ok(after === '' || begins.test(after), `${button}: "${after}" is left of: ${line}`);
+    assert.match(said, /(^|[.])$/, line);
+    assert.doesNotMatch(said, /  /, line);
+    // Nothing after it names the button that is not named any more, as in "or Look at the form after that time".
+    assert.doesNotMatch(after, /\bor (?!press\b)[A-Z]/, line);
+  }
+  assert.ok(cut > 60 && whole > 10, `${cut} cut, ${whole} whole`);
 });
