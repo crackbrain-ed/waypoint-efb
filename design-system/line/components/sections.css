@@ -19,8 +19,7 @@
   .wl-sections__head::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: var(--wl-size-hair); background: var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-sections__title { font: var(--wl-type-lead-strong); }
   .wl-sections__rows { position: relative; padding: 0 var(--wl-space-page) var(--wl-space-10) var(--wl-space-10); overflow-y: auto; }
-  /* The rule of the first row lies under the one of the name. */
-  .wl-sections__inner { max-width: var(--wl-size-row); margin-top: calc(var(--wl-size-hair) * -1); }
+  .wl-sections__inner { max-width: var(--wl-size-row); }
   /* On an upright tablet the rows need the room. */
   @media (max-width: 900px) { .wl-sections__head { margin-left: var(--wl-space-7); } .wl-sections__rows { padding-left: var(--wl-space-7); } }
   /* No room for both: the list, or the section with the way back. */
@@ -29,6 +28,7 @@
     .wl-sections[data-open="true"] .wl-sections__list, .wl-sections:not([data-open="true"]) .wl-sections__one { display: none; }
     .wl-sections__list { padding-right: var(--wl-space-page); }
     .wl-sections__entry { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; gap: var(--wl-space-4); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: 0; color: var(--wl-color-text); }
+    .wl-sections__entry:hover .wl-sections__on { color: var(--wl-color-text); }
     .wl-sections__on { display: block; color: var(--wl-color-muted); }
     /* As wide as a finger, and the name begins where the names of the rows do. */
     .wl-sections__back { display: grid; flex: none; align-items: center; width: var(--wl-size-hit); height: var(--wl-size-hit); margin-right: calc(var(--wl-size-icon) + var(--wl-space-4) - var(--wl-size-hit)); }

@@ -3,6 +3,9 @@
   .wl-row-group { display: grid; grid-template-columns: var(--wl-size-label) minmax(0, var(--wl-size-row)); gap: 0 var(--wl-space-10); padding-bottom: var(--wl-space-7); }
   /* Its word stands over the page's part already. */
   .wl-row-group--rows { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  /* The line under that word is there already. The room is for a press that is higher than its words, and for its ring. */
+  .wl-row-group__top { padding-top: var(--wl-space-3); }
+  .wl-row-group__top > :first-child { border-top: 0; }
   .wl-row-group__title { display: flex; align-items: center; height: calc(var(--wl-size-hit) + var(--wl-space-3)); font: var(--wl-type-lead-strong); }
   .wl-row-group__rows { min-width: 0; overflow-wrap: break-word; }
   .wl-row-group__part { display: flex; justify-content: space-between; align-items: baseline; padding: var(--wl-space-5) 0 var(--wl-space-1); color: var(--wl-color-muted); }

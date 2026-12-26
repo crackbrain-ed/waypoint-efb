@@ -169,7 +169,7 @@ export function alignment(steps) {
     // Flows is as wide as what is read, and the rows of a section as a row may be; the first start stands in the middle, and its first and last stop on its edges.
     if (lists) { const by = box(lists.querySelector('.wl-step-list__step') ?? lists).right - Math.min(right, left + px('--wl-size-read')); if (Math.abs(by) > 1) wrong.push(`the page ends ${off(by)} px off the width of what is read`); }
     const rows = [...page.querySelectorAll('.wl-sections__inner')].find((e) => box(e).width);
-    if (rows) { const place = box(rows.parentElement), by = box(rows).right - Math.min(place.left + rows.parentElement.clientWidth, box(rows).left + px('--wl-size-row')); if (Math.abs(by) > 1) wrong.push(`the rows end ${off(by)} px off the width of a row`); }
+    if (rows) { const place = box(rows.parentElement), by = box(rows).right - Math.min(place.left + rows.parentElement.clientWidth - parseFloat(getComputedStyle(rows.parentElement).paddingRight), box(rows).left + px('--wl-size-row')); if (Math.abs(by) > 1) wrong.push(`the rows end ${off(by)} px off the width of a row`); }
     const stops = asked ? [...asked.querySelectorAll('.wl-line-node')] : [];
     if (stops.length) { onColumn(stops[0], first, box(asked).left, 'begins'); onColumn(stops.at(-1), last, box(asked).right, 'ends'); }
     // The small words of a chart: its first sign, the word of its band and the name of a row begin where the drawing does.

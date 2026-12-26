@@ -18,7 +18,7 @@ export function RowGroup({ title, children, parts = [] }: RowGroupProps) {
     <section className={over ? 'wl-row-group wl-row-group--rows' : 'wl-row-group'}>
       {!over && <h2 className="wl-row-group__title">{title}</h2>}
       <div className="wl-row-group__rows">
-        {children && <ul>{children}</ul>}
+        {children && <ul className={over ? 'wl-row-group__top' : undefined}>{children}</ul>}
         {parts.map((part) => (
           <div key={part.title}>
             <div className="wl-row-group__part"><h3>{part.title}</h3>{part.end}</div>
