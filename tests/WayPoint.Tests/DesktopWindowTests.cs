@@ -229,7 +229,7 @@ public sealed class DesktopWindowTests : IDisposable
         await using var host = await Host.Start(new QuietSource(), Path.Combine(AppContext.BaseDirectory, "page"));
         var window = await _rig.Opened(host.Address);
         var (bar, browser) = _rig.On(() => (window.BarInUse!.Back, window.BrowserColour!.Value));
-        var page = await window.ScriptAsync("getComputedStyle(document.documentElement).backgroundColor");
+        var page = await window.ScriptAsync("getComputedStyle(document.body).backgroundColor");
         Assert.Equal($"\"rgb({bar.R}, {bar.G}, {bar.B})\"", page);
         Assert.Equal(bar.ToArgb(), browser.ToArgb());
     }
@@ -379,33 +379,6 @@ public sealed class DesktopWindowTests : IDisposable
     }
 
     [RuntimeFact]
-    public async Task A_touch_gives_touch_density_and_the_mouse_takes_it_back()
-    {
-        await using var host = await Host.Start(new QuietSource(), Path.Combine(AppContext.BaseDirectory, "page"));
-        var window = await _rig.Opened(host.Address);
-        // The same button each time: a small one ('Finish later') may arrive ahead of it after the first measure.
-        await DesktopRig.Page(window, "!!document.querySelector('.wp-button:not(.wp-button--sm)')");
-        const string height = "document.querySelector('.wp-button:not(.wp-button--sm)').getBoundingClientRect().height";
-        async Task Press(string type, string density)
-        {
-            await window.ScriptAsync($"document.body.dispatchEvent(new PointerEvent('click', {{ pointerType: '{type}', bubbles: true }}))");
-            await DesktopRig.Page(window, $"document.documentElement.getAttribute('data-density') === '{density}'");
-        }
-        await Press("mouse", "compact");
-        var desktop = double.Parse(await window.ScriptAsync(height), CultureInfo.InvariantCulture);
-        Assert.InRange(desktop, 1, 43.9);
-        await Press("touch", "touch");
-        Assert.True(double.Parse(await window.ScriptAsync(height), CultureInfo.InvariantCulture) >= 44);
-        // Keyboard presses and pens change nothing.
-        await window.ScriptAsync("document.body.dispatchEvent(new PointerEvent('click', { pointerType: '', bubbles: true }))");
-        await window.ScriptAsync("document.body.dispatchEvent(new PointerEvent('click', { pointerType: 'pen', bubbles: true }))");
-        await Task.Delay(100);
-        Assert.Equal("\"touch\"", await window.ScriptAsync("document.documentElement.getAttribute('data-density')"));
-        await Press("mouse", "compact");
-        Assert.Equal(desktop, double.Parse(await window.ScriptAsync(height), CultureInfo.InvariantCulture));
-    }
-
-    [RuntimeFact]
     public async Task Another_address_goes_to_the_browser_or_nowhere_and_the_page_stays()
     {
         await using var pages = await LocalPages.Start(_ => "<!doctype html><a href='https://example.invalid/out'>out</a>");
@@ -523,21 +496,12 @@ public sealed class DesktopWindowTests : IDisposable
         }
 
         [Fact]
-        public void The_bar_colours_are_the_design_tokens()
+        public void The_bar_colours_are_pinned()
         {
-            var css = File.ReadAllText(Path.Combine(Root(), "design-system", "tokens.css"));
-            var primitives = Regex.Matches(css, "(--p-[a-z0-9-]+):\\s*#([0-9A-Fa-f]{6});")
-                .GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => g.First().Groups[2].Value);
-            foreach (var (theme, set) in new[] { ("dark", BarColours.Dark), ("light", BarColours.Light) })
-            {
-                var block = Regex.Match(css, "\\[data-theme=\"" + theme + "\"\\] \\{[^}]*\\}").Value;
-                int Token(string name) => int.Parse(
-                    primitives[Regex.Match(block, Regex.Escape(name) + ":\\s*var\\((--p-[a-z0-9-]+)\\)").Groups[1].Value],
-                    NumberStyles.HexNumber);
-                Assert.Equal(
-                    new[] { Token("--color-bg-app"), Token("--color-text"), Token("--color-surface-hover"), Token("--color-border") },
-                    new[] { set.Back, set.Text, set.Hover, set.Line }.Select(c => c.ToArgb() & 0xFFFFFF));
-            }
+            // The page's ground on a phone's home screen has the dark one too: src/web/src/icons.test.ts.
+            Assert.Equal([0x0B0D10, 0xECEEF1, 0x23272E, 0x2A2F37], Colours(BarColours.Dark));
+            Assert.Equal([0xF3F5F8, 0x15171B, 0xDCDFE4, 0xDCDFE4], Colours(BarColours.Light));
+            static int[] Colours(BarColours.Set set) => [.. new[] { set.Back, set.Text, set.Hover, set.Line }.Select(c => c.ToArgb() & 0xFFFFFF)];
         }
 
         [Theory]

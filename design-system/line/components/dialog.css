@@ -1,0 +1,11 @@
+/* Dialog: A question that must be answered before going on. */
+@layer wl-components {
+  .wl-dialog { position: fixed; inset: 0; z-index: var(--wl-layer-popover); width: var(--wl-size-dialog); max-width: calc(var(--wl-size-view-wide) - var(--wl-space-8)); height: fit-content; max-height: calc(var(--wl-size-view) - var(--wl-space-8)); margin: auto; padding: var(--wl-space-6) var(--wl-space-6) 0; overflow-y: auto; border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-raised); overscroll-behavior: contain; animation: wl-dialog-open var(--wl-motion-short) linear; }
+  .wl-dialog__title { font: var(--wl-type-lead-strong); overflow-wrap: break-word; }
+  .wl-dialog__text { margin-top: var(--wl-space-2); color: var(--wl-color-muted); overflow-wrap: break-word; }
+  .wl-dialog__actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--wl-space-4); padding: var(--wl-space-6) 0; background: var(--wl-color-raised); }
+  @media (max-width: 700px) { .wl-dialog__actions { flex-direction: column-reverse; align-items: stretch; } }
+  .wl-dialog:focus-visible, .wl-dialog__title:focus-visible { outline: none; }
+  [data-wl-motion="still"] .wl-dialog { animation: none; }
+  @keyframes wl-dialog-open { from { opacity: 0; } }
+}

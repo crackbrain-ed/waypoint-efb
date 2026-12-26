@@ -1,0 +1,24 @@
+/* ProfileChart: The height you flew, over the height planned. */
+@layer wl-components {
+  .wl-profile-chart[role="slider"] { cursor: crosshair; touch-action: pan-y; }
+  /* The cities at its ends, behind the lines. */
+  .wl-profile-chart__city { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); }
+  .wl-profile-chart__plan { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 7; stroke-linecap: round; }
+  .wl-profile-chart__flown { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-profile-chart__real { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); stroke-dasharray: 9 6; }
+  .wl-profile-chart__ground, .wl-profile-chart__leader { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-profile-chart__read { stroke: var(--wl-color-text); stroke-width: var(--wl-size-hair); }
+  .wl-profile-chart__gap { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); fill-opacity: .5; }
+  .wl-profile-chart__mark { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
+  .wl-profile-chart__mark[data-state="plan"] { fill: var(--wl-color-ground); }
+  .wl-profile-chart__estimate { fill: var(--wl-color-muted); }
+  .wl-profile-chart__stage { color: var(--wl-color-muted); }
+  .wl-profile-chart__foot { display: flex; padding-top: var(--wl-space-1); justify-content: space-between; gap: var(--wl-space-3); color: var(--wl-color-text); font: var(--wl-type-small); }
+  /* A long name goes on in a second line, on its own side. */
+  .wl-profile-chart__names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); overflow-wrap: break-word; }
+  .wl-profile-chart__names > :last-child { text-align: right; }
+  .wl-profile-chart__key { color: var(--wl-color-muted); text-align: center; }
+  .wl-profile-chart__sign { fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-profile-chart__notes { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-profile-chart__said { min-height: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); }
+}

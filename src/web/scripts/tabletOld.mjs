@@ -1,18 +1,21 @@
 // The tablet's version of the page in a stand-in for the tablet's browser: headless Edge without the script functions the
-// one of 2017 lacks (tablet/old.mjs). Every stage of the example flight must be drawn with no error and with today's words;
+// one of 2017 lacks (tablet/old.mjs). Every stage of the example flight must be drawn with no error and with the words of the PC's version;
 // the same without the filler must fail. It is not the tablet's browser: its styles and its own faults are not tried here.
 //
 //   npm run test:tablet                        starts the built program on the example flight
-//   npm run test:tablet -- --only stage,fly    these places (the names of scripts/views.mjs)
+//   npm run test:tablet -- --only cruise,flows these places (the names of scripts/linePlaces.mjs)
+//
+// Each place is held beside the PC's version as a device is given it. All stand still, so all words are compared but where the tablet has others on purpose.
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { sleep, startEdge } from './edge.mjs';
-import { chosen, startProgram } from './views.mjs';
+import { APART, linePlaces } from './linePlaces.mjs';
+import { startProgram } from './views.mjs';
 import { answerOf, cases, inPage, makeOld } from '../tablet/old.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = (opt('only') ?? 'stage,flight-online,flight-pass,flight-ticks,flight-record,flows,logbook,debrief,settings,fly-simbrief,report-problem').split(',');
+const only = opt('only')?.split(',');
 
 // Errors and rejections, and what React tells the console, from the first line of the page on.
 const listen = `(() => {
@@ -23,7 +26,7 @@ const listen = `(() => {
   console.error = (...all) => { wrong.push(all.map(String).join(' ').slice(0, 300)); real(...all); };
 })();`;
 const old = `(${makeOld})(window);`;
-const drawn = `!!document.querySelector('main h1')`;
+const drawn = `!!document.querySelector('.wl-nav-rail__place')`;
 
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
@@ -36,15 +39,16 @@ const say = (ok, name, problems = []) => {
 const before = async (source) => (await page.send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier;
 const no = (identifier) => page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 
+/** The words of a page and of what lies over it. */
+const WORDS = `[...document.querySelectorAll('#root, body > .wl-root')].map((e) => e.textContent).join(' ')`;
+/** Two texts from the first word that differs. */
+const fromThere = (a, b) => { let i = 0; while (a[i] === b[i]) i++; return [a, b].map((t) => t.slice(Math.max(0, i - 60), i + 160)); };
 /** The words of one place, in one version of the page. */
 async function words(address, reach) {
   page.url = address;
-  await page.go(address);
-  await page.until(drawn, 'the page');
-  await sleep(300);
   await reach(page);
-  await sleep(300);
-  return page.evaluate(`document.querySelector('#root').textContent`);
+  await sleep(100);
+  return page.evaluate(WORDS);
 }
 /** What the mouse gives as pointer events over two boxes. */
 async function pointers() {
@@ -82,20 +86,33 @@ try {
   say(own.pointers !== '' && own.pointers === filled.pointers, 'pointer events as Edge gives them', own.pointers === filled.pointers ? [] : [filled.pointers, 'Edge:', own.pointers]);
   await no(oldFirst);
 
-  // Every place in today's version and in the tablet's.
-  for (const [name, reach] of chosen(only, true)) {
+  // Every place in the PC's version and in the tablet's.
+  const { places, wrongs = [], one } = await linePlaces(page, program, { only, tablet: true, device: true });
+  const compare = async (reach, still, spoil) => {
+    const pc = await words(program.url, reach);
+    const scripts = [await before(old), await before(listen), ...spoil ? [await before(spoil)] : []];
     try {
-      const today = await words(program.url, reach);
-      const scripts = [await before(old), await before(listen)];
-      try {
-        const there = await words(tablet, reach);
-        const wrong = await page.evaluate('wrong');
-        // Only a recorded snapshot stands still.
-        if (name.startsWith('stage-') && there !== today) wrong.push(`other words than today's:\n  ${there}\n  ${today}`);
-        say(!wrong.length, name, wrong);
-      } finally { for (const s of scripts) await no(s); }
+      const there = await words(tablet, reach);
+      const wrong = await page.evaluate('wrong');
+      // Only what is recorded stands still.
+      if (still && there !== pc) wrong.push(`other words than the PC's:\n  ${fromThere(there, pc).join('\n  ')}`);
+      return [...wrong, ...wrongs.splice(0)];
+    } finally { for (const s of scripts) await no(s); }
+  };
+  for (const [name, reach] of places) {
+    try {
+      const wrong = await compare(reach, !name.startsWith('live/') && !APART.some(([which]) => which.test(name)));
+      say(!wrong.length, name, wrong);
     } catch (e) { say(false, name, [e.message]); }
   }
+
+  const flying = one('cruise/flying');
+  // A function the page uses and the tablet's browser has not, and a word that is another one there.
+  const lacks = await compare(flying, true, 'addEventListener("DOMContentLoaded", () => document.body.nothingLikeIt())');
+  say(lacks.some((w) => w.includes('nothingLikeIt')), 'planted, and found: a function that browser has not', lacks);
+  const other = await compare(flying, true, 'addEventListener("DOMContentLoaded", () => setInterval(() => { const h = document.querySelector("main p"); if (h && !h.dataset.planted) { h.dataset.planted = "yes"; h.append("planted"); } }, 20))');
+  say(other.some((w) => w.startsWith('other words')), 'planted, and found: other words than on the PC', other);
+  await page.send('Fetch.disable');
 
   // The same without the filler.
   await page.send('Network.enable');

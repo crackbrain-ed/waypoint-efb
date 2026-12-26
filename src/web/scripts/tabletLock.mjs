@@ -1,9 +1,9 @@
 // The tablet's version and the lock, in headless Edge: what belongs to the PC is on none of its places, and all of it is in
-// today's version; no answer it reads holds a key; with a PIN it starts locked and tells nothing of the flight, opens by its own
+// the PC's version; no answer it reads holds a key; with a PIN it starts locked and tells nothing of the flight, opens by its own
 // keys in a frame of another address without cookies, and keeps nothing behind.
 //
 //   npm run test:tablet-lock                             every place, then the lock
-//   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/views.mjs), then the lock
+//   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/linePlaces.mjs), then the lock
 //   npm run test:tablet-lock -- --only none              the lock alone
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
@@ -11,47 +11,52 @@ import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
-import { chosen, startProgram } from './views.mjs';
+import { linePlaces, PC_ONLY } from './linePlaces.mjs';
+import { startProgram } from './views.mjs';
+import { presses } from '../src/wire/presses/index.ts';
+import { change } from '../src/testing/flowsViews.ts';
+import { pageViews } from '../src/testing/pageViews.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const only = opt('only')?.split(',');
 
-// What belongs to the PC: what it is, the elements it can be, and what they say.
+const press = (...ids) => ids.map((id) => `[data-press="${id}"]`).join(', ');
+/** What belongs to the PC: what it is, and the names of its presses. */
 const PC = [
-  ['reset', 'button', /^(Reset settings|Erase everything)$/],
-  ['set, change or remove the PIN', '[aria-label="PIN"] button', /^(Set|Change|Remove)$/],
-  ['a field for a new PIN', '#pin-new, #pin-repeat, #pin-current, #first-pin, #first-pin-repeat, #phone-pin-new', /^/],
-  ['the minutes until it locks', 'button', /^Change lock after$/],
-  ['the switch for phones', '[aria-label="Phone and tablet"] [role="switch"]', /^/],
-  ['sign out the phones', 'button', /^Sign out all$/],
-  ['the switch for backups', '[aria-label="Backup"] [role="switch"]', /^/],
-  ['the folder of the backups', 'button', /^Open the folder$/],
-  ['use a backup', 'button', /^Use it$/],
-  ['the Flightradar24 key', '#plugin-fr24-key, input[type="password"]:not(#unlock-pin)', /^/],
-  ['remove the Flightradar24 key', 'button', /^Remove: Flightradar24 API token$/],
-  ['the way to a new Flightradar24 key', 'a', /^Enter a new key$/],
-  ['add an app', 'button', /^(Add an app|Scan again|Open the file window)$/],
-  ['forget an app', 'button', /^Forget (this app|it)/],
-  ['find an app', 'button', /^Locate /],
-  ['swap an app', '.wp-flow-steps button', /^Swap /],
-  ['the order of the apps', 'button', /^(Move .+|Use the suggested order)$/],
-  ['which apps start', '.wp-flow-steps [role="switch"]', /^(vPilot|Volanta|Active Sky|Microsoft Flight Simulator 2024|Example Tool)$/],
-  ['when an app starts and closes', '.wp-flow-step__panel :is([role="checkbox"], [id^="moment-"], [id^="options-"])', /^/],
-  ['start and close the apps', '.wp-flow-mains [role="switch"]', /^/],
-  ['which tools are used', '[role="checkbox"], [role="switch"]', /^Use /],
-  ['start an app that has changed', 'button', /^(Start|Don't start)$/],
-  ['your apps', '[aria-label="Your apps"] :is(button, [role="switch"])', /^/],
-  ['update wayPoint', 'button, a', /^(Update and restart|Restart|Check now|Open the download page)$/],
-  ['the window', '[aria-label="The window"] [role="switch"]', /^/],
-  ['the app in the sim\'s tablet', '[aria-label="In the sim\'s tablet"] button', /^/],
-  ['a file window', 'input[type="file"]', /^/],
+  ['reset', press('set.reset.open', 'set.reset.keep', 'set.reset.copy', 'set.reset.read')],
+  ['set, change or remove the PIN', press('set.pin.open', 'set.pin.set', 'set.pin.remove')],
+  ['a field for a new PIN', '.wl-pin-field input'],
+  ['the minutes until it locks', press('set.pin.lockAfter')],
+  ['the switch for phones', press('set.phone.on')],
+  ['sign out the phones', press('set.phone.signOut')],
+  ['the switch for backups', press('set.backup.on')],
+  ['the folder of the backups', press('set.backup.folder')],
+  ['use a backup', press('set.backup.use')],
+  ['the Flightradar24 key', `${press('acct.key.save')}, input[type="password"]:not(.wl-pin-field input)`],
+  ['remove the Flightradar24 key', press('acct.key.remove')],
+  ['the way to a new Flightradar24 key', press('more.key')],
+  ['add an app', press('flows.add.open', 'flows.add.list', 'flows.add.tab', 'flows.scan')],
+  ['forget an app', press('flows.app.forget')],
+  ['find an app', press('flows.add.browse')],
+  ['swap an app', press('flows.swap')],
+  ['the order of the apps', press('flows.move', 'flows.suggested')],
+  ['which apps start', press('flows.app.on')],
+  ['when an app starts and closes', press('flows.app.moment', 'flows.app.options', 'flows.app.close')],
+  ['which tools are used', press('plg.use.plugin')],
+  ['start an app that has changed', press('app.answer')],
+  ['your apps', press('plg.folder')],
+  ['update wayPoint', press('update.press', 'update.page')],
+  ['the window', press('set.window.onTop', 'set.window.keepAwake')],
+  ['the app in the sim\'s tablet', press('set.tablet.add', 'set.tablet.remove', 'set.tablet.folder', 'set.tablet.read')],
+  ['a file window', 'input[type="file"]'],
 ];
+/** Every other press that the map gives to the PC alone. */
+const REST = Object.keys(presses).filter((id) => presses[id].who === 'pc' && !PC.some(([, where]) => where.includes(`"${id}"`)));
 /** In the page: which of them are there. Hidden ones count. */
-const seen = `(${JSON.stringify(PC.map(([name, where, says]) => [name, where, says.source]))}).filter(([, where, says]) => [...document.querySelectorAll(where)]
-  .some((e) => new RegExp(says).test((e.getAttribute('aria-label') || e.textContent).trim().replace(/\\s+/g, ' ')))).map(([name]) => name)`;
-// The places of today's version that hold them.
-const HOLDS = /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
+const seen = `(${JSON.stringify([...PC, ...REST.map((id) => [id, press(id)])])}).filter(([, where]) => document.querySelector(where)).map(([name]) => name)`;
+// The places of the PC's version that hold them.
+const HOLDS = /^(first|flows|settings|look|around|missing|before|standing)\//;
 
 const KEY = 'example-fr24-key-good-0001';
 const digits = () => Array.from({ length: 8 }, () => randomInt(10)).join('');
@@ -67,7 +72,19 @@ const say = (ok, name, problems = []) => {
 };
 
 const program = await startProgram({ exe: opt('exe') });
-const tablet = `${program.url}tablet/`;
+const base = `${program.url}tablet/`;
+/** Where the lock has the field, its keys and its word, and what the page is known by. */
+const LOCK = { field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' };
+/** What no place has open: two weather apps to choose from, and the third way to an app. */
+const MORE = {
+  'flows, two weather apps': () => {
+    const held = pageViews.flows.app(), view = held.answers.setup;
+    view.apps.groups[0].apps.push({ id: 'wx-2', name: 'Example Clouds', tool: false, on: false, moment: 'beforeSim', close: false, state: 'notRunning' });
+    change(view, 'wx', { control: { kind: 'swap', on: true, enabled: true } });
+    return { ...held, presses: [...held.presses.slice(0, 2), '[data-opens="wx"]'], to: undefined };
+  },
+  'flows, Browse': () => { const held = pageViews.flows.add(); return { ...held, presses: [...held.presses, { press: '[data-press="flows.add.tab"]', text: 'Browse' }] }; },
+};
 const post = async (path, body, token) => {
   const answer = await fetch(`${program.url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { 'X-WayPoint-Token': token }) }, body: JSON.stringify(body) });
   if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
@@ -96,10 +113,6 @@ async function listen(page) {
   return { answers, all: async () => { await Promise.all(reads); return answers; } };
 }
 
-const drawn = `!!document.querySelector('main h1')`;
-const pin = `!!document.querySelector('#unlock-pin')`;
-const opened = `${drawn} && !${pin}`;
-
 try {
   // --- What belongs to the PC. The program holds a key by now, and no answer may.
   const { version } = JSON.parse(await read('api/setup'));
@@ -110,18 +123,19 @@ try {
     await page.size(1392, 814, false);
     let told = 0, unread = 0;
     const holding = [];
+    // The pages are held, but for the live ones: what those read is what the program answers.
+    const pages = only?.[0] !== 'none' ? await linePlaces(page, program, { only }) : null, inTablet = pages?.places.filter(([n]) => !(n in PC_ONLY)) ?? [];
     const walk = async (address, reach) => {
       page.url = address;
-      await page.go(address);
-      await page.until(drawn, 'the page');
-      await sleep(200);
       await reach(page);
       await sleep(300);
       return page.evaluate(seen);
     };
-    for (const [name, reach] of chosen(only, true)) {
+    // The lock itself has a field for the PIN there.
+    const unlocks = (name) => name === 'lock' || name.startsWith('lock/');
+    for (const [name, reach] of inTablet) {
       try {
-        const there = await walk(tablet, reach);
+        const there = (await walk(base, reach)).filter((w) => !(unlocks(name) && w === 'a field for a new PIN'));
         say(!there.length, `${name}: nothing that belongs to the PC`, there);
         for (const { path, text } of (await all()).splice(0)) {
           if (text === null) unread++;
@@ -132,13 +146,21 @@ try {
       } catch (e) { say(false, name, [e.message]); }
     }
     if (told) say(!holding.length, `no answer the tablet's page read holds the Flightradar24 key: ${told} answers, ${unread} that Edge no longer had`, [...new Set(holding)]);
-    const today = new Set();
-    const holds = chosen(only).filter(([n]) => HOLDS.test(n));
-    for (const [name, reach] of holds) {
-      try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
+    const onPc = new Set();
+    if (pages) {
+      await walk(base, pages.one('cruise/flying'));
+      await page.evaluate(`{ const b = document.createElement('button'); b.dataset.press = 'set.reset.open'; document.querySelector('main').append(b); }`);
+      say((await page.evaluate(seen)).includes('reset'), 'planted, and found: a press of the PC in the tablet');
     }
-    if (holds.length === chosen().filter(([n]) => HOLDS.test(n)).length) say(today.size === PC.length, `the same look finds all ${PC.length} in today's version`, PC.map(([n]) => n).filter((n) => !today.has(n)).map((n) => `not found: ${n}`));
-    else console.log(`today's version has there: ${[...today].join(', ') || 'none'}`);
+    const every = pages?.places ?? [], holds = every.filter(([n]) => HOLDS.test(n));
+    for (const [name, reach] of holds) {
+      try { (await walk(program.url, reach)).forEach((w) => onPc.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
+    }
+    if (pages) for (const [name, make] of Object.entries(MORE)) try { (await walk(program.url, pages.held(make))).forEach((w) => onPc.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
+    const missing = PC.map(([n]) => n).filter((n) => !onPc.has(n));
+    if (!only) say(!missing.length, `the same look finds all ${PC.length} in the PC's version`, missing.map((n) => `not found: ${n}`));
+    else console.log(`the PC's version has there: ${[...onPc].join(', ') || 'none'}`);
+    console.log(`of the other ${REST.length} presses of the PC, not drawn in any place looked at: ${REST.filter((id) => !onPc.has(id)).join(', ') || 'none'}`);
     answers.length = 0;
   } finally { await stop(); }
 
@@ -147,6 +169,8 @@ try {
   const { flight } = JSON.parse(await read('api/state', own));
   const values = Object.values(flight.values).map((v) => v.value).filter((v) => typeof v === 'string' && v.length > 3 && !['vatsim', 'offline'].includes(v));
   const secrets = [...new Set([flight.start?.from, flight.start?.to, ...values.map((v) => /T(\d\d:\d\d):/.exec(v)?.[1] ?? v)].filter(Boolean))];
+
+  const { field, keys, error, heading } = LOCK, tablet = base, drawn = `!!document.querySelector('${heading}')`, pin = `!!document.querySelector('${field}')`, opened = `${drawn} && !${pin}`;
 
   // Another address, with the tablet's version in a frame, as the sim's toolbar has it.
   const parent = createServer((_, answer) => answer.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>frame</title>
@@ -167,7 +191,7 @@ try {
     await p.send('Log.enable');
     await letIn();
     await p.size(1392, 814, false);
-    const typed = `document.querySelector('#unlock-pin').value.length`;
+    const typed = `document.querySelector('${field}').value.length`;
 
     await p.go(outer);
     await until(pin, 'the lock in the frame');
@@ -177,7 +201,7 @@ try {
     // It asks again and again whether it is still locked.
     await sleep(3000);
     const before = (await all()).splice(0);
-    const free = (a) => a.status === 401 || a.url.startsWith(outer) || a.path === '/api/lock' || a.url.startsWith(tablet);
+    const free = (a) => a.status === 401 || a.url.startsWith(outer) || a.path === '/api/lock' || a.url.startsWith(base);
     const open = before.filter((a) => !free(a)).map((a) => `${a.path} answered ${a.status}`);
     say(before.length > 0 && !open.length, `locked: each of ${before.length} answers says "locked" or is one that is open`, open);
     const page = await inside('document.documentElement.outerHTML + document.body.innerText');
@@ -189,9 +213,9 @@ try {
     await press('9');
     const still = await inside(typed);
     await press('Unlock');
-    await until(`document.querySelector('#unlock-error').textContent !== ''`, 'the word on a wrong PIN');
+    await until(`document.querySelector('${error}').textContent !== ''`, 'the word on a wrong PIN');
     say(eight === 8 && still === 8 && await inside(pin), 'eight digits fit, and a wrong PIN opens nothing', [`${eight}, ${still}`]);
-    await until(`[...document.querySelectorAll('.tablet-keys button')].every((b) => !b.disabled)`, 'the keys');
+    await until(`[...document.querySelectorAll('${keys}')].every((b) => !b.disabled)`, 'the keys');
     await press('Clear');
     for (const d of `${PIN.slice(0, 7)}`) await press(d);
     await press('0');
@@ -219,13 +243,13 @@ try {
     await p.size(1392, 814, false);
     await p.go(tablet);
     await p.until(pin, 'the lock');
-    for (const d of PIN) await p.evaluate(`[...document.querySelectorAll('.tablet-keys button')].find((b) => b.textContent === '${d}').click()`);
+    for (const d of PIN) await p.evaluate(`[...document.querySelectorAll('${keys}')].find((b) => b.textContent === '${d}').click()`);
     await p.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unlock').click()`);
     await p.until(opened, 'the page');
     await sleep(1000);
     const kept = await p.evaluate(`(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookie: document.cookie, name: window.name, address: location.search + location.hash, bases: (await indexedDB.databases()).length }))()`);
     const { cookies } = await p.send('Network.getCookies', { urls: [program.url] });
-    say(JSON.stringify(kept) === '{"local":[],"session":[],"cookie":"","name":"","address":"","bases":0}' && !cookies.length, 'unlocked, the page keeps nothing: no storage, no cookie', [JSON.stringify(kept), ...cookies.map((c) => c.name)]);
+    say(JSON.stringify(kept) === '{"local":[],"session":[],"cookie":"","name":"","address":"' + new URL(tablet).search + '","bases":0}' && !cookies.length, 'unlocked, the page keeps nothing: no storage, no cookie', [JSON.stringify(kept), ...cookies.map((c) => c.name)]);
     await p.go(tablet);
     await p.until(`${pin} || ${drawn}`, 'the page again');
     await sleep(500);

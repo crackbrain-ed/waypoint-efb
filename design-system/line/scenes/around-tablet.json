@@ -1,0 +1,67 @@
+{
+ "question": {
+  "kind": "dialog",
+  "title": "Open on the PC?",
+  "inside": [
+   "This opens on your PC's screen. It can cover the sim."
+  ],
+  "answers": [
+   {
+    "text": "Not now",
+    "press": "pc.notNow"
+   },
+   {
+    "text": "Open on the PC",
+    "press": "pc.open",
+    "main": true
+   }
+  ]
+ },
+ "report-tablet": {
+  "kind": "dialog",
+  "title": "Report a problem",
+  "inside": [
+   [
+    "div",
+    {
+     "class": "wl-page-around__report"
+    },
+    [
+     [
+      "p",
+      {},
+      [
+       "You write it on GitHub, in your PC's browser. The form opens empty."
+      ]
+     ],
+     [
+      "p",
+      {},
+      [
+       "To have wayPoint fill in its details, open Settings, wayPoint on the PC."
+      ]
+     ],
+     [
+      "p",
+      {},
+      [
+       "You need a GitHub account. Issues are public: anyone can read them."
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Close",
+    "press": "report.close"
+   },
+   {
+    "text": "Open on GitHub",
+    "press": "report.site",
+    "icon": "external",
+    "main": true
+   }
+  ]
+ }
+}

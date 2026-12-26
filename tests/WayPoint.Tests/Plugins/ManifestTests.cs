@@ -186,13 +186,13 @@ public sealed class ManifestTests
     }
 
     [Fact]
-    public void Icons_and_tints_are_the_design_system_s()
+    public void Icons_are_the_design_system_s_and_the_tints_are_ten()
     {
         var design = Path.Combine(PluginScanTests.Root(), "design-system");
-        var icons = File.ReadAllText(Path.Combine(design, "icons.js"));
+        var icons = File.ReadAllText(Path.Combine(design, "line", "icons.js"));
         Assert.All(ManifestCheck.Icons, i => Assert.Matches($"(?m)^\\s*\"?{i}\"?:", icons));
-        var tints = Regex.Matches(File.ReadAllText(Path.Combine(design, "tokens.css")), @"--color-tint-([a-z]+)-bg\s*:").Select(m => m.Groups[1].Value).Distinct();
-        Assert.Equal(tints.Order(), ManifestCheck.Tints.Order());
+        // A plugin still names one; the page draws its icons without a tint.
+        Assert.Equal(["azure", "copper", "cyan", "indigo", "olive", "plum", "rose", "sand", "slate", "teal"], ManifestCheck.Tints.Order());
     }
 
     private static readonly Type[] Unchangeable =

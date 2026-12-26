@@ -50,6 +50,8 @@ public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, Fi
 {
     /// <summary>For an answer from a reading made before: the time that one was asked at. Null when it was read just now.</summary>
     public DateTimeOffset? KeptFrom { get; init; }
+    /// <summary>A station may be online that is not in the list, because it could not be read. Then nobody is said to be missing anywhere.</summary>
+    public bool StationsMissing { get; init; }
 }
 
 /// <summary>Where a station is.</summary>
@@ -58,7 +60,11 @@ public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, Fi
 /// <param name="Airport">The airport it serves; null when it serves none, or that can't be told.</param>
 /// <param name="Outlines">Its area, all heights together; empty when that is not known.</param>
 /// <param name="Near">Without an outline: the areas it is likely near.</param>
-public sealed record StationPlace(string Station, string? Called, string? Airport, ImmutableList<Outline> Outlines, ImmutableList<Outline> Near);
+public sealed record StationPlace(string Station, string? Called, string? Airport, ImmutableList<Outline> Outlines, ImmutableList<Outline> Near)
+{
+    /// <summary>With neither outlines nor areas near: those whose names begin like its own. A hint and no more: it may be anywhere.</summary>
+    public ImmutableList<Outline> Alike { get; init; } = [];
+}
 
 /// <summary>Who an ATIS is for.</summary>
 public enum AtisFor { Both, Departure, Arrival }
@@ -111,6 +117,12 @@ public interface IFlyingNetwork : IRole
     /// <summary>Where these stations are. Nothing is asked outside for it. One it says nothing of has no place that is known.</summary>
     Task<Answer<ImmutableList<StationPlace>>> PlacesAsync(ImmutableList<NetworkStation> stations, CancellationToken ct) =>
         Answer.NoneAsync<ImmutableList<StationPlace>>();
+
+    /// <summary>
+    /// The areas of all its centres, online or not. Nothing is asked outside for it. Only in one of them can it be told that nobody
+    /// is online; without them that is never said.
+    /// </summary>
+    Task<Answer<ImmutableList<Outline>>> AreasAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<Outline>>();
 
     /// <summary>Every ATIS that is on.</summary>
     Task<Answer<ImmutableList<NetworkAtis>>> AtisAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<NetworkAtis>>();

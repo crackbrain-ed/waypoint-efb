@@ -1,0 +1,23 @@
+import missing from '../../../../../../design-system/line/scenes/missing.json';
+import { keptSizes } from '../keptSizes.ts';
+import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
+
+/** A flight where something is missing: no sim, a silent sim, a stage nobody can tell, a flight that is not saved, alone, in a time away and with a controller's call as well, and a fuel that can't be read. */
+const all = missing as unknown as Record<string, Drawn>;
+export const views = ['nosim', 'silent', 'untold', 'unsavedAway', 'unsavedCalled', 'unsaved', 'nofuel'];
+export const kept = keptSizes.missing;
+
+export default function Scene({ view = 'nosim' }: { view?: string }) {
+  return <StagePage drawn={all[view]} />;
+}
+/** Three questions at once have no room on a phone: the rest is reached by scrolling, and every press stands on the first screen. */
+export function check(view = 'nosim'): string[] {
+  const wrong = checkStage();
+  if (view !== 'unsavedCalled' || innerWidth > 700) return wrong;
+  const stage = document.querySelector('.wl-app-shell__stage')!, foot = document.querySelector('.wl-app-shell__foot')!, box = stage.getBoundingClientRect();
+  for (const b of document.querySelectorAll('.wl-app-shell__ask [data-press]')) if (b.getBoundingClientRect().bottom > box.bottom) wrong.push(`"${b.textContent}" is not on the first screen`);
+  stage.scrollTop = 1e6;
+  if (foot.getBoundingClientRect().bottom > box.bottom + 0.5) wrong.push('the end is not reached');
+  stage.scrollTop = 0;
+  return wrong.filter((w) => !/^\d+ px are cut off$/.test(w));
+}

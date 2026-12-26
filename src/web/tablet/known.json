@@ -1,5 +1,5 @@
 {
-  "about": "What the tablet's browser of 2017 knows. The conversion (convert.mjs) and the check (check.mjs) both read it. Each group says where its names are from: \"seen in the sim\" with the date, or \"likely\" with the reason.",
+  "about": "What the tablet's browser of 2017 knows. The conversion (convert.mjs) and the check (check.mjs) both read it. Each group says where its names are from: \"seen in the sim\" with the date, or \"likely\" with the reason. The lists are what that browser knows, not exceptions: a name stays when no page uses it today. The only exceptions are script.exceptions; one that nothing uses any more fails the build.",
   "styles": {
     "properties": [
       {
@@ -9,6 +9,14 @@
       {
         "source": "likely not known: newer than that browser; it only colours the browser's own controls",
         "names": "color-scheme"
+      },
+      {
+        "source": "likely known, but not surely: it came into browsers in the year of that one; it only says how a text is drawn while its font file is on the way, the tablet's font files come from the PC itself, and a browser that doesn't know it leaves it out",
+        "names": "font-display"
+      },
+      {
+        "source": "likely: twenty years older than that browser; no page has used them in the sim yet",
+        "names": "clear float"
       },
       {
         "source": "likely: older than that browser (2017); the trial's page did not have it",
@@ -32,7 +40,7 @@
     "dropped": [
       {
         "source": "likely not known: newer than that browser; no layout depends on it, so the conversion leaves it out",
-        "names": "accent-color -moz-text-size-adjust overscroll-behavior text-decoration-thickness text-underline-offset text-wrap"
+        "names": "accent-color -moz-text-size-adjust overscroll-behavior scroll-margin-bottom text-decoration-thickness text-underline-offset text-wrap"
       }
     ],
     "functions": [
@@ -146,12 +154,20 @@
         "names": "Array Boolean DOMRect Date Error ErrorEvent Event FormData HTMLElement JSON Math NaN Node Number Object Reflect RegExp String TypeError URL WeakMap WeakSet addEventListener btoa clearInterval clearTimeout clipboardData console devicePixelRatio dispatchEvent document encodeURIComponent event getComputedStyle innerHeight isNaN location navigator performance removeEventListener requestAnimationFrame scrollTo scrollX scrollY setInterval setTimeout undefined window"
       },
       {
+        "source": "likely: older than that browser (2017); the look settings read how light a picture is with it, and where it fails the page takes the worst",
+        "names": "Image"
+      },
+      {
         "source": "likely: older than that browser (2017), used by the filler and the helper",
         "names": "CSS Document Element FileReader Function Infinity MediaQueryList MouseEvent RangeError parseFloat"
       },
       {
         "source": "likely: wayPoint sets it itself",
-        "names": "tabletHelper wpAppIcons wpIcons wpSkylines"
+        "names": "tabletHelper wlAppIcons wlIcons wpSkylines"
+      },
+      {
+        "source": "likely: it came with requestAnimationFrame, which ran there; in the tablet the line stands still and drops no frame",
+        "names": "cancelAnimationFrame"
       }
     ],
     "lacks": [
@@ -181,11 +197,6 @@
       }
     ],
     "exceptions": [
-      {
-        "name": "visualViewport",
-        "uses": 1,
-        "source": "read once, and looked at before it is used"
-      },
       {
         "name": ".animate",
         "uses": 4,

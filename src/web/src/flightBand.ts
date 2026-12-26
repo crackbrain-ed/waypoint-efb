@@ -3,7 +3,8 @@
 import { screenStage, type ScreenStage } from './flightScreen.ts';
 import { delayText } from './plan.ts';
 import type { PlanTimes, Snapshot, StageId } from './state.ts';
-import { durationText, formatNumber, hasPlan, waitingForFlight } from './viewModel.ts';
+import { hasPlan, waitingForFlight } from './viewModel.ts';
+import { durationText, formatNumber } from './wire/format.ts';
 
 const MINUTE = 60000;
 

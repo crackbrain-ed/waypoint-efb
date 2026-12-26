@@ -32,6 +32,7 @@ internal static class SetupAnswers
         SetupResult.WallpapersFull => Failure(409, "wallpapers-full", "You have six pictures. Remove one to add another."),
         SetupResult.PictureNotRemoved => Failure(503, "picture-not-removed", "wayPoint can't delete that picture now. Try again."),
         SetupResult.BadValue => Failure(400, "bad-value", "That can't be saved there. Nothing was changed."),
+        SetupResult.BadName => Failure(400, "bad-name", $"A name has at most {WayPoint.Core.Setup.PilotName.Longest} letters, and none of < > & \" `. Nothing was changed."),
         SetupResult.SetupChanged => Failure(409, "setup-changed",
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
         _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),

@@ -1,0 +1,132 @@
+// The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
+import type { EventsView } from '../events.ts';
+import type { AltimeterSetting, AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
+import { airportViews } from './airportViews.ts';
+import { awayViews } from './awayViews.ts';
+import { quiet } from './beforeViews.ts';
+import { dispatchViews } from './dispatchViews.ts';
+import { carriedViews } from './carriedViews.ts';
+import { flightEvents } from './eventsViews.ts';
+import { footViews, type Modes } from './footViews.ts';
+import { missingViews } from './missingViews.ts';
+import { load } from './snapshots.ts';
+import { startingViews } from './startingViews.ts';
+
+function pause(s: Snapshot): Snapshot {
+  s.sim.state = 'paused';
+  // Read 2 minutes and a half ago.
+  s.sim.since = s.sim.lastSampleAt = new Date(Date.parse(s.now) - 150000).toISOString();
+  for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') Object.assign(v, { state: 'stale', at: s.sim.lastSampleAt });
+  return s;
+}
+function offRoute(s: Snapshot): Snapshot {
+  s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  return s;
+}
+/** Landed with a G, which the example flight does not have. */
+function landed(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.figures.touchdown!, { g: 1.24, word: 'good', gReason: null, limit: { g: 1.75, source: 'Example', quality: 'general', general: true } });
+  return s;
+}
+/** The aircraft has just reached the turbulence. */
+function rough(s: Snapshot): Snapshot {
+  s.flight!.warning = { kind: 'turbulence', near: 'XAAAE', fromNm: -4, toNm: 16, text: 'Severe turbulence' };
+  return s;
+}
+/** What the altimeter is set to, as the core tells it. */
+export function setting(s: Snapshot, a: Partial<AltimeterSetting>): Snapshot {
+  s.flight!.altimeter = { hpa: 1013, kind: 'qnh', wrong: null, qnhHpa: 1013, qnhInHg: null, ...a };
+  return s;
+}
+/** Back in the climb from the approach: the core moves the climb to the end of its stages. */
+export function around(s: Snapshot): Snapshot {
+  s.stage.id = 'climb';
+  s.flight!.stages = [...s.flight!.stages.filter((e) => e.id !== 'climb'), { id: 'climb', at: s.now, repeat: true }];
+  Object.assign(s.values!.verticalSpeed!, { value: 2100 });
+  return s;
+}
+const station = (callsign: string, name: string, frequency: string, distanceNm: number | null = null, minutes: number | null = null): AtcRow => ({ callsign, name, frequency, distanceNm, minutes, atArrival: callsign.startsWith('XEXB') });
+const span = (kind: AtcSpan['kind'], fromNm: number, toNm: number, of?: AtcRow): AtcSpan => ({ kind, fromNm, toNm, here: fromNm === 0, callsign: of?.callsign ?? null, name: of?.name ?? null, frequency: of?.frequency ?? null });
+export const control = station('XEXC_CTR', 'Example Control', '126.700');
+/** Invented stations on the route: Control where the aircraft is, then nobody, then the arrival's Approach and Tower. `far`: so many miles of Control. */
+export function stations(s: Snapshot, far = 0.42): Snapshot {
+  const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = (share: number) => Math.round(toGo * share * 10) / 10;
+  const approach = station('XEXB_APP', 'XEXB Approach', '124.200', at(0.65), 9), tower = station('XEXB_TWR', 'XEXB Tower', '122.100', at(0.93), 14);
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [control], next: [approach, tower], nearUnplaced: [], spans: [
+    span('station', 0, at(far), control), span('noneSeen', at(far), at(0.65)), span('station', at(0.65), toGo, approach), span('station', at(0.93), toGo, tower),
+  ] };
+  return s;
+}
+/** Every station of the pinned answers has an invented name. */
+const only = (s: Snapshot): Snapshot => {
+  const toGo = (s.flight!.place as { toGoNm?: number } | null)?.toGoNm ?? 0;
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [control], next: [], nearUnplaced: [], spans: toGo > 0 ? [span('station', 0, toGo, control)] : [] };
+  return s;
+};
+const online = () => stations(load('vatsim-cruise'));
+export function calling(s: Snapshot, message: Partial<AtcMessage> = {}): Snapshot {
+  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXC_CTR', frequency: '126.700', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 126.700 please.', ...message }];
+  return s;
+}
+export function droppedOut(s: Snapshot): Snapshot {
+  const since = new Date(Date.parse(s.now) - 60000).toISOString();
+  Object.assign(s.flight!, { offSince: since, canStepAway: undefined, away: { ...load('vatsim-away' as Parameters<typeof load>[0]).flight!.away!, since, callsign: 'XAMPLE1', type: 'XTWN', unasked: true, ifGone: 'files', fileByHand: false } });
+  Object.assign(s.flight!.network!, { state: 'notConnected', canTrack: undefined });
+  return s;
+}
+/** Out of Control's sector, and before the next one. */
+function between(s: Snapshot): Snapshot {
+  const { spans, next } = s.flight!.atc!, rest = spans.slice(2);
+  Object.assign(s.flight!.atc!, { here: [], next, spans: [span('noneSeen', 0, rest[0].fromNm), ...rest] });
+  return s;
+}
+/** The network's data can't be read. */
+function unseen(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.network!, { state: 'unknown', why: "VATSIM's data can't be read.", canTrack: undefined });
+  s.flight!.atc = { state: 'cantTell', why: "VATSIM's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  return s;
+}
+/** The departure has a Ground and a Tower. */
+function grounded(s: Snapshot): Snapshot {
+  s.flight!.network!.departure.online = [{ name: 'XEXA Tower', frequency: '120.500' }, { name: 'XEXA Ground', frequency: '121.900' }];
+  return s;
+}
+/** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
+function leaving(s: Snapshot): Snapshot {
+  const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.2 * 10) / 10, tower = station('XEXA_TWR', 'XEXA Tower', '120.500');
+  s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [], next: [{ ...control, distanceNm: at, minutes: null }], nearUnplaced: [], spans: [span('station', 0, at, tower), span('station', at, toGo, control)] };
+  return grounded(s);
+}
+/** What the core says, whether it is lost, and how the pilot has the weather of each airport told. */
+type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
+export const stageViews = {
+  cruise: {
+    flying: () => [online(), false], paused: () => [pause(online()), false], lost: () => [online(), true],
+    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
+  },
+  stages: {
+    stand: () => [load('plan-loading'), false], taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
+    descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
+    warned: () => [rough(stations(load('vatsim-descent'))), false],
+    altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],
+    // The longest words beside a small level.
+    inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
+    around: () => [around(setting(only(load('vatsim-approach')), {})), false],
+  },
+  dispatch: dispatchViews, starting: startingViews, carried: carriedViews(online),
+  // Who is online, and what comes from there.
+  atc: {
+    call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
+    unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
+  },
+  missing: missingViews(online),
+  away: awayViews,
+  light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
+  // The airports, with the invented stations on the way.
+  foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),
+} satisfies Record<string, Views>;
+
+/** The scenes with an event at each airport. The others have none, so that both are kept. */
+const WITH_EVENTS = ['cruise', 'stages', 'dispatch'];
+/** What the core holds of the events in a scene, by the clock of its flight. */
+export const eventsOf = (scene: string, s: Snapshot): EventsView => ({ ...(WITH_EVENTS.includes(scene) ? flightEvents() : quiet), now: s.now });

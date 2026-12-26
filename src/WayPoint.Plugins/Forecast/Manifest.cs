@@ -14,9 +14,10 @@ public sealed class ForecastPlugin : IPlugin, IForecast
 
     private IPluginHost? _host;
 
-    public PluginManifest Manifest { get; } = new("forecast", "Forecast", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "cloud", "slate",
+    public PluginManifest Manifest { get; } = new("forecast", "Forecast", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "cloud", "slate",
         "The forecast and the warnings, from aviationweather.gov.")
     {
+        WhenOff = "No forecast at the arrival. The reports stay.",
         Capabilities = [Capability.OutsideHttp],
         // Three reads a flight at its plan, and three at the top of descent.
         Sites = [new("RealWeather", Host, TimeSpan.FromSeconds(1), 24, 96, "read the forecast", "read") { Hosts = [Host], LongestAnswer = 4 * 1024 * 1024 }],

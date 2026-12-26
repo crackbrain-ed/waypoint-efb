@@ -57,7 +57,7 @@ public sealed partial class FlightSession
     }
 
     private ClientShown? ClientSaid(string flightId) => _client is { } h && h.FlightId == flightId && (ConnectsForMe || h is { Unfollowed: true, MayStillConnect: true })
-        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
+        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) { ConnectAt = h.At(true), DisconnectAt = h.At(false) } : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked the client yet.</summary>
     private string? TakenCallsign(StoredFlight flight, PlanFlow plan, DateTimeOffset now) =>
@@ -109,7 +109,9 @@ public sealed partial class FlightSession
         if (_connectsYet is { } late && ClientHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
         if (ClientTakenOff && _away.Send is not null) AwayByHand();
-        if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
+        var command = AwayTurn(link, now);
+        NoteStretch(link, now);
+        if (command is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
             // The switch went off: an ask raised for the countdown, or for what cut it, goes.
@@ -121,7 +123,7 @@ public sealed partial class FlightSession
             return null;
         }
         var facts = ClientFactsNow(flight, plan, now, screenSeen, link);
-        var command = handling.Step(facts, at);
+        command = handling.Step(facts, at);
         ClientAsks(handling, plan, facts, now);
         if (command is null) return null;
         if (!ClientUsed(flight, command.Connect, now))

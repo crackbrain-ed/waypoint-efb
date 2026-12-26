@@ -2,7 +2,7 @@
 // could not be read stays in the report's own words. What comes from outside is text and stays text.
 import type { AirportWeather, WeatherReport } from './state.ts';
 import { toolOf } from './tools.ts';
-import { degreesText, formatNumber, formatTime } from './viewModel.ts';
+import { degreesText, formatNumber, formatTime } from './wire/format.ts';
 
 const SIDES = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 export const sideOf = (deg: number) => SIDES[Math.round((((deg % 360) + 360) % 360) / 45) % 8];

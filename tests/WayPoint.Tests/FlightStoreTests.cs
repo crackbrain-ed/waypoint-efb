@@ -990,4 +990,47 @@ public sealed class FlightStoreTests : IDisposable
         }
         Assert.Equal(["a", "c"], store.TwinsAwaitingFull(At(0).AddDays(-30)));
     }
+
+    private static readonly WayPoint.Core.NetworkClient.AwayRecord Last = new(At(100), "XAMPLE1", "XTWN", null, "4021", new("XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB XAAAC"), false)
+        { GoneAt = At(101), BackAt = At(200), EndedAt = At(230) };
+
+    [Fact]
+    public void A_flight_file_from_before_the_stretches_opens_without_one_and_keeps_its_last_time_away()
+    {
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            var flight = Flight();
+            flight.State.Away = Last;
+            flight.State.Aways = [new(At(10), At(20), 0.1, 0.2)];
+            store.Save(Batch(flight, 0));
+        }
+        using (var connection = new SqliteConnection($"Data Source={_folder.Db};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE flights SET detector_state = json_remove(detector_state, '$.Aways')";
+            Assert.Equal(1, command.ExecuteNonQuery());
+        }
+        using var again = FlightStore.Open(_folder.Db);
+        var state = again.LoadUnfinished()!.State;
+        Assert.Empty(state.Aways);
+        Assert.Equal(Last, state.Away);
+    }
+
+    /// <summary>What a wayPoint without the list reads of the file: everything but the list, as it was.</summary>
+    [Fact]
+    public void The_stretches_stand_beside_the_last_time_away_and_change_nothing_of_it()
+    {
+        SavedState with = new() { Away = Last, Aways = [new(At(10), At(20), 0.1, 0.2), new(At(101), null, 0.4, null, true)] };
+        var (one, other) = (JsonSerializer.SerializeToNode(with)!.AsObject(), JsonSerializer.SerializeToNode(new SavedState { Away = Last })!.AsObject());
+        Assert.True(one.Remove("Aways") && other.Remove("Aways"));
+        Assert.True(JsonNode.DeepEquals(one, other));
+
+        using var store = FlightStore.Open(_folder.Db);
+        var flight = Flight();
+        flight.State = with;
+        store.Save(Batch(flight, 0));
+        Assert.Equal(with.Aways, store.LoadUnfinished()!.State.Aways);
+        Assert.Equal(Last, store.LoadUnfinished()!.State.Away);
+    }
 }

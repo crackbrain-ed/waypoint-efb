@@ -19,7 +19,7 @@ const KEPT = new Set([...PRODUCTS, 'wayPoint', 'MSFS', 'Windows', 'GitHub', 'ATC
 /** Read out of the list by hand. Each goes in any case. */
 const DROP = [
   // First names and surnames.
-  'amber', 'cut', 'mark', 'most', 'reg', 'said', 'sun', 'tod', 'violet',
+  'amber', 'august', 'cut', 'fear', 'mark', 'most', 'reg', 'said', 'sun', 'tod', 'violet',
   // Parts of airlines' names.
   'blue', 'green', 'universal',
   // Companies a pilot's account may be with.

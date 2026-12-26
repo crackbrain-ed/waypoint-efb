@@ -1,0 +1,35 @@
+/* Layout only: the tabs, the parts of a tab under each other, the flights and the history, and the twelve columns of Insights. */
+@layer wl-pages {
+  .wl-page-logbook__tabs { padding-bottom: var(--wl-space-6); }
+  .wl-page-logbook__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }
+  .wl-page-logbook__group { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--wl-space-4); }
+  .wl-page-logbook__wide-row { justify-self: stretch; }
+  /* The sentence stands beside the figure, on its line. */
+  .wl-page-logbook__lead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--wl-space-3) var(--wl-space-12); justify-self: stretch; }
+  .wl-page-logbook__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); justify-self: stretch; color: var(--wl-color-muted); }
+  .wl-page-logbook__title { color: var(--wl-color-text); font: var(--wl-type-lead-strong); }
+  .wl-page-logbook__text { max-width: var(--wl-size-row); }
+  .wl-page-logbook__facts { display: grid; grid-template-columns: repeat(4, auto); align-items: baseline; gap: var(--wl-space-4) var(--wl-space-8); }
+  .wl-page-logbook__fact { min-width: 0; }
+  /* The figures of several parts, one under the other, in the same columns. */
+  .wl-page-logbook__facts[data-even] { grid-template-columns: repeat(auto-fill, minmax(calc(var(--wl-size-hit) * 4), 1fr)); align-items: start; }
+  .wl-page-logbook__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-5); }
+  .wl-page-logbook__reading { display: grid; grid-template-columns: auto auto; align-items: center; gap: var(--wl-space-4); }
+  .wl-page-logbook__quiet { color: var(--wl-color-muted); }
+  /* The bars that wait for the flights, in the columns of the list: a share of the row each, so none is wider than its place. */
+  .wl-page-logbook__wait { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-logbook__bar { height: var(--wl-space-3); border-radius: var(--wl-radius-s); background: var(--wl-color-raised); }
+
+  .wl-page-logbook { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--wl-space-12); }
+  .wl-page-logbook__all { grid-column: 1 / -1; }
+  .wl-page-logbook__wide { grid-column: span 7; }
+  .wl-page-logbook__narrow { grid-column: span 5; }
+  @media (max-width: 1000px) { .wl-page-logbook { grid-template-columns: minmax(0, 1fr); } .wl-page-logbook__wide, .wl-page-logbook__narrow { grid-column: 1 / -1; } }
+  @media (max-width: 700px) {
+    .wl-page-logbook__tabs { padding-bottom: var(--wl-space-4); }
+    .wl-page-logbook__part { gap: var(--wl-space-8); }
+    .wl-page-logbook__lead { grid-template-columns: minmax(0, 1fr); }
+    .wl-page-logbook__facts, .wl-page-logbook__facts[data-even] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wl-page-logbook__presses { grid-auto-flow: row; justify-items: start; gap: var(--wl-space-2); }
+  }
+}

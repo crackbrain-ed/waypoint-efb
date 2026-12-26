@@ -75,7 +75,11 @@
         "fuelKg": 3321.276595744681,
         "windFromDeg": 250,
         "windSpeedKt": 10,
-        "peakG": null
+        "peakG": null,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded",
+        "limit": null
       },
       "fuelUsedKg": null
     },
@@ -1774,7 +1778,10 @@
         },
         "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
         "why": null,
-        "differs": null
+        "differs": null,
+        "acrossKt": 8,
+        "acrossSide": "right",
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -1837,7 +1844,11 @@
         },
         "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
         "why": null,
-        "differs": null
+        "differs": null,
+        "acrossKt": 10,
+        "acrossGustKt": 19,
+        "acrossSide": "left",
+        "zone": -120
       }
     },
     "flow": [
@@ -1849,6 +1860,13 @@
       "vpilot"
     ],
     "quiet": true,
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    },
     "atc": {
       "state": "ok",
       "why": null,
@@ -1864,7 +1882,18 @@
         }
       ],
       "next": [],
-      "nearUnplaced": []
+      "nearUnplaced": [],
+      "spans": [
+        {
+          "kind": "station",
+          "fromNm": 0,
+          "toNm": 0.49182259120431127,
+          "here": true,
+          "callsign": "SUEO_FSS",
+          "name": "Montevideo",
+          "frequency": "126.700"
+        }
+      ]
     }
   },
   "values": {
@@ -1975,6 +2004,18 @@
       "state": "ok",
       "at": "2026-01-10T10:45:00\u002B00:00",
       "reason": null
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:45:00\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:44:00\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:45:00\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {
@@ -2050,6 +2091,68 @@
     {
       "id": "simbrief",
       "state": "planRead"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
     }
   ]
 }

@@ -1,0 +1,15 @@
+/* Banner: One line across the page about wayPoint itself. */
+@layer wl-components {
+  .wl-banner { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: var(--wl-space-1) var(--wl-space-page); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); background: var(--wl-color-panel); }
+  .wl-banner__text { flex: 1; min-width: 0; }
+  .wl-banner__count { white-space: pre; }
+  .wl-banner__actions { display: flex; flex: none; gap: var(--wl-space-5); }
+  .wl-banner[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-banner--panel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--wl-space-2); padding: var(--wl-space-1) var(--wl-space-3); border-bottom: 0; background: none; }
+  .wl-banner--panel .wl-banner__actions { grid-column: 2; justify-self: start; }
+  /* On a phone its presses stand under the words. */
+  @media (max-width: 700px) {
+    .wl-banner { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--wl-space-2); }
+    .wl-banner__actions { grid-column: 2; gap: var(--wl-space-5); }
+  }
+}

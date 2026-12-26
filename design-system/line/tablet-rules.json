@@ -1,0 +1,14 @@
+{
+  "source": "what the browser of the sim's tablet can show. The judge is the tablet's own build: src/web/tablet/convert.mjs for styles, src/web/tablet/check.mjs for scripts. Where a sentence here and the build disagree, the build is right.",
+  "rules": [
+    { "id": "TR1", "rule": "no subgrid", "by": "src/web/tablet/line.test.ts, check-line.mjs" },
+    { "id": "TR2", "rule": "min(), max() and clamp() only of plain lengths that the build can turn into media queries, or, for a width or height, min() and max() of one share of the box around and one length, as min(100%, 300px); and only after the same property with a plain value that is right at 1392 px wide", "by": "src/web/tablet/line.test.ts for the lengths, check-line.mjs for the plain value before it" },
+    { "id": "TR3", "rule": "a repeating animation only in the animation shorthand, never as animation-iteration-count and never in a token; only in the listed files, only under data-work or data-move, and stopped in still mode", "by": "src/web/tablet/line.test.ts for the form, check-line.mjs for the place" },
+    { "id": "TR4", "rule": "nothing only by hovering: a :hover rule changes colour, background, border and shadow only, there is no title attribute, and what a mouse opens a press or the focus opens too", "by": "check-line.mjs for styles, src/web/src/tabletRules.test.ts for the page" },
+    { "id": "TR5", "rule": ":has() is not nested and holds no :hover, :active or :focus-within", "by": "src/web/tablet/line.test.ts; check-line.mjs is stricter for Line's own styles: one :has() per selector, holding one simple selector" },
+    { "id": "TR6", "rule": "a flex row has one gap length and does not wrap", "by": "check-line.mjs" },
+    { "id": "TR10", "rule": "dates, times and numbers become words in wire/format.ts only: Intl and toLocale... stand nowhere else", "by": "src/web/src/tabletRules.test.ts" },
+    { "id": "TR11", "rule": "no style attribute in markup and no inline script: a value that changes is set through the element's style object by script", "by": "src/web/tablet/built.mjs" },
+    { "id": "TR12", "rule": "a new style or script passes the tablet's build: what it refuses is not used, or gets another form or a filler with its test", "by": "src/web/tablet/line.test.ts for styles, npm run build for scripts" }
+  ]
+}

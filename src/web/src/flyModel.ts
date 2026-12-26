@@ -4,7 +4,8 @@ import { AIRLINE_CHANGED, readingWords } from './reading.ts';
 import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
-import { isAirline, isOnline, hasPlan, nameOf, networkOf, shortDate, simComing, type ScenarioId } from './viewModel.ts';
+import { isAirline, isOnline, hasPlan, nameOf, networkOf, simComing, type ScenarioId } from './viewModel.ts';
+import { shortDate } from './wire/format.ts';
 import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 
@@ -13,13 +14,6 @@ export function hoursWords(minutes: number | null | undefined): string | null {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes) || minutes < 0) return null;
   const m = Math.round(minutes);
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
-}
-
-/** The airline list's own duration, "2:09" or "02:09", as "2 h 09"; anything else as the site wrote it. */
-export function durationWords(text: string | null): string | null {
-  if (!text) return null;
-  const m = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
-  return m ? hoursWords(Number(m[1]) * 60 + Number(m[2])) : text;
 }
 
 /**
@@ -98,20 +92,11 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
   return says(null);
 }
 
-export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | undefined): string {
-  return [row.callsign ?? 'no callsign listed', rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
-    .filter(Boolean).join(' · ');
-}
-
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dayWords = (date: string) => {
+export const dayWords = (date: string) => {
   const [, m, d] = date.split('-').map(Number);
   return `${d} ${months[m - 1] ?? ''}`.trim();
 };
-
-export function flownMeta(route: FlownRoute): string {
-  return route.times === 1 ? `Once · ${dayWords(route.last)}` : `${route.times} times · last ${dayWords(route.last)}`;
-}
 
 /** When the plan was made, with the day unless it is today's (both in UTC), and its aircraft. */
 export function planMeta(plan: MadePlan, now: string): string {
@@ -228,17 +213,6 @@ export function ownGroups(offer: Snapshot['offer'], airline: string | null = nul
   return groups;
 }
 
-export function filterGroups(groups: AircraftGroup[], text: string): AircraftGroup[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return groups;
-  return groups.map((g) => ({
-    ...g, choices: g.choices.filter((c) => {
-      const where = [c.registration, c.registration.replaceAll('-', ''), c.type, c.note].filter(Boolean).join('\n').toLowerCase();
-      return words.every((w) => where.includes(w));
-    }),
-  })).filter((g) => g.choices.length > 0);
-}
-
 // The chain.
 export type ChainId = 'book' | 'plan' | 'file' | 'start' | 'connect' | 'record';
 export type ChainState = 'waiting' | 'working' | 'done' | 'needs' | 'off';
@@ -259,11 +233,6 @@ export function chainFor(scenario: ScenarioId, startTools: string, planMade = fa
   ];
   return steps.map(([id, tool]) => ({ id, name: names[id], tool, state: 'waiting' }));
 }
-
-const count = ['none', 'one', 'both', 'all three', 'all four', 'all five'];
-/** The steps one press does; recording comes by itself. */
-export const pressed = (steps: ChainStep[]) => steps.filter((s) => s.id !== 'record').length;
-export const pressWords = (steps: number, next: string | null = null) => next ? `Ready. Next: ${next}.` : (steps === 1 ? 'Ready. One press does it.' : `Ready. One press does ${count[steps] ?? `all ${steps}`}.`);
 
 const open = (a: PlanAsk | undefined) => !!a && (a.state === 'current' || a.state === 'waiting');
 const closed = (a: PlanAsk | undefined) => !!a && (a.state === 'seen' || a.state === 'done');
@@ -289,7 +258,7 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
     switch (s.id) {
       case 'book': {
         const w = making?.window;
-        if (planned) return { ...s, state: 'done', tool: w === 'booked' ? 'Booked' : 'From your plan' };
+        if (planned) return { ...s, state: 'done', tool: w === 'booked' || !flight.plan ? 'Booked' : 'From your plan' };
         if (w === 'booked') return { ...s, state: 'done', tool: 'Booked' };
         if (w === 'working') return { ...s, state: 'working', tool: 'Booking…' };
         if (w === 'waiting') return { ...s, state: 'needs', tool: 'Needs you' };

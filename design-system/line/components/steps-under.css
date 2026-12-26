@@ -1,0 +1,41 @@
+/* StepsUnder: The small steps of an action, under their stop. */
+@layer wl-components {
+  .wl-steps-under__whole { position: relative; }
+  .wl-steps-under__whole--press { min-height: var(--wl-size-hit); }
+  /* To the end of the last step's words: the weather's name under it is a press of its own. */
+  .wl-steps-under__all { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--wl-space-2)); min-height: var(--wl-size-hit); }
+  .wl-steps-under { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; font: var(--wl-type-label); }
+  .wl-steps-under__step { position: relative; display: flex; gap: var(--wl-space-3); padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); white-space: nowrap; }
+  .wl-steps-under__step:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); top: var(--wl-space-5); bottom: calc(var(--wl-size-stroke) * -1); width: var(--wl-size-stroke); background: var(--wl-color-edge); }
+  .wl-steps-under__step { max-width: 100%; }
+  .wl-steps-under__words { min-width: 0; }
+  .wl-steps-under__name { position: relative; display: flex; align-items: baseline; }
+  .wl-steps-under__turn { flex: none; margin-right: var(--wl-space-1); }
+  .wl-steps-under__cut { min-width: 0; }
+  .wl-steps-under__cut, .wl-steps-under__why { overflow: hidden; text-overflow: ellipsis; }
+  .wl-steps-under__state { flex: none; }
+  .wl-steps-under__why { color: var(--wl-color-text); font: var(--wl-type-label); }
+  .wl-steps-under__press { display: grid; justify-content: start; padding: var(--wl-space-1) 0; }
+  .wl-steps-under__count { padding: 0 0 var(--wl-space-2) var(--wl-space-7); color: var(--wl-color-muted); }
+  .wl-steps-under__tick { position: relative; flex: none; width: var(--wl-size-tick); height: var(--wl-size-tick); margin-top: var(--wl-size-stroke); border: var(--wl-size-stroke) solid var(--wl-color-edge); border-radius: var(--wl-radius-round); }
+  .wl-steps-under__step[data-state="done"] { color: var(--wl-color-text); }
+  .wl-steps-under__step[data-state="done"]::after { background: var(--wl-color-accent); }
+  .wl-steps-under__step[data-state="done"] .wl-steps-under__tick { border-color: var(--wl-color-accent); background: var(--wl-color-accent); }
+  .wl-steps-under__step[data-state="done"] .wl-steps-under__tick::after { content: ""; position: absolute; left: 30%; top: 5%; width: 35%; height: 65%; border: solid var(--wl-color-on-accent); border-width: 0 var(--wl-size-stroke) var(--wl-size-stroke) 0; transform: rotate(42deg); }
+  .wl-steps-under__step[data-state="work"] { color: var(--wl-color-text); font: var(--wl-type-label-strong); }
+  .wl-steps-under__step[data-state="work"] .wl-steps-under__tick { border-top-color: var(--wl-color-accent); }
+  .wl-steps-under[data-work="on"] .wl-steps-under__step[data-state="work"] .wl-steps-under__tick { animation: wl-steps-under var(--wl-motion-work) steps(39) infinite; }
+  .wl-steps-under__step[data-state="turn"] { color: var(--wl-color-text); font: var(--wl-type-label-strong); }
+  .wl-steps-under__step[data-state="turn"] .wl-steps-under__tick { border-color: var(--wl-color-inverse); background: var(--wl-color-inverse); }
+  .wl-steps-under__step[data-state="failed"] { color: var(--wl-color-danger); font: var(--wl-type-label-strong); }
+  .wl-steps-under__step[data-state="failed"] .wl-steps-under__tick { border-color: var(--wl-color-danger); border-radius: 0; transform: rotate(45deg) scale(.8); }
+  .wl-steps-under__step[data-state="stopped"] .wl-steps-under__tick { border-radius: 0; }
+  .wl-steps-under__step[data-state="unknown"] .wl-steps-under__tick { border-style: dashed; border-color: var(--wl-color-muted); }
+  .wl-steps-under--left .wl-steps-under__step { flex-direction: row-reverse; justify-self: end; }
+  .wl-steps-under--left .wl-steps-under__count { justify-self: end; padding: 0 var(--wl-space-7) var(--wl-space-2) 0; }
+  .wl-steps-under--left .wl-steps-under__press { justify-content: end; }
+  .wl-steps-under--left .wl-steps-under__step:not(:last-child)::after { left: auto; right: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); }
+  [data-wl-motion="still"] .wl-steps-under[data-work] .wl-steps-under__step[data-state] .wl-steps-under__tick { animation: none; }
+  [data-wl-motion="quiet"] .wl-steps-under[data-work] .wl-steps-under__step[data-state] .wl-steps-under__tick, [data-wl-motion="plain"] .wl-steps-under[data-work] .wl-steps-under__step[data-state] .wl-steps-under__tick { animation: none; }
+  @keyframes wl-steps-under { to { transform: rotate(360deg); } }
+}

@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 1",
+  "scoreMethod": "draft 2",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 0,
@@ -56,9 +56,20 @@
         },
         "first10": null,
         "told": 0
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "first10": null,
+        "told": 0
+      },
+      "touchdownTo": 1.5
     },
-    "latest": null
+    "latest": null,
+    "run": null
   },
   "you": {
     "since": null,
@@ -151,6 +162,7 @@
     "goals": [],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"

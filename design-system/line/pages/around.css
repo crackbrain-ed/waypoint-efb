@@ -1,0 +1,44 @@
+/* Around every page. While a page is on its way: the places at the left and the head, on a flat ground. */
+@layer wl-pages {
+  .wl-page-around { display: grid; grid-template: auto minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; background: var(--wl-color-ground); }
+  .wl-page-around__nav { display: flex; flex-direction: column; justify-content: space-between; grid-row: 1 / -1; min-height: 0; }
+  .wl-page-around__sim { display: grid; justify-items: center; padding: 0 var(--wl-space-1) var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-small); text-align: center; }
+  .wl-page-around__sim[data-state="stale"] .wl-page-around__sim-state { color: var(--wl-color-muted); }
+  /* The other lines about wayPoint, in the panel behind the first. */
+  .wl-page-around__also { padding: var(--wl-space-1) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-around__sim-state { color: var(--wl-color-text); font: var(--wl-type-small-strong); }
+  .wl-page-around__head { grid-column: 2; min-width: 0; padding-bottom: var(--wl-space-2); }
+  /* More: the facts of the flight, then its presses. */
+  .wl-page-around__whole { padding: var(--wl-space-2) var(--wl-space-3); overflow-wrap: anywhere; }
+  .wl-page-around__count { display: inline-grid; place-items: center; min-width: var(--wl-size-icon); min-height: var(--wl-size-icon); padding: 0 var(--wl-space-1); border-radius: var(--wl-radius-s); background: var(--wl-behind-fill, var(--wl-color-picked)); font: var(--wl-type-label-strong); }
+  .wl-page-around__first { padding: var(--wl-space-1) var(--wl-space-3) 0; }
+  .wl-page-around__brief { padding: 0 var(--wl-space-3); }
+  .wl-page-around__sure { display: grid; justify-content: start; gap: var(--wl-space-3); padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-3); }
+  .wl-page-around__entries { padding: var(--wl-space-1) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-around__why { padding: 0 var(--wl-space-3) var(--wl-space-2); color: var(--wl-color-muted); }
+  .wl-page-around__then { padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-3); }
+
+  /* The words inside the dialogs. */
+  .wl-page-around__limits { display: grid; gap: var(--wl-space-2); padding-top: var(--wl-space-3); }
+  .wl-page-around__limit { display: flex; gap: var(--wl-space-2); }
+  .wl-page-around__name { color: var(--wl-color-text); font: var(--wl-type-control-strong); }
+  .wl-page-around__refused { padding-top: var(--wl-space-3); }
+  .wl-page-around__counting { display: grid; justify-items: start; gap: var(--wl-space-2); padding-bottom: var(--wl-space-4); }
+  .wl-page-around__report { display: grid; gap: var(--wl-space-4); }
+  .wl-page-around__long { padding: var(--wl-space-2) var(--wl-space-4); resize: vertical; }
+  .wl-page-around__added { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: var(--wl-space-4); min-height: var(--wl-size-hit); border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-around__fact { min-width: 0; padding: var(--wl-space-2) 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .wl-page-around__reading { display: flex; align-items: center; gap: var(--wl-space-2); }
+
+  @media (max-width: 700px) {
+    .wl-page-around { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+    .wl-page-around__nav { grid-row: 3; }
+    /* Over the places, in one line. */
+    .wl-page-around__sim { display: flex; order: -1; justify-content: center; align-items: center; padding: var(--wl-space-1) 0 0; }
+    .wl-page-around__sim-state { margin-left: var(--wl-space-1); }
+    .wl-page-around__head { grid-column: 1; }
+    /* A line of the log takes the whole width, else its long names stand one under the other. */
+    .wl-page-around__added[data-long] { grid-template-columns: minmax(0, 1fr); justify-items: end; gap: 0; }
+    .wl-page-around__added[data-long] .wl-page-around__fact { justify-self: stretch; padding-bottom: 0; }
+  }
+}

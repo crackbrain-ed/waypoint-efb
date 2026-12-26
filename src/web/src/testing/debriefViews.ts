@@ -1,0 +1,74 @@
+// What a debrief is drawn from in its tests, its scene and the check of the maps: the invented flights with their recordings.
+import type { Debrief, Snapshot } from '../state.ts';
+import { load, loadDebrief } from './snapshots.ts';
+
+export interface DebriefView { told: Snapshot; debrief: Debrief; own: boolean }
+const VATSIM = 'vamsysVatsim';
+
+/** A flight with a plan and all its scores, and a real flight of the same route. */
+export function whole(change: (d: Debrief) => void = () => {}): Debrief {
+  const d = loadDebrief('scored');
+  d.real = {
+    source: 'adsblol', outcome: 'found', number: 'XA 123', type: 'XTWN', day: '2026-01-10', compare: { state: 'done', credits: 0 },
+    summary: { takeOffAt: '2026-01-10T09:31:00+00:00', landedAt: '2026-01-10T10:09:00+00:00', runwayOff: '09', runwayOn: null, distanceNm: 204, airMinutes: 38 } as NonNullable<Debrief['real']>['summary'],
+    lines: [{ topic: 'time', words: 'You were 2 min quicker in the air.' }, { topic: 'level', words: 'You cruised at FL250, the real flight at FL270.' }],
+    profile: {
+      flown: [[0, 0], [40, 18000], [66, 25000], [128, 25000], [170, 7000], [194, 0]].map(([alongNm, altitudeFt]) => ({ alongNm, altitudeFt })),
+      plan: [[0, 0], [60, 25000], [122, 25000], [190, 0]].map(([alongNm, altitudeFt]) => ({ alongNm, altitudeFt })),
+      real: [[0, 0], [30, 17000], [52, 27000], [134, 27000], [176, 6000], [196, 0]].map(([alongNm, altitudeFt]) => ({ alongNm, altitudeFt })),
+    },
+    attribution: 'Example data',
+  };
+  change(d);
+  return d;
+}
+/** The flight that has just ended, with what its recording says. */
+function ended(name: Parameters<typeof load>[0], change: (s: Snapshot) => void = () => {}): Snapshot {
+  const s = load(name), d = whole(), f = s.flight!;
+  Object.assign(f, { closed: false, start: { ...f.start, ...d.start, scenario: VATSIM } });
+  Object.assign(f.figures.touchdown!, d.figures.touchdown);
+  change(s);
+  return s;
+}
+const ask = (s: Snapshot, id: string) => s.flight!.asks!.find((a) => a.id === id)!;
+/** The tracker has the report, and the connection has ended. */
+function over(s: Snapshot): void {
+  Object.assign(ask(s, 'completePegasus'), { state: 'seen', closedAt: s.now, fact: 'Pegasus sent your report', activity: undefined, window: undefined });
+  s.flight!.report = undefined;
+  s.pegasus = undefined;
+  s.flight!.asks!.push({ ...ask(s, 'completePegasus'), id: 'disconnect', title: 'Disconnect from VATSIM', line: '', fact: 'Off VATSIM' });
+}
+/** wayPoint disconnects in so many seconds. */
+function disconnecting(s: Snapshot): void {
+  over(s);
+  const online = load('vatsim-disconnect').flight!;
+  Object.assign(s.flight!, { network: online.network });
+  Object.assign(s.flight!.values, { network: online.values.network });
+  Object.assign(ask(s, 'disconnect'), { state: 'current', closedAt: null, fact: null, line: 'wayPoint disconnects XAMPLE1.', window: 'working', activity: { at: 'counting', since: s.now }, countdown: { round: 3, secondsLeft: 8 } });
+}
+
+export const debriefViews = {
+  done: () => ({ told: ended('pegasus-send', over), debrief: whole(), own: true }),
+  counting: () => ({ told: ended('pegasus-submit-countdown'), debrief: whole(), own: true }),
+  pressed: () => ({ told: ended('pegasus-complete-pressed'), debrief: whole(), own: true }),
+  'your turn': () => ({ told: ended('pegasus-send'), debrief: whole(), own: true }),
+  stopped: () => ({ told: ended('pegasus-cant-tell'), debrief: whole(), own: true }),
+  disconnecting: () => ({ told: ended('pegasus-send', disconnecting), debrief: whole(), own: true }),
+  /** The report and the end of the connection count down at once. */
+  both: () => ({ told: ended('pegasus-submit-countdown', (s) => {
+    const online = load('vatsim-disconnect').flight!, at = ask(s, 'completePegasus');
+    Object.assign(s.flight!, { network: online.network });
+    Object.assign(s.flight!.values, { network: online.values.network });
+    s.flight!.asks!.push({ ...at, id: 'disconnect', title: 'Disconnect from VATSIM', line: 'wayPoint disconnects XAMPLE1.', window: 'working', activity: { at: 'counting', since: s.now }, countdown: { round: 3, secondsLeft: 24 } });
+  }), debrief: whole(), own: true }),
+  'not saved': () => ({ told: ended('pegasus-submit-countdown', (s) => { s.recorder = { ...s.recorder, state: 'failed' }; }), debrief: whole(), own: true }),
+  stored: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => {
+    d.profile.gaps = [{ from: '2026-01-10T10:21:00+00:00', to: '2026-01-10T10:26:00+00:00' }];
+    d.profile.points = d.profile.points.filter((p) => p.at < '2026-01-10T10:21' || p.at > '2026-01-10T10:26');
+    d.aways = [{ from: '2026-01-10T10:31:00+00:00', to: '2026-01-10T10:37:00+00:00', fromShare: null, toShare: null }] as NonNullable<Debrief['aways']>;
+  }), own: false }),
+  first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
+  unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
+} satisfies Record<string, () => DebriefView>;
+/** Those the gallery draws. */
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'both', 'not saved', 'stored', 'first', 'unrecorded'] as const;

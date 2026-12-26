@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 1",
+  "scoreMethod": "draft 2",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 1,
@@ -22,7 +22,9 @@
         "from": "XQAA",
         "to": "XQAB",
         "rate": 160,
-        "stable1000": false
+        "stable1000": false,
+        "g": 1.21,
+        "word": "good"
       }
     },
     "scores": [
@@ -70,9 +72,20 @@
         },
         "first10": null,
         "told": 1
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": 1.21,
+          "counted": 1,
+          "of": 1
+        },
+        "first10": null,
+        "told": 1
+      },
+      "touchdownTo": 1.5
     },
-    "latest": null
+    "latest": null,
+    "run": null
   },
   "you": {
     "since": "2026-01-09",
@@ -110,7 +123,9 @@
           "inBand": true,
           "median": null,
           "latest": true,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         }
       ],
       "of": 1
@@ -279,10 +294,29 @@
             "inBand": true,
             "median": null,
             "latest": true,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           }
         ],
         "of": 1
+      },
+      "g": {
+        "value": 1.21,
+        "counted": 1,
+        "of": 1
+      },
+      "landings": [
+        {
+          "g": 1.21,
+          "word": "good"
+        }
+      ],
+      "limit": {
+        "g": 1.75,
+        "source": "The Aeronautical Journal: a typical limit for a large airliner",
+        "quality": "general",
+        "general": true
       }
     }
   ],
@@ -314,7 +348,12 @@
           "of": 1
         },
         "log": [],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        }
       },
       {
         "code": "XQAB",
@@ -348,7 +387,12 @@
             "out": null
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 1,
+          "of": 1
+        }
       }
     ],
     "routes": [
@@ -397,47 +441,56 @@
         {
           "kind": "unknown",
           "from": 0,
-          "to": 1
+          "to": 1,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 1,
-          "to": 2
+          "to": 2,
+          "step": null
         },
         {
           "kind": "waypoint",
           "from": 2,
-          "to": 5
+          "to": 5,
+          "step": "plan"
         },
         {
           "kind": "tool",
           "from": 5,
-          "to": 9
+          "to": 9,
+          "step": null
         },
         {
           "kind": "pilot",
           "from": 9,
-          "to": 12
+          "to": 12,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 12,
-          "to": 16
+          "to": 16,
+          "step": null
         },
         {
           "kind": "pilot",
           "from": 16,
-          "to": 18
+          "to": 18,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 18,
-          "to": 30.916666666666668
+          "to": 30.916666666666668,
+          "step": null
         },
         {
           "kind": "unknown",
           "from": 30.916666666666668,
-          "to": 33.983333333333334
+          "to": 33.983333333333334,
+          "step": null
         }
       ],
       "newPlanAt": []
@@ -482,7 +535,10 @@
         "number": null
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     }
   ],
   "coaching": {
@@ -491,6 +547,7 @@
     "goals": [],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"

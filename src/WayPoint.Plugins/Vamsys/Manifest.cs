@@ -4,9 +4,10 @@ namespace WayPoint.Plugins.Vamsys;
 
 public sealed partial class VamsysPlugin : IPlugin
 {
-    public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "ticket", "plum",
+    public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
     {
+        WhenOff = "Not offered under \"Fly with\". No booking, no report and no airline events.",
         Capabilities = [Capability.PageWindow, Capability.Book, Capability.Jumpseat, Capability.SwitchAirline],
         // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
         Sites =
@@ -25,7 +26,7 @@ public sealed partial class VamsysPlugin : IPlugin
         Help = new(
         [
             "Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.",
-            "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.",
+            "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between.",
         ], "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.")
             { Link = "https://vamsys.io/select", Words = "vamsys.io/select" },
         // The airport its page had the pilot at.

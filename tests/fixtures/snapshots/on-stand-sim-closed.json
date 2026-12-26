@@ -80,7 +80,11 @@
         "fuelKg": 3321.276595744681,
         "windFromDeg": 250,
         "windSpeedKt": 10,
-        "peakG": null
+        "peakG": null,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded",
+        "limit": null
       },
       "fuelUsedKg": 3112.6000000000004
     },
@@ -1615,6 +1619,18 @@
       "state": "unavailable",
       "at": null,
       "reason": "simOff"
+    },
+    "pitchDeg": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "simTime": {
+      "value": "2026-01-10T10:46:45\u002B00:00",
+      "state": "stale",
+      "at": "2026-01-10T10:47:40\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {
@@ -1708,5 +1724,67 @@
     "lastFlown": "X-EXMP",
     "flown": [],
     "plan": null
-  }
+  },
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
+    }
+  ]
 }

@@ -1,0 +1,8 @@
+/* SunMark: Sunset or sunrise on the line, with its Zulu time. */
+@layer wl-components {
+  .wl-sun-mark__sign { color: var(--wl-color-text); }
+  .wl-sun-mark__line { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-sun-mark__time { fill: var(--wl-color-muted); text-anchor: middle; }
+  .wl-sun-mark__stars { transition: opacity var(--wl-motion-long); }
+  .wl-sun-mark__star { fill: var(--wl-color-star); opacity: .55; }
+}

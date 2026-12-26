@@ -1,4 +1,4 @@
-// The place lines, hints and tips of content-guide §28 and the settings of §29, word for word, apart from the example
+// The place lines, hints and tips and the settings of the notifications, word for word, apart from the example
 // aircraft in "wayPoint needs you" (the guide names the frames' example, which sources never do). tips.test.ts checks them.
 
 import { OFF_NETWORK } from './oldNames.ts';
@@ -11,16 +11,13 @@ export const places: Record<PlaceId, { name: string; line: string }> = {
   fly: { name: 'Fly', line: 'Choose how you fly, pick the flight, press Dispatch.' },
   flows: { name: 'Flows', line: 'What wayPoint does for this kind of flight, in order.' },
   logbook: { name: 'Logbook', line: 'Every flight you flew, and what they show over time.' },
-  settings: { name: 'Settings', line: 'Appearance, window, notifications, phone and reset.' },
+  settings: { name: 'Settings', line: 'Accounts, plugins, look, window, notifications, phone and reset.' },
 };
 
 /** Fly's line for each kind of flight. */
 export const flyLines: Record<FlightKind, string> = {
   airline: 'Choose how you fly, pick the flight, press Dispatch.', planned: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
 };
-
-/** The airline's line while the pilot books. */
-export const bookLine = 'Choose how you fly, press Dispatch, book in vAMSYS.';
 
 /** One muted line on a step. Hidden while Show tips is off. */
 export const hints = {
@@ -46,7 +43,7 @@ export const tips = {
   pin: 'The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.',
 } as const;
 
-/** Settings › Notifications, content-guide §29. */
+/** Settings › Notifications. */
 export const noteSettings = [
   { key: 'needsYou', title: 'wayPoint needs you', help: 'Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.' },
   { key: 'countdown', title: 'Countdown starting', help: 'Before wayPoint connects or starts something by itself. Stop is on the notification.' },

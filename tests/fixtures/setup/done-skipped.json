@@ -82,6 +82,7 @@
     "onTop": false,
     "keepAwake": true
   },
+  "callMe": null,
   "wallpaper": {
     "picture": null,
     "strength": 45,
@@ -102,7 +103,8 @@
     "atcOnline": true,
     "atcMessages": true,
     "offVatsim": true,
-    "away": true
+    "away": true,
+    "wrongAltimeter": true
   },
   "flows": {
     "vamsysVatsim": [

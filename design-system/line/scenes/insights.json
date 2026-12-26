@@ -1,0 +1,7954 @@
+{
+ "last": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "hard": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.92",
+    "unit": "G, a hard landing"
+   },
+   "say": null,
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "640",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "52",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "0",
+      "of": "of 25",
+      "max": 25,
+      "got": 0
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.92,
+     "inBand": false,
+     "name": "10 Jan",
+     "figure": "1.92 G",
+     "also": "640 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.92 G, hard, 640 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "unscored": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": null,
+     "sign": "No score"
+    }
+   ],
+   "score": {
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": null,
+      "of": "of 35",
+      "max": 35,
+      "got": null,
+      "why": "wayPoint didn't see the touchdown."
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": null,
+      "of": "of 25",
+      "max": 25,
+      "got": null
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "without a G": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "220",
+    "unit": "ft/min, in your band"
+   },
+   "say": null,
+   "small": [
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 13.25,
+      "height": 24500
+     },
+     {
+      "at": 13.5,
+      "height": 24500
+     },
+     {
+      "at": 13.75,
+      "height": 24500
+     },
+     {
+      "at": 14,
+      "height": 24500
+     },
+     {
+      "at": 14.25,
+      "height": 24500
+     },
+     {
+      "at": 14.5,
+      "height": 24500
+     },
+     {
+      "at": 14.75,
+      "height": 24500
+     },
+     {
+      "at": 15,
+      "height": 24500
+     },
+     {
+      "at": 15.25,
+      "height": 24500
+     },
+     {
+      "at": 15.5,
+      "height": 24500
+     },
+     {
+      "at": 15.75,
+      "height": 24500
+     },
+     {
+      "at": 16,
+      "height": 24500
+     },
+     {
+      "at": 16.25,
+      "height": 24500
+     },
+     {
+      "at": 16.5,
+      "height": 24500
+     },
+     {
+      "at": 16.75,
+      "height": 24500
+     },
+     {
+      "at": 17,
+      "height": 24500
+     },
+     {
+      "at": 17.25,
+      "height": 24500
+     },
+     {
+      "at": 17.5,
+      "height": 24500
+     },
+     {
+      "at": 17.75,
+      "height": 24500
+     },
+     {
+      "at": 18,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "gap": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    },
+    {
+     "id": "stable",
+     "label": "Stable",
+     "figure": "by 500 ft",
+     "under": {
+      "text": "not yet stable at 1,000 ft"
+     }
+    },
+    {
+     "id": "air",
+     "label": "In the air",
+     "figure": "0:35",
+     "unit": "h",
+     "under": {
+      "text": "as planned"
+     }
+    },
+    {
+     "id": "score",
+     "label": "Flight score",
+     "figure": "100"
+    }
+   ],
+   "score": {
+    "number": {
+     "figure": "77",
+     "of": "landing score, from 3 of 5 parts"
+    },
+    "none": "No landing score yet",
+    "label": "The parts of the landing score",
+    "head": [
+     "Part",
+     "Points",
+     "Why"
+    ],
+    "parts": [
+     {
+      "id": "stable",
+      "name": "Stable at the gates",
+      "points": "18",
+      "of": "of 35",
+      "max": 35,
+      "got": 17.5
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "points": "25",
+      "of": "of 25",
+      "max": 25,
+      "got": 25
+     },
+     {
+      "id": "attitude",
+      "name": "Pitch and bank",
+      "points": "15",
+      "of": "of 15",
+      "max": 15,
+      "got": 15
+     },
+     {
+      "id": "aiming",
+      "name": "Touchdown point",
+      "points": null,
+      "of": "of 15",
+      "max": 15,
+      "got": null,
+      "why": "no runway data"
+     }
+    ]
+   },
+   "noProfile": null,
+   "notes": [
+    {
+     "kind": "good",
+     "name": "Went well.",
+     "text": "Landing in your band."
+    },
+    {
+     "kind": "try",
+     "name": "To try.",
+     "text": "Slow a little earlier, before the glide path."
+    }
+   ],
+   "open": "Open debrief",
+   "profile": {
+    "label": "The height that was flown, over the plan: up to FL250.",
+    "scale": {
+     "from": 0,
+     "to": 36.483333333333334
+    },
+    "flown": [
+     {
+      "at": 0,
+      "height": 33.33333333333337
+     },
+     {
+      "at": 0.25,
+      "height": 533.3333333333335
+     },
+     {
+      "at": 0.5,
+      "height": 1033.3333333333333
+     },
+     {
+      "at": 0.75,
+      "height": 1533.3333333333333
+     },
+     {
+      "at": 1,
+      "height": 2033.333333333333
+     },
+     {
+      "at": 1.25,
+      "height": 2533.3333333333335
+     },
+     {
+      "at": 1.5,
+      "height": 3033.3333333333335
+     },
+     {
+      "at": 1.75,
+      "height": 3533.3333333333335
+     },
+     {
+      "at": 2,
+      "height": 4033.333333333334
+     },
+     {
+      "at": 2.25,
+      "height": 4533.333333333333
+     },
+     {
+      "at": 2.5,
+      "height": 5033.333333333333
+     },
+     {
+      "at": 2.75,
+      "height": 5533.333333333333
+     },
+     {
+      "at": 3,
+      "height": 6033.333333333333
+     },
+     {
+      "at": 3.25,
+      "height": 6533.333333333333
+     },
+     {
+      "at": 3.5,
+      "height": 7033.333333333333
+     },
+     {
+      "at": 3.75,
+      "height": 7533.333333333333
+     },
+     {
+      "at": 4,
+      "height": 8033.333333333332
+     },
+     {
+      "at": 4.25,
+      "height": 8533.333333333334
+     },
+     {
+      "at": 4.5,
+      "height": 9033.333333333334
+     },
+     {
+      "at": 4.75,
+      "height": 9533.333333333334
+     },
+     {
+      "at": 5,
+      "height": 10033.333333333334
+     },
+     {
+      "at": 5.25,
+      "height": 10533.333333333334
+     },
+     {
+      "at": 5.5,
+      "height": 11033.333333333334
+     },
+     {
+      "at": 5.75,
+      "height": 11533.333333333334
+     },
+     {
+      "at": 6,
+      "height": 12033.333333333334
+     },
+     {
+      "at": 6.25,
+      "height": 12533.333333333334
+     },
+     {
+      "at": 6.5,
+      "height": 13033.333333333334
+     },
+     {
+      "at": 6.75,
+      "height": 13533.333333333334
+     },
+     {
+      "at": 7,
+      "height": 14033.333333333334
+     },
+     {
+      "at": 7.25,
+      "height": 14533.333333333334
+     },
+     {
+      "at": 7.5,
+      "height": 15033.333333333334
+     },
+     {
+      "at": 7.75,
+      "height": 15533.333333333334
+     },
+     {
+      "at": 8,
+      "height": 16033.333333333336
+     },
+     {
+      "at": 8.25,
+      "height": 16533.333333333332
+     },
+     {
+      "at": 8.5,
+      "height": 17033.333333333332
+     },
+     {
+      "at": 8.75,
+      "height": 17533.333333333332
+     },
+     {
+      "at": 9,
+      "height": 18033.333333333332
+     },
+     {
+      "at": 9.25,
+      "height": 18533.333333333332
+     },
+     {
+      "at": 9.5,
+      "height": 19033.333333333332
+     },
+     {
+      "at": 9.75,
+      "height": 19533.333333333332
+     },
+     {
+      "at": 10,
+      "height": 20033.333333333332
+     },
+     {
+      "at": 10.25,
+      "height": 20533.333333333332
+     },
+     {
+      "at": 10.5,
+      "height": 21033.333333333332
+     },
+     {
+      "at": 10.75,
+      "height": 21533.333333333332
+     },
+     {
+      "at": 11,
+      "height": 22033.333333333332
+     },
+     {
+      "at": 11.25,
+      "height": 22533.333333333332
+     },
+     {
+      "at": 11.5,
+      "height": 23033.333333333332
+     },
+     {
+      "at": 11.75,
+      "height": 23533.333333333332
+     },
+     {
+      "at": 12,
+      "height": 24033.333333333332
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 12.5,
+      "height": 24500
+     },
+     {
+      "at": 12.75,
+      "height": 24500
+     },
+     {
+      "at": 13,
+      "height": 24500
+     },
+     {
+      "at": 18.25,
+      "height": 24500
+     },
+     {
+      "at": 18.5,
+      "height": 24500
+     },
+     {
+      "at": 18.75,
+      "height": 24500
+     },
+     {
+      "at": 19,
+      "height": 24500
+     },
+     {
+      "at": 19.25,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 19.75,
+      "height": 24500
+     },
+     {
+      "at": 20,
+      "height": 24500
+     },
+     {
+      "at": 20.25,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 20.75,
+      "height": 24500
+     },
+     {
+      "at": 21,
+      "height": 24500
+     },
+     {
+      "at": 21.25,
+      "height": 24500
+     },
+     {
+      "at": 21.5,
+      "height": 24469.006944444445
+     },
+     {
+      "at": 21.75,
+      "height": 24004.11111111111
+     },
+     {
+      "at": 22,
+      "height": 23539.215277777777
+     },
+     {
+      "at": 22.25,
+      "height": 23074.319444444445
+     },
+     {
+      "at": 22.5,
+      "height": 22609.42361111111
+     },
+     {
+      "at": 22.75,
+      "height": 22144.527777777777
+     },
+     {
+      "at": 23,
+      "height": 21679.631944444445
+     },
+     {
+      "at": 23.25,
+      "height": 21214.73611111111
+     },
+     {
+      "at": 23.5,
+      "height": 20749.840277777777
+     },
+     {
+      "at": 23.75,
+      "height": 20284.944444444445
+     },
+     {
+      "at": 24,
+      "height": 19820.04861111111
+     },
+     {
+      "at": 24.25,
+      "height": 19355.152777777777
+     },
+     {
+      "at": 24.5,
+      "height": 18890.256944444445
+     },
+     {
+      "at": 24.75,
+      "height": 18425.36111111111
+     },
+     {
+      "at": 25,
+      "height": 17960.465277777777
+     },
+     {
+      "at": 25.25,
+      "height": 17495.569444444445
+     },
+     {
+      "at": 25.5,
+      "height": 17030.67361111111
+     },
+     {
+      "at": 25.75,
+      "height": 16565.777777777777
+     },
+     {
+      "at": 26,
+      "height": 16100.881944444445
+     },
+     {
+      "at": 26.25,
+      "height": 15635.986111111111
+     },
+     {
+      "at": 26.5,
+      "height": 15171.090277777777
+     },
+     {
+      "at": 26.75,
+      "height": 14706.194444444445
+     },
+     {
+      "at": 27,
+      "height": 14241.298611111111
+     },
+     {
+      "at": 27.25,
+      "height": 13776.402777777777
+     },
+     {
+      "at": 27.5,
+      "height": 13311.506944444445
+     },
+     {
+      "at": 27.75,
+      "height": 12846.611111111111
+     },
+     {
+      "at": 28,
+      "height": 12381.715277777777
+     },
+     {
+      "at": 28.25,
+      "height": 11916.819444444445
+     },
+     {
+      "at": 28.5,
+      "height": 11451.923611111111
+     },
+     {
+      "at": 28.75,
+      "height": 10987.027777777777
+     },
+     {
+      "at": 29,
+      "height": 10522.131944444445
+     },
+     {
+      "at": 29.25,
+      "height": 10057.236111111111
+     },
+     {
+      "at": 29.5,
+      "height": 9592.340277777777
+     },
+     {
+      "at": 29.75,
+      "height": 9127.444444444445
+     },
+     {
+      "at": 30,
+      "height": 8662.548611111111
+     },
+     {
+      "at": 30.25,
+      "height": 8197.652777777777
+     },
+     {
+      "at": 30.5,
+      "height": 7732.756944444445
+     },
+     {
+      "at": 30.75,
+      "height": 7267.8611111111095
+     },
+     {
+      "at": 31,
+      "height": 6802.965277777777
+     },
+     {
+      "at": 31.25,
+      "height": 6338.069444444445
+     },
+     {
+      "at": 31.5,
+      "height": 5873.1736111111095
+     },
+     {
+      "at": 31.75,
+      "height": 5408.277777777777
+     },
+     {
+      "at": 32,
+      "height": 4943.381944444445
+     },
+     {
+      "at": 32.25,
+      "height": 4478.4861111111095
+     },
+     {
+      "at": 32.5,
+      "height": 4013.5902777777774
+     },
+     {
+      "at": 32.75,
+      "height": 3548.6944444444453
+     },
+     {
+      "at": 33,
+      "height": 3083.7986111111095
+     },
+     {
+      "at": 33.25,
+      "height": 2618.9027777777774
+     },
+     {
+      "at": 33.5,
+      "height": 2172.601156069364
+     },
+     {
+      "at": 33.75,
+      "height": 1986.6184971098264
+     },
+     {
+      "at": 34,
+      "height": 1800.6358381502891
+     },
+     {
+      "at": 34.25,
+      "height": 1614.6531791907514
+     },
+     {
+      "at": 34.5,
+      "height": 1428.670520231214
+     },
+     {
+      "at": 34.75,
+      "height": 1242.6878612716764
+     },
+     {
+      "at": 35,
+      "height": 1056.7052023121387
+     },
+     {
+      "at": 35.25,
+      "height": 870.7225433526012
+     },
+     {
+      "at": 35.5,
+      "height": 684.7398843930637
+     },
+     {
+      "at": 35.75,
+      "height": 498.75722543352595
+     },
+     {
+      "at": 36,
+      "height": 312.77456647398844
+     },
+     {
+      "at": 36.25,
+      "height": 126.79190751445094
+     },
+     {
+      "at": 36.483333333333334,
+      "height": 0
+     }
+    ],
+    "plan": [
+     {
+      "at": 0,
+      "height": 0
+     },
+     {
+      "at": 5,
+      "height": 8500
+     },
+     {
+      "at": 12.25,
+      "height": 24500
+     },
+     {
+      "at": 16.833333333333332,
+      "height": 24500
+     },
+     {
+      "at": 19.5,
+      "height": 24500
+     },
+     {
+      "at": 20.5,
+      "height": 24500
+     },
+     {
+      "at": 27.5,
+      "height": 8500
+     },
+     {
+      "at": 32.5,
+      "height": 3000
+     },
+     {
+      "at": 35,
+      "height": 0
+     }
+    ],
+    "gaps": [
+     {
+      "from": 13.15,
+      "to": 18.15,
+      "words": "Not recorded 10:21Z to 10:26Z."
+     }
+    ],
+    "marks": [
+     {
+      "id": "climb",
+      "flown": 12.083333333333334,
+      "height": 24033.333333333332,
+      "text": "FL250 10:19Z",
+      "words": "as planned",
+      "side": "start"
+     },
+     {
+      "id": "descent",
+      "flown": 21.533333333333335,
+      "height": 24469.006944444445,
+      "text": "Down 10:29Z",
+      "words": "as planned",
+      "side": "end"
+     }
+    ],
+    "from": "XEXB",
+    "to": "XEXA",
+    "lineWords": "flown 198 nm, with the plan dotted",
+    "cities": {
+     "from": "airfield",
+     "to": "airfield"
+    }
+   }
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Trip fuel, last flight",
+      "value": "3,100 kg",
+      "after": "",
+      "tag": "plan"
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "unread": {
+  "last": {
+   "head": "Last flight, 10 Jan, XEXB to XEXA",
+   "lead": {
+    "figure": "1.24",
+    "unit": "G, a good landing"
+   },
+   "say": "Soft or good 16 times in a row. That's your longest run.",
+   "small": [
+    {
+     "id": "rate",
+     "label": "Touchdown rate",
+     "figure": "150",
+     "unit": "ft/min"
+    }
+   ],
+   "score": null,
+   "noProfile": "The recording of this flight can't be read.",
+   "notes": [],
+   "open": "Open debrief",
+   "profile": null
+  },
+  "last20": {
+   "words": {
+    "depth": "Approach in depth",
+    "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+    "many": "Your last # flights",
+    "one": "Your last flight"
+   },
+   "chart": {
+    "band": {
+     "from": 1.2,
+     "to": 1.5
+    },
+    "scale": {
+     "from": 1.05,
+     "to": 1.7
+    },
+    "other": {
+     "name": "ft/min"
+    },
+    "head": [
+     "Day",
+     "G at touchdown"
+    ],
+    "also": {
+     "name": "Touchdown rate",
+     "none": "Not recorded"
+    },
+    "gates": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000"
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500"
+     }
+    ],
+    "score": {
+     "name": "score"
+    },
+    "gateWords": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "none": "No score"
+   },
+   "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 1.28,
+     "inBand": true,
+     "name": "18 Oct 2025",
+     "figure": "1.28 G",
+     "also": "180 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "73",
+     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+    },
+    {
+     "id": "f18",
+     "value": null,
+     "other": true,
+     "inBand": true,
+     "name": "20 Oct 2025",
+     "figure": "220 ft/min",
+     "also": "220 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "74",
+     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+    },
+    {
+     "id": "f17",
+     "value": 1.22,
+     "inBand": true,
+     "name": "25 Oct 2025",
+     "figure": "1.22 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "75",
+     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+    },
+    {
+     "id": "f16",
+     "value": 1.56,
+     "inBand": false,
+     "name": "1 Nov 2025",
+     "figure": "1.56 G",
+     "also": "410 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "76",
+     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+    },
+    {
+     "id": "f15",
+     "value": 1.21,
+     "inBand": true,
+     "name": "2 Nov 2025",
+     "figure": "1.21 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "77",
+     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+    },
+    {
+     "id": "f14",
+     "value": 1.17,
+     "inBand": true,
+     "name": "8 Nov 2025",
+     "figure": "1.17 G",
+     "also": "130 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "78",
+     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+    },
+    {
+     "id": "f13",
+     "value": 1.38,
+     "inBand": true,
+     "name": "9 Nov 2025",
+     "figure": "1.38 G",
+     "also": "240 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "79",
+     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+    },
+    {
+     "id": "f12",
+     "value": 1.19,
+     "inBand": true,
+     "name": "15 Nov 2025",
+     "figure": "1.19 G",
+     "also": "120 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "80",
+     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+    },
+    {
+     "id": "f11",
+     "value": 1.27,
+     "inBand": true,
+     "name": "21 Nov 2025",
+     "figure": "1.27 G",
+     "also": "170 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "81",
+     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+    },
+    {
+     "id": "f10",
+     "value": 1.31,
+     "inBand": true,
+     "name": "23 Nov 2025",
+     "figure": "1.31 G",
+     "also": "200 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "82",
+     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+    },
+    {
+     "id": "f9",
+     "value": 1.3,
+     "inBand": true,
+     "name": "29 Nov 2025",
+     "figure": "1.30 G",
+     "also": "190 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "83",
+     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025",
+     "figure": "Not recorded",
+     "also": null,
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f7",
+     "value": 1.24,
+     "inBand": true,
+     "name": "7 Dec 2025",
+     "figure": "1.24 G",
+     "also": "160 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "85",
+     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+    },
+    {
+     "id": "f6",
+     "value": 1.33,
+     "inBand": true,
+     "name": "13 Dec 2025",
+     "figure": "1.33 G",
+     "also": "210 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "86",
+     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+    },
+    {
+     "id": "f5",
+     "value": 1.57,
+     "inBand": false,
+     "name": "14 Dec 2025",
+     "figure": "1.57 G",
+     "also": "390 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "87",
+     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+    },
+    {
+     "id": "f4",
+     "value": 1.23,
+     "inBand": true,
+     "name": "19 Dec 2025",
+     "figure": "1.23 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "88",
+     "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+    },
+    {
+     "id": "f3",
+     "value": 1.22,
+     "inBand": true,
+     "name": "20 Dec 2025",
+     "figure": "1.22 G",
+     "also": "140 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": null,
+     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+    },
+    {
+     "id": "f2",
+     "value": 1.42,
+     "inBand": true,
+     "name": "27 Dec 2025",
+     "figure": "1.42 G",
+     "also": "260 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "90",
+     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+    },
+    {
+     "id": "f1",
+     "value": 1.29,
+     "inBand": true,
+     "name": "2 Jan",
+     "figure": "1.29 G",
+     "also": "185 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "91",
+     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+    },
+    {
+     "id": "f0",
+     "value": 1.24,
+     "inBand": true,
+     "name": "10 Jan",
+     "figure": "1.24 G",
+     "also": "150 ft/min",
+     "gates": [
+      "yes",
+      "yes"
+     ],
+     "score": "92",
+     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+    }
+   ],
+   "all": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft, good or in your band, stable",
+     "out": "firm, hard or not in it, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   },
+   "few": {
+    "side": [
+     {
+      "at": 1.35,
+      "text": "good"
+     },
+     {
+      "at": 1.1,
+      "text": "soft"
+     },
+     {
+      "at": 1.6,
+      "text": "firm"
+     }
+    ],
+    "signs": {
+     "in": "soft or good, stable",
+     "out": "firm or hard, not yet stable",
+     "none": "not recorded",
+     "newest": "the last flight"
+    }
+   }
+  },
+  "habits": {
+   "form": {
+    "title": "Your form",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "rows": [
+     {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
+      "last": 70,
+      "first": 70,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Stable by 1,000 ft",
+      "value": "7 of 10",
+      "after": ", was 7"
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "word": "In your aim",
+      "first": 1.21,
+      "last": 1.21,
+      "scale": {
+       "from": 1,
+       "to": 2
+      },
+      "aim": {
+       "from": 1,
+       "to": 1.5
+      },
+      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
+      "before": "Landing",
+      "value": "1.21 G",
+      "after": ", was 1.21. 165 ft/min, was 185"
+     },
+     {
+      "id": "descent",
+      "name": "Descent",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
+      "last": 99.79166666666259,
+      "first": 99.79166666666259,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Descent",
+      "value": "0 min",
+      "after": " off plan, was 0"
+     },
+     {
+      "id": "air",
+      "name": "Air time",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 75,
+       "to": 100
+      },
+      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
+      "last": 91.38888888889092,
+      "first": 91.38888888889092,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Air time",
+      "value": "1 min",
+      "after": " off plan, was 1"
+     },
+     {
+      "id": "evening",
+      "name": "Evening",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 43.75,
+       "to": 100
+      },
+      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
+      "last": 52.520833333333336,
+      "first": 55.02083333333333,
+      "word": "As usual",
+      "quiet": true,
+      "before": "Pushback after",
+      "value": "38 min",
+      "after": ", was 36"
+     },
+     {
+      "id": "fuel",
+      "name": "Fuel",
+      "last": null,
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 0,
+       "to": 0
+      },
+      "said": "",
+      "before": "Not recorded",
+      "value": "",
+      "after": ""
+     }
+    ]
+   },
+   "focus": {
+    "title": "Your focus",
+    "change": "Change",
+    "goals": [
+     {
+      "id": "stable",
+      "name": "Stable by 1,000 ft",
+      "count": "4 of your last 5",
+      "notes": []
+     }
+    ]
+   },
+   "next": {
+    "title": "Next up",
+    "rows": [
+     {
+      "id": "run",
+      "name": "50 soft or good in a row",
+      "left": "10 to go",
+      "share": 0.8
+     },
+     {
+      "id": "hours",
+      "name": "100 hours",
+      "left": "31 h to go",
+      "share": 0.69
+     }
+    ]
+   }
+  },
+  "been": {
+   "passport": {
+    "title": "Your passport",
+    "link": "All airports",
+    "says": "6 airports. Newest stamp first.",
+    "stamps": [
+     {
+      "code": "XQAF",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAE",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAD",
+      "text": "4 landings",
+      "drawing": "airfield"
+     },
+     {
+      "code": "XQAA",
+      "text": "Home, 15",
+      "drawing": "airfield"
+     }
+    ],
+    "empty": "Your first landing at an airport puts a stamp here."
+   },
+   "rhythm": {
+    "title": "Your rhythm",
+    "link": "Evenings",
+    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
+    "bars": {
+     "label": "Flights a week over the last 10 weeks",
+     "head": [
+      "Week",
+      "Flights"
+     ],
+     "none": "before your first flight",
+     "columns": [
+      {
+       "id": "w9",
+       "name": "9 weeks ago",
+       "foot": "9 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w8",
+       "name": "8 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w7",
+       "name": "7 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w6",
+       "name": "6 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w5",
+       "name": "5 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w4",
+       "name": "4 weeks ago",
+       "over": "2",
+       "value": 2,
+       "figure": "2 flights"
+      },
+      {
+       "id": "w3",
+       "name": "3 weeks ago",
+       "over": "3",
+       "value": 3,
+       "figure": "3 flights"
+      },
+      {
+       "id": "w2",
+       "name": "2 weeks ago",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w1",
+       "name": "Last week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      },
+      {
+       "id": "w0",
+       "name": "This week",
+       "foot": "this week",
+       "over": "1",
+       "value": 1,
+       "figure": "1 flight"
+      }
+     ],
+     "marked": {
+      "id": "w0"
+     }
+    }
+   }
+  },
+  "how": {
+   "link": "How this is measured",
+   "title": "Insights",
+   "measure": {
+    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "age": "Through 9 Jan",
+    "method": "The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+    "stale": false,
+    "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+   }
+  }
+ },
+ "first": {
+  "start": "No flights yet. Start one.",
+  "first": {
+   "says": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+   "scores": {
+    "title": "Your scores",
+    "none": "No flights yet. Fly once and your landing, your approach and your flight against the plan show up here."
+   },
+   "coming": {
+    "title": "Milestones",
+    "rows": [
+     {
+      "name": "First flight in your logbook",
+      "when": "After your first flight"
+     },
+     {
+      "name": "Trends",
+      "when": "After 5 flights"
+     },
+     {
+      "name": "Goals and your own range",
+      "when": "After 20 flights"
+     }
+    ]
+   },
+   "offer": {
+    "title": "Start with the flying you have already done",
+    "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. Nothing is kept until you bring it in.",
+    "lines": [],
+    "main": {
+     "press": "hist.read",
+     "text": "See what VATSIM has"
+    }
+   }
+  }
+ },
+ "imported": {
+  "start": "No flights yet. Start one.",
+  "imported": {
+   "says": "6 hours online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.",
+   "name": "Flights, imported",
+   "rows": [
+    {
+     "id": "imported-0",
+     "route": "XQAB to XQAA, filed",
+     "date": "9 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "2 h 15 min online"
+     }
+    },
+    {
+     "id": "imported-1",
+     "route": "XEXA to XEXB, filed",
+     "names": "Exampleton to Sampleville International",
+     "date": "8 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 30 min online"
+     }
+    },
+    {
+     "id": "imported-2",
+     "route": "XEXB to XHAA, filed",
+     "names": "Sampleville International to XHAA",
+     "date": "3 Jan",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 30 min online"
+     }
+    },
+    {
+     "id": "imported-3",
+     "route": "No route: no filing",
+     "date": "20 Dec 2025",
+     "aircraft": "",
+     "figure": "",
+     "recorded": false,
+     "opens": false,
+     "mark": "Imported from VATSIM",
+     "under": {
+      "date": "1 h 00 min online"
+     }
+    }
+   ],
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "4",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "6",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Filings with a route",
+      "figure": "3",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   }
+  }
+ }
+}

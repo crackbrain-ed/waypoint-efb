@@ -1,17 +1,13 @@
 /*
  * The tablet's own styles, only in the tablet's version of the page. They are converted with the others and come after them.
  *
- * @instead holds the tablet's form of rules that can't be converted, under the same selector and the same @media as there. A
+ * A block @instead { } would hold the tablet's form of rules that can't be converted, under the same selector and the same @media as there. A
  * declaration replaces the page's one of the same property; "gone" takes it away. A rule that replaces nothing fails the build.
  */
 
-/* The page's typeface: that browser has none of the PC's fonts. The build puts the files beside the styles. */
-@font-face { font-family: "Geist"; font-weight: 400; src: url("../../../design-system/fonts/Geist-Regular.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Regular.ttf") format("truetype"); }
-@font-face { font-family: "Geist"; font-weight: 500; src: url("../../../design-system/fonts/Geist-Medium.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Medium.ttf") format("truetype"); }
-@font-face { font-family: "Geist"; font-weight: 600; src: url("../../../design-system/fonts/Geist-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/Geist-SemiBold.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 400; src: url("../../../design-system/fonts/GeistMono-Regular.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Regular.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../design-system/fonts/GeistMono-Medium.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Medium.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 600; src: url("../../../design-system/fonts/GeistMono-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-SemiBold.ttf") format("truetype"); }
+/* The page's typeface: that browser has none of the PC's fonts, and reads TrueType. The build puts the files beside the styles. */
+@font-face { font-family: "B612"; font-weight: 400; font-display: block; src: url("../../../design-system/line/fonts/B612-Regular.ttf") format("truetype"); }
+@font-face { font-family: "B612"; font-weight: 700; font-display: block; src: url("../../../design-system/line/fonts/B612-Bold.ttf") format("truetype"); }
 
 /* Only lists scroll: without this the whole page slides away under the finger. */
 html, body { height: 100%; overflow: hidden; }
@@ -20,96 +16,3 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 /* A gap between bare text and what a style puts before or after it: the helper can give a margin to neither. */
 [data-gap-before]::before { margin-inline-end: var(--gap-text); }
 [data-gap-after]::after { margin-inline-start: var(--gap-text); }
-
-/* What is a link in today's page: a press here, whose words may take two lines. */
-.tablet-link { justify-content: flex-start; text-align: start; white-space: normal; }
-/* The question before a window opens on the PC: over an open sheet, dialog or small box too. */
-.tablet-over { position: relative; z-index: var(--z-popover); }
-/* The keys for the PIN on the lock screen: large, for a hand in the cockpit. */
-.tablet-keys { display: grid; grid-template-columns: repeat(3, minmax(var(--hit-min), 1fr)); gap: var(--space-2); }
-.tablet-keys > .wp-button { min-height: calc(var(--hit-min) + var(--space-2)); font-variant-numeric: tabular-nums; }
-
-@instead {
-  /* The places these stand in are never narrower than one of their columns, down to a page of 700 px. */
-  .wp-run__steps { grid-template-columns: repeat(auto-fill, minmax(var(--width-run-step), 1fr)); }
-  .wp-answer__band { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
-  .wp-fly { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
-
-  /* The slider goes from 70 to 100 %, so the limits are kept already. */
-  .wp-app:has(> .wp-app__wallpaper), .wp-panel-preview { --color-surface-card: rgba(var(--color-surface-card-base-rgb), var(--panel-opacity-part)); }
-
-  /* Boxes with a shape: a width that is known, or a padding, which is measured by the width. */
-  .ix-ring { aspect-ratio: gone; height: calc(var(--space-12) * 2 + var(--space-2)); }
-  .wp-panel-preview { aspect-ratio: gone; box-sizing: border-box; height: calc(var(--width-wallpaper-thumb, 200px) * 0.625); }
-  .wp-wizard__hero { aspect-ratio: gone; height: 0; padding-top: 27.5%; }
-  .wp-wallpaper-pick__thumb { aspect-ratio: gone; height: 0; padding-top: 62.5%; }
-  .wp-wall__picture { aspect-ratio: gone; position: relative; height: 0; padding-top: 62.5%; }
-  /* The drawing's own shape is the same. */
-  .wp-events__map > svg { aspect-ratio: gone; height: auto; }
-
-  /* The columns of the list, again in each line; its first and last one hold the line's padding. */
-  .wp-flow-steps--lines > .wp-flow-step {
-    --flow-pad: calc(var(--space-3) + var(--border-width));
-    grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) 1fr;
-    column-gap: var(--space-4);
-  }
-  .wp-pick-list__items > li:has(> .wp-pick) { grid-template-columns: minmax(0, 1fr); }
-  .wp-pick-list__items > li > .wp-pick { grid-template-columns: gone; }
-
-  /* Below the smallest size of the panel in the sim. */
-  @media (max-width: 600px) {
-    .wp-board__aside:has(> .wp-atc) { display: gone; }
-    .wp-pick__main { display: gone; }
-    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__head { display: gone; }
-    .wp-app--strip .wp-flight-header > .wp-flight-header__id { display: gone; }
-  }
-}
-
-.wp-wall__picture > img { position: absolute; top: 0; left: 0; }
-.wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step {
-  grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) auto 1fr;
-}
-@media (max-width: 600px) {
-  .wp-flow-steps--lines > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) calc(var(--flow-control-w) - var(--flow-pad)); column-gap: var(--space-3); }
-  .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) var(--flow-control-w) auto; }
-}
-/* The rows of Settings, Plugins: no number, and the control at the row's end. */
-.wp-flow-steps--lines.wp-flow-steps--plain > .wp-flow-step { grid-template-columns: auto minmax(0, 1fr) auto; }
-
-/* A bar at work slides without end; still, it is the whole bar, half as strong. */
-.ol-a-run { opacity: 0.5; }
-
-/* --- For a finger. The look check gives everything from here on to today's page too, so nothing here may need converting to work there. --- */
-
-/* The network badge and what an ask copies as on a phone, and more room around the airport to pick, a word in a sentence. */
-.ol-net { min-height: var(--hit-min); }
-.ol-ask__copy button { min-height: var(--hit-min); align-items: center; }
-.fx-go__sub button { position: relative; }
-.fx-go__sub button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--hit-min); height: var(--hit-min); transform: translate(-50%, -50%); }
-
-/* A narrow panel in the sim: a logbook row as on a phone. Beside the rail its columns ran over each other. */
-@media (max-width: 960px) {
-  .wp-logbook__head { display: none; }
-  .wp-logbook__row, .wp-logbook__row[data-state='imported'] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "date score" "route route" "ac ac" "time landing";
-    row-gap: var(--space-1);
-  }
-  .wp-logbook__row > :nth-child(1) { grid-area: date; }
-  .wp-logbook__row > :nth-child(2) { grid-area: route; }
-  .wp-logbook__row > :nth-child(3) { grid-area: ac; }
-  .wp-logbook__row > :nth-child(4) { grid-area: time; text-align: start; }
-  .wp-logbook__row > :nth-child(5) { grid-area: landing; }
-  .wp-logbook__row > :nth-child(6) { grid-area: score; }
-  .wp-logbook__row > :nth-child(7) { display: none; }
-  .wp-logbook__row[data-state='imported'] > .wp-logbook__ac { grid-area: ac; }
-}
-
-/* A dash for a value that is not there tells its cause by a press: room for a finger, without moving anything. */
-span[title] > span:first-child { padding: var(--space-3) var(--space-4); margin: 0 calc(var(--space-4) * -1); }
-
-/* In a narrow panel the bar at the top has room for one: that a newer wayPoint is out, not what the place is for. */
-@media (max-width: 780px) {
-  .wp-place__line:has(> .wp-place__update) { font-size: 0; }
-  .wp-place__line > .wp-place__update { font-size: var(--type-label-size); }
-}

@@ -1,0 +1,15 @@
+/* Digits: Figures that roll when they change. */
+@layer wl-components {
+  .wl-digits { position: relative; display: inline-flex; align-items: baseline; }
+  /* A figure is as high as its line, so a reel always stops on a whole pixel. */
+  .wl-digits__cell { position: relative; display: inline-block; width: var(--wl-size-digit); overflow: hidden; }
+  .wl-digits__cell::before { content: "0"; visibility: hidden; }
+  /* 400 ms in 12 steps, 30 a second: it is drawn together with all else that moves. */
+  .wl-digits__reel { position: absolute; inset: 0 0 auto; text-align: center; transition: transform calc(var(--wl-motion-long) * 20 / 21) steps(12); }
+  /* The PC is busy: a figure is only another one. */
+  [data-wl-motion="plain"] .wl-digits .wl-digits__reel { transition: none; }
+  .wl-digits__figure { display: block; }
+  /* The word before a number is never as large as the number. */
+  .wl-digits__word { font: var(--wl-type-label); }
+  @media (max-width: 700px) { .wl-digits__word { font: var(--wl-type-small); } }
+}

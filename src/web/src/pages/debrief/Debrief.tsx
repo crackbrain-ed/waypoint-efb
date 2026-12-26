@@ -1,0 +1,149 @@
+// The debrief of one flight on the line. `own`: the flight that has just ended, with its report, the end of its connection and the ways on.
+// Everything it presses goes through the maps. The report goes only by the tracker's own buttons, which the core presses.
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { OpenDebrief } from '../../debriefPage.ts';
+import type { StageButton } from '../../stage/buttons.ts';
+import { approachWords } from '../../approachWords.ts';
+import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
+import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
+import { measured } from '../../stage/insights/measured.ts';
+import { seenTimes } from '../../stage/debrief/path.ts';
+import { offlineAt } from '../../stage/offline.ts';
+import { nowOf } from '../../stage/model.ts';
+import type { Debrief as Recorded, MuteTopic } from '../../state.ts';
+import { useTools } from '../../tools.ts';
+import { Button } from '../../ui/base/Button.tsx';
+import { LeadValue } from '../../ui/base/LeadValue.tsx';
+import { Sentence } from '../../ui/base/Sentence.tsx';
+import { Value, type ValueProps } from '../../ui/base/Value.tsx';
+import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
+import { Line } from '../../ui/line/Line.tsx';
+import { AppShell } from '../../ui/shell/AppShell.tsx';
+import { DebriefRows } from '../../ui/lib/debrief.tsx';
+import { usePhone } from '../../ui/lib/phone.ts';
+import { ToastContext } from '../../useToast.ts';
+import type { Actions } from '../../wire/actions.ts';
+import { activities as maps } from '../../wire/activities.ts';
+import { may } from '../../wire/place.ts';
+import type { SentId } from '../../wire/presses/index.ts';
+import { useAircraftDrawing } from '../aircraftDrawing.ts';
+import { Head } from '../Frame.tsx';
+import { useAround } from '../fly/airports.tsx';
+import { stepWords } from '../fly/steps.ts';
+import { useNames } from '../logbook/useNames.ts';
+import type { PageProps } from '../registry.ts';
+import { drawSentence, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
+
+export const BACK = 'Back';
+/** The steps of the report and of the disconnect hang under the landing. */
+const HANGS = 'ld';
+/** Every press of this page whose refusal is said in the place of its sentence. */
+const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'deb.mute', 'deb.compare'];
+/** Done was refused because the report is open: the page asks, and that is the answer. */
+const REPORT_OPEN = 'report-open';
+const AGAIN = 5000;
+
+/** The recording, read once and again after a press that changes it. What is on the page stays when it can't be read again. */
+function useRecorded(flight: string, load: OpenDebrief['load']) {
+  const [read, setRead] = useState<{ debrief: Recorded | null; error: string | null }>({ debrief: null, error: null }), [turn, setTurn] = useState(0), again = () => setTurn((n) => n + 1);
+  useEffect(() => {
+    let left = false;
+    load(flight).then((debrief) => { if (!left) setRead({ debrief, error: null }); }, (e: Error) => { if (!left) setRead((now) => ({ debrief: now.debrief, error: e.message })); });
+    return () => { left = true; };
+  }, [flight, turn]);
+  const waits = read.error !== null && read.debrief === null;
+  useEffect(() => { if (!waits) return; const timer = setTimeout(again, AGAIN); return () => clearTimeout(timer); }, [waits, turn]);
+  return { ...read, again };
+}
+
+/** How long it took against the plan is never cut. */
+export const wholly = (p: ValueProps): ValueProps => (p.under ? { ...p, under: { ...p.under, whole: true } } : p);
+
+export interface DebriefProps extends PageProps { from: OpenDebrief; flight: string; own: boolean }
+export function Debrief({ from, flight, own, ...page }: DebriefProps) {
+  const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load), [asked, setAsked] = useState(false), [sent, setSent] = useState(false);
+  // The names in its sentences come with the catalogue, after the first picture.
+  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error, maps }, debrief ? offlineAt(debrief.aways ?? [], seenTimes(debrief)) : []), [told, debrief, own, lost, asked, sent, error, names]);
+  // From a list there is nothing to show before it is read.
+  if (!top) return <Unread {...page} error={error} from={from} />;
+  return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onAsk={() => { setSent(false); setAsked(true); }} onSent={() => setSent(true)} />;
+}
+
+function Unread({ told, lost, place, nav, error, from }: PageProps & { error: string | null; from: OpenDebrief }) {
+  return (
+    <div className="wl-root">
+      <AppShell title="Debrief" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
+        <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={error ?? undefined}>{error ? "The debrief can't be read." : 'Reading the flight.'}</Sentence>
+        <Button kind="link" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>
+      </AppShell>
+    </div>
+  );
+}
+
+function useRefused(actions: Actions) {
+  return useSyncExternalStore(actions.subscribe, () => PRESSED.map((id) => ({ id, refusal: actions.refusal(id) })).find(({ id, refusal }) => refusal && !(id === 'deb.done' && refusal.code === REPORT_OPEN))?.refusal ?? null);
+}
+
+function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onAsk, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
+  debrief: Recorded | null; top: DebriefTop; again: () => void; onAsk: () => void; onSent: () => void;
+}) {
+  const { values, buttons, picture, ways, asking, sentence, questions } = top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
+  const send = actions.press as (id: SentId, args: unknown) => ReturnType<Actions['press']>, busy = (id: string) => running.some((r) => r.id === id);
+  // A second press of a button would be refused after one that worked.
+  const at = useRef(false), said = useRef<HTMLDivElement>(null), asks = useRef(false);
+  const press = async ({ press: id, args }: StageButton) => {
+    if (id === 'deb.done' && top.unsent && !(args as { without?: boolean }).without) { asks.current = true; return onAsk(); }
+    if (at.current && id !== 'deb.leave' && id !== 'dis.stop') return;
+    at.current = true;
+    try {
+      const went = await send(id as SentId, args);
+      if (went.end === 'refused' && went.code === REPORT_OPEN) { asks.current = true; onAsk(); }
+      if (went.end !== 'done') return;
+      if (id === 'deb.done') from.close();
+      if (id === 'deb.flyOn') from.flyOn();
+      if (id === 'deb.reportSend') onSent();
+    } finally { at.current = false; }
+  };
+  // The question that a press has opened takes the focus.
+  useEffect(() => { if (asking && asks.current) { asks.current = false; said.current?.focus(); } }, [asking]);
+  const button = (b: StageButton, kind: 'filled' | 'quiet' | 'link') => <Button kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} busy={busy(b.press)} onPress={() => void press(b)} key={`${kind} ${b.press}`}>{b.label}</Button>;
+
+  // The pilot's own word on an ask that is open stands in the list of the report, or of the large value.
+  const holder = values.find((v) => v.wire === 'deb.report') ?? values[0], words = top.open.flatMap((o) => o.presses);
+  const listed = useMemo(() => ({ list: top.list, stops: top.stops, values: values.map((v) => ({ ...v, lead: v === holder ? true as const : undefined })) }), [top]);
+  // On a phone the presses lie under the thumb: one that can't be taken back asks once more.
+  const phone = usePhone(), [sure, setSure] = useState<string | null>(null), asksOnce = words.find((b) => b.press === sure);
+  const more = useMore(listed, words.length > 0 && (asksOnce ? <div className="wl-page-around__sure"><p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button>{button(asksOnce, 'quiet')}</div>
+    : <>{words.map((b) => (phone && b.again ? <Button kind="quiet" icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} onPress={() => setSure(b.press)} key={b.press}>{b.label}</Button> : button(b, 'quiet')))}</>));
+  const drawing = { ...top, atc: null, calls: false, clear: null, activity: null, stage: 'onStand' as const };
+  const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still, actions }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
+  const props = values.map((v) => ({ lead: v.lead, ...wholly(valueProps(v, now, lost)), more: more.of(v) })), lead = props.find((p) => p.lead);
+  const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
+  const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
+  const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
+  // A name that is not known yet comes once the core has answered.
+  const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
+  const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
+  const stand = questions?.map((q) => ({ key: q.key, name: q.sentence.text, sentence: <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, presses: q.presses.filter((b) => may(b.press as SentId, place)).map((b) => button(b, b.kind)) }));
+  const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
+    : sentence && drawSentence(sentence, lost);
+  return (
+    <div className="wl-root" data-act={top.act ?? undefined}>
+      <AppShell title={top.list.title} place={place} nav={nav} sky={around.sky}
+        header={<Head told={{ ...top.told, now: told.now }} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
+        stage={{
+          // The rows below have the finding of their own: the sentence is the one of the page.
+          sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,
+          asks: stand,
+          values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
+          actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
+          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
+            steps={top.steps && { under: HANGS, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
+          below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: dep, to: arr }} names={{ from: dep && nameOf(dep), to: arr && nameOf(arr) }} words={headings} measured={measured}
+            read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,
+        }} />
+      {more.drawn}{around.drawn}
+      {online.menu}
+    </div>
+  );
+}

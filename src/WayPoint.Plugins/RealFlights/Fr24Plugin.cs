@@ -13,9 +13,10 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
     private const string Host = "fr24api.flightradar24.com";
     private const string KeyOnThePc = "The Flightradar24 key is changed on the PC.";
 
-    internal static PluginManifest Declared { get; } = new("fr24", "Flightradar24", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "plane", "azure",
+    internal static PluginManifest Declared { get; } = new("fr24", "Flightradar24", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "plane", "azure",
         "The real flight on your route, for the debrief.")
     {
+        WhenOff = "Not asked for the real flight. adsb.lol is not touched by it.",
         Capabilities = [Capability.OutsideHttp, Capability.Secret],
         // Its credits and its monthly limit are counted in wayPoint's budget; this keeps the calls apart.
         Sites =

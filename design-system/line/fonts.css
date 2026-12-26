@@ -1,0 +1,5 @@
+/* B612, the official files unchanged (SIL Open Font License 1.1); source and hashes in fonts/SOURCE.md. */
+@layer wl-base {
+  @font-face { font-family: "B612"; font-weight: 400; font-display: block; src: url("fonts/B612-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "B612"; font-weight: 700; font-display: block; src: url("fonts/B612-Bold.ttf") format("truetype"); }
+}

@@ -1,0 +1,24 @@
+/* MoreList: The facts behind a value: plan, reading, source and age. */
+@layer wl-components {
+  .wl-more-list { display: grid; max-height: 100%; overflow-y: auto; }
+  .wl-more-list__title { padding: var(--wl-space-2) var(--wl-space-3); font: var(--wl-type-control-strong); }
+  .wl-more-list__row { display: flex; justify-content: space-between; align-items: center; gap: var(--wl-space-5); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-more-list__name { flex: none; color: var(--wl-color-muted); }
+  .wl-more-list__text { min-width: 0; padding: var(--wl-space-2) 0; overflow-wrap: break-word; text-align: right; }
+  .wl-more-list__row[data-long="true"] { display: block; padding: var(--wl-space-2) var(--wl-space-3); }
+  .wl-more-list__row[data-long="true"] .wl-more-list__text { padding: 0; font: var(--wl-type-body); text-align: left; }
+  .wl-more-list[data-names="true"] .wl-more-list__name { flex: initial; color: var(--wl-color-text); }
+  .wl-more-list[data-names="true"] .wl-more-list__text { color: var(--wl-color-muted); }
+  .wl-more-list__row:has(.wl-more-list__press) { position: relative; }
+  .wl-more-list__press { font: var(--wl-type-control-strong); color: inherit; text-align: left; }
+  .wl-more-list__press[data-onward] { color: var(--wl-color-accent); }
+  /* The whole row, with its rule: a row is 44 px high with that. */
+  .wl-more-list__press::after { content: ""; position: absolute; inset: calc(var(--wl-size-hair) * -1) 0 0; }
+  .wl-more-list__name[data-sign] { display: flex; align-items: center; gap: var(--wl-space-1); }
+  /* In a panel that scrolls the presses stay in sight at its end, over the rows. */
+  .wl-more-list--acts { max-height: none; overflow: visible; }
+  .wl-more-list--acts .wl-more-list__press { scroll-margin-bottom: calc(var(--wl-size-hit) + var(--wl-space-6)); }
+  .wl-more-list__actions { position: sticky; bottom: calc(var(--wl-popover-under, var(--wl-bottom-sheet-under)) * -1); z-index: var(--wl-layer-page); background: var(--wl-color-raised); display: flex; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); }
+  .wl-more-list__was { color: var(--wl-color-accent); font: var(--wl-type-small); }
+  .wl-more-list__wait { color: var(--wl-color-muted); font: var(--wl-type-body); }
+}

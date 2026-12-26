@@ -1,0 +1,7 @@
+/* SectorMark: Where the next ATC sector starts, with its frequency. */
+@layer wl-components {
+  .wl-sector-mark__tick { stroke: var(--wl-color-text); stroke-width: var(--wl-size-hair); }
+  .wl-sector-mark__sign { color: var(--wl-color-muted); }
+  .wl-sector-mark__name { fill: var(--wl-color-text); }
+  .wl-sector-mark__likely { fill: var(--wl-color-muted); }
+}

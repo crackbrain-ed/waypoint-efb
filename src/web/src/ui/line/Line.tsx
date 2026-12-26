@@ -1,0 +1,181 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useQuiet } from '../lib/quiet.ts';
+import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
+import { Aircraft, unitsOf } from './Aircraft.tsx';
+import { AwayMark } from './AwayMark.tsx';
+import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
+import { besideAircraft, between, crowds, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
+import { isStill, lineClock, type LineClock } from './lineClock.ts';
+import { LineNode } from './LineNode.tsx';
+import { SectorMark } from './SectorMark.tsx';
+import { StepsUnder, stepsSize, type StepsUnderProps } from './StepsUnder.tsx';
+import { Stretch } from './Stretch.tsx';
+
+export interface LineProps {
+  /** What stands on the line, by places along it. */
+  model: LinePicture;
+  /** The whole line in one sentence. */
+  label: string;
+  /** The stretches and the sectors as sentences, in the order of the flight, for who can't see the line. */
+  list: readonly string[];
+  /** The text of the booked type's shipped drawing; null for a type nobody knows. */
+  drawing?: string | null;
+  /** The small steps, under the stop with this id or under the aircraft. */
+  steps?: (Omit<StepsUnderProps, 'left'> & { under: string }) | null;
+  /** The signs of the apps, under the stop with this id. On a phone they are there only when one has failed. */
+  apps?: (Omit<AppStripProps, 'starting'> & { id: string }) | null;
+  /** What is at work, by places along the line. */
+  activity?: ({ kind: Exclude<LineActivityProps['kind'], 'route'>; work: boolean } & { from: number; to: number; doneAt?: number | null }) | null;
+  /** How much of the route between the two airports of the foot is there, 0 to 1. It stays, dimmed, once it is whole, for as long as it is given. */
+  route?: number | null;
+  still?: boolean;
+  clock?: LineClock;
+  /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
+  children?: (view: View, steps: { left: number; right: number; top: number } | null, taken: readonly Box[], at: number) => ReactNode;
+}
+
+const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
+
+const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
+
+/** The way from the last drawn reading to the newest. One that is drawn at once is drawn once. */
+function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, clock: LineClock): Drawn {
+  const [, again] = useState(0), glide = useRef({ to: now, drawn: now, moves: false }).current;
+  if (!same(glide.to, now)) {
+    glide.to = now;
+    glide.moves = glides(glide.drawn, now, placed, width);
+  }
+  if (still || !placed || !clock.moves()) glide.moves = false;
+  if (!glide.moves) glide.drawn = now;
+  useLayoutEffect(() => {
+    if (!glide.moves) return;
+    const was = glide.drawn, to = glide.to;
+    return clock.run((way) => {
+      // The camera is the first of the two that stands: it is then at once where it goes.
+      glide.drawn = { ...between(was, to, way), ...(clock.stands('camera') && { from: to.from, to: to.to, rise: to.rise }) };
+      if (way === 1) glide.moves = false;
+      again((n) => n + 1);
+    });
+  }, [now.at, now.pitch, now.from, now.to, now.rise, placed, still, clock, glide]);
+  return glide.drawn;
+}
+
+/** The whole flight as one line, from Book to On blocks, with the aircraft, ATC, warnings and the steps of what is at work. */
+export function Line(props: LineProps) {
+  const { model, list, still = isStill() } = props;
+  const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
+  const measure = () => {
+    const { clientWidth: width, clientHeight: height } = place.current!, style = window.getComputedStyle(place.current!), read = (name: string) => parseFloat(style.getPropertyValue(name)), axis = read('--wl-size-axis') || 199, edge = read('--wl-space-page') || 40, free = freeOf(place.current!);
+    setSize((was) => (was.width === width && was.height === height && was.free === free && was.axis === axis && was.edge === edge ? was : { width, height, free, axis, edge }));
+  };
+  // The room changes with the window and with what stands over and under the line: a report shown as it was sent makes the foot higher.
+  useLayoutEffect(measure);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    // A foot that grows without the line being drawn anew, such as when the typeface comes in.
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    sizes?.observe(place.current!);
+    return () => { window.removeEventListener('resize', measure); sizes?.disconnect(); };
+  }, []);
+  // So high that the small steps end in it: what stands under the line begins after them.
+  const least = props.steps && size.width > 0 ? leastFor(props, size) : undefined;
+  return (
+    <div className="wl-line__room" ref={place} style={{ minHeight: least }} data-wl-motion={still ? 'still' : undefined}>
+      {size.width > 0 && size.height > 0 && <Picture {...props} size={size} />}
+      <div className="wl-said wl-line__said">
+        <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
+        <ul>{model.nodes.filter((n) => !n.press || n.at < model.camera.from || n.at > model.camera.to).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
+      </div>
+    </div>
+  );
+}
+
+/** The height the page has for the line without what the small steps ask for: what that makes the page scroll is taken away again, down to the least the place has. */
+function freeOf(room: HTMLElement): number {
+  const height = room.clientHeight, place = room.parentElement!;
+  if (!(height <= parseFloat(room.style.minHeight))) return height;
+  let page: HTMLElement | null = place;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  return page ? Math.min(height, Math.max(parseFloat(getComputedStyle(place).minHeight) || 0, height - Math.max(0, page.scrollHeight - page.clientHeight))) : height;
+}
+
+/** So much the line has over it, for the aircraft: a small one on a phone. */
+const HEADROOM = { wide: 44, small: 34 };
+/** The least height that has room for the small steps, without the press that is among the buttons over the line as well. It does not depend on the height there is. */
+function leastFor({ model, steps, drawing = null }: LineProps, { width, edge }: Size): number {
+  const hanging = { under: steps!.under, ...stepsSize({ ...steps!, steps: steps!.steps.map(({ press, ...s }) => s) }) }, now = drawnOf(model);
+  let height = 0;
+  for (let pass = 0; pass < 8; pass++) {
+    // The line is lifted for the steps where it has to be, but not so far that the aircraft on it is cut off.
+    const view = viewOf(model, now, { width, height, edge }, hanging), low = Math.max(0, Math.min(view.small ? HEADROOM.small : HEADROOM.wide, viewOf(model, now, { width, height, edge }).ground) - view.ground);
+    const at = layoutOf(model, now, view, hanging, unitsOf(drawing) || undefined).steps, need = at ? Math.ceil(at.top + low + hanging.height + EDGE) : 0;
+    if (need <= height) break;
+    height = need;
+  }
+  return height;
+}
+
+/** A stop as words: its name, its last line, where it stands. */
+const nodeWords = (n: LinePicture['nodes'][number], words: LinePicture['words']) => [...new Set([n.label, lastLine(n, words), words.states[n.state]])].filter(Boolean).join(', ');
+
+/** What has come since the line was first drawn, such as where a station went online. */
+function useCome(stretches: LinePicture['stretches']): Come[] {
+  const seen = useRef<{ of: LinePicture['stretches']; come: Come[] } | null>(null);
+  if (seen.current?.of !== stretches) seen.current = { of: stretches, come: seen.current ? changed(aheadOf(seen.current.of), aheadOf(stretches), seen.current.come) : [] };
+  return seen.current.come;
+}
+
+function Picture({ model: told, label, drawing = null, steps: given, apps, activity, route, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
+  // Its stops are always the new ones: they carry the presses.
+  const { nodes, ...rest } = told, model: LinePicture = { ...useQuiet(rest, still && size.width > 0 ? (rest.camera.to - rest.camera.from) / size.width : 0), nodes };
+  const { aircraft } = model, now = useGlide(drawnOf(model), aircraft.placed, size.width, still, clock);
+  const units = unitsOf(drawing) || undefined, laid = (steps: LineProps['steps']) => {
+    const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, now, size, hanging), all = layoutOf(model, now, view, hanging, units, apps && (!view.small || apps.apps.some((a) => a.state === 'failed')) ? { under: apps.id, ...stripSize(apps.apps, apps.max) } : null);
+    return { steps, hanging, view, all, over: !!all.steps && !!hanging && all.steps.top + hanging.height > size.height };
+  };
+  // Where the list has no room with its press, the press is only among the buttons over the line: it is the same one.
+  let fits = laid(given);
+  if (given && fits.over) fits = laid({ ...given, steps: given.steps.map(({ press, ...s }) => s) });
+  const { steps, hanging, view, all } = fits, { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
+  const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, all.aircraft, all.stops), words: all.stretches.get(i), i }));
+  const begins = !view.fadesIn && !!view.ends?.left, ending = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at)), on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = model.heights.length ? Math.max(0, 1 - (view.ground - y(now.at)) / 24) : Number(aircraft.gear);
+  // On a phone one airport is shown, so the route spans the page.
+  const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
+  // The route stands with its aircraft under the steps, or is not drawn.
+  const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 20) * 2);
+  // A stop near the edge of the window has the whole of its button in it, and none reaches over the presses above the line.
+  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
+  const places = pressed.map(({ x: left, y: top }, i) => ({ x: whole(left), y: Math.max(HIT / 2, up[i] ? top - HIT / 2 : top) })), crowd = crowds(places).map((all) => all.map((i) => pressed[i].stop.id));
+  return (
+    <>
+      <svg className="wl-line" data-flight={aircraft.at >= 0} role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
+        {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken, now.at)}
+        {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
+        {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" data-align={begins && !model.nodes.some((n) => n.at === model.start) ? 'left' : undefined} />}
+        {!!route && foot - under > 28 && <LineActivity kind="route" share={route} drawing={drawing} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
+        {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
+        {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
+        {all.stops.map((s) => <LineNode key={s.stop.id} {...s} align={begins && s.stop.at === model.start ? 'left' : !view.fadesOut && view.ends?.right && s.stop.at === ending && now.at < ending ? 'right' : undefined} />)}
+        {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
+        {all.sectors.map((s) => <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} />)}
+        {all.away && <AwayMark {...all.away} soon={model.away?.soon} />}
+        {lines.map(({ kind, from, to, words, i }) => isWarning(kind) && <Stretch key={i} kind={kind as 'turbulence' | 'storms'} path={track(view, from, to, true)} words={words} />)}
+        {view.plane > 0 && (
+          <Aircraft drawing={drawing} length={planeLength(view, units ?? 376) * view.plane} x={x(now.at)} y={y(now.at)} pitch={now.pitch} gear={aircraft.gear} grounded={grounded} dim={aircraft.dim || !aircraft.placed} />
+        )}
+      </svg>
+      {/* All over the list of the small steps, which has the room under them. */}
+      {pressed.map(({ stop }, i) => (
+        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} data-stop={stop.id} data-crowd={crowd[i].join(' ') || undefined} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
+          style={{ left: places[i].x, top: places[i].y, zIndex: up[i] ? 1 : 2 }} onClick={(e) => stop.press!.run(e.currentTarget, crowd[i])} />
+      ))}
+      {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}
+      {steps && all.steps && (
+        <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>
+          <StepsUnder {...steps} left={all.steps.flip} />
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,13 @@
+import stages from '../../../../../../design-system/line/scenes/stages.json';
+import { keptSizes } from '../keptSizes.ts';
+import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
+
+/** The other stages of a flight: loading at the stand, the two taxis, climb, descent and approach; `warned` where the aircraft has reached turbulence; a wrong altimeter beside the large level and beside a small one, and after a go-around. */
+const all = stages as unknown as Record<string, Drawn>;
+export const views = ['stand', 'taxiOut', 'climb', 'descent', 'approach', 'taxiIn', 'warned', 'altimeter', 'inches', 'around'];
+export const kept = keptSizes.stages;
+
+export default function Scene({ view = 'stand' }: { view?: string }) {
+  return <StagePage drawn={all[view]} />;
+}
+export const check = checkStage;

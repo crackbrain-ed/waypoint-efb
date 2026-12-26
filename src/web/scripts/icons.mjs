@@ -1,5 +1,5 @@
-// Draws wayPoint's home-screen icons: the diamond with a ring at its centre (the `waypoint` sprite of design-system/icons.js,
-// `M12 2 22 12 12 22 2 12Z` and a circle of radius 3) in the program icon's blue on the app's dark background.
+// Draws wayPoint's home-screen icons: the diamond with a ring at its centre (`M12 2 22 12 12 22 2 12Z` and a circle
+// of radius 3, 24 units wide) in the program icon's blue on the app's dark background.
 // No dependency: a supersampled raster, then a PNG written with zlib and its own CRC. Running it twice gives the same bytes.
 //   node scripts/icons.mjs
 import { deflateSync } from 'node:zlib';

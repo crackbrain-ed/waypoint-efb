@@ -1,0 +1,9 @@
+/* RowGroup: A word and the rows that belong to it. */
+@layer wl-components {
+  .wl-row-group { display: grid; grid-template-columns: var(--wl-size-label) minmax(0, var(--wl-size-row)); gap: 0 var(--wl-space-10); padding-bottom: var(--wl-space-7); }
+  .wl-row-group__title { display: flex; align-items: center; height: calc(var(--wl-size-hit) + var(--wl-space-3)); font: var(--wl-type-lead-strong); }
+  .wl-row-group__rows { min-width: 0; overflow-wrap: break-word; }
+  .wl-row-group__part { display: flex; justify-content: space-between; align-items: baseline; padding: var(--wl-space-5) 0 var(--wl-space-1); color: var(--wl-color-muted); }
+  .wl-row-group__note { padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  @media (max-width: 1000px) { .wl-row-group { grid-template-columns: minmax(0, 1fr); } }
+}

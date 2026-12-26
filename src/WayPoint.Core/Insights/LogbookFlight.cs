@@ -112,6 +112,8 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <summary>Its type as the pages group it: the code, else the title.</summary>
     public string? Aircraft { get; init; }
     public int NumberOnType { get; init; } = 1;
+    /// <summary>The next completed flight can't be read, so it has no row: no run goes on across it.</summary>
+    public bool UnreadableAfter { get; init; }
     public ScoreView Landing { get; init; } = new("landing", "none", null, 0, 0, []);
     public ScoreView Score { get; init; } = new("flight", "none", null, 0, 0, []);
     /// <summary>The PC's local time of <see cref="LogbookFlight.At"/>.</summary>
@@ -119,6 +121,8 @@ public sealed record BookRow(LogbookFlight Flight)
     public DateOnly Date => DateOnly.FromDateTime(Local);
     public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
     public double? Rate => Flight.Metric("landing.rate");
+    public TouchdownG Touchdown => Insights.Touchdown.Judge(Flight.Metric("landing.g"), Aircraft,
+        reason: Flight.Metrics.FirstOrDefault(m => m.Key == "landing.g")?.Reason);
     public bool? Stable1000 => Flight.Gates.FirstOrDefault(g => g.Feet == 1000)?.Stable;
     public bool? Stable500 => Flight.Gates.FirstOrDefault(g => g.Feet == 500)?.Stable;
 
@@ -128,25 +132,26 @@ public sealed record BookRow(LogbookFlight Flight)
     public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
         KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft)
     {
-        // A flight without a code joins the type that has its title.
-        var codeOfTitle = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var f in completed)
-            if (f is { Type: { Length: > 0 } code, Title: { } title }) codeOfTitle[title] = code.ToUpperInvariant();
+        var codeOfTitle = AircraftOf.Codes(completed);
 
         List<BookRow> rows = [];
         for (var i = 0; i < completed.Count; i++)
         {
-            if (!read.TryGetValue(completed[i].Id, out var flight)) continue;
+            if (!read.TryGetValue(completed[i].Id, out var flight))
+            {
+                if (rows.Count > 0) rows[^1] = rows[^1] with { UnreadableAfter = true };
+                continue;
+            }
             var onType = 0;
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, flight.PlanUnread), draft);
+            var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, type, flight.PlanUnread), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {
                 To = to, ToReason = why,
-                Aircraft = completed[i].Type?.ToUpperInvariant()
-                    ?? (completed[i].Title is { } t ? codeOfTitle.GetValueOrDefault(t, t) : flight.Type?.ToUpperInvariant()),
+                Aircraft = type,
                 NumberOnType = onType + 1,
                 Landing = landing,
                 Score = score,

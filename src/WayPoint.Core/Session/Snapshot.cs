@@ -58,6 +58,14 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
 
+    /// <summary>Whether wayPoint may use each plugin, by the pilot's switches. A value or a step of one that is off is not wayPoint's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Setup.PluginUse>? Plugins { get; init; }
+
+    /// <summary>By way to fly, the plugins that a flight of it needs and that are off; null while none is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Needs { get; init; }
+
     /// <summary>The picture to draw now; null when none is chosen, and while "plain background in flight" applies.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WallpaperView? Wallpaper { get; init; }
@@ -250,6 +258,9 @@ public sealed record FlightView(
     /// <summary>When the connection to the network ended in flight without wayPoint's doing, while it lasts.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? OffSince { get; init; }
+    /// <summary>The altimeter setting of an open flight; null while it is not read, or not seen to follow the aircraft.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Sim.AltimeterView? Altimeter { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }
@@ -259,6 +270,9 @@ public sealed record FlightView(
     /// <summary>A time away from the network, from the press to two minutes after the return; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AwayView? Away { get; init; }
+    /// <summary>The stretches of this flight off the network so far, in their order, the open one too; null without any. Times and shares only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<NetworkClient.AwayStretch>? Aways { get; init; }
     /// <summary>The planner's profile chosen on Fly, by the planner's name for it; null is its default for the type.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName(OldNames.AircraftProfile)]
@@ -290,6 +304,8 @@ public sealed record DebriefView(
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
     public double? FlownLevelFt { get; init; }
+    /// <summary>The stretches flown off the network, oldest first.</summary>
+    public IReadOnlyList<NetworkClient.AwayStretch> Aways { get; init; } = [];
 
     /// <summary>The draft the scores below were worked out with.</summary>
     public string Method { get; init; } = "";
@@ -316,6 +332,7 @@ public sealed record DebriefView(
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
+/// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
 public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
 /// <summary>The healthy band of the touchdown rate, ft/min.</summary>
 public sealed record BandView(double From, double To);
@@ -375,6 +392,18 @@ public sealed record TouchdownView(
 {
     /// <summary>The highest G from the contact to 2 s after it; null for a flight recorded without it.</summary>
     public double? PeakG { get; init; }
+    /// <summary>The G the pages lead with and its word: both null without a reading that can be one, and then <see cref="GReason"/> says why.</summary>
+    public double? G { get; init; }
+    public string? Word { get; init; }
+    public string? GReason { get; init; }
+    /// <summary>The type's, which the word was given by. Null without a G.</summary>
+    public Insights.TouchdownLimit? Limit { get; init; }
+
+    internal TouchdownView Judged(double? reading, string? type, string? reason = null)
+    {
+        var (g, word, why) = Insights.Touchdown.Judge(reading, type, reason: reason);
+        return this with { G = g, Word = word, GReason = why, Limit = g is null ? null : Insights.Touchdown.LimitOf(type) };
+    }
 }
 
 public sealed record ProfileView(IReadOnlyList<ProfilePoint> Points, IReadOnlyList<ProfileGap> Gaps);

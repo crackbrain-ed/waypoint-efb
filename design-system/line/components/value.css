@@ -1,0 +1,51 @@
+/* Value: A small figure with its label and unit. */
+@layer wl-components {
+  .wl-value { position: relative; display: block; min-width: 0; max-width: 100%; white-space: nowrap; }
+  /* All but the last line float: a float gives no baseline, so a row of values stands on their last lines. */
+  .wl-value__label:not(:last-child), .wl-value__figure:not(:last-child) { float: left; }
+  .wl-value__label { display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-2); font: var(--wl-type-value); }
+  /* With a second line the figure stays the line the row stands on, and the second hangs below it. */
+  .wl-value--under .wl-value__figure { float: none; }
+  .wl-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  /* A tag that would cut the label on a phone. */
+  .wl-value__low { display: flex; clear: left; margin-top: var(--wl-size-stroke); padding-bottom: var(--wl-size-stroke); }
+  /* A label longer than its place ends in dots; its list holds it in full. */
+  .wl-value__label, .wl-value__figure, .wl-value__under, .wl-value__next { max-width: 100%; }
+  .wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wl-value__under[data-whole] { white-space: normal; }
+  .wl-value__under[data-whole] .wl-value__name { overflow: visible; }
+  .wl-value__tag, .wl-value__arrow, .wl-value__opens { flex: none; }
+  /* A tag never makes the label's line higher, so all the labels of a row stand on one line. */
+  .wl-value__tag { display: flex; margin-block: calc(var(--wl-size-stroke) * -1); }
+  .wl-value__caution { display: inline-block; margin-right: var(--wl-space-1); vertical-align: bottom; }
+  /* The sign has air of its own at both sides. */
+  .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
+  .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  /* What it was stands under it for a moment, in the air between the rows, or in the place of its second line: nothing moves. */
+  .wl-value__was { position: absolute; left: 0; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); }
+  .wl-value__before { display: block; font: var(--wl-type-small); }
+  .wl-value--under .wl-value__was { top: auto; bottom: 0; }
+  .wl-value--was .wl-value__under, .wl-value--was .wl-value__low { visibility: hidden; }
+  .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  /* It stands as high as a figure, so its label stays in line with the others. */
+  .wl-value:not(.wl-value--call) > .wl-value__sign::before { content: ""; font: var(--wl-type-value); }
+  .wl-value[data-state="stale"] .wl-value__figure, .wl-value[data-state="stale"] .wl-value__frequency { color: var(--wl-color-muted); }
+  .wl-value__arrow { align-self: center; }
+  .wl-value__next { clear: left; display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-value__frequency { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
+  .wl-value--call .wl-value__figure { font: var(--wl-type-call); }
+  .wl-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
+  .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
+  .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
+  @media (max-width: 1160px) { .wl-value__figure { gap: var(--wl-space-1); } }
+  /* On a phone "Level", a caution and the arrow down stand whole beside two other values. */
+  @media (max-width: 700px) {
+    .wl-value__unit { font: var(--wl-type-small); }
+    /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
+    .wl-value__unit, .wl-value__under { white-space: normal; }
+    .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
+    .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
+    .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }
+  }
+}

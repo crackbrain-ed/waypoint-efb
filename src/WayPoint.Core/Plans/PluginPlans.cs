@@ -87,7 +87,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     public async Task<KeptPlan> KeptAsync(string document)
     {
         if (_kept is not { } kept) return KeptPlan.NotNow;
-        var answer = await kept.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin).ConfigureAwait(false);
+        var answer = await kept.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin, kept: true).ConfigureAwait(false);
         if (answer.Is(out var plan)) return Held(plan) is { } held ? KeptPlan.Of(held) : KeptPlan.Broken;
         // A planner that has no such part will not read it later either.
         return !answer.Given || answer.Miss is { Why: NoAnswerReason.BadAnswer } ? KeptPlan.Broken : KeptPlan.NotNow;
@@ -140,6 +140,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     private static string? Code(string? text) => Text(text, PlanLimits.LongestCode);
     private static DateTimeOffset? Time(DateTimeOffset? at) => at is { } t && PlanLimits.IsTime(t) ? t : null;
     private static double? Seconds(double? v) => PlanLimits.Within(v, 0, PlanLimits.MostSeconds);
+    private static int? Zone(int? v) => v is >= PlanLimits.LeastZone and <= PlanLimits.MostZone ? v : null;
     private static double? Mass(double? v) => PlanLimits.Within(v, 0, PlanLimits.MostMass);
     private static double? Altitude(double? v) => PlanLimits.Within(v, PlanLimits.LeastAltitude, PlanLimits.MostAltitude);
 
@@ -167,6 +168,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
             })])
         {
             OriginRunway = Code(plan.DepartureRunway), DestinationRunway = Code(plan.ArrivalRunway), Route = Text(plan.Route, PlanLimits.LongestRoute),
+            OriginZone = Zone(plan.FromZone), DestinationZone = Zone(plan.ToZone), ZonesCountSummer = plan.ZonesCountSummer,
             Airline = Code(plan.Airline), FlightNumber = Code(plan.FlightNumber),
             FilingLinks = plan.FilingLinks is { Count: <= PlanLimits.MostFilingLinks } links
                 // Made anew: the plugin's own way to compare keys goes no further.

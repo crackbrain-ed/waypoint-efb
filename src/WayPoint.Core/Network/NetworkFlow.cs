@@ -65,6 +65,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// <summary>The ATC online by the last feed, and whether it is known where they are.</summary>
     public IReadOnlyList<Station> Atc { get; private set; } = [];
     public PlacesTold Places { get; private set; }
+    /// <summary>Where it can be told that nobody is online, by the last feed.</summary>
+    public IReadOnlyList<Outline> Areas { get; private set; } = [];
     /// <summary>The plan on the pilot's connection, by the last feed.</summary>
     public Filing? OwnPlan => _pilot?.Plan;
     /// <summary>The squawk last assigned to the pilot; null for none.</summary>
@@ -144,7 +146,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 _absent = _pilot is null;
                 _prefile = got.Value.Prefiles.FirstOrDefault(p => p.Cid == id.Value)?.Plan;
                 _others = (plan?.Callsign, got.Value.Pilots.Any(p => p.Cid != id.Value && p.Callsign.Equals(plan?.Callsign, StringComparison.OrdinalIgnoreCase)));
-                (_controllers, Atc, Places) = (got.Value.Controllers, got.Value.Atc, got.Value.Places);
+                (_controllers, Atc, Places, Areas) = (got.Value.Controllers, got.Value.Atc, got.Value.Places, got.Value.Areas);
                 if (_pilot is not null)
                 {
                     (_connectedAt, _disconnectedAt) = (_connectedAt ?? now, null);
@@ -242,11 +244,12 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private static string Named(string field) => field == "level" ? "level" : field == "aircraft" ? "aircraft" : field;
 
     /// <summary>The filing check. Absent once the pilot passed over the filing, and before there is a plan.</summary>
-    public CheckView? FilingCheck(PlanSummary? plan, bool skipped)
+    /// <param name="ownWord">The pilot said it is filed: nothing is told until the network shows a filing to compare.</param>
+    public CheckView? FilingCheck(PlanSummary? plan, bool skipped, bool ownWord = false)
     {
         if (plan is null || skipped) return null;
         if (FiledFor(plan) is not { } filed)
-            return _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
+            return ownWord ? null : _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
         var verdict = FilingComparison.Judge(plan, filed);
         return verdict.State switch
         {

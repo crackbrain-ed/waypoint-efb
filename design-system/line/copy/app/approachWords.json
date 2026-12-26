@@ -1,0 +1,19 @@
+[
+  "The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.",
+  "Path",
+  "Speed",
+  "Sink rate",
+  "Configuration",
+  "{n} ft",
+  "{n} kt",
+  "{n} ft/min",
+  "{n} nm",
+  "Touchdown",
+  "at touchdown",
+  "Flaps position {position}",
+  "not steady",
+  "still slowing",
+  "speeding up",
+  "Can't tell: {reason}",
+  "Can't tell the {what}: {reason}"
+]

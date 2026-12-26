@@ -65,13 +65,6 @@ const subscribe = (listener: () => void) => {
 /** Draws the page anew when the catalogue comes. */
 export const useTools = () => useSyncExternalStore(subscribe, () => known);
 
-/** The icon of an app that has no drawing of its own, by its group in the core's list of known apps. */
-const groups: Record<string, string> = {
-  weather: 'cloud', online: 'headset', atc: 'radio-tower', traffic: 'plane', airline: 'briefcase', charts: 'map',
-  aircraft: 'hangar', controls: 'keyboard', tracking: 'eye', feel: 'gauge', recording: 'record',
-};
-export const groupIcon = (group: string): string => groups[group] ?? 'app';
-
 /** Null for one the core does not name. */
 export const knownTool = (id: string): Tool | null => known.tools.get(id) ?? null;
 

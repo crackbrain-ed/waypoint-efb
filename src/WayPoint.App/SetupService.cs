@@ -10,7 +10,7 @@ using WayPoint.Plugins;
 namespace WayPoint.App;
 
 public enum SetupResult { Ok, UnknownScenario, UnknownTool, BadIdentifier, Unavailable, SetupChanged, BadMemberId, BadAirlineSite,
-    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue }
+    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue, BadName }
 
 public sealed record SetupDetected(string Id, bool Found, string? Via);
 
@@ -44,17 +44,17 @@ public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, 
 
 /// <summary>The three Windows toast switches.</summary>
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
-    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true);
+    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true, bool WrongAltimeter = true);
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>
 internal sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
-    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null)
+    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null, bool? WrongAltimeter = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away) is null;
+    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away ?? WrongAltimeter) is null;
 
     public Task<SetupResult> SaveAsync(SetupService setup) =>
-        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away);
+        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away, WrongAltimeter);
 }
 
 /// <summary>The account of the real flight's source as the settings page shows it. The key itself never leaves the PC.</summary>
@@ -88,6 +88,8 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
     [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
     public required ClientSetup Client { get; init; }
     public required WindowSetup Window { get; init; }
+    /// <summary>What wayPoint calls the pilot. The server takes it out of every answer that is not for wayPoint's own window.</summary>
+    public string? CallMe { get; init; }
     public required WallpaperSetup Wallpaper { get; init; }
     public required NotificationSetup Notifications { get; init; }
     /// <summary>The account of the source of real flights that has a key: the key's last four, the ceiling and what is left. Null where nothing reports it.</summary>
@@ -139,19 +141,28 @@ public sealed class SetupService
     /// <summary>Set by the worker: told of the programs whose tick a save takes away, before anyone can read the new settings.</summary>
     public Action<IReadOnlyList<string>> TicksTaken { get; set; } = _ => { };
 
+    /// <summary>Set by the worker: told of the plugins a save has switched off, and of those that can't do without one of them.</summary>
+    public Action<IReadOnlyList<string>> SwitchedOff { get; set; } = _ => { };
+
     /// <summary>The pilot's own pictures; without a store there are none and none can be added.</summary>
     public WallpaperStore? Wallpapers { get; init; }
 
     public SetupSettings Settings => _held.Settings;
 
     /// <summary>What is saved of this plugin.</summary>
-    public PluginValues Of(string? plugin) => Settings.Of(Programs.Declared(plugin));
+    public PluginValues Of(string? plugin) => Programs.Of(Settings, plugin);
+
+    /// <summary>What the plugins' gate goes by: whether the pilot has this one switched on, and null while the settings can't be read.</summary>
+    public bool? SwitchedOn(PluginManifest plugin) => _loaded || plugin.Kind is PluginKind.App or PluginKind.Aircraft ? Settings.HasOn(plugin) : null;
 
     /// <summary>The pilot's plugins while no flight says others.</summary>
     public FlightPlugins Pilots => Programs.Scenarios.Pilots;
 
     /// <summary>Whether a page's version is the one held now.</summary>
     public bool IsCurrent(string? shown) => shown == _held.Version;
+
+    /// <summary>What a page sends along with a change, to say which settings it showed.</summary>
+    public string Version => _held.Version;
 
     /// <summary>Set once the real-world service exists (it needs the settings first): the account as last read, never blocking.</summary>
     public Func<RealAccountView>? RealWorld { get; set; }
@@ -169,6 +180,9 @@ public sealed class SetupService
     public ProgramList Programs => _detector.Programs;
 
     public IReadOnlyDictionary<string, bool> Found => _detected.ToDictionary(d => d.Id, d => d.Found);
+
+    /// <summary>The program's own version as last looked, for the row of its plugin; null when its file gave none.</summary>
+    public string? VersionOf(string program) => _detected.FirstOrDefault(d => d.Id == program)?.Version;
 
     private void Detect() => _detected = _detector.Detect();
 
@@ -279,6 +293,7 @@ public sealed class SetupService
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake),
+            CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
             RealWorld = RealWorld?.Invoke(),
@@ -299,7 +314,7 @@ public sealed class SetupService
     private static NotificationSetup NotificationsOf(SetupSettings s)
     {
         var n = s.Notifications ?? new();
-        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away);
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away, n.WrongAltimeter);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -329,6 +344,16 @@ public sealed class SetupService
     internal Task<SetupResult> OwnProfilesAsync(Func<IReadOnlyList<OwnProfileOn>, IEnumerable<OwnProfileOn>> change) =>
         Write(s => s with { OwnProfiles = change(s.OwnProfiles ?? []).ToList() is { Count: > 0 } on ? on : null }, _ => true, unseen: true);
 
+    /// <summary>
+    /// Whether wayPoint uses a plugin that is no program: one of a service, an aircraft or the charts. Nothing else of it is saved or
+    /// forgotten with this. Only who has one here may be switched, also one that has failed.
+    /// </summary>
+    public Task<SetupResult> UsePluginAsync(PluginManifest plugin, bool on, string? shown) => FromPage(shown, s =>
+    {
+        var off = (s.PluginsOff ?? []).Where(id => id != plugin.Id).Concat(on ? [] : [plugin.Id]).Order(StringComparer.Ordinal).ToList();
+        return s with { PluginsOff = off.Count > 0 ? off : null };
+    });
+
     /// <param name="save">How the store keeps them; as ever without one.</param>
     /// <param name="unseen">No page shows what is changed: the version stays.</param>
     private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null, bool unseen = false)
@@ -345,7 +370,11 @@ public sealed class SetupService
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Programs.All.Where(t => _held.Settings.Tools.GetValueOrDefault(t) && next.Tools.TryGetValue(t, out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
+            var used = Programs.Plugins.Where(p => p.Off is null).ToList();
             _held = unseen ? _held with { Settings = next } : Fresh(next);
+            // From here on the gate is shut for them. Told before another save can open it again.
+            var off = used.Where(p => p.Off is not null).Select(p => p.Id).ToList();
+            if (off.Count > 0) SwitchedOff(off);
         }
         finally
         {
@@ -489,6 +518,10 @@ public sealed class SetupService
     public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
         FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake });
 
+    /// <summary>What wayPoint calls the pilot; an empty name clears it.</summary>
+    public Task<SetupResult> CallMeAsync(string typed, string? shown) => PilotName.Parse(typed) is { } name
+        ? FromPage(shown, s => s with { CallMe = PilotName.Clean(name) }) : Task.FromResult(SetupResult.BadName);
+
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
 
@@ -538,7 +571,7 @@ public sealed class SetupService
 
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null,
-        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null) =>
+        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null, bool? wrongAltimeter = null) =>
         FromPage(shown, s =>
         {
             var n = s.Notifications ?? new();
@@ -548,7 +581,7 @@ public sealed class SetupService
                 {
                     NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates,
                     AtcAhead = atcAhead ?? n.AtcAhead, AtcOnline = atcOnline ?? n.AtcOnline, AtcMessages = atcMessages ?? n.AtcMessages,
-                    OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away,
+                    OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away, WrongAltimeter = wrongAltimeter ?? n.WrongAltimeter,
                 },
             };
         });

@@ -1,0 +1,7 @@
+/* Stretch: A marked part of the line: turbulence, storms or time offline. */
+@layer wl-components {
+  .wl-stretch__path { fill: none; stroke: var(--wl-color-caution); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-stretch__word { fill: var(--wl-color-caution); text-anchor: middle; }
+  .wl-stretch[data-kind="offline"] .wl-stretch__path { stroke: var(--wl-color-edge-strong); }
+  .wl-stretch[data-kind="offline"] .wl-stretch__word { fill: var(--wl-color-muted); }
+}

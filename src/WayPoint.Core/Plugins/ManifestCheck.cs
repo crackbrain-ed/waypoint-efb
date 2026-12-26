@@ -7,7 +7,7 @@ namespace WayPoint.Core.Plugins;
 /// <summary>What a manifest must be before anything of its plugin is used.</summary>
 public static partial class ManifestCheck
 {
-    public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
+    public const int LongestName = 40, LongestBenefit = 120, LongestWhenOff = 160, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
         MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365, MostFormParts = 4, MostSteps = 4;
 
@@ -366,6 +366,7 @@ public static partial class ManifestCheck
         if (manifest.Icon is null || !Icons.Contains(manifest.Icon)) return "its icon is not known";
         if (manifest.Tint is null || !Tints.Contains(manifest.Tint)) return "its tint is not known";
         if (!IsLine(manifest.Benefit, LongestBenefit)) return "its line of benefit is not valid";
+        if (manifest.WhenOff is { } off && !IsLine(off, LongestWhenOff)) return "its line for when it is off is not valid";
         if (manifest.Capabilities is not { } asked || asked.Any(c => !Capability.All.Contains(c))) return "it asks for something wayPoint does not have";
         if (asked.Distinct(StringComparer.Ordinal).Count() != asked.Count) return "it asks for something twice";
         if (asked.Except(Capability.For(manifest.Kind)).Any()) return "it asks for something its kind may not have";

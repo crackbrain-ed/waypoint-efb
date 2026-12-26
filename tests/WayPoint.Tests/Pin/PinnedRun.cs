@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -70,6 +71,10 @@ internal sealed class PinnedRun : IAsyncDisposable
     /// <summary>The flight started last.</summary>
     public string? FlightId { get; set; }
     public string DataFolder { get; }
+    /// <summary>With the data folder and all that is beside it.</summary>
+    public string Folder => _folder.Path;
+    /// <summary>The plugins that asked a program on this PC or the stand-in of the real flights, once for each question.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<string> Local { get; } = new();
     /// <summary>What the program wrote in its log, for a test that fails.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
 
@@ -99,7 +104,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         var http = Outside.Client(calls);
         var airports = AirportDirectory.Shipped();
         // Pegasus is read where it is pressed: the same script.
-        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version).WithKeys(guests?.Keys ?? (_ => null)), _ => hands?.Pegasus ?? services.Tracking[0].Log, guests, Note);
+        var plugins = Support.BuiltIns(new Counted(services.Loopback, Local), PluginOutside.Through(http, calls.Sites, version).WithKeys(guests?.Keys ?? (_ => null)), _ => hands?.Pegasus ?? services.Tracking[0].Log, guests, Note);
         // The pilot's settings are read by what these plugins declare.
         IProgramDetector detector = guests is null ? services.Detector : new FixedProgramDetector(plugins.Programs);
         (Client, Plugins) = (hands?.VPilot ?? (ScriptedVPilot)services.Client, [plugins, services.Plugins]);
@@ -112,6 +117,9 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        // As in Program: the one gate in front of the plugins and of what they ask outside.
+        services.Plugins.SwitchedOn = plugins.SwitchedOn = setup.SwitchedOn;
+        calls.MayUse = plugins.MayUse;
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
@@ -137,7 +145,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         });
 
         var realStore = new WorkerRealStore(_worker, Clock);
-        var realCalls = new RealWorldCalls(services.KeyedFlights, RealSources.Free(new RealHttp(http, version, Clock, Note), Note), keys, realStore,
+        var realCalls = new RealWorldCalls(new Keyed(services.KeyedFlights, Local), RealSources.Free(new RealHttp(http, version, Clock, Note), Note), keys, realStore,
             () => setup.Settings.CreditCeiling, Clock, Note);
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
@@ -153,7 +161,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
             Events = new(new(guests is null ? services.NetworkEvents! : (WayPoint.Core.Events.INetworkEventsSource)network, Clock, null), network, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, on.Name),
-            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
+            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Plugins = plugins, Log = Note,
+            Report = new("0.0.0", true, new([], false), () => string.Join('\n', Log.Select(line => $"2026-01-10T10:00:00Z {line}"))),
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
             Tablet = _tablet, Opening = new(services.Opener, Note, Clock),
@@ -172,6 +181,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             await run._web.StartAsync();
             run.StartWorker();
             run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
+            // As wayPoint's own window asks.
+            run._http.DefaultRequestHeaders.Add("User-Agent", DesktopWindow.UserAgent);
             // One scan of the installed aircraft, made at the start.
             await run._worker.Command((_, _) => true);
             return run;
@@ -278,8 +289,10 @@ internal sealed class PinnedRun : IAsyncDisposable
             sampled |= signal is SimSampled;
         }
         // The state is made after each piece of work: a sample that is in, is in it.
-        for (var tries = 0; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
-            Assert.True(++tries < 5_000_000, $"The sample of {at:o} never arrived.");
+        // The limit is a time and no number of turns: a busy PC takes five million of them while the worker has had no turn yet.
+        var since = Stopwatch.StartNew();
+        for (; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
+            Assert.True(since.Elapsed < TimeSpan.FromSeconds(60), $"The sample of {at:o} never arrived.");
     }
 
     /// <summary>SimConnect accepts wayPoint, now.</summary>
@@ -363,6 +376,40 @@ internal sealed class PinnedRun : IAsyncDisposable
             finally { _folder.Dispose(); }
         }
         Assert.False(Directory.Exists(_folder.Path), "The run's folder is still there.");
+    }
+
+    /// <summary>The real flights of a key, and that they were asked. Where the plugin has no say nothing goes out, and nothing counts.</summary>
+    private sealed class Keyed(IKeyedSource of, System.Collections.Concurrent.ConcurrentQueue<string> asked) : IKeyedSource
+    {
+        public RealSource Of => of.Of;
+        public Task<RealRead<CreditUsage>> UsageAsync(SecretKey key, CancellationToken ct) => Noted(of.UsageAsync(key, ct));
+        public Task<RealRead<IReadOnlyList<RealFlightSummary>>> LightAsync(SecretKey key, string origin, string destination, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken ct) =>
+            Noted(of.LightAsync(key, origin, destination, from, to, limit, ct));
+        public Task<RealRead<RealFlightSummary?>> FullAsync(SecretKey key, string id, CancellationToken ct) => Noted(of.FullAsync(key, id, ct));
+        public Task<RealRead<IReadOnlyList<RealTrackPoint>>> TrackAsync(SecretKey key, string id, CancellationToken ct) => Noted(of.TrackAsync(key, id, ct));
+
+        private async Task<RealRead<T>> Noted<T>(Task<RealRead<T>> call)
+        {
+            var answer = await call;
+            if (answer is not RealRead<T>.NoAnswer { Why: RealReason.NotInUse }) asked.Enqueue(Of.Key);
+            return answer;
+        }
+    }
+
+    /// <summary>The same answers, and who asked for them.</summary>
+    private sealed class Counted(ILoopback of, System.Collections.Concurrent.ConcurrentQueue<string> asked) : ILoopback
+    {
+        public void Take(SimSample? sample) => of.Take(sample);
+        public ILoopbackReader For(PluginManifest plugin) => new Reader(of.For(plugin), () => asked.Enqueue(plugin.Id));
+
+        private sealed class Reader(ILoopbackReader of, Action asked) : ILoopbackReader
+        {
+            public Task<Answer<string>> GetAsync(string path, CancellationToken ct)
+            {
+                asked();
+                return of.GetAsync(path, ct);
+            }
+        }
     }
 
     private sealed class NoPlace : IResetCopyPlace

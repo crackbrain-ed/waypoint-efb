@@ -1,15 +1,9 @@
 // The words of the one run that starts a flight's programs: what it waits for, and what helps when it stands still. Pure.
 import type { Starting, StartingTool } from './state.ts';
-import { calledOf, roleOf, SIM, toolOf } from './tools.ts';
+import { calledOf } from './tools.ts';
 import { isAirline, isOnline } from './viewModel.ts';
 
 export const startName = (t: StartingTool) => t.name ?? calledOf(t.id);
-
-/** The chain's words under Start: the names, or the first two and how many more. */
-export function startNames(run: Starting | null | undefined): string {
-  const names = (run?.tools ?? []).map(startName);
-  return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
-}
 
 export const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
 
@@ -63,15 +57,6 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   return null;
 }
 
-/** Those that didn't start, told in the step while nothing is asked: the rest may still start, and a changed file has its own notice. */
-export function notUpWords(run: Starting): string | null {
-  if (run.held) return null;
-  const notUp = run.tools.filter((t) => t.state === 'didntStart' && run.missing.includes(t.id));
-  const failed = notUp.filter((t) => t.why !== 'changed').map(startName);
-  return [failed.length ? `${failed.join(' and ')} didn't start.` : null,
-    ...notUp.filter((t) => t.why === 'changed').map((t) => `${startName(t)} changed. Answer its notice.`)].filter(Boolean).join(' ') || null;
-}
-
 /** Why a program didn't start, short enough for its row. */
 const whyNot: Record<string, string> = {
   needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",
@@ -89,7 +74,7 @@ export const upWords = (t: StartingTool) => (t.hasOptions ? 'Started' : 'Running
 export interface RowSays { icon: string | null; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
 
 /** A program's row on the ticket: the mark on its left and the word on its right. One that runs is the word alone. `sim` is how far MSFS itself is. */
-export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null): RowSays {
+export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null, called = startName): RowSays {
   const t = run.tools[at];
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
   if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
@@ -101,11 +86,11 @@ export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' |
     case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
     case 'cantTell': return { icon: 'unknown', status: 'unknown', words: 'Not known' };
     case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
-    case 'waiting': return waits(run, at);
+    case 'waiting': return waits(run, at, called);
   }
 }
 
-function waits(run: Starting, at: number): RowSays {
+function waits(run: Starting, at: number, called: typeof startName): RowSays {
   const t = run.tools[at];
   const says = (words: string): RowSays => ({ icon: 'hourglass', status: 'waiting', words });
   if (run.held) return says('Waiting');
@@ -113,7 +98,7 @@ function waits(run: Starting, at: number): RowSays {
   if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed' || !run.live)) return { icon: 'stopped', status: 'stopped', words: 'Not started' };
   if (waitsForSim(run, t)) return says('Waiting for MSFS');
   const before = run.tools[at - 1];
-  return says(before ? `Waiting for ${startName(before)}` : 'Waiting');
+  return says(before ? `Waiting for ${called(before)}` : 'Waiting');
 }
 
 /** It starts once MSFS is ready, and MSFS is not. */
@@ -128,13 +113,3 @@ export function alreadyWords(run: Starting): string | null {
   return n === 0 ? null : `${n} already ${n === 1 ? 'was' : 'were'}`;
 }
 
-/** What a waiting program waits for, on its tile. */
-export function waitWords(run: Starting, at: number): string {
-  const t = run.tools[at];
-  if (run.held) return 'Waiting';
-  if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed')) return 'Not started';
-  if (waitsForSim(run, t)) return 'After MSFS is ready';
-  const before = run.tools[at - 1]?.id;
-  if (t.id === SIM && before && roleOf(before) === 'weather') return `After ${toolOf(before).name}`;
-  return 'Waiting';
-}

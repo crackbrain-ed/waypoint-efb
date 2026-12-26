@@ -1,39 +1,17 @@
 // What the Insights home page shows of the pilot's own flights. The verdicts are the core's; nothing is judged here.
-import type { Debrief, DebriefPlan, Figure, Insights, LogRow, Note, NoteTopic, PartId, Score } from './state.ts';
-import { blockText, dayName, numberText, plural, untold } from './insights.ts';
-import { altitudeText, formatNumber, isOnline, networkOf } from './viewModel.ts';
+import type { Debrief, DebriefPlan, Figure, Insights, Note, NoteTopic, PartId } from './state.ts';
+import { blockText, numberText, plural, untold } from './insights.ts';
+import { formatNumber } from './wire/format.ts';
 
 const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 
 // ---- The last flight
 
-const PARTS: Partial<Record<PartId, string>> = {
-  stable: 'Stable at the gates', rate: 'Landing rate in band', attitude: 'Pitch, bank and G', aiming: 'Touchdown point',
+export const PARTS: Partial<Record<PartId, string>> = {
+  stable: 'Stable at the gates', touchdown: 'Touchdown', attitude: 'Pitch and bank', aiming: 'Touchdown point',
 };
 export const NO_RUNWAY = 'Not measured yet: wayPoint has no runway data';
 
-export interface RingPart { name: string; points: number; max: number; lost: boolean; length: number; filled: number; offset: number }
-const AROUND = 2 * Math.PI * 42, GAP = 5;
-
-/** The score's counted parts as pieces of a ring, as long as they weigh. */
-export function ring(score: Score): RingPart[] {
-  const counted = score.parts.filter((p) => p.points !== null);
-  const all = counted.reduce((n, p) => n + p.max, 0);
-  let offset = 0;
-  return counted.map((p) => {
-    const points = p.points!, share = (p.max / all) * AROUND;
-    const length = Math.max(0, share - (counted.length > 1 ? GAP : 0));
-    const part = { name: PARTS[p.id] ?? p.id, points, max: p.max, lost: points < p.max, length, filled: length * Math.min(1, Math.max(0, points / p.max)), offset };
-    offset += share;
-    return part;
-  });
-}
-
-/** The parts that could not be measured; the centreline goes with the touchdown point. */
-export const notMeasured = (score: Score) => score.parts.filter((p) => p.points === null && p.id !== 'centreline').map((p) => {
-  const runway = p.reason === 'noRunwayData';
-  return { name: PARTS[p.id] ?? p.id, why: runway ? 'not measured yet' : 'not recorded', full: runway ? NO_RUNWAY : 'Not recorded' };
-});
 
 export interface Answer {
   name: string; value: string | null; unit?: string; words?: boolean; flag: string | null; tone: 'ok' | 'try' | null;
@@ -49,6 +27,7 @@ function clause(line: string | null | undefined, name: string): string | null {
 export function answers(d: Debrief): Answer[] {
   const rate = metric(d, 'landing.rate'), air = metric(d, 'flight.airTime');
   const landing = rate === null ? null : clause(d.words?.landing, 'Landing');
+  const word = d.figures.touchdown?.word;
   const time = air === null ? null : clause(d.words?.airTime, 'Air time');
   const [high, low] = [1000, 500].map((feet) => d.gates.find((g) => g.feet === feet)?.stable ?? null);
   const stable: Pick<Answer, 'value' | 'flag' | 'tone'> = high === true
@@ -59,7 +38,7 @@ export function answers(d: Debrief): Answer[] {
         : { value: null, flag: null, tone: null };
   const minutes = air === null ? 0 : Math.round(air);
   return [
-    { name: 'Landing', value: rate === null ? null : numberText(rate), unit: 'ft/min', flag: landing, tone: landing?.startsWith('in ') ? 'ok' : null, none: 'Not recorded' },
+    { name: 'Landing', value: rate === null ? null : numberText(rate), unit: 'ft/min', flag: landing, tone: landing?.startsWith('in ') && word !== 'firm' && word !== 'hard' ? 'ok' : null, none: 'Not recorded' },
     { name: 'Stable', words: true, ...stable, none: 'Not judged' },
     {
       name: 'Air time', value: air === null ? null : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`, unit: 'h',
@@ -69,13 +48,10 @@ export function answers(d: Debrief): Answer[] {
 }
 
 type Node = [minute: number, feet: number];
-/** `side`: which side of its line the words stand. */
-export interface Mark { name: string; at: number; note: string | null; side: 'left' | 'right' }
-export interface FlownProfile { flown: string[]; area: string[]; plan: string | null; marks: Mark[]; keyInCorner: boolean; level: string; label: string }
 
 const line = (nodes: string[]) => `M${nodes.join(' L')}`;
 
-function planNodes(plan: DebriefPlan): Node[] {
+export function planNodes(plan: DebriefPlan): Node[] {
   const fixes = plan.fixes.flatMap((f): Node[] => (f.minutesFromTakeOff !== null && f.altitudeFt !== null ? [[f.minutesFromTakeOff, f.altitudeFt]] : []));
   if (fixes.length < 2) return [];
   const nodes: Node[] = fixes[0][0] > 0 ? [[0, 0], ...fixes] : fixes;
@@ -83,68 +59,17 @@ function planNodes(plan: DebriefPlan): Node[] {
   return air !== null && air > nodes.at(-1)![0] ? [...nodes, [air, 0]] : nodes;
 }
 
-function against(flown: number | null, planned: number | null): string | null {
+export function against(flown: number | null, planned: number | null): string | null {
   if (flown === null || planned === null) return null;
   const off = Math.round(flown - planned);
   return off === 0 ? 'as planned' : `${Math.abs(off)} min ${off > 0 ? 'later' : 'sooner'}`;
 }
 
-/** Height over the time in the air, from take-off to landing, over the plan's from its own take-off. */
-export function flownProfile(d: Debrief): FlownProfile | null {
-  const { takeOffAt, landedAt } = d.figures;
-  if (!takeOffAt || !landedAt) return null;
-  const start = Date.parse(takeOffAt), end = Date.parse(landedAt);
-  if (!(end > start)) return null;
-  const minute = (at: string) => (Date.parse(at) - start) / 60_000;
-  const field = d.profile.points.find((p) => p.altitudeFt !== null && p.heightFt !== null);
-  const ground = field ? field.altitudeFt! - field.heightFt! : 0;
-  const parts: Node[][] = [[]];
-  for (const p of d.profile.points) {
-    const at = Date.parse(p.at);
-    if (at < start || at > end) continue;
-    // An unknown height ends a part, as a gap does.
-    if (p.heightFt === null) { parts.push([]); continue; }
-    const last = parts.at(-1)!.at(-1);
-    if (last && d.profile.gaps.some((g) => minute(g.from) >= last[0] && minute(g.to) <= minute(p.at))) parts.push([]);
-    parts.at(-1)!.push([minute(p.at), p.heightFt]);
-  }
-  const flown = parts.filter((part) => part.length > 1);
-  if (!flown.length) return null;
-  const plan = d.plan ? planNodes(d.plan).map(([m, feet]): Node => [m, Math.max(0, feet - ground)]) : [];
-  const total = Math.max((end - start) / 60_000, ...plan.map(([m]) => m));
-  const top = Math.max(1, ...[...flown.flat(), ...plan].map(([, feet]) => feet));
-  const x = (m: number) => (Math.max(0, m) / total) * 100;
-  const place = ([m, feet]: Node) => `${x(m).toFixed(2)} ${(100 - (Math.max(0, feet) / top) * 90).toFixed(2)}`;
-  const lines = flown.map((part) => part.map(place));
-  // On a short level part the words stand outside it where there is room, so the two don't meet.
-  const [climb, descent] = [d.topOfClimbAt, d.topOfDescentAt].map((at) => (at === null ? null : x(minute(at))));
-  const short = climb !== null && descent !== null && descent - climb < 60;
-  const mark = (name: string, at: number | null, key: string, side: Mark['side']): Mark[] => (at === null || at > 100 ? []
-    : [{ name, at, side, note: against(metric(d, key), metric(d, `${key}Plan`)) }]);
-  const marks = [...mark('Top of climb', climb, 'flight.topOfClimb', short && climb >= 23 ? 'left' : 'right'),
-    ...mark('Top of descent', descent, 'flight.topOfDescent', short && descent <= 77 ? 'right' : 'left')];
-  const flew = d.flownLevelFt == null ? null : altitudeText(d.flownLevelFt, d.flownLevelFt);
-  const level = [flew && [flew.text, flew.unit].filter(Boolean).join(' '), d.figures.distanceNm !== null && `${formatNumber(d.figures.distanceNm)} nm`].filter(Boolean).join(' · ');
-  const planned = plan.length > 1;
-  return {
-    flown: lines.map(line),
-    area: lines.map((nodes) => `${line(nodes)} L${nodes.at(-1)!.split(' ')[0]} 100 L${nodes[0].split(' ')[0]} 100 Z`),
-    plan: planned ? line(plan.map(place)) : null,
-    marks, level, keyInCorner: short,
-    label: `${[planned ? 'The flown profile over the plan' : 'The flown profile', level,
-      ...marks.map((m) => `${m.name.toLowerCase()}${m.note ? ` ${m.note}${m.note === 'as planned' ? '' : ' than planned'}` : ''}`)].filter(Boolean).join(', ')}.`,
-  };
-}
-
-/** "Last night · XMP139 · XTRI XX-QAC · on VATSIM" */
-export const kicker = (row: LogRow, d: Debrief | null, today: string) => [
-  dayName(row.date, today), row.callsign, [row.aircraft, row.registration].filter(Boolean).join(' '), isOnline(d?.start?.scenario) && `on ${networkOf(d?.start?.scenario)}`,
-].filter(Boolean).join(' · ');
-
 /** The debrief's notes in a few words: the debrief has them in full. */
 const NOTES: Record<NoteTopic, (note: Note) => string> = {
   goAround: () => 'A go-around is a good decision, not a failure.',
   stableBoth: (n) => (n.count === null ? 'Stable at both gates.' : `Stable at both gates, ${n.count} in a row now.`),
+  // The core sends this run only for a landing without a G: beside one with a G stands the run by the G alone.
   inBand: (n) => (n.history === 'streak' ? `${n.count} landings in a row in your band.` : 'Landing in your band.'),
   slowEarlier: () => 'Slow a little earlier, before the glide path.',
   descentLate: () => 'Start down at the planned point.',
@@ -221,12 +146,7 @@ export function formLines(view: Insights): FormLine[] {
 
 // ---- The strip, the rhythm, the passport
 
-export const STRIP = 20, STRIP_PHONE = 10, STRIP_TOP = 500;
-/** The last 20 flights, oldest first, with empty places before the first. */
-export function strip(rows: LogRow[]): (LogRow | null)[] {
-  const last = rows.slice(0, STRIP).reverse();
-  return [...Array<null>(STRIP - last.length).fill(null), ...last];
-}
+export const STRIP_TOP = 500;
 
 const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 

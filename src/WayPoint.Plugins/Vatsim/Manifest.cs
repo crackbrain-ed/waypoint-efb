@@ -10,9 +10,10 @@ public sealed partial class VatsimPlugin : IPlugin
     /// <summary>Where VATSIM signs the member in. An assumption: not seen on the real site.</summary>
     private const string SignInHost = "auth.vatsim.net";
 
-    public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "globe", "teal",
+    public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "globe", "teal",
         "Filing check, connect check, ATIS, who is online, your squawk.")
     {
+        WhenOff = "The network is Offline only. No filing, no ATC, no ATIS, no Radar and no VATSIM events.",
         Capabilities = [Capability.OutsideHttp, Capability.PageWindow, Capability.File],
         // As the site's "copy link" gives it.
         MapStart = "https://vatsim-radar.com/?pilot=",

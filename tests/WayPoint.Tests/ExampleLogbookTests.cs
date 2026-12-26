@@ -56,7 +56,10 @@ public sealed class ExampleLogbookTests : IDisposable
         Assert.All(view.Logbook, r => Assert.NotNull(r.BlockMinutes));
         Assert.NotNull(view.Evenings.Last);
         Assert.True(view.Evenings.Caught.Catches > 0);
-        Assert.Contains(view.Evenings.Last!.Pieces, p => p.Kind == "waypoint");
+        Assert.Equal(["plan"], view.Evenings.Last!.Pieces.Where(p => p.Kind == "waypoint").Select(p => p.Step));
+        // The hero's run and the next full ten are one count.
+        Assert.Equal(40, view.Home.Run!.Now);
+        Assert.Equal(view.Home.Run.Now, view.You.Next!.Streak.Landings - view.You.Next.Streak.ToGo);
         Assert.NotEmpty(view.Coaching.Goals);
         var scenarios = store.LoadNewest("replay", 100).Select(f => f.Start?.Scenario).Distinct().ToList();
         Assert.Equal(6, scenarios.Count);

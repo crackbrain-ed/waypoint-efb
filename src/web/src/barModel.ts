@@ -1,6 +1,6 @@
 // What the bar says on Fly while no flight holds the page. Pure.
-import type { FlowLine, SessionSite, SetupView } from './state.ts';
-import { roleOf, toolOf, type Role } from './tools.ts';
+import type { SessionSite } from './state.ts';
+import { toolOf } from './tools.ts';
 import { hasPlan, type ScenarioId } from './viewModel.ts';
 
 /** `press` is the one button that helps beside Dispatch, or instead of it. */
@@ -20,15 +20,6 @@ export interface FlyForm {
   setup: string | null;
   signedOut: SessionSite | null;
 }
-
-/** Their lines speak of something else than a start, as "report" does. */
-const services: (Role | undefined)[] = ['airline', 'planner', 'network', 'handling', 'loading', 'tracker'];
-const startsNothing = (id: string) => id === 'report' || services.includes(roleOf(id));
-
-/** The programs and apps the flow starts. The tracker's line speaks of what wayPoint presses in it: whether it is started is read from the tools. */
-export const startCount = (lines: FlowLine[] | undefined, starting: SetupView['starting'] | undefined) =>
-  lines ? lines.filter((l) => l.byWayPoint && !startsNothing(l.id)).length
-    + (starting?.on && lines.some((l) => roleOf(l.id) === 'tracker' && starting.tools.some((t) => t.id === l.id && t.start)) ? 1 : 0) : null;
 
 function does(f: FlyForm): string {
   const steps = [f.books ? 'book' : null, hasPlan(f.scenario) && f.plans ? 'plan' : null].filter(Boolean) as string[];

@@ -1,0 +1,5 @@
+/* TrendLine: The last landings as a line or every landing as points, with the good band behind; or the scores. */
+@layer wl-components {
+  .wl-trend-line__chosen { fill: var(--wl-color-raised); }
+  .wl-trend-line__band { fill: var(--wl-color-muted); font: var(--wl-type-small); }
+}

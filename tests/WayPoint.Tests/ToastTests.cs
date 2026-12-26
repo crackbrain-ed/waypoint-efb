@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
 
-/// <summary>The three Windows notifications of content-guide §29, through a fake sender: nothing reaches Windows.</summary>
+/// <summary>The three Windows notifications, through a fake sender: nothing reaches Windows.</summary>
 public class ToastTests
 {
     private sealed class FakeToasts : IToastSender
@@ -172,6 +172,7 @@ public class ToastTests
     [InlineData(ToastKind.AtcOnline)]
     [InlineData(ToastKind.AtcMessage)]
     [InlineData(ToastKind.OffNetwork)]
+    [InlineData(ToastKind.WrongAltimeter)]
     [InlineData(ToastKind.Away)]
     public void An_alert_is_told_once_cut_to_length_and_only_with_its_switch_on(ToastKind kind)
     {
@@ -192,6 +193,7 @@ public class ToastTests
             ToastKind.AtcOnline => AllOn with { AtcOnline = false },
             ToastKind.AtcMessage => AllOn with { AtcMessages = false },
             ToastKind.OffNetwork => AllOn with { OffNetwork = false },
+            ToastKind.WrongAltimeter => AllOn with { WrongAltimeter = false },
             _ => AllOn with { Away = false },
         };
         Assert.Empty(Started(Quiet()).Rules.Look(alerted, off, false));
@@ -307,6 +309,40 @@ public class ToastTests
         Assert.Equal(["Connecting vPilot in 10 s", "A & B <go>"], xml.Descendants("text").Select(t => t.Value));
         Assert.Equal(["stop:1:f", "open"], xml.Descendants("action").Select(a => a.Attribute("arguments")!.Value));
         Assert.All(xml.Descendants("action"), a => Assert.Equal("foreground", a.Attribute("activationType")!.Value));
+    }
+
+    /// <summary>The start's own case: wayPoint's window waits behind the splash, unseen, and has even been given the focus.</summary>
+    [Fact]
+    public async Task While_the_splash_stands_a_notification_is_sent_and_nobody_watches()
+    {
+        var (standing, ours) = (true, true);
+        var hub = new SnapshotHub { WindowShown = () => !standing };
+        var page = hub.Subscribe(window: true);
+        var sent = new FakeToasts();
+        // As Program.cs puts them together.
+        await using var service = new ToastService(hub, () => AllOn, () => !standing && ours, () => false, _ => { }, (_, _) => Task.CompletedTask, _ => { }) { Sender = sent };
+        bool ScreenSeen() => hub.Watched || hub.DeviceWatched;
+        service.Look(Quiet());
+        service.Look(Counting(4, 10));
+        Assert.Single(sent.Shown);
+        Assert.False(ScreenSeen());
+        var phone = hub.Subscribe(device: true);
+        Assert.True(ScreenSeen());
+        hub.Unsubscribe(phone);
+        standing = false;
+        Assert.True(ScreenSeen());
+        hub.Unsubscribe(page);
+        var program = File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs"));
+        Assert.Contains("() => splash?.Standing != true && Foreground.IsOurs()", program);
+        Assert.Contains("worker.ScreenSeen = () => (hub.Watched && pin.AnyUnlocked) || hub.DeviceWatched;", program);
+        Assert.Contains("hub.WindowShown = () => shown.OnScreen;", program);
+    }
+
+    private static string Root()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        return root!.FullName;
     }
 
     [Fact]

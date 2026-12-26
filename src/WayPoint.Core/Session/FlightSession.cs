@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using WayPoint.Core.Aircraft;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -14,7 +15,7 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
     PlanUnread,
 }
@@ -80,6 +81,8 @@ public sealed partial class FlightSession
     private DateTimeOffset? _since;
     private DateTimeOffset? _lastSampleAt;
     private SimSample? _sample;
+    /// <summary>The sim's clock as last read in a loaded flight, how far it was ahead of the real one when it last went on, and when it was read. In memory only.</summary>
+    private (DateTimeOffset Read, TimeSpan Ahead, DateTimeOffset At)? _simClock;
     /// <summary>The aircraft's strings from the last usable sample outside the main menu. In memory only.</summary>
     private AircraftText? _aircraft;
     /// <summary>The last altitude seen on the ground, for the height above the departure field. In memory only.</summary>
@@ -203,6 +206,8 @@ public sealed partial class FlightSession
 
     /// <summary>Where the names the stored plans gave are kept for the page.</summary>
     public Airports.AirportDirectory? Directory { get; init; }
+    /// <summary>Null: no local time is told.</summary>
+    public Airports.LocalTimes? LocalTimes { get; init; }
     private LastFlown? _lastFlown;
     private string? _arrival;
     private bool _arrivalUnread;
@@ -363,8 +368,9 @@ public sealed partial class FlightSession
         if (!open && (!Code.IsMatch(from) || (to is not null && !Code.IsMatch(to)) || (planned && to is null)))
             return CommandResult.BadCode;
         if (planned && !airline && from == to) return CommandResult.SameAirports;
-        // One that is not here can't be set up: the flight goes on, and asks the pilot for what it would have done.
-        if (Lacks(on.Planner) || Lacks(on.Network) || Lacks(on.Airline)) return CommandResult.SetupNeeded;
+        // One that is not here can't be set up: the flight goes on, and asks the pilot for what it would have done. So with one switched off.
+        bool SetupLacks(string? plugin) => Lacks(plugin) && !KeptOut(plugin);
+        if (SetupLacks(on.Planner) || SetupLacks(on.Network) || SetupLacks(on.Airline)) return CommandResult.SetupNeeded;
         FlightPick? pick = null;
         if (planned && !open)
         {
@@ -739,6 +745,7 @@ public sealed partial class FlightSession
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
         _autopilotDriven = false;
+        ForgetAltimeter();
         _own.Forget();
         _verticalSpeeds.Clear();
     }
@@ -750,6 +757,7 @@ public sealed partial class FlightSession
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
         _autopilotDriven = false;
+        ForgetAltimeter();
         _own.Forget();
         _seenParked = false;
         _preparedBefore = false;
@@ -903,6 +911,9 @@ public sealed partial class FlightSession
         if (usable)
         {
             _aircraft = new(AircraftProfiles.Model(sample.AtcModel), sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
+            // The same time again is a clock that stands: how far it is ahead stays, so the light goes on truly. Any other time is followed, also one the pilot set.
+            if (!_presence.MainMenu && sample.SimTimeUtc is { } read)
+                _simClock = (read, _simClock is { } last && last.Read == read ? last.Ahead : read - at, at);
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
@@ -1050,6 +1061,7 @@ public sealed partial class FlightSession
         JudgeDisconnect(now);
         JudgeOnStand(now);
         LookAtAtc(now);
+        LookAtAltimeter(now);
         KeepBriefing(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
@@ -1248,7 +1260,7 @@ public sealed partial class FlightSession
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, Starts = flight.State.Starts,
-                Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, TakenOff = flight.State.TakenOff,
+                Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
@@ -1432,11 +1444,11 @@ public sealed partial class FlightSession
                 { Loading = !_connected && !_simLeft && Known(ProgramList.Sim) == true },
             StageOf(state, loaded),
             _flight is null ? null : View(_flight, now),
-            Values(state),
+            Values(state, now),
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };
@@ -1508,6 +1520,51 @@ public sealed partial class FlightSession
         return stage == FlightStage.Cruise ? figures.TopOfClimbAt(flight.Stages) : figures.TopOfDescentAt(flight.Stages);
     }
 
+    /// <summary>The type a flight with a title alone is counted under, looked up once at its landing.</summary>
+    private (string Flight, string? Type)? _typeOfTitle;
+
+    /// <summary>The figures with the word for the landing, by the type the logbook will have.</summary>
+    private FiguresView Judged(FiguresView figures, StoredFlight flight)
+    {
+        if (figures.Touchdown is not { } touchdown) return figures;
+        var type = AircraftOf.Type(flight, _plan is { } plan && plan.FlightId == flight.Id ? plan.Picked : null);
+        if (type is null && flight.AircraftTitle is { } title)
+        {
+            if (_typeOfTitle?.Flight != flight.Id)
+                try { _typeOfTitle = (flight.Id, AircraftOf.Codes(_recorder.Store.LoadCompleted(flight.Source)).GetValueOrDefault(title)); }
+                catch (StoreException) { _typeOfTitle = (flight.Id, null); }
+            type = _typeOfTitle?.Type;
+        }
+        var (g, why) = LandingG(flight, touchdown);
+        return figures with { Touchdown = touchdown.Judged(g, type, why) };
+    }
+
+    private ((string Flight, DateTimeOffset At, double? PeakG, long? Rows) Of, double? G, string? Reason)? _landingG;
+
+    /// <summary>
+    /// The G by the rule of the debrief and the logbook: not told after a gap, a raised sim rate or slew on the approach. It reads the
+    /// whole track, so it is worked out once per landing.
+    /// </summary>
+    private (double? G, string? Reason) LandingG(StoredFlight flight, TouchdownView touchdown)
+    {
+        // What spoils a landing can still come until a sample is later than the 2 s after the contact.
+        var over = _figures?.Profile().Points is [.., var newest] && newest.At > touchdown.At.AddSeconds(2);
+        var of = (flight.Id, touchdown.At, touchdown.PeakG, over ? (long?)null : flight.NextSampleSeq);
+        if (_landingG is { } held && held.Of == of) return (held.G, held.Reason);
+        try
+        {
+            var store = _recorder.Store;
+            var g = FlightMetrics.From(flight, [.. store.LoadTrack(flight.Id), .. _recorder.Unsaved],
+                [.. store.LoadEvents(flight.Id), .. _recorder.UnsavedEvents], null).First(m => m.Key == "landing.g");
+            _landingG = (of, g.Value, g.Reason);
+            return (g.Value, g.Reason);
+        }
+        catch (StoreException)
+        {
+            return (null, Reasons.Unreadable);
+        }
+    }
+
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
@@ -1521,7 +1578,7 @@ public sealed partial class FlightSession
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight) : null;
         var quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
-            figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
+            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
@@ -1532,14 +1589,17 @@ public sealed partial class FlightSession
             Alerts = Alerts.View(quiet),
             Messages = _messages.View(quiet),
             OffSince = _off.View(quiet),
+            Altimeter = _altimeter,
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
+            Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
+        view = view with { Weather = Fuller(view, flight, now) };
         var (brief, warning) = BriefView(view, flight, Plan, now);
         return WithStarts(view with { Brief = brief, Warning = warning, Sector = SectorOf(flight, now) }, flight);
     }
@@ -1580,7 +1640,18 @@ public sealed partial class FlightSession
     /// <summary>For the page alone, so what the pilot's own file reads counts too.</summary>
     private static bool? ShownAutopilot(SimSample? s) => s?.PilotsFile.AutopilotMaster == true ? true : s?.AutopilotMaster ?? s?.PilotsFile.AutopilotMaster;
 
-    private IReadOnlyDictionary<string, ValueView> Values(SimState state)
+    /// <summary>The sim's time now, as far ahead as it was last read. Without the sim, without data and in its menu only for the flight it was read in: a later one knows nothing of it.</summary>
+    private ValueView? SimTimeAt(SimState state, DateTimeOffset now)
+    {
+        if (_simClock is not { } clock) return null;
+        var current = _connected && clock.At == _lastSampleAt;
+        if (!current && !(_flight is { } flight && flight.Id != _doneId && clock.At >= flight.StartedAt)) return null;
+        var ticks = now.UtcTicks + clock.Ahead.Ticks;
+        if (ticks < DateTimeOffset.MinValue.Ticks || ticks > DateTimeOffset.MaxValue.Ticks) return null;
+        return new(new DateTimeOffset(ticks, TimeSpan.Zero), current && state == SimState.Running ? ValueState.Ok : ValueState.Stale, clock.At, null);
+    }
+
+    private IReadOnlyDictionary<string, ValueView> Values(SimState state, DateTimeOffset now)
     {
         ValueView View(object? value)
         {
@@ -1623,6 +1694,8 @@ public sealed partial class FlightSession
             ["flapPositions"] = View(SimVariables.Within(SimField.FlapPositions, s?.FlapPositions) is { } p ? (int?)p : null),
             ["flapName"] = flapName,
             ["autopilot"] = autopilot,
+            ["pitchDeg"] = View(s?.PitchDeg),
+            ["simTime"] = SimTimeAt(state, now) ?? View(null),
         };
     }
 }

@@ -1,5 +1,7 @@
 ATC
 ATIS
+Accounts
+Aeronautical
 Airplanes
 Bearer
 Bringing
@@ -14,6 +16,7 @@ Create
 Delivery
 Description
 Details
+Digest
 Discarding
 Disconnecting
 Enter
@@ -26,6 +29,7 @@ I'm
 I've
 ID
 Install
+Journal
 Leaving
 Load
 Lock
@@ -35,19 +39,25 @@ Microsoft
 Minimise
 Networks
 Notifications
+Operate
+Orchestrate
 PIN
 Panels
 Plugins
 Points
 Pressing
+Progman
+Radar
 Reconnect
 Refuelling
 Registrations
 Restrictions
+Safety
 Saving
 Selection
 Simulator
 Sky
+Splash
 Store
 Takeoff
 Telemetry
@@ -61,6 +71,7 @@ Wrong
 You're
 a
 about
+above
 absent
 ac
 accept
@@ -88,6 +99,7 @@ airframe
 airframes
 airline
 airline's
+airliner
 airlines
 airport
 airports
@@ -99,6 +111,7 @@ already
 also
 alt
 alternate
+altimeter
 altitude
 ambiguous
 an
@@ -112,6 +125,7 @@ answers
 any
 anything
 anyway
+anywhere
 app
 applies
 approach
@@ -240,6 +254,7 @@ closed
 closes
 closing
 cloud
+clouds
 coaching
 code
 colours
@@ -278,6 +293,7 @@ couldn't
 count
 countdown
 counted
+country
 counts
 cover
 creator
@@ -288,6 +304,7 @@ cruise
 current
 daily
 damaged
+dark
 dashboard
 data
 date
@@ -332,6 +349,7 @@ done
 down
 download
 draft
+drawn
 dropped
 dry
 due
@@ -376,6 +394,7 @@ failed
 failures
 fake
 falling
+falls
 false
 fcsts
 feed
@@ -400,6 +419,7 @@ finds
 finish
 finished
 firewall
+firm
 first
 fit
 fits
@@ -426,6 +446,7 @@ for
 forecast
 forgotten
 form
+forum
 found
 free
 freezing
@@ -468,6 +489,7 @@ handles
 handling
 hangar
 happens
+hard
 hardly
 has
 hasn't
@@ -612,11 +634,13 @@ lost
 mach
 made
 main
+maintenance
 make
 makes
 making
 management
 manifest
+manual
 many
 map
 marks
@@ -625,6 +649,7 @@ matched
 matches
 may
 me
+medium
 member
 menu
 message
@@ -686,7 +711,9 @@ observer
 odd
 of
 off
+offered
 offers
+official
 offline
 offscreen
 offset
@@ -799,6 +826,7 @@ pushback
 put
 qualifier
 question
+quoted
 radio
 rain
 ran
@@ -882,6 +910,7 @@ screen
 script
 search
 second
+seconds
 secret
 sector
 sectors
@@ -896,6 +925,7 @@ selected
 self
 send
 sending
+sends
 sent
 seq
 served
@@ -937,6 +967,7 @@ slow
 snapshot
 snow
 so
+soft
 someone
 something
 somewhere
@@ -952,6 +983,7 @@ stable
 stage
 stalled
 stand
+standard
 stands
 start
 started
@@ -1038,12 +1070,15 @@ tool
 tools
 top
 topic
+touchdown
+touched
 tour
 trace
 track
 tracker
 tracking
 tracks
+transition
 transponder
 tray
 tried
@@ -1062,6 +1097,7 @@ two
 type
 typed
 types
+typical
 unable
 unauthorised
 unavailable
@@ -1122,6 +1158,7 @@ wayPoint
 wayPoint's
 waypoint
 waypoints
+weak
 weather
 website
 wed
@@ -1132,6 +1169,7 @@ went
 were
 wgst
 what
+whatever
 when
 where
 whether

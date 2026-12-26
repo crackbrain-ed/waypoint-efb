@@ -5,6 +5,7 @@ namespace WayPoint.Core.Insights;
 public sealed record NoteView(string Kind, string Topic, IReadOnlyDictionary<string, double> Values, string? History, int? Count, int? OfLast);
 
 /// <summary>What an earlier flight on the type says, null where it can't be told.</summary>
+/// <param name="InBand">False too for a landing that was firm or hard by its G.</param>
 public sealed record HistoryEntry(bool? Stable1000, bool? StableBoth, bool? InBand);
 
 /// <summary>At most one praise and one suggestion; neither is forced.</summary>
@@ -44,9 +45,14 @@ public static class CoachNotes
         }
 
         if (heard("stableBoth") && high.Stable == true && low.Stable == true) return Streak("stableBoth", h => h.StableBoth);
-        if (heard("inBand") && value("landing.rate") is { } rate && rate >= draft.BandFromFpm && rate <= draft.BandToFpm)
-            return Streak("inBand", h => h.InBand, ("rate", rate));
-        return null;
+        if (!heard("inBand") || value("landing.rate") is not { } rate || rate < draft.BandFromFpm || rate > draft.BandToFpm) return null;
+        // The G comes first: a firm or hard landing gets no praise for its rate, and with a G the run in a row is the one by the G.
+        return Touchdown.IsSoftOrGood(value("landing.g")) switch
+        {
+            false => null,
+            true => Note("good", "inBand", values: ("rate", rate)),
+            null => Streak("inBand", h => h.InBand, ("rate", rate)),
+        };
     }
 
     private static NoteView? Try(Func<string, double?> value, GateView high, GateView low, IReadOnlyList<HistoryEntry> history, ScoreDraft draft,

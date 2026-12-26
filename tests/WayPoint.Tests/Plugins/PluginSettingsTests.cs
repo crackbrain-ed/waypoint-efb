@@ -263,18 +263,4 @@ public sealed class PluginSettingsTests
             "pegasus: install.read", "pegasus: program.close", "pegasus: program.start", "pegasus: window.press", "pegasus: window.read", "simbrief: action.makePlan", "simbrief: outside.http", "simbrief: page.window", "vamsys: action.book", "vamsys: action.jumpseat", "vamsys: action.switchAirline", "vamsys: page.window", "vatsim: action.file", "vatsim: outside.http", "vatsim: page.window", "vpilot: action.connect", "vpilot: action.disconnect", "vpilot: install.read", "vpilot: pipe.own", "vpilot: plugin.file", "vpilot: program.close", "vpilot: program.start"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
         Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
-
-    /// <summary>The labels and the help lines are the page's own sentences. The page draws them from the catalogue, so their home is the content guide.</summary>
-    [Fact]
-    public void The_words_of_the_settings_are_the_page_s()
-    {
-        var web = Path.Combine(PluginScanTests.Root(), "src", "web", "src");
-        var page = string.Join("\n", Directory.GetFiles(Path.Combine(web, "components"), "*.tsx").Append(Path.Combine(web, "tips.ts"))
-            .Append(Path.Combine(PluginScanTests.Root(), "src", "WayPoint.Core", "Setup", "FlowLines.cs"))
-            .Append(Path.Combine(PluginScanTests.Root(), "design-system", "content-guide.md")).Select(File.ReadAllText)).Replace("\\'", "'");
-        // New: the names of the sign-ins and of the two links, as plan 1.0.13 has them.
-        string[] own = ["SimBrief sign-in", "vAMSYS sign-in", "VATSIM sign-in", "Client", "Tracker", "Started and closed by wayPoint"];
-        Assert.All(BuiltIn.All.SelectMany(make => make().Manifest.Settings).SelectMany(s => new[] { s.Label, s.Help }).OfType<string>().Except(own),
-            words => Assert.Contains(words, page));
-    }
 }

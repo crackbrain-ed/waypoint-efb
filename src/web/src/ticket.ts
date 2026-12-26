@@ -9,7 +9,8 @@ import { atcBox, openLeg } from './openLeg.ts';
 import { readingWords } from './reading.ts';
 import { runHalted } from './startRun.ts';
 import type { FlightValue, Snapshot } from './state.ts';
-import { altitudeText, durationText, formatNumber, formatTime, isAirline, isOnline, networkOf } from './viewModel.ts';
+import { isAirline, isOnline, networkOf } from './viewModel.ts';
+import { altitudeText, durationText, formatNumber, formatTime } from './wire/format.ts';
 
 const before: ChainId[] = ['book', 'plan', 'file', 'start'];
 const open = (a: { state: string } | undefined) => a?.state === 'current' || a?.state === 'waiting';

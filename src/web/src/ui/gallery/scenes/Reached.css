@@ -1,0 +1,2 @@
+/* The state stands at once: it is looked at, not its way there. */
+[data-g-held] *, body:has([data-g-held]) > .wl-root * { transition: none !important; }

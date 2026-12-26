@@ -1,0 +1,17 @@
+/* AppStrip: The signs of the apps wayPoint starts, under the stop Start. */
+@layer wl-components {
+  .wl-app-strip { display: flex; align-items: center; gap: var(--wl-space-2); }
+  .wl-app-strip__app { position: relative; }
+  .wl-app-strip__sign { width: var(--wl-size-icon-s); height: var(--wl-size-icon-s); }
+  /* Failed is told by the line under it too, not by its colour alone. */
+  .wl-app-strip__app[data-state="failed"]::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + var(--wl-size-stroke)); height: var(--wl-size-stroke); background: var(--wl-color-danger); }
+  /* Running has a dot under its sign, failed a line, not running nothing. */
+  .wl-app-strip__app[data-state="running"]::after { content: ""; position: absolute; left: calc((var(--wl-size-icon-s) - var(--wl-size-line)) / 2); top: calc(100% + var(--wl-size-stroke)); width: var(--wl-size-line); height: var(--wl-size-line); border-radius: var(--wl-radius-round); background: var(--wl-color-accent); }
+  /* Not known has two dots, neither the one of running nor the line of failed. */
+  .wl-app-strip__app[data-state="unknown"]::before, .wl-app-strip__app[data-state="unknown"]::after { content: ""; position: absolute; top: calc(100% + var(--wl-size-stroke)); width: var(--wl-size-line); height: var(--wl-size-line); border-radius: var(--wl-radius-round); background: var(--wl-color-muted); }
+  .wl-app-strip__app[data-state="unknown"]::before { left: 0; }
+  .wl-app-strip__app[data-state="unknown"]::after { right: 0; }
+  .wl-app-strip__more { color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-app-strip__more[data-state="failed"] { color: var(--wl-color-danger); }
+  @media (max-width: 700px) { .wl-app-strip[data-failed="false"] { display: none; } }
+}

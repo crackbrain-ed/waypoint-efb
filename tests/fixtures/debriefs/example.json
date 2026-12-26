@@ -27,7 +27,11 @@
       "fuelKg": 3321.276595744681,
       "windFromDeg": 250,
       "windSpeedKt": 10,
-      "peakG": null
+      "peakG": null,
+      "g": null,
+      "word": null,
+      "gReason": "notRecorded",
+      "limit": null
     },
     "fuelUsedKg": 3112.6000000000004
   },
@@ -1377,7 +1381,8 @@
   },
   "plan": null,
   "flownLevelFt": 25000,
-  "method": "draft 1",
+  "aways": [],
+  "method": "draft 2",
   "metrics": {
     "landing.rate": {
       "value": 150,
@@ -1656,20 +1661,20 @@
         ]
       },
       {
-        "id": "rate",
+        "id": "touchdown",
         "max": 25,
         "points": 25,
         "reason": null,
-        "missing": []
+        "missing": [
+          "g"
+        ]
       },
       {
         "id": "attitude",
         "max": 15,
         "points": 15,
         "reason": null,
-        "missing": [
-          "g"
-        ]
+        "missing": []
       },
       {
         "id": "aiming",

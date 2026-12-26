@@ -1,0 +1,6 @@
+/* The Settings page. */
+@layer wl-pages {
+  .wl-page-settings { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wl-page-settings__problem { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-3) var(--wl-space-5); padding-bottom: var(--wl-space-6); }
+  @media (max-width: 700px) { .wl-page-settings__problem { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+}

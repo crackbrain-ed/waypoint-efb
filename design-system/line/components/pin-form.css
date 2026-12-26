@@ -1,0 +1,4 @@
+/* PinForm: The fields of a PIN and the button that saves them. */
+@layer wl-components {
+  .wl-pin-form { display: grid; justify-items: start; gap: var(--wl-space-3); }
+}

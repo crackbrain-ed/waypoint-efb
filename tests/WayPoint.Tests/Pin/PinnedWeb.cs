@@ -16,7 +16,7 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
 {
     public const string Member = "9000001";
     private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
-    private readonly List<string> _asked = [];
+    private readonly List<string> _asked = [], _sent = [];
 
     /// <summary>The pilot, or the airline, has made the plan.</summary>
     public bool Made { get; set; }
@@ -27,26 +27,38 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     /// <summary>What the services of invented plugins answer; null for an address that is none of theirs.</summary>
     public Func<HttpRequestMessage, string?>? Guests { get; init; }
 
+    /// <summary>While it is not done, no service has answered yet: for a step that is only there as long as a read runs.</summary>
+    public Task Held { get; set; } = Task.CompletedTask;
+
     /// <summary>Every call in order: the service it is counted under, and the address without what is the pilot's.</summary>
     public IReadOnlyList<string> Asked { get { lock (_asked) return _asked.ToList(); } }
+
+    /// <summary>The same calls with nothing left out: address, headers and body.</summary>
+    public IReadOnlyList<string> Sent { get { lock (_asked) return _sent.ToList(); } }
 
     public HttpClient Client(OutsideCalls calls) => new(new OutsideHandler(calls, new NoWait(clock), this));
 
     public static string Read(params string[] path) => File.ReadAllText(Path.Combine([Fixtures, .. path]))
         .Replace("XAMPLE1", "WPT101").Replace("\"XMP\"", "\"WPT\"").Replace("\"123\"", "\"101\"");
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var to = request.RequestUri!;
         var id = System.Web.HttpUtility.ParseQueryString(to.Query)["static_id"];
         var said = $"{OutsideLimits.Of(to)}: {request.Method} {to.Host}{to.PathAndQuery.Replace(Member, "{member}")}";
         if (id is not null) said = said.Replace(id, "{plan}");
-        lock (_asked) _asked.Add(said.Replace("example-pilot", "{pilot}"));
+        var whole = $"{request}\n{request.Content?.ReadAsStringAsync(ct).GetAwaiter().GetResult()}";
+        lock (_asked)
+        {
+            _asked.Add(said.Replace("example-pilot", "{pilot}"));
+            _sent.Add(whole);
+        }
+        await Held.WaitAsync(ct);
         var body = Guests?.Invoke(request) ?? Answer(to, id);
-        return Task.FromResult(new HttpResponseMessage(body is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
+        return new HttpResponseMessage(body is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
         {
             Content = new StringContent(body ?? "{}", Encoding.UTF8, "application/json"),
-        });
+        };
     }
 
     private string? Answer(Uri to, string? plan) => (to.Host, to.AbsolutePath) switch

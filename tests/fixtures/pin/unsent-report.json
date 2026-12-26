@@ -14,7 +14,8 @@
             "closedAt": null,
             "fact": null,
             "canDone": true,
-            "amber": false
+            "amber": false,
+            "activity": {"at":"counting","since":"2026-01-10T10:47:15+00:00"}
           },
           "disconnect": {
             "id": "disconnect",
@@ -28,7 +29,8 @@
             "canDone": false,
             "amber": false,
             "countdown": {"round":2},
-            "said": true
+            "said": true,
+            "activity": {"at":"counting","since":"2026-01-10T10:47:15+00:00"}
           }
         },
         "report": {"canSend":true,"mayBeSent":false,"afterRestart":false},
@@ -40,8 +42,19 @@
       "second": 2845,
       "changed": {
         "asks": {
-          "completePegasus": {"state":"current","line":"wayPoint waits for Pegasus to finish the flight.","window":"working"},
-          "disconnect": {"state":"waiting","title":"Disconnect from VATSIM","line":"wayPoint asked vPilot to disconnect.","countdown":"gone"}
+          "completePegasus": {
+            "state": "current",
+            "line": "wayPoint waits for Pegasus to finish the flight.",
+            "window": "working",
+            "activity": {"at":"pressed","since":"2026-01-10T10:47:25+00:00","slowAfter":10}
+          },
+          "disconnect": {
+            "state": "waiting",
+            "title": "Disconnect from VATSIM",
+            "line": "wayPoint asked vPilot to disconnect.",
+            "activity": {"at":"sent","since":"2026-01-10T10:47:25+00:00","slowAfter":30},
+            "countdown": "gone"
+          }
         },
         "pegasus": null
       }
@@ -50,17 +63,38 @@
       "second": 2846,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","window":"gone"},
-          "disconnect": {"state":"seen","line":"You are parked and still connected: disconnect in vPilot.","closedAt":"2026-01-10T10:47:26+00:00","fact":"Off VATSIM","said":"gone"}
+          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
+          "disconnect": {
+            "state": "seen",
+            "line": "You are parked and still connected: disconnect in vPilot.",
+            "closedAt": "2026-01-10T10:47:26+00:00",
+            "fact": "Off VATSIM",
+            "said": "gone",
+            "activity": "gone"
+          }
         },
         "pegasus": {"flightId":"{flight}","step":"submit","round":6}
       }
     },
-    {"second":2856,"changed":{"asks":{"completePegasus":{"line":"wayPoint waits for Pegasus to finish the flight.","window":"working"}},"pegasus":null}},
+    {
+      "second": 2856,
+      "changed": {
+        "asks": {
+          "completePegasus": {"line":"wayPoint waits for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
+        },
+        "pegasus": null
+      }
+    },
     {
       "second": 2886,
       "changed": {
-        "asks": {"completePegasus":{"line":"Your report may already be sent. Look in Pegasus before you press anything.","window":"gone"}},
+        "asks": {
+          "completePegasus": {
+            "line": "Your report may already be sent. Look in Pegasus before you press anything.",
+            "activity": {"at":"stopped","since":"2026-01-10T10:48:06+00:00","slowAfter":"gone"},
+            "window": "gone"
+          }
+        },
         "report": {"canSend":false,"mayBeSent":true}
       }
     }

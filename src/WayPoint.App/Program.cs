@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Builder;
@@ -17,6 +18,9 @@ using WayPoint.Core.Stages;
 
 internal static class Program
 {
+    /// <summary>The start picture's window while it stands; none in a start that shows none.</summary>
+    private static Splash? _splash;
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -63,12 +67,26 @@ internal static class Program
             second.Ask();
             return 0;
         }
-        CrashLine.Watch(log.Write);
+        CrashLine.Watch(log.Write, () => _splash?.End());
+        // Before any window handle exists, or it fails.
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        // On a thread of its own from here on; nothing of the start waits for it.
+        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write);
+        return Start(args, options, fixture, log, url, reset, second, splash);
+    }
+
+    /// <summary>
+    /// The whole start and the run. A method of its own: its code is made, and what it needs loaded, while the
+    /// splash is on its way, not before Main begins.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash)
+    {
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
         {
-            if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
+            if (done.Kind == ResetKind.Everything && !UnseenWindows.Test) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
             if (done.Unread.Count > 0)
                 log.Write($"Reset: what {string.Join(", ", done.Unread)} declares can't be read, so its files stayed{(done.Left.Count > 0 ? $"; one may be a saved key: {string.Join(", ", done.Left)}" : "")}.");
@@ -82,8 +100,6 @@ internal static class Program
         // A file that is only locked is tried again while running; live values work either way.
         using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write, rules: kept), log.Write))
         {
-            // Before any window handle exists, or it fails.
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             var post = Poster();
             var services = Services.Build(options, fixture, log.Write, post: post);
             var source = services.Sim;
@@ -105,8 +121,10 @@ internal static class Program
             };
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
+            // Before anything of a plugin is asked: the one gate goes by the pilot's switches.
+            services.Plugins.SwitchedOn = setup.SwitchedOn;
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
+                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, LocalTimes = new(airports, new WindowsCountryZones(log.Write)), PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
@@ -199,7 +217,7 @@ internal static class Program
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write));
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
@@ -216,14 +234,14 @@ internal static class Program
                 // A sign-in done: back to wayPoint, not left behind the window that has closed.
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
-                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
+                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), () => splash?.Standing != true && Foreground.IsOurs(), () => !pin.AnyUnlocked, log.Write,
                     async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {
                         shown.Open();
                         shown.Tell(System.Text.Json.JsonSerializer.Serialize(told, System.Text.Json.JsonSerializerOptions.Web));
                     });
-                if (UnseenWindows.On) toasts.Sender = new LoggedToasts(log.Write);
+                if (UnseenWindows.Test) toasts.Sender = new LoggedToasts(log.Write);
                 else
                 {
                     WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);
@@ -281,15 +299,9 @@ internal static class Program
         };
     }
 
-    private static int Fail(int code, string message, FileLog? log)
+    private static int Fail(int code, string message, FileLog? log) => StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>
     {
-        log?.Write(message);
-        if (Console.IsErrorRedirected) Console.Error.WriteLine(message);
-        else
-        {
-            Console.Error.WriteLine(message);
-            MessageBox.Show(message, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-        return code;
-    }
+        Console.Error.WriteLine(text);
+        if (!Console.IsErrorRedirected) MessageBox.Show(text, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    });
 }

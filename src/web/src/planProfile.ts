@@ -1,63 +1,15 @@
-// The profile strip with a plan, ported from the plan mode of design-system/tools/profile-strip.mjs: the outline
+// The profile strip with a plan: the outline
 // from the plan's fixes, the stage names under their parts and the events, planned, actual and estimated. Heights
 // are for drawing only; the words come from recorded times and the plan's.
 import { delayText } from './plan.ts';
-import { xOf, yOf, type Scale } from './profile.ts';
+import { levels, type Scale } from './ui/lib/profile.ts';
 import type { PlanFix, PlanTimes, StageId } from './state.ts';
-import { formatTime } from './viewModel.ts';
+
+/** The stage reads a recording by the same rules. */
+export { fieldAltitude, levels, probeAt } from './ui/lib/profile.ts';
 
 const MINUTE = 60000;
-const APPROACH = 10 * MINUTE;
-/** The share of the strip, in percent, that two labels pointing at each other need: a tablet's width. */
-const ROOM_FOR_TWO = 28;
 
-/** The design's labels of the two tops point at each other, which a short flight has no room for. */
-export function levelAnchors(toc: number, tod: number): { toc: 'start' | 'end'; tod: 'start' | 'end' } {
-  return tod - toc < ROOM_FOR_TWO ? { toc: 'end', tod: 'start' } : { toc: 'start', tod: 'end' };
-}
-
-export interface LabelMark {
-  key: 'to' | 'toc' | 'tod' | 'ld';
-  /** Where its point is, in percent of the chart. */
-  x: number;
-  anchor: 'start' | 'end';
-  text: string;
-  words: string;
-}
-export interface LabelPlace { row: 1 | 2; anchor: 'start' | 'end' }
-
-const CHARACTER = 6.5;
-const PLACING: LabelMark['key'][] = ['to', 'ld', 'toc', 'tod'];
-
-/**
- * A place for each mark's label in a chart of `width` pixels: the first row or the second, so that no two labels
- * touch. A second row's label must not be crossed by the leader of a mark whose label is on the first.
- */
-export function labelPlaces(marks: LabelMark[], width: number): Partial<Record<LabelMark['key'], LabelPlace>> {
-  const places: Partial<Record<LabelMark['key'], LabelPlace>> = {};
-  const taken: { row: number; from: number; to: number }[] = [];
-  for (const mark of [...marks].sort((a, b) => PLACING.indexOf(a.key) - PLACING.indexOf(b.key))) {
-    const other = mark.anchor === 'end' ? 'start' : 'end';
-    const tries: LabelPlace[] = [{ row: 1, anchor: mark.anchor }, { row: 1, anchor: other }, { row: 2, anchor: mark.anchor }, { row: 2, anchor: other }];
-    const span = ({ anchor }: LabelPlace) => {
-      const w = Math.max(mark.text.length, mark.words.length) * CHARACTER;
-      const at = ((mark.x + (anchor === 'end' ? -0.5 : 0.5)) / 100) * width;
-      return anchor === 'end' ? { from: at - w, to: at } : { from: at, to: at + w };
-    };
-    const free = (place: LabelPlace) => {
-      const { from, to } = span(place);
-      if (from < 0 || to > width || taken.some((t) => t.row === place.row && from <= t.to && t.from <= to)) return false;
-      return place.row === 1 || marks.every((m) => {
-        const x = (m.x / 100) * width;
-        return m.key === mark.key || places[m.key]?.row === 2 || x < from || x > to;
-      });
-    };
-    const place = tries.find(free) ?? tries[tries.length - 1];
-    places[mark.key] = place;
-    taken.push({ row: place.row, ...span(place) });
-  }
-  return places;
-}
 
 export interface Actuals { off: string | null; to: string | null; toc: string | null; tod: string | null; ld: string | null; on: string | null }
 type Key = keyof Actuals;
@@ -84,14 +36,6 @@ export interface PlanDrawing {
 
 const planned: Record<Key, keyof PlanTimes> = { off: 'offBlocks', to: 'takeOff', toc: 'topOfClimb', tod: 'topOfDescent', ld: 'landing', on: 'onBlocks' };
 
-const parts: { id: StageId; name: string; from: Key; to: Key; width: number; tight: boolean }[] = [
-  { id: 'taxiOut', name: 'Taxi out', from: 'off', to: 'to', width: 46, tight: true },
-  { id: 'climb', name: 'Climb', from: 'to', to: 'toc', width: 34, tight: false },
-  { id: 'cruise', name: 'Cruise', from: 'toc', to: 'tod', width: 39, tight: false },
-  { id: 'descent', name: 'Descent', from: 'tod', to: 'ld', width: 48, tight: false },
-  { id: 'approach', name: 'Approach', from: 'ld', to: 'ld', width: 56, tight: true },
-  { id: 'taxiIn', name: 'Taxi in', from: 'ld', to: 'on', width: 38, tight: true },
-];
 const order: StageId[] = ['prepare', 'taxiOut', 'climb', 'cruise', 'descent', 'approach', 'taxiIn', 'onStand'];
 
 /** The stage that can't be reached without the event. */
@@ -158,42 +102,5 @@ export function outline(times: PlanTimes, fixes: PlanFix[], field: number): [num
   return points;
 }
 
-export function heightAt(points: [number, number][], time: number): number {
-  const after = points.findIndex((p) => p[0] >= time);
-  if (after === 0) return points[0][1];
-  if (after < 0) return points.at(-1)?.[1] ?? 0;
-  const [a, b] = [points[after - 1], points[after]];
-  return a[1] + ((b[1] - a[1]) * (time - a[0])) / (b[0] - a[0]);
-}
-
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function planDrawing(
-  times: PlanTimes, fixes: PlanFix[], actual: Actuals, stage: StageId | null, now: string, field: number | null,
-): PlanDrawing | null {
-  if (!times.offBlocks || !times.onBlocks) return null;
-  const { events: all, next } = events(times, actual, now, stage);
-  const from = Math.min(Date.parse(times.offBlocks), all.off?.at ?? Infinity);
-  const scale = { from, to: Math.max(from + MINUTE, Date.parse(times.onBlocks), all.on?.at ?? 0) };
-  const line = outline(times, fixes, field ?? fixes.find((f) => f.altitudeFt !== null)?.altitudeFt ?? 0);
-  const current = stage ? order.indexOf(stage) : 0;
-  const stages = parts.flatMap((part) => {
-    const [a, b] = [all[part.from], all[part.to]];
-    if (!a || !b) return [];
-    const start = part.id === 'approach' || part.id === 'descent' ? (part.id === 'approach' ? b.at - APPROACH : a.at) : a.at;
-    const end = part.id === 'descent' ? b.at - APPROACH : b.at;
-    const index = order.indexOf(part.id);
-    return [{
-      id: part.id, name: part.name, width: part.width, tight: part.tight, x: round(xOf((start + end) / 2, scale)),
-      state: index === current ? 'current' as const : index < current ? 'done' as const : 'upcoming' as const,
-    }];
-  });
-  const path = line.map(([t, h], i) => `${i ? 'L' : 'M'}${round(xOf(t, scale) * 10)} ${round(yOf(h))}`).join('');
-  return { scale, outline: line, events: all, next, stages, path };
-}
-
-/** The time to write beside an event: none for one that was missed, the plan's would read as when it happened. */
-export const eventTime = (e: PlanEvent) => (e.missed ? '' : formatTime(new Date(e.at).toISOString()));
-
-export const eventProbe = (name: string, e: PlanEvent) =>
-  `${name}: plan ${formatTime(new Date(e.plan).toISOString())}, ${e.missed ? 'actual not recorded' : `${e.passed ? 'actual' : 'now expected'} ${eventTime(e)}`}`;

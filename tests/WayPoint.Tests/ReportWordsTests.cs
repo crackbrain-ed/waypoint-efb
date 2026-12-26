@@ -95,7 +95,8 @@ public class ReportWordsTests
         var frames = new[] { typeof(WayPoint.Core.Report.ReportFacts).Assembly, typeof(WayPoint.App.FileLog).Assembly }.SelectMany(a => a.GetTypes())
             // "<-ctor>": a trace names the constructor's lambda itself instead.
             .Where(t => t.FullName!.StartsWith("WayPoint.", StringComparison.Ordinal) && !t.FullName.Contains('-'))
-            .SelectMany(t => t.GetMethods(all).Where(m => !m.Name.Contains("1000")).Select(m =>
+            // "global::": what the compiler writes for a class of JSON. A report blanks such a line, which is safe.
+            .SelectMany(t => t.GetMethods(all).Where(m => !m.Name.Contains("1000") && !m.Name.StartsWith("global::", StringComparison.Ordinal)).Select(m =>
                 $"{t.FullName!.Replace('+', '.')}.{m.Name}{(m.IsGenericMethod ? "[T]" : "")}({m.GetParameters().FirstOrDefault()?.ParameterType.Name}")).Distinct().ToList();
         Assert.Contains(frames, f => f.Contains('|'));
         Assert.Contains(frames, f => f.Contains('&'));

@@ -23,7 +23,9 @@
       "flaps": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
       "flapPositions": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
       "flapName": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
-      "autopilot": {"value":null,"state":"unavailable","at":null,"reason":"simOff"}
+      "autopilot": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
+      "pitchDeg": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
+      "simTime": {"value":null,"state":"unavailable","at":null,"reason":"simOff"}
     },
     "recorder": {"state":"idle","lastSavedAt":null,"problem":null},
     "recent": [],
@@ -79,7 +81,27 @@
       "lastFlown": null,
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "catalogue": {
     "plugins": [
@@ -92,6 +114,7 @@
         "benefit": "An example.",
         "state": "notSetUp",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "key",
@@ -103,7 +126,7 @@
           }
         ]
       },
-      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null},
+      {"id":"exampleplanner","name":"Example Planner","group":"networks","icon":"map","tint":"teal","benefit":"An example.","state":"on","reason":null,"version":"1.0.0"},
       {
         "id": "examplenet",
         "name": "Example Net",
@@ -113,6 +136,7 @@
         "benefit": "An example.",
         "state": "on",
         "reason": null,
+        "version": "1.0.0",
         "settings": [
           {
             "key": "id",
@@ -133,7 +157,7 @@
           "help": {
             "steps": [
               "Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.",
-              "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between."
+              "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between."
             ],
             "cant": "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.",
             "link": "https://vamsys.io/select",
@@ -650,6 +674,7 @@
       },
       "flow": ["exampleplanner","msfs2024"],
       "canCancel": true,
+      "altimeter": {"hpa":1012,"kind":"other","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",
@@ -681,7 +706,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"noNames"},
-      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"notDriven"}
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:30+00:00","reason":"notDriven"},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:01:30+00:00","state":"ok","at":"2026-01-10T10:01:30+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:01:26+00:00","problem":null},
     "recent": [],
@@ -719,6 +746,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state900": {
@@ -979,6 +1026,7 @@
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
+      "altimeter": {"hpa":1013.2,"kind":"std","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",
@@ -1010,7 +1058,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:15:00+00:00","reason":"noNames"},
-      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "pitchDeg": {"value":5.382716049382716,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:15:00+00:00","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:14:59+00:00","problem":null},
     "recent": [],
@@ -1048,6 +1098,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state2540": {
@@ -1319,6 +1389,7 @@
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
+      "altimeter": {"hpa":1012,"kind":"other","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
         "outcome": "route",
@@ -1350,7 +1421,9 @@
       "flaps": {"value":3,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:42:20+00:00","reason":"noNames"},
-      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null}
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
+      "pitchDeg": {"value":3.116279069767442,"state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:41:20+00:00","state":"ok","at":"2026-01-10T10:42:20+00:00","reason":null}
     },
     "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:42:16+00:00","problem":null},
     "recent": [],
@@ -1388,6 +1461,26 @@
       {"id":"vpilot","state":"running"},
       {"id":"pegasus","state":"running"},
       {"id":"exampleplanner","state":"planRead"}
+    ],
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
     ]
   },
   "state3590": {
@@ -1428,7 +1521,20 @@
         "distanceNm": 198.3332013348706,
         "trackDeg": null,
         "approachLowestFt": 0,
-        "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+        "touchdown": {
+          "at": "2026-01-10T10:44:20+00:00",
+          "rateFpm": 150,
+          "pitchDeg": -3.2,
+          "bankDeg": 1.1,
+          "fuelKg": 3321.276595744681,
+          "windFromDeg": 250,
+          "windSpeedKt": 10,
+          "peakG": null,
+          "g": null,
+          "word": null,
+          "gReason": "notRecorded",
+          "limit": null
+        },
         "fuelUsedKg": 3112.6000000000004
       },
       "active": true,
@@ -1685,7 +1791,9 @@
       "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
       "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:59:50+00:00","reason":"noNames"},
-      "autopilot": {"value":false,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
+      "autopilot": {"value":false,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
+      "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
+      "simTime": {"value":"2026-01-10T10:58:50+00:00","state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
     },
     "recorder": {"state":"idle","lastSavedAt":"2026-01-10T10:59:03+00:00","problem":null},
     "recent": [
@@ -1754,7 +1862,27 @@
       "lastFlown": "X-EXMP",
       "flown": [],
       "plan": null
-    }
+    },
+    "plugins": [
+      {"id":"vamsys","on":true},
+      {"id":"simbrief","on":true},
+      {"id":"vatsim","on":true},
+      {"id":"fr24","on":true},
+      {"id":"adsblol","on":true},
+      {"id":"forecast","on":true},
+      {"id":"charts","on":true},
+      {"id":"gsx","on":true},
+      {"id":"any2gsx","on":true},
+      {"id":"activeSky","on":true},
+      {"id":"vpilot","on":true},
+      {"id":"pegasus","on":true},
+      {"id":"a220-300","on":true},
+      {"id":"a320-family","on":true},
+      {"id":"fenix-a320","on":true},
+      {"id":"exampleair","on":true},
+      {"id":"exampleplanner","on":true},
+      {"id":"examplenet","on":true}
+    ]
   },
   "lists": {
     "version": "a version",
@@ -1860,7 +1988,20 @@
       "distanceNm": 198.3332013348706,
       "trackDeg": null,
       "approachLowestFt": 0,
-      "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+      "touchdown": {
+        "at": "2026-01-10T10:44:20+00:00",
+        "rateFpm": 150,
+        "pitchDeg": -3.2,
+        "bankDeg": 1.1,
+        "fuelKg": 3321.276595744681,
+        "windFromDeg": 250,
+        "windSpeedKt": 10,
+        "peakG": null,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded",
+        "limit": null
+      },
       "fuelUsedKg": 3112.6000000000004
     },
     "topOfClimbAt": "2026-01-10T10:19:56+00:00",
@@ -2073,7 +2214,8 @@
       ]
     },
     "flownLevelFt": 25000,
-    "method": "draft 1",
+    "aways": [],
+    "method": "draft 2",
     "metrics": {
       "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
       "landing.pitch": {"value":3.2,"unit":"°","confidence":"measured","reason":null},
@@ -2127,8 +2269,8 @@
       "of": 5,
       "parts": [
         {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
-        {"id":"rate","max":25,"points":25,"reason":null,"missing":[]},
-        {"id":"attitude","max":15,"points":15,"reason":null,"missing":["g"]},
+        {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
+        {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
         {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
         {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
       ]
@@ -2330,7 +2472,7 @@
   },
   "insights": {
     "method": "insights 1",
-    "scoreMethod": "draft 1",
+    "scoreMethod": "draft 2",
     "now": "2026-01-10T10:59:55+00:00",
     "today": "2026-01-10",
     "flights": 1,
@@ -2338,13 +2480,22 @@
     "through": "2026-01-10",
     "band": {"from":100,"to":300},
     "home": {
-      "week": {"flights":1,"ratesJudged":1,"inBand":1,"approachesJudged":1,"stable":0,"latest":{"date":"2026-01-10","from":"XEXA","to":"XEXB","rate":150,"stable1000":false}},
+      "week": {
+        "flights": 1,
+        "ratesJudged": 1,
+        "inBand": 1,
+        "approachesJudged": 1,
+        "stable": 0,
+        "latest": {"date":"2026-01-10","from":"XEXA","to":"XEXB","rate":150,"stable1000":false,"g":null,"word":null}
+      },
       "scores": [{"id":"{flight}","date":"2026-01-10","landing":null,"flight":null,"median":null}],
       "form": {
         "approach": {"last10":{"value":0,"counted":1,"of":1},"first10":null,"told":1},
         "descent": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
         "airTime": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
-        "pushback": {"last10":{"value":3.1,"counted":1,"of":1},"first10":null,"told":1}
+        "pushback": {"last10":{"value":3.1,"counted":1,"of":1},"first10":null,"told":1},
+        "touchdown": {"last10":{"value":null,"counted":0,"of":1},"first10":null,"told":0},
+        "touchdownTo": 1.5
       },
       "latest": {
         "id": "{flight}",
@@ -2362,7 +2513,20 @@
           "distanceNm": 198.3332013348706,
           "trackDeg": null,
           "approachLowestFt": 0,
-          "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+          "touchdown": {
+            "at": "2026-01-10T10:44:20+00:00",
+            "rateFpm": 150,
+            "pitchDeg": -3.2,
+            "bankDeg": 1.1,
+            "fuelKg": 3321.276595744681,
+            "windFromDeg": 250,
+            "windSpeedKt": 10,
+            "peakG": null,
+            "g": null,
+            "word": null,
+            "gReason": "notRecorded",
+            "limit": null
+          },
           "fuelUsedKg": 3112.6000000000004
         },
         "topOfClimbAt": "2026-01-10T10:19:56+00:00",
@@ -2575,7 +2739,8 @@
           ]
         },
         "flownLevelFt": 25000,
-        "method": "draft 1",
+        "aways": [],
+        "method": "draft 2",
         "metrics": {
           "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
           "landing.pitch": {"value":3.2,"unit":"°","confidence":"measured","reason":null},
@@ -2629,8 +2794,8 @@
           "of": 5,
           "parts": [
             {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
-            {"id":"rate","max":25,"points":25,"reason":null,"missing":[]},
-            {"id":"attitude","max":15,"points":15,"reason":null,"missing":["g"]},
+            {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
+            {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
             {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
             {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
           ]
@@ -2791,7 +2956,8 @@
           "profile": null,
           "attribution": "Data: adsb.lol (ODbL)"
         }
-      }
+      },
+      "run": null
     },
     "you": {
       "since": "2026-01-10",
@@ -2803,7 +2969,7 @@
       "rate": {"last10":{"value":150,"counted":1,"of":1},"first10":null,"rangeFrom":null,"rangeTo":null},
       "stable": {"stable":0,"judged":1,"cantTell":0},
       "airports": 2,
-      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false}],"of":1},
+      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
       "squares": [{"date":"2026-01-10","high":false,"low":false,"latest":true}],
       "calendar": {
         "from": "2025-01-11",
@@ -2821,7 +2987,7 @@
         {"kind":"firstLanding","date":"2026-01-10","code":"XEXB","from":null,"to":null,"value":150,"count":null,"type":null},
         {"kind":"firstFlight","date":"2026-01-10","code":null,"from":"XEXA","to":"XEXB","value":null,"count":null,"type":null}
       ],
-      "next": {"hours":50,"toGo":50,"streak":{"landings":10,"toGo":9}},
+      "next": {"hours":50,"toGo":50,"streak":{"landings":10,"toGo":10}},
       "byAircraft": {
         "months": ["2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01"],
         "series": [{"name":"XTWN","other":false,"minutes":[0,0,0,0,0,0,0,0,0,0,0,44.016666666666666]}]
@@ -2848,7 +3014,10 @@
             "lastFlown": "2026-01-10"
           }
         ],
-        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false}],"of":1}
+        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+        "g": {"value":null,"counted":0,"of":1},
+        "landings": [],
+        "limit": {"g":1.75,"source":"The Aeronautical Journal: a typical limit for a large airliner","quality":"general","general":true}
       }
     ],
     "airports": {
@@ -2863,7 +3032,8 @@
           "taxiIn": {"value":null,"counted":0,"of":0},
           "taxiOut": {"value":4.7,"counted":1,"of":1},
           "log": [],
-          "imported": 1
+          "imported": 1,
+          "g": {"value":null,"counted":0,"of":0}
         },
         {
           "code": "XEXB",
@@ -2875,7 +3045,8 @@
           "taxiIn": {"value":2.8333333333333335,"counted":1,"of":1},
           "taxiOut": {"value":null,"counted":0,"of":0},
           "log": [{"date":"2026-01-10","in":2.8333333333333335,"out":null}],
-          "imported": 0
+          "imported": 0,
+          "g": {"value":null,"counted":0,"of":1}
         }
       ],
       "routes": [
@@ -2899,7 +3070,7 @@
         "start": "2026-01-10T10:00:03+00:00",
         "pushback": "2026-01-10T10:03:09+00:00",
         "minutes": 3.1,
-        "pieces": [{"kind":"pilot","from":0,"to":2},{"kind":"unknown","from":2,"to":3.1}],
+        "pieces": [{"kind":"pilot","from":0,"to":2,"step":null},{"kind":"unknown","from":2,"to":3.1,"step":null}],
         "newPlanAt": []
       },
       "bars": [{"date":"2026-01-10","minutes":3.1,"median":null,"latest":true}],
@@ -2932,14 +3103,17 @@
         "landing": {"state":"partsOnly","number":null},
         "flight": {"state":"none","number":null},
         "stable1000": false,
-        "stable500": false
+        "stable500": false,
+        "g": null,
+        "word": null,
+        "gReason": "notRecorded"
       }
     ],
     "coaching": {
       "version": "",
       "open": false,
       "goals": [],
-      "choices": ["stable","rate","descent","pushback"],
+      "choices": ["stable","touchdown","rate","descent","pushback"],
       "bands": [{"from":100,"to":300},{"from":100,"to":250},{"from":150,"to":300},{"from":150,"to":250}],
       "muted": []
     },

@@ -1,15 +1,15 @@
 // What the catalogue does not hold of a field, by the setup step it posts to: its placeholder, the check before it is sent, and
 // the words that come from the setup view. A step that is not here gets what the catalogue says of it.
-import { helpOf } from './tools.ts';
 import type { SetupPost } from './answer.ts';
 import { KEY, SITE } from './oldNames.ts';
 import { proofLine } from './setup.ts';
 import type { PluginRoute, PluginSetting, SessionSite, SetupView } from './state.ts';
 import { BAD_VATSIM_ID, isVatsimId } from './vatsimId.ts';
+import { formatNumber } from './wire/format.ts';
 
 export const BAD_CEILING = 'Choose a whole number of credits from 0 to 100,000.';
 
-const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
+const credits = (n: number | null) => (n === null ? 'not known' : formatNumber(n));
 
 export interface FieldNote {
   placeholder?: string;
@@ -52,12 +52,6 @@ const inRange = ({ min = 0, max = Infinity }: PluginSetting) => (typed: string) 
   : `Choose a whole number${max === Infinity ? '' : ` from ${min} to ${max}`}.`);
 
 export const noteOf = (setting: PluginSetting): FieldNote => own(notes, stepOf(setting.save) ?? '') ?? (setting.kind === 'number' ? { bad: inRange(setting) } : {});
-
-/** What is asked as a row with these settings opens. */
-export const looksOf = (settings: PluginSetting[] = []) => settings.flatMap((s) => noteOf(s).look ? [noteOf(s).look!] : []);
-
-/** A plugin's "Where do I find it?", where wayPoint has one. */
-export const findOf = (plugin: string): string | null => (helpOf(plugin) ? plugin : null);
 
 /** Whether wayPoint does it now: SimBrief opened in the pilot's own browser leaves the plan to them, whatever is saved. */
 export const doesIt = (setting: PluginSetting, view: SetupView) => setting.value === true && !(setting.key === 'makePlan' && view.simBriefInBrowser);

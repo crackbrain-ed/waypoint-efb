@@ -52,7 +52,7 @@ public sealed partial class SessionWorker
 
     /// <summary>The sentence of Settings, Plugins while the plugin of the pilot's airline can't be read; null while it can, and without an airline.</summary>
     internal string? AirlineOff => _plans?.Setup is not { } setup || setup.Pilots.Airline is not { } airline ? null
-        : setup.Programs.Plugins.FirstOrDefault(p => p.Id == airline) is { } plugin ? plugin.TroubleOf(typeof(IAirline), typeof(IAirlinePages)) : "Your airline's plugin is missing.";
+        : setup.Programs.Plugins.FirstOrDefault(p => p.Id == airline) is { } plugin ? plugin.TroubleOf(typeof(IAirline), typeof(IAirlinePages)) ?? plugin.Off : "Your airline's plugin is missing.";
 
     /// <summary>Where an airline of the pilot's is.</summary>
     private WayPoint.Core.Setup.AirlineSite? SiteOf(string? airline) => _plans?.Setup.Of(airline).Site;
@@ -299,7 +299,7 @@ internal static class CommandAnswers
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", $"wayPoint couldn't start {tracker ?? "your tracker"}. Start it yourself, then press Done."),
         CommandResult.ToolHidden => Failure(409, "tool-hidden", $"{tracker ?? "Your tracker"}'s window is hidden: open it from its tray icon."),
         CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
-        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Plugins."),
+        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Accounts."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
         CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
         CommandResult.ReadRefused => new Named(409, "read-refused", on => $"wayPoint reads {on.Planner} only when you ask."),
@@ -323,7 +323,9 @@ internal static class CommandAnswers
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
         CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
         CommandResult.UnknownSite => Failure(400, "unknown-site", "wayPoint doesn't know that site."),
-        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Settings, Plugins first."),
+        CommandResult.PluginOff => Failure(409, "plugin-off", "Switch it on in Settings, Plugins first."),
+        CommandResult.FilingOff => Failure(409, "filing-off", "Switch filing on in Flows first."),
+        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Settings, Accounts first."),
         CommandResult.NotInterrupted => Failure(409, "not-interrupted", "This flight is no longer waiting for an answer."),
         CommandResult.QuestionChanged => Failure(409, "question-changed",
             "What this answer does has changed. Nothing was done: read it again."),

@@ -1,0 +1,15 @@
+// The Logbook: the pilot.
+import type { ValueRow } from '../rows.ts';
+
+const YOU = ['stage/insights/you.ts'], TREND = { says: 'A trend starts with your fifth flight and two landings that can be told.' };
+
+export const logbookYou = {
+  'you.tiles': { shows: 'Flights, block time, online, landing and rate, stable, airports', reads: ['insights.flights', 'insights.since', 'insights.blockMinutes', 'insights.online', 'insights.form', 'insights.rate', 'insights.stable', 'insights.airportCount', 'insights.imported'], shape: [...YOU, 'insights.untold'], missing: { sign: 'Not recorded' }, pace: 'open' },
+  'you.rates': { shows: 'Every landing', reads: ['insights.logbook', 'insights.trend', 'insights.rate', 'insights.band', 'insights.goals'], shape: [...YOU, 'stage/insights/touch.ts'], missing: TREND, pace: 'open' },
+  'you.scores': { shows: 'The scores', reads: ['insights.scores'], shape: YOU, missing: { says: 'Trends after 5 flights, or: Scores start with your fourth flight on a type.' }, pace: 'open' },
+  'you.calendar': { shows: 'The calendar', reads: ['insights.calendar'], shape: YOU, missing: 'never', pace: 'open' },
+  'you.hours': { shows: 'The usual hours', reads: ['insights.hours'], shape: YOU, missing: { says: 'No flight with a Start.' }, pace: 'open' },
+  'you.months': { shows: 'Hours by month', reads: ['insights.months', 'insights.blockMinutes'], shape: YOU, missing: { says: 'A chart starts with two flights whose block time can be told.' }, pace: 'open' },
+  'you.milestones': { shows: 'The milestones', reads: ['insights.milestones', 'insights.next'], shape: ['insights.milestoneText'], missing: 'never', pace: 'open' },
+  'you.muted': { shows: 'The muted notes', reads: ['insights.muted'], shape: ['insights.MUTE_LABELS'], missing: 'hide', pace: 'press' },
+} as const satisfies Record<string, ValueRow>;

@@ -58,6 +58,14 @@ export const pegasusNames = [
 /** The programs starting after Start, one of them not coming, and the run over with its ask. */
 export const startingNames = ['starting-tools', 'starting-one-failed', 'starting-ask', 'starting-just-fly',
   'starting-held-after-restart', 'starting-stopped-halfway', 'starting-gone', 'starting-sim-admin', 'starting-one-refused', 'starting-failed-sim-closed'] as const;
+/** Stepped away from VATSIM in cruise. Placed without a frame, so no frame is compared with it. */
+export const awayNames = ['vatsim-away'] as const;
+/** wayPoint at work, one for each state that no other has. Placed without a frame, so no frame is compared with these. */
+export const activityNames = [
+  'vamsys-window-opening', 'vamsys-window-finding', 'vamsys-window-form-opening', 'vamsys-window-setting', 'vamsys-window-checking', 'vamsys-window-pressed',
+  'plan-window-working', 'plan-window-pressed', 'plan-window-reading', 'vatsim-file-checking', 'vatsim-file-working', 'vatsim-file-pressed',
+  'vatsim-connect-countdown', 'vatsim-connect-sent', 'pegasus-complete-pressed',
+] as const;
 /** A changed app asked about: on a flight and on Start. Placed without a frame, so no frame is compared with these. */
 export const appNames = ['app-changed', 'app-changed-start'] as const;
 export const setupNames = [
@@ -67,15 +75,18 @@ export const setupNames = [
   'vamsys-identifier', 'vamsys-identifier-skipped', 'vamsys-connections', 'vamsys-connections-pegasus', 'vamsys-done', 'connections-make-plan',
   'vamsys-connections-book',
 ] as const;
-export type Name = (typeof names)[number] | (typeof startNames)[number] | (typeof planNames)[number] | (typeof vatsimNames)[number] | (typeof vamsysNames)[number] | (typeof closingNames)[number] | (typeof pegasusNames)[number] | (typeof startingNames)[number] | (typeof appNames)[number] | (typeof twinNames)[number];
+export type Name = (typeof names)[number] | (typeof startNames)[number] | (typeof planNames)[number] | (typeof vatsimNames)[number] | (typeof vamsysNames)[number] | (typeof closingNames)[number] | (typeof pegasusNames)[number] | (typeof startingNames)[number] | (typeof appNames)[number] | (typeof awayNames)[number] | (typeof twinNames)[number] | (typeof activityNames)[number];
 
 /** A fresh copy of what the core sends at that moment of the example flight (tests/WayPoint.Tests/StageSnapshotTests.cs). */
 export const load = (name: Name): Snapshot => fixture(`snapshots/${name}`);
 
-export const loadDebrief = (name: 'example' | 'cant-tell' | 'example-plan' | 'example-vatsim' | 'scored' | 'first'): Debrief => fixture(`debriefs/${name}`);
+export const loadDebrief = (name: 'example' | 'cant-tell' | 'example-plan' | 'example-vatsim' | 'example-away' | 'scored' | 'first'): Debrief => fixture(`debriefs/${name}`);
 
 export const loadInsights = (name: 'none' | 'one' | 'four' | 'full' | 'imported' | 'full-imported'): Insights => fixture(`insights/${name}`);
 
 export const loadSetup = (name: (typeof setupNames)[number]): SetupView => fixture(`setup/${name}`);
 
 const fixture = (path: string) => JSON.parse(readFileSync(new URL(`../../../../tests/fixtures/${path}.json`, import.meta.url), 'utf8'));
+
+/** A flight that goes on and yet stands at its end. The core ends a flight with that stage, so it never sends this: no page is made for it. */
+export const noStage = (): Snapshot => { const s = load('vatsim-cruise'); s.stage.id = 'onStand'; return s; };

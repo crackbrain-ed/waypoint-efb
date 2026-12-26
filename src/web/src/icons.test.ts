@@ -1,57 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { after, test } from 'node:test';
-import { act, close, createElement, createRoot, document, source } from './testing/dom.ts';
-import { wholeCatalogue } from './testing/plugins.ts';
-import { groupIcon, toolOf } from './tools.ts';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
 
-after(close);
-const { AppIcon } = await source('/src/components/AppIcon.tsx');
-const drawn = (props: { id: string; group?: string }) => {
-  const host = document.body.appendChild(document.createElement('div'));
-  const root = createRoot(host);
-  act(() => root.render(createElement(AppIcon, props)));
-  const svg = host.querySelector('svg')!;
-  const seen = { own: svg.getAttribute('data-app'), sprite: svg.querySelector('use')?.getAttribute('href'), inner: svg.innerHTML, classes: svg.getAttribute('class') };
-  act(() => root.unmount());
-  host.remove();
-  return seen;
-};
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const sprites = read('../../../design-system/icons.js');
-
-test("an app with its own drawing is drawn inline, in the text's colour", () => {
-  for (const file of readdirSync(new URL('../../../design-system/app-icons', import.meta.url))) {
-    const id = file.replace(/\.svg$/, '');
-    const seen = drawn({ id, group: 'weather' });
-    assert.equal(seen.own, id);
-    assert.equal(seen.classes, 'wp-icon');
-    assert.match(seen.inner, /<(path|rect|circle)/);
-    assert.doesNotMatch(seen.inner, /<svg|<script|href=|#[0-9a-f]{6}/i);
-  }
-});
-
-test("then the services' drawn icon, then the group's, then one plain app icon", () => {
-  assert.equal(drawn({ id: 'simbrief' }).sprite, '#i-route');
-  assert.equal(drawn({ id: 'vamsys' }).sprite, '#i-ticket');
-  assert.equal(drawn({ id: 'vatsim' }).sprite, '#i-globe');
-  assert.equal(drawn({ id: 'myVatsim' }).sprite, '#i-radio-tower');
-  assert.equal(drawn({ id: 'beyondatc', group: 'atc' }).sprite, '#i-radio-tower');
-  assert.equal(drawn({ id: 'something', group: 'own' }).sprite, '#i-app');
-  assert.equal(drawn({ id: 'something' }).sprite, '#i-app');
-});
-
-test('every group of the known apps has an icon of the sprite, and so has every tool', () => {
-  const known = JSON.parse(read('../../WayPoint.Plugins/Apps/known-apps.json')) as { groups: { id: string }[] };
-  for (const { id } of known.groups) assert.notEqual(groupIcon(id), 'app', id);
-  for (const name of [...known.groups.map((g) => groupIcon(g.id)), ...wholeCatalogue().plugins.map((p) => p.icon!), ...wholeCatalogue().page!.tiles.map((t) => t.icon),
-    ...['msfs2024', 'starting', 'nobody'].map((id) => toolOf(id).icon), 'app'])
-    assert.ok(sprites.includes(`"${name}":`), name);
-});
-
 // The page as an app on a phone's home screen.
-const tokens = read('../../../design-system/tokens.css');
-const background = /--p-gray-950:\s*(#[0-9A-Fa-f]{6})/.exec(tokens)![1];
+/** The dark ground around the page on a phone, while it opens and beside its own ground: a colour is changed here on purpose only. */
+const background = '#0B0D10';
 const manifest = JSON.parse(read('../public/manifest.webmanifest'));
 
 test('the manifest names wayPoint, standalone, and its icons', () => {

@@ -44,17 +44,44 @@ export async function startEdge({ cookies = true, args = [] } = {}) {
     if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
   }
   if (!port) { child.kill(); throw new Error('Edge did not open its debugging port'); }
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const target = targets.find((t) => t.type === 'page');
-  const page = await connect(target.webSocketDebuggerUrl);
-  await page.send('Page.enable');
-  await page.send('Runtime.enable');
+  const page = await pageOf({ profile });
   const stop = async () => {
     page.close();
     await ended(child);
     gone(profile);
   };
-  return { page, stop };
+  return { page, stop, profile, pid: child.pid };
+}
+
+/** Ends this Edge and removes its profile also when the script itself is stopped from outside: a small process of its own waits for that. */
+export function tidy({ profile, pid }) {
+  const waits = `const { existsSync, rmSync } = require('node:fs'), [profile, pid] = process.argv.slice(1);
+    process.stdin.resume().on('error', () => {}).on('close', () => {
+      // The script has ended as it should: nothing is left to do.
+      if (!existsSync(profile)) return;
+      try { process.kill(Number(pid)); } catch {}
+      let left = 20;
+      const again = () => { try { rmSync(profile, { recursive: true, force: true }); } catch { if (left--) setTimeout(again, 500); } };
+      setTimeout(again, 500);
+    });`;
+  const other = spawn(process.execPath, ['-e', waits, profile, String(pid)], { detached: true, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  other.unref();
+  other.stdin.unref();
+}
+
+/** The page a browser with this profile shows, to drive it as one of `startEdge`. */
+export async function pageOf({ profile }) {
+  const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0].trim(), targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = await connect(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await page.send('Page.enable');
+  await page.send('Runtime.enable');
+  return page;
+}
+
+/** The browser itself and not its page: what its processes take, and its record of the frames. */
+export async function browserOf({ profile }) {
+  const [port, path] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n').map((l) => l.trim());
+  return connect(`ws://127.0.0.1:${port}${path}`);
 }
 
 async function connect(url) {
@@ -97,13 +124,15 @@ async function connect(url) {
     });
     await send('Page.navigate', { url });
     await Promise.race([loaded, sleep(20000)]);
+    // The start picture lies over the page for its first two seconds, and nothing under it can be pressed.
+    await until(`!document.getElementById('start')`, 'the start picture to go');
   };
-  const shot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+  const shot = async (optimizeForSpeed = false) => Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed })).data, 'base64');
   /** Waits until the expression is true, or throws with the label. */
-  const until = async (expression, label, ms = 15000) => {
-    for (let t = 0; t < ms; t += 100) {
+  const until = async (expression, label, ms = 15000, every = 100) => {
+    for (let t = 0; t < ms; t += every) {
       if (await evaluate(expression)) return;
-      await sleep(100);
+      await sleep(every);
     }
     throw new Error(`timed out: ${label}`);
   };

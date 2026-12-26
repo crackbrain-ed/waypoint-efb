@@ -71,10 +71,12 @@ internal sealed class Host : IAsyncDisposable
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = services.FakeNetwork!;
+        services.Plugins.SwitchedOn = setup.SwitchedOn;
         // Read only for a test that brings the plugins.
         Func<string?, WayPoint.Core.Plugins.Filled<WayPoint.Core.Plugins.Contracts.ISimWeather>?>? weather = plugins is null ? null : plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
             WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins) { AircraftProfiles = plugins.Profiles };
+        plugins.SwitchedOn = setup.SwitchedOn;
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Loopback, watch ?? services.Watch, services.Opener, setup)
@@ -897,11 +899,14 @@ public class BuiltPageTests
         var assets = Regex.Matches(await page.Content.ReadAsStringAsync(), "(?:src|href)=\"(/assets/[^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
         Assert.Contains(assets, a => a.EndsWith(".js"));
         Assert.Contains(assets, a => a.EndsWith(".css"));
+        // The two cuts of the typeface, asked for before the styles that name them.
+        Assert.Equal(2, assets.Count(a => a.EndsWith(".ttf")));
         foreach (var asset in assets)
         {
             using var response = await host.Http.GetAsync(asset);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal(asset.EndsWith(".js") ? "text/javascript" : "text/css", response.Content.Headers.ContentType!.MediaType);
+            var type = Path.GetExtension(asset) switch { ".js" => "text/javascript", ".css" => "text/css", ".ttf" => "application/x-font-ttf", _ => "none expected" };
+            Assert.Equal(type, response.Content.Headers.ContentType!.MediaType);
         }
     }
 }

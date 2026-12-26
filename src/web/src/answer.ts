@@ -136,6 +136,8 @@ export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep
 /** "Leave it to me", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
+/** The same, by the role of the program that connects: the pages name no product. */
+export const postStopClient = postStopVPilot;
 
 export const getInsights = () => request<Insights>('/api/insights');
 export const getApproaches = () => request<ApproachesView>('/api/insights/approaches');
@@ -171,6 +173,8 @@ export type SetupPost =
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean }]
+  /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
+  | ['name', { name: string }]
   | ['charts', { on: boolean }]
   /** On: as figures. */
   | ['briefing', { on: boolean }]

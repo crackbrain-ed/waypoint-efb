@@ -34,7 +34,7 @@ public sealed record ClientNames(string Client, string Network)
     /// <summary>Why nothing can be asked of the client; null while a plugin is there.</summary>
     public string? LinkLine(ClientState link) => link switch
     {
-        ClientState.None => $"wayPoint's plugin isn't in {Client}: connect in {Client}, and see Connections.",
+        ClientState.None => $"wayPoint's plugin isn't in {Client}: connect in {Client}, and see Flows.",
         ClientState.Old => $"{Client} has an older wayPoint plugin: connect in {Client}, then start it again.",
         _ => null,
     };

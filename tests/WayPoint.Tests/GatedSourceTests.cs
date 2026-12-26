@@ -67,6 +67,34 @@ public sealed class GatedSourceTests
         Assert.False(never.Task.IsCompleted);
     }
 
+    /// <summary>A PC so busy that 5 ms pass at every reading of its clock.</summary>
+    private sealed class Hasty : TimeProvider
+    {
+        private long _ticks;
+        public List<TimeSpan> Waits { get; } = [];
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => _ticks += TimeSpan.TicksPerMillisecond * 5;
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            Waits.Add(dueTime);
+            return System.CreateTimer(_ => { }, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    [Fact]
+    public void A_wait_whose_end_passes_while_it_is_made_is_over_and_never_less_than_nothing()
+    {
+        var hasty = new Hasty();
+        var clock = new StandingClock(hasty, []);
+        for (var ms = 1; ms <= 20; ms++)
+        {
+            clock.GetUtcNow();
+            clock.CreateTimer(_ => { }, null, TimeSpan.FromMilliseconds(ms), Timeout.InfiniteTimeSpan).Dispose();
+        }
+        Assert.Equal(20, hasty.Waits.Count);
+        Assert.All(hasty.Waits, w => Assert.True(w >= TimeSpan.Zero, $"{w}"));
+    }
+
     [Fact]
     public async Task What_never_comes_fails_with_its_name_and_the_sim_is_not_silent_meanwhile()
     {

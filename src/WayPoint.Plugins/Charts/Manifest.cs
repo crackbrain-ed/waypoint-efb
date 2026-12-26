@@ -9,8 +9,8 @@ public sealed class ChartsPlugin : IPlugin, ICharts
 {
     private const string Host = "charts.navigraph.com";
 
-    public PluginManifest Manifest { get; } = new("charts", "Navigraph Charts", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "map", "azure",
-        "Opens tonight's route in Navigraph Charts, in your browser.") { LinkHosts = [Host] };
+    public PluginManifest Manifest { get; } = new("charts", "Navigraph Charts", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "map", "azure",
+        "Opens tonight's route in Navigraph Charts, in your browser.") { LinkHosts = [Host], WhenOff = "No Charts link anywhere, whatever \"Show the Charts button\" in Look says." };
 
     /// <summary>The whole route, or the two airports where the plan has no route text; none without both airports.</summary>
     public Answer<string> Link(ChartsRoute route)

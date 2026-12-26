@@ -362,7 +362,7 @@ internal static class RealFlightRoutes
         var plugin = plugins?.Find(source)?.Manifest;
         bool Fits(string? token) => token is not null && (plugin?.Settings.Find(s => s.Kind == SettingKind.Secret) is not { } key || SettingCheck.Fits(plugin, key, token));
         IResult Refused(RealOutcome outcome, bool compare) => outcome is { Result: RealResult.NotInUse, Source: { } asked }
-            ? Failure(409, "not-in-use", plugins?.Find(asked)?.Trouble ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
+            ? Failure(409, "not-in-use", plugins?.Find(asked)?.NotUsed ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
         yield return new(source, "ceiling", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
@@ -412,7 +412,7 @@ internal static class RealFlightRoutes
         RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
         RealResult.PlanUnread => Failure(503, "real-plan-unread", "wayPoint can't read this flight's plan now. Nothing was fetched; try again."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
-        RealResult.NoKey => Failure(409, "real-no-key", $"Add a {source.Name} key in Settings, Plugins to compare with the real flight."),
+        RealResult.NoKey => Failure(409, "real-no-key", $"Add a {source.Name} key in Settings, Accounts to compare with the real flight."),
         RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),

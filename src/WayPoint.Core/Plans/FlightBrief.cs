@@ -79,20 +79,17 @@ public static class FlightBrief
                 : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.", null, $"Thunderstorms {StormWord(told.Storms)}", true));
             rows.Add(new("arrival", "Thunderstorms", told.Storms == "none" ? "None in the forecast" : $"{Capital(StormWord(told.Storms))}, {Hours(told)}", false, told.Storms != "none"));
         }
-        if (runway is { } r && weather is { Report: { WindFromDeg: { } from, WindKt: { } kt } wind, Given: true } && Degrees(r.Runway) is { } heading && kt > 0)
+        if (runway is { } r && weather is { Report: { } report, Given: true } && RunwayWind.Of(report, r.Runway) is { AlongKt: var along, AcrossKt: var cross, Side: var side } wind)
         {
-            var (ahead, across) = (Share(from, heading, Math.Cos), Share(from, heading, Math.Sin));
-            var (along, cross) = (Whole(kt * ahead), Whole(kt * across));
-            var gust = wind.GustKt is { } g ? Math.Abs(Whole(g * across)) : 0;
-            var side = cross < 0 || cross == 0 && across < 0 ? "left" : "right";
+            var gust = wind.AcrossGustKt ?? 0;
             var name = along < 0 ? "tailwind" : "headwind";
             List<string> words = [$"{name} {Math.Abs(along)} kt"];
-            if (cross != 0 || gust > 0) words.Add($"crosswind {Math.Abs(cross)} kt from the {side}");
-            if (gust > Math.Abs(cross)) words.Add($"{gust} in gusts");
+            if (cross > 0 || gust > 0) words.Add($"crosswind {cross} kt from the {side}");
+            if (gust > cross) words.Add($"{gust} in gusts");
             lines.Add(new("runway", $"{(r.FromAtis ? "Runway" : "Planned runway")} {r.Runway}: {string.Join(", ", words)}."));
             if (!r.FromAtis) rows.Add(new("planned", "Runway", r.Runway, true));
             rows.Add(new("runway", $"{Capital(name)} {r.Runway}", $"{Math.Abs(along)} kt"));
-            if (words.Count > 1) rows.Add(new("crosswind", $"Crosswind {r.Runway}", $"{Math.Abs(cross)} kt {side}{(gust > Math.Abs(cross) ? $", gusts {gust}" : "")}"));
+            if (words.Count > 1) rows.Add(new("crosswind", $"Crosswind {r.Runway}", $"{cross} kt {side}{(gust > cross ? $", gusts {gust}" : "")}"));
         }
         if (Fuel(plan, "Planned landing fuel") is { } fuel) lines.Add(fuel);
         if (plan.Fuel.LandingKg is { } kg) rows.Add(new("fuel", "Landing fuel", $"{Kg(kg)} kg", true));
@@ -245,13 +242,6 @@ public static class FlightBrief
         if (told.To - told.From >= TimeSpan.FromHours(24)) return "all day";
         return $"{Hour(told.From!.Value)} to {Hour(told.To!.Value)}Z";
     }
-
-    /// <summary>A runway's direction from its number, near magnetic as a reported wind is.</summary>
-    private static double? Degrees(string runway) =>
-        runway.Length is 2 or 3 && int.TryParse(runway.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n is >= 1 and <= 36 ? n * 10 : null;
-
-    /// <summary>Above 0: from ahead, or from the right.</summary>
-    private static double Share(double from, double heading, Func<double, double> part) => part((from - heading) * Math.PI / 180);
 
     internal static string Clock(DateTimeOffset at) => at.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture);
     private static DateTimeOffset Round(DateTimeOffset at) => new((long)Math.Round(at.UtcTicks / (double)TimeSpan.FromMinutes(5).Ticks) * TimeSpan.FromMinutes(5).Ticks, TimeSpan.Zero);

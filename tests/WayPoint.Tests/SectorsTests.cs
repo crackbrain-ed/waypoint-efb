@@ -1,5 +1,7 @@
 using System.Text;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Plugins.Vatsim;
 
@@ -81,6 +83,68 @@ public sealed class SectorsTests
         Assert.True(outline.Holds(5, 25));
         Assert.False(outline.Holds(9, 21));
         Assert.False(outline.Holds(5, 15));
+    }
+
+    private static AtcAheadView First(string callsign, double lat, double lon) => new AtcAhead([Placed(Sectors.Shipped(), callsign, "134.350", 5)!],
+        Plans.Read("matching.json").Plan with
+        {
+            Origin = new("XEXA", lat, lon), Destination = new("XEXB", lat + 0.5, lon),
+            Fixes = [new("XAAAB", lat + 0.1, lon, null, null, null), new("XAAAC", lat + 0.4, lon, null, null, null)],
+        }, lat, lon, 360, false, Sectors.Shipped().Areas, Position).View;
+
+    private static readonly Lazy<AirportDirectory> Airports = new(AirportDirectory.Shipped);
+    private static (double, double)? Position(string icao) => Airports.Value.Find(icao) is { Lat: { } lat, Lon: { } lon } ? (lat, lon) : null;
+
+    /// <summary>It is near its airport, or in the region of its code where the airport is not known, never of the letters its callsign happens to begin with.</summary>
+    [Theory]
+    // LAL is KLAL in Florida, and LA is Albania.
+    [InlineData("LAL_APP", 28, -82, "unknown")]
+    [InlineData("LAL_APP", 47, -120, "noneSeen")]
+    [InlineData("LAL_APP", 41, 19.9, "noneSeen")]
+    // Neither airport is in the file.
+    [InlineData("EDQQ_APP", 50, 9, "unknown")]
+    [InlineData("EDQQ_APP", 41, 19.9, "noneSeen")]
+    [InlineData("EDQQ_CTR", 50, 9, "unknown")]
+    // The second letter of an Australian code says nothing of where it is.
+    [InlineData("YSQQ_APP", -33.9, 151, "unknown")]
+    [InlineData("YSQQ_APP", 41, 19.9, "noneSeen")]
+    // No region: it may be anywhere.
+    [InlineData("LAQ9_APP", 28, -82, "unknown")]
+    [InlineData("LAQQQ_APP", 28, -82, "unknown")]
+    [InlineData("LAQ_CTR", 28, -82, "unknown")]
+    [InlineData("CHQQ_CTR", 28, -82, "unknown")]
+    [InlineData("QQQQ_APP", 28, -82, "unknown")]
+    public void A_station_without_an_outline_makes_its_own_region_unknown(string callsign, double lat, double lon, string kind)
+    {
+        Assert.Empty(Placed(Sectors.Shipped(), callsign, "134.350", 5)!.Outlines);
+        var view = First(callsign, lat, lon);
+        Assert.Equal(kind, view.Spans[0].Kind);
+        // What "Step away" goes by. One that may be anywhere is a reason to ask only where its name begins like the area.
+        var near = callsign is "LAL_APP" or "EDQQ_APP" or "EDQQ_CTR" or "YSQQ_APP" && kind == "unknown";
+        Assert.Equal(near ? AwayCover.CantTell : AwayCover.None, AwayRule.Cover(view));
+    }
+
+    /// <summary>LFM is no airport's code and no region's: it may be anywhere, but it is told where the areas begin with LF.</summary>
+    [Theory]
+    [InlineData("LFM_CTR", 47, 2, true)]
+    [InlineData("LFM_CTR", 50, 9, false)]
+    [InlineData("XYZ_CTR", 47, 2, false)]
+    public void A_centre_that_may_be_anywhere_is_told_only_where_its_name_begins_like_the_area(string callsign, double lat, double lon, bool told)
+    {
+        var view = First(callsign, lat, lon);
+        Assert.Equal(told ? [callsign] : [], view.NearUnplaced);
+        Assert.Equal(told ? AwayCover.CantTell : AwayCover.None, AwayRule.Cover(view));
+        Assert.All(view.Spans, s => Assert.Equal("unknown", s.Kind));
+    }
+
+    /// <summary>The circle is wider than 99 in 100 of the approaches whose outline is known.</summary>
+    [Fact]
+    public void Hardly_an_approach_with_an_outline_reaches_out_of_the_circle_round_its_airport()
+    {
+        var reach = Sectors.Shipped().Approaches.Select(a => (a.Airport, At: Position(a.Airport), a.Outlines)).Where(a => a.At is not null)
+            .Select(a => a.Outlines.Max(o => o.FarthestNm(a.At!.Value.Item1, a.At.Value.Item2))).Order().ToList();
+        Assert.True(reach.Count > 1000, $"{reach.Count}");
+        Assert.InRange(reach[(int)(reach.Count * 0.99)], 150, UnplacedStation.AirportNm);
     }
 
     [Fact]

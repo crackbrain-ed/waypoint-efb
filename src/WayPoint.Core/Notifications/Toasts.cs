@@ -7,12 +7,12 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, Away, AtcAhead, AtcOnline }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
 
-/// <summary>One Windows notification (content-guide §29). The tag names it, so it can be taken away again.</summary>
+/// <summary>One Windows notification. The tag names it, so it can be taken away again.</summary>
 public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body, IReadOnlyList<ToastButton> Buttons)
 {
     /// <summary>What a press on the notification itself does.</summary>
@@ -64,7 +64,7 @@ public abstract record ToastPress
 }
 
 /// <summary>
-/// Which notifications the snapshots call for (content-guide §29): an ask only the pilot can answer, a countdown before
+/// Which notifications the snapshots call for: an ask only the pilot can answer, a countdown before
 /// wayPoint acts by itself, the report sent through the tracker, and the flight's own alerts. Each is told once; it shows only with its switch on
 /// and the wayPoint window not in front, and goes again once it no longer holds. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
@@ -120,6 +120,7 @@ public sealed class ToastRules
         ToastKind.AtcOnline => on.AtcOnline,
         ToastKind.AtcMessage => on.AtcMessages,
         ToastKind.OffNetwork => on.OffNetwork,
+        ToastKind.WrongAltimeter => on.WrongAltimeter,
         ToastKind.Away => on.Away,
         _ => on.FlightDone,
     };

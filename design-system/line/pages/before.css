@@ -1,0 +1,38 @@
+/* The page before a flight: the network beside the boxes, and the lines under them. The boxes and their places are the library's. */
+@layer wl-pages {
+  .wl-page-before__way { display: grid; }
+  .wl-page-before__net { display: grid; justify-items: start; }
+  .wl-page-before__ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 6), max-content)); align-items: center; justify-items: start; gap: var(--wl-space-3) var(--wl-space-8); }
+  .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-page-before__recent { display: grid; gap: var(--wl-space-2); }
+  /* The notes: at the left edge, and who controls under the network where that is in the boxes' row. They never make a box wider. */
+  .wl-page-before__under { display: grid; grid-column: 1 / -1; align-content: start; width: 0; min-width: 100%; }
+  .wl-page-before__under[data-beside] { grid-column: 1 / span 4; align-self: baseline; margin-top: var(--wl-space-1); }
+  .wl-page-before__under + .wl-page-before__line { grid-column: 5 / -1; align-self: baseline; }
+  .wl-page-before__line { display: flex; align-items: baseline; gap: var(--wl-space-3); color: var(--wl-color-muted); }
+  .wl-page-before__line[data-tone="caution"] { color: var(--wl-color-text); }
+  /* As high as a finger needs, and no more room than its line. A link that could stand right under another one has its whole height. */
+  .wl-page-before__links { display: flex; flex: none; gap: var(--wl-space-3); margin-block: calc(var(--wl-space-3) * -1); white-space: nowrap; }
+  .wl-page-before__set + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="after"] + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: var(--wl-space-6); }
+  /* With a link alone between them the two still need a little more. */
+  .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-1); }
+  @media (max-width: 1160px) {
+    .wl-page-before__under[data-beside], .wl-page-before__under + .wl-page-before__line { grid-column: 1 / -1; margin-top: 0; }
+    .wl-page-before__under + .wl-page-before__line { margin-top: calc(var(--wl-space-3) * -1); }
+  }
+  @media (max-width: 900px) { .wl-page-before__net { grid-column: span 2; justify-items: stretch; } }
+  /* With the network under them the boxes fill their rows, and the way to fly has room for its name. */
+  @media (max-width: 700px) {
+    .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; }
+    /* Dispatch is in the first screen: links alone stand beside each other, and two links of a note under its words. */
+    .wl-page-before__under { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--wl-space-3); }
+    .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]) { grid-column: 1 / -1; }
+    .wl-page-before__line { font: var(--wl-type-label); }
+    /* The controls above and below stand closer here: a link reaches as far as the gap, and no further. */
+    .wl-page-before__links { margin-block: calc(var(--wl-space-2) * -1); }
+    .wl-page-before__line[data-links="2"] { display: grid; gap: 0; }
+    .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: 0; }
+    .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-6); }
+    .wl-page-before__under + .wl-page-before__line { margin-top: calc(var(--wl-space-2) * -1); }
+  }
+}

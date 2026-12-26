@@ -1,0 +1,5 @@
+/* Aircraft: The booked type on the line at its real pitch, or a type of the logbook on its wheels. */
+@layer wl-components {
+  .wl-aircraft { color: var(--wl-color-text); fill: currentColor; }
+  .wl-aircraft[data-dim="true"] { opacity: .4; }
+}

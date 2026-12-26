@@ -336,6 +336,9 @@ public sealed class PluginSettingsHostTests
         var open = await Send(phone, HttpMethod.Get, "/api/plugins", token: device);
         var setup = (await Send(phone, HttpMethod.Get, "/api/setup", token: device)).Body;
         Assert.Equal(HttpStatusCode.OK, open.Status);
+        // The versions are there, and where a program lies is not.
+        Assert.Contains("\"programVersion\":\"1.2.3\"", open.Body);
+        Assert.DoesNotMatch(@"\b[A-Za-z]:[\\/](?!/)|\\\\|\.exe", open.Body);
         var settings = JsonNode.Parse(open.Body)!["plugins"]!.AsArray().SelectMany(p => p!["settings"]?.AsArray() ?? []).ToList();
         var values = settings.Where(s => Text(s, "kind") == "account").Select(s => s!["value"]!.ToJsonString())
             .Concat(settings.Where(s => s!["ending"] is not null).Select(s => s!["ending"]!.ToJsonString())).ToList();

@@ -11,8 +11,8 @@ internal static class BarColours
 {
     public sealed record Set(Color Back, Color Text, Color Hover, Color Line);
 
-    public static Set Dark { get; } = new(Rgb(0x0A0B0D), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
-    public static Set Light { get; } = new(Rgb(0xE8EAEE), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
+    public static Set Dark { get; } = new(Rgb(0x0B0D10), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
+    public static Set Light { get; } = new(Rgb(0xF3F5F8), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
 
     private static Color Rgb(int value) => Color.FromArgb(unchecked((int)0xFF000000) | value);
 }
@@ -27,21 +27,36 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>What the window's browser calls itself: the server tells its socket from a browser's by it.</summary>
     public const string UserAgent = "wayPoint-window";
 
-    /// <summary>
-    /// Nothing is dragged. Touch density after a touch, desktop density after the mouse, and only after the press: the
-    /// layout must not move under the finger.
-    /// </summary>
+    /// <summary>Nothing is dragged.</summary>
     private const string PageScript = """
         (function () {
           addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
-          function density(e) {
-            var value = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'mouse' && e.type === 'click' ? 'compact' : null;
-            if (value) setTimeout(function () { document.documentElement.setAttribute('data-density', value); }, 0);
-          }
-          addEventListener('click', density, true);
-          addEventListener('pointercancel', density, true);
         })();
         """;
+
+    /// <summary>
+    /// Asked of the page while the splash stands, and again when the pilot leaves the window: whether it has drawn what the
+    /// core told first, its theme and whether it moves less. Only the words of <see cref="Answers"/> count.
+    /// </summary>
+    private const string DrawnScript = """
+        (function () {
+          var root = document.documentElement, theme = root.getAttribute('data-wl-theme');
+          if (!root.hasAttribute('data-drawn')) return 'waits';
+          return (theme === 'dark' || theme === 'light' ? theme : 'none') + (root.getAttribute('data-motion') === 'reduced' ? ' less' : ' full');
+        })();
+        """;
+
+    internal sealed record Drawn(string? Theme, bool LessMovement);
+
+    private static readonly Dictionary<string, Drawn> Answers = new()
+    {
+        ["\"dark full\""] = new("dark", false), ["\"dark less\""] = new("dark", true),
+        ["\"light full\""] = new("light", false), ["\"light less\""] = new("light", true),
+        ["\"none full\""] = new(null, false), ["\"none less\""] = new(null, true),
+    };
+
+    /// <summary>What the page answered, or null: not drawn yet, or anything but the fixed words.</summary>
+    internal static Drawn? Read(string? answer) => answer is not null && Answers.TryGetValue(answer, out var drawn) ? drawn : null;
 
     private readonly Uri _address;
     private readonly string _dataFolder;
@@ -59,6 +74,9 @@ public sealed class DesktopWindow : IDisposable
     private ulong? _first;
     private bool _firstDone;
     private bool _inTray, _toldTray, _toldFailure;
+    private Drawn _look = new(null, false);
+    /// <summary>The window is made, and stays unseen while the splash stands.</summary>
+    private volatile bool _cloaked;
     private int _uiThread;
     private volatile bool _disposed, _onScreen, _onTop;
 
@@ -76,7 +94,10 @@ public sealed class DesktopWindow : IDisposable
         _file = new WindowFile(dataFolder, log);
     }
 
-    /// <summary>Whether the window is on the screen: visible and not minimised. Any thread may ask.</summary>
+    /// <summary>The start picture, while the program starts; the first window waits unseen until its page is drawn.</summary>
+    internal ISplash? Splash { get; init; }
+
+    /// <summary>Whether the window is on the screen: visible, not cloaked and not minimised. Any thread may ask.</summary>
     public bool OnScreen => _onScreen;
 
     /// <summary>Makes or shows the window and brings it to the front. Any thread may ask.</summary>
@@ -99,6 +120,7 @@ public sealed class DesktopWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Splash?.End();
         if (_form is not { } form) return;
         Save(form);
         var controller = Detach();
@@ -126,7 +148,8 @@ public sealed class DesktopWindow : IDisposable
         _uiThread = Environment.CurrentManagedThreadId;
         if (_form is { } open)
         {
-            Bring(open);
+            // Asked for while the splash stands: the window comes as it is.
+            if (!Reveal(open)) Bring(open);
             return;
         }
         AppForm? form = null;
@@ -138,7 +161,8 @@ public sealed class DesktopWindow : IDisposable
             // First, so nothing flashes on a PC without the runtime.
             _runtime();
             form = Make();
-            Bring(form);
+            if (_cloaked) Wait(form);
+            else Bring(form);
             await Start(form);
         }
         catch (Exception e)
@@ -152,10 +176,14 @@ public sealed class DesktopWindow : IDisposable
     {
         var saved = _file.Load();
         _toldTray |= saved?.ToldTray ?? false;
+        _look = new(saved?.Theme, saved?.LessMovement ?? false);
+        _cloaked = Splash?.Standing == true;
         (_inTray, _first, _firstDone) = (false, null, false);
         var placed = WindowPlace.For(saved, Screens(), AppForm.Frame);
         var form = _form = new AppForm(Colours());
         UnseenWindows.Apply(form);
+        // Again for each handle, as UnseenWindows.
+        if (_cloaked) form.HandleCreated += (_, _) => { if (_cloaked) UnseenWindows.Cloak(form.Handle, true); };
         form.Place(placed);
         form.FormClosing += (_, e) =>
         {
@@ -168,6 +196,8 @@ public sealed class DesktopWindow : IDisposable
             e.Cancel = true;
             _inTray = true;
             form.Hide();
+            // Closed from the taskbar while the splash stands: it stays closed.
+            Uncloak(form);
             Save(form);
             if (_toldTray) return;
             _toldTray = true;
@@ -178,6 +208,7 @@ public sealed class DesktopWindow : IDisposable
         form.VisibleChanged += (_, _) => Follow(form);
         form.Resize += (_, _) => Follow(form);
         form.Activated += (_, _) => FocusPage(form);
+        form.Deactivate += (_, _) => AskLook(form);
         form.PlaceChanged += () => { if (form == _form) Save(form); };
         form.ThemeChanged += () =>
         {
@@ -201,6 +232,7 @@ public sealed class DesktopWindow : IDisposable
         if (await WebViewStart.ControllerAsync(profile, options, form.Handle, Gone, _log, o => o.DefaultBackgroundColor = form.Colours.Back)
             is not { } controller) return;
         _controller = controller;
+        form.Waits = false;
         var core = _core = controller.CoreWebView2;
         Wire(form, controller);
         Follow(form);
@@ -293,6 +325,7 @@ public sealed class DesktopWindow : IDisposable
     private void Bring(AppForm form)
     {
         _inTray = false;
+        form.Settle();
         if (!form.Visible) form.Show();
         // On the shown window: Windows may drop it on one that was never shown.
         if (form.TopMost != _onTop) form.TopMost = _onTop;
@@ -303,11 +336,111 @@ public sealed class DesktopWindow : IDisposable
         Follow(form);
     }
 
+    /// <summary>
+    /// Shows the window cloaked and without the focus, so its page loads and draws, and asks every 50 ms whether the page is
+    /// drawn. The splash over, whatever ended it, the window comes as it is.
+    /// </summary>
+    private void Wait(AppForm form)
+    {
+        form.ShowQuietly();
+        Follow(form);
+        var timer = new System.Windows.Forms.Timer { Interval = 50 };
+        Task<string>? asked = null;
+        long askedAt = 0;
+        long? free = null;
+        timer.Tick += (_, _) =>
+        {
+            if (form != _form || !_cloaked)
+            {
+                timer.Dispose();
+                KeepLate(form);
+                return;
+            }
+            if (asked is { IsCompletedSuccessfully: true } && Read(asked.Result) is { } drawn && free is null)
+            {
+                Keep(form, drawn);
+                var hold = Splash!.Hold;
+                free = Environment.TickCount64 + (long)hold.TotalMilliseconds;
+                if (hold > TimeSpan.Zero) timer.Interval = Math.Max(1, (int)hold.TotalMilliseconds);
+            }
+            if (!Splash!.Standing || free <= Environment.TickCount64)
+            {
+                timer.Dispose();
+                if (free is null) _log(_core is null ? "The window is shown before its browser is there." : "The window is shown before its page is drawn.");
+                Reveal(form);
+                if (free is null) KeepLate(form);
+            }
+            // One question at a time: a page that is busy answers late. One that a load has swallowed is asked anew.
+            else if (free is null && (asked is not { IsCompleted: false } || Environment.TickCount64 - askedAt > 500))
+                (asked, askedAt) = (DrawnAsync(), Environment.TickCount64);
+        };
+        timer.Start();
+    }
+
+    private async Task<string> DrawnAsync()
+    {
+        try { return _core is { } core ? await core.ExecuteScriptAsync(DrawnScript) : "null"; }
+        catch (Exception e) when (e is InvalidOperationException or COMException) { return "null"; }
+    }
+
+    /// <summary>The window takes the splash's place: seen first, then in front, then the splash goes. False when it was not waiting.</summary>
+    private bool Reveal(AppForm form)
+    {
+        if (!_cloaked) return false;
+        form.Settle();
+        Uncloak(form);
+        Bring(form);
+        // One that is maximised was given the focus a moment before it could be seen.
+        if (Form.ActiveForm == form) FocusPage(form);
+        Splash?.End();
+        return true;
+    }
+
+    private void Uncloak(AppForm form)
+    {
+        if (!_cloaked) return;
+        _cloaked = false;
+        UnseenWindows.Cloak(form.Handle, false);
+        Follow(form);
+        if (!form.Visible) Splash?.End();
+    }
+
+    /// <summary>The theme or the movement may have been changed since the page was drawn: the next splash goes by the last.</summary>
+    private async void AskLook(AppForm form)
+    {
+        if (Read(await DrawnAsync()) is { } drawn && form == _form && !form.IsDisposed) Keep(form, drawn);
+    }
+
+    /// <summary>
+    /// For a window that came before its page: the theme is kept once the page is drawn, so the next start has it also when
+    /// the pilot never leaves this window. After half a minute to a minute only a pilot who leaves the window asks.
+    /// </summary>
+    private async void KeepLate(AppForm form)
+    {
+        for (var i = 0; i < 60; i++)
+        {
+            await Task.Delay(500);
+            if (form != _form || form.IsDisposed) return;
+            var asked = DrawnAsync();
+            // A question that a load has swallowed is never answered.
+            if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is not { } drawn) continue;
+            if (form == _form && !form.IsDisposed) Keep(form, drawn);
+            return;
+        }
+    }
+
+    private void Keep(AppForm form, Drawn drawn)
+    {
+        if (_look == drawn) return;
+        _look = drawn;
+        Save(form);
+    }
+
     private void Follow(AppForm form)
     {
-        if (form != _form || form.IsDisposed) return;
+        if (form != _form || form.IsDisposed || form.Settling) return;
         var on = form.Visible && !IsIconic(form.Handle);
-        _onScreen = on;
+        _onScreen = on && !_cloaked;
         if (_controller is not { } controller) return;
         try
         {
@@ -325,12 +458,13 @@ public sealed class DesktopWindow : IDisposable
         catch (Exception e) when (e is InvalidOperationException or COMException or ArgumentException) { }
     }
 
-    private void Save(AppForm form) => _file.Save(form.Saved(_toldTray));
+    private void Save(AppForm form) => _file.Save(form.Saved(_toldTray) with { Theme = _look.Theme, LessMovement = _look.LessMovement });
 
     /// <summary>The one path of every failure. A later Open tries the window again.</summary>
     private void Fail(AppForm? form, string reason)
     {
         if (_disposed || form != _form) return;
+        Splash?.End();
         var closed = _inTray;
         _inTray = false;
         if (form is not null)
@@ -353,7 +487,7 @@ public sealed class DesktopWindow : IDisposable
     private CoreWebView2Controller? Detach()
     {
         var controller = _controller;
-        (_form, _controller, _core, _onScreen) = (null, null, null, false);
+        (_form, _controller, _core, _onScreen, _cloaked) = (null, null, null, false, false);
         return controller;
     }
 
@@ -371,11 +505,16 @@ public sealed class DesktopWindow : IDisposable
     }
 
     /// <summary>Windows' own setting for programs, only read. Without it Windows means light.</summary>
-    private static BarColours.Set Colours()
+    internal static bool WindowsIsDark()
     {
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-        return key?.GetValue("AppsUseLightTheme") is 0 ? BarColours.Dark : BarColours.Light;
+        return key?.GetValue("AppsUseLightTheme") is 0;
     }
+
+    private static BarColours.Set Colours() => WindowsIsDark() ? BarColours.Dark : BarColours.Light;
+
+    /// <summary>Where the splash stands for a kept place: on the screen this window will open on.</summary>
+    internal static Rectangle SplashPlace(SavedWindow? saved) => WindowPlace.Splash(saved, Screens(), AppForm.Frame);
 
     private static List<ScreenArea> Screens() => Screen.AllScreens.Select(s =>
     {
@@ -387,6 +526,8 @@ public sealed class DesktopWindow : IDisposable
     // For the tests only, on the UI thread unless said otherwise.
     internal IntPtr Handle => _form is { IsDisposed: false, IsHandleCreated: true } form ? form.Handle : IntPtr.Zero;
     internal bool FullScreen => _form?.Full == true;
+    internal bool SaysStarting => _form?.SaysStarting == true;
+    internal bool HasBrowser => _controller is not null;
     internal void ToggleFullScreen() => _form?.ToggleFull();
     internal BarColours.Set? BarInUse => _form?.Colours;
     internal Color? BrowserColour => _controller?.DefaultBackgroundColor;
@@ -447,7 +588,7 @@ public sealed class DesktopWindow : IDisposable
         private BarColours.Set _colours;
         private Font _title = null!;
         private Rectangle _normal;
-        private bool _maximised, _beforeFull, _changing;
+        private bool _maximised, _beforeFull, _changing, _quiet, _waits = true;
 
         public event Action PlaceChanged = () => { };
         public event Action ThemeChanged = () => { };
@@ -474,6 +615,58 @@ public sealed class DesktopWindow : IDisposable
         }
 
         public bool Full { get; private set; }
+
+        /// <summary>No browser covers the page's area yet: the window says that wayPoint is starting.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool Waits
+        {
+            get => _waits;
+            set
+            {
+                _waits = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>The window is there to be seen and has nothing else to show.</summary>
+        public bool SaysStarting => _waits && !_quiet;
+
+        /// <summary>The window is on its way from the size it was shown with to its own: the page is not told of the steps.</summary>
+        public bool Settling { get; private set; }
+
+        protected override bool ShowWithoutActivation => _quiet;
+
+        /// <summary>
+        /// Shown without the focus. Windows gives it to every window it maximises, so a maximised one is shown as a normal one
+        /// whose page has the same size, until <see cref="Settle"/>.
+        /// </summary>
+        public void ShowQuietly()
+        {
+            _changing = _quiet = true;
+            if (WindowState == FormWindowState.Maximized)
+            {
+                WindowState = FormWindowState.Normal;
+                var (work, border) = (Screen.FromRectangle(_normal).WorkingArea, Border(DeviceDpi));
+                Bounds = new(work.X - border.Width, work.Y, work.Width + 2 * border.Width, work.Height + border.Height);
+            }
+            Show();
+        }
+
+        /// <summary>The window's own size and state again, before it is seen.</summary>
+        public void Settle()
+        {
+            if (!_quiet) return;
+            if (_maximised && !Full)
+            {
+                Settling = true;
+                // Its normal place first: Windows keeps the one it is maximised from.
+                Bounds = _normal;
+                WindowState = FormWindowState.Maximized;
+                Settling = false;
+            }
+            _changing = _quiet = false;
+            Invalidate();
+        }
 
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public BarColours.Set Colours
@@ -654,12 +847,25 @@ public sealed class DesktopWindow : IDisposable
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            if (Full) return;
+            if (Full)
+            {
+                PaintWaits(e.Graphics);
+                return;
+            }
             _title ??= new Font(SystemFonts.MessageBoxFont!.FontFamily, Scaled(13, DeviceDpi), GraphicsUnit.Pixel);
             TextRenderer.DrawText(e.Graphics, Text, _title, new Rectangle(Scaled(12, DeviceDpi), 0, ClientSize.Width / 2, Bar),
                 _colours.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
             using var line = new SolidBrush(_colours.Line);
             e.Graphics.FillRectangle(line, 0, Bar - 1, ClientSize.Width, 1);
+            PaintWaits(e.Graphics);
+        }
+
+        /// <summary>Not while the window waits unseen, and not in a test run: the font is loaded only for a pilot who reads it.</summary>
+        private void PaintWaits(Graphics graphics)
+        {
+            if (!SaysStarting || UnseenWindows.On) return;
+            using var font = new SplashFont();
+            SplashDrawing.DrawStarting(graphics, PageArea, DeviceDpi, _colours == BarColours.Dark ? SplashDrawing.Dark : SplashDrawing.Light, font);
         }
 
         protected override void OnDpiChanged(DpiChangedEventArgs e)

@@ -219,7 +219,7 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
     sent.catch((e: unknown) => {
       if (e instanceof CoreError && e.code === 'no-pin') {
         stopPolling();
-        set({ lock: { ...open } });
+        set({ lock: { ...open, here: state.lock.here } });
         openSocket();
       }
     });
@@ -265,7 +265,7 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
     remove: async (current: string) => {
       const answer = await postRemovePin(current);
       credentials.token = null;
-      set({ lock: { ...open } });
+      set({ lock: { ...open, here: state.lock.here } });
       return answer;
     },
     setLockAfter: (minutes: number) => postLockAfter(minutes),

@@ -1,0 +1,21 @@
+[
+  "Off blocks",
+  "Take-off",
+  "Top of climb",
+  "Top of descent",
+  "Landing",
+  "On blocks",
+  "No off-block time on the plan",
+  "not seen",
+  "passed",
+  "no plan",
+  "not on the plan",
+  "{left} late",
+  "in under 1 min",
+  "in {left}",
+  "{distance} nm",
+  "Plan",
+  "Actual",
+  "Estimate",
+  "Difference"
+]

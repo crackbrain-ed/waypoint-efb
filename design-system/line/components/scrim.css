@@ -1,0 +1,5 @@
+/* Scrim: The dim ground behind an open panel. */
+@layer wl-components {
+  .wl-scrim { position: fixed; inset: 0; z-index: var(--wl-layer-popover); background: none; touch-action: none; }
+  .wl-scrim[data-dim="true"] { background: var(--wl-color-dim); }
+}

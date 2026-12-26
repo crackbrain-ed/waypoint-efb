@@ -1,11 +1,13 @@
 import type { ScenarioId } from './viewModel.ts';
 export type StageId = 'prepare' | 'taxiOut' | 'climb' | 'cruise' | 'descent' | 'approach' | 'taxiIn' | 'onStand';
 
+/** Why the core gives no value: the sim is off, the aircraft doesn't tell it, it reads 0 and nothing showed that the aircraft drives it, or, for the name of the flaps, the aircraft names no positions. */
+export type ValueReason = 'simOff' | 'notReported' | 'notDriven' | 'noNames';
 export interface Value {
   value: number | string | boolean | null;
   state: 'ok' | 'stale' | 'unavailable';
   at: string | null;
-  reason: string | null;
+  reason: ValueReason | null;
 }
 
 export interface Interruption {
@@ -48,7 +50,18 @@ export interface Touchdown {
   windSpeedKt: number | null;
   /** The highest G reading at the contact. Null on flights recorded without it. */
   peakG: number | null;
+  /** The figure of the landing, with two decimals, and its word by the type's limit. Both null together, with `gReason`. */
+  g: number | null;
+  word: LandingWord | null;
+  gReason: Reason | null;
+  /** Null without a `g`. */
+  limit: LandingLimit | null;
 }
+
+/** Given by the core alone (`Insights/Touchdown.cs`). */
+export type LandingWord = 'soft' | 'good' | 'firm' | 'hard';
+/** From which G a landing on the type is hard. `general`: wayPoint has no figure for the type. */
+export interface LandingLimit { g: number; source: string; quality: 'official' | 'good' | 'medium' | 'weak' | 'general'; general: boolean }
 
 /** Worked out by the core from the recorded samples; null means can't tell. */
 export interface Figures {
@@ -110,6 +123,8 @@ export interface Debrief {
   plan?: DebriefPlan | null;
   /** The highest level flown for a while, in feet of pressure altitude. */
   flownLevelFt?: number | null;
+  /** The stretches flown off VATSIM, oldest first. Absent from an older core. */
+  aways?: AwayStretch[];
   /** The draft the scores below were worked out with. */
   method: string;
   metrics: Record<string, Metric>;
@@ -158,7 +173,8 @@ export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
   | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
-export type PartId = 'stable' | 'rate' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
+/** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
+export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
 /** What a counted part could not look at. */
 export type MissingId =
@@ -184,6 +200,7 @@ export interface Note {
   count: number | null;
   ofLast: number | null;
 }
+/** `gMax`: up to this G a touchdown has full marks; the type's own limit is in `Touchdown.limit`. */
 export interface Limits { pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number }
 /** A point with no values marks a gap in the recording. */
 export interface ApproachPoint {
@@ -306,6 +323,9 @@ export interface PlanAsk {
   canRetry?: boolean;
   /** "Start the rest" covers this start ask, which stands behind it. Left out when false. */
   inRest?: boolean;
+  /** Where the core stands with what it does for this ask: its own state by its name, since when, and in seconds the core's own limit for
+   * that state. Left out on a closed ask and where wayPoint does nothing. */
+  activity?: { at: string; since: string; slowAfter?: number };
 }
 
 export interface DifferenceSide { name: string; value: string | null }
@@ -401,14 +421,26 @@ export interface Plugin {
   id: string; name: string;
   /** All four null for one whose own description could not be used. */
   group: string | null; icon: string | null; tint: string | null; benefit: string | null;
+  /** The plugin's own version, and that of the program on the PC, each a short text to draw as text; absent where none was given. */
+  version?: string; programVersion?: string;
   state: PluginState; reason: string | null;
   /** Whether the pilot uses this program; absent where there is no such tick. */
   ticked?: boolean;
   /** A file of the pilot's own; absent for all that is built in. */
   yours?: boolean;
-  /** What switches it on and off, where this page may; else absent. */
+  /** While it is off: what the pilot goes without, in one line. */
+  whenOff?: string;
+  /** True while a switch of the pilot's keeps it out, whatever the state says; absent while it is on. */
+  isOff?: boolean;
+  /** What switches it on and off, where this page may; else absent. A program has its tick instead. */
   use?: PluginRoute;
   settings?: PluginSetting[];
+}
+/** How one plugin stands with the pilot's switches (WayPoint.Core/Setup/ProgramList.cs). */
+export interface PluginUse {
+  id: string; on: boolean; reason?: string; line?: string;
+  /** A program that is off by its missing tick alone: wayPoint doesn't start it. A network's client can still be connected once it runs. */
+  unticked?: boolean;
 }
 /** "Where do I find it?" of one plugin: text, and a link that may lead to its own hosts only. */
 export interface CatalogueHelp { steps: string[]; cant: string; link?: string; words?: string; hosts?: string[] }
@@ -574,7 +606,8 @@ export interface SetupView extends SetupBrief {
   /** "Wallpaper": the choice as saved, and the pilot's own pictures, oldest first. */
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
-    /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean };
+    /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -597,6 +630,8 @@ export interface SetupView extends SetupBrief {
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
   /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". */
   window: { onTop: boolean; keepAwake: boolean };
+  /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
+  callMe?: string | null;
   /** "Your apps". */
   apps?: AppsView;
 }
@@ -689,6 +724,30 @@ export interface AirportWeather {
   /** The report's original words: text only. */
   text: string | null; why: string | null;
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
+  /** The wind's part across the runway, and of its gusts, as the arrival's brief says it; left out where there is none to tell. */
+  acrossKt?: number; acrossGustKt?: number; acrossSide?: 'left' | 'right';
+  /** The local time ahead of UTC, in minutes: now, and at the arrival what is in force at the landing until that is over. Left out where it isn't certain. */
+  zone?: number;
+  /** What the forecast has for the landing. Only at the arrival, until the landing. */
+  atLanding?: LandingForecast;
+}
+
+/** WayPoint.Core/Weather/AirportWeather.cs. */
+export interface LandingForecast {
+  /** The landing time it was asked for, in whole minutes. */
+  for: string;
+  /** The forecast's own time, null when it gives none, and when wayPoint read it. */
+  issuedAt: string | null; readAt: string;
+  storms: 'expected' | 'atTimes' | 'possible' | 'none';
+  /** With storms, their own rain and gusts. */
+  rain: 'light' | 'moderate' | 'heavy' | null;
+  gustKt: number | null;
+  /** How sure each of them is, in the words of `storms`. Null without it. */
+  rainHow: 'expected' | 'atTimes' | 'possible' | null; gustHow: 'expected' | 'atTimes' | 'possible' | null;
+  /** Of what lasts then: FEW, SCT, BKN, OVC, VV, or "none" where no cloud matters. Null: not told. */
+  cloudCover: string | null;
+  /** The lowest broken or overcast base; null with less. */
+  cloudBaseFt: number | null;
 }
 
 /** What VATSIM's public data says about this flight. The pilot's ID is never in it. */
@@ -758,15 +817,38 @@ export interface Starting {
 /** One passed-on value: a value with where it came from, or why there is none. */
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
-  id: string; kind: 'atcMessage' | 'offVatsim' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+}
+
+/** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */
+export interface AltimeterSetting {
+  hpa: number; kind: 'std' | 'qnh' | 'qfe' | 'other';
+  wrong: 'setStandard' | 'setQnh' | null;
+  /** What the nearer airport reports; in inches of mercury too where it reports those. */
+  qnhHpa: number | null; qnhInHg: number | null;
 }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
 
+/**
+ * A stretch of the route ahead, in nm from the aircraft; only ever likely (WayPoint.Core/Network/AtcSpans.cs). `noneSeen` is
+ * given only where the core knows the area and nobody was online in it by the last feed (`network.readAt`); every doubt is
+ * `unknown`. Those of stations may overlap.
+ */
+export interface AtcSpan {
+  kind: 'station' | 'noneSeen' | 'unknown'; fromNm: number; toNm: number;
+  /** The aircraft itself is likely in it, not only the route beside it. */
+  here: boolean;
+  /** Of a station, as `name` and `frequency`. */
+  callsign: string | null; name: string | null; frequency: string | null;
+}
+
 /** The ATC around and ahead (WayPoint.Core/Network/AtcAhead.cs). */
 export interface AtcAhead {
   state: 'ok' | 'none' | 'cantTell'; why: string | null; hereKnown: boolean; here: AtcRow[]; next: AtcRow[]; nearUnplaced: string[];
+  /** In the order the aircraft meets them; empty when `state` is cantTell. */
+  spans: AtcSpan[];
 }
 
 export interface AwayAtc { callsign: string; frequency: string }
@@ -796,6 +878,30 @@ export interface AwayView {
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
   /** Back, with the plan wayPoint filed on this return attached. */
   filed?: boolean;
+  /** Back, with a plan on the pilot's own connection. */
+  attached?: boolean;
+  /** Null while connected, and when neither the top of descent nor the ATC ahead is known. */
+  backBy?: AwayBackBy | null;
+}
+
+/** By when the pilot is needed again (WayPoint.Core/NetworkClient/AwayBackBy.cs). An estimate, at the speed of now. */
+export interface AwayBackBy {
+  /** Which of the two comes first; the present moment when the pilot is needed already. */
+  about: string; by: 'topOfDescent' | 'atc';
+  /** Along the plan route, from the aircraft. */
+  nm: number;
+  /** Not all before it is known: the pilot can be needed earlier. */
+  mayBeEarlier: boolean;
+}
+
+/** A stretch flown off VATSIM (WayPoint.Core/NetworkClient/AwayStretch.cs). A share is of the plan route, 0 to 1; null when the aircraft could not be placed. */
+export interface AwayStretch {
+  from: string;
+  /** Null when neither the return nor the end of the flight was seen. */
+  to: string | null;
+  fromShare: number | null; toShare: number | null;
+  /** It began before `from`, while wayPoint was closed, or the sim was. */
+  sinceUnknown: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
@@ -938,8 +1044,12 @@ export interface Snapshot {
     /** In cruise and connected: "Step away" shows. */
     canStepAway?: boolean;
     away?: AwayView;
+    /** The stretches of this flight off the network so far, the open one too. */
+    aways?: AwayStretch[];
     /** When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts. */
     offSince?: string;
+    /** Absent while the setting is not read or not seen to follow the aircraft: the page says "not read", and nothing is wrong. */
+    altimeter?: AltimeterSetting;
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;
@@ -975,6 +1085,7 @@ export interface Snapshot {
     simBriefProfile?: string;
     twin?: Twin;
   };
+  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. */
   values: Record<string, Value>;
   recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
   /** At most three; null when the file can't be read. */
@@ -999,6 +1110,10 @@ export interface Snapshot {
   pegasus?: PegasusCountdown;
   /** Whether the pilot is signed in, per site; a site nothing is known of is left out. */
   sessions?: Partial<Record<SessionSite, SessionState>>;
+  /** Whether wayPoint may use each plugin: `reason` says why one that is switched on can't work, `line` what is gone while it is off. */
+  plugins?: PluginUse[];
+  /** By way to fly, the plugins a flight of it needs that are off; absent while none is. */
+  needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
 }
@@ -1022,16 +1137,18 @@ export interface Band { from: number; to: number }
 export interface Figure { value: number | null; counted: number; of: number }
 export interface StableShare { stable: number; judged: number; cantTell: number }
 export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: number | null }
-export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null }
+export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null; g: number | null; word: LandingWord | null }
 /** The first 10 flights that have the value against the last 10; `first10` is null below 20. */
 export interface FormRow { last10: Figure; first10: number | null; told: number }
-export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow }
+/** `touchdown`: the median G at touchdown; the aim is a G up to `touchdownTo`. The landing rate beside it is `you.rate`. */
+export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow; touchdown: FormRow; touchdownTo: number }
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
-export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean }
+export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean; g: number | null; word: LandingWord | null }
 export interface TrendView { points: TrendPoint[]; of: number }
 export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
 export interface InsightMilestone {
+  /** `bandStreak`: soft or good landings in a row. */
   kind: 'firstFlight' | 'firstLanding' | 'firstType' | 'bandStreak' | 'stableStreak' | 'flights' | 'hours' | 'bestScore';
   date: string; code: string | null; from: string | null; to: string | null; value: number | null; count: number | null; type: string | null;
 }
@@ -1040,22 +1157,29 @@ export interface TypeCard {
   stable: StableShare; fuelReason: Reason; rates: { rate: number; inBand: boolean }[];
   airframes: { registration: string | null; flights: number; blockMinutes: Figure; rate: Figure; lastFlown: string }[];
   trend: TrendView;
+  /** The median G, each landing with a G (oldest first, also one without a rate), and the limit of the type. */
+  g: Figure; landings: { g: number; word: LandingWord }[]; limit: LandingLimit;
 }
 export interface AirportStats {
   code: string; visits: number; flights: number; firstVisit: string | null; rate: Figure; stable: StableShare;
   taxiIn: Figure; taxiOut: Figure; log: { date: string; in: number | null; out: number | null }[];
   /** Imported sessions whose filing names it: no visit and no figure comes from them. */
   imported: number;
+  /** The median G at touchdown. */
+  g: Figure;
 }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
-export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number }
+/** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
 export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
+  /** The G at touchdown and its word; both null without a reading, with the reason. */
+  g: number | null; word: LandingWord | null; gReason: Reason | null;
 }
 /** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
 export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }
@@ -1063,7 +1187,7 @@ export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
 }
-export type GoalId = 'stable' | 'rate' | 'descent' | 'pushback';
+export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
@@ -1074,8 +1198,8 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  /** `latest`: the newest flight's debrief, null without one or when it can't be read. */
-  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null };
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: soft or good landings in a row, null below 3 flights. */
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };

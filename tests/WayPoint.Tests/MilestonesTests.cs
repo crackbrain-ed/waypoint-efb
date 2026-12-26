@@ -5,7 +5,10 @@ namespace WayPoint.Tests;
 
 public class MilestonesTests
 {
-    private static IReadOnlyList<Milestone> From(IReadOnlyList<BookRow> rows) => Milestones.From(rows, ScoreDraft.Current);
+    /// <summary>Good landings by their G.</summary>
+    private static IReadOnlyList<BookRow> Good(int count) => Rows(count, i => Row(i, g: 1.3));
+
+    private static IReadOnlyList<Milestone> From(IReadOnlyList<BookRow> rows) => Milestones.From(rows);
 
     [Fact]
     public void Firsts_are_told_once()
@@ -18,13 +21,19 @@ public class MilestonesTests
         Assert.Equal("firstFlight", found[^1].Kind);
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData(400d)]
-    public void A_streak_ends_at_a_miss_and_at_cant_tell(double? break_)
+    [Fact]
+    public void A_streak_ends_at_a_firm_landing()
     {
-        Assert.DoesNotContain(From(Rows(6, i => Row(i, rate: i == 2 ? break_ : 150))), m => m.Kind == "bandStreak");
-        Assert.Equal(5, From(Rows(6, i => Row(i, rate: i == 0 ? break_ : 150))).Single(m => m.Kind == "bandStreak").Count);
+        Assert.DoesNotContain(From(Rows(6, i => Row(i, g: i == 2 ? 1.6 : 1.3))), m => m.Kind == "bandStreak");
+        Assert.Equal(5, From(Rows(6, i => Row(i, g: i == 0 ? 1.6 : 1.3))).Single(m => m.Kind == "bandStreak").Count);
+    }
+
+    [Fact]
+    public void A_streak_has_the_day_of_the_newest_flight_it_counts()
+    {
+        var rows = Rows(7, i => Row(i, g: i < 5 ? 1.3 : null));
+        var streak = From(rows).Single(m => m.Kind == "bandStreak");
+        Assert.Equal((5, rows[4].Date), (streak.Count, streak.Date));
     }
 
     [Fact]
@@ -38,14 +47,14 @@ public class MilestonesTests
     [Fact]
     public void Round_numbers_of_flights_and_hours()
     {
-        var found = From(Rows(100));
+        var found = From(Good(100));
         Assert.Equal([100, 50, 25], found.Where(m => m.Kind == "flights").Select(m => m.Count!.Value));
         // An hour each: the 50th and the 100th flight reach the marks.
         Assert.Equal([100, 50], found.Where(m => m.Kind == "hours").Select(m => m.Count!.Value));
-        Assert.Equal(new NextMilestone(150, 50, new(110, 10)), Next(Rows(100)));
+        Assert.Equal(new NextMilestone(150, 50, new(110, 10)), Next(Good(100)));
     }
 
-    private static NextMilestone? Next(IReadOnlyList<BookRow> rows) => Milestones.Next(rows, ScoreDraft.Current);
+    private static NextMilestone? Next(IReadOnlyList<BookRow> rows) => Milestones.Next(rows);
 
     [Theory]
     [InlineData(1, 10, 9)]
@@ -55,17 +64,69 @@ public class MilestonesTests
     [InlineData(20, 30, 10)]
     [InlineData(21, 30, 9)]
     public void The_next_streak_is_the_next_full_ten(int flights, int landings, int toGo) =>
-        Assert.Equal(new(landings, toGo), Next(Rows(flights))!.Streak);
+        Assert.Equal(new(landings, toGo), Next(Good(flights))!.Streak);
 
     [Theory]
-    // Too hard, too soft, can't be told: the newest flight, then the third from it.
-    [InlineData(400d, 0, 10)]
-    [InlineData(99d, 0, 10)]
-    [InlineData(null, 0, 10)]
-    [InlineData(400d, 2, 8)]
-    [InlineData(null, 2, 8)]
-    public void The_next_streak_starts_again_after_a_miss_and_after_cant_tell(double? rate, int since, int toGo) =>
-        Assert.Equal(new(10, toGo), Next(Rows(6, i => Row(i, rate: i == 5 - since ? rate : 150)))!.Streak);
+    // Firm and hard, the newest flight, then the third from it. Without a G it is passed over, whatever its rate.
+    [InlineData(1.51, 0, 10)]
+    [InlineData(2.4, 0, 10)]
+    [InlineData(1.51, 2, 8)]
+    [InlineData(null, 0, 5)]
+    [InlineData(null, 2, 5)]
+    public void The_next_streak_starts_again_after_a_firm_landing_and_not_after_one_without_a_g(double? g, int since, int toGo) =>
+        Assert.Equal(new(10, toGo), Next(Rows(6, i => Row(i, g: i == 5 - since ? g : 1.3, rate: i == 5 - since ? 900 : 150)))!.Streak);
+
+    private static RunView? Run(IReadOnlyList<BookRow> rows) => View(rows).Home.Run;
+
+    /// <summary>
+    /// A flight per letter, the oldest first: soft (1.05 G), good (1.45 G), firm, one with a rate and no G (r), one nothing
+    /// was recorded of (?), and one whose rows can't be read (x), which has no row.
+    /// </summary>
+    private static IReadOnlyList<BookRow> Flown(string flights)
+    {
+        List<BookRow> rows = [];
+        for (var i = 0; i < flights.Length; i++)
+            if (flights[i] != 'x')
+                rows.Add(Row(i, rate: flights[i] == '?' ? null : 400, g: flights[i] switch { 's' => 1.05, 'g' => 1.45, 'f' => 1.6, _ => null })
+                    with { UnreadableAfter = i + 1 < flights.Length && flights[i + 1] == 'x' });
+        return rows;
+    }
+
+    [Theory]
+    [InlineData("ggg", 3, 3)]
+    // Soft and good count the same.
+    [InlineData("sgsgsg", 6, 6)]
+    [InlineData("ggsgfgg", 2, 4)]
+    // A gap in the middle: the run is the one after it, and none goes over it.
+    [InlineData("ggggg?ggg", 3, 5)]
+    [InlineData("gg?gggg", 4, 4)]
+    [InlineData("gggg?", 0, 4)]
+    [InlineData("fff", 0, 0)]
+    // Known by its rate alone: passed over.
+    [InlineData("gggrggr", 5, 5)]
+    [InlineData("rrr", 0, 0)]
+    // Its rows can't be read: as a gap.
+    [InlineData("gggggxggg", 3, 5)]
+    [InlineData("gggxgggggg", 6, 6)]
+    [InlineData("gggggx", 0, 5)]
+    [InlineData("ggrxggr", 2, 2)]
+    [InlineData("xggg", 3, 3)]
+    public void The_run_now_and_the_longest(string flights, int now, int longest)
+    {
+        var rows = Flown(flights);
+        Assert.Equal(new(now, longest), Run(rows));
+        // One count: the next full ten and the milestone go by the same run.
+        var next = Next(rows)!.Streak;
+        Assert.Equal(now, next.Landings - next.ToGo);
+        Assert.Equal(now >= 5 ? now : null, From(rows).SingleOrDefault(m => m.Kind == "bandStreak")?.Count);
+    }
+
+    [Fact]
+    public void Below_three_flights_there_is_no_run()
+    {
+        Assert.All(new[] { "", "g", "gg" }, flights => Assert.Null(Run(Flown(flights))));
+        Assert.NotNull(Run(Flown("ggg")));
+    }
 
     [Fact]
     public void Days_without_a_flight_and_several_on_one_day_leave_the_streak()
@@ -75,7 +136,7 @@ public class MilestonesTests
         var rows = hours.Select((h, i) =>
         {
             var at = Day0.AddHours(h);
-            var row = Row(0);
+            var row = Row(0, g: 1.3);
             return row with { Flight = row.Flight with { Id = "f" + i, At = at }, Local = at.DateTime };
         }).ToList();
         Assert.Equal(new(10, 1), Next(rows)!.Streak);

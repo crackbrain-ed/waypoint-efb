@@ -1,0 +1,66 @@
+// What every stage gives the page, put together the same way: a stage names its sentence, its values, its list and the shape of its line.
+import type { Snapshot } from '../state.ts';
+import { live } from '../wire/select.ts';
+import { altimeterSentence, settingRows } from './altimeter.ts';
+import { briefSentence } from './footList.ts';
+import { awayOf, canAnswer } from './away.ts';
+import { atcOf, callOf } from './atc.ts';
+import { stepAway, type StageButton } from './buttons.ts';
+import { dropped, droppedRows, droppedSentence, reconnect, stayOff } from './dropped.ts';
+import { headOf } from './head.ts';
+import { lineOf, type Shape } from './line.ts';
+import type { StageQuestion } from './dispatch.ts';
+import type { Place } from './linePlace.ts';
+import type { StageDrawing } from './model.ts';
+import { planRow, underRows, type StageList } from './more.ts';
+import { netOf } from './net.ts';
+import { pictureOf } from './picture.ts';
+import { mostUrgent, notAnswering, unheard, warningSentence, withPause, type StageSentence } from './sentence.ts';
+import { byItself, selfRows, silentRows } from './self.ts';
+import { stopsOf } from './stops.ts';
+import { trouble } from './trouble.ts';
+import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
+import { waysOf } from './ways.ts';
+
+export interface Told {
+  /** What the stage itself has to say. A wrong altimeter, a warning on the route, a pause and a page that has lost the core come before it. */
+  says: (StageSentence | null)[];
+  list: StageList;
+  /** In their order: the first that is there is the large one. */
+  values: (StageValue | null)[];
+  /** The large value where none can be read. */
+  none: { wire: string; label: string; sign: string };
+  place: Place;
+  shape: Shape;
+}
+
+const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
+
+export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
+  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
+  // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
+  const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
+  const list: StageList = { title: stage.title, rows: [
+    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
+  ], ...underRows(stage) };
+  const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
+  // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
+  const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
+  // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
+  const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(...cautions, away.sentence) : away?.sentence;
+  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
+  // Where nothing else speaks the first line of the brief does. All of it is in the list of its airport.
+  // What is wrong with wayPoint itself comes first. What needs the pilot, and every step off the network, stands beside it with its presses.
+  const both = !!wrong && !!rest && (off || rest.tone === 'turn');
+  const over = page.lost ? [] : [...(off && call && clear ? [question('call', call.sentence, [clear])] : []), ...(both ? [question('trouble', wrong!)] : [])];
+  return {
+    sentence: page.lost ? notAnswering(s, page) : withPause(s, page, both ? rest : wrong ?? rest, !!away),
+    values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
+    buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
+    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
+  };
+}
+/** In the air nothing is left to read only where the sim gives nothing at all. */
+export const NO_LEVEL = { wire: 'air.level', label: 'Level', sign: 'no reading' };

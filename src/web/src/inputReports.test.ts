@@ -1,22 +1,23 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { act, close, render, window } from './testing/dom.ts';
+import { act, close, window } from './testing/dom.ts';
+import { openLine } from './testing/line.ts';
 import { load } from './testing/snapshots.ts';
 
 after(close);
 
-const withPin = { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0 };
+const withPin = { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'pc' as const };
 const fire = (type: string) => act(() => {
   window.document.body.dispatchEvent(new window.Event(type, { bubbles: true }));
 });
 
-test('input is reported at most once in 15 s, only for touch, keys and the wheel', () => {
+test('input is reported at most once in 15 s, only for touch, keys and the wheel', async () => {
   let now = 1_000_000;
   const realNow = Date.now;
   Date.now = () => now;
   try {
     let reports = 0;
-    const page = render(load('climb'), { lock: withPin, input: () => { reports++; } });
+    const { page, end } = await openLine(load('climb'), { lock: withPin, input: () => { reports++; } });
     fire('mousemove');
     assert.equal(reports, 0);
     fire('pointerdown');
@@ -37,16 +38,16 @@ test('input is reported at most once in 15 s, only for touch, keys and the wheel
     page.update(null, false, { ...withPin, locked: true });
     fire('pointerdown');
     assert.equal(reports, 2);
-    page.unmount();
+    end();
   } finally {
     Date.now = realNow;
   }
 });
 
-test('without a PIN input is not reported', () => {
+test('without a PIN input is not reported', async () => {
   let reports = 0;
-  const page = render(load('climb'), { input: () => { reports++; } });
+  const { end } = await openLine(load('climb'), { input: () => { reports++; } });
   fire('keydown');
   assert.equal(reports, 0);
-  page.unmount();
+  end();
 });

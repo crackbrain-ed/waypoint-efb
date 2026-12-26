@@ -11,10 +11,13 @@
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { sleep, startEdge } from './edge.mjs';
-import { measure } from './measure.mjs';
+import { crowded } from './crowded.mjs';
+import { startEdge } from './edge.mjs';
+import { linePlaces } from './linePlaces.mjs';
+import { measured } from './measure.mjs';
 import { doneTwice } from '../src/testing/oneStatus.ts';
-import { chosen, startProgram } from './views.mjs';
+import { tryPlanted } from './planted.mjs';
+import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -27,53 +30,45 @@ const shots = opt('shots');
 const phone = 600;
 if (shots) mkdirSync(shots, { recursive: true });
 
-// A part further down the page is brought into sight again at every width.
-const inSight = { 'settings-plugin-': '.wp-conn-group .wp-flow-step[data-open]', 'settings-plugins-unset': '.wp-conn-group .wp-flow-step[data-open]', 'flows-accounts': '.wp-flow-step[data-open]', 'flows-vpilot': '.wp-flow-step[data-open]', 'flows-row': '.wp-flow-step[data-open]', 'flows-foot': '.wp-flow-mains', 'start-order': '.wp-flow-cap', 'fly-profile': '#fly-profile-list', 'fly-typing': '#fly-to', 'fly-airline-typing': '#fly-to', 'fly-aircraft-mismatch': '.fx-fact__note' };
-// On Fly, Dispatch is in sight at every width without scrolling.
+// On Fly, the whole of Dispatch is in sight at every width without scrolling: on a phone above the bar with the places.
 const dispatchSeen = `(() => {
-  const el = document.querySelector('.fx-dispatch');
+  const el = document.querySelector('[data-press="fly.dispatch"], [data-press="fly.missing"]');
   if (!el) return [];
-  const r = el.getBoundingClientRect();
-  return r.top >= 0 && r.bottom <= innerHeight ? [] : ['Dispatch is out of sight: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' of ' + innerHeight];
+  document.querySelector('main').scrollTop = 0;
+  const r = el.getBoundingClientRect(), bar = document.querySelector('.wl-nav-rail')?.getBoundingClientRect(), end = bar && bar.width > innerWidth / 2 ? bar.top : innerHeight;
+  return r.top >= 0 && r.bottom <= end ? [] : ['Dispatch is out of sight: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' of ' + Math.round(end)];
 })()`;
 
-// The page has drawn the new width: two frames have passed, the fonts are in, and on Fly the strip with Dispatch is there
-// exactly when the window is 900 px or narrower (the page swaps it on that media query).
+// The page has drawn the new width: two frames have passed and the fonts are in.
 const settled = `(async () => {
   await document.fonts.ready;
   await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
-  const fly = document.querySelector('.fx-content');
-  if (!fly || !fly.querySelector('.fx-strip, .fx-go')) return true;
-  return !!fly.querySelector('.fx-strip') === matchMedia('(max-width: 900px)').matches;
+  // What slides in once has arrived: the flight goes on by itself, and a new step slides in from the side.
+  return !document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity && a instanceof CSSAnimation);
 })()`;
 
-// Not walked here: today's page has a small fault in each, on a narrow screen. "Remove key" is 2 px too wide for its row, and
-// "Enter a new key" is 20 px high.
-const KNOWN = ['flows-fr24-key', 'flight-key-refused'];
+/** The places on Fly before a flight. */
+const onFly = /^((before|dispatch|starting)\/|live\/fly$)/;
 
 const given = opt('url');
 const program = given ? { url: given, stop: async () => {} } : await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 let failed = 0;
 try {
-  for (const [name, reach] of chosen(only).filter(([n]) => !KNOWN.includes(n))) {
+  const { places, wrongs = [], again = async () => {}, one } = await linePlaces(page, program, { only });
+  const all = async (dispatch) => [...await measured(page, phone, 'main'), ...await page.evaluate(`(${doneTwice})(document)`), ...dispatch ? await page.evaluate(dispatchSeen) : []];
+  for (const [name, reach] of places) {
     await page.size(1280, 800, false);
     if (opt('scheme')) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: opt('scheme') }] });
-    await page.go(program.url);
-    await page.until(`!!document.querySelector('main h1')`, 'the page');
-    await sleep(500);
     page.url = program.url;
     try { await reach(page); } catch (e) { console.log(`FAIL ${name}: ${e.message}`); failed++; continue; }
     for (const w of widths) {
       await page.size(w, sizes[w] ?? 900, w <= 768);
       await page.until(settled, `the page at ${w}`);
-      const part = Object.keys(inSight).find((p) => name.startsWith(p));
-      if (part) {
-        await page.evaluate(`document.querySelector('${inSight[part]}').scrollIntoView({ block: '${part === 'start-order' ? 'start' : 'center'}' })`);
-        await page.until(settled, `the page at ${w}`);
-      }
-      const problems = [...await page.evaluate(`(${measure})(${phone})`), ...await page.evaluate(`(${doneTwice})()`), ...w <= 900 && name.startsWith('fly') ? await page.evaluate(dispatchSeen) : []];
-      if (shots) writeFileSync(join(shots, `${name}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
+      await again();
+      const problems = [...await all(w <= 900 && onFly.test(name)), ...wrongs.splice(0)];
+      if (w <= phone) problems.push(...(await crowded(page, () => measured(page, phone, 'main'))).problems);
+      if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
       if (problems.length) {
         failed++;
         console.log(`FAIL ${name} at ${w}:`);
@@ -81,6 +76,12 @@ try {
         if (problems.length > 25) console.log(`  … ${problems.length - 25} more`);
       } else console.log(`ok   ${name} at ${w}`);
     }
+  }
+  if (!given) {
+    page.url = program.url;
+    const say = (ok, name, problems = []) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) for (const p of problems) console.log(`  ${p}`); };
+    await page.size(390, 844, true);
+    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch', 'barred'], one('before/ready'), () => all(true), say);
   }
 } finally {
   await stop();

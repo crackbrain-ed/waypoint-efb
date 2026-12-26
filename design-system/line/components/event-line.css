@@ -1,0 +1,15 @@
+/* EventLine: An event at an airport, in one line above its weather. */
+@layer wl-components {
+  .wl-event-line { display: flex; align-items: center; gap: var(--wl-space-2); min-width: 0; max-width: 100%; min-height: var(--wl-size-hit); color: var(--wl-color-muted); white-space: nowrap; }
+  .wl-event-line:hover:not(:disabled) { color: var(--wl-color-text); }
+  .wl-event-line__name { overflow: hidden; min-width: 0; color: var(--wl-color-text); font: var(--wl-type-body-strong); text-overflow: ellipsis; }
+  .wl-event-line__when { flex: none; font: var(--wl-type-label); }
+  /* The name comes first. Whose it is goes whole before the name is cut: with no room its word goes into a second row, which is not seen. */
+  .wl-event-line__who { flex: 0 9999 auto; overflow: hidden; min-width: 0; height: var(--wl-space-5); margin-left: calc(var(--wl-space-2) * -1); font: var(--wl-type-label); white-space: normal; }
+  .wl-event-line__who::before { content: ""; display: inline-block; width: var(--wl-size-hair); }
+  .wl-event-line__word { display: inline-block; white-space: nowrap; }
+  /* Said elsewhere while the line has no room for it. */
+  .wl-event-line__else { display: none; }
+  @media (max-width: 900px) { .wl-event-line__who, .wl-event-line__when { display: none; } .wl-event-line__else { display: inline; } }
+  @media (max-width: 700px) { .wl-event-line { display: none; } }
+}

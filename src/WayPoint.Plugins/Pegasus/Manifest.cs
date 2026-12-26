@@ -12,9 +12,10 @@ public sealed class PegasusPlugin : IPlugin, IFlightTracker, IStartsFlights, ICo
 {
     private IPluginHost? _host;
 
-    public PluginManifest Manifest { get; } = new("pegasus", "vAMSYS Pegasus", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "pulse", "rose",
+    public PluginManifest Manifest { get; } = new("pegasus", "vAMSYS Pegasus", PluginKind.App, "1.0.14", PluginManifest.CurrentContract, "pulse", "rose",
         "Started for you after MSFS is ready.")
     {
+        WhenOff = "Not started and not read. wayPoint presses nothing in it and sends no report.",
         Capabilities = [Capability.InstallRead, Capability.FilesRead, Capability.ProgramStart, Capability.ProgramClose,
             Capability.WindowRead, Capability.WindowPress, Capability.TrackerStart, Capability.TrackerComplete, Capability.TrackerSubmit],
         Program = new("Pegasus")

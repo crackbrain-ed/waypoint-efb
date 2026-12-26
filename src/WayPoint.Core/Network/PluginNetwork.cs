@@ -32,9 +32,11 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
     public async Task<NetworkRead<NetworkFeed>> ReadFeedAsync(MemberId? id, CancellationToken ct)
     {
         DateTimeOffset? keptFrom = null;
+        var unread = true;
         var read = await Ask(id, (n, stop) => n.LookAsync(id?.Value, clock.GetUtcNow(), stop), look =>
         {
             keptFrom = look.KeptFrom;
+            unread = look.StationsMissing || (look.Stations?.Any(s => s is null || (s.Controls && (s.Kind == NetworkStationKind.Other || !IsStation(s)))) ?? true);
             return look is { Others: { Count: <= NetworkLimits.MostOnline } others, Stations: { Count: <= NetworkLimits.MostStations } stations }
                 ? new NetworkFeed(look.MadeAt,
                     [.. Own(id, look.Mine), .. others.Where(IsName).Select(c => new NetworkPilot("", c, null, null, null))],
@@ -45,7 +47,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
         if (read is not NetworkRead<NetworkFeed>.Got got) return read;
         if (keptFrom is { } since) got = got with { ReceivedAt = ReceivedAt(since, got.ReceivedAt) };
         else _received = new(got.ReceivedAt);
-        return id is not null ? got with { Value = await PlacedAsync(got.Value, ct) } : got;
+        return id is not null ? got with { Value = await PlacedAsync(got.Value, unread, ct) } : got;
     }
 
     /// <summary>A kept feed is as old as when it came in, never as new as the question. Where that was not seen, it is as old as when it was asked for.</summary>
@@ -56,13 +58,16 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
         ? [new(id.Value, mine.Callsign, Text(mine.Squawk, NetworkLimits.LongestCode), Text(mine.AssignedSquawk, NetworkLimits.LongestCode), mine.Plan is { } plan ? FilingOf(plan) : null)] : [];
 
     /// <summary>Off the session's thread: the outlines take a moment the first time.</summary>
-    private async Task<NetworkFeed> PlacedAsync(NetworkFeed feed, CancellationToken ct)
+    /// <param name="unread">A station is online that can't be read, or is of a kind that can't be told.</param>
+    private async Task<NetworkFeed> PlacedAsync(NetworkFeed feed, bool unread, CancellationToken ct)
     {
         ImmutableList<NetworkStation> asked = [.. feed.Controllers];
         var answer = await network.AskAsync((n, stop) => n.PlacesAsync(asked, stop), ct);
         var told = answer.Is(out var places) && places.Count <= NetworkLimits.MostStations ? PlacesTold.Known : answer.Given ? PlacesTold.CantTell : PlacesTold.NotGiven;
         var by = (told == PlacesTold.Known ? places! : []).Where(IsPlace).DistinctBy(p => p.Station).ToDictionary(p => p.Station);
-        return feed with { Places = told, Atc = [.. asked.Select(s => Station.Of(s, by.GetValueOrDefault(s.Name), told != PlacesTold.NotGiven)).OfType<Station>()] };
+        ImmutableList<Outline>? areas = null;
+        if (told == PlacesTold.Known && !unread) (await network.AskAsync((n, stop) => n.AreasAsync(stop), ct)).Is(out areas);
+        return feed with { Places = told, Areas = areas is { Count: <= NetworkLimits.MostAreas } ? [.. areas.OfType<Outline>()] : [], Atc = [.. asked.Select(s => Station.Of(s, by.GetValueOrDefault(s.Name), told != PlacesTold.NotGiven)).OfType<Station>()] };
     }
 
     public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct) => Ask(null, (n, stop) => n.AtisAsync(stop), all => all.Count > NetworkLimits.MostAtis ? null
@@ -107,7 +112,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
     private static bool IsStation(NetworkStation? s) => s is { Frequency.Length: > 0 and <= NetworkLimits.LongestCode } && IsName(s.Name) && Enum.IsDefined(s.Kind)
         && s.Airport is null or { Length: <= NetworkLimits.LongestName };
 
-    private static bool IsPlace(StationPlace? p) => p is { Outlines.Count: <= NetworkLimits.MostOutlines, Near.Count: <= NetworkLimits.MostOutlines, Called: null or { Length: <= NetworkLimits.LongestEventName } }
+    private static bool IsPlace(StationPlace? p) => p is { Outlines.Count: <= NetworkLimits.MostOutlines, Near.Count: <= NetworkLimits.MostOutlines, Alike.Count: <= NetworkLimits.MostOutlines, Called: null or { Length: <= NetworkLimits.LongestEventName } }
         && IsName(p.Station) && p.Airport is null or { Length: <= NetworkLimits.LongestName };
 
     /// <summary>A longer one is no value: cut, it would say something else.</summary>

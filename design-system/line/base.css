@@ -1,0 +1,25 @@
+/* The reset and the type, only under .wl-root. The one file with element selectors. */
+@layer wl-base {
+  .wl-root, .wl-root *, .wl-root *::before, .wl-root *::after { box-sizing: border-box; }
+  .wl-root {
+    margin: 0; background: var(--wl-color-ground); color: var(--wl-color-text);
+    font: var(--wl-type-body); font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: normal;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wl-root :is(h1, h2, h3, h4, p, ul, ol, li, dl, dt, dd, figure, fieldset, legend, table, th, td, pre, code, small, b, i, em) {
+    margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; list-style: none;
+  }
+  .wl-root :is(b, strong) { font-weight: var(--wl-weight-strong); }
+  .wl-root table { border-collapse: collapse; }
+  .wl-root :is(button, input) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+  .wl-root button { cursor: pointer; touch-action: manipulation; }
+  .wl-root button:disabled { cursor: default; }
+  .wl-root a { color: inherit; }
+  .wl-root svg { display: block; }
+  /* The browser's own look of what it draws over the page. */
+  .wl-root [popover] { inset: auto; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; background: none; color: inherit; }
+  .wl-root [hidden] { display: none; }
+  .wl-root :focus { outline: none; }
+  .wl-root :focus-visible { outline: var(--wl-size-stroke) solid var(--wl-color-accent); outline-offset: var(--wl-size-stroke); border-radius: var(--wl-radius-s); }
+  .wl-said { position: absolute; width: var(--wl-size-hair); height: var(--wl-size-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

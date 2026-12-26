@@ -1,0 +1,12 @@
+/* EveningLine: The time from Start to pushback, in pieces. */
+@layer wl-components {
+  .wl-evening-line__piece { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); }
+  .wl-evening-line__piece[data-kind="tool"] { stroke-dasharray: 7 5; }
+  .wl-evening-line__piece[data-kind="pilot"] { stroke-width: var(--wl-size-stroke); }
+  .wl-evening-line__piece[data-kind="unknown"] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 2 5; }
+  .wl-evening-line__start { fill: var(--wl-color-chart); }
+  .wl-evening-line__rest { padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-evening-line__part { display: inline-block; padding: 0 var(--wl-space-4) var(--wl-space-1) 0; }
+  .wl-evening-line__name { color: var(--wl-color-text); }
+  .wl-evening-line__word { fill: var(--wl-color-text); font: var(--wl-type-small); }
+}

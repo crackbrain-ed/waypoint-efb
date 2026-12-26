@@ -23,8 +23,20 @@
   "pegasus": {"on":false,"submit":false,"asks":[]},
   "vPilot": {"on":false,"state":"ready"},
   "window": {"onTop":false,"keepAwake":false},
+  "callMe": null,
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
-  "notifications": {"needsYou":false,"countdown":false,"flightDone":false,"updates":false,"atcAhead":false,"atcOnline":false,"atcMessages":false,"offVatsim":false,"away":false},
+  "notifications": {
+    "needsYou": false,
+    "countdown": false,
+    "flightDone": false,
+    "updates": false,
+    "atcAhead": false,
+    "atcOnline": false,
+    "atcMessages": false,
+    "offVatsim": false,
+    "away": false,
+    "wrongAltimeter": true
+  },
   "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
   "flows": {
     "vamsysVatsim": [

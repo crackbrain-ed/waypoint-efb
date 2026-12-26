@@ -1,0 +1,5 @@
+/* QrCode: wayPoint's address for a phone's camera. */
+@layer wl-components {
+  .wl-qr-code { display: inline-block; padding: var(--wl-space-3); border-radius: var(--wl-radius-s); background: var(--wl-color-qr-ground); color: var(--wl-color-qr-mark); fill: currentColor; }
+  .wl-qr-code__code { max-width: 100%; height: auto; }
+}

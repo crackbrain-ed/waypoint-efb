@@ -2,7 +2,8 @@
 import type { PlanPost } from './answer.ts';
 import { readingWords } from './reading.ts';
 import type { AwayView, Snapshot } from './state.ts';
-import { durationText, formatNumber, formatTime, isAirline, networkOf } from './viewModel.ts';
+import { isAirline, networkOf } from './viewModel.ts';
+import { durationText, formatNumber, formatTime } from './wire/format.ts';
 
 export interface AwayPressed { words: string; what: PlanPost; icon?: string }
 export interface AwayBar {

@@ -387,9 +387,18 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         }
         foreach (var at in new[] { "start", "lists" }) (at == "start" ? drawn[at]!["lists"]! : drawn[at]!)["version"] = "a version";
         drawn["history"]!["preview"]!["stamp"] = "a stamp";
+        // The clock goes on by a second at each look at the history, so how far it is by then follows the speed of the PC.
+        const string Then = "2026-01-10T10:59:55+00:00";
+        foreach (var (part, name) in new[] { (drawn["history"]!["preview"]!, "readAt"), (drawn["brought"]!["kept"]!, "at"), (drawn["insights"]!, "now"), (drawn["insights"]!["imported"]!, "broughtInAt") })
+        {
+            Assert.True(DateTimeOffset.TryParse((string?)part[name], out _), $"{name} has no time.");
+            part[name] = Then;
+        }
         // Of the program's own plugins the page draws no more here than it does of any.
         var plugins = drawn["catalogue"]!["plugins"]!.AsArray();
         foreach (var other in plugins.Where(p => !Three.Contains((string?)p!["id"])).ToList()) plugins.Remove(other);
+        // The press of a switch goes by the setup of the moment, and no answer kept here holds a field called key.
+        foreach (var three in plugins) Assert.True(three!.AsObject().Remove("use"));
         PinnedFile.Check("marked", drawn, Path.Combine(PluginScanTests.Root(), "tests", "fixtures", "example-services"), PinnedFile.Writes(Environment.GetEnvironmentVariable));
     }
 }

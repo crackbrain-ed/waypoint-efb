@@ -9,6 +9,7 @@ public enum SimField
     GForce, FlapsIndex, GearHandle, SimRate, Slew, Localiser, GlideSlope, HasGlideSlope,
     AtcModel, AtcType, AtcId, AtcAirline, AtcFlightNumber,
     Mach, Autopilot, FlapPositions,
+    Altimeter, Pitch, TimeOfDay, DayOfMonth, MonthOfYear, Year, AbsoluteTime,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -67,6 +68,17 @@ public static class SimVariables
         new(SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0, 1, true),
         // Documented, not seen live yet.
         new(SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0, 50),
+        // The first altimeter. By the documentation it gives standard pressure while the altimeter is on standard.
+        new(SimField.Altimeter, "KOHLSMAN SETTING MB:1", "millibars", 870, 1085, true),
+        // Radians by the documentation, so the unit is asked for. Negative with the nose up, as at the touchdown.
+        new(SimField.Pitch, "PLANE PITCH DEGREES", "degrees", -90, 90, true),
+        // The sim's own UTC time, in seconds of the day.
+        new(SimField.TimeOfDay, "ZULU TIME", "seconds", 0, 86400, true),
+        new(SimField.DayOfMonth, "ZULU DAY OF MONTH", "number", 1, 31, true),
+        new(SimField.MonthOfYear, "ZULU MONTH OF YEAR", "number", 1, 12, true),
+        new(SimField.Year, "ZULU YEAR", "number", 1, 9999, true),
+        // Seconds since the start of the year 1, UTC. It stands in when one of the four above is not given.
+        new(SimField.AbsoluteTime, "ABSOLUTE TIME", "seconds", 1, 315_537_897_599, true),
     ];
 
     /// <summary>
@@ -74,6 +86,12 @@ public static class SimVariables
     /// (integrations.md section 26): until a probe proves them their values go nowhere.
     /// </summary>
     public static readonly bool WeatherProven;
+
+    /// <summary>
+    /// The altimeter setting, the pitch and the sim's time: their names are from the documentation too, but they are
+    /// read. One that turns out wrong on a real sim is turned off here by itself; its value then goes nowhere.
+    /// </summary>
+    public static readonly bool AltimeterRead = true, PitchRead = true, TimeRead = true;
 
     public static SimVariable Get(SimField field) => All[(int)field];
 

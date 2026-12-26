@@ -48,13 +48,29 @@ public sealed record CatalogueRoute(string Route,
 /// <param name="Reason">Why it failed or is not used, in plain words; else null.</param>
 public sealed record CataloguePlugin(string Id, string Name, PluginGroup? Group, string? Icon, string? Tint, string? Benefit, PluginState State, string? Reason)
 {
+    /// <summary>The plugin's own version, as it says it; left out where it says none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>The version of the program itself, as its file says it; left out when it is not found or says none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ProgramVersion { get; init; }
+
     /// <summary>Whether the pilot uses this program; left out where there is no such tick.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Ticked { get; init; }
 
+    /// <summary>While it is off: what the pilot goes without, in one line. Left out while it is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WhenOff { get; init; }
+
     /// <summary>True for a file of the pilot's own; left out for all that is built in.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Yours { get; init; }
+
+    /// <summary>True while a switch of the pilot's keeps it out, also where the state says something worse; left out while it is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? IsOff { get; init; }
 
     /// <summary>What switches it on and off, where the page that asked may do that; else left out.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -75,8 +91,10 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
     /// <param name="facts">Null where nothing is known but the plugins: then there are no settings.</param>
     /// <param name="mayUse">Whether the page that asked may use this route. Without it nothing may be changed.</param>
     /// <param name="own">The pilot's own aircraft profiles, each with whether it is in use.</param>
-    public static PluginCatalogue Of(PluginRegistry registry, IPluginFacts? facts = null, Func<string, bool>? mayUse = null, IEnumerable<(OwnProfile File, bool On)>? own = null) =>
-        new([.. registry.All.Select(p => One(p, facts, mayUse ?? (_ => false))), .. (own ?? []).Select(o => Yours(o.File, o.On, mayUse?.Invoke(SettingsRoute) == true))]);
+    /// <param name="switches">With the switch of each plugin that is no program.</param>
+    public static PluginCatalogue Of(PluginRegistry registry, IPluginFacts? facts = null, Func<string, bool>? mayUse = null, IEnumerable<(OwnProfile File, bool On)>? own = null,
+        bool switches = false) =>
+        new([.. registry.All.Select(p => One(p, facts, mayUse ?? (_ => false), switches)), .. (own ?? []).Select(o => Yours(o.File, o.On, mayUse?.Invoke(SettingsRoute) == true))]);
 
     /// <summary>The one route for what a plugin can have set and has no route of its own for.</summary>
     public const string SettingsRoute = "/api/plugins/{id}/settings";
@@ -92,21 +110,28 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
         var says = shown.Settings.Select(s => new CatalogueSetting(s.Key, s.Kind, s.Label, null, null, null, null, null, null, null, s.Words, null, null, null, null)).ToList();
         return new(shown.Id, shown.Name, PluginGroup.Aircraft, shown.Icon, shown.Tint, shown.Benefit, on ? PluginState.On : PluginState.Off, null)
         {
-            Yours = true, Settings = says.Count > 0 ? says : null,
+            Yours = true, Settings = says.Count > 0 ? says : null, IsOff = on ? null : true,
             // The file as it was shown goes along: what is switched on is what the pilot saw.
             Use = maySwitch ? new(SettingsRoute.Replace("{id}", shown.Id), "value", ImmutableDictionary<string, string>.Empty.Add("key", UseKey).Add("version", profile.Own!)) : null,
         };
     }
 
-    private static CataloguePlugin One(PluginEntry plugin, IPluginFacts? facts, Func<string, bool> mayUse)
+    private static CataloguePlugin One(PluginEntry plugin, IPluginFacts? facts, Func<string, bool> mayUse, bool switches)
     {
         var (m, trouble) = (plugin.Manifest, plugin.Trouble);
         var program = m is { Kind: PluginKind.App } ? facts?.Program(m.Id) : null;
         var settings = m is null || facts is null ? [] : m.Settings.Select(s => Shown(m, s, facts, mayUse)).OfType<CatalogueSetting>().ToList();
+        var (off, needs) = (plugin.Off, plugin.Needs);
+        var state = trouble is not null ? PluginState.Failed : program is { Found: false } ? PluginState.NotFound : off is not null ? PluginState.Off : StateOf(program, settings);
+        // A program is switched by its tick, and one that has failed can be switched off too.
+        var use = switches && m is { Kind: not PluginKind.App } && facts?.Version is { } version && mayUse(SettingsRoute)
+            ? new CatalogueRoute(SettingsRoute.Replace("{id}", m.Id), "value", ImmutableDictionary<string, string>.Empty.Add("key", UseKey).Add("version", version)) : null;
         return new(plugin.Id, plugin.Name, m is null ? null : GroupOf(m.Kind), m?.Icon, m?.Tint, m?.Benefit,
-            trouble is null ? StateOf(program, settings) : PluginState.Failed, trouble)
+            state, trouble ?? (state == PluginState.Off ? needs : null))
         {
+            Use = use, WhenOff = off is not null || program is { Ticked: false } ? plugin.WhenOff : null, IsOff = off is not null || program is { Ticked: false } ? true : null,
             Ticked = program?.Ticked, Settings = settings.Count > 0 ? settings : null,
+            Version = VersionText.Of(m?.Version), ProgramVersion = program is { Found: true } ? VersionText.Of(program.Version) : null,
         };
     }
 

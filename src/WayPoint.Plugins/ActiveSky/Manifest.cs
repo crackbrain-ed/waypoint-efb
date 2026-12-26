@@ -14,9 +14,10 @@ public sealed class ActiveSkyPlugin : IPlugin, ISimWeather
 
     private IPluginHost? _host;
 
-    public PluginManifest Manifest { get; } = new("activeSky", "Active Sky", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "cloud", "cyan",
+    public PluginManifest Manifest { get; } = new("activeSky", "Active Sky", PluginKind.App, "1.0.14", PluginManifest.CurrentContract, "cloud", "cyan",
         "Started for you before MSFS, so the weather is ready.")
     {
+        WhenOff = "Not read and not started. Its values say so.",
         Capabilities = [Capability.InstallRead, Capability.FilesRead, Capability.ProcessWatch, Capability.ProgramStart, Capability.ProgramClose],
         Program = new("AS_FS")
         {

@@ -1,0 +1,1652 @@
+{
+  "now": "2026-01-10T10:24:40\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "running",
+    "name": "Example sim",
+    "since": "2026-01-10T10:24:11\u002B00:00",
+    "lastSampleAt": "2026-01-10T10:24:40\u002B00:00",
+    "flightLoaded": true,
+    "mainMenu": false,
+    "lastName": "Example sim"
+  },
+  "stage": {
+    "id": "cruise",
+    "since": "2026-01-10T10:19:56\u002B00:00",
+    "reason": null
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:05\u002B00:00",
+    "endedAt": null,
+    "stages": [
+      {
+        "id": "prepare",
+        "at": null,
+        "repeat": false
+      },
+      {
+        "id": "taxiOut",
+        "at": "2026-01-10T10:03:09\u002B00:00",
+        "repeat": false
+      },
+      {
+        "id": "climb",
+        "at": "2026-01-10T10:07:51\u002B00:00",
+        "repeat": false
+      },
+      {
+        "id": "cruise",
+        "at": "2026-01-10T10:19:56\u002B00:00",
+        "repeat": false
+      }
+    ],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": "2026-01-10T10:03:09\u002B00:00",
+      "takeOffAt": "2026-01-10T10:07:51\u002B00:00",
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": 95.19500847834476,
+      "trackDeg": 90.00683656769519,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [
+        {
+          "at": "2026-01-10T10:00:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:02:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:02:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:02:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:02:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:03:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:03:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:03:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:03:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:04:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:04:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:04:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:04:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:05:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:05:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:05:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:05:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:06:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:06:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:06:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:06:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:07:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:07:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:07:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:07:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:07:51\u002B00:00",
+          "heightFt": 33.33333333333337,
+          "altitudeFt": 533.3333333333334,
+          "pressureAltitudeFt": 533.3333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:08:06\u002B00:00",
+          "heightFt": 533.3333333333335,
+          "altitudeFt": 1033.3333333333335,
+          "pressureAltitudeFt": 1033.3333333333335,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:08:21\u002B00:00",
+          "heightFt": 1033.3333333333333,
+          "altitudeFt": 1533.3333333333333,
+          "pressureAltitudeFt": 1533.3333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:08:36\u002B00:00",
+          "heightFt": 1533.3333333333333,
+          "altitudeFt": 2033.3333333333333,
+          "pressureAltitudeFt": 2033.3333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:08:51\u002B00:00",
+          "heightFt": 2033.333333333333,
+          "altitudeFt": 2533.333333333333,
+          "pressureAltitudeFt": 2533.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:09:06\u002B00:00",
+          "heightFt": 2533.3333333333335,
+          "altitudeFt": 3033.3333333333335,
+          "pressureAltitudeFt": 3033.3333333333335,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:09:21\u002B00:00",
+          "heightFt": 3033.3333333333335,
+          "altitudeFt": 3533.3333333333335,
+          "pressureAltitudeFt": 3533.3333333333335,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:09:36\u002B00:00",
+          "heightFt": 3533.3333333333335,
+          "altitudeFt": 4033.3333333333335,
+          "pressureAltitudeFt": 4033.3333333333335,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:09:51\u002B00:00",
+          "heightFt": 4033.333333333334,
+          "altitudeFt": 4533.333333333334,
+          "pressureAltitudeFt": 4533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:10:06\u002B00:00",
+          "heightFt": 4533.333333333333,
+          "altitudeFt": 5033.333333333333,
+          "pressureAltitudeFt": 5033.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:10:21\u002B00:00",
+          "heightFt": 5033.333333333333,
+          "altitudeFt": 5533.333333333333,
+          "pressureAltitudeFt": 5533.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:10:36\u002B00:00",
+          "heightFt": 5533.333333333333,
+          "altitudeFt": 6033.333333333333,
+          "pressureAltitudeFt": 6033.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:10:51\u002B00:00",
+          "heightFt": 6033.333333333333,
+          "altitudeFt": 6533.333333333333,
+          "pressureAltitudeFt": 6533.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:11:06\u002B00:00",
+          "heightFt": 6533.333333333333,
+          "altitudeFt": 7033.333333333333,
+          "pressureAltitudeFt": 7033.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:11:21\u002B00:00",
+          "heightFt": 7033.333333333333,
+          "altitudeFt": 7533.333333333333,
+          "pressureAltitudeFt": 7533.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:11:36\u002B00:00",
+          "heightFt": 7533.333333333333,
+          "altitudeFt": 8033.333333333333,
+          "pressureAltitudeFt": 8033.333333333333,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:11:51\u002B00:00",
+          "heightFt": 8033.333333333332,
+          "altitudeFt": 8533.333333333332,
+          "pressureAltitudeFt": 8533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:12:06\u002B00:00",
+          "heightFt": 8533.333333333334,
+          "altitudeFt": 9033.333333333334,
+          "pressureAltitudeFt": 9033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:12:21\u002B00:00",
+          "heightFt": 9033.333333333334,
+          "altitudeFt": 9533.333333333334,
+          "pressureAltitudeFt": 9533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:12:36\u002B00:00",
+          "heightFt": 9533.333333333334,
+          "altitudeFt": 10033.333333333334,
+          "pressureAltitudeFt": 10033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:12:51\u002B00:00",
+          "heightFt": 10033.333333333334,
+          "altitudeFt": 10533.333333333334,
+          "pressureAltitudeFt": 10533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:13:06\u002B00:00",
+          "heightFt": 10533.333333333334,
+          "altitudeFt": 11033.333333333334,
+          "pressureAltitudeFt": 11033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:13:21\u002B00:00",
+          "heightFt": 11033.333333333334,
+          "altitudeFt": 11533.333333333334,
+          "pressureAltitudeFt": 11533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:13:36\u002B00:00",
+          "heightFt": 11533.333333333334,
+          "altitudeFt": 12033.333333333334,
+          "pressureAltitudeFt": 12033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:13:51\u002B00:00",
+          "heightFt": 12033.333333333334,
+          "altitudeFt": 12533.333333333334,
+          "pressureAltitudeFt": 12533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:14:06\u002B00:00",
+          "heightFt": 12533.333333333334,
+          "altitudeFt": 13033.333333333334,
+          "pressureAltitudeFt": 13033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:14:21\u002B00:00",
+          "heightFt": 13033.333333333334,
+          "altitudeFt": 13533.333333333334,
+          "pressureAltitudeFt": 13533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:14:36\u002B00:00",
+          "heightFt": 13533.333333333334,
+          "altitudeFt": 14033.333333333334,
+          "pressureAltitudeFt": 14033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:14:51\u002B00:00",
+          "heightFt": 14033.333333333334,
+          "altitudeFt": 14533.333333333334,
+          "pressureAltitudeFt": 14533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:15:06\u002B00:00",
+          "heightFt": 14533.333333333334,
+          "altitudeFt": 15033.333333333334,
+          "pressureAltitudeFt": 15033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:15:21\u002B00:00",
+          "heightFt": 15033.333333333334,
+          "altitudeFt": 15533.333333333334,
+          "pressureAltitudeFt": 15533.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:15:36\u002B00:00",
+          "heightFt": 15533.333333333334,
+          "altitudeFt": 16033.333333333334,
+          "pressureAltitudeFt": 16033.333333333334,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:15:51\u002B00:00",
+          "heightFt": 16033.333333333336,
+          "altitudeFt": 16533.333333333336,
+          "pressureAltitudeFt": 16533.333333333336,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:16:06\u002B00:00",
+          "heightFt": 16533.333333333332,
+          "altitudeFt": 17033.333333333332,
+          "pressureAltitudeFt": 17033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:16:21\u002B00:00",
+          "heightFt": 17033.333333333332,
+          "altitudeFt": 17533.333333333332,
+          "pressureAltitudeFt": 17533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:16:36\u002B00:00",
+          "heightFt": 17533.333333333332,
+          "altitudeFt": 18033.333333333332,
+          "pressureAltitudeFt": 18033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:16:51\u002B00:00",
+          "heightFt": 18033.333333333332,
+          "altitudeFt": 18533.333333333332,
+          "pressureAltitudeFt": 18533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:17:06\u002B00:00",
+          "heightFt": 18533.333333333332,
+          "altitudeFt": 19033.333333333332,
+          "pressureAltitudeFt": 19033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:17:21\u002B00:00",
+          "heightFt": 19033.333333333332,
+          "altitudeFt": 19533.333333333332,
+          "pressureAltitudeFt": 19533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:17:36\u002B00:00",
+          "heightFt": 19533.333333333332,
+          "altitudeFt": 20033.333333333332,
+          "pressureAltitudeFt": 20033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:17:51\u002B00:00",
+          "heightFt": 20033.333333333332,
+          "altitudeFt": 20533.333333333332,
+          "pressureAltitudeFt": 20533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:18:06\u002B00:00",
+          "heightFt": 20533.333333333332,
+          "altitudeFt": 21033.333333333332,
+          "pressureAltitudeFt": 21033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:18:21\u002B00:00",
+          "heightFt": 21033.333333333332,
+          "altitudeFt": 21533.333333333332,
+          "pressureAltitudeFt": 21533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:18:36\u002B00:00",
+          "heightFt": 21533.333333333332,
+          "altitudeFt": 22033.333333333332,
+          "pressureAltitudeFt": 22033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:18:51\u002B00:00",
+          "heightFt": 22033.333333333332,
+          "altitudeFt": 22533.333333333332,
+          "pressureAltitudeFt": 22533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:19:06\u002B00:00",
+          "heightFt": 22533.333333333332,
+          "altitudeFt": 23033.333333333332,
+          "pressureAltitudeFt": 23033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:19:21\u002B00:00",
+          "heightFt": 23033.333333333332,
+          "altitudeFt": 23533.333333333332,
+          "pressureAltitudeFt": 23533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:19:36\u002B00:00",
+          "heightFt": 23533.333333333332,
+          "altitudeFt": 24033.333333333332,
+          "pressureAltitudeFt": 24033.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:19:51\u002B00:00",
+          "heightFt": 24033.333333333332,
+          "altitudeFt": 24533.333333333332,
+          "pressureAltitudeFt": 24533.333333333332,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:20:06\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:20:21\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:20:36\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:20:51\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:21:06\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:21:21\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:21:36\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:21:51\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:22:06\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:22:21\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:22:36\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:22:51\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:23:06\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:23:21\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:23:36\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:23:51\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:24:06\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:24:21\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:24:36\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        },
+        {
+          "at": "2026-01-10T10:24:40\u002B00:00",
+          "heightFt": 24500,
+          "altitudeFt": 25000,
+          "pressureAltitudeFt": 25000,
+          "onGround": false
+        }
+      ],
+      "gaps": []
+    },
+    "active": true,
+    "start": {
+      "scenario": "simbriefVatsim",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": "wp-example",
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": "XTWN",
+        "source": "pilot",
+        "reason": null
+      },
+      "registration": {
+        "value": "X-EXMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "airline": {
+        "value": "XMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "flightNumber": {
+        "value": "123",
+        "source": "pilot",
+        "reason": null
+      },
+      "callsign": {
+        "value": "XMP123",
+        "source": "pilot",
+        "reason": null
+      },
+      "departureTime": {
+        "value": "2026-01-10T11:00:00Z",
+        "source": "pilot",
+        "reason": null
+      },
+      "network": {
+        "value": "vatsim",
+        "source": "pilot",
+        "reason": null
+      }
+    },
+    "plan": {
+      "requestId": "900000002",
+      "madeAt": "2026-01-10T10:00:30\u002B00:00",
+      "pickedAt": "2026-01-10T10:00:00\u002B00:00",
+      "from": "XEXA",
+      "to": "XEXB",
+      "originPlaced": true,
+      "alternate": "XEXC",
+      "callsign": "XAMPLE1",
+      "aircraftIcao": "XTWN",
+      "registration": "XX-EXA",
+      "initialAltitudeFt": 25000,
+      "blockFuelKg": 6500,
+      "takeoffFuelKg": 6300,
+      "landingFuelKg": 3400,
+      "paxCount": 120,
+      "converted": false,
+      "times": {
+        "offBlocks": "2026-01-10T10:03:00\u002B00:00",
+        "takeOff": "2026-01-10T10:08:00\u002B00:00",
+        "topOfClimb": "2026-01-10T10:20:15\u002B00:00",
+        "topOfDescent": "2026-01-10T10:28:30\u002B00:00",
+        "landing": "2026-01-10T10:43:00\u002B00:00",
+        "onBlocks": "2026-01-10T10:47:00\u002B00:00"
+      },
+      "fixes": [
+        {
+          "ident": "XAAAA",
+          "lat": -35,
+          "lon": -24.97,
+          "altitudeFt": 500,
+          "minutesFromTakeOff": 0
+        },
+        {
+          "ident": "XAAAB",
+          "lat": -35,
+          "lon": -24.4,
+          "altitudeFt": 9000,
+          "minutesFromTakeOff": 5
+        },
+        {
+          "ident": "TOC",
+          "lat": -35,
+          "lon": -23.72,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 12.25
+        },
+        {
+          "ident": "XAAAC",
+          "lat": -35,
+          "lon": -23.1,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 16.833333333333332
+        },
+        {
+          "ident": "XAAAD",
+          "lat": -35,
+          "lon": -22.7,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 19.5
+        },
+        {
+          "ident": "TOD",
+          "lat": -35,
+          "lon": -22.54,
+          "altitudeFt": 25000,
+          "minutesFromTakeOff": 20.5
+        },
+        {
+          "ident": "XAAAE",
+          "lat": -35,
+          "lon": -21.7,
+          "altitudeFt": 9000,
+          "minutesFromTakeOff": 27.5
+        },
+        {
+          "ident": "XAAAF",
+          "lat": -35,
+          "lon": -21.15,
+          "altitudeFt": 3500,
+          "minutesFromTakeOff": 32.5
+        }
+      ],
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
+      "originRunway": "16",
+      "destinationRunway": "34"
+    },
+    "planRead": {
+      "state": "idle",
+      "message": null,
+      "at": "2026-01-10T10:00:00\u002B00:00",
+      "latest": {
+        "requestId": "900000002",
+        "madeAt": "2026-01-10T10:00:30\u002B00:00",
+        "from": "XEXA",
+        "to": "XEXB",
+        "verdict": "tonights"
+      }
+    },
+    "place": {
+      "next": {
+        "ident": "XAAAD",
+        "distanceNm": 17.924191687931568,
+        "minutes": 2.5605988125616523
+      },
+      "lastIdent": "XEXB",
+      "toGoNm": 103.25526542219434,
+      "toGoMinutes": 14.75075220317062,
+      "landingAbout": "2026-01-10T10:39:25.0451321\u002B00:00",
+      "todNm": 25.793353430608647,
+      "todMinutes": 3.684764775801235,
+      "todAbout": "2026-01-10T10:28:21.0858865\u002B00:00",
+      "tocNm": null,
+      "tocMinutes": null,
+      "tocAbout": null,
+      "plannedLevelFt": 25000,
+      "planFuelHereKg": 5000,
+      "upcoming": [
+        {
+          "ident": "XAAAD",
+          "distanceNm": 17.924191687931568,
+          "minutes": 2.5605988125616523,
+          "altitudeFt": 25000
+        },
+        {
+          "ident": "TOD",
+          "distanceNm": 25.793353430608647,
+          "minutes": 3.684764775801235,
+          "altitudeFt": 25000
+        },
+        {
+          "ident": "XAAAE",
+          "distanceNm": 67.10633527131397,
+          "minutes": 9.586619324473423,
+          "altitudeFt": 9000
+        }
+      ]
+    },
+    "asks": [
+      {
+        "id": "makePlan",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Generate the plan",
+        "line": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I\u0027ve generated it.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:00\u002B00:00",
+        "fact": "Plan made 10:00Z, XEXA to XEXB.",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "submitFiling",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Submit the filing",
+        "line": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:00\u002B00:00",
+        "fact": "Filed on VATSIM as XAMPLE1, 10:00Z",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "loadAtOrigin",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Load the XTWN at XEXA",
+        "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": "2026-01-10T10:00:05\u002B00:00",
+        "fact": "Your aircraft is at XEXA.",
+        "canDone": false,
+        "amber": false
+      },
+      {
+        "id": "connect",
+        "state": "seen",
+        "kind": "seen",
+        "title": "Connect to VATSIM in vPilot",
+        "line": "Paste the callsign and the type in vPilot, then press Connect.",
+        "raisedAt": "2026-01-10T10:00:05\u002B00:00",
+        "closedAt": "2026-01-10T10:02:00\u002B00:00",
+        "fact": "Connected as XAMPLE1",
+        "canDone": false,
+        "amber": false
+      }
+    ],
+    "checks": [
+      {
+        "id": "tonights",
+        "state": "matches",
+        "note": "made 10:00Z",
+        "distanceNm": null
+      },
+      {
+        "id": "filing",
+        "state": "matches",
+        "note": "filed 10:00Z",
+        "distanceNm": null
+      },
+      {
+        "id": "atOrigin",
+        "state": "matches",
+        "note": "at XEXA",
+        "distanceNm": null
+      },
+      {
+        "id": "callsign",
+        "state": "matches",
+        "note": "XAMPLE1",
+        "distanceNm": null
+      }
+    ],
+    "loading": {
+      "boarding": {
+        "state": "done",
+        "words": "Boarding done in GSX"
+      },
+      "refuel": {
+        "state": "done",
+        "words": "Refuel done in GSX"
+      },
+      "boarded": 120,
+      "paxPlanned": 120,
+      "fuelPlanKg": 6500,
+      "any2Gsx": {
+        "answering": true,
+        "phase": "Preparation"
+      },
+      "fuelNowKg": 6494.142857142857,
+      "cargoPercent": 100
+    },
+    "network": {
+      "state": "notConnected",
+      "why": null,
+      "readAt": "2026-01-10T10:24:40\u002B00:00",
+      "callsign": null,
+      "filing": {
+        "state": "seen",
+        "canOpen": true,
+        "reading": false,
+        "filedAt": "2026-01-10T10:00:40\u002B00:00",
+        "seenAt": "2026-01-10T10:24:40\u002B00:00",
+        "callsign": "XAMPLE1",
+        "differences": [],
+        "same": true
+      },
+      "connect": {
+        "callsign": "XAMPLE1",
+        "type": "XTWN"
+      },
+      "squawk": null,
+      "departure": {
+        "icao": "XEXA",
+        "atis": {
+          "state": "online",
+          "letter": "C",
+          "landing": [
+            "16"
+          ],
+          "departure": [
+            "16"
+          ],
+          "readAt": "2026-01-10T10:24:40\u002B00:00"
+        },
+        "online": [
+          {
+            "name": "XEXA Tower",
+            "frequency": "120.500"
+          },
+          {
+            "name": "XEXA Approach",
+            "frequency": "121.300"
+          }
+        ],
+        "plannedRunway": "16",
+        "sameAsPlan": true
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "atis": {
+          "state": "online",
+          "letter": "K",
+          "landing": [
+            "34"
+          ],
+          "departure": [],
+          "readAt": "2026-01-10T10:24:40\u002B00:00"
+        },
+        "online": [
+          {
+            "name": "XEXB Tower",
+            "frequency": "122.100"
+          },
+          {
+            "name": "XEXB Approach",
+            "frequency": "124.200"
+          }
+        ],
+        "plannedRunway": "34",
+        "sameAsPlan": true
+      },
+      "briefing": false
+    },
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": "atis",
+        "letter": "C",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:24:40\u002B00:00",
+        "report": {
+          "windFromDeg": 250,
+          "windVariable": false,
+          "windKt": 8,
+          "gustKt": null,
+          "swingFromDeg": null,
+          "swingToDeg": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "visibilitySide": null,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
+          "weather": [
+            "-RA"
+          ],
+          "noWeather": false,
+          "recent": [],
+          "clouds": [
+            {
+              "cover": "FEW",
+              "baseFt": 1200,
+              "kind": null
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 2500,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": 70,
+          "missing": [],
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
+        },
+        "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+        "why": null,
+        "differs": null,
+        "acrossKt": 8,
+        "acrossSide": "right",
+        "zone": -120
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": "atis",
+        "letter": "K",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:24:40\u002B00:00",
+        "report": {
+          "windFromDeg": 220,
+          "windVariable": false,
+          "windKt": 12,
+          "gustKt": 22,
+          "swingFromDeg": null,
+          "swingToDeg": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "visibilitySide": null,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
+          "weather": [
+            "-SHRA"
+          ],
+          "noWeather": false,
+          "recent": [],
+          "clouds": [
+            {
+              "cover": "SCT",
+              "baseFt": 1800,
+              "kind": "CB"
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 3000,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": null,
+          "missing": [],
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
+        },
+        "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+        "why": null,
+        "differs": null,
+        "acrossKt": 10,
+        "acrossGustKt": 19,
+        "acrossSide": "left",
+        "zone": -120,
+        "atLanding": {
+          "for": "2026-01-10T10:43:00\u002B00:00",
+          "issuedAt": "2026-01-10T05:00:00\u002B00:00",
+          "readAt": "2026-01-10T10:00:00\u002B00:00",
+          "storms": "atTimes",
+          "rain": "moderate",
+          "rainHow": "atTimes",
+          "gustKt": 28,
+          "gustHow": "atTimes",
+          "cloudCover": "BKN",
+          "cloudBaseFt": 1400
+        }
+      }
+    },
+    "sector": {
+      "gate": "topOfDescent",
+      "winds": [
+        {
+          "ident": "XAAAD",
+          "fromDeg": 270,
+          "kt": 18
+        },
+        {
+          "ident": "TOD",
+          "fromDeg": 270,
+          "kt": 18
+        }
+      ],
+      "more": 0,
+      "warnings": [
+        {
+          "kind": "turbulence",
+          "near": "XAAAC",
+          "aheadNm": 0,
+          "from": null,
+          "until": "2026-01-10T14:00:00\u002B00:00",
+          "topFt": 30000,
+          "levelTold": true
+        }
+      ],
+      "read": "whole",
+      "readAt": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "warning": {
+      "kind": "turbulence",
+      "near": "XAAAC",
+      "fromNm": 0,
+      "toNm": 8.251298371909016,
+      "text": "Severe turbulence warned around XAAAC"
+    },
+    "flow": [
+      "simbrief",
+      "activeSky",
+      "msfs2024",
+      "gsx",
+      "any2gsx",
+      "vpilot"
+    ],
+    "alerts": [
+      {
+        "id": "atc:on:SUEO_FSS:1768039320",
+        "kind": "atcOnline",
+        "title": "SUEO_FSS is online",
+        "body": "126.700 \u00B7 on your route, you are likely in it",
+        "at": "2026-01-10T10:02:00\u002B00:00"
+      }
+    ],
+    "atc": {
+      "state": "none",
+      "why": null,
+      "hereKnown": true,
+      "here": [],
+      "next": [],
+      "nearUnplaced": [],
+      "spans": [
+        {
+          "kind": "unknown",
+          "fromNm": 0,
+          "toNm": 103.25526542219434,
+          "here": true,
+          "callsign": null,
+          "name": null,
+          "frequency": null
+        }
+      ]
+    },
+    "away": {
+      "step": "away",
+      "since": "2026-01-10T10:24:10\u002B00:00",
+      "offline": true,
+      "callsign": "XAMPLE1",
+      "type": "XTWN",
+      "here": null,
+      "online": null,
+      "observer": null,
+      "squawk": null,
+      "mine": null,
+      "theirs": null,
+      "line": null,
+      "button": null,
+      "fileByHand": true,
+      "byHand": false,
+      "notSaved": false,
+      "unasked": false,
+      "quiet": false,
+      "noPlugin": false,
+      "why": null,
+      "sinceUnknown": false,
+      "seenFiled": false,
+      "ifGone": null,
+      "filed": false,
+      "backBy": {
+        "about": "2026-01-10T10:28:21.0858865\u002B00:00",
+        "by": "topOfDescent",
+        "nm": 25.793353430608647,
+        "mayBeEarlier": true
+      }
+    },
+    "aways": [
+      {
+        "from": "2026-01-10T10:24:10\u002B00:00",
+        "to": null,
+        "fromShare": 0.461967883926199,
+        "toShare": null,
+        "sinceUnknown": false
+      }
+    ]
+  },
+  "values": {
+    "aircraft": {
+      "value": "Example Twinjet",
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "pressureAltitude": {
+      "value": 25000,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "altitude": {
+      "value": 25000,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "heightAboveGround": {
+      "value": 24500,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "indicatedSpeed": {
+      "value": 280,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "groundSpeed": {
+      "value": 420,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "verticalSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "heading": {
+      "value": 90,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "windFrom": {
+      "value": 265.4732510288066,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "windSpeed": {
+      "value": 29.34156378600823,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": -34,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "fuel": {
+      "value": 4142.222222222223,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "enginesRunning": {
+      "value": true,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "mach": {
+      "value": 0.74,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "flaps": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "flapPositions": {
+      "value": 5,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "flapName": {
+      "value": null,
+      "state": "unavailable",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": "noNames"
+    },
+    "autopilot": {
+      "value": true,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "pitchDeg": {
+      "value": 2.5,
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:24:40\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:24:40\u002B00:00",
+      "reason": null
+    }
+  },
+  "recorder": {
+    "state": "recording",
+    "lastSavedAt": "2026-01-10T10:24:40\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "saved",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "any2gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "activeSky",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "vpilot",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "pegasus",
+        "found": true,
+        "ticked": false
+      }
+    ],
+    "vatsim": "saved",
+    "airline": "none",
+    "startTools": true,
+    "chartsButton": true
+  },
+  "tools": [
+    {
+      "id": "msfs2024",
+      "state": "running"
+    },
+    {
+      "id": "gsx",
+      "state": "running"
+    },
+    {
+      "id": "any2gsx",
+      "state": "running"
+    },
+    {
+      "id": "activeSky",
+      "state": "running"
+    },
+    {
+      "id": "vpilot",
+      "state": "running"
+    },
+    {
+      "id": "simbrief",
+      "state": "planRead"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
+    }
+  ]
+}

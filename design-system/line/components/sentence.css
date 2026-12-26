@@ -1,0 +1,13 @@
+/* Sentence: The one sentence that says what is happening or asked. */
+@layer wl-components {
+  .wl-sentence { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-space-7); font: var(--wl-type-lead); }
+  /* The words begin at the same place after every sign. */
+  .wl-sentence__sign { display: grid; flex: none; justify-content: center; align-items: center; width: var(--wl-size-icon); }
+  .wl-sentence__words { min-width: 0; overflow-wrap: break-word; }
+  .wl-sentence__time { flex: none; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-sentence__second { display: block; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-sentence[data-tone="turn"] { display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
+  .wl-sentence[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-sentence[data-tone="failed"] { color: var(--wl-color-danger); }
+  @media (max-width: 700px) { .wl-sentence { align-items: flex-start; } .wl-sentence[data-tone="turn"] .wl-sentence__words { grid-column: 1 / -1; } .wl-sentence[data-tone="working"] { align-items: center; } }
+}

@@ -1,0 +1,190 @@
+// The flight as one line, and what stands where on it: the gates with their times, the aircraft, the stretches, the height. A place on the
+// line is a figure of its own, the same for every flight: off blocks 0, take-off 1, on blocks 12.6. The words of a time are the page's.
+import { flightBand, type Gate, type GateId } from '../flightBand.ts';
+import { level as levelOf } from '../openLeg.ts';
+import { delayText } from '../plan.ts';
+import { outline } from '../planProfile.ts';
+import type { Snapshot } from '../state.ts';
+import { formatNumber } from '../wire/format.ts';
+import { live } from '../wire/select.ts';
+import { pointsAhead, runsUntil } from './more.ts';
+import { inUse } from './runway.ts';
+import type { Page } from './values.ts';
+import type { LineWind } from './wind.ts';
+
+type Points = readonly (readonly [number, number])[];
+/** Straight between the points of a list that rises; null outside of it. */
+export function along(points: Points, at: number): number | null {
+  const after = points.findIndex(([x]) => x >= at);
+  if (after < 0) return null;
+  const [x, y] = points[after];
+  if (x === at) return y;
+  if (after === 0) return null;
+  const [fromX, fromY] = points[after - 1];
+  return fromY + ((y - fromY) * (at - fromX)) / (x - fromX);
+}
+
+export const gateAt: Record<GateId, number> = { off: 0, to: 1, toc: 4.4, tod: 8.2, ld: 11.5, on: 12.6 };
+/** The part of the line in the picture on the way down. */
+export const DOWN: [number, number] = [7.7, 13.3];
+const TAXI_OUT = 0.5, TAXI_IN = 12.05;
+
+/** The steps before the flight, as stops of the same line. */
+export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
+export interface LineNode {
+  id: GateId | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
+  /** Under the label where there is no time: where a taxi leads, or that the gate was passed or not seen. */
+  note: string | null;
+  /** When, and whether that was seen, is an estimate or is the plan's. */
+  time: { at: string; kind: 'seen' | 'estimate' | 'plan' } | null;
+  state: 'done' | 'ahead' | 'working' | 'turn' | 'failed' | 'skipped';
+  /** Its plugin is off: the step is the pilot's. */
+  yours?: true;
+  /** Its words stand above the line. */
+  above: boolean;
+}
+/** Where the aircraft stands before it moves: a whole aircraft before the first gate. The line comes from the stops of the evening before it. */
+export const AT_STAND = -0.7, BEFORE = -2;
+export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
+/** A later one is drawn over an earlier one. */
+export interface LineStretch { from: number; to: number; kind: StretchKind; label: string | null }
+/** What stands on the line beside its nodes: where a sector begins, a point of the plan, the sunset. A point without words is only a point. */
+/** A sector has its station's frequency and kind, and is `likely` where that is worked out. */
+export interface LineMark { at: number; kind: 'sector' | 'point' | 'light'; label: string; frequency?: string | null; station?: 'delivery' | 'ground' | 'tower' | 'approach' | 'control'; likely?: boolean }
+/** Where the pilot has to be back. `soon`: they are called back now. */
+export interface LineAway { at: number; label: string; soon: boolean }
+export interface LineModel {
+  nodes: LineNode[];
+  /** Where the line begins: its first stop. */
+  start: number;
+  /** Place and height, 0 on the ground and 1 at the highest of the plan. Empty without a plan: a flat line. */
+  heights: [number, number][];
+  stretches: LineStretch[];
+  marks: LineMark[];
+  away: LineAway | null;
+  /** The stop the stage is at, where it has one: it never goes without its words. */
+  own: LineNode['id'] | null;
+  /** The wind over it, at the aircraft and where the plan has one. */
+  winds: LineWind[];
+  /** `placed`: a reading of where it is put it there. Otherwise it is held, and dim: it is not said to be there now. */
+  aircraft: { at: number; placed: boolean; pitch: number; type: string | null; gear: boolean; dim: boolean };
+  /** The part of the line in the picture, and how much of the height the line takes. */
+  camera: { from: number; to: number; rise: number };
+}
+
+const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
+  off: { icon: 'off-blocks', label: 'Off blocks', above: false }, to: { icon: 'takeoff', label: 'Take-off', above: false },
+  toc: { icon: 'stage-cruise', label: 'Top of climb', above: true }, tod: { icon: 'stage-descent', label: 'Top of descent', above: true },
+  ld: { icon: 'landing', label: 'Landing', above: false }, on: { icon: 'stand', label: 'On blocks', above: false },
+};
+
+/** When the descent was first seen to begin: after a go-around the flight climbs again, and that gate stays behind it. */
+const descentAt = (s: Snapshot): string | null => live.stages(s)?.find((e) => e.id === 'descent')?.at ?? null;
+/** The gates of the band. One that the band has ahead and the aircraft is past already is behind: seen, or passed. */
+export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
+  return flightBand(s, lost).gates.map((g) => {
+    if (gateAt[g.id] >= here || g.state === 'done' || g.state === 'missed') return g;
+    const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
+    return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
+  });
+}
+
+/** The gates and the two taxis; a taxi is done where the aircraft is past it. Without a plan nothing is ahead: only what is behind stands there. */
+export function nodesOf(s: Snapshot, lost: boolean, here: number): LineNode[] {
+  const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
+  const nodes = gates.map((g): LineNode => {
+    // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
+    const behind = g.state === 'done' || g.state === 'missed' || g.note === 'passed';
+    return {
+      id: g.id, at: gateAt[g.id], ...drawn[g.id], note: behind && !g.at ? g.note : null, time: g.at && g.kind ? { at: g.at, kind: g.kind } : null,
+      state: behind ? 'done' : 'ahead',
+    };
+  });
+  const taxi = (at: number, until: GateId): LineNode['state'] => (here >= at ? 'done' : nodes.find((n) => n.id === until)!.state), { runway } = inUse(s, 'from');
+  nodes.push(
+    { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: runway ? `to runway ${runway}` : null, time: null, state: taxi(TAXI_OUT, 'to') },
+    { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: 'to the stand', time: null, state: taxi(TAXI_IN, 'on') },
+  );
+  return nodes.filter((n) => planned || n.state === 'done').sort((a, b) => a.at - b.at);
+}
+
+export interface Place { at: number; placed: boolean }
+/** The legs in the air: from where to where, whether the gate at the end is behind already, and the time to it from where the aircraft is. */
+const legs = {
+  climb: { from: 'to', to: 'toc', past: (s: Snapshot) => live.toTopOfClimb(s) == null && !!live.plan(s)?.times.topOfClimb, minutes: live.topOfClimbMinutes },
+  cruise: { from: 'toc', to: 'tod', past: (s: Snapshot) => live.toTopOfDescent(s) == null && !!live.plan(s)?.times.topOfDescent, minutes: live.topOfDescentMinutes },
+  descent: { from: 'tod', to: 'ld', past: () => false, minutes: live.toGoMinutes },
+} as const satisfies Record<string, { from: GateId; to: GateId; past: (s: Snapshot) => boolean; minutes: (s: Snapshot) => number | null | undefined }>;
+
+/**
+ * Where the aircraft is in the air: by the time flown since the gate behind it and the time left to the one ahead, from where it is on the
+ * route. Never by the plan's times: without its place it is held where it was last placed, or at the gate the leg began with.
+ */
+export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place {
+  const { from, to, past, minutes } = legs[leg], [a, b] = [gateAt[from], gateAt[to]];
+  // After a go-around the flight climbs again with the top of descent behind it: it is where the descent would have it, by the same two times.
+  const down = leg === 'descent' || live.toTopOfDescent(s) != null ? null : descentAt(s), left = live.toGoMinutes(s);
+  if (down && left != null) {
+    const flown = Math.max(0, Date.parse(live.simReadAt(s) ?? live.now(s)) - Date.parse(down)), whole = flown + left * 60000;
+    return { at: gateAt.tod + (whole > 0 ? flown / whole : 1) * (gateAt.ld - gateAt.tod), placed: true };
+  }
+  // The gate is behind, and the stage after it has not begun.
+  if (live.toGo(s) != null && past(s)) return { at: b, placed: true };
+  const share = minutes(s) == null ? null : flightBand(s, page.lost).share;
+  if (share !== null) return { at: a + share * (b - a), placed: true };
+  const last = page.last?.flight === live.flightId(s) ? page.last : null;
+  return { at: last ? Math.min(down ? gateAt.ld : b, Math.max(a, last.at)) : a, placed: false };
+}
+
+/** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, and never reaches the next one by it; without a time it stands at the taxi. */
+export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
+  const [a, b] = leg === 'out' ? [gateAt.off, gateAt.to] : [gateAt.ld, gateAt.on];
+  // Nothing of the way is behind that no reading has told: the time stands where the sim stopped.
+  const { share } = flightBand(live.sim(s) === 'running' ? s : { ...s, now: new Date(runsUntil(s)).toISOString() }, page.lost);
+  return { at: share === null ? (leg === 'out' ? TAXI_OUT : TAXI_IN) : a + (b - a) * (0.12 + 0.76 * share), placed: true };
+}
+
+/** The place on the line so many miles ahead of the aircraft; null where the route is not known. */
+export function milesAhead(s: Snapshot, here: number): ((nm: number) => number) | null {
+  const toGo = live.toGo(s);
+  if (toGo == null || toGo <= 0) return null;
+  const points: [number, number][] = [[0, here]];
+  for (const [nm, at] of [[live.toTopOfClimb(s), gateAt.toc], [live.toTopOfDescent(s), gateAt.tod]] as const) if (nm != null && nm > points.at(-1)![0] && nm < toGo && here < at) points.push([nm, at]);
+  points.push([toGo, gateAt.ld]);
+  return (nm) => along(points, Math.min(toGo, Math.max(0, nm)))!;
+}
+
+/** The stretch the warning is for, with its word; nothing where the aircraft can't be placed. */
+export function warningStretch(s: Snapshot, here: number): LineStretch[] {
+  const w = live.warning(s), place = milesAhead(s, here);
+  if (!w || !place) return [];
+  const [from, to] = [place(w.fromNm), place(w.toNm)];
+  return to > from ? [{ from, to, kind: w.kind, label: w.kind }] : [];
+}
+
+/**
+ * The plan's next points on the line. In cruise three, and the next has its distance; on the way down two, each with the level the plan has
+ * there. All of them stand in the list of the stage.
+ */
+export function pointsOf(s: Snapshot, here: number, down: boolean): LineMark[] {
+  const place = milesAhead(s, here);
+  if (!place) return [];
+  const points = pointsAhead(s).filter((p) => p.distanceNm > 0 && p.distanceNm < live.toGo(s)! && (!down || p.altitudeFt !== null)).slice(0, down ? 2 : 3);
+  return points.map((p, i) => ({ at: place(p.distanceNm), kind: 'point', label: down ? `${p.ident}, plan ${levelOf(p.altitudeFt)}` : i ? '' : `${p.ident}, ${formatNumber(p.distanceNm)} nm` }));
+}
+
+/** The plan's climb, cruise and descent, by place along the line. */
+export function heightsOf(s: Snapshot): [number, number][] {
+  const plan = live.plan(s);
+  if (!plan) return [];
+  const { times, fixes } = plan;
+  const gates: [string | null, GateId][] = [[times.offBlocks, 'off'], [times.takeOff, 'to'], [times.topOfClimb, 'toc'], [times.topOfDescent, 'tod'], [times.landing, 'ld'], [times.onBlocks, 'on']];
+  const byTime = gates.flatMap(([at, id]): [number, number][] => (at ? [[Date.parse(at), gateAt[id]]] : []));
+  const points = outline(times, fixes, fixes.find((f) => f.altitudeFt !== null)?.altitudeFt ?? 0);
+  const highest = Math.max(...points.map(([, h]) => h), 0);
+  if (highest <= 0) return [];
+  return points.flatMap(([time, height]): [number, number][] => {
+    const at = along(byTime, time);
+    return at === null ? [] : [[at, height / highest]];
+  });
+}

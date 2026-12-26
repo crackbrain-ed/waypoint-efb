@@ -827,7 +827,8 @@
         "report": null,
         "text": null,
         "why": "wayPoint can\u0027t tell if Active Sky runs.",
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -842,7 +843,14 @@
         "differs": null
       }
     },
-    "flow": []
+    "flow": [],
+    "altimeter": {
+      "hpa": 1013.2,
+      "kind": "std",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {
@@ -952,6 +960,18 @@
       "state": "ok",
       "at": "2026-01-10T10:24:10\u002B00:00",
       "reason": null
+    },
+    "pitchDeg": {
+      "value": 2.5,
+      "state": "ok",
+      "at": "2026-01-10T10:24:10\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:24:10\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:24:10\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {
@@ -1005,5 +1025,67 @@
     "startTools": true,
     "chartsButton": true
   },
-  "tools": []
+  "tools": [],
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
+    }
+  ]
 }

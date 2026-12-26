@@ -298,7 +298,9 @@
               },
               "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
               "why": null,
-              "differs": null
+              "differs": null,
+              "acrossKt": 8,
+              "acrossSide": "right"
             },
             "arrival": {
               "icao": "XEXB",
@@ -346,7 +348,22 @@
               },
               "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
               "why": null,
-              "differs": {"windFromDeg":null,"windKt":null,"qnhHpa":1009}
+              "differs": {"windFromDeg":null,"windKt":null,"qnhHpa":1009},
+              "acrossKt": 10,
+              "acrossGustKt": 19,
+              "acrossSide": "left",
+              "atLanding": {
+                "for": "2026-01-10T10:43:00+00:00",
+                "issuedAt": "2026-01-10T05:00:00+00:00",
+                "readAt": "2026-01-10T10:00:15+00:00",
+                "storms": "atTimes",
+                "rain": "moderate",
+                "rainHow": "atTimes",
+                "gustKt": 28,
+                "gustHow": "atTimes",
+                "cloudCover": "BKN",
+                "cloudBaseFt": 1400
+              }
             }
           },
           "brief": {
@@ -404,7 +421,9 @@
           "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
           "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
           "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"noNames"},
-          "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"notDriven"}
+          "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:05+00:00","reason":"notDriven"},
+          "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null},
+          "simTime": {"value":"2026-01-10T10:01:05+00:00","state":"ok","at":"2026-01-10T10:01:05+00:00","reason":null}
         },
         "recorder": {"state":"recording","lastSavedAt":"2026-01-10T10:01:05+00:00","problem":null},
         "recent": [],
@@ -435,6 +454,23 @@
           {"id":"vpilot","state":"wasRunning"},
           {"id":"pegasus","state":"wasRunning"},
           {"id":"simbrief","state":"planRead"}
+        ],
+        "plugins": [
+          {"id":"vamsys","on":true},
+          {"id":"simbrief","on":true},
+          {"id":"vatsim","on":true},
+          {"id":"fr24","on":true},
+          {"id":"adsblol","on":true},
+          {"id":"forecast","on":true},
+          {"id":"charts","on":true},
+          {"id":"gsx","on":true},
+          {"id":"any2gsx","on":true},
+          {"id":"activeSky","on":true},
+          {"id":"vpilot","on":true},
+          {"id":"pegasus","on":true},
+          {"id":"a220-300","on":true},
+          {"id":"a320-family","on":true},
+          {"id":"fenix-a320","on":true}
         ]
       }
     },
@@ -568,13 +604,15 @@
               "at": "2026-01-10T10:01:48+00:00"
             }
           ],
+          "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
           "atc": {
             "state": "ok",
             "why": null,
             "hereKnown": true,
             "here": [{"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700","distanceNm":null,"minutes":null,"atArrival":false}],
             "next": [],
-            "nearUnplaced": []
+            "nearUnplaced": [],
+            "spans": [{"kind":"station","fromNm":0,"toNm":198.43919178198993,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]
           },
           "brief": "gone",
           "canCancel": "gone"
@@ -597,7 +635,9 @@
           "flaps": {"value":2,"at":"2026-01-10T10:05:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:05:00+00:00"},
           "flapName": {"at":"2026-01-10T10:05:00+00:00"},
-          "autopilot": {"at":"2026-01-10T10:05:00+00:00"}
+          "autopilot": {"at":"2026-01-10T10:05:00+00:00"},
+          "pitchDeg": {"at":"2026-01-10T10:05:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:05:00+00:00","at":"2026-01-10T10:05:00+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:04:59+00:00"}
       }
@@ -636,8 +676,10 @@
             ]
           },
           "network": {"readAt":"2026-01-10T10:14:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00"}},
-          "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"}
+          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00","atLanding":{"for":"2026-01-10T10:42:00+00:00"}}},
+          "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
+          "altimeter": {"hpa":1013.2,"kind":"std"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":162.0118011204704,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]}
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:15:00+00:00"},
@@ -657,7 +699,9 @@
           "flaps": {"value":0,"at":"2026-01-10T10:15:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:15:00+00:00"},
           "flapName": {"at":"2026-01-10T10:15:00+00:00"},
-          "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+          "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+          "pitchDeg": {"value":5.382716049382716,"at":"2026-01-10T10:15:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:15:00+00:00","at":"2026-01-10T10:15:00+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:14:59+00:00"}
       }
@@ -704,6 +748,7 @@
             "warnings": [{"kind":"turbulence","near":"XAAAC","aheadNm":1.275615513318769,"from":null,"until":"2026-01-10T14:00:00+00:00","topFt":30000,"levelTold":true}]
           },
           "warning": {"kind":"turbulence","near":"XAAAC","fromNm":1.275615513318769,"toNm":11.76857158029361,"text":"Severe turbulence warned around XAAAC"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":107.59323533019837,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
           "canStepAway": true
         },
         "values": {
@@ -724,7 +769,9 @@
           "flaps": {"at":"2026-01-10T10:24:10+00:00"},
           "flapPositions": {"at":"2026-01-10T10:24:10+00:00"},
           "flapName": {"at":"2026-01-10T10:24:10+00:00"},
-          "autopilot": {"at":"2026-01-10T10:24:10+00:00"}
+          "autopilot": {"at":"2026-01-10T10:24:10+00:00"},
+          "pitchDeg": {"value":2.5,"at":"2026-01-10T10:24:10+00:00"},
+          "simTime": {"value":"2026-01-10T10:24:10+00:00","at":"2026-01-10T10:24:10+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:24:06+00:00"}
       }
@@ -759,7 +806,7 @@
             "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305,"altitudeFt":null}]
           },
           "network": {"readAt":"2026-01-10T10:42:18+00:00","departure":{"atis":{"readAt":"2026-01-10T10:42:18+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:42:18+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:42:18+00:00"},"arrival":{"readAt":"2026-01-10T10:42:18+00:00"}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:42:18+00:00"},"arrival":{"readAt":"2026-01-10T10:42:18+00:00","atLanding":{"readAt":"2026-01-10T10:30:15+00:00"}}},
           "brief": {
             "kind": "arrival",
             "lines": [
@@ -777,6 +824,8 @@
             "foot": "ATIS K 09:50Z · plan · real-world forecast 05:00Z"
           },
           "quiet": true,
+          "altimeter": {"hpa":1012,"kind":"qnh"},
+          "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":6.5630992448474785,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
           "sector": "gone",
           "warning": "gone",
           "canStepAway": "gone"
@@ -799,7 +848,9 @@
           "flaps": {"value":3,"at":"2026-01-10T10:42:20+00:00"},
           "flapPositions": {"at":"2026-01-10T10:42:20+00:00"},
           "flapName": {"at":"2026-01-10T10:42:20+00:00"},
-          "autopilot": {"at":"2026-01-10T10:42:20+00:00"}
+          "autopilot": {"at":"2026-01-10T10:42:20+00:00"},
+          "pitchDeg": {"value":3.116279069767442,"at":"2026-01-10T10:42:20+00:00"},
+          "simTime": {"value":"2026-01-10T10:41:20+00:00","at":"2026-01-10T10:42:20+00:00"}
         },
         "recorder": {"lastSavedAt":"2026-01-10T10:42:16+00:00"}
       }
@@ -830,7 +881,20 @@
             "distanceNm": 198.3332013348706,
             "trackDeg": null,
             "approachLowestFt": 0,
-            "touchdown": {"at":"2026-01-10T10:44:20+00:00","rateFpm":150,"pitchDeg":-3.2,"bankDeg":1.1,"fuelKg":3321.276595744681,"windFromDeg":250,"windSpeedKt":10,"peakG":null},
+            "touchdown": {
+              "at": "2026-01-10T10:44:20+00:00",
+              "rateFpm": 150,
+              "pitchDeg": -3.2,
+              "bankDeg": 1.1,
+              "fuelKg": 3321.276595744681,
+              "windFromDeg": 250,
+              "windSpeedKt": 10,
+              "peakG": null,
+              "g": null,
+              "word": null,
+              "gReason": "notRecorded",
+              "limit": null
+            },
             "fuelUsedKg": 3112.6000000000004
           },
           "profile": {
@@ -1125,7 +1189,7 @@
             }
           ],
           "network": {"readAt":"2026-01-10T10:47:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:47:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:47:48+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:47:48+00:00"},"arrival":{"readAt":"2026-01-10T10:47:48+00:00"}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:47:48+00:00"},"arrival":{"readAt":"2026-01-10T10:47:48+00:00","atLanding":"gone"}},
           "brief": {
             "kind": "summary",
             "lines": [
@@ -1139,6 +1203,7 @@
           },
           "starting": "gone",
           "quiet": "gone",
+          "altimeter": "gone",
           "atc": "gone"
         },
         "values": {
@@ -1159,7 +1224,9 @@
           "flaps": {"value":0,"at":"2026-01-10T10:48:00+00:00"},
           "flapPositions": {"at":"2026-01-10T10:48:00+00:00"},
           "flapName": {"at":"2026-01-10T10:48:00+00:00"},
-          "autopilot": {"value":false,"at":"2026-01-10T10:48:00+00:00"}
+          "autopilot": {"value":false,"at":"2026-01-10T10:48:00+00:00"},
+          "pitchDeg": {"value":0,"at":"2026-01-10T10:48:00+00:00"},
+          "simTime": {"value":"2026-01-10T10:47:00+00:00","at":"2026-01-10T10:48:00+00:00"}
         },
         "recorder": {"state":"idle","lastSavedAt":"2026-01-10T10:47:15+00:00"},
         "recent": [

@@ -119,8 +119,8 @@ export async function* behaviour(page) {
   yield [text === 0, `other words where nothing wraps: ${text} passes`];
   const wide = await after(`document.querySelector('.wide .a').firstChild.nodeValue = 'other'`);
   yield [wide === 1, `other words in a box that wraps: ${wide} pass`];
-  const font = readFileSync(new URL('../../../design-system/fonts/Geist-Regular.woff2', import.meta.url), 'base64');
-  await page.evaluate(`document.fonts.add(new FontFace('Late', 'url(data:font/woff2;base64,${font})'))`);
+  const font = readFileSync(new URL('../../../design-system/line/fonts/B612-Regular.ttf', import.meta.url), 'base64');
+  await page.evaluate(`document.fonts.add(new FontFace('Late', 'url(data:font/ttf;base64,${font})'))`);
   const late = await after(`document.querySelector('.wide').style.fontFamily = 'Late'; document.fonts.load('16px Late').then(() => 0)`);
   yield [late === 1, `a font that comes late: ${late} pass`];
 

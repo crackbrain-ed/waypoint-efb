@@ -37,7 +37,8 @@ public static class LogbookQueries
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
-            new(Week(rows, today, draft), Scores(rows), Form(rows)),
+            new(Week(rows, today, draft), Scores(rows), Form(rows))
+                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.TouchdownRun(rows) },
             You(rows, today, draft, counted),
             Types(rows, draft),
             Airports(rows, counted),
@@ -49,7 +50,8 @@ public static class LogbookQueries
 
     public static LogRow Row(BookRow r) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.ToReason, r.Aircraft,
         r.Flight.Registration, r.Flight.Callsign, r.BlockMinutes, r.Rate, new(r.Landing.State, r.Landing.Number),
-        new(r.Score.State, r.Score.Number), r.Stable1000, r.Stable500);
+        new(r.Score.State, r.Score.Number), r.Stable1000, r.Stable500)
+    { G = r.Touchdown.G, Word = r.Touchdown.Word, GReason = r.Touchdown.Reason };
 
     public static WeekView Week(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft)
     {
@@ -58,7 +60,8 @@ public static class LogbookQueries
         var latest = rows.Count == 0 ? null : rows[^1];
         return new(week.Count, rates.Count, rates.Count(r => Milestones.InBand(r, draft)),
             week.Count(r => r.Stable1000 is not null), week.Count(r => r.Stable1000 == true),
-            latest is null ? null : new(latest.Date, latest.Flight.Departure, latest.To, latest.Rate, latest.Stable1000));
+            latest is null ? null : new(latest.Date, latest.Flight.Departure, latest.To, latest.Rate, latest.Stable1000)
+                { G = latest.Touchdown.G, Word = latest.Touchdown.Word });
     }
 
     /// <summary>The scores of the last 20 flights, with the rolling median of five landing scores.</summary>
@@ -86,7 +89,8 @@ public static class LogbookQueries
         // The latest on a tie.
         var best = scored.Count > InsightsRules.BestNeedsEarlier ? scored.MaxBy(r => (r.Landing.Number, r.Local))?.Flight.Id : null;
         var points = told.Select((r, i) => new TrendPoint(r.Flight.Id, r.Date, r.Rate!.Value, Milestones.InBand(r.Rate.Value, draft),
-            medians[i], r.Flight.Id == rows[^1].Flight.Id, r.Flight.Id == best)).ToList();
+            medians[i], r.Flight.Id == rows[^1].Flight.Id, r.Flight.Id == best)
+            { G = r.Touchdown.G, Word = r.Touchdown.Word }).ToList();
         return new(draw is { } n ? points.TakeLast(n).ToList() : points, rows.Count);
     }
 
@@ -107,7 +111,8 @@ public static class LogbookQueries
             FirstAgainstLast(rows, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, told => told.Any() ? told.Sum() : null),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.airTime"), Median),
-            FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median));
+            FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median))
+        { Touchdown = FirstAgainstLast(rows, r => r.Touchdown.G, Median) };
     }
 
     /// <summary>The first ten told values against the last ten; no first before there are 20.</summary>
@@ -136,8 +141,8 @@ public static class LogbookQueries
             rows.TakeLast(InsightsRules.Last).Select(r => new Square(r.Date, r.Stable1000, r.Stable500, r == rows[^1])).ToList(),
             Calendar(rows, today, counted),
             Hours(rows, counted),
-            Milestones.From(rows, draft),
-            Milestones.Next(rows, draft),
+            Milestones.From(rows),
+            Milestones.Next(rows),
             ByAircraft(rows, today));
     }
 
@@ -186,7 +191,12 @@ public static class LogbookQueries
                 flights.GroupBy(r => r.Flight.Registration).Select(a => new Airframe(a.Key, a.Count(),
                         SumOf(a.Select(r => r.BlockMinutes).ToList()), MedianOf(a.Select(r => r.Rate).ToList()), a.Last().Date))
                     .OrderByDescending(a => a.Flights).ThenBy(a => a.Registration, StringComparer.Ordinal).ToList(),
-                Trend(flights, draft, InsightsRules.Last));
+                Trend(flights, draft, InsightsRules.Last))
+            {
+                G = MedianOf(flights.Select(r => r.Touchdown.G).ToList()),
+                Landings = flights.Select(r => r.Touchdown).Where(t => t.G is not null).Select(t => new LandingPoint(t.G!.Value, t.Word!)).ToList(),
+                Limit = Touchdown.LimitOf(g.Key),
+            };
         })
         .OrderByDescending(t => t.Flights).ThenByDescending(t => t.LastFlown).ToList();
 
@@ -218,7 +228,8 @@ public static class LogbookQueries
                 StableOf(landings.Select(r => r.Stable1000).ToList()),
                 MedianOf(visits.Select(v => v.In).ToList()),
                 MedianOf(departures.Select(r => Minutes(r.Flight.OffBlocks, r.Flight.TakeOff)).ToList()),
-                visits, counted.Count(c => c.From == code || c.To == code));
+                visits, counted.Count(c => c.From == code || c.To == code))
+            { G = MedianOf(landings.Select(r => r.Touchdown.G).ToList()) };
         }).OrderByDescending(a => a.Flights).ThenBy(a => a.Code, StringComparer.Ordinal).ToList();
 
         var routes = rows.Where(r => r.Flight.Departure is not null && r.To is not null)

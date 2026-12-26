@@ -1,0 +1,6 @@
+/* ResetAsk: The question before something is taken away for good. */
+@layer wl-components {
+  .wl-reset-ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
+  .wl-reset-ask__title { font: var(--wl-type-label-strong); }
+  .wl-reset-ask__line { padding: var(--wl-space-1) 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
+}

@@ -1,0 +1,216 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { debriefViews, whole } from '../testing/debriefViews.ts';
+import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
+import type { Debrief, PlanAsk, Snapshot } from '../state.ts';
+import { activities as maps } from '../wire/activities.ts';
+import { live } from '../wire/select.ts';
+import { belowOf } from './debrief/below.ts';
+import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { trouble } from './trouble.ts';
+import type { LineStretch } from './linePlace.ts';
+import { pathOf } from './debrief/path.ts';
+import { netOf } from './net.ts';
+
+const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
+const top = (told: Snapshot | Name, more: Partial<Asked> = {}, d: Debrief | null = whole(), own = true, offline?: LineStretch[]) => debriefTop(typeof told === 'string' ? load(told) : told, d, own, { ...quiet, ...more }, offline)!;
+const steps = (t: ReturnType<typeof top>) => t.steps?.steps.map((s) => `${s.name}: ${s.state}`) ?? null;
+const presses = (t: ReturnType<typeof top>) => Object.values(t.buttons).filter((b) => b !== null).map((b) => b.press);
+const value = (t: ReturnType<typeof top>, wire: string) => t.values.find((v) => v.wire === wire);
+const asks = (s: Snapshot, id: PlanAsk['id']) => s.flight!.asks!.find((a) => a.id === id)!;
+const with_ = (name: Name, change: (s: Snapshot) => void) => { const s = load(name); change(s); return s; };
+
+test('risk 1: every state of the report has its own words and steps', () => {
+  const said = (name: Name) => { const t = top(name); return [t.sentence?.tone, t.act, steps(t)]; };
+  assert.deepEqual(said('pegasus-complete-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: work', 'Submit: toCome', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-submit-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: done', 'Submit: work', 'Report sent: toCome']]);
+  // Nothing says which of the two presses it is once the countdown is over, so the step names neither.
+  assert.deepEqual(said('pegasus-complete-pressed'), ['working', 'act.report', ['Press in Pegasus: work', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-send'), ['turn', 'act.report', ['Press in Pegasus: turn', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-cant-tell'), ['caution', 'act.report', ['Press in Pegasus: stopped', 'Report sent: toCome']]);
+  assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
+  assert.match(top('pegasus-submit-countdown').sentence!.text, /^Sending your report in Pegasus in \d+ s\.$/);
+});
+
+test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the core', () => {
+  for (const state of ['current', 'waiting', 'seen', 'done', 'skipped'] as const) {
+    const t = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state, ...(state !== 'current' && state !== 'waiting' && { closedAt: s.now }) }); }));
+    assert.equal(steps(t)?.includes('Report sent: done') ?? false, state === 'seen', state);
+    assert.equal(value(t, 'deb.report')!.figure === 'Sent', state === 'seen', state);
+  }
+  const mine = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state: 'done', closedAt: s.now }); }));
+  assert.equal(value(mine, 'deb.report')!.figure, 'Marked as sent');
+});
+
+test('while the window of the ask is at work the step is at work, whatever the name of its state; at rest it is the pilot\'s', () => {
+  const told = (change: (a: PlanAsk) => void) => steps(top(with_('pegasus-complete-pressed', (s) => change(asks(s, 'completePegasus')))))![0];
+  for (const at of ['pressed', 'complete', 'aNewName']) assert.equal(told((a) => { a.window = 'working'; a.activity = { ...a.activity!, at } as PlanAsk['activity']; }), 'Press in Pegasus: work', at);
+  assert.equal(told((a) => { a.window = undefined; a.activity = undefined; }), 'Complete the flight in Pegasus: turn');
+});
+
+const asked = (t: ReturnType<typeof top>) => t.questions?.map((q) => [q.key, ...q.presses.map((p) => `${p.kind} ${p.press}`)]) ?? null;
+
+test('risk 5: the press that stops a countdown stands there while it counts, with its round, and also while the question is asked', () => {
+  const s = load('pegasus-submit-countdown'), count = live.trackerCountdown(s)!, alone = top(s), both = top(s, { asked: true });
+  assert.equal(alone.questions, null);
+  assert.deepEqual(asked(both), [['report', 'quiet deb.leave'], ['question', both.questions![1].presses[0].press === 'deb.reportSend' ? 'filled deb.reportSend' : 'filled fly.openTracker', 'link deb.done']]);
+  assert.deepEqual(presses(both), [], 'the page has no second filled button, and Fly on waits for the answer');
+  assert.match(both.questions![1].sentence.text, /is not sent yet\.$/);
+  for (const leave of [alone.buttons.link!, both.questions![0].presses[0]]) {
+    assert.deepEqual([leave.press, leave.args, leave.disabled], ['deb.leave', { flight: count.flightId, round: count.round }, false]);
+  }
+  assert.ok(!presses(top('pegasus-send')).includes('deb.leave'));
+  const lost = top(debriefViews.both().told, { lost: true });
+  assert.deepEqual([lost.questions, presses(lost).includes('deb.leave')], [null, false], 'with nothing answering nobody knows that it still counts');
+});
+
+test('risk 5: the report and the disconnect that count at once have a press each', () => {
+  const t = top(debriefViews.both().told);
+  assert.deepEqual(asked(t), [['report', 'quiet deb.leave'], ['disconnect', 'quiet dis.stop']]);
+  assert.deepEqual(t.questions!.map((q) => (q.presses[0].args as { round: number }).round), [live.trackerCountdown(debriefViews.both().told)!.round, 3]);
+  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. Disconnecting XAMPLE1 in 24 s\.$/);
+  assert.deepEqual(presses(t), ['deb.done', 'deb.flyOn']);
+  assert.deepEqual(asked(top(debriefViews.both().told, { asked: true }))!.map(([key]) => key), ['report', 'disconnect', 'question']);
+});
+
+test('a report that waits for the pilot stands beside a disconnect that counts', () => {
+  const s = debriefViews.both().told, a = asks(s, 'completePegasus');
+  Object.assign(a, { window: undefined, activity: undefined });
+  s.pegasus = undefined;
+  const t = top(s);
+  assert.deepEqual(asked(t), [['disconnect', 'quiet dis.stop'], ['rest', 'filled fly.openTracker']]);
+  assert.deepEqual(presses(t), ['deb.flyOn', 'deb.done']);
+});
+
+const broken = (s: Snapshot) => { s.recorder = { ...s.recorder, state: 'failed' }; return s; };
+test('that the flight is not saved comes first, and no press goes for it', () => {
+  const plain = top(debriefViews.done().told), t = top(broken(debriefViews.done().told));
+  assert.deepEqual([t.sentence!.tone, t.sentence!.text], ['failed', "wayPoint can't save the flight."]);
+  assert.deepEqual(presses(t), presses(plain));
+  for (const [name, first] of [['counting', 'report'], ['your turn', 'rest'], ['disconnecting', 'disconnect']] as const) {
+    const was = top(debriefViews[name]().told), now = top(broken(debriefViews[name]().told));
+    assert.deepEqual(now.questions!.map((q) => q.key), ['trouble', first], name);
+    assert.deepEqual([...presses(now), ...now.questions!.flatMap((q) => q.presses.map((p) => p.press))].sort(), presses(was).sort(), name);
+  }
+  const off = broken(load('vatsim-disconnect'));
+  off.flight!.disconnectsOnNext = true;
+  assert.match(JSON.stringify(top(off).questions ?? top(off).sentence), /Fly on from here also disconnects XAMPLE1/);
+  assert.match(top(broken(debriefViews.done().told), { lost: true }).sentence!.second!, /can't save the flight/);
+});
+
+test('settings that can\'t be read are said too', () => {
+  const s = debriefViews.done().told;
+  s.plugins = [{ id: 'example', on: false, runs: false, reason: 'The settings file can\'t be read.' }] as unknown as Snapshot['plugins'];
+  assert.equal(trouble(s)?.text, "Your settings can't be read.");
+  assert.equal(top(s).sentence!.text, "Your settings can't be read.");
+  assert.match(top(broken(s)).sentence!.second!, /Your settings can't be read\./);
+});
+
+test('without a recorded landing the list with the flight has its way in on the first value', () => {
+  const s = debriefViews.done().told, d = whole((x) => { x.figures.touchdown = null; x.gates = []; });
+  s.flight!.figures.touchdown = null;
+  s.flight!.asks = [];
+  const t = top(s, {}, d), said = t.values[0].more.rows.map((r) => r.label);
+  assert.ok(!t.values.some((v) => v.lead));
+  assert.ok(['Flown', 'Landing fuel', 'Flight'].every((name) => said.includes(name)), said.join());
+  assert.match(JSON.stringify(t.values[0].more.rows), /The flight is saved\./);
+  assert.ok(belowOf(d, false).times.legs.some((l) => l.id === 'flown' && l.text === '198 nm'), 'and the distance stands with the times');
+  assert.ok(!belowOf(whole((x) => { x.figures.distanceNm = null; }), false).times.legs.some((l) => l.id === 'flown'), 'never 0');
+});
+
+test('the disconnect counts with Stop, and says so when it is done', () => {
+  const counts = debriefViews.disconnecting(), t = top(counts.told);
+  assert.match(t.sentence!.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
+  assert.deepEqual([t.act, t.buttons.link!.press, (t.buttons.link!.args as { round: number }).round], ['act.disconnect', 'dis.stop', 3]);
+  assert.deepEqual(steps(t), ['Report sent: done', 'Disconnecting XAMPLE1: work', 'Off VATSIM: toCome']);
+  const done = top(debriefViews.done().told);
+  assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);
+  assert.equal(done.net.text, 'Was on VATSIM');
+});
+
+test('the head knows that the pilot left, also when the network gives no fresh answer, and guesses it nowhere else', () => {
+  type Net = 'online' | 'notConnected' | 'unknown' | undefined;
+  const head = (end: string | null, state: Net) => {
+    const s = debriefViews.done().told, f = s.flight!, ask = f.asks!.find((a) => a.id === 'disconnect')!;
+    f.values!.network = load('vatsim-disconnect').flight!.values!.network;
+    f.network = state && { ...load('vatsim-disconnect').flight!.network!, state };
+    if (end) Object.assign(ask, { state: end }); else f.asks = f.asks!.filter((a) => a !== ask);
+    return top(s).net.text;
+  };
+  const over = 'Was on VATSIM', none = 'VATSIM?', on = 'On VATSIM';
+  // The step that leaves, then the head by what the network says: online, not connected, no fresh answer, nothing.
+  for (const [end, ...said] of [
+    ['seen', on, over, over, over], ['current', on, 'Not online', none, none], ['waiting', on, 'Not online', none, none], ['skipped', on, over, none, none], ['done', on, over, none, none], [null, on, 'Not online', none, none],
+  ] as [string | null, ...string[]][]) assert.deepEqual((['online', 'notConnected', 'unknown', undefined] as Net[]).map((state) => head(end, state)), said, String(end));
+  // As the core tells it: vatsim-debrief.json.
+  const told = load('vatsim-debrief');
+  assert.equal(told.flight!.network!.state, 'unknown');
+  assert.equal(top(told).net.text, over);
+  // In flight the same missing answer stays one that can't be told.
+  const flying = load('vatsim-cruise');
+  flying.flight!.network!.state = 'unknown';
+  assert.equal(netOf(flying, { lost: false }).text, none);
+});
+
+test('risk 2: without a landing rate no large figure is made up, and the sentence says so', () => {
+  const t = top('vatsim-cruise', {}, loadDebrief('cant-tell'), false);
+  assert.ok(!value(t, 'deb.land')?.figure);
+  assert.equal(t.sentence!.text, 'The landing was not recorded.');
+  assert.ok(!JSON.stringify([t.values, belowOf(loadDebrief('cant-tell'), false).touch]).match(/"0( |")/), 'never a 0');
+});
+
+test('without G the rate is the large figure, with its place in the band', () => {
+  const s = debriefViews.done().told, d = whole((x) => { x.figures.touchdown!.g = null; });
+  s.flight!.figures.touchdown!.g = null;
+  const land = value(top(s, {}, d), 'deb.land')!;
+  assert.deepEqual([land.figure, land.unit, land.lead], ['150', 'ft/min', true]);
+});
+
+test('risk 3: every score has its parts and how it is made', () => {
+  const { scores } = belowOf(whole(), false);
+  assert.deepEqual(scores.map((s) => s.id), ['landing', 'flight']);
+  for (const s of scores) {
+    assert.ok(s.parts.length >= 4 && s.how.measure.method.length > 0, s.id);
+    for (const p of s.parts) assert.ok(p.points ? p.points !== '0' && p.why : /^Left out\. |^Not recorded/.test(p.why), JSON.stringify(p));
+  }
+});
+
+test('risk 4: where the next flight also disconnects, the sentence says it and the press carries it', () => {
+  const plain = top(debriefViews.done().told), s = with_('vatsim-disconnect', () => {});
+  assert.deepEqual([(plain.buttons.quiet!.args as { disconnect: boolean }).disconnect, /disconnects/.test(plain.sentence!.second ?? '')], [false, false]);
+  s.flight!.disconnectsOnNext = true;
+  const t = top(s);
+  assert.match(t.sentence!.second!, /Fly on from here also disconnects XAMPLE1 from VATSIM\.$/);
+  assert.equal((t.buttons.quiet!.args as { disconnect: boolean }).disconnect, true);
+});
+
+test('risk 6: a stored flight has no press that sends, ends or disconnects, whatever is open now', () => {
+  for (const now of ['pegasus-submit-countdown', 'vatsim-disconnect', 'pegasus-send'] as const) {
+    const t = top(now, {}, whole(), false);
+    assert.deepEqual([presses(t), t.steps, t.act, t.open.length, value(t, 'deb.report')], [[], null, null, 0, undefined], now);
+  }
+});
+
+test('the whole line is flown; a part off the network and a part that was not recorded lie on it', () => {
+  const off: LineStretch = { from: 5, to: 6, kind: 'flownOffline', label: null }, t = top(debriefViews.done().told, {}, whole(), true, [off]);
+  assert.deepEqual(t.line.stretches, [{ from: 0, to: 12.6, kind: 'flown', label: null }, off]);
+  const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
+  assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
+});
+
+test('of a flight of which nothing was recorded no part of the line is drawn as flown', () => {
+  const { told, debrief } = debriefViews.unrecorded(), d = structuredClone(debrief!) as Debrief;
+  assert.equal(d.profile.points.length, 0);
+  const m = pathOf(told as Snapshot, d, false);
+  assert.deepEqual(m.stretches, [{ from: m.start, to: m.aircraft.at, kind: 'aheadUnknown', label: 'not recorded' }]);
+});
+
+test('risk 5: with the switch off the report is the pilot\'s: wayPoint says that it never files it, counts nothing down and has no press that sends it', () => {
+  const s = load('vamsys-complete');
+  assert.equal(live.trackerCountdown(s) ?? null, null);
+  assert.match(`${top(s).sentence!.text} ${top(s).sentence!.second}`, /press Complete Flight, then Submit\. wayPoint never files it for you\.$/);
+  for (const t of [top(s), top(s, { asked: true })]) {
+    const all = [...presses(t), ...(t.questions ?? []).flatMap((q) => q.presses.map((p) => p.press))];
+    assert.ok(all.length && !all.some((p) => p === 'deb.reportSend' || p === 'deb.leave'), all.join());
+  }
+});

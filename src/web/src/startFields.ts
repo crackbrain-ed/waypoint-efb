@@ -4,7 +4,6 @@ import type { OfferedAircraft, StartOffer } from './state.ts';
 import { isOnline, switchesOf, type ScenarioId } from './viewModel.ts';
 
 export const cleanRegistration = (text: string) => text.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
-export const cleanType = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 export const cleanCallsign = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
 export const cleanDeparture = (text: string) => text.replace(/[^0-9:]/g, '').slice(0, 5);
 
@@ -43,23 +42,6 @@ export function inWords(minutes: number): string {
   const n = Math.abs(minutes);
   const words = n >= 120 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}` : `${n} min`;
   return minutes >= 0 ? `in ${words}` : `${words} ago`;
-}
-
-/** An entry of the aircraft list. The airline is added when the livery's name does not already say it. */
-export function aircraftLabel(a: OfferedAircraft): string {
-  const livery = a.livery ?? a.airline ?? 'livery not known';
-  const airline = a.airline && a.livery && !a.livery.toLowerCase().includes(a.airline.toLowerCase()) ? [a.airline] : [];
-  return [a.registration, a.aircraftType ?? 'type not known', livery, ...airline].join(', ');
-}
-
-/** The entries in which every word of the text is found: in the registration (with or without hyphens), type or a name. */
-export function filterAircraft(entries: OfferedAircraft[], text: string): OfferedAircraft[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  return entries.filter((a) => {
-    const parts = [a.registration, a.registration.replaceAll('-', ''), a.aircraftType, a.livery, a.airline];
-    const where = parts.filter(Boolean).join('\n').toLowerCase();
-    return words.every((word) => where.includes(word));
-  });
 }
 
 export interface Typed {
@@ -196,16 +178,6 @@ export function fieldsOf(offer: StartOffer | undefined, typed: Typed, pass: stri
     callsign: typed.callsign ?? offer?.callsign ?? '',
     departure: typed.departure ?? (offer ? clock(offer.departureTime) : ''),
   };
-}
-
-/** Why Start waits for the fields, or null. The order is the order of the rows. */
-export function fieldsReason(f: Fields, airline = false): string | null {
-  if (f.listed && !f.typesRegistration && !f.selected) return 'Pick the aircraft';
-  if (!registrationOk(f.registration)) return 'Type the registration';
-  if (!typeOk(f.type)) return 'Pick the SimBrief type';
-  if (!airline && !callsignOk(f.callsign)) return 'The callsign needs 2 to 7 letters or digits.';
-  if (normaliseDeparture(f.departure) === null) return 'Departure needs hours and minutes, like 10:40.';
-  return null;
 }
 
 /** The post, once nothing is missing. */

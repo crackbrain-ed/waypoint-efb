@@ -194,7 +194,7 @@ public sealed class HistoryHostTests : IDisposable
 
     [Theory]
     [InlineData(NoAnswerReason.Refused, "VATSIM refused the reading. Try again later.")]
-    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Plugins.")]
+    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Accounts.")]
     public async Task A_read_with_no_session_fails_with_a_sentence(NoAnswerReason why, string sentence)
     {
         var past = new HandHistory().With(3);
@@ -242,7 +242,7 @@ public sealed class HistoryHostTests : IDisposable
     {
         var past = new HandHistory().With(1);
         await using var host = await Start(past, id: false);
-        Assert.Equal((HttpStatusCode.Conflict, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
+        Assert.Equal((HttpStatusCode.Conflict, "history-no-id", "Save your VATSIM ID in Settings, Accounts first."),
             Refusal(await Post(host, "/api/history/read")));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal((HttpStatusCode.Conflict, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
@@ -266,7 +266,7 @@ public sealed class HistoryHostTests : IDisposable
     {
         static string Of(HistoryResult result, string network) => JsonSerializer.Serialize(((IValueHttpResult)HistoryRoutes.Refusal(result, network)).Value);
         var named = Enum.GetValues<HistoryResult>().Where(r => r != HistoryResult.Ok).Where(r => Of(r, "Example Net").Contains("Example Net")).ToList();
-        Assert.Equal([HistoryResult.NoId, HistoryResult.Running, HistoryResult.Wait, HistoryResult.Question, HistoryResult.NotRemoved], named.Order());
+        Assert.Equal([HistoryResult.NotInUse, HistoryResult.NoId, HistoryResult.Running, HistoryResult.Wait, HistoryResult.Question, HistoryResult.NotRemoved], named.Order());
         Assert.All(Enum.GetValues<HistoryResult>(), r => Assert.Equal(Of(r, "VATSIM"), Of(r, "Example Net").Replace("Example Net", "VATSIM")));
     }
 
@@ -372,7 +372,7 @@ public sealed class HistoryHostTests : IDisposable
         Assert.Equal(cantSave, Refusal(await Post(host, "/api/history/bring-in", new { preview = stamp })));
         Assert.Equal(cantSave, Refusal(await Post(host, "/api/history/remove")));
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "history-not-removed",
-                "Your VATSIM ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
+                "Your VATSIM ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Flights."),
             Refusal(await Post(host, "/api/setup/vatsim", new { value = "9000002", version = await Version(host), history = "remove" })));
         Assert.Equal("9000002", (await Get(host, "/api/setup")).Body.GetProperty("vatsimId").GetString());
 

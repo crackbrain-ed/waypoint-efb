@@ -1,0 +1,10 @@
+[
+  "Run Setup.exe from the download page. If it says wayPoint is already installed, choose Repair. Your settings and flights stay.",
+  "A newer build of wayPoint {version} is out: build {build}",
+  "wayPoint {version} is out",
+  "It could not be put in from here.",
+  "You have {VERSION}.",
+  "build {BUILD}",
+  "Version {version} is ready",
+  "Build {build} is out"
+]

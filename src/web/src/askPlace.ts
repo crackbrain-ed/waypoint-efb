@@ -2,12 +2,9 @@
 // On VATSIM mark. One place each, typed on every id, so a new one fails the type check until it has a place. Pure.
 import type { PlanPost } from './answer.ts';
 import type { AskItem } from './asks.ts';
-import type { AwayBar } from './away.ts';
 import { stepOfAsk } from './dispatchRun.ts';
 import type { ChainId } from './flyModel.ts';
 import { ASK } from './oldNames.ts';
-import { readingWords } from './reading.ts';
-import type { AwayView } from './state.ts';
 
 export type AskPlace = { at: 'card' } | { at: 'step'; step: ChainId } | { at: 'mark'; word: string };
 
@@ -23,22 +20,6 @@ export function askPlace(item: AskItem, scenario: string | null | undefined, dis
   // The jumpseat comes before the booking, and the aircraft is loaded while the programs start.
   const step = stepOfAsk(item, scenario) ?? (item.id === 'jumpseat' ? 'book' : 'start');
   return { at: 'step', step };
-}
-
-type AwayStep = AwayView['step'];
-/** A step with nothing to press is one word in the mark; null: it is the card's, for as long as it offers a press. */
-const markWord: Record<AwayStep, string | null> = {
-  leaving: 'Leaving', checking: readingWords('markOnline'), connecting: 'Connecting', lookingForPlan: readingWords('markPlan'), planWaits: 'Waiting for your plan',
-  planUnread: readingWords('markPlan'), filing: 'Filing your plan',
-  askLeave: null, leaveByHand: null, away: null, taken: null, connectedAs: null, coordinate: null, observer: null, cantTellAtc: null,
-  connectByHand: null, planChanged: null, planGone: null, planByHand: null, filingUnknown: null, back: null,
-};
-
-/** Away by choice is a quiet line in the mark, with Reconnect in its menu. */
-export function awayPlace(step: AwayStep, bar: AwayBar): AskPlace {
-  if (step === 'away' && bar.quiet) return { at: 'mark', word: 'Off' };
-  const word = markWord[step];
-  return word === null || bar.main || bar.others?.length ? { at: 'card' } : { at: 'mark', word };
 }
 
 /**

@@ -1,7 +1,7 @@
 // The asks of a flight as one queue: at most one is current, the rest wait or are closed.
 import type { AskId, PlanAsk, Snapshot } from './state.ts';
 import { ASK } from './oldNames.ts';
-import { formatTime } from './viewModel.ts';
+import { formatTime } from './wire/format.ts';
 import { SIM, toolOf, toolOfAsk } from './tools.ts';
 
 export interface AskItem {
@@ -27,16 +27,6 @@ export const onStandAsks: AskId[] = [ASK.complete, 'disconnect'];
 
 const startAskIds: AskId[] = ['startRest', ASK.startWeather, 'startMsfs', ASK.startClient, ASK.startTracker];
 export const isStartAsk = (id: AskId): boolean => startAskIds.includes(id);
-
-/**
- * The plan's ask that is due: the current one, or while an ask to start a program holds the bar, the first of the
- * plan's waiting behind it. Null when none is.
- */
-export function dueAsk(asks: PlanAsk[]): AskId | null {
-  const current = asks.find((a) => a.state === 'current');
-  if (!current) return null;
-  return (isStartAsk(current.id) ? asks.find((a) => a.state === 'waiting' && !isStartAsk(a.id)) : current)?.id ?? null;
-}
 
 /** Which asks wayPoint takes on itself, by the switch that hands it over. The sim, the jumpseat and loading stay the pilot's. */
 export function doneByWayPoint(id: AskItem['id'], setup: Snapshot['setup'] | undefined): boolean {
@@ -96,5 +86,3 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
   return { current, later: open.filter((i) => i !== current), closed: items.filter((i) => i.state === 'closed'), items: shown };
 }
 
-/** The count wears the needs-you fill only when a later item is the pilot's to do, not a step wayPoint does in its own window. */
-export const forYou = (queue: AskQueueView) => queue.later.some((i) => !i.ask || (i.ask.window !== 'working' && i.ask.window !== 'limited' && !i.ask.countdown));

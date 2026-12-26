@@ -529,7 +529,8 @@
         },
         "text": null,
         "why": null,
-        "differs": null
+        "differs": null,
+        "zone": -120
       },
       "arrival": {
         "icao": "XEXB",
@@ -541,7 +542,20 @@
         "report": null,
         "text": null,
         "why": "Active Sky\u0027s file is not read yet.",
-        "differs": null
+        "differs": null,
+        "zone": -120,
+        "atLanding": {
+          "for": "2026-01-10T10:43:00\u002B00:00",
+          "issuedAt": "2026-01-10T05:00:00\u002B00:00",
+          "readAt": "2026-01-10T10:00:00\u002B00:00",
+          "storms": "atTimes",
+          "rain": "moderate",
+          "rainHow": "atTimes",
+          "gustKt": 28,
+          "gustHow": "atTimes",
+          "cloudCover": "BKN",
+          "cloudBaseFt": 1400
+        }
       }
     },
     "flow": [
@@ -551,7 +565,14 @@
       "gsx",
       "any2gsx",
       "pegasus"
-    ]
+    ],
+    "altimeter": {
+      "hpa": 1012,
+      "kind": "other",
+      "wrong": null,
+      "qnhHpa": null,
+      "qnhInHg": null
+    }
   },
   "values": {
     "aircraft": {
@@ -661,6 +682,18 @@
       "state": "unavailable",
       "at": "2026-01-10T10:05:00\u002B00:00",
       "reason": "notDriven"
+    },
+    "pitchDeg": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:05:00\u002B00:00",
+      "reason": null
+    },
+    "simTime": {
+      "value": "2026-01-10T10:05:00\u002B00:00",
+      "state": "ok",
+      "at": "2026-01-10T10:05:00\u002B00:00",
+      "reason": null
     }
   },
   "recorder": {
@@ -740,6 +773,68 @@
     {
       "id": "simbrief",
       "state": "planRead"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "vamsys",
+      "on": true
+    },
+    {
+      "id": "simbrief",
+      "on": true
+    },
+    {
+      "id": "vatsim",
+      "on": true
+    },
+    {
+      "id": "fr24",
+      "on": true
+    },
+    {
+      "id": "adsblol",
+      "on": true
+    },
+    {
+      "id": "forecast",
+      "on": true
+    },
+    {
+      "id": "charts",
+      "on": true
+    },
+    {
+      "id": "gsx",
+      "on": true
+    },
+    {
+      "id": "any2gsx",
+      "on": true
+    },
+    {
+      "id": "activeSky",
+      "on": true
+    },
+    {
+      "id": "vpilot",
+      "on": true
+    },
+    {
+      "id": "pegasus",
+      "on": true
+    },
+    {
+      "id": "a220-300",
+      "on": true
+    },
+    {
+      "id": "a320-family",
+      "on": true
+    },
+    {
+      "id": "fenix-a320",
+      "on": true
     }
   ]
 }

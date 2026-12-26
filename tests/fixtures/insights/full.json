@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 1",
+  "scoreMethod": "draft 2",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 40,
@@ -22,7 +22,9 @@
         "from": "XQAB",
         "to": "XQAA",
         "rate": 185,
-        "stable1000": true
+        "stable1000": true,
+        "g": 1.21,
+        "word": "good"
       }
     },
     "scores": [
@@ -50,9 +52,9 @@
       {
         "id": "example-logbook-25",
         "date": "2025-11-08",
-        "landing": 99,
+        "landing": 100,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-26",
@@ -66,14 +68,14 @@
         "date": "2025-11-21",
         "landing": 77,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-28",
         "date": "2025-11-27",
         "landing": 100,
         "flight": 89,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-29",
@@ -87,7 +89,7 @@
         "date": "2025-12-08",
         "landing": 77,
         "flight": 100,
-        "median": 99
+        "median": 100
       },
       {
         "id": "example-logbook-31",
@@ -203,9 +205,23 @@
         },
         "first10": 35.983333333333334,
         "told": 39
-      }
+      },
+      "touchdown": {
+        "last10": {
+          "value": 1.21,
+          "counted": 10,
+          "of": 10
+        },
+        "first10": 1.21,
+        "told": 40
+      },
+      "touchdownTo": 1.5
     },
-    "latest": null
+    "latest": null,
+    "run": {
+      "now": 40,
+      "longest": 40
+    }
   },
   "you": {
     "since": "2025-05-15",
@@ -243,7 +259,9 @@
           "inBand": true,
           "median": null,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-02",
@@ -252,7 +270,9 @@
           "inBand": true,
           "median": null,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-03",
@@ -261,7 +281,9 @@
           "inBand": true,
           "median": null,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-04",
@@ -270,7 +292,9 @@
           "inBand": false,
           "median": null,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-05",
@@ -279,7 +303,9 @@
           "inBand": true,
           "median": 190,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-06",
@@ -288,7 +314,9 @@
           "inBand": true,
           "median": 177.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-07",
@@ -297,7 +325,9 @@
           "inBand": true,
           "median": 190,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-08",
@@ -306,7 +336,9 @@
           "inBand": true,
           "median": 177.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-09",
@@ -315,7 +347,9 @@
           "inBand": true,
           "median": 180,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-11",
@@ -324,7 +358,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-12",
@@ -333,7 +369,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-13",
@@ -342,7 +380,9 @@
           "inBand": true,
           "median": 172.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-14",
@@ -351,7 +391,9 @@
           "inBand": false,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-15",
@@ -360,7 +402,9 @@
           "inBand": true,
           "median": 172.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-16",
@@ -369,7 +413,9 @@
           "inBand": true,
           "median": 172.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-17",
@@ -378,7 +424,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-18",
@@ -387,7 +435,9 @@
           "inBand": true,
           "median": 172.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-20",
@@ -396,7 +446,9 @@
           "inBand": true,
           "median": 180,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-21",
@@ -405,7 +457,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-22",
@@ -414,7 +468,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-23",
@@ -423,7 +479,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-24",
@@ -432,7 +490,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-25",
@@ -441,7 +501,9 @@
           "inBand": false,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-26",
@@ -450,7 +512,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-27",
@@ -459,7 +523,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-28",
@@ -468,7 +534,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-29",
@@ -477,7 +545,9 @@
           "inBand": true,
           "median": 185,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-30",
@@ -486,7 +556,9 @@
           "inBand": true,
           "median": 177.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-31",
@@ -495,7 +567,9 @@
           "inBand": true,
           "median": 175,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-32",
@@ -504,7 +578,9 @@
           "inBand": true,
           "median": 167.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-33",
@@ -513,7 +589,9 @@
           "inBand": true,
           "median": 167.5,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-34",
@@ -522,7 +600,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-35",
@@ -531,7 +611,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-36",
@@ -540,7 +622,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-37",
@@ -549,7 +633,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-38",
@@ -558,7 +644,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-39",
@@ -567,7 +655,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-40",
@@ -576,7 +666,9 @@
           "inBand": true,
           "median": 165,
           "latest": false,
-          "best": false
+          "best": false,
+          "g": 1.21,
+          "word": "good"
         },
         {
           "id": "example-logbook-41",
@@ -585,7 +677,9 @@
           "inBand": true,
           "median": 165,
           "latest": true,
-          "best": true
+          "best": true,
+          "g": 1.21,
+          "word": "good"
         }
       ],
       "of": 40
@@ -1060,7 +1154,7 @@
         "from": null,
         "to": null,
         "value": null,
-        "count": 16,
+        "count": 40,
         "type": null
       },
       {
@@ -1198,8 +1292,8 @@
       "hours": 100,
       "toGo": 31,
       "streak": {
-        "landings": 20,
-        "toGo": 4
+        "landings": 50,
+        "toGo": 10
       }
     },
     "byAircraft": {
@@ -1437,7 +1531,9 @@
             "inBand": true,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-09",
@@ -1446,7 +1542,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-11",
@@ -1455,7 +1553,9 @@
             "inBand": true,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-12",
@@ -1464,7 +1564,9 @@
             "inBand": true,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-13",
@@ -1473,7 +1575,9 @@
             "inBand": true,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-14",
@@ -1482,7 +1586,9 @@
             "inBand": false,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-16",
@@ -1491,7 +1597,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-20",
@@ -1500,7 +1608,9 @@
             "inBand": true,
             "median": 180,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-22",
@@ -1509,7 +1619,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-23",
@@ -1518,7 +1630,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-24",
@@ -1527,7 +1641,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-25",
@@ -1536,7 +1652,9 @@
             "inBand": false,
             "median": 190,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-27",
@@ -1545,7 +1663,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-30",
@@ -1554,7 +1674,9 @@
             "inBand": true,
             "median": 172.5,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-32",
@@ -1563,7 +1685,9 @@
             "inBand": true,
             "median": 175,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-33",
@@ -1572,7 +1696,9 @@
             "inBand": true,
             "median": 175,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-34",
@@ -1581,7 +1707,9 @@
             "inBand": true,
             "median": 175,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-35",
@@ -1590,7 +1718,9 @@
             "inBand": true,
             "median": 180,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-37",
@@ -1599,7 +1729,9 @@
             "inBand": true,
             "median": 167.5,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-40",
@@ -1608,10 +1740,121 @@
             "inBand": true,
             "median": 162.5,
             "latest": true,
-            "best": true
+            "best": true,
+            "g": 1.21,
+            "word": "good"
           }
         ],
         "of": 24
+      },
+      "g": {
+        "value": 1.21,
+        "counted": 24,
+        "of": 24
+      },
+      "landings": [
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        }
+      ],
+      "limit": {
+        "g": 1.75,
+        "source": "The Aeronautical Journal: a typical limit for a large airliner",
+        "quality": "general",
+        "general": true
       }
     },
     {
@@ -1723,7 +1966,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-07",
@@ -1732,7 +1977,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-15",
@@ -1741,7 +1988,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-17",
@@ -1750,7 +1999,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-21",
@@ -1759,7 +2010,9 @@
             "inBand": true,
             "median": 205,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-26",
@@ -1768,7 +2021,9 @@
             "inBand": true,
             "median": 177.5,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-28",
@@ -1777,7 +2032,9 @@
             "inBand": true,
             "median": 205,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-31",
@@ -1786,7 +2043,9 @@
             "inBand": true,
             "median": 195,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-36",
@@ -1795,7 +2054,9 @@
             "inBand": true,
             "median": 185,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-38",
@@ -1804,7 +2065,9 @@
             "inBand": true,
             "median": 195,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-41",
@@ -1813,10 +2076,73 @@
             "inBand": true,
             "median": 195,
             "latest": true,
-            "best": true
+            "best": true,
+            "g": 1.21,
+            "word": "good"
           }
         ],
         "of": 12
+      },
+      "g": {
+        "value": 1.21,
+        "counted": 12,
+        "of": 12
+      },
+      "landings": [
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        }
+      ],
+      "limit": {
+        "g": 1.75,
+        "source": "The Aeronautical Journal: a typical limit for a large airliner",
+        "quality": "general",
+        "general": true
       }
     },
     {
@@ -1885,7 +2211,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-18",
@@ -1894,7 +2222,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-29",
@@ -1903,7 +2233,9 @@
             "inBand": true,
             "median": null,
             "latest": false,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           },
           {
             "id": "example-logbook-39",
@@ -1912,10 +2244,41 @@
             "inBand": true,
             "median": null,
             "latest": true,
-            "best": false
+            "best": false,
+            "g": 1.21,
+            "word": "good"
           }
         ],
         "of": 4
+      },
+      "g": {
+        "value": 1.21,
+        "counted": 4,
+        "of": 4
+      },
+      "landings": [
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        },
+        {
+          "g": 1.21,
+          "word": "good"
+        }
+      ],
+      "limit": {
+        "g": 1.75,
+        "source": "The Aeronautical Journal: a typical limit for a large airliner",
+        "quality": "general",
+        "general": true
       }
     }
   ],
@@ -2023,7 +2386,12 @@
             "out": null
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 15,
+          "of": 15
+        }
       },
       {
         "code": "XQAB",
@@ -2092,7 +2460,12 @@
             "out": 4.7
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 8,
+          "of": 8
+        }
       },
       {
         "code": "XQAD",
@@ -2141,7 +2514,12 @@
             "out": 4.7
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 4,
+          "of": 4
+        }
       },
       {
         "code": "XQAE",
@@ -2190,7 +2568,12 @@
             "out": 4.7
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 4,
+          "of": 4
+        }
       },
       {
         "code": "XQAF",
@@ -2239,7 +2622,12 @@
             "out": 4.7
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 4,
+          "of": 4
+        }
       },
       {
         "code": "XQAC",
@@ -2283,7 +2671,12 @@
             "out": 4.7
           }
         ],
-        "imported": 0
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 3,
+          "of": 3
+        }
       }
     ],
     "routes": [
@@ -2458,37 +2851,44 @@
         {
           "kind": "unknown",
           "from": 0,
-          "to": 1
+          "to": 1,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 1,
-          "to": 2
+          "to": 2,
+          "step": null
         },
         {
           "kind": "waypoint",
           "from": 2,
-          "to": 5
+          "to": 5,
+          "step": "plan"
         },
         {
           "kind": "tool",
           "from": 5,
-          "to": 9
+          "to": 9,
+          "step": null
         },
         {
           "kind": "pilot",
           "from": 9,
-          "to": 15
+          "to": 15,
+          "step": null
         },
         {
           "kind": "tool",
           "from": 15,
-          "to": 34.916666666666664
+          "to": 34.916666666666664,
+          "step": null
         },
         {
           "kind": "unknown",
           "from": 34.916666666666664,
-          "to": 37.983333333333334
+          "to": 37.983333333333334,
+          "step": null
         }
       ],
       "newPlanAt": []
@@ -2678,7 +3078,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-40",
@@ -2700,7 +3103,10 @@
         "number": 80
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-39",
@@ -2722,7 +3128,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-38",
@@ -2744,7 +3153,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-37",
@@ -2766,7 +3178,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-36",
@@ -2788,7 +3203,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-35",
@@ -2810,7 +3228,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-34",
@@ -2832,7 +3253,10 @@
         "number": 89
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-33",
@@ -2854,7 +3278,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-32",
@@ -2876,7 +3303,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-31",
@@ -2898,7 +3328,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-30",
@@ -2920,7 +3353,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-29",
@@ -2942,7 +3378,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-28",
@@ -2964,7 +3403,10 @@
         "number": 89
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-27",
@@ -2986,7 +3428,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-26",
@@ -3008,7 +3453,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-25",
@@ -3023,14 +3471,17 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 99
+        "number": 100
       },
       "flight": {
         "state": "scored",
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-24",
@@ -3052,7 +3503,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-23",
@@ -3074,7 +3528,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-22",
@@ -3096,7 +3553,10 @@
         "number": 80
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-21",
@@ -3118,7 +3578,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-20",
@@ -3140,7 +3603,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-18",
@@ -3162,7 +3628,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-17",
@@ -3184,7 +3653,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-16",
@@ -3206,7 +3678,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-15",
@@ -3228,7 +3703,10 @@
         "number": 91
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-14",
@@ -3243,14 +3721,17 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 76
+        "number": 77
       },
       "flight": {
         "state": "scored",
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-13",
@@ -3272,7 +3753,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-12",
@@ -3294,7 +3778,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-11",
@@ -3316,7 +3803,10 @@
         "number": 100
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-10",
@@ -3338,7 +3828,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-09",
@@ -3360,7 +3853,10 @@
         "number": 80
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-08",
@@ -3382,7 +3878,10 @@
         "number": null
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-07",
@@ -3404,7 +3903,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-06",
@@ -3426,7 +3928,10 @@
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-05",
@@ -3448,7 +3953,10 @@
         "number": null
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-04",
@@ -3463,14 +3971,17 @@
       "rate": 310,
       "landing": {
         "state": "scored",
-        "number": 99
+        "number": 100
       },
       "flight": {
         "state": "scored",
         "number": 100
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-03",
@@ -3492,7 +4003,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-02",
@@ -3514,7 +4028,10 @@
         "number": null
       },
       "stable1000": false,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     },
     {
       "id": "example-logbook-01",
@@ -3536,7 +4053,10 @@
         "number": null
       },
       "stable1000": true,
-      "stable500": true
+      "stable500": true,
+      "g": 1.21,
+      "word": "good",
+      "gReason": null
     }
   ],
   "coaching": {
@@ -3562,6 +4082,7 @@
     ],
     "choices": [
       "stable",
+      "touchdown",
       "rate",
       "descent",
       "pushback"

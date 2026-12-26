@@ -9,6 +9,9 @@ namespace WayPoint.Core.Weather;
 /// <param name="AllWarnings">Every warning there is was read: only then "no warnings" may be said.</param>
 public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOnlyList<AreaWarning>? Warnings, bool AllWarnings, DateTimeOffset At)
 {
+    /// <summary>When the forecasts were read: the warnings may be read later than they.</summary>
+    public DateTimeOffset ForecastsAt { get; init; } = At;
+
     /// <summary>Four letters or digits: nothing else can become part of an address.</summary>
     public static bool Code(string? icao) => icao is { Length: 4 } && icao.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9');
 
@@ -47,8 +50,24 @@ public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOn
         return new(kind, spell.From, spell.To, [.. spell.Weather.Take(LongestCodes).Where(c => c is not null && WeatherCodes.Known(c)).Distinct().Take(MostCodes)],
             spell.GustKt is { } gust && In(gust, 0, MostGustKt) ? gust : null)
         {
-            Settled = spell.Settled is { } settled && settled > spell.From && settled < spell.To ? settled : null,
+            Settled = spell.Settled is { } settled && settled > spell.From && settled <= spell.To ? settled : null,
+            Clouds = Clouds(spell.Clouds),
         };
+    }
+
+    /// <summary>Null as soon as one layer can't be read: the lowest could be that one. The rest of the part stands.</summary>
+    private static List<CloudLayer>? Clouds(ImmutableList<ForecastCloud>? told)
+    {
+        if (told is null || told.Count > MostClouds) return null;
+        List<CloudLayer> layers = [];
+        foreach (var layer in told)
+            switch (layer)
+            {
+                case { Cover: "CLR" or "SKC" or "NSC" or "CAVOK" }: layers.Add(new(CloudCover.None, null, null)); break;
+                case { Cover: "FEW" or "SCT" or "BKN" or "OVC" or "VV", BaseFt: { } feet } when In(feet, 0, HighestFt): layers.Add(new(layer.Cover, feet, null)); break;
+                default: return null;
+            }
+        return layers;
     }
 
     /// <param name="whole">None had to be left out.</param>
