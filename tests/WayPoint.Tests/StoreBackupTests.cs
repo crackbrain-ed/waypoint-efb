@@ -602,6 +602,210 @@ public sealed class StoreBackupTests : IDisposable
         Assert.Empty(Kept());
     }
 
+    private const string Trace = "TRACE-NUMBER";
+    private const string OldBackup = "waypoint-20251201T100000Z-v10.sqlite";
+
+    private static string Text(string path) => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path));
+
+    /// <summary>A copy as a wayPoint from before the rule left it, with two flights: a backup, or one from before a format upgrade.</summary>
+    private string OldCopy(bool backup, bool answers = true, string more = "")
+    {
+        if (!File.Exists(_folder.Db))
+            using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
+            {
+                Add(store, "a", 2000);
+                Add(store, "b");
+                if (answers)
+                {
+                    store.SaveTwin("a", new(At(0), "fr24", "found", null, Trace, "A320", new(2026, 1, 9), "XEXA-XEXB", false, false, true, 1, null, new(2026, 1, 10)));
+                    store.SaveReal("a", "fr24", "light", $$"""{"Flight":"{{Trace}}"}""", null, At(0));
+                }
+            }
+        Directory.CreateDirectory(Backups);
+        var path = backup ? Path.Combine(Backups, OldBackup) : FlightStore.CopyOf(_folder.Db, 9);
+        File.Copy(_folder.Db, path);
+        Sql(path, "PRAGMA application_id = 0;" + (backup ? "" : "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9;") + more);
+        return path;
+    }
+
+    private static readonly DateTime Long = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void F1_R2_and_R3_an_old_copy_loses_the_answers_and_nothing_else_and_is_written_once(bool backup)
+    {
+        var path = OldCopy(backup);
+        // What a run cut off left beside it is no hindrance.
+        File.WriteAllText(path + ".part", "cut off");
+        var before = Content(path).Where(l => !l.StartsWith("real_")).ToList();
+        Assert.Contains(Trace, Text(path));
+        Assert.Equal(new ClearedCopies(1, 0, false), Backup().ClearOld(Go));
+        Assert.DoesNotContain(Trace, Text(path));
+        Assert.Equal(before, Content(path).Where(l => !l.StartsWith("real_")));
+        Assert.False(File.Exists(path + ".part"));
+        Assert.Equal(backup, _log.Contains("Backup: 1 not yet checked for real-world details."));
+        // It is still the way back.
+        using (var back = FlightStore.Open(path, copyFirst: false, rules: RealSources.Rules))
+            Assert.Equal((2, 2000, "found", null), (back.LoadCompleted("real").Count, back.LoadTrack("a").Count, back.LoadTwin("a")!.Outcome, back.LoadTwin("a")!.Number));
+        File.SetLastWriteTimeUtc(path, Long);
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(Long, File.GetLastWriteTimeUtc(path));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void F1_R3_an_old_copy_with_nothing_to_drop_is_marked_and_then_only_read(bool backup)
+    {
+        var path = OldCopy(backup, answers: false);
+        // No free page either, where a dropped row may still stand.
+        Sql(path, "VACUUM;");
+        var before = Content(path);
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(before, Content(path));
+        File.SetLastWriteTimeUtc(path, Long);
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
+        Assert.Equal(Long, File.GetLastWriteTimeUtc(path));
+    }
+
+    /// <summary>The triggers make the new copy lose what the old one has, once its raw rows are dropped.</summary>
+    [Theory]
+    [InlineData(false, "DELETE FROM flights WHERE id = 'b'")]
+    [InlineData(true, "DELETE FROM flights WHERE id = 'b'")]
+    [InlineData(false, "UPDATE flights SET id = 'c' WHERE id = 'b'")]
+    [InlineData(true, "UPDATE flights SET id = 'c' WHERE id = 'b'")]
+    [InlineData(false, "DELETE FROM track_samples WHERE seq = 1")]
+    [InlineData(true, "DELETE FROM track_samples WHERE seq = 1")]
+    [InlineData(false, "DELETE FROM real_twins WHERE flight_id = 'a'")]
+    [InlineData(true, "DELETE FROM real_twins WHERE flight_id = 'a'")]
+    public void F1_R1_a_new_copy_that_lacks_something_leaves_the_old_one_byte_for_byte(bool backup, string loses)
+    {
+        var path = OldCopy(backup, more: $"CREATE TRIGGER loses AFTER DELETE ON real_world BEGIN {loses}; END;");
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 1, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
+        Assert.DoesNotContain(_log, l => l.Contains(_folder.Path) || l.Contains(".sqlite"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void F1_R1_a_copy_with_a_damaged_page_or_of_another_version_than_its_name_or_without_room_stays_byte_for_byte(bool backup)
+    {
+        var path = OldCopy(backup);
+        var good = File.ReadAllBytes(path);
+        void Stays()
+        {
+            var files = Files();
+            Assert.Equal(new ClearedCopies(0, 1, false), Backup().ClearOld(Go));
+            Assert.Equal(files, Files());
+        }
+        _free = good.Length - 1;
+        Stays();
+        _free = null;
+        Sql(path, "PRAGMA user_version = 8;");
+        Stays();
+        var broken = good.ToArray();
+        broken.AsSpan(good.Length / 2 / 4096 * 4096, 4096).Fill(0xAA);
+        File.WriteAllBytes(path, broken);
+        Stays();
+        File.WriteAllText(path, "not a database");
+        Stays();
+        // One that fails does not keep the others.
+        var other = OldCopy(!backup);
+        Assert.Equal(new ClearedCopies(1, 1, false), Backup().ClearOld(Go));
+        Assert.DoesNotContain(Trace, Text(other));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void F1_R1_at_every_moment_until_the_new_copy_takes_its_place_the_old_one_is_whole(bool backup)
+    {
+        var path = OldCopy(backup);
+        var old = File.ReadAllBytes(path);
+        var looks = 0;
+        Assert.Equal(new ClearedCopies(1, 0, false), Backup().ClearOld(() =>
+        {
+            looks++;
+            Assert.Equal(old, RealAnswersTests.Raw(path));
+            return false;
+        }));
+        Assert.True(looks > 3);
+        // Given up at each of those moments, it leaves the old one, and nothing beside it.
+        File.WriteAllBytes(path, old);
+        var files = Files();
+        for (var at = 1; at <= looks; at++)
+        {
+            var n = 0;
+            Assert.Equal(new ClearedCopies(0, 0, true), Backup().ClearOld(() => ++n >= at));
+            Assert.Equal(files, Files());
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("DELETE FROM real_world;")]
+    [InlineData("DELETE FROM real_world; UPDATE real_twins SET body = 'TRACE-NUMBER cut off';")]
+    public void F1_a_marked_copy_that_holds_an_answer_all_the_same_is_cleared_once(string but)
+    {
+        var path = OldCopy(backup: true, more: "PRAGMA application_id = 1464878406;" + but);
+        Assert.Equal(new ClearedCopies(1, 0, false), Backup().ClearOld(Go));
+        Assert.DoesNotContain(Trace, Text(path));
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
+    }
+
+    [Fact]
+    public void F1_a_new_backup_and_the_copy_from_before_an_upgrade_bear_the_mark_and_are_not_written_again()
+    {
+        OldCopy(backup: false);
+        File.Delete(FlightStore.CopyOf(_folder.Db, 9));
+        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9; PRAGMA application_id = 0;");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        FlightStore.Open(_folder.Db, rules: RealSources.Rules).Dispose();
+        Assert.True(Backup().UpgradeKept);
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
+        Assert.DoesNotContain(_log, l => l.Contains("not yet checked"));
+    }
+
+    [Fact]
+    public void F1_damaged_files_copies_of_a_newer_wayPoint_and_the_pilot_s_own_are_left_alone()
+    {
+        var path = OldCopy(backup: true);
+        foreach (var name in new[] { "waypoint.sqlite.damaged-20250101T100000Z", "waypoint.version-11.sqlite", "waypoint.version-mine.sqlite", "backups/mine.sqlite", "backups/waypoint-20251201T100000Z-v11.sqlite" })
+            File.Copy(path, Path.Combine(_folder.Path, name));
+        File.Delete(path);
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
+    }
+
+    [Fact]
+    public void F1_a_backup_waits_while_an_old_copy_is_written_once_more()
+    {
+        var path = OldCopy(backup: true);
+        var backup = Backup();
+        Task<BackupResult>? made = null;
+        var looks = 0;
+        Assert.Equal(new ClearedCopies(1, 0, false), backup.ClearOld(() =>
+        {
+            // The second look is within the copy.
+            if (++looks == 2) made = Task.Factory.StartNew(() => backup.Make(Go), TaskCreationOptions.LongRunning);
+            if (looks == 3) Assert.False(made!.Wait(300));
+            return false;
+        }));
+        Assert.Equal(BackupResult.Made, made!.Result);
+        Assert.Equal([OldBackup, First], Kept());
+        Assert.DoesNotContain(Trace, Text(path));
+    }
+
     [Fact]
     public void B6_a_copy_that_is_rebuilt_needs_its_size_once_more_where_SQLite_builds_it()
     {

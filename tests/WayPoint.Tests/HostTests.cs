@@ -108,13 +108,14 @@ internal sealed class Host : IAsyncDisposable
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
         var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);
-        RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, TimeProvider.System, Note);
+        var copies = backup?.Invoke(_folder) ?? new(_folder.Db, TimeProvider.System);
+        RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, copies, TimeProvider.System, Note);
         _worker.RealWorld = RealWorld;
         setup.RealWorld = RealWorld.View;
         _past = new HistoryService(past ?? services.History, pastOn ?? Support.OnVatsim, _worker, setup, TimeProvider.System, Note,
             limits ?? new() { Pause = TimeSpan.Zero });
         // The phone listener is built through the real code and bound to loopback port 0: any address the pilot picks maps there.
-        if (backup is not null) _worker.Backups = Backups = new BackupService(backup(_folder), _worker, hub, setup, FoldersOpened.Enqueue, Note);
+        if (backup is not null) _worker.Backups = Backups = new BackupService(copies, _worker, hub, setup, FoldersOpened.Enqueue, Note);
         WebServer.WebParts? parts = null;
         PhoneListener = new PhoneListener(at =>
         {

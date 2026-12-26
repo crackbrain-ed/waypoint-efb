@@ -132,6 +132,23 @@ internal static class RealAnswers
         foreach (var source in SourcesIn(db, null)) Run(db, null, ClearTwins, source, rules.For(source));
     }
 
+    /// <summary>Something <see cref="ClearAll"/> would take is in the file. False for a format without these tables.</summary>
+    public static bool Any(SqliteConnection db, RealAnswerRules rules)
+    {
+        bool Is(string sql, string? source = null, AnswersKept? rule = null)
+        {
+            using var command = db.CreateCommand();
+            command.CommandText = sql;
+            if (source is not null) command.Parameters.AddWithValue("$source", source);
+            if (rule is not null)
+                foreach (var field in Fields) command.Parameters.AddWithValue("$" + field, rule.Cleared.Contains(field));
+            return command.ExecuteScalar() is 1L;
+        }
+        if (!Is("SELECT count(*) = 2 FROM sqlite_master WHERE type = 'table' AND name IN ('real_world', 'real_twins')")) return false;
+        return Is("SELECT EXISTS (SELECT 1 FROM real_world) OR EXISTS (SELECT 1 FROM real_twins WHERE NOT json_valid(body))")
+            || SourcesIn(db, null).Any(source => Is($"SELECT EXISTS (SELECT 1 FROM real_twins WHERE {SourceOf} = $source AND {Holds})", source, rules.For(source)));
+    }
+
     public static void Save(SqliteConnection db, RealAnswerRules rules, string flightId, string? source, string body) =>
         Run(db, null, SaveTwin, source ?? "", rules.For(source ?? ""), ("$f", flightId), ("$b", body));
 }
