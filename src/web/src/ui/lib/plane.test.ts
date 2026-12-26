@@ -2,16 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Types } from '../../wallpaperAircraft.ts';
-import { noseUp, outlinesOf, shapeOf, stand } from './plane.ts';
+import { outlinesOf, shapeOf, stand } from './plane.ts';
 
 const dir = new URL('../../../../../design-system/wallpapers/aircraft/', import.meta.url);
 const types: Types = JSON.parse(readFileSync(new URL('types.json', dir), 'utf8'));
 const read = (file: string) => readFileSync(new URL(file, dir), 'utf8');
 const sides = Object.values(types.aircraft).map((a) => a.side.file);
-
-test('the view from above is turned nose up', () => {
-  assert.equal(noseUp(0.11866), 'rotate(-90) scale(0.1187)');
-});
 
 test('P6: the lowest point of every drawing stands on the ground line with its wheels on it; the bottom of its box is not that point', () => {
   for (const { length, side: { file } } of Object.values(types.aircraft)) {

@@ -3,7 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 export const always = {
   'head.callsign': { shows: 'Callsign', reads: ['live.planCallsign', 'live.callsign'], shape: ['flightPage.callsignOf'], missing: 'hide', pace: 'once' },
-  'head.route': { shows: 'From and to', reads: ['live.start', 'live.planFrom', 'live.planTo'], shape: ['flightPage.routeOf'], missing: { says: 'Free flight' }, pace: 'once' },
+  'head.route': { shows: 'From and to', reads: ['live.start', 'live.planFrom', 'live.planTo'], shape: ['stage/head.ts'], missing: { says: 'Free flight' }, pace: 'once' },
   'head.meta': { shows: 'Airline and type', reads: ['live.source', 'live.listsAirline', 'live.planType', 'live.aircraftType', 'live.aircraft'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once' },
   'more.example': { shows: 'That it is the example flight', reads: ['live.source'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once' },
   'more.scenario': { shows: 'How the flight is flown', reads: ['live.start'], shape: ['viewModel.scenarioName'], missing: 'hide', pace: 'once' },
@@ -38,9 +38,9 @@ export const always = {
     shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages'], shape: ['stage/linePlace.ts'],
     missing: { says: 'where it was last placed, else the node the stage began with, dim' }, stale: { says: 'it stands at the last reading' }, pace: 'snap',
   },
-  'line.profile': { shows: 'Height of the line', reads: ['live.planFixes', 'live.profile'], shape: ['planProfile.outline', 'planProfile.heightAt'], missing: { says: 'a flat line, nothing ahead' }, pace: 'snap' },
+  'line.profile': { shows: 'Height of the line', reads: ['live.planFixes', 'live.profile'], shape: ['planProfile.outline'], missing: { says: 'a flat line, nothing ahead' }, pace: 'snap' },
   'line.times': {
-    shows: 'Times of the nodes, with Z', reads: ['live.planTakeOff', 'live.planLanding', 'live.planOffBlocks', 'live.planOnBlocks', 'live.figures'], shape: ['planProfile.eventTime'],
+    shows: 'Times of the nodes, with Z', reads: ['live.planTakeOff', 'live.planLanding', 'live.planOffBlocks', 'live.planOnBlocks', 'live.figures'], shape: ['stage/stops.ts'],
     missing: 'hide', pace: 'step',
   },
   'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['ui/lib/plane.ts'], missing: { says: 'the plain drawing' }, pace: 'once' },
@@ -55,7 +55,7 @@ export const always = {
   },
 
   'sim.state': { shows: 'The sim and what it does, under the places while a page is on its way, and in the list of a stage that is not told', reads: ['live.sim', 'live.simLoading', 'live.simMainMenu', 'live.stageReason'], shape: ['viewModel.navFoot'], missing: 'never', pace: 'snap' },
-  'rec.line': { shows: 'What is wrong with the recorder', reads: ['live.recorder', 'live.recorderProblem'], shape: ['viewModel.recorderLine'], missing: 'hide', pace: 'step' },
+  'rec.line': { shows: 'What is wrong with the recorder', reads: ['live.recorder', 'live.recorderProblem'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'more.tracking': { shows: 'What the recorder does, since when, and what begins and ends it: under the apps in More', reads: ['live.recorder', 'live.recorderSavedAt', 'live.interruption', 'live.startedAt', 'live.active'], shape: ['stage/tracking.ts'], missing: 'never', stale: { says: 'when it was read' }, pace: 'open' },
   'set.unread': { shows: "That the settings can't be read", reads: ['live.pluginReasons'], shape: ['stage/settings.ts', 'stage/trouble.ts'], missing: 'hide', pace: 'step' },
   'sim.route': { shows: 'From and to, large, while no sim is connected', reads: ['live.start', 'live.planFrom', 'live.planTo'], shape: ['stage/head.ts'], missing: { says: 'Free flight' }, pace: 'once' },
@@ -70,7 +70,7 @@ export const always = {
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },
   'backup.notice': { shows: 'A failed or damaged backup', reads: ['live.backupNotice'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'update.line': { shows: 'A newer version', reads: ['live.update'], shape: ['update.updateLine'], missing: 'hide', pace: 'step' },
-  'crash.ask': { shows: 'That wayPoint crashed last time', reads: ['live.crashedLastTime', 'live.offer'], shape: ['useReport.useCrashLine'], missing: 'hide', pace: 'step' },
+  'crash.ask': { shows: 'That wayPoint crashed last time', reads: ['live.crashedLastTime', 'live.offer'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'lock.card': { shows: 'Locked, the seconds to wait, the asks that wait', reads: ['lock.locked', 'lock.waitSeconds', 'lock.asksWaiting'], shape: ['pages/around/Lock.tsx'], missing: 'never', pace: 'snap' },
   tips: { shows: 'The line that says what a place is for', reads: ['live.showTips'], shape: ['tips.places'], missing: 'never', pace: 'step' },
   wall: { shows: 'The picture behind the page', reads: ['live.wallpaper', 'live.boxes'], shape: ['wallpaperAircraft.aircraftFor', 'stage/behind.ts'], missing: { says: 'none' }, pace: 'step' },

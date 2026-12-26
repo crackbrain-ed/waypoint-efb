@@ -82,7 +82,7 @@ test('beside the four folders only the start of the page knows them, and the pur
   go('main.tsx');
   assert.ok(reached.has('App.tsx') && reached.size > 60, `${reached.size} files`);
   // Pure helpers, each by its name: there is no second copy.
-  const shared = ['labels', 'profile'].map((name) => `ui/lib/${name}.ts`);
+  const shared = ['ui/lib/profile.ts'];
   assert.deepEqual(shared.filter((way) => !into.some((one) => one.endsWith(` to ${way}`))), [], 'each shared one is still asked for');
   assert.deepEqual(into.filter((way) => !shared.includes(way.split(' to ')[1])).sort(), [
     'App.tsx to pages/LineApp.tsx', 'App.tsx to pages/around/Lock.tsx', 'App.tsx to stage/values.ts', 'App.tsx to wire/actions.ts', 'main.tsx to ui/base/theme.ts', 'main.tsx to wire/keep.ts', 'useLiveState.ts to wire/actions.ts',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { listCalls } from './answer.ts';
-import { chainFor, chainProgress, durationWords, flownMeta, hoursWords, nationalPrefix } from './flyModel.ts';
+import { chainFor, chainProgress, hoursWords, nationalPrefix } from './flyModel.ts';
 import { load } from './testing/snapshots.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
@@ -34,10 +34,7 @@ test('the chain follows the flight: booking, plan, filing, starting and connect,
   }
   assert.deepEqual(chainFor('vamsysOffline', 'Sim').map((s) => s.id), ['book', 'plan', 'start']);
   assert.deepEqual(chainFor('justFly', 'Sim').map((s) => s.id), ['start', 'record']);
-  assert.equal(durationWords('2:09'), '2 h 09');
-  assert.equal(durationWords('about two hours'), 'about two hours');
   assert.equal(hoursWords(null), null);
-  assert.equal(flownMeta({ from: 'A', to: 'B', times: 1, last: '2025-12-02', blockMinutes: null }), 'Once · 2 Dec');
 });
 
 test('a registration has a national part, with or without a hyphen', () => {

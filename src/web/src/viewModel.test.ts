@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Interruption, Snapshot, StageId, Value } from './state.ts';
 import {
   closingBanner,
-  altitudeText, ask, banners, cantTell, durationText, formatAge, formatTime, navFoot, positionText, recorderLine, stageRail, staleWords,
+  altitudeText, ask, banners, cantTell, durationText, formatAge, formatTime, navFoot, positionText, stageRail, staleWords,
   verticalSpeedText, windText, stageName } from './viewModel.ts';
 
 const now = '2026-01-10T11:00:00+00:00';
@@ -123,10 +123,6 @@ test('sim foot and recorder line', () => {
   assert.deepEqual([sim({ flightLoaded: false, mainMenu: true }).state, sim({ mainMenu: true }).status], ['Main menu', 'idle']);
   assert.equal(sim({ state: 'noData' }).status, 'stale');
   assert.equal(navFoot(snapshot({ sim: { ...snapshot().sim, state: 'paused' } })).state, 'Paused');
-  assert.equal(recorderLine(snapshot()), 'Tracking · saved just now');
-  assert.equal(recorderLine(snapshot({ recorder: { state: 'waiting', lastSavedAt: '2026-01-10T10:46:00Z', problem: null } })),
-    'Waiting for sim data · saved to 10:46Z');
-  assert.equal(recorderLine(snapshot({ recorder: { state: 'failed', lastSavedAt: null, problem: null } })), 'Not saving');
 });
 
 test('at most two banners', () => {
@@ -152,7 +148,7 @@ test('no dash or minus sign in any text', () => {
   const samples = [snapshot(), off(), interrupted({ recordingSince: now, onEnd: 'newFlight' })];
   samples[0].values = { altitude: ok(-20), pressureAltitude: ok(-20), verticalSpeed: ok(-900), fuel: ok(5000), heading: ok(-10) };
   const text = JSON.stringify(samples.map((s) => [
-    stageRail(s).map((e) => [e.name, e.fact]), navFoot(s), recorderLine(s), banners(s, true), ask(s), cantTell(s),
+    stageRail(s).map((e) => [e.name, e.fact]), navFoot(s), banners(s, true), ask(s), cantTell(s),
   ]));
   assert.doesNotMatch(text, /[–—−]| - |-\d/);
 });

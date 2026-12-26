@@ -1,13 +1,6 @@
 // A small world outline for the globe and the events map: the continents drawn coarsely by hand, longitude and latitude in whole and
 // half degrees, on a plain equirectangular grid. No tiles and no map data from anywhere: it only places the dots.
 
-/** The map's frame: longitude -180..180 and latitude TOP..BOTTOM, one unit a degree. */
-export const MAP_TOP = 80;
-export const MAP_BOTTOM = -56;
-export const MAP_WIDTH = 360;
-export const MAP_HEIGHT = MAP_TOP - MAP_BOTTOM;
-
-export const project = (lat: number, lon: number) => ({ x: lon + 180, y: MAP_TOP - lat });
 
 /** Each outline as longitude, latitude, longitude, latitude: the only land there is, for the flat map and for the globe. */
 export const outlines: readonly (readonly number[])[] = [
@@ -74,31 +67,3 @@ export const outlines: readonly (readonly number[])[] = [
   [172.7, -40.5, 174.3, -41.8, 171, -44.5, 169, -46.6, 166.5, -46, 168, -44],
 ];
 
-/** The land as SVG path data, in the map's units. */
-export const landPath = outlines.map((ring) => {
-  const points: string[] = [];
-  for (let i = 0; i < ring.length; i += 2) {
-    const { x, y } = project(ring[i + 1], ring[i]);
-    points.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
-  }
-  return `M${points.join('L')}Z`;
-}).join('');
-
-/** The part of the map that shows the points, with a margin, never smaller than a sixth of the world. */
-export function frameFor(points: { x: number; y: number }[]): { x: number; y: number; w: number; h: number } {
-  const whole = { x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT };
-  if (points.length === 0) return whole;
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  // The world's aspect, 360 by 136, kept.
-  const ratio = MAP_WIDTH / MAP_HEIGHT;
-  let w = Math.max(maxX - minX + 40, 120);
-  let h = Math.max(maxY - minY + 20, w / ratio);
-  w = Math.max(w, h * ratio);
-  h = w / ratio;
-  if (w >= MAP_WIDTH) return whole;
-  const x = Math.min(Math.max((minX + maxX) / 2 - w / 2, 0), MAP_WIDTH - w);
-  const y = Math.min(Math.max((minY + maxY) / 2 - h / 2, 0), MAP_HEIGHT - h);
-  return { x, y, w, h };
-}

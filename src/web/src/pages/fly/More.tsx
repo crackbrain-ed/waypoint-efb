@@ -1,6 +1,6 @@
 // "More": what is one press away around a flight, on every page. A quiet press at the end of the head, and on a phone the last entry of the
 // bar at the bottom, which opens a sheet. It changes nothing by itself: the two ways out of the flight ask first (around/Dialogs.tsx).
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PlacesContext } from '../../places.ts';
 import { countdownOf, moreOf, type Ending, type List, type More } from '../../stage/dialogs.ts';
 import { stageModel } from '../../stage/model.ts';

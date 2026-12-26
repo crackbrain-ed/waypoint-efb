@@ -10,7 +10,7 @@ import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields, type StartDraft,
 } from '../startFields.ts';
-import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, OfferedAircraft, ProfilesView, Snapshot } from '../state.ts';
+import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines, hints } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
 import { scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';

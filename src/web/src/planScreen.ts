@@ -1,7 +1,7 @@
 // What the plan says against the flight as it was typed and against the filing, and its waypoints as rows.
-import type { AheadItem, Section } from './flightScreen.ts';
-import type { Network, RoutePlace, Snapshot } from './state.ts';
-import { altitudeText, formatNumber, formatTime, hasPlan, isAirline, networkOf } from './viewModel.ts';
+import type { Section } from './flightScreen.ts';
+import type { Network, Snapshot } from './state.ts';
+import { formatNumber, formatTime, hasPlan, isAirline, networkOf } from './viewModel.ts';
 
 const side = (label: string, icon: string, code: string) => ({ label, icon, code });
 
@@ -68,9 +68,3 @@ function filingSection(s: Snapshot): Section | null {
 /** One at a time: the plan before the filing. */
 export const overFlight = (s: Snapshot): Section | null => (hasPlan(s.flight?.start?.scenario) ? differ(s) ?? filingSection(s) : null);
 
-export const fixItems = (place: RoutePlace): AheadItem[] => place.upcoming.map((fix) => ({
-  icon: fix.ident === 'TOC' ? 'stage-cruise' : fix.ident === 'TOD' ? 'stage-descent' : 'waypoint',
-  name: fix.ident === 'TOC' ? 'Top of climb' : fix.ident === 'TOD' ? 'Top of descent' : fix.ident,
-  note: fix.altitudeFt === null ? 'On the plan route' : `Plan ${altitudeText(fix.altitudeFt, fix.altitudeFt)!.text}`,
-  when: `${formatNumber(fix.distanceNm)} nm`, min: fix.minutes === null ? undefined : `${Math.round(fix.minutes)} min`,
-}));

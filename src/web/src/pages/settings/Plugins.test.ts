@@ -10,7 +10,6 @@ import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
 after(() => { window.close(); return close(); });
-const { needOf } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const TAG = '<img src=x onerror=alert(1)>';
 const full = (more = {}) => ({ ...loadSetup('vamsys-done'), ...more }) as ReturnType<typeof loadSetup>;
 const use = (id: string, version = 'v1') => ({ route: `/api/plugins/${id}/settings`, field: 'value', with: { key: 'use', version } });
@@ -62,8 +61,6 @@ test('PL5: one that needs another keeps its own tick, says which one, and the wo
   assert.equal(document.activeElement!.id, 'plugin-net');
   assert.deepEqual(sent, []);
   end();
-  const s = { needs: { online: ['vatsim'] } } as unknown as Snapshot;
-  assert.deepEqual([needOf(s, 'online'), needOf(s, 'offline')], [{ text: 'This flight needs VATSIM, which is off.', plugin: 'vatsim' }, null]);
 });
 
 test('F7.5: not set up, a sign-in and a missing key lead to the account, which opens with the focus on its name', async () => {

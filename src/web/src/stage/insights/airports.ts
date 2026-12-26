@@ -214,4 +214,3 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
     },
   };
 }
-export type OneAirportPage = NonNullable<ReturnType<typeof airportOf>>;

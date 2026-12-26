@@ -1,12 +1,17 @@
 // What the page of the events says, by itself: every state of both lists against today's words, what counts for a flight, and the words of the link.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { airlineState, eventsStates, pressWords, type EventsAt, type EventsFlight, type EventsView } from '../events.ts';
+import { airlineState, eventsStates, type EventsAt, type EventsFlight, type EventsView } from '../events.ts';
 import type { Snapshot } from '../state.ts';
 import { CHOSEN, eventsView, flying, net, own } from '../testing/eventsViews.ts';
 import { before } from '../testing/beforeViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
+
+/** What each press says. */
+const pressWords = {
+  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
+};
 import { learn } from '../tools.ts';
 import { eventsPage, flightNow, footEvents, goesTo, linkOf, linkWords, whenOf, type EventsTold } from './events.ts';
 

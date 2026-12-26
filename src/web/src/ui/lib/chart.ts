@@ -69,14 +69,3 @@ export function freeRoom(width: number): (at: Point & { anchor?: string; strong?
   };
 }
 
-/**
- * Latitude and longitude as they are, to the same scale both ways, fitted into the box. Longitudes are taken the short
- * way round from `home`, so a route over the 180 degree line does not cross the whole map.
- */
-export function project(places: { lat: number; lon: number }[], home: number): Point[] {
-  const flat = places.map((p) => ({ lon: home + ((((p.lon - home) % 360) + 540) % 360) - 180, lat: p.lat }));
-  const lons = flat.map((p) => p.lon), lats = flat.map((p) => p.lat);
-  const [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
-  const scale = 90 / Math.max(east - west, north - south, 1e-9);
-  return flat.map((p) => ({ x: 50 + (p.lon - (west + east) / 2) * scale, y: 50 - (p.lat - (south + north) / 2) * scale }));
-}

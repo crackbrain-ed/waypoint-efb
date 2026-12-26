@@ -1,7 +1,6 @@
 // The step a flight is at before it moves, and every ask of it later: one sentence, the presses, how the step stands, and the small steps
 // of what wayPoint does, by the core's own states. It asks nothing and counts nothing: only the time at work follows the snapshot's now.
 import { askQueue, isStartAsk, type AskItem } from '../asks.ts';
-import { stepOfAsk } from '../dispatchRun.ts';
 import { screenStage, simAsk } from '../flightScreen.ts';
 import { chainProgress, type ChainId, type ChainStep } from '../flyModel.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
@@ -225,4 +224,3 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
 export const words: Record<StopId, string> = { book: 'Booking', plan: 'Planning', file: 'Filing', start: 'Starting', connect: 'Connecting' };
 /** For the press map: every press of a step, once. */
 export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step, ...(step.also ?? [])].flatMap((x) => [x.filled, x.quiet, ...x.ways]).filter((p) => p !== null) : []);
-export const askStop = (s: Snapshot, item: AskItem) => stepOfAsk(item, live.start(s)?.scenario);

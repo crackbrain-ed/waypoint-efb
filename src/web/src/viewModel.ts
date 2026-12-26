@@ -29,14 +29,6 @@ function parts(iso: string, timeZone: string): { day: number; month: number; wee
   return { day, month, weekday: new Date(Date.UTC(year, month, day)).getUTCDay(), time: `${found.hour}:${found.minute}` };
 }
 
-/** "Monday 14 Dec", in the zone given. */
-export function headerDate(iso: string, timeZone: string): string {
-  const d = parts(iso, timeZone);
-  return `${weekdays[d.weekday]} ${d.day} ${months[d.month]}`;
-}
-
-export const localTime = (iso: string, timeZone: string) => `${parts(iso, timeZone).time} local`;
-
 /** "Monday 14 December", in UTC. */
 export function longDate(iso: string): string {
   const d = parts(iso, 'UTC');
@@ -191,14 +183,6 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
   return { name, state: 'Running', icon: null, status: 'ok' };
-}
-
-export function recorderLine(s: Snapshot): string | null {
-  const { state, lastSavedAt } = s.recorder;
-  if (state === 'failed') return 'Not saving';
-  if (state === 'recording') return lastSavedAt ? `Tracking · saved ${formatAge(lastSavedAt, s.now)}` : 'Tracking';
-  if (state === 'waiting') return lastSavedAt ? `Waiting for sim data · saved to ${formatTime(lastSavedAt)}` : 'Waiting for sim data';
-  return null;
 }
 
 export interface BannerText {
@@ -356,26 +340,6 @@ export function appBanner(
   };
 }
 
-/**
- * A page's two lines. A countdown is first; the closing line that can no longer be stopped is last, and always has a
- * place. What the page was told shares the rest with what the snapshot says.
- */
-export function pageBanners(
-  told: BannerText[], s: Snapshot | null, socketLost: boolean, onFlight: boolean, keep: (round: number) => void, leave: Leave,
-  app: BannerText | null = null, stop: Leave | null = null,
-): BannerText[] {
-  // On the flight's own page vPilot's countdown is in the action bar.
-  const connecting = stop && !onFlight ? vpilotBanner(s, socketLost, stop) : null;
-  const other = countdownBanner(s, socketLost, keep, leave);
-  const others = [...(connecting && other ? [connecting] : []), ...told, ...banners(s, socketLost, onFlight)];
-  const countdown = other ?? connecting;
-  // The notice of an app always has one of the two places: it is a question only this line can answer.
-  if (countdown) return [countdown, ...(app ? [app] : others.slice(0, 1))];
-  const closing = closingBanner(s, socketLost, keep);
-  if (app) return closing ? [app, closing] : [...others.slice(0, 1), app];
-  return closing ? [...others.slice(0, 1), closing] : others.slice(0, 2);
-}
-
 export interface Ask {
   title: string;
   /** Everything End as incomplete drops or keeps, one sentence each. */
@@ -448,7 +412,6 @@ export const isOnline = (id: string | null | undefined) => scenarioOf(id)?.onlin
 
 /** What the first switch says; the second says the network or offline, which a free flight has not. */
 export type FlightKind = 'airline' | 'planned' | 'free';
-export const flightKinds: FlightKind[] = ['airline', 'planned', 'free'];
 
 /** The first choice's words. The pass says the same ones, before and after Dispatch. */
 export const kindName = (kind: FlightKind): string => (kind === 'free' ? 'Free flight' : nameOf(kind === 'airline' ? 'airline' : 'planner'));
@@ -457,7 +420,6 @@ export function kindNameOf(id: string): string {
   const who = way?.airline ?? way?.planner;
   return who ? toolOf(who).name : kindName(switchesOf(id).kind);
 }
-export const kindIcons: Record<FlightKind, string> = { airline: 'ticket', planned: 'file', free: 'plane' };
 
 export function scenarioFor(kind: FlightKind, online: boolean): ScenarioId {
   return kind === 'free' ? 'justFly' : scenarioTable.find((s) => s.airline === (kind === 'airline') && s.hasPlan && s.online === online)!.id;

@@ -15,21 +15,6 @@ export const scenarios = [
   { id: 'justFly', icon: 'plane', who: 'Nothing planned. wayPoint tracks the flight.', needs: 'Needs nothing' },
 ];
 
-const stepNames: Record<StepId, string> = { scenarios: 'Your scenarios', found: 'Found on this PC', identifiers: 'Your identifiers', pin: 'Protect with a PIN' };
-
-/** Only the steps built for these picks are counted. */
-export const steps = (picked: string[]): { id: StepId; name: string }[] =>
-  (['scenarios', 'found', 'identifiers', 'pin'] as StepId[])
-    .filter((id) => id !== 'identifiers' || picked.some(hasPlan))
-    .map((id) => ({ id, name: stepNames[id] }));
-
-export function stepCount(picked: string[], current: StepId): { count: string; next: string | null } {
-  const all = steps(picked);
-  const i = all.findIndex((s) => s.id === current);
-  const next = all[i + 1];
-  return { count: `Step ${i + 1} of ${all.length}`, next: next ? `· Next: ${next.name}` : null };
-}
-
 export const madeText = (at: string) => `${shortDate(at)} ${formatTime(at)}`;
 
 /** What the planner last answered for the saved identifier: the proof that it is the right one. */
@@ -40,12 +25,6 @@ export function proofLine(view: SetupView): { ok: boolean; text: string } | null
 }
 
 const countWords = ['', 'one', 'two', 'three', 'four'];
-
-/** "for X", "for both scenarios you picked", "for all three scenarios you picked". */
-export function forWhom(using: string[]): string {
-  return using.length === 1 ? `for ${scenarioName(using[0])}`
-    : using.length === 2 ? 'for both scenarios you picked' : `for all ${countWords[using.length] ?? using.length} scenarios you picked`;
-}
 
 /** "X will", "Both scenarios will", "All three scenarios will". */
 export function waitingWords(using: string[]): string {
@@ -102,15 +81,6 @@ export function doneRows(view: SetupView): DoneRow[] {
     rows.push({ key: 'loading', icon, tint, title: 'Fuel and boarding', meta: `${name} with ${toolOf(handling).name}, the one loader found`, change: null });
   }
   return rows;
-}
-
-export const featuredName = (view: SetupView) => scenarioName(view.scenarios[0] ?? 'justFly');
-
-export const simbriefRow = (view: SetupView) => identifierRow(view.simbrief);
-
-export function identifierRow(saved: SetupView['simbrief']): { status: string; icon: string | null; state: string } {
-  if (saved === 'saved') return { status: 'ok', icon: null, state: 'Saved' };
-  return { status: 'needs-you', icon: 'hand', state: 'Not added yet' };
 }
 
 /** The host of a saved airline address; the raw text when it cannot be read, so a page never throws on it. */

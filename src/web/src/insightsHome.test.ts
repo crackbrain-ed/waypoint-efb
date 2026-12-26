@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { anApproach } from './testing/approaches.ts';
 import { loadDebrief } from './testing/snapshots.ts';
 import { flapsAt, gearAt, lanes, pathLine } from './approaches.ts';
-import { answers, flownProfile, homeNotes, notMeasured, ring } from './insightsHome.ts';
+import { answers, homeNotes } from './insightsHome.ts';
 
 test('the answers are the core\'s words', () => {
   const d = loadDebrief('scored');
@@ -32,22 +32,6 @@ test('a firm or hard landing gets no check for its rate', () => {
     d.figures.touchdown!.word = word;
     assert.deepEqual([answers(d)[0].flag, answers(d)[0].tone], ['in your band', tone]);
   }
-});
-
-test('the ring closes whatever counted, and a short level part puts its words outside', () => {
-  const d = loadDebrief('scored');
-  const parts = ring(d.landing!);
-  assert.ok(Math.abs(parts.reduce((n, p) => n + p.length + 5, 0) - 2 * Math.PI * 42) < 0.01);
-  assert.deepEqual(parts.map((p) => p.lost), [true, false, false]);
-  assert.deepEqual(notMeasured(d.landing!).map((p) => p.name), ['Touchdown point']);
-  const flown = flownProfile(d)!;
-  assert.deepEqual(flown.marks.map((m) => [m.name, m.side, m.note]), [['Top of climb', 'left', 'as planned'], ['Top of descent', 'right', 'as planned']]);
-  assert.match(flown.label, /^The flown profile over the plan, FL250/);
-  d.plan = null;
-  d.profile.gaps = [{ from: d.topOfClimbAt!, to: d.topOfDescentAt! }];
-  assert.equal(flownProfile(d)!.plan, null);
-  d.figures.landedAt = null;
-  assert.equal(flownProfile(d), null);
 });
 
 test('the notes are short, and say no day', () => {

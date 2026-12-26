@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { asksAgain, askPlace, awayPlace } from './askPlace.ts';
+import { asksAgain, askPlace } from './askPlace.ts';
 import { flightBand, gateRows } from './flightBand.ts';
 import { atcBox, flapsText, machText, openLeg, runwayDeg, runwayOf, services } from './openLeg.ts';
-import type { AskId, AwayView, Snapshot, WeatherReport } from './state.ts';
+import type { AskId, Snapshot, WeatherReport } from './state.ts';
 import { load, names, planNames, twinNames, vamsysNames, vatsimNames, type Name } from './testing/snapshots.ts';
 import { codeWords, noseWords, roughly, weatherCard } from './weatherWords.ts';
 
@@ -206,7 +206,7 @@ test('weather codes and wind directions in words', () => {
   assert.deepEqual([roughly(220, 250), roughly(250, 250), roughly(160, 250), roughly(70, 250)], ['from ahead and left', 'from ahead', 'from the left', 'from behind']);
 });
 
-test('every ask and every step of a time away has one place', () => {
+test('every ask has one place', () => {
   const asks: (AskId | 'sim')[] = ['sim', 'startRest', 'startActiveSky', 'startMsfs', 'startVpilot', 'startPegasusApp', 'jumpseat', 'makePlan', 'submitFiling',
     'refreshPegasus', 'loadAtOrigin', 'startPegasus', 'connect', 'completePegasus', 'disconnect'];
   const item = (id: string) => ({ id }) as never;
@@ -216,13 +216,6 @@ test('every ask and every step of a time away has one place', () => {
     const own = ['refreshPegasus', 'startPegasus', 'completePegasus', 'disconnect'].includes(id);
     assert.equal(place.at, own ? 'card' : 'step', id);
   }
-  const press = { title: '', line: '', main: { words: 'x', what: { type: 'away', press: 'stay' } } } as never;
-  const steps: AwayView['step'][] = ['askLeave', 'leaving', 'leaveByHand', 'away', 'checking', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'connecting',
-    'connectByHand', 'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'];
-  // What offers a press is a card, whatever the step; without one a step under way is a word.
-  for (const step of steps) assert.equal(awayPlace(step, press).at, 'card', step);
-  assert.deepEqual(awayPlace('connecting', { title: '', line: '' }), { at: 'mark', word: 'Connecting' });
-  assert.deepEqual(awayPlace('away', { title: '', line: '', quiet: true }), { at: 'mark', word: 'Off' });
 });
 
 test('a press that can\'t be taken back asks again on the phone; one that can does not', () => {

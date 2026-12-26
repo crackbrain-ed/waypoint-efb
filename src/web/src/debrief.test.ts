@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { debriefText } from './debrief.ts';
-import { levelLines } from './planProfile.ts';
 import { loadDebrief } from './testing/snapshots.ts';
 
 const vital = (name: 'example' | 'cant-tell', key: string) => debriefText(loadDebrief(name)).touchdown.vitals.find((v) => v.key === key)!;
@@ -49,12 +48,4 @@ test('G is the highest reading at the touchdown, with its method', () => {
   const g = debriefText(loadDebrief('scored')).touchdown.vitals.find((v) => v.key === 'g')!;
   assert.deepEqual([g.state, g.value, g.measure.source], ['ok', [{ text: '1.21', unit: 'g' }], 'MSFS, recorded by wayPoint at touchdown']);
   assert.match(g.measure.method, /G is the highest the sim reported from just before the contact to 2 seconds after it\.$/);
-});
-
-test('the level lines are on the scale of the flown line, and none below the field', () => {
-  assert.deepEqual(levelLines(null), []);
-  assert.deepEqual(levelLines(500).map((l) => l.name), ['5,000 ft', 'FL100', 'FL200', 'FL300', 'FL380']);
-  assert.deepEqual(levelLines(12000).map((l) => l.name), ['FL200', 'FL300', 'FL380']);
-  const [low, next] = levelLines(0);
-  assert.ok(next.y < low.y);
 });

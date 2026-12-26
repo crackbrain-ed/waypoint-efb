@@ -47,9 +47,6 @@ export function shortDate(iso: string): string {
   return `${d.day} ${months[d.month]}`;
 }
 
-/** An angle's size to one decimal, without a sign: the direction is said in words. */
-export const angleText = (degrees: number) => Math.abs(degrees).toFixed(1);
-
 export function formatNumber(value: number): string {
   return Math.abs(Math.round(value)).toLocaleString('en-US');
 }

@@ -1,6 +1,5 @@
 // A flight whose stage nobody can tell: the sim is not connected, has no flight, or the aircraft does not say. The line stays with what was
 // seen, and the aircraft stands where it was last placed, dim. Nothing of now is made up.
-import { screenStage } from '../flightScreen.ts';
 import type { Snapshot } from '../state.ts';
 import { cantTellReason } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';

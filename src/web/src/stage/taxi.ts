@@ -10,7 +10,7 @@ import { drawingOf } from './drawing.ts';
 import { taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
-import { flaps, from, measured, ofPlan, planKilos, planRow, pointsAhead, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
 import { groundSpeed, windOnGround, type Page, type StageValue } from './values.ts';
 

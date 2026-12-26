@@ -109,9 +109,9 @@ test('risk 12: the way for the fields of the state is no wider than that', () =>
 
 /** The files beside the four folders, and how often each has a product's word outside its comments. One that is not here has none. */
 const old: Record<string, number> = {
-  'answer.ts': 21, 'asks.ts': 1, 'away.ts': 21, 'dispatchRun.ts': 3, 'events.ts': 17, 'flyModel.ts': 16, 'insights.ts': 1, 'jumpseat.ts': 29,
-  'oldNames.ts': 25, 'onThePc.ts': 1, 'openLeg.ts': 5, 'planScreen.ts': 7, 'pluginNotes.ts': 13, 'reading.ts': 10, 'setup.ts': 12,
-  'startFields.ts': 1, 'state.ts': 31, 'ticket.ts': 11, 'tips.ts': 13, 'twin.ts': 8, 'useFly.ts': 28, 'vatsimId.ts': 3, 'viewModel.ts': 18,
+  'answer.ts': 21, 'asks.ts': 1, 'away.ts': 21, 'dispatchRun.ts': 3, 'events.ts': 15, 'flyModel.ts': 16, 'insights.ts': 1, 'jumpseat.ts': 29,
+  'oldNames.ts': 25, 'onThePc.ts': 1, 'openLeg.ts': 5, 'planScreen.ts': 7, 'pluginNotes.ts': 13, 'reading.ts': 10, 'setup.ts': 9,
+  'state.ts': 31, 'ticket.ts': 11, 'tips.ts': 12, 'twin.ts': 8, 'useFly.ts': 28, 'vatsimId.ts': 3, 'viewModel.ts': 17,
 };
 const counted = (text: string) => hits(withoutComments(text)).length;
 const risen = (files: Files) => files.map(([path, text]) => ({ path, now: counted(text), was: old[path] ?? 0 })).filter(({ now, was }) => now > was)

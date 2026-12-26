@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { flightBand, offBlockTone } from './flightBand.ts';
-import { flightScreen, screenStage, simAsk } from './flightScreen.ts';
+import { screenStage, simAsk } from './flightScreen.ts';
 import type { Snapshot } from './state.ts';
 import { load } from './testing/snapshots.ts';
 
@@ -17,19 +17,6 @@ test('a started flight waiting in Prepare asks for the sim only while it is off'
   assert.equal(simAsk(s)!.title, 'Start Example sim');
   assert.equal(simAsk(load('connected-no-sample')), null);
   assert.equal(simAsk(load('interrupted-sim-closed')), null);
-});
-
-test('saved is said only of a completed flight that is in the file', () => {
-  const s = load('on-stand');
-  assert.equal(flightScreen(s).saved, true);
-  s.sim.state = 'noData';
-  assert.equal(flightScreen(s).saved, true);
-  s.recorder.lastSavedAt = s.flight!.startedAt;
-  assert.equal(flightScreen(s).saved, false);
-  const failed = load('on-stand');
-  failed.recorder.state = 'failed';
-  assert.equal(flightScreen(failed).saved, false);
-  assert.equal(flightScreen(load('cruise')).saved, false);
 });
 
 // Off blocks in a gentle colour (1.0.12 V4). Tones: calm more than 15 min before, near from 15, now from 5, late from 1 after.

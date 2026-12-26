@@ -13,9 +13,6 @@ export const LEVEL = ['M-15.5 -2.2H7C11.4 -2.2 14.6 -1.2 16 0.5 14.8 2.2 11.5 2.
 /** How long it is, and how far its wheels are under its origin. */
 export const GENERAL_LENGTH = 34, GENERAL_WHEELS = 6.6;
 
-/** The drawings from above lie with the nose to the right: turned, it points up. They have no gear. */
-export const noseUp = (scale: number) => ['rotate(-90)', `scale(${+scale.toFixed(4)})`].join(' ');
-
 /** The inside of a shipped drawing, with its gear or without, and its lowest point in drawing units. Seen a little from
  *  below, the near engine of some hangs under the wheels, by a pixel or two at most. */
 export function shapeOf(drawing: string, gear: boolean): { markup: string; lowest: number } {

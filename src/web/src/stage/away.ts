@@ -6,7 +6,6 @@ import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StepState } from './activity.ts';
-import type { Copy } from './asks.ts';
 import { fresh } from './atc.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
 import type { StageAsk } from './dispatch.ts';

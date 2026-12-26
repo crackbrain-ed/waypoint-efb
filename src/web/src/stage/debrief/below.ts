@@ -1,7 +1,7 @@
 // What stands under the line of a debrief, from its scores to its fuel: today's sections, sentences and figures as plain data. The verdicts
 // and the points are the core's. What was not recorded says so, and is never 0.
 import { debriefText } from '../../debrief.ts';
-import type { Measure, Vital } from '../../flightScreen.ts';
+import type { Vital } from '../../flightScreen.ts';
 import { MUTE_LABELS } from '../../insights.ts';
 import { NO_RUNWAY, PARTS, planNodes } from '../../insightsHome.ts';
 import { fieldAltitude, levels, probeAt } from '../../planProfile.ts';
@@ -9,9 +9,9 @@ import { compareButton, summaryFacts } from '../../realFlight.ts';
 import { firstFlight, noteText, PART_NAMES, scorePanel, touchdownSay, verdicts } from '../../score.ts';
 import type { Debrief, MuteTopic, Score } from '../../state.ts';
 import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
-import { altitudeText, durationText, formatNumber, formatTime, windText } from '../../wire/format.ts';
+import { altitudeText, formatNumber, formatTime, windText } from '../../wire/format.ts';
 import { say } from '../../wire/names.ts';
-import type { Below, Fact, How, NoteView, PathView, RealView, ScoreView } from './rows.ts';
+import type { Below, Fact, NoteView, PathView, RealView, ScoreView } from './rows.ts';
 
 /** The headings and the words around them. */
 export const headings = {

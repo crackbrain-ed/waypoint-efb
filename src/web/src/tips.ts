@@ -19,9 +19,6 @@ export const flyLines: Record<FlightKind, string> = {
   airline: 'Choose how you fly, pick the flight, press Dispatch.', planned: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
 };
 
-/** The airline's line while the pilot books. */
-export const bookLine = 'Choose how you fly, press Dispatch, book in vAMSYS.';
-
 /** One muted line on a step. Hidden while Show tips is off. */
 export const hints = {
   routes: 'Press one to fill in From and To.',

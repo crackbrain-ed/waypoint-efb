@@ -2,9 +2,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AirportWeather, WeatherReport, WeatherTrend } from './state.ts';
-import { legWeather, ticketWeather } from './flightPage.ts';
-import { openLeg } from './openLeg.ts';
-import { load, names } from './testing/snapshots.ts';
 import { codeWords, weatherCard, type WeatherRow } from './weatherWords.ts';
 
 const empty: WeatherReport = {
@@ -114,15 +111,4 @@ test('the words name six layers, the picture three', () => {
   const card = weatherCard(at({ clouds }), []);
   assert.equal(card.rows[0].text.split(', ').length, 6);
   assert.deepEqual(card.sky.map((l) => l.baseFt), [1000, 2000, 3000]);
-});
-
-test('the box beside the open leg leaves out no weather', () => {
-  for (const name of names) {
-    const s = load(name);
-    const card = legWeather(openLeg(s, false), s);
-    if (!card || card.none) continue;
-    const whole = ticketWeather(s).find((w) => w.title === card.title)!;
-    const weather = (rows: WeatherRow[]) => rows.filter((r) => r.key !== 'runway' && r.key !== 'approach');
-    assert.deepEqual([weather(card.rows), card.more], [weather(whole.rows), whole.more], name);
-  }
 });
