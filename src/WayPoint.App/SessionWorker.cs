@@ -826,8 +826,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => WithPlans((s, now) => s.Debrief(id, now));
 
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
+    /// <param name="book">The press was "Book it for me", and no other that opens the page.</param>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id, bool book = false) => Command((s, now) =>
     {
+        if (book && s.BookForMe(id, EndBookingJob, now) is not CommandResult.Ok and var refused) return refused;
         var (result, address) = s.OpenPlanPage(id);
         if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow(), show: true))
             _plans?.Opener.Open(address);
@@ -849,6 +851,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public Task<(CommandResult Result, Snapshot Snapshot)> PlanReadAsync(string id, ReadReason reason) => Command((s, now) =>
     {
         // "I've booked it", "I've generated it" with the planner switched off: nothing is read, and the flight goes on without the plan.
+        if (reason == ReadReason.MadeThePlan) SaidBooked(s, id, now);
         if (s.PlannerOff(id)) return s.DoneAsk(id, AskId.MakePlan, now);
         var (result, ticket) = s.PlanRead(id, reason);
         if (ticket is null || _plans is null) return result;

@@ -22,7 +22,7 @@ const asked = ['countdown', 'held', 'closing'];
 const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
 
 export const flight = {
-  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'open' }) },
+  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight, book }: Flight & { book?: true }) => postPlan(flight, { type: 'open', book }) },
   'dis.browser': { ...ofFlight, on: 'Link "Use my browser instead"', does: "the planner's page in the pilot's browser", opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'browser' }) },
   'dis.read': { ...ofFlight, on: 'Button "I\'ve generated it", "I\'ve booked it", "Read plan again"', does: 'the one read of the plan', works: 'act.read', send: ({ flight }: Flight) => postPlan(flight, { type: 'read' }) },
   'dis.usePlan': { ...ofFlight, on: 'Button "Use this plan"', does: 'take the plan found', send: ({ flight, requestId }: Flight & { requestId: string }) => postPlan(flight, { type: 'usePlan', requestId }) },

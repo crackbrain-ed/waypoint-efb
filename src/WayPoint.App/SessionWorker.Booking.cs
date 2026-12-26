@@ -101,13 +101,25 @@ public sealed partial class SessionWorker
         return result;
     });
 
-    /// <summary>"No booking there": the job ends and what it still says is not heard, then the open press ends. The next job looks before it books.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> NoBookingThereAsync(string id, DateTimeOffset? press) => Command((s, now) => s.NoBookingThere(id, press, () =>
+    /// <summary>The job in the window ends, and nothing it still says is heard.</summary>
+    private void EndBookingJob()
     {
         if (_bookingTold is { } told) told.Over = true;
         (_bookingJob, _bookingYes, _bookingTold) = (null, null, null);
         _plans?.Booking?.Stop();
-    }, now));
+    }
+
+    /// <summary>"I've booked it": from here on only "Book it for me" makes wayPoint book. A window the pilot books in stays.</summary>
+    private void SaidBooked(FlightSession session, string id, DateTimeOffset now) => session.SaidBooked(id, () =>
+    {
+        if (_bookingJob is { ByHand: false }) EndBookingJob();
+    }, now);
+
+    /// <summary>The same where the planner can't be asked now: what the pilot said stands all the same.</summary>
+    public Task<bool> SaidBookedAsync(string id) => Command((s, now) => { SaidBooked(s, id, now); return true; });
+
+    /// <summary>"No booking there": the job ends and what it still says is not heard, then the open press ends. The next job looks before it books.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> NoBookingThereAsync(string id, DateTimeOffset? press) => Command((s, now) => s.NoBookingThere(id, press, EndBookingJob, now));
 
     /// <summary>A job ends once its flight no longer wants it, the airline's address changed, or wayPoint may not book any more.</summary>
     private void BookingJobs()

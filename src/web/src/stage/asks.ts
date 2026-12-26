@@ -57,14 +57,16 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   return [
     ...copy('From', live.from(s)?.value), ...copy('To', live.to(s)?.value), ...copy('Reg', live.registration(s)?.value), ...copy('Type', live.aircraftType(s)?.value),
     ...(off ? copy('Departure', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
-    ...(ask.window === 'stopped' && !ask.mayBeBooked && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
+    ...(ask.window === 'stopped' && !ask.mayBeBooked && !notThere({ s, ask }) && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
   ];
 }
 
+/** The core's own word for the one button that makes wayPoint book. */
+const BOOK = 'Book it for me';
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
-  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external'), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;
@@ -182,21 +184,28 @@ export function unpressed(line: string, label: string | undefined): string {
   return names.some((n) => small.startsWith(n)) ? small : said;
 }
 
+/** The states at which the core says of a plan that is not there, over where its window stands: made in the pilot's own browser, or booked by the pilot. */
+const PILOTS = { plan: ['inBrowser', 'noRuntime'], book: ['yours', 'closed', 'noRuntime', 'limited'] };
+/** The plan was looked for and is not there: the title says so, and the line why. At any other state the line says how that stands, and with an open press what became of it. */
+export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
+  ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && (isAirline(scenario(s)) ? !!ask.mayBeBooked && PILOTS.book.includes(ask.activity.at) : PILOTS.plan.includes(ask.activity.at))));
+
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label);
+  if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
   if (ask.amber) return { text: `Parking brake released. ${line}` };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (ask.window || ask.activity || ask.said) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
-/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked. */
+/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked, or where a look found no booking. */
 export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
-  (ask.id === 'makePlan' && !ask.openPress && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+  (ask.id === 'makePlan' && !ask.openPress && ask.activity?.at !== 'cantTell' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];

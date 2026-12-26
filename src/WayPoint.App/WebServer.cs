@@ -328,7 +328,8 @@ public static class WebServer
                 ? Failure(503, "store-unavailable", "wayPoint can't read the flight file.")
                 : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/plan/open", async (string id, HttpRequest request) =>
+            Answer(await worker.OpenPlanPageAsync(id, (await Body<PlanOpenBody>(request))?.Book == true))).WithMetadata(new OpensWindow());
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
             ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/events/read", async (HttpContext c) =>
@@ -379,7 +380,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/plan/read", async (string id, HttpRequest request) =>
             (await Body<ReadBody>(request))?.Reason switch
             {
-                "made" when worker.PlanHeld is { } held => TooEarly(held),
+                "made" when worker.PlanHeld is { } held && await worker.SaidBookedAsync(id) => TooEarly(held),
                 "made" => Answer(await worker.PlanReadAsync(id, ReadReason.MadeThePlan)),
                 _ => Refusal(CommandResult.ReadRefused),
             });
@@ -478,6 +479,7 @@ public static class WebServer
     private sealed record UsePlanBody(string? RequestId);
     private sealed record NoBookingBody(DateTimeOffset? Press);
     private sealed record FilingOpenBody(bool? Site);
+    private sealed record PlanOpenBody(bool? Book);
     private sealed record ReadListsBody(bool? Again);
     private sealed record JumpseatBody(string? Icao, bool? NotThrough);
     private sealed record SwitchBody(string? Id, string? Name);

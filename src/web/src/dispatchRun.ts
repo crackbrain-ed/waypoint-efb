@@ -104,14 +104,18 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
 /**
  * The ask's line without its button's name: on the ticket the button stands right under it. "Press Sign in to VATSIM:
  * wayPoint goes on by itself after that." is "wayPoint goes on by itself after that."
+ * Only where what is left is a sentence of its own: any other line stays whole.
  */
 export function withoutPress(line: string, words: string | null | undefined): string {
   const at = words ? line.indexOf(`Press ${words}`) : -1;
   if (at < 0) return line;
   const after = line.slice(at + 'Press '.length + words!.length);
-  // A sentence that weighs the button against another way is said as it is.
-  if (/^( then)?,? or |^ then\b|^ to go on/.test(after)) return line;
-  const rest = after.replace(/^ to see( why| it)?( there)?\.\s*/, '').replace(/^\.\s*/, '').replace(/^(:|,| to| and) (then )?/, '');
+  // It says no more than the button, or what follows the colon says it all.
+  const alone = /^( to see( why| it)?( there)?)?\.(\s+|$)|^: /.exec(after);
+  // What else is to be done: a word that asks for it. One that weighs the button against another, or only names the next button, is not.
+  const more = /^(, | to | and )(?!then\b|go on\b|or\b)[a-z]+ (?![^.;]*\bor [A-Z])/.exec(after);
+  if (!alone && !more) return line;
+  const rest = after.slice(alone ? alone[0].length : more![1].length);
   // wayPoint and myVATSIM keep their small letter.
   const said = /^(wayPoint|myVATSIM|vAMSYS|vPilot)\b/.test(rest) ? rest : rest.charAt(0).toUpperCase() + rest.slice(1);
   return `${line.slice(0, at)}${said}`.trim();

@@ -12,7 +12,7 @@ import { calledFor, nameOf, say } from '../wire/names.ts';
 import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
-import { askSays, closes, lookOf, nameFor, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import type { StageButton } from './buttons.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
@@ -87,12 +87,12 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), look = lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
   const { filled = null, ways, copies = [] } = row.presses(c), rest = ways.filter((w): w is AskPress => !!w), at = ask.activity?.at ?? null;
   const checking = ask.id === 'makePlan' && live.planReadAt(s) === 'checking', booked = ask.window === 'booked', act = works && (checking || booked) ? 'act.read' : row.act;
-  // The plan was asked for and did not come: that is said, and what to do about it after it.
-  const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null;
+  // The plan was asked for and did not come: that is said, and what to do about it after it. The words of a plan that is not there hold the reason themselves.
+  const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null, missing = !works && notThere(c) && (!unread || ask.line.includes(unread));
   const said = askSays(c, row, filled?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
-  const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
-  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(said.second, older, closes(c));
+  const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
+  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c));
   // Where it stopped and only the pilot goes on, it is their turn.
   const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
   const sentence: StageSentence = {
@@ -103,7 +103,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const seen = live.filingState(s) === 'seen' ? 'done' : at === 'pressed' ? 'work' : undefined;
   const activity = act && works ? activityOf(map(act) ?? NO_STEPS, act === 'act.read' ? 'checking' : at, act === 'act.file' ? { 'live.filingState': seen } : {}) : null;
   const names = namesOf(s, act), all = activity?.steps.length ? [...activity.steps.map((x, i): SmallStep => ({ name: names[i] ?? x.name, state: x.state })), ...names.slice(activity.steps.length).map((name): SmallStep => ({ name, state: 'toCome' }))] : [];
-  const state = stands as 'turn' | 'failed' | 'stopped', does = act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
+  const state = stands as 'turn' | 'failed' | 'stopped', does = missing ? null : act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
   // A countdown is stopped with a button, and at the amber brake Done stands beside the way there. So does the word after a look for a booking.
   const quiet = ask.countdown ? rest[0] : rest.find((w) => w.press === (ask.amber ? 'dis.done' : 'dis.notBooked')) ?? null;
   return {
