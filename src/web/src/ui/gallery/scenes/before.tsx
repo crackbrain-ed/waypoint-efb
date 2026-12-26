@@ -76,6 +76,9 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || its?.press ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
   const low = form.case?.id === 'unsent' && !!its?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={none}>{l.text}</Button>);
+  const ask = form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={none}>{form.case.press.text}</Button>;
+  // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
+  const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const under = ({ key, text, wire, work, tone, links }: Under) => (
     <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
@@ -94,10 +97,10 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title} />} />}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {its?.press && <Button icon={its.press.icon} press={its.press.press} disabled={its.press.disabled} onPress={none}>{its.press.text}</Button>}
+            {pair ? <div className="wl-app-shell__pair">{ask}{more}</div> : ask}
             {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
             {!alone && on}
-            {low ? <span className="wl-page-before__links">{more}</span> : more}
+            {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}

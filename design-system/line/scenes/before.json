@@ -7516,8 +7516,7 @@
     "id": "jumpseat",
     "press": {
      "press": "fly.airline.open",
-     "text": "Look at vAMSYS",
-     "icon": "external"
+     "text": "Look at vAMSYS"
     }
    },
    "steps": {
@@ -7915,8 +7914,7 @@
     "id": "jumpseat",
     "press": {
      "press": "fly.airline.open",
-     "text": "Look at vAMSYS",
-     "icon": "external"
+     "text": "Look at vAMSYS"
     }
    },
    "steps": {
@@ -8314,8 +8312,7 @@
     "id": "jumpseat",
     "press": {
      "press": "fly.airline.open",
-     "text": "Look at vAMSYS",
-     "icon": "external"
+     "text": "Look at vAMSYS"
     }
    },
    "steps": {
@@ -8713,8 +8710,7 @@
     "id": "jumpseat",
     "press": {
      "press": "fly.airline.open",
-     "text": "Look at vAMSYS",
-     "icon": "external"
+     "text": "Look at vAMSYS"
     }
    },
    "steps": {
@@ -12200,8 +12196,7 @@
      "empty": "Not read yet.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
-      "link": "Read again"
+      "name": "Read the flights again"
      },
      "need": true
     },

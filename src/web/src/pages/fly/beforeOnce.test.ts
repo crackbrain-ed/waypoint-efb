@@ -65,6 +65,8 @@ async function through() {
 
     const jump = snapshot.jumpseat?.at, fleet = snapshot.offer?.kept?.row ? lists!.fleet?.at : undefined;
     const no = lists!.at === 'limited' || lists!.at === 'notInUse' || asks.includes(lists!.at) || asks.includes(fleet) || snapshot.sessions?.vamsys === 'signedOut' || asks.includes(jump) || jump === 'working';
+    // One reading under way serves: another press on the flights would do nothing.
+    if (lists!.at === 'reading' && b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length + document.querySelectorAll('.wl-select-box__state [data-press="fly.lists.read"]').length) reads.push(`${name}: while it reads`);
     if (no && labels().some((x) => /^Read (vAMSYS )?again$/.test(x))) reads.push(name);
 
     const works = lists!.at === 'reading' || ['reading', 'noAnswer'].includes(jump ?? '');

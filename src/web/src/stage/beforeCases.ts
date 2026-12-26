@@ -52,11 +52,12 @@ export const atLimit = (f: FormFly): boolean => !!f.waits.flights && (f.at === '
 const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck'];
 /** Reading the airline again can bring something: the pilot has nothing to do first, and the core would not refuse it. */
 export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
-/** The same for the flights, which also keep some of the turns for a booking. */
-export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights;
+/** The same for the flights, which also keep some of the turns for a booking. One reading under way serves. */
+export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights && f.at !== 'reading';
 /** One of the cases has this press, so nothing else offers it. */
 export const offers = (cases: readonly (BeforeCase | null)[], press: string): boolean => cases.some((c) => !!c && [c.press, ...c.links].some((l) => l?.press === press));
-const icons: Partial<Record<string, string>> = { 'fly.airline.open': 'external', 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
+// Opening the airline's site has none: beside the large field for where to a tablet has no room for it.
+const icons: Partial<Record<string, string>> = { 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
 
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
 const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? f.lists.view?.from ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;

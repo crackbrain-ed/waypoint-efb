@@ -68,6 +68,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || form.case?.press ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way)}>{way.text}</Button>;
   // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
   const low = form.case?.id === 'unsent' && !!form.case?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={() => held.press(l)}>{l.text}</Button>);
+  const ask = form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={() => held.press(form.case!.press!)}>{form.case.press.text}</Button>;
+  // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
+  const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
   const lead: ReactNode = form.first
     ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
@@ -82,10 +85,10 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {its?.press && <Button icon={its.press.icon} press={its.press.press} disabled={its.press.disabled} onPress={() => held.press(its.press!)}>{its.press.text}</Button>}
+            {pair ? <div className="wl-app-shell__pair">{ask}{more}</div> : ask}
             {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={held.dispatch}>Dispatch</Button>}
             {!alone && on}
-            {low ? <span className="wl-page-before__links">{more}</span> : more}
+            {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Box box={box} held={held} /></div> : <Box key={box.id} box={box} held={held} />))}
