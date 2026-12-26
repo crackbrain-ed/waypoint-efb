@@ -10282,7 +10282,8 @@
    "sentence": {
     "tone": "plain",
     "icon": "ticket",
-    "text": "This flight is booked in vAMSYS already."
+    "text": "This flight is booked in vAMSYS already.",
+    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself."
    },
    "boxes": [
     {
@@ -10540,7 +10541,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -10869,7 +10870,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -11979,7 +11980,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12422,7 +12423,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12873,7 +12874,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12985,8 +12986,7 @@
      "again": {
       "press": "fly.lists.read",
       "name": "Read the flights again"
-     },
-     "need": true
+     }
     },
     {
      "id": "craft",
@@ -18564,7 +18564,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
