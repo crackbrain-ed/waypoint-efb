@@ -12379,7 +12379,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Submit the filing.",
-   "second": "Your airline's site opens, and Send to VATSIM on your booking files the plan.",
+   "second": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
    "tag": "Your turn",
    "work": true
   },

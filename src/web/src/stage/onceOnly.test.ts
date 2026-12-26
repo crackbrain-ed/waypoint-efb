@@ -61,6 +61,23 @@ test('the check finds each of them', () => {
   assert.match(of({ presses: [b('dis.done', 'Done', { ask: 'connect' })] })[0], /not open/);
 });
 
+test('a sentence that tells what a press does names the button that does it', () => {
+  const wrong: string[] = [];
+  let told = 0;
+  for (const [name, s, lost] of scenes) {
+    const m = model(s, lost);
+    if (!m.built) continue;
+    const seen = seenOf(m), all = [...seen.said, ...seen.steps.map((x) => x.words)].filter((t) => !!t).join(' ');
+    for (const ask of s.flight?.asks ?? []) for (const [whole, , does] of ask.line.matchAll(/Press ([^.:]+): ([^.]+\.)/g)) {
+      if (/^make the plan there/.test(does) || !all.toLowerCase().includes(does.toLowerCase())) continue;
+      told++;
+      if (!all.includes(whole)) wrong.push(`${name}: ${does}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+  assert.ok(told > 8, `${told} told`);
+});
+
 // ---- V1-R1: what a state lost it can still do
 
 const ways = (m: Built) => seenOf(m).presses.map((b) => b.press);
@@ -101,6 +118,41 @@ test('V1-R1: the tracker\'s turn has the way there and the pilot\'s own word', (
     const { filled, quiet } = (model(stageViews.dispatch[view]()[0]) as Built).buttons;
     assert.deepEqual([filled?.press, filled?.label, quiet?.press], ['fly.openTracker', 'Open Pegasus', 'dis.done'], view);
   }
+});
+
+test('V1-R1: after "I\'ve booked it" it is not offered again, and another look or the booking after one stands; where the line asks for it, it stays', () => {
+  const BOOKED = "I've booked it", all = (s: Snapshot) => { const m = model(s) as Built; return { filled: m.buttons.filled, labels: seenOf(m).presses.map((b) => b.label) }; };
+  // What the core says after that press (PlanFlow.Booking.cs, SaidWords and LookWords): its state, its line, its button, and whether "Try again" is taken.
+  const LOOK = 'Look at vAMSYS';
+  for (const [at, line, open, canRetry = false] of [
+    ['closed', `You pressed ${BOOKED}. Press ${LOOK}: wayPoint only looks for the booking.`, LOOK],
+    ['cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', 'Book it for me'],
+    ['cantTell', `vAMSYS shows no booking yet. Check its airline, then press ${LOOK} in a few minutes: wayPoint only looks.`, LOOK],
+    ['limited', `wayPoint opens vAMSYS again at 10:20. Press ${LOOK} then: wayPoint only looks for the booking.`, LOOK],
+    ['signedOut', 'You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.', 'Sign in to vAMSYS'],
+    ['chooseAirline', 'vAMSYS asks which airline. Press Choose the airline: wayPoint looks for the booking after that.', 'Choose the airline'],
+    ['robotCheck', 'vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', 'Do the security check'],
+    ['listUnread', `wayPoint can't read the flight list, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
+    ['pageChanged', `wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
+    ['noAnswer', `vAMSYS has not answered in time. Press ${LOOK} to see why.`, LOOK],
+    ['otherAirline', "vAMSYS was switched to another airline, so wayPoint can't look for the booking. Switch back there, then press Try again.", null, true],
+  ] as const) {
+    const [s] = stageViews.dispatch.bookedSaid(), ask = s.flight!.asks!.find((a) => a.state === 'current')!, waits = at === 'signedOut' || at === 'chooseAirline' || at === 'robotCheck';
+    Object.assign(ask, { line, canRetry, title: waits ? 'Looking for your booking' : 'Check your booking in vAMSYS', activity: { ...ask.activity!, at } });
+    if (open) ask.open = open; else delete ask.open;
+    const { filled, labels } = all(s);
+    assert.ok(!labels.includes(BOOKED), `${at}: ${labels.join(', ')}`);
+    assert.equal(filled?.label, open ?? 'Try again', at);
+    assert.ok(!filled!.disabled && labels.includes('Skip booking'), at);
+    assert.deepEqual(faults(s, seenOf(model(s) as Built)), [], at);
+  }
+  // Asked for once more, or the only way on: it stays.
+  const [without] = stageViews.dispatch.bookedSaid(), its = without.flight!.asks!.find((a) => a.state === 'current')!;
+  Object.assign(its, { line: `You pressed ${BOOKED}. Press it again to go on.` }); delete its.open;
+  assert.equal(all(without).filled?.label, BOOKED);
+  assert.equal(all(stageViews.dispatch.bookedNotThere()[0]).filled?.label, BOOKED);
+  // Before that press it is offered as it was, and with a press of wayPoint's nobody can tell the end of.
+  for (const view of ['notPressed', 'looked'] as const) assert.ok(all(stageViews.dispatch[view]()[0]).labels.includes(BOOKED), view);
 });
 
 test('what is waited for after a press says what comes if nothing does, where the core says so', () => {

@@ -88,16 +88,16 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     <Button key={panel} kind="quiet" icon={icon} press={id} opens={isOpen(panel, of)} onPress={() => { opener.current = at(of, id); setOpen(isOpen(panel, of) ? null : { panel, of }); }}>{label}</Button>
   );
   const drawnOf = (q: Asked, first: boolean) => {
-    const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key));
+    const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key)), answered = besideFilled(q, phone && !many);
     const all = [
       // One filled button on the page: that of the first.
-      ...(besideFilled(q, phone && !many) ? [<div className="wl-app-shell__pair" key="answers">{press(first ? 'filled' : 'quiet', q.filled!, 'filled')}{press('quiet', q.quiet!)}</div>]
+      ...(answered ? [<div className="wl-app-shell__pair" key="answers">{press(first ? 'filled' : 'quiet', q.filled!, 'filled')}{press('quiet', q.quiet!)}</div>]
         : [...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : [])]),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
     // Of the apps the way on without one stands under the two.
     if (phone && step?.act === 'act.start' && !many && q.link && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2)}</div>, all[2]];
-    return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
+    return phone && !!step && !many && !answered && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.

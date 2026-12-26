@@ -2970,7 +2970,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "VATSIM asks for a security check. wayPoint goes on by itself after that.",
+   "words": "VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.",
    "tag": "Your turn",
    "work": true
   },
@@ -9922,7 +9922,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "stopped",
-   "words": "You pressed I've booked it. wayPoint only looks for the booking.",
+   "words": "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.",
    "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
@@ -10534,7 +10534,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking. wayPoint looks once more, then fills in the form and presses Create Booking once.",
+   "words": "vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.",
    "work": true
   },
   "lead": {
@@ -11167,7 +11167,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "stopped",
-   "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. wayPoint fills in its form with this flight.",
+   "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.",
    "tag": "Your turn",
    "work": true
   },
@@ -11653,7 +11653,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "The page changed, so wayPoint did not press. wayPoint looks for a booking first.",
+   "words": "The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.",
    "second": "Pegasus flies your oldest open booking first. wayPoint sees the booking.",
    "work": true
   },
@@ -13514,7 +13514,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint pressed Create Booking once and can't tell if it was booked. wayPoint only looks for the booking.",
+   "words": "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.",
    "work": true
   },
   "lead": {
@@ -16614,7 +16614,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "vAMSYS asks for a security check. wayPoint looks for the booking after that.",
+   "words": "vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.",
    "tag": "Your turn",
    "work": true
   },
@@ -17234,7 +17234,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. wayPoint only looks for the booking.",
+   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.",
    "work": true
   },
   "lead": {
@@ -27320,7 +27320,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Submit the filing.",
-     "second": "myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
+     "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
      "tag": "Your turn",
      "work": true
     },
@@ -39061,7 +39061,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "You are not signed in to vAMSYS. wayPoint goes on by itself after that.",
+   "words": "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.",
    "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
