@@ -180,7 +180,7 @@ public sealed class VersionTests : IDisposable
     private static readonly Regex OfOne = new(@"\b(plugin|program|version|app)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>Texts about wayPoint's own version, which it does look for: the only ones that may say so.</summary>
-    private static readonly string[] OfWayPoint = ["src/WayPoint.Core/Updates/", "src/web/src/components/AboutCard.tsx", "src/web/src/reading.ts", "src/web/src/update.ts"];
+    private static readonly string[] OfWayPoint = ["src/WayPoint.Core/Updates/", "src/web/src/stage/setWaypoint.ts", "src/web/src/reading.ts", "src/web/src/update.ts"];
 
     /// <summary>In a text elsewhere: the version that look has found, which is wayPoint's.</summary>
     private const string OwnLook = "{update.Version}";
@@ -215,7 +215,7 @@ public sealed class VersionTests : IDisposable
         Assert.True(sources.Count > 300, $"{sources.Count} files");
         Assert.Empty(sources.Where(s => !OfWayPoint.Any(s.File.StartsWith)).SelectMany(s => Claims(s.Text).Select(t => $"{s.File}: {t}")));
         // Where the page shows the plugins there is no such word at all.
-        var rows = sources.Where(s => Regex.IsMatch(s.File, @"^src/web/src/(components/(Plugin\w*|KeptKeys)\.tsx|tools\.ts|(stage|pages)/\w*[pP]lugin\w*\.tsx?)$")).ToList();
+        var rows = sources.Where(s => Regex.IsMatch(s.File, @"^src/web/src/((tools|pluginNotes)\.ts|(stage|pages)/(\w+/)*\w*[pP]lugin\w*\.tsx?)$")).ToList();
         Assert.True(rows.Count > 4, $"{rows.Count} files");
         Assert.All(rows, s => Assert.DoesNotContain(Lines(s.Text), l => Claim.IsMatch(l)));
 

@@ -46,21 +46,10 @@ public class BuildOutputTests
             Assert.True(File.Exists(Path.Combine(root, "icons", icon)), icon);
     }
 
-    [Fact]
-    public void The_tablets_page_has_its_typeface_and_the_licence()
-    {
-        var made = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot", "tablet", "assets")).GetFiles()
-            .Select(f => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f.FullName)))).ToHashSet();
-        var files = Directory.GetFiles(Path.Combine(Root(), "design-system", "fonts")).Where(f => Path.GetExtension(f) is ".woff2" or ".ttf" or ".txt").ToList();
-        Assert.Equal(13, files.Count);
-        foreach (var file in files)
-            Assert.True(made.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))), Path.GetFileName(file));
-    }
-
     [Theory]
     [InlineData("assets")]
     [InlineData("tablet/assets")]
-    public void Both_pages_have_the_typeface_of_the_new_design_and_its_licence(string folder)
+    public void Both_pages_have_the_typeface_and_its_licence(string folder)
     {
         var made = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot", folder)).GetFiles();
         foreach (var name in new[] { "B612-Regular.ttf", "B612-Bold.ttf", "OFL.txt" })
@@ -68,6 +57,21 @@ public class BuildOutputTests
             var hash = SHA256.HashData(File.ReadAllBytes(Path.Combine(Root(), "design-system", "line", "fonts", name)));
             Assert.Single(made, f => f.Extension == Path.GetExtension(name) && SHA256.HashData(File.ReadAllBytes(f.FullName)).SequenceEqual(hash));
         }
+        // And no other: the typeface of the pages before went with them.
+        Assert.Equal(3, made.Count(f => f.Extension is ".ttf" or ".woff" or ".woff2" or ".otf" or ".txt"));
+    }
+
+    [Theory]
+    [InlineData("assets")]
+    [InlineData("tablet/assets")]
+    public void Nothing_of_the_pages_before_is_shipped(string folder)
+    {
+        var made = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot", folder)).GetFiles().Where(f => f.Extension is ".css" or ".js").ToList();
+        Assert.Contains(made, f => File.ReadAllText(f.FullName).Contains(".wl-button", StringComparison.Ordinal));
+        // Their classes, their sprite and their address.
+        Assert.All(made, f => Assert.DoesNotMatch(@"\.(wp|fx|ol|ix)-[a-z]|[""'`#]i-stage-|look=old|Geist", File.ReadAllText(f.FullName)));
+        Assert.Empty(new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot")).GetFiles("*", SearchOption.AllDirectories)
+            .Where(f => f.Name is "gallery.html" or "gallery.js" or "components.css" or "flight.css" or "insights.css" or "icons.js"));
     }
 
     /// <summary>The files a build does not watch: after a change in one the page would stay as it was.</summary>
@@ -83,7 +87,8 @@ public class BuildOutputTests
         const string design = "$(MSBuildThisFileDirectory)../../design-system/";
         var watched = string.Join(';', XDocument.Load(Path.Combine(Root(), "src", "WayPoint.App", "WayPoint.App.csproj")).Descendants("WebSource").Select(s => s.Attribute("Include")!.Value));
         var imported = Regex.Matches(File.ReadAllText(Path.Combine(Root(), "src", "web", "src", "main.tsx")), @"'(?:\.\./)+design-system/([^']+)'").Select(m => design + m.Groups[1].Value).ToList();
-        Assert.Contains(design + "flight.css", imported);
+        Assert.Contains(design + "line/line.css", imported);
+        Assert.Contains(design + "skylines.js", imported);
         var system = Path.Combine(Root(), "design-system");
         var whole = new[] { "line", "app-icons" }.SelectMany(d => Directory.EnumerateFiles(Path.Combine(system, d), "*", SearchOption.AllDirectories)).Select(f => design + Path.GetRelativePath(system, f).Replace('\\', '/')).ToList();
         Assert.Contains(design + "line/components/button.css", whole);
@@ -91,10 +96,10 @@ public class BuildOutputTests
 
         Assert.Empty(NotWatched([.. imported, .. whole], watched));
 
-        // A list without a style and without the new folder is found out.
-        const string before = design + "tokens.css;" + design + "wallpapers/**/*.svg;" + design + "fonts/**";
-        Assert.Equal([design + "flight.css", design + "line/line.css"],
-            NotWatched([design + "tokens.css", design + "flight.css", design + "line/line.css", design + "wallpapers/a.svg", design + "wallpapers/aircraft/a320.svg", design + "fonts/OFL.txt"], before));
+        // A list without a script and without a folder is found out.
+        const string before = design + "line/*.css;" + design + "wallpapers/**/*.svg;" + design + "app-icons/**";
+        Assert.Equal([design + "line/components/button.css", design + "skylines.js"],
+            NotWatched([design + "line/line.css", design + "line/components/button.css", design + "skylines.js", design + "wallpapers/a.svg", design + "wallpapers/aircraft/a320.svg", design + "app-icons/gsx.svg"], before));
     }
 
     [Theory]

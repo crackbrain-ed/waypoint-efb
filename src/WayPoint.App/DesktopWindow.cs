@@ -27,19 +27,10 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>What the window's browser calls itself: the server tells its socket from a browser's by it.</summary>
     public const string UserAgent = "wayPoint-window";
 
-    /// <summary>
-    /// Nothing is dragged. Touch density after a touch, desktop density after the mouse, and only after the press: the
-    /// layout must not move under the finger.
-    /// </summary>
+    /// <summary>Nothing is dragged.</summary>
     private const string PageScript = """
         (function () {
           addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
-          function density(e) {
-            var value = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'mouse' && e.type === 'click' ? 'compact' : null;
-            if (value) setTimeout(function () { document.documentElement.setAttribute('data-density', value); }, 0);
-          }
-          addEventListener('click', density, true);
-          addEventListener('pointercancel', density, true);
         })();
         """;
 
