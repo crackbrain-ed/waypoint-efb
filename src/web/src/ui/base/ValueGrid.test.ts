@@ -58,12 +58,35 @@ test('steps that need more than the place has give way, so no value is cut, and 
   let needs = 900;
   const own = window.HTMLElement.prototype.getBoundingClientRect;
   // The grid is 800 px wide; its values reach as far as they need, unless they stand close.
-  window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { return { right: this.matches('ul') ? 800 : this.parentElement!.dataset.close ? 780 : needs } as DOMRect; };
+  window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { return { right: this.matches('ul') ? 800 : this.closest('ul')!.dataset.close ? 780 : needs } as DOMRect; };
   try {
     const { find } = draw(h(ValueGrid, {}, values(2)));
     assert.equal(find('.wl-value-grid').dataset.close, 'true');
     needs = 700;
     act(() => { window.dispatchEvent(new window.Event('resize')); });
     assert.equal(find('.wl-value-grid').dataset.close, undefined);
+  } finally { window.HTMLElement.prototype.getBoundingClientRect = own; }
+});
+
+test('where a unit is still cut the air between them goes, then a column, and two columns stay while only the digits change', () => {
+  // The unit reaches past its own place until the grid stands so close.
+  let enough = 'less';
+  const own = window.HTMLElement.prototype.getBoundingClientRect;
+  window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    const close = this.closest('ul')!.dataset.close, fits = close === enough || close === 'two';
+    return { right: this.matches('ul') ? 800 : !close ? 900 : this.matches('li') || fits ? 780 : 790 } as DOMRect;
+  };
+  const at = (figure: string, label = 'Climbing') => h(ValueGrid, { lead: value(0) }, ...values(3), h(Value, { wire: 'x.vs', label, figure, unit: 'ft/min', key: 'vs' }));
+  try {
+    const { find, again } = draw(at('2,000')), close = () => find('.wl-value-grid').dataset.close;
+    assert.equal(close(), 'less');
+    enough = 'two';
+    again(at('2,100'));
+    assert.equal(close(), 'two');
+    enough = 'less';
+    again(at('2,200'));
+    assert.equal(close(), 'two', 'a digit more moves nothing');
+    again(at('2,200', 'Rate'));
+    assert.equal(close(), 'less');
   } finally { window.HTMLElement.prototype.getBoundingClientRect = own; }
 });

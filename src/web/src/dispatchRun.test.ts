@@ -69,14 +69,15 @@ test('no run with something missing has a tick or says it is done', () => {
 
 test("the ask's line does not name the button that stands under it", () => {
   for (const [line, words, said] of [
-    ['You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.', 'Sign in to VATSIM', 'You are not signed in to VATSIM. wayPoint goes on by itself after that.'],
+    ['You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.', 'Sign in to VATSIM', 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.'],
+    ['SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing.', 'Look at SimBrief', 'SimBrief has not answered in time. Make the plan there if it is missing.'],
     ['The form differs. Press Look at the form to check it and file it there.', 'Look at the form', 'The form differs. Check it and file it there.'],
     ['It stopped. Press Choose the flight and open the one you want.', 'Choose the flight', 'It stopped. Open the one you want.'],
     ['It stopped. Press Look at the form to see it.', 'Look at the form', 'It stopped.'],
     ["Press I've booked it.", "I've booked it", ''],
     ['Press Book now to go on, or I\'ve booked it if it is made.', 'Book now', 'Press Book now to go on, or I\'ve booked it if it is made.'],
     ['It shows none. Check it, then press Try again in a few minutes: wayPoint only looks.', 'Try again', 'It shows none. Check it, then press Try again in a few minutes: wayPoint only looks.'],
-    ['It is open. Press Try again: wayPoint only looks for the booking.', 'Try again', 'It is open. wayPoint only looks for the booking.'],
+    ['It is open. Press Try again: wayPoint only looks for the booking.', 'Try again', 'It is open. Press Try again: wayPoint only looks for the booking.'],
     ["It is not there. Press I've generated it again once it is made.", "I've generated it", "It is not there. Press I've generated it again once it is made."],
     ["It is not there. Press I've booked it in a moment.", "I've booked it", "It is not there. Press I've booked it in a moment."],
     ['It lists two. Press Choose the aircraft, then Create Booking there.', 'Choose the aircraft', 'It lists two. Press Choose the aircraft, then Create Booking there.'],
@@ -106,6 +107,8 @@ test('B2: with the name of its button taken out, no line of the core is left wit
     assert.ok(after === '' || begins.test(after), `${button}: "${after}" is left of: ${line}`);
     assert.match(said, /(^|[.])$/, line);
     assert.doesNotMatch(said, /  /, line);
+    // What a press does is never told without the press: it would read as if it happens by itself.
+    if (line.slice(at).startsWith(`Press ${button}: `)) assert.doesNotMatch(after, /^(wayPoint|myVATSIM|your airline's site) /i, line);
     // Nothing after it names the button that is not named any more, as in "or Look at the form after that time".
     assert.doesNotMatch(after, /\bor (?!press\b)[A-Z]/, line);
   }

@@ -12286,17 +12286,9 @@
     "under": "file",
     "steps": [
      {
-      "name": "Submit the filing",
+      "name": "File the plan",
       "state": "turn",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "File it myself",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -12306,17 +12298,9 @@
     "under": "file",
     "steps": [
      {
-      "name": "Submit the filing",
+      "name": "File the plan",
       "state": "turn",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "File it myself",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -12395,7 +12379,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Submit the filing.",
-   "second": "Your airline's site opens, and Send to VATSIM on your booking files the plan.",
+   "second": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
    "tag": "Your turn",
    "work": true
   },

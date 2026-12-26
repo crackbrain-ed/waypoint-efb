@@ -22,7 +22,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
   questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
-  header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; below: Below; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
+  header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; /** Null: it can't be read. */ below: Below | null; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
   waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
@@ -49,14 +49,15 @@ export default function Scene({ view = 'done' }: { view?: string }) {
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
           line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
-          below: <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
+          below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
         }} />
     </div>
   );
 }
 /** The page scrolls to its rows. In them a figure stands beside others with a line under it, so their labels are not those of the head. */
 export function check(view?: string): string[] {
-  const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below')!, wrong: string[] = [];
+  const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below'), wrong: string[] = [];
+  if (!rows) return checkStage();
   const wide = [...rows.querySelectorAll('*')].filter((e) => !e.closest('.wl-said, svg') && e.getBoundingClientRect().right > innerWidth + 1);
   if (main.scrollWidth > main.clientWidth || wide.length) wrong.push(`the rows are wider than the page: ${wide[0]?.textContent?.slice(0, 40)}`);
   // While a countdown runs, the press that stops it is on the screen without scrolling.

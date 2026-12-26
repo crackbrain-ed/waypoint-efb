@@ -61,6 +61,14 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   ];
 }
 
+/**
+ * "I've booked it" was pressed, and wayPoint looks for that booking: only then do these titles stand without an open press. It is not offered
+ * a second time where another look, or the booking after one, is the way on: the plan can be read again there, as a look at a site wayPoint
+ * can't read never does it. Where the line asks for it once more it stays, and where a booking is open there: then only the plan is missing.
+ */
+const saidBooked = (ask: PlanAsk): boolean =>
+  !!ask.mayBeBooked && !ask.openPress && /^(Check|Looking for) your booking\b/.test(ask.title) && ask.activity?.at !== 'alreadyBooked' && !!(ask.open || ask.canRetry) && !/\bpress (I've booked|it again)\b/i.test(ask.line);
+
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
 const makePlan = (c: AskCase): AskPresses => {
@@ -73,7 +81,7 @@ const makePlan = (c: AskCase): AskPresses => {
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
-      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, read].filter((p) => p !== filled),
+      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, airline && saidBooked(ask) && !pluginOff(s, 'plan') ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
     ],
   };
@@ -118,10 +126,10 @@ const own = (c: AskCase, leave?: string): AskPresses => {
   const { s, ask } = c, says = ask.canDone || unseen(ask) ? done(c) : null, rest = ask.inRest && live.starting(s)?.canRest ? press(c, 'dis.startRest', 'Start the rest', 'refresh') : null;
   return c.works ? { ways: [skip(c, leave)] } : { filled: says ?? rest, ways: [says && rest, skip(c, leave)] };
 };
-/** At the tracker: its window may be hidden, and only the pilot opens it. */
+/** At the tracker: its window may be hidden, and only the pilot opens it. The way there comes first, the pilot's word that it is done beside it. */
 const atTracker = (c: AskCase): AskPresses => {
-  const { ask } = c, open = ask.open || ask.amber ? press(c, 'fly.openTracker', ask.open ?? say('Open {tracker}'), 'external') : null, says = ask.canDone || unseen(ask) ? done(c) : null;
-  return c.works ? { ways: [skip(c)] } : { filled: open ?? says, ways: [open && says, skip(c)] };
+  const { ask } = c, open = press(c, 'fly.openTracker', ask.open ?? say('Open {tracker}'), 'external'), says = ask.canDone || unseen(ask) ? done(c) : null;
+  return c.works ? { ways: [skip(c)] } : { filled: open, ways: [says, skip(c)] };
 };
 const startRest = (c: AskCase): AskPresses => {
   const run = live.starting(c.s), many = (run?.missing.length ?? 0) > 1, runs = done(c, many ? 'They run already' : 'It runs already');

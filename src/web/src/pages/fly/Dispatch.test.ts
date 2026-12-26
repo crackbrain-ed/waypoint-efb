@@ -75,6 +75,16 @@ test('risk 2: failed, at work and the pilot\'s turn are told apart on the page',
   assert.deepEqual(seen, { fill: ['working', undefined], file: ['turn', 'Your turn'], failed: ['failed', undefined] });
 });
 
+test('on a phone "Done" shares a row with the way to the tracker only, and no row stands in another', async () => {
+  for (const [name, view] of Object.entries(dispatchViews)) {
+    media.phone = true;
+    const [s, lost] = view(), { end } = await openLine(s, { lost });
+    assert.equal(document.querySelectorAll('.wl-app-shell__pair .wl-app-shell__pair').length, 0, name);
+    if (['refresh', 'startThere', 'otherFlight'].includes(name)) assert.deepEqual([...document.querySelector('.wl-app-shell__pair')!.children].map((b) => b.textContent!.trim()), ['Open Pegasus', 'Done'], name);
+    end();
+  }
+});
+
 test('on a phone a press that can\'t be taken back asks once more, and Go back sends nothing', async () => {
   media.phone = true;
   const { page, sent, end } = await openLine(dispatchViews.failed()[0]);

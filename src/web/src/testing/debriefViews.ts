@@ -3,6 +3,8 @@ import type { Debrief, Snapshot } from '../state.ts';
 import { load, loadDebrief } from './snapshots.ts';
 
 export interface DebriefView { told: Snapshot; debrief: Debrief; own: boolean }
+/** The recording could not be read, and why. */
+export interface UnreadView { told: Snapshot; debrief: null; own: true; unread: string }
 const VATSIM = 'vamsysVatsim';
 
 /** A flight with a plan and all its scores, and a real flight of the same route. */
@@ -46,6 +48,11 @@ function disconnecting(s: Snapshot): void {
   Object.assign(s.flight!.values, { network: online.values.network });
   Object.assign(ask(s, 'disconnect'), { state: 'current', closedAt: null, fact: null, line: 'wayPoint disconnects XAMPLE1.', window: 'working', activity: { at: 'counting', since: s.now }, countdown: { round: 3, secondsLeft: 8 } });
 }
+/** The pilot disconnects: wayPoint doesn't. */
+function byHand(s: Snapshot): void {
+  disconnecting(s);
+  Object.assign(ask(s, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined }, load('vatsim-disconnect').flight!.asks!.find((a) => a.id === 'disconnect'));
+}
 
 export const debriefViews = {
   done: () => ({ told: ended('pegasus-send', over), debrief: whole(), own: true }),
@@ -54,6 +61,7 @@ export const debriefViews = {
   'your turn': () => ({ told: ended('pegasus-send'), debrief: whole(), own: true }),
   stopped: () => ({ told: ended('pegasus-cant-tell'), debrief: whole(), own: true }),
   disconnecting: () => ({ told: ended('pegasus-send', disconnecting), debrief: whole(), own: true }),
+  'by hand': () => ({ told: ended('pegasus-send', byHand), debrief: whole(), own: true }),
   /** The report and the end of the connection count down at once. */
   both: () => ({ told: ended('pegasus-submit-countdown', (s) => {
     const online = load('vatsim-disconnect').flight!, at = ask(s, 'completePegasus');
@@ -72,5 +80,11 @@ export const debriefViews = {
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
+/** The debrief can't be read while something is left to do, and with nothing left. */
+export const unreadViews = {
+  'unread, report': () => ({ told: ended('pegasus-send'), debrief: null, own: true, unread: 'No answer.' }),
+  'unread, by hand': () => ({ told: ended('pegasus-send', byHand), debrief: null, own: true, unread: 'No answer.' }),
+  unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
+} satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded'] as const;
