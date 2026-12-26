@@ -59,7 +59,8 @@
   "window": {
     "onTop": false,
     "keepAwake": true,
-    "closeToTray": true
+    "closeToTray": true,
+    "startWithWindows": false
   },
   "callMe": null,
   "wallpaper": {

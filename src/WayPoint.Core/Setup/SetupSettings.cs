@@ -25,6 +25,7 @@ public sealed record SetupSettings(
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
     bool CloseToTray = true,
+    bool StartWithWindows = false,
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null,
@@ -36,6 +37,7 @@ public sealed record SetupSettings(
 
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CloseToTray: closing the window hides it and wayPoint runs on. Off, it ends wayPoint, unless something is under way.
+    // StartWithWindows: wayPoint starts in the tray at sign-in. What Windows is told is never read from here, only whether it is on.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // PluginsOff: the plugins the pilot switched off, by id, and never a program's: that has its tick. One that is not in it is on.
     // CallMe: what wayPoint calls the pilot, by the rules of PilotName. Personal: only SetupService reads it.

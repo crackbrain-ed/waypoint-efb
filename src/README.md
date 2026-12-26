@@ -168,6 +168,7 @@ The program opens its window at start. The tray icon "wayPoint" has **Open** (al
 | `--history` | 0 | with `--sim fake`: write 0 to 20 earlier completed flights before starting |
 | `--logbook` | | with `--sim fake`, not with `--history`: `full` or `one`, an invented logbook |
 | `--data` | `%LOCALAPPDATA%\wayPoint` | data folder; a replay uses `replay` inside it |
+| `--tray` | | takes no value: starts in the tray, without the start picture and the window |
 
 `--bind` and `--port` can also be set in `appsettings.json` beside the program.
 
@@ -180,6 +181,7 @@ wayPoint's page in a WebView2 window with a bar of its own in the page's colours
 - **Bar.** Drag it to move and snap, double click it to maximise, resize at every edge. **Minimise**, **Full screen** and **Close** are on it.
 - **Close** (also Alt+F4) only hides the window while **Close to the tray** is on, as it is at first; wayPoint goes on tracking. A balloon says so the first time. **Exit** in the tray ends it.
 - **Close to the tray** (**Settings**, **Window**). Off: closing the window ends wayPoint, unless a flight is open, interrupted or completed and not done yet, a job at the airline or the network is at work or waits, or an update is being fetched. Then the window hides and a balloon says why, once a run. In `settings.json` it is `closeToTray`.
+- **Start with Windows** (**Settings**, **Window**, off at first). On: wayPoint starts in the tray when you sign in to Windows, without the start picture and the window. It is one value, `wayPoint`, under your own `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`: the path of the running `WayPoint.App.exe` and `--tray`. Each start sets the value as the switch says. It goes when you switch it off, reset the settings or uninstall, and before an update, whose new version writes it again. Only an installed wayPoint (or the portable one) changes it: a build started from its own folder can't switch it on. A replay, a test or a run with another data folder never touches it. wayPoint before 1.0.15 does not know `--tray`: switch it off before you go back to one. In `settings.json` it is `startWithWindows`.
 - **Balloons.** With **Sound** off (**Settings**, **Notifications**) what the tray icon says comes as a silent notification. If Windows refuses that, the balloon still comes, with its sound.
 - **Full screen.** The button or F11; F11 or Esc leaves it (Esc also closes an open sheet on the page).
 - **Sizes.** The page is 1280x800 at first and never below 1024x768, at 100 % scale; a smaller screen gets a window of its work area. Place, size, maximised and full screen are remembered in `window.json` in the data folder. A window whose screen is gone opens on the main screen, not in full screen. One whose screen goes while wayPoint runs is brought to the main screen at Open or on leaving full screen; a sign-in window when it is next shown.

@@ -44,6 +44,11 @@ public sealed record AppOptions
     /// <summary>--reset: Reset settings before starting, for a start that breaks. The logbook stays.</summary>
     public bool Reset { get; init; }
 
+    /// <summary>--tray: a start without the start picture and without the window, as Windows does it at sign-in. The tray icon opens the window.</summary>
+    public bool Tray { get; init; }
+    public const string TraySwitch = "--tray";
+    internal static bool IsTray(string arg) => arg.Equals(TraySwitch, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The example logbook written for the fake source; null for none.</summary>
     public string? Logbook { get; init; }
 
@@ -59,11 +64,11 @@ public sealed record AppOptions
 
     /// <summary>
     /// Where a start that ends on its own arguments writes why: the folder it named, else nowhere. A test run or a mistyped
-    /// command never writes into the pilot's log. Without arguments it is the pilot's own start, and its log.
+    /// command never writes into the pilot's log. Without arguments, or by Windows at sign-in, it is the pilot's own start, and its log.
     /// </summary>
     public static string? FailedLogFolder(string[] args)
     {
-        if (args.Length == 0) return new AppOptions().DataFolder;
+        if (args.All(IsTray)) return new AppOptions().DataFolder;
         var at = Array.FindIndex(args, a => a.Split('=', 2)[0].Equals("--data", StringComparison.OrdinalIgnoreCase));
         if (at < 0) return null;
         var data = args[at].Split('=', 2) is [_, var said] ? said : at + 1 < args.Length ? args[at + 1] : "";
@@ -94,10 +99,15 @@ public sealed record AppOptions
                 throw new OptionsException($"appsettings.json can't be read: {e.Message}");
             }
         }
-        var reset = false;
+        var (reset, tray) = (false, false);
         for (var i = 0; i < args.Length; i++)
         {
-            // The one switch with no value.
+            // The two switches with no value.
+            if (IsTray(args[i]))
+            {
+                tray = true;
+                continue;
+            }
             if (args[i].Equals("--reset", StringComparison.OrdinalIgnoreCase))
             {
                 reset = true;
@@ -134,6 +144,7 @@ public sealed record AppOptions
             History = (int)Number(values, "history", 0, 0, 20),
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
             Reset = reset,
+            Tray = tray,
             PassSelcal = values.GetValueOrDefault(ProgramNames.PassSelcal, "false").ToLowerInvariant() switch
             {
                 "true" => true,

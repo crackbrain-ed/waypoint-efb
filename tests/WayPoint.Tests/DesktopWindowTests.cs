@@ -186,6 +186,33 @@ public sealed class DesktopWindowTests : IDisposable
         Assert.Equal((1, "wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."), (_rig.Exits, _rig.Told[^1]));
     }
 
+    /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
+    [RuntimeFact]
+    public async Task What_the_page_is_told_waits_until_it_is_drawn()
+    {
+        const string Page = """
+            <!doctype html><p>page</p><script>
+            var told = [];
+            setTimeout(function () {
+              chrome.webview.addEventListener('message', function (e) { told.push(e.data.id); });
+              document.documentElement.setAttribute('data-drawn', '');
+            }, 1500);
+            </script>
+            """;
+        await using var pages = await LocalPages.Start(_ => Page);
+        var window = _rig.Make(pages.Origin);
+        // Nothing was opened: nothing is kept for later.
+        window.Tell("""{"open":"debrief","id":"none"}""");
+        window.Open();
+        window.Tell("""{"open":"debrief","id":"first"}""");
+        window.Tell("""{"open":"debrief","id":"last"}""");
+        await DesktopRig.Page(window, "told.join() === 'last'");
+        // A page that is there hears it at once, and nothing twice.
+        window.Tell("""{"open":"debrief","id":"next"}""");
+        await DesktopRig.Page(window, "told.join() === 'last,next'");
+        Assert.Empty(_rig.Log);
+    }
+
     [RuntimeFact]
     public async Task Open_shows_the_same_window_again_after_minimise_and_close()
     {

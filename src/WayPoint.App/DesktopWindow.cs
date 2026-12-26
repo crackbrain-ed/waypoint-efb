@@ -79,6 +79,8 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>The window is made, and stays unseen while the splash stands.</summary>
     private volatile bool _cloaked;
     private int _uiThread;
+    /// <summary>What the page is told once it is drawn. On the UI thread only.</summary>
+    private string? _toTell;
     private volatile bool _disposed, _onScreen, _onTop;
 
     /// <param name="post">Runs an action on the UI thread without blocking.</param>
@@ -116,12 +118,35 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>Makes or shows the window and brings it to the front. Any thread may ask.</summary>
     public void Open() => _post(OpenOnUi);
 
-    /// <summary>Tells the page what to open, after the window has come forward. A window not made yet opens where it opens.</summary>
+    /// <summary>
+    /// Tells the page what to open, after the window has come forward. The first window of a start in the tray has no page yet:
+    /// the last message waits until it is drawn. Without a window the page opens in the browser, where it opens.
+    /// </summary>
     public void Tell(string json) => _post(() =>
     {
-        try { _core?.PostWebMessageAsJson(json); }
-        catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page could not be told: {e.GetType().Name}."); }
+        if (_form is null) return;
+        var waits = _toTell is not null;
+        _toTell = json;
+        if (!waits) TellOnceDrawn();
     });
+
+    private async void TellOnceDrawn()
+    {
+        // As long as a slow first page may take; then the pilot has gone on without it.
+        for (var end = Environment.TickCount64 + 60_000; _form is { IsDisposed: false } && Environment.TickCount64 < end; await Task.Delay(100))
+        {
+            var asked = DrawnAsync();
+            // A question that a load has swallowed is never answered.
+            if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is null) continue;
+            if (_toTell is not { } json) return;
+            _toTell = null;
+            // The browser's web messages stay off, and with them its own way to do this. The text is JSON of wayPoint's own making.
+            try { if (_core is { } core) await core.ExecuteScriptAsync($"chrome.webview.dispatchEvent(new MessageEvent('message', {{ data: {json} }}))"); }
+            catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page could not be told: {e.GetType().Name}."); }
+            return;
+        }
+        _toTell = null;
+    }
 
     public void KeepOnTop(bool on)
     {

@@ -628,8 +628,8 @@ export interface SetupView extends SetupBrief {
   starting: { on: boolean; tools: { id: string; start: boolean }[] };
   /** "wayPoint handles Pegasus". `asks`: the buttons it doesn't know yet, so it asks the pilot for those. */
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
-  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. */
-  window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean };
+  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. "Start with Windows", absent from one: off. */
+  window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean; startWithWindows?: boolean };
   /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
   callMe?: string | null;
   /** "Your apps". */

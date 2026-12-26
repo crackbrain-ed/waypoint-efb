@@ -33,7 +33,7 @@ test('risk 3 and 9: the tablet changes the notifications and the look only, and 
   const { page, holds, row, end } = await openSettings({ snapshot, holds: core(view, catalogueFor(view, snapshot.sessions)), lock: { here: 'pc' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.theme', 'set.toLogbook']);
-  for (const key of ['window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'tablet-app', 'backup-on', 'waypoint-version', 'reset']) assert.match(row(key).textContent!, /Change this on the PC\.$/, key);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'tablet-app', 'backup-on', 'waypoint-version', 'reset']) assert.match(row(key).textContent!, /Change this on the PC\.$/, key);
   assert.deepEqual([...new Set(holds.reads)].sort(), ['plugins', 'setup']);
   assert.equal(page.all('a[data-press="set.page"]').length, 0, 'its own browser follows no link: the PC opens it');
   end();

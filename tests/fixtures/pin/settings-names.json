@@ -55,6 +55,7 @@
   "simTabletPc: string",
   "startOrder[]: string",
   "startTools: yes or no",
+  "startWithWindows: yes or no",
   "stored: yes or no",
   "submitReport: yes or no",
   "tools.activeSky: yes or no",

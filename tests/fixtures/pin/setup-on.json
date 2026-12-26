@@ -19,7 +19,7 @@
   "starting": {"on":true,"tools":[{"id":"activeSky","start":true},{"id":"msfs2024","start":true},{"id":"vpilot","start":true},{"id":"pegasus","start":true}]},
   "pegasus": {"on":true,"submit":true,"asks":[]},
   "vPilot": {"on":true,"state":"ready"},
-  "window": {"onTop":true,"keepAwake":true,"closeToTray":true},
+  "window": {"onTop":true,"keepAwake":true,"closeToTray":true,"startWithWindows":false},
   "callMe": null,
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
   "notifications": {

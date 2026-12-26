@@ -31,6 +31,7 @@ internal static class SetupAnswers
         SetupResult.PictureTooLarge => Failure(413, "picture-too-large", "The picture is too large: 20 MB at most. Nothing was saved."),
         SetupResult.WallpapersFull => Failure(409, "wallpapers-full", "You have six pictures. Remove one to add another."),
         SetupResult.PictureNotRemoved => Failure(503, "picture-not-removed", "wayPoint can't delete that picture now. Try again."),
+        SetupResult.NotInWindows => Failure(503, "not-in-windows", "wayPoint couldn't set this in Windows."),
         SetupResult.BadValue => Failure(400, "bad-value", "That can't be saved there. Nothing was changed."),
         SetupResult.BadName => Failure(400, "bad-name", $"A name has at most {WayPoint.Core.Setup.PilotName.Longest} letters, and none of < > & \" `. Nothing was changed."),
         SetupResult.SetupChanged => Failure(409, "setup-changed",

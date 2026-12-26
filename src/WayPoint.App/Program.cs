@@ -26,12 +26,18 @@ internal static class Program
     {
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
-        // uninstall wayPoint's notification key goes; the data folder and the client's companion stay.
+        // uninstall wayPoint's notification key and its entry in Windows' start list go; the data folder and the client's
+        // companion stay. The entry goes before a change of version too, for an older wayPoint could not start with it.
         // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
             .SetAppUserModelId(WindowsToasts.AppId)
-            .OnBeforeUninstallFastCallback(_ => WindowsToasts.Unregister(_ => { }))
+            .OnBeforeUpdateFastCallback(_ => WindowsStartEntry.Leave(UnseenWindows.Test, Environment.ProcessPath, () => new WindowsStartList()))
+            .OnBeforeUninstallFastCallback(_ =>
+            {
+                WindowsStartEntry.Leave(UnseenWindows.Test, Environment.ProcessPath, () => new WindowsStartList());
+                WindowsToasts.Unregister(_ => { });
+            })
             .Run();
         AppOptions options;
         FixtureFlight? fixture = null;
@@ -72,7 +78,7 @@ internal static class Program
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         var moments = StartMoments.OfThisProcess();
         // On a thread of its own from here on; nothing of the start waits for it.
-        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write,
+        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: !options.Tray, UnseenWindows.On), options.DataFolder, options.Port, log.Write,
             () => moments.Mark(StartMoment.FirstFrame));
         return Start(args, options, fixture, log, url, reset, second, splash, moments);
     }
@@ -85,9 +91,12 @@ internal static class Program
     private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash, StartMoments moments)
     {
         if (options.Reset) reset.Ask(ResetKind.Settings);
+        var startEntry = WindowsStartEntry.For(options, UnseenWindows.Test, () => new WindowsStartList(), Environment.ProcessPath, log.Write);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
         {
+            // Both resets take the settings, and with them the switch.
+            startEntry.Set(false);
             if (done.Kind == ResetKind.Everything && !UnseenWindows.Test) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
             if (done.Unread.Count > 0)
@@ -123,7 +132,8 @@ internal static class Program
                 },
             };
             var setup = new SetupService(services.Settings, reader, services.Detector)
-                { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
+                { Wallpapers = new WallpaperStore(options.DataFolder, log.Write), StartEntry = startEntry };
+            setup.FollowStartEntry();
             // Before anything of a plugin is asked: the one gate goes by the pilot's switches.
             services.Plugins.SwitchedOn = setup.SwitchedOn;
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
@@ -253,7 +263,9 @@ internal static class Program
                 }
                 tray.Way = toasts.TellAsync;
                 toasts.Start();
-                shown.Open();
+                // In the tray no window is on its way: when the pilot opens it later, that is no part of the start.
+                if (options.Tray) moments.End();
+                else shown.Open();
                 Application.Run();
                 toasts.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 // On the thread it lives on, before the other windows.

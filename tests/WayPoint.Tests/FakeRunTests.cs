@@ -373,6 +373,8 @@ public class SetupRouteTests
 
         var stays = (await host.Setup("window", new { closeToTray = false })).GetProperty("window");
         Assert.Equal((true, false, false), (stays.GetProperty("onTop").GetBoolean(), stays.GetProperty("keepAwake").GetBoolean(), stays.GetProperty("closeToTray").GetBoolean()));
+        var starts = (await host.Setup("window", new { startWithWindows = true })).GetProperty("window");
+        Assert.Equal((true, false), (starts.GetProperty("startWithWindows").GetBoolean(), starts.GetProperty("closeToTray").GetBoolean()));
         Assert.False((await host.Setup("notifications/sound", new { on = false })).GetProperty("notifications").GetProperty("sound").GetBoolean());
 
         var file = Path.Combine(host.DataFolder, "replay", "settings.json");
@@ -660,13 +662,28 @@ public sealed class WiringTests : IDisposable
         // The log of the airline's tracker is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(s => s.Name == "ProgramLog.cs").Text);
-        // Erase everything removes wayPoint's own app id, and nothing else.
-        Only(@"DeleteSubKey|DeleteValue|\.Kill\(", "WindowsToasts.cs");
+        // Erase everything removes wayPoint's own app id, "Start with Windows" its own value, and nothing else.
+        Only(@"DeleteSubKey|\.Kill\(", "WindowsToasts.cs");
+        Only(@"DeleteValue", "WindowsStartEntry.cs");
         // The tablet's content policy names wayPoint's own live connection, and nothing else does.
         Only(@"ws://", "WebServer.cs");
         Assert.Equal(["ws://127.0.0.1:{port}"], Regex.Matches(Sources().Single(f => f.Name == "WebServer.cs").Text, @"ws://[^\s;""]*").Select(m => m.Value));
-        // The one registry write: wayPoint's own app id for its notifications (name and diamond), for this user only.
-        Only(@"CreateSubKey|SetValue\(", "WindowsToasts.cs");
+        // The two registry writes, for this user only: wayPoint's own app id for its notifications (name and diamond), and its one value in
+        // Windows' start list.
+        Only(@"CreateSubKey|SetValue\(", "WindowsToasts.cs", "WindowsStartEntry.cs");
+        Only(@"CurrentVersion\\Run\b", "WindowsStartEntry.cs");
+        Only(@"\bWindowsStartList\b", "WindowsStartEntry.cs", "Program.cs");
+        Assert.Equal(3, Regex.Matches(Sources().Single(f => f.Name == "Program.cs").Text, @"\(\) => new WindowsStartList\(\)").Count);
+        Assert.Equal(3, Regex.Matches(Sources().Single(f => f.Name == "Program.cs").Text, @"\bWindowsStartList\b").Count);
+        var start = Sources().Single(f => f.Name == "WindowsStartEntry.cs").Text;
+        Assert.Contains(@"private const string Key = @""Software\Microsoft\Windows\CurrentVersion\Run"", Name = ""wayPoint"";", start);
+        Assert.Equal(["Registry.CurrentUser.OpenSubKey(Key, writable: false)", "Registry.CurrentUser.CreateSubKey(Key)", "Registry.CurrentUser.OpenSubKey(Key, writable: true)"],
+            Regex.Matches(start, @"Registry\.\w+\.\w+\([^)]*\)").Select(m => m.Value));
+        // No other way to a key: through a base key, a sub key or a second name of the class.
+        Assert.Equal(["OpenSubKey", "CreateSubKey", "OpenSubKey"], Regex.Matches(start, @"\b(OpenSubKey|CreateSubKey|OpenBaseKey|OpenRemoteBaseKey)\b").Select(m => m.Value));
+        Assert.Equal(3, Regex.Matches(start, @"\bRegistry\.").Count);
+        Assert.Equal(["SetValue(Name, command, RegistryValueKind.String)", "DeleteValue(Name, throwOnMissingValue: false)"],
+            Regex.Matches(start, @"(Set|Delete)Value\([^)]*\)").Select(m => m.Value));
         var toasts = Sources().Single(f => f.Name == "WindowsToasts.cs").Text;
         Assert.Equal([@"Registry.CurrentUser.CreateSubKey($@""Software\Classes\AppUserModelId\{AppId}"")"],
             Regex.Matches(toasts, @"Registry\.\w+\.CreateSubKey\([^;]*\)").Select(m => m.Value));

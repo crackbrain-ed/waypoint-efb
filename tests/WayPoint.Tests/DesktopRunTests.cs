@@ -19,10 +19,10 @@ public sealed class DesktopRunTests : IDisposable
     [DllImport("user32.dll")]
     private static extern bool ShowWindowAsync(IntPtr window, int command);
 
-    private Process Start(int port, string? fixture = null)
+    private Process Start(int port, string? fixture = null, params string[] more)
     {
         var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "WayPoint.App.exe")) { UseShellExecute = false };
-        foreach (var arg in new[] { "--sim", "fake", "--fixture", fixture ?? ExamplePath, "--data", _folder.Path, "--port", port.ToString() })
+        foreach (var arg in new[] { "--sim", "fake", "--fixture", fixture ?? ExamplePath, "--data", _folder.Path, "--port", port.ToString() }.Concat(more))
             start.ArgumentList.Add(arg);
         return Process.Start(start)!;
     }
@@ -95,6 +95,43 @@ public sealed class DesktopRunTests : IDisposable
         finally
         {
             if (!app.HasExited) app.Kill(entireProcessTree: true);
+            app.WaitForExit(10000);
+        }
+    }
+
+    /// <summary>C2.4: with --tray everything runs and no window is made, until the pilot opens it.</summary>
+    [RuntimeFact]
+    public async Task With_the_tray_switch_it_starts_without_a_window_and_opens_it_when_asked()
+    {
+        var port = FreePort();
+        using var app = Start(port, null, "--tray");
+        try
+        {
+            using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+            string Log()
+            {
+                using var file = new StreamReader(new FileStream(Path.Combine(_folder.Path, "replay", "logs", "waypoint.log"), FileMode.OpenOrCreate, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                return file.ReadToEnd();
+            }
+            await DesktopRig.Until(() => Directory.Exists(Path.Combine(_folder.Path, "replay", "logs")) && Log().Contains("Started at"), "the start");
+            await Task.Delay(3000);
+            app.Refresh();
+            Assert.Equal((false, IntPtr.Zero), (app.HasExited, app.MainWindowHandle));
+            Assert.False(Directory.Exists(Path.Combine(_folder.Path, "replay", "app-profile")));
+            using (var state = await http.GetAsync("api/state")) Assert.Equal(HttpStatusCode.OK, state.StatusCode);
+
+            // As Open in the tray: a second start asks for the same.
+            using (var second = Start(port)) await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            var window = await Window(app);
+            Assert.True(app.CloseMainWindow());
+            await DesktopRig.Until(() => !DesktopRig.IsWindowVisible(window), "the window to hide");
+            Assert.False(app.HasExited);
+            // A window opened later is no part of the start.
+            Assert.DoesNotContain("Start: window shown", Log());
+        }
+        finally
+        {
+            app.Kill(entireProcessTree: true);
             app.WaitForExit(10000);
         }
     }
