@@ -2935,8 +2935,7 @@
       "points": null,
       "of": "of 25",
       "max": 25,
-      "got": null,
-      "why": "wayPoint didn't see the touchdown."
+      "got": null
      },
      {
       "id": "attitude",
@@ -2944,8 +2943,7 @@
       "points": null,
       "of": "of 15",
       "max": 15,
-      "got": null,
-      "why": "wayPoint didn't see the touchdown."
+      "got": null
      },
      {
       "id": "aiming",
