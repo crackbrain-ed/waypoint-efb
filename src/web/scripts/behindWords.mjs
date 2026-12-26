@@ -144,6 +144,7 @@ try {
       if (out) writeFileSync(join(out, `${name}-${picture}${accent === 'theme' ? '' : `-${accent}`}-${theme}-${width}x${height}.png`), await page.shot());
       for (let screen = 0; !screen || await page.evaluate('window.behind.further()'); screen++) {
         await page.evaluate(frames);
+        await page.until('window.behind.rests()', 'what comes in to have come');
         const read = await page.evaluate('window.behind.words()');
         // Hidden, everything keeps its place.
         await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = '.wl-app-shell > :not(.wl-sky-ground) { opacity: 0 !important; }'; document.head.append(s); })()`);
@@ -152,17 +153,24 @@ try {
         await page.evaluate(`document.getElementById('bare').remove()`);
         taken++;
         if (accent === 'theme' && (PALE.includes(picture) || only.includes(picture))) {
-          const shots = [], at = [];
-          for (const [what, was] of [['all', true], ['hidden', true], ['hidden', false], ['all', false]]) {
-            at.push(...await page.evaluate(`window.behind.pale('${what}', ${was})`));
-            await page.evaluate(frames);
-            shots.push(decode(await page.shot()));
+          // A line of a chart that has just drawn itself keeps the edges of its last step until it is painted anew: they are in the first picture alone, and look like
+          // something that has gone. So a fault is only what three rounds of pictures have.
+          let found = null;
+          for (let round = 0; round < 3 && (!found || found.size); round++) {
+            const shots = [], at = [];
+            for (const [what, was] of [['all', true], ['hidden', true], ['hidden', false], ['all', false]]) {
+              at.push(...await page.evaluate(`window.behind.pale('${what}', ${was})`));
+              await page.evaluate(frames);
+              shots.push(decode(await page.shot()));
+            }
+            const now = paler(at, [shots[0], shots[1], shots[3], shots[2]], per);
+            found = found ? new Map([...found].filter(([what]) => now.has(what))) : now;
           }
           await page.evaluate("window.behind.pale('done', false)");
           // The fade of now is drawn again before anything else is read.
           await page.evaluate(frames);
           await page.until("document.querySelector('.wl-sky-ground__picture') && window.behind.settled()", 'the fade to be back');
-          for (const [what, one] of paler(at, [shots[0], shots[1], shots[3], shots[2]], per)) fail(`${where}${screen ? `, ${screen} screens down` : ''}: ${what} stands out by ${one.now.toFixed(1)}, before by ${one.was.toFixed(1)}`);
+          for (const [what, one] of found) fail(`${where}${screen ? `, ${screen} screens down` : ''}: ${what} stands out by ${one.now.toFixed(1)}, before by ${one.was.toFixed(1)}`);
         }
         for (const one of read) {
           const least = leastOf(one, ground, per), kind = one.least > 3 ? 'words' : 'signs';
