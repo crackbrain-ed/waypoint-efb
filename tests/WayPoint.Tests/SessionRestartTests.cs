@@ -167,6 +167,29 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Null(rig.Now.Flight);
     }
 
+    /// <summary>What the page says before it: "and so no debrief and no score".</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_flight_ended_as_incomplete_has_no_debrief_and_no_score_also_when_it_had_landed(bool landed)
+    {
+        var first = new Rig(_folder);
+        first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
+        if (landed) first.Run(10, _ => Ground(30, true, lon: first.T * 0.001 - 25));
+        first.Session.Shutdown(At(first.T));
+        first.Dispose();
+        var rig = Start(first.T + 60);
+        Assert.Equal(landed, rig.Now.Flight!.Interruption!.LandedAt is not null);
+        var id = rig.Id;
+
+        Assert.Equal(CommandResult.Ok, rig.Session.EndAsIncomplete(id, At(rig.T)));
+
+        Assert.Equal((CommandResult.NotCompleted, null), rig.Session.Debrief(id, At(rig.T)));
+        Assert.Equal((CommandResult.Ok, false), rig.Session.FillBook(10));
+        var (result, book) = rig.Session.Insights(At(rig.T), TimeZoneInfo.Utc);
+        Assert.Equal((CommandResult.Ok, 0, 0), (result, book!.Flights, book.Logbook.Count));
+    }
+
     private static ShownQuestion Shown(InterruptionView i) => new(
         i.At, i.OnEnd, i.RecordingSince, i.KeptSince, i.KeptFlights, i.DroppedSince, i.ResumeWaits, i.ResumeSplits);
 

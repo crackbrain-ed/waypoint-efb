@@ -64,7 +64,7 @@ test('the rows keep every column of today, and say what was not recorded', () =>
   const rows = flightRows(twenty(), nameOf);
   assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', names: 'Sampleville to Exampleton', date: '10 Jan', aircraft: 'XTWN', figure: '1.24 G', rate: '150 ft/min, good', recorded: true, under: { date: '52 min', aircraft: 'XX-AAA, XAMPLE1', figure: 'Score 92 of 100' }, opens: true });
   assert.deepEqual([rows[2].aircraft, rows[2].under!.date, rows[2].under!.aircraft], ['Type not told', 'Block time not recorded', 'XAMPLE1']);
-  assert.equal(rows[3].under!.figure, 'Parts only');
+  assert.equal(rows[3].under!.figure, 'Parts scored, no total');
   assert.equal(rows[4].route, 'XEXB to no airport');
   assert.deepEqual([rows[8].figure, rows[8].recorded, rows[8].under!.figure], ['Not recorded', false, 'No score']);
   const bare = (more: Partial<LogRow>) => flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0].route;

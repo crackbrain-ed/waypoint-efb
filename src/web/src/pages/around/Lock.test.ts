@@ -76,6 +76,18 @@ test('the PIN goes to the core once, and a wrong one is said until something is 
   end();
 });
 
+test('no answer to the PIN: it says what to check, and the next try can be typed', async () => {
+  const { end } = await locked(), real = globalThis.fetch;
+  try {
+    type(PIN);
+    globalThis.fetch = (() => Promise.reject(new TypeError('no answer'))) as typeof fetch;
+    await enter();
+    assert.equal(said(), "wayPoint isn't answering. Check that it is running on the PC, then enter the PIN again.");
+    type(PIN);
+    assert.equal(said(), '');
+  } finally { globalThis.fetch = real; end(); }
+});
+
 test('too many tries: how long to wait is said, and nothing can be pressed until then', async () => {
   const { end } = await locked({ waitSeconds: 30 });
   assert.equal(said(), 'Wait 30 s, then try again.');

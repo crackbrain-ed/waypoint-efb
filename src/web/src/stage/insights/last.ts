@@ -63,7 +63,7 @@ function smallOf(d: Debrief): Small[] {
   return [
     { id: 'stable', label: 'Stable', figure: stable.value && (/^\d/.test(stable.value) ? `by ${stable.value}` : stable.value), sign: stable.value ? undefined : stable.none, ...(stable.flag && { under: { text: stable.flag } }) },
     { id: 'air', label: 'In the air', figure: air.value, unit: air.unit, sign: air.value ? undefined : air.none, ...(air.value && time && { under: { text: time } }) },
-    flight?.state === 'scored' && flight.number !== null ? { id: 'score', label: 'Flight score', figure: `${flight.number}` } : { id: 'score', label: 'Flight score', figure: null, sign: flight?.state === 'partsOnly' ? 'Parts only' : 'No score' },
+    flight?.state === 'scored' && flight.number !== null ? { id: 'score', label: 'Flight score', figure: `${flight.number}` } : { id: 'score', label: 'Flight score', figure: null, sign: flight?.state === 'partsOnly' ? 'No total yet' : 'No score' },
   ];
 }
 

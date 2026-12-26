@@ -244,15 +244,46 @@ test('a refused name stands there with the stored one beside it; one that is not
   end();
 });
 
-test('Finish later is not held up by a refused site or name, but by picks that could not be saved', async () => {
-  for (const [make, to] of [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.network, 'vatsim']] as const) {
-    const { core, write, press, end } = await openView(make);
-    core.refuses[to] = { code: 'bad', message: 'No.' };
-    write(to === 'vatsim' ? '100' : 'something');
+test('B6-R1: what else the core answers to Finish later is read once, in its own words; the same again holds nobody up', async () => {
+  const fields = [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.planner, 'simbrief'], [firstViews.network, 'vatsim']] as const;
+  for (const code of ['setup-changed', 'settings-unavailable', 'bad-request']) for (const [make, to] of fields) for (const again of [true, false]) {
+    const { page, core, write, press, title, end } = await openView(make), asked = title(), typed = to === 'vatsim' ? '100' : 'something', posts = () => core.posts.map(([one]) => one);
+    core.refuses[to] = { code, message: 'No.' };
+    write(typed);
+    // Another page has saved something since.
+    core.save({});
     await press('Finish later');
-    assert.deepEqual(core.posts.map(([one]) => one), [to, 'done']);
+    assert.deepEqual([title(), posts(), page.text('.wl-text-field__error')], [asked, [to], 'No.'], `${code} ${to}`);
+    assert.equal(page.all<HTMLInputElement>('.wl-page-first .wl-text-field__input')[0].value, typed);
+    if (!again) core.refuses[to] = undefined;
+    await press('Finish later');
+    assert.deepEqual(posts(), [to, to, 'done'], `${code} ${to}`);
+    const [, sent] = core.posts[1];
+    assert.equal(sent.value ?? sent.name, typed);
+    if (!again) assert.notEqual(sent.version, core.posts[0][1].version, 'it goes out with the version the core has now');
     end();
   }
+});
+
+test('B6-R1: an ID that is saved while its history could not be removed: that is read, and the next press leaves', async () => {
+  const { page, core, write, press, end } = await openView(firstViews.network);
+  core.refuses.vatsim = { code: 'history-not-removed', message: 'The ID is saved. The history is still there.' };
+  write('100');
+  core.save({ vatsim: 'saved', vatsimId: '100' });
+  await press('Finish later');
+  assert.deepEqual([core.posts.map(([one]) => one), page.text('.wl-text-field__error')], [['vatsim'], 'The ID is saved. The history is still there.']);
+  await press('Finish later');
+  assert.deepEqual(core.posts.map(([one]) => one), ['vatsim', 'done']);
+  end();
+});
+
+test('Finish later is not held up where nobody answers the field, but by picks that could not be saved', async () => {
+  const none = await openView(firstViews.airline);
+  none.core.refuses.airline = { code: '', message: 'No.' };
+  none.write('something');
+  await none.press('Finish later');
+  assert.deepEqual(none.core.posts.map(([one]) => one), ['airline', 'done']);
+  none.end();
   const { page, core, press, end } = await openView(firstViews.ways);
   core.refuses.scenarios = { code: 'bad', message: 'The setup file is held.' };
   await press('Finish later');
@@ -288,7 +319,7 @@ test('a question that is no longer needed gives way to the ways to fly', async (
   end();
 });
 
-test('Finish later keeps what stands there, sends no ID that is wrong and no PIN', async () => {
+test('Finish later keeps what stands there and sends no PIN', async () => {
   const at = async (make: typeof firstViews.apps, typed?: string) => {
     const one = await openView(make);
     if (typed) one.write(typed);
@@ -299,12 +330,47 @@ test('Finish later keeps what stands there, sends no ID that is wrong and no PIN
   assert.deepEqual(await at(firstViews.apps), [['tools', ['wx', 'msfs2024', 'load', 'chat', 'track']], ['done', true]]);
   assert.deepEqual(await at(firstViews.name, 'Example'), [['name', 'Example'], ['done', true]]);
   assert.deepEqual(await at(firstViews.ways), [['scenarios', ['vamsysVatsim']], ['done', true]]);
-  assert.deepEqual(await at(firstViews.network, '12ab'), [['done', true]]);
   const { page, core, press, end } = await openView(firstViews.pin);
   type(pins(page)[0], newPin());
   await press('Finish later');
   assert.deepEqual(core.posts.map(([to]) => to), ['done']);
   end();
+});
+
+test('B6-R1: Finish later stays at a wrong entry and says so; cleared or corrected, it leaves', async () => {
+  const STAYS = "Digits only: the number you sign in to ExNet with. That entry can't be saved. Correct it or clear the field, then press Finish later.";
+  for (const [to, posts] of [['', [['done', true]]], ['100', [['vatsim', '100'], ['done', true]]]] as const) {
+    const { page, core, write, press, title, end } = await openView(firstViews.network), error = () => page.text('.wl-text-field__error');
+    write('12ab');
+    await press('Finish later');
+    await press('Finish later');
+    assert.deepEqual([title(), core.posts.length, error()], [NETWORK, 0, STAYS]);
+    write(to);
+    assert.equal(error(), '', 'it goes with the next letter');
+    await press('Finish later');
+    assert.deepEqual(core.posts.map(([one, b]) => [one, b.value ?? b.later]), posts);
+    end();
+  }
+});
+
+test('B6-R1: an entry the core refuses stays too; cleared or corrected, Finish later leaves', async () => {
+  const STAYS = "No. That entry can't be saved. Correct it or clear the field, then press Finish later.";
+  // An emptied field takes only a name away. No name was saved here, so none is sent.
+  for (const [make, to, code] of [[firstViews.airline, 'airline', 'bad-airline-site'], [firstViews.name, 'name', 'bad-name'], [firstViews.planner, 'simbrief', 'bad-identifier']] as const) for (const then of ['', 'right']) {
+    const { page, core, write, press, title, end } = await openView(make), asked = title(), error = () => page.text('.wl-text-field__error');
+    core.refuses[to] = { code, message: 'No.' };
+    write('wrong');
+    await press('Finish later');
+    assert.deepEqual([title(), core.posts.map(([one]) => one), error()], [asked, [to], STAYS], to);
+    assert.equal(page.all<HTMLInputElement>('.wl-page-first .wl-text-field__input')[0].value, 'wrong', 'what was typed stands there');
+    core.refuses[to] = undefined;
+    core.posts.length = 0;
+    write(then);
+    assert.ok(!error()!.includes('press Finish later'), to);
+    await press('Finish later');
+    assert.deepEqual(core.posts.map(([one, b]) => [one, b.value ?? b.name ?? b.later]), [...(then ? [[to, then]] : []), ['done', true]], to);
+    end();
+  }
 });
 
 test('an ID that is not a number is not sent and says why', async () => {
