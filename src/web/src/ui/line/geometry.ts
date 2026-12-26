@@ -51,7 +51,8 @@ export interface LinePicture {
   away?: { at: number; label: string; soon?: boolean } | null;
 }
 
-export interface Size { width: number; height: number }
+/** `free` is the height there is without the room the small steps ask for, where that is less. */
+export interface Size { width: number; height: number; free?: number }
 export interface Box { left: number; right: number; top: number; bottom: number }
 
 /** Under this width the line is drawn for a phone. */
@@ -164,7 +165,7 @@ export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'sk
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
 /** The size and the places of the picture, for the room it has. */
-export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hanging: Hanging | null = null): View {
+export function viewOf(p: LinePicture, now: Drawn, { width, height, free = height }: Size, hanging: Hanging | null = null): View {
   const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
   let { from, to } = now;
   const own = p.nodes.find((n) => n.id === p.own);
@@ -186,7 +187,8 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height }: Size, hang
   }
   const px = width / (to - from);
 
-  const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
+  // The room that is there only for the small steps lies under the line: it is drawn as without them, so it stands still when they come and go.
+  const height01 = heightOf(p.heights), room = Math.max(0, (small ? height : Math.min(height, free)) - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
   const inFlight = OVER + climb + (room - climb) / 2;
   let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
   // Before the flight the steps hang from the line's band into the space under it, so the line stays where it is.

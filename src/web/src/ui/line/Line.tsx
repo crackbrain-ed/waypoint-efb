@@ -66,8 +66,8 @@ export function Line(props: LineProps) {
   const { model, list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0 });
   const measure = () => {
-    const { clientWidth: width, clientHeight: height } = place.current!, axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
-    setSize((was) => (was.width === width && was.height === height && was.axis === axis ? was : { width, height, axis }));
+    const { clientWidth: width, clientHeight: height } = place.current!, free = freeOf(place.current!), axis = parseFloat(window.getComputedStyle(place.current!).getPropertyValue('--wl-size-axis')) || 199;
+    setSize((was) => (was.width === width && was.height === height && was.free === free && was.axis === axis ? was : { width, height, free, axis }));
   };
   // The room changes with the window and with what stands over and under the line: a report shown as it was sent makes the foot higher.
   useLayoutEffect(measure);
@@ -89,6 +89,15 @@ export function Line(props: LineProps) {
       </div>
     </div>
   );
+}
+
+/** The height the page has for the line without what the small steps ask for: what that makes the page scroll is taken away again, down to the least the place has. */
+function freeOf(room: HTMLElement): number {
+  const height = room.clientHeight, place = room.parentElement!;
+  if (!(height <= parseFloat(room.style.minHeight))) return height;
+  let page: HTMLElement | null = place;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  return page ? Math.min(height, Math.max(parseFloat(getComputedStyle(place).minHeight) || 0, height - Math.max(0, page.scrollHeight - page.clientHeight))) : height;
 }
 
 /** So much the line has over it, for the aircraft: a small one on a phone. */

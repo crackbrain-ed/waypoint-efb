@@ -282,3 +282,13 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
     }
   }
 });
+
+test('in a low window the room asked for by the small steps lies under the line, which stands as without them', () => {
+  const { model } = STAGES.cruise, now = drawnOf(model), hanging = { under: '', width: 200, height: 100 }, ground = (size: Size, h: Hanging | null = null) => viewOf(model, now, size, h).ground;
+  const alone = ground({ width: 1000, height: 124 });
+  assert.equal(ground({ width: 1000, height: 202, free: 124 }, hanging), alone);
+  assert.notEqual(ground({ width: 1000, height: 202 }, hanging), alone);
+  // A high window has it anyway, and a phone moves all its rows for them.
+  assert.equal(ground({ width: 1000, height: 424, free: 424 }, hanging), ground({ width: 1000, height: 424 }, hanging));
+  assert.equal(ground({ width: 390, height: 202, free: 124 }), ground({ width: 390, height: 202 }));
+});
