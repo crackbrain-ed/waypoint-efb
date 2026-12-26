@@ -3523,7 +3523,7 @@
          "aria-live": "assertive"
         },
         [
-         "This flight has left the blocks. End it instead."
+         "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."
         ]
        ],
        [
@@ -3558,7 +3558,7 @@
          "class": "wl-sentence__words"
         },
         [
-         "This flight has left the blocks. End it instead."
+         "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."
         ]
        ]
       ]
@@ -3568,8 +3568,8 @@
   ],
   "answers": [
    {
-    "text": "Cancel this flight",
-    "press": "more.cancel"
+    "text": "End this flight",
+    "press": "more.end"
    },
    {
     "text": "Keep the flight",
@@ -4564,10 +4564,6 @@
    ]
   ],
   "answers": [
-   {
-    "text": "Close",
-    "press": "report.close"
-   },
    {
     "text": "Open again",
     "press": "report.site",

@@ -126,7 +126,7 @@ export const flight = {
   'report.text': { on: 'Fields of the report', does: 'keep what is typed, in the page alone', who: 'all', kind: 'field' },
   'report.remove': { on: 'Links "Remove" and "Put back" at what wayPoint adds', does: 'leave it out of the report, or put all of it back', who: 'all' },
   'report.copy': { on: 'Link "Copy the details"', does: 'put the report on the clipboard', who: 'all' },
-  'report.close': { on: 'Button "Close"; "Done" once GitHub was opened', does: 'close the report; Close keeps what was typed', who: 'all' },
+  'report.close': { on: 'Button "Close", or "Done" once GitHub was opened', does: 'close the report; Close keeps what was typed', who: 'all' },
   'report.site': { on: 'Button "Open on GitHub" in the report', does: "open the report's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ kind }: { kind: ReportKind }) => [`report-${kind}`] },
   'report.crashSeen': { on: 'Closing the crash question', does: 'mark it seen', who: 'all', send: () => reportCalls.crashSeen() },
   'report.crash': { on: 'Link "Report it" at the crash question', does: 'open the report about the run before', who: 'all' },

@@ -325,6 +325,43 @@ public sealed class AppsHostTests
         Assert.Contains(hash, File.ReadAllText(Path.Combine(folder.Path, "replay", "settings.json")));
     }
 
+    [Theory]
+    [InlineData("again")]
+    [InlineData("runs")]
+    [InlineData("changed")]
+    [InlineData("no")]
+    public async Task Try_again_after_a_prompt_that_was_not_accepted_starts_once_and_never_beside_one_that_runs(string then)
+    {
+        var pc = new InventedPc();
+        using var folder = new TempFolder();
+        await using (var first = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
+        {
+            await Scan(first);
+            await On(first, "volanta", "withWayPoint");
+        }
+        pc.Pc.Answer = WayPoint.Core.Apps.AppStartResult.NeedsAdmin;
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting);
+        await Turn(host, pc);
+        var notice = Assert.Single(Notices(await host.State()));
+        Assert.Equal(("failed", "needsAdmin"), (notice.GetProperty("kind").GetString(), notice.GetProperty("why").GetString()));
+        Assert.Single(pc.Pc.Started);
+
+        pc.Pc.Answer = WayPoint.Core.Apps.AppStartResult.Started;
+        if (then == "runs") pc.Pc.Run(InventedPc.Volanta);
+        if (then == "changed") pc.Pc.Put(InventedPc.Volanta, "updated");
+        var url = $"/api/apps/notices/{notice.GetProperty("key").GetString()}";
+        await host.Ok(url, new { start = then != "no" });
+        // The second of two presses is refused.
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Post(url, new { start = true })).Status);
+        await host.AppsAnswered();
+        await host.Command((_, _) => true);
+        await Turn(host, pc);
+        Assert.Equal(then == "again" ? 2 : 1, pc.Pc.Started.Count);
+        var left = Notices(await host.State());
+        if (then == "changed") Assert.Equal("changed", Assert.Single(left).GetProperty("kind").GetString());
+        else Assert.Empty(left);
+    }
+
     [Fact]
     public async Task A_failed_save_starts_nothing()
     {

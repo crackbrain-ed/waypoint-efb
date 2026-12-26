@@ -13,7 +13,7 @@ export const failed: Partial<Snapshot> = { appNotices: [{ key: 'n2', id: tracker
 export const noBackup = { backup: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } } as unknown as Partial<Snapshot>;
 export const damaged = { backup: { state: 'damaged', at: '2026-01-09T20:00:00Z', flights: 12 } } as unknown as Partial<Snapshot>;
 const update = (state: string, more: object = {}) => ({ update: { state, version: '1.2.0', inApp: true, prompt: true, ...more } }) as unknown as Partial<Snapshot>;
-export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true }), byHand = update('newer', { inApp: false });
+export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true, inApp: false }), byHand = update('newer', { inApp: false });
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
 type Where = 'pc' | 'device';

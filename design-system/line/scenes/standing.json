@@ -38,7 +38,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "MSFS closed. wayPoint can't tell if it is back, so your apps stay open.",
+   "text": "MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.",
    "actions": [
     {
      "text": "Keep them open",
@@ -199,7 +199,11 @@
    "text": "Example Tracker didn't start. It asks for administrator rights and Windows' prompt was not accepted. Start it yourself, or let wayPoint try again.",
    "actions": [
     {
-     "text": "OK",
+     "text": "Try again",
+     "press": "app.answer"
+    },
+    {
+     "text": "Not now",
      "press": "app.answer"
     }
    ]
@@ -264,11 +268,12 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "wayPoint 1.2.0 is out. It could not be put in from here. You have 1.1.0.",
+   "text": "wayPoint 1.2.0 is out. It could not be put in from here. You have 1.1.0. Run Setup.exe from the download page. If it says wayPoint is already installed, choose Repair. Your settings and flights stay.",
    "actions": [
     {
-     "text": "Update and restart",
-     "press": "update.press"
+     "text": "Open the download page",
+     "press": "update.page",
+     "href": "#"
     },
     {
      "text": "Later",

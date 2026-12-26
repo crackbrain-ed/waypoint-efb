@@ -1,6 +1,8 @@
 [
   "Wait {seconds}, then try again.",
   "{seconds} min",
+  "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.",
+  "Forgot it? Look on the PC.",
   "{n} {what}{n} waiting",
   "is",
   "s are"

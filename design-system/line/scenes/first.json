@@ -975,9 +975,9 @@
      },
      "list": [
       "You set the PIN here: 4 to 8 digits.",
-      "It is asked only by phones and tablets on your Wi-Fi, never on this PC."
+      "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks."
      ],
-     "cant": "Forgot it? Set a new one here; phones and tablets then sign in again.",
+     "cant": "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.",
      "link": null
     }
    }

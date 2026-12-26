@@ -501,10 +501,10 @@ public sealed class ToolStarting
         }
     }
 
-    /// <summary>The pilot approved an app's changed file: one more attempt, while the run still stands.</summary>
+    /// <summary>The pilot approved an app's changed file, or wants Windows' prompt again: one more attempt, while the run still stands.</summary>
     public bool Again(string app, TimeSpan elapsed, DateTimeOffset now)
     {
-        if (_stopped || Held || Find(app) is not { Tool: null, State: DidntStart, Why: "changed" } e) return false;
+        if (_stopped || Held || Find(app) is not { Tool: null, State: DidntStart, Why: "changed" or "needsAdmin" } e) return false;
         (e.State, e.Why, e.TriedAt, e.Tried, PressedAt) = (StartingNow, null, now, elapsed, now);
         return true;
     }

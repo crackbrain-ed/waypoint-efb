@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { debriefViews } from '../../testing/debriefViews.ts';
-import { close, document, media } from '../../testing/dom.ts';
+import { act, close, document, media } from '../../testing/dom.ts';
 import { openLine, shown } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, twenty } from '../../testing/logbookViews.ts';
@@ -50,11 +50,20 @@ test('risk 2: the notice of an app is answered on the PC, and shows no press on 
   assert.deepEqual([pc.sent[0].url, pc.sent[0].body], ['/api/apps/notices/n1', { start: false }]);
   pc.end();
   const phone = await openStanding({ told: start({ ...changed, ...noBackup, ...newer }), place: 'device' });
-  assert.match(phone.find('.wl-banner').textContent!, /Answer on the PC\./);
+  assert.match(phone.find('.wl-banner').textContent!, /An update does that too\. Answer on the PC\./);
   assert.equal(phone.all('[data-press="app.answer"], [data-press^="set.backup"], [data-press="update.press"]').length, 0);
   await phone.press('line.more');
   assert.equal(phone.all('[data-press="app.answer"], [data-press^="set.backup"], [data-press="update.press"]').length, 0);
   phone.end();
+});
+
+test('V1b: an app that did not start: Try again sends it, Not now takes the notice away', async () => {
+  for (const [label, start_] of [['Try again', true], ['Not now', false]] as const) {
+    const { all, sent, end } = await openStanding(standing.failed);
+    act(() => all('[data-press="app.answer"]').find((b) => b.textContent === label)!.click());
+    assert.deepEqual([sent[0].url, sent[0].body], ['/api/apps/notices/n2', { start: start_ }]);
+    end();
+  }
 });
 
 test('risk 4: a name is text', async () => {
