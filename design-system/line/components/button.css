@@ -10,7 +10,7 @@
   /* Beside words: as high as a finger needs, and no more room in the line than a word takes. */
   .wl-button--beside { margin: calc(var(--wl-space-3) * -1) var(--wl-space-4) calc(var(--wl-space-3) * -1) 0; font: var(--wl-type-label); }
   /* In a row of its own it starts at the left edge. */
-  @media (max-width: 700px) { .wl-button--link { width: fit-content; } }
+  @media (max-width: 700px) { .wl-button--link { width: fit-content; } .wl-button--start { justify-content: flex-start; } }
   .wl-button--wide { width: 100%; }
   .wl-button:disabled { border: var(--wl-size-hair) solid var(--wl-color-edge); background: none; color: var(--wl-color-muted); }
   .wl-button--link:disabled { border: 0; }

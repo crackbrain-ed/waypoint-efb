@@ -23,7 +23,7 @@
   @media (max-width: 700px) {
     .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; }
     /* Dispatch is in the first screen: links alone stand beside each other, and two links of a note under its words. */
-    .wl-page-before__under { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: var(--wl-space-3); }
+    .wl-page-before__under { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--wl-space-3); }
     .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]) { grid-column: 1 / -1; }
     .wl-page-before__line { font: var(--wl-type-label); }
     .wl-page-before__line[data-links="2"] { display: grid; gap: 0; }

@@ -100,7 +100,7 @@ const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boo
 
 /** With little room the line that says only how it ends is left to the list. */
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => <Sentence {...s} second={little && ends ? undefined : second}>{words}</Sentence>;
-const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} onPress={() => {}}>{label}</Button>;
+const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} start={b.kind === 'link'} onPress={() => {}}>{label}</Button>;
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });

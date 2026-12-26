@@ -64,7 +64,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const pressed = (b: AskPress) => { if (phone && b.again) setSure(b); else run(b); };
   const busy = (b: AskPress) => (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
   const off = (b: AskPress) => b.disabled || (!!chain.at && !busy(b)) || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
-  const press = (kind: Kind, b: AskPress, key: string = kind) => <Button key={key} kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
+  const press = (kind: Kind, b: AskPress, key: string = kind) => <Button key={key} kind={kind} start={kind === 'link'} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
   const here = (b: StageButton | null): b is StageButton => !!b && may(b.press as PressId, place);
 
   const asked: Asked[] = (step?.questions ?? [{ key: ONE, sentence, ...buttons, ways: step?.ways ?? [], copies: step?.copies ?? [], wrong: !!step?.wrong }]).map(({ sentence: said, ...q }): Asked => {
