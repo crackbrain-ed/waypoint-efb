@@ -1,7 +1,7 @@
 // What the Insights home page shows of the pilot's own flights. The verdicts are the core's; nothing is judged here.
 import type { Debrief, DebriefPlan, Figure, Insights, Note, NoteTopic, PartId } from './state.ts';
 import { blockText, numberText, plural, untold } from './insights.ts';
-import { formatNumber } from './viewModel.ts';
+import { formatNumber } from './wire/format.ts';
 
 const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 

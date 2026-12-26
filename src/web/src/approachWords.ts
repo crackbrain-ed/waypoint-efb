@@ -2,7 +2,7 @@
 import { noPath, pathWords, REASON_WORDS } from './score.ts';
 import type { Debrief, Reason } from './state.ts';
 import { type ApproachWords } from './ui/lib/approach.ts';
-import { formatNumber } from './viewModel.ts';
+import { formatNumber } from './wire/format.ts';
 
 export const approachWords: ApproachWords<Reason, Debrief> = {
   label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.',

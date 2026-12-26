@@ -1,7 +1,8 @@
 // What the plan says against the flight as it was typed and against the filing, and its waypoints as rows.
 import type { Section } from './flightScreen.ts';
 import type { Network, Snapshot } from './state.ts';
-import { formatNumber, formatTime, hasPlan, isAirline, networkOf } from './viewModel.ts';
+import { hasPlan, isAirline, networkOf } from './viewModel.ts';
+import { formatNumber, formatTime } from './wire/format.ts';
 
 const side = (label: string, icon: string, code: string) => ({ label, icon, code });
 

@@ -1,7 +1,7 @@
 // The asks of a flight as one queue: at most one is current, the rest wait or are closed.
 import type { AskId, PlanAsk, Snapshot } from './state.ts';
 import { ASK } from './oldNames.ts';
-import { formatTime } from './viewModel.ts';
+import { formatTime } from './wire/format.ts';
 import { SIM, toolOf, toolOfAsk } from './tools.ts';
 
 export interface AskItem {

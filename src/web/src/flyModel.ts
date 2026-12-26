@@ -4,7 +4,8 @@ import { AIRLINE_CHANGED, readingWords } from './reading.ts';
 import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
-import { isAirline, isOnline, hasPlan, nameOf, networkOf, shortDate, simComing, type ScenarioId } from './viewModel.ts';
+import { isAirline, isOnline, hasPlan, nameOf, networkOf, simComing, type ScenarioId } from './viewModel.ts';
+import { shortDate } from './wire/format.ts';
 import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 

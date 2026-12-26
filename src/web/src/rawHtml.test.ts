@@ -18,7 +18,7 @@ const files = [...new Set([
 ])];
 
 test('raw HTML is put in at three places only, each fed by drawings that ship with wayPoint', () => {
-  assert.ok(files.length > 100);
+  assert.ok(files.length > 300, `${files.length} files are looked at`);
   assert.ok(files.includes('design-system/line/icons.js'));
   const found = files.flatMap((file) => read(file).split(/\r?\n/).filter((line) => RAW.test(line)).map((line) => `${file}: ${line.trim()}`));
   assert.deepEqual(found.sort(), [

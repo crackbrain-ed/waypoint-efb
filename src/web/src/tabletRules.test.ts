@@ -1,14 +1,12 @@
-// What the tablet's build does not see in the new pages' script: something that shows only under a mouse, and a date or a
+// What the tablet's build does not see in the page's script: something that shows only under a mouse, and a date or a
 // number made into words outside of the one file for it. The rules are design-system/line/tablet-rules.json.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseSync } from 'vite';
 
 const src = new URL('./', import.meta.url);
 const sentences = new Map((JSON.parse(readFileSync(new URL('../../../design-system/line/tablet-rules.json', src), 'utf8')).rules as { id: string; rule: string }[]).map((r) => [r.id, r.rule]));
-/** The new pages. Today's pages are not looked at: they go when the new ones are finished. */
-const FOLDERS = ['ui', 'pages', 'stage', 'wire'];
 /** The one file that makes words of dates, times and numbers. */
 const FORMAT = 'wire/format.ts';
 
@@ -56,9 +54,9 @@ function wrong(path: string, text: string): string[] {
   return found.sort((a, b) => a[0] - b[0]).map(([at, id, what]) => `${path}:${text.slice(0, at).split('\n').length} ${id} ${sentences.get(id)}: ${what}`);
 }
 
-test('the new pages keep the tablet\'s rules', () => {
-  const files = FOLDERS.filter((d) => existsSync(new URL(d, src))).flatMap((d) => (readdirSync(new URL(d, src), { recursive: true }) as string[]).map((f) => `${d}/${f.replaceAll('\\', '/')}`))
-    .filter((f) => /\.[jt]sx?$/.test(f) && !/\.test\./.test(f));
+test('the page keeps the tablet\'s rules', () => {
+  const files = (readdirSync(src, { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/')).filter((f) => /\.[jt]sx?$/.test(f) && !/\.test\.|^testing\//.test(f));
+  assert.ok(files.length > 300 && ['App.tsx', 'viewModel.ts', 'ui/base/Button.tsx', 'pages/LineApp.tsx'].every((f) => files.includes(f)), `${files.length} files are looked at`);
   assert.deepEqual(files.flatMap((f) => wrong(f, readFileSync(new URL(f, src), 'utf8'))), []);
 });
 

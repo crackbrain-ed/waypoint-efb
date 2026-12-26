@@ -1,6 +1,6 @@
 // What a notice about a backup says.
 import type { BackupNotice } from './state.ts';
-import { formatTime, shortDate } from './viewModel.ts';
+import { formatTime, shortDate } from './wire/format.ts';
 
 const safe = 'Your flights are safe in the main file.';
 const whys = {

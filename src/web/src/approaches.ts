@@ -4,7 +4,7 @@ import type { ApproachPoint, FlownApproach, LogRow, Reason } from './state.ts';
 import { dayName } from './insights.ts';
 import { REASON_WORDS } from './score.ts';
 import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, speedOf, type Segment } from './ui/lib/approach.ts';
-import { formatNumber } from './viewModel.ts';
+import { formatNumber } from './wire/format.ts';
 
 export { atGate, flapsAt, flapSegments, gearAt, speedOf };
 

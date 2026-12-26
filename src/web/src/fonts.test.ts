@@ -140,11 +140,12 @@ test('every sign of the page\'s own words is in every file', (t) => {
 const usesLine = (text: string) => /B612/i.test(text) || /design-system\/line\/[\w./-]*\.css/.test(text);
 
 test('no file of the page names the typeface, and only the start of the page loads the styles and asks for its files', () => {
-  const old = ['src/web/index.html',
+  const files = ['src/web/index.html',
     ...globSync('{src/web/src/**/*.{ts,tsx,css},design-system/*.js}', { cwd: root }).map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('.test.ts'))];
-  for (const f of ['src/web/src/main.tsx', 'src/web/src/ui/data/Chart.tsx', 'design-system/skylines.js']) assert.ok(old.includes(f), f);
+  for (const f of ['src/web/src/main.tsx', 'src/web/src/ui/data/Chart.tsx', 'design-system/skylines.js']) assert.ok(files.includes(f), f);
+  assert.ok(files.length > 300, `${files.length} files are looked at`);
   // The start picture asks for the two files in the head of index.html; nothing else there names the typeface.
-  assert.deepEqual(old.filter((f) => usesLine(read(f))), ['src/web/index.html', 'src/web/src/main.tsx']);
+  assert.deepEqual(files.filter((f) => usesLine(read(f))), ['src/web/index.html', 'src/web/src/main.tsx']);
   const asked = [...read('src/web/index.html').matchAll(/<link rel="preload" href="\.\.\/\.\.\/design-system\/line\/fonts\/(B612-\w+\.ttf)" as="font" type="font\/ttf" crossorigin \/>/g)];
   assert.deepEqual(asked.map(([, file]) => file).sort(), FILES);
   assert.ok(!usesLine(asked.reduce((left, [tag]) => left.replace(tag, ''), read('src/web/index.html'))), 'only the two links');

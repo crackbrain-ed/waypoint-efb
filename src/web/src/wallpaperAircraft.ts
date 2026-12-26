@@ -63,8 +63,8 @@ export function place({ scene, slot, aircraft, drawing, phase = slot.phase }: { 
       Math.min(...ends.flatMap((e) => [e[0], e[2]])) - pad, Math.min(...ends.flatMap((e) => [e[1], e[3]])) - pad,
       Math.max(...ends.flatMap((e) => [e[0], e[2]])) + pad, Math.max(...ends.flatMap((e) => [e[1], e[3]])) + pad,
     ].map(n);
-    layer += `<linearGradient id="wp-trail" gradientUnits="userSpaceOnUse" x1="${m[0]}" y1="${m[1]}" x2="${m[2]}" y2="${m[3]}"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".12" stop-color="${c}" stop-opacity=".6"/><stop offset=".5" stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><filter id="wp-soft" filterUnits="userSpaceOnUse" x="${bx[0]}" y="${bx[1]}" width="${n(bx[2] - bx[0])}" height="${n(bx[3] - bx[1])}"><feGaussianBlur stdDeviation="${n(Math.max(1.2, 9 * s))}"/></filter>` +
-      `<g filter="url(#wp-soft)" stroke="url(#wp-trail)" stroke-width="${w}" stroke-linecap="round" fill="none">${ends.map((e) => `<path d="M${e[0]} ${e[1]}L${e[2]} ${e[3]}"/>`).join('')}</g>`;
+    layer += `<linearGradient id="wl-trail" gradientUnits="userSpaceOnUse" x1="${m[0]}" y1="${m[1]}" x2="${m[2]}" y2="${m[3]}"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".12" stop-color="${c}" stop-opacity=".6"/><stop offset=".5" stop-color="${c}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><filter id="wl-soft" filterUnits="userSpaceOnUse" x="${bx[0]}" y="${bx[1]}" width="${n(bx[2] - bx[0])}" height="${n(bx[3] - bx[1])}"><feGaussianBlur stdDeviation="${n(Math.max(1.2, 9 * s))}"/></filter>` +
+      `<g filter="url(#wl-soft)" stroke="url(#wl-trail)" stroke-width="${w}" stroke-linecap="round" fill="none">${ends.map((e) => `<path d="M${e[0]} ${e[1]}L${e[2]} ${e[3]}"/>`).join('')}</g>`;
   }
   layer += `<g transform="translate(${slot.x} ${slot.y})${flip < 0 ? ' scale(-1 1)' : ''} rotate(${n(turn)}) scale(${+s.toFixed(4)})" fill="${slot.colour}">${body.trim()}</g>`;
   layer = `<g id="aircraft">${layer}</g>`;

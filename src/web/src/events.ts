@@ -5,7 +5,7 @@ import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
 import { toolOf, withRole } from './tools.ts';
-import { shortDate } from './viewModel.ts';
+import { shortDate } from './wire/format.ts';
 
 /** The network the events are on. */
 export const networkName = () => toolOf(withRole('network')).name;

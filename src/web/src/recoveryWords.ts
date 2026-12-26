@@ -1,6 +1,7 @@
 // What is known of an interrupted flight and what Resume does, in words.
 import type { Interruption, Snapshot } from './state.ts';
-import { formatTime, positionText, stageName } from './viewModel.ts';
+import { stageName } from './viewModel.ts';
+import { formatTime, positionText } from './wire/format.ts';
 
 export function lastPosition(snapshot: Snapshot): string | null {
   const seen = snapshot.flight?.interruption?.lastSeen;

@@ -5,9 +5,8 @@ import { warningSay } from './brief.ts';
 import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, type Vital } from './flightScreen.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
-import {
-  altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, hasPlan, networkOf, reasonText, staleWords, verticalSpeedText, waitingForFlight,
-} from './viewModel.ts';
+import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
+import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, staleWords, verticalSpeedText } from './wire/format.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {

@@ -1,5 +1,5 @@
-// The new pages name no product: no sentence, comment, id, key, route or file name does. The list of the words is the core's own test's
-// (ProductWordTests.cs), read as text, so there is one list. The old files keep what they have until they go, and none gets more.
+// The page names no product in ui/, wire/, stage/ and pages/: no sentence, comment, id, key, route or file name does. The list of the words is the core's own test's
+// (ProductWordTests.cs), read as text, so there is one list. The files beside them keep what they have until their sentences ask the catalogue, and none gets more.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { file, pageFiles, under, withoutComments } from '../testing/wire.ts';
@@ -108,19 +108,19 @@ test('risk 12: the way for the fields of the state is no wider than that', () =>
 });
 
 /** The files beside the four folders, and how often each has a product's word outside its comments. One that is not here has none. */
-const old: Record<string, number> = {
+const beside: Record<string, number> = {
   'answer.ts': 21, 'asks.ts': 1, 'away.ts': 21, 'dispatchRun.ts': 3, 'events.ts': 15, 'flyModel.ts': 16, 'insights.ts': 1, 'jumpseat.ts': 29,
   'oldNames.ts': 25, 'onThePc.ts': 1, 'openLeg.ts': 5, 'planScreen.ts': 7, 'pluginNotes.ts': 13, 'reading.ts': 10, 'setup.ts': 9,
   'state.ts': 31, 'ticket.ts': 11, 'tips.ts': 12, 'twin.ts': 8, 'useFly.ts': 28, 'vatsimId.ts': 3, 'viewModel.ts': 17,
 };
 const counted = (text: string) => hits(withoutComments(text)).length;
-const risen = (files: Files) => files.map(([path, text]) => ({ path, now: counted(text), was: old[path] ?? 0 })).filter(({ now, was }) => now > was)
+const risen = (files: Files) => files.map(([path, text]) => ({ path, now: counted(text), was: beside[path] ?? 0 })).filter(({ now, was }) => now > was)
   .map(({ path, now, was }) => `${path}: ${now}, it had ${was}`);
-const oldFiles = (): Files => under('src/web/src/', /\.tsx?$/).map((f) => f.slice('src/web/src/'.length)).filter((f) => !/^(ui|wire|stage|pages|testing)\/|\.test\.ts$/.test(f))
+const filesBeside = (): Files => under('src/web/src/', /\.tsx?$/).map((f) => f.slice('src/web/src/'.length)).filter((f) => !/^(ui|wire|stage|pages|testing)\/|\.test\.ts$/.test(f))
   .map((f) => [f, file(`src/web/src/${f}`)]);
 
 test('no file beside the four folders gets more of them', () => {
-  const files = oldFiles();
+  const files = filesBeside();
   assert.ok(files.length > 60);
   assert.deepEqual(risen(files), []);
   assert.deepEqual(risen([['tips.ts', `${file('src/web/src/tips.ts')}\nexport const more = '${one}';\n`]]).length, 1);

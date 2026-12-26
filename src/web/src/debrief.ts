@@ -2,7 +2,8 @@
 import type { Measure, Vital } from './flightScreen.ts';
 import type { Debrief } from './state.ts';
 import { delayText, FUEL_UNPROVEN } from './plan.ts';
-import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate, scenarioName } from './viewModel.ts';
+import { scenarioName } from './viewModel.ts';
+import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate } from './wire/format.ts';
 
 const METHOD = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const FOOTER = "Your airline's tracker may show a different figure: it measures in its own way.";

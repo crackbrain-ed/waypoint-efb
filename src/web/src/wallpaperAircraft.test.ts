@@ -31,14 +31,14 @@ test('the parity set holds a contrail, gear, a planform, a trail, a turboprop an
     const slot = slots[scene], aircraft = resolve(codes[id] ?? id, types);
     return place({ scene: text(`${scene}.svg`), slot, aircraft, drawing: text(`aircraft/${aircraft[slot.view === 'plan' ? 'plan' : 'side'].file}`), phase });
   };
-  assert.match(made('summer-coast', 'b789'), /wp-trail/);
-  assert.match(made('winter-dawn', 'b789'), /wp-trail/);
+  assert.match(made('summer-coast', 'b789'), /wl-trail/);
+  assert.match(made('winter-dawn', 'b789'), /wl-trail/);
   assert.match(made('night-approach', 'b789'), /id="gear"/);
   assert.ok(!/id="gear"/.test(made('summer-coast', 'b789', 'climb')));
-  assert.ok(!/wp-trail/.test(made('chart-lines', 'b789')));
+  assert.ok(!/wl-trail/.test(made('chart-lines', 'b789')));
   assert.equal(slots['autumn-hills'].view, 'plan');
   assert.ok(slots['autumn-hills'].trail || slots['stars-at-cruise'].trail);
-  assert.ok(!/wp-trail/.test(made('summer-coast', 'C208')));
+  assert.ok(!/wl-trail/.test(made('summer-coast', 'C208')));
   assert.equal(resolve('IL96', types).side.exhaust.length, 4);
 });
 

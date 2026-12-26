@@ -1,6 +1,6 @@
 // The words of the Insights pages. A value that can't be told says so; nothing is compared with anyone else.
 import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
-import { formatNumber, shortDate } from './viewModel.ts';
+import { formatNumber, shortDate } from './wire/format.ts';
 
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 

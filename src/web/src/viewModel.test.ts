@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Interruption, Snapshot, StageId, Value } from './state.ts';
-import {
-  closingBanner,
-  altitudeText, ask, banners, cantTell, durationText, formatAge, formatTime, navFoot, positionText, stageRail, staleWords,
-  verticalSpeedText, windText, stageName } from './viewModel.ts';
+import { closingBanner, ask, banners, cantTell, navFoot, stageRail, stageName } from './viewModel.ts';
+import { altitudeText, durationText, formatAge, formatTime, positionText, staleWords, verticalSpeedText, windText } from './wire/format.ts';
 
 const now = '2026-01-10T11:00:00+00:00';
 const ok = (value: Value['value'], state: Value['state'] = 'ok'): Value => ({ value, state, at: '2026-01-10T10:59:58+00:00', reason: null });

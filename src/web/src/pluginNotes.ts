@@ -5,10 +5,11 @@ import { KEY, SITE } from './oldNames.ts';
 import { proofLine } from './setup.ts';
 import type { PluginRoute, PluginSetting, SessionSite, SetupView } from './state.ts';
 import { BAD_VATSIM_ID, isVatsimId } from './vatsimId.ts';
+import { formatNumber } from './wire/format.ts';
 
 export const BAD_CEILING = 'Choose a whole number of credits from 0 to 100,000.';
 
-const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
+const credits = (n: number | null) => (n === null ? 'not known' : formatNumber(n));
 
 export interface FieldNote {
   placeholder?: string;

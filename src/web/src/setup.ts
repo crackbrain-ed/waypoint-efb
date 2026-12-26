@@ -2,7 +2,8 @@
 import type { SetupView } from './state.ts';
 import { SCENARIO, SITE } from './oldNames.ts';
 import { roleOf, toolNames, toolOf, withRole, type Role } from './tools.ts';
-import { formatTime, hasPlan, isAirline, isOnline, nameOf, scenarioName, shortDate } from './viewModel.ts';
+import { hasPlan, isAirline, isOnline, nameOf, scenarioName } from './viewModel.ts';
+import { formatTime, shortDate } from './wire/format.ts';
 
 export type StepId = 'scenarios' | 'found' | 'identifiers' | 'pin';
 
