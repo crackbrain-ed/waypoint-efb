@@ -12,7 +12,7 @@ export type BarLook = 'bar' | 'bar-white' | 'bar-hollow' | 'bar-ruled' | 'bar-qu
 /** What a key can explain: the points, the newest one, the lines, the band, the mark over a point, and the bars. */
 export type Sign = PointSign | 'newest' | 'line' | 'quiet' | 'dash' | 'band' | 'best' | BarLook;
 /** What a key says of a sign. One that only a single chart has comes with its own small drawing, 24 by 16. */
-export type Signs = readonly { kind: Sign | { drawn: ReactNode }; text: string }[];
+export type Signs = readonly { kind: Sign | { drawn: ReactNode; /** As in AIR. */ air?: number }; text: string }[];
 export interface Table { head: readonly string[]; rows: readonly { id: string; cells: readonly string[] }[] }
 /** Room the drawing keeps for its words beside the plot. */
 export interface Edges { left?: number; right?: number; top?: number; bottom?: number }
@@ -143,13 +143,16 @@ function swatch(kind: Sign) {
   if (isBar(kind)) return <Bar x={5} y={1} width={14} height={14} look={kind} />;
   return kind === 'newest' ? <Dot x={12} y={8} kind="in" newest /> : <Dot x={12} y={8} kind={kind} />;
 }
+/** What is empty before a sign in its place of 24, in pixels: that much further left it stands, so that a row of signs begins on the edge with what is drawn. */
+const AIR: Partial<Record<Sign, number>> = { in: 6, out: 6, before: 6, newest: 6, none: 9, best: 6 };
+const airOf = (kind: Signs[number]['kind']) => (typeof kind !== 'string' ? kind.air ?? 0 : AIR[kind] ?? (isBar(kind) ? 4 : 0));
 /** What each sign of a chart means. A chart shows it by `signs`; alone it stands over several tapes. */
 export function ChartKey({ signs }: { signs: Signs }) {
   return (
     <ul className="wl-chart__key">
       {signs.map(({ kind, text }) => (
         <li className="wl-chart__sign" key={text}>
-          <svg className="wl-chart__swatch" viewBox="0 0 24 16" aria-hidden="true">
+          <svg className="wl-chart__swatch" viewBox="0 0 24 16" aria-hidden="true" style={{ marginLeft: -airOf(kind) }}>
             {typeof kind === 'string' ? swatch(kind) : kind.drawn}
           </svg>{text}
         </li>
@@ -181,12 +184,14 @@ export function SideWords({ box, scale, words, lines }: { box: Box; scale: Pick<
 /** The room at the left that the longest of these words needs. */
 export const sideOf = (words: readonly string[]) => Math.ceil(Math.max(0, ...words.map((text) => wordWidth(text)))) + 16;
 
+/** Nearer to an end than this a word stands on it. */
+const NEAR = 24;
 /** The words under the plot, each in the middle under its place and never over the edge. The first one asks first; one without room is left out, as the table has it. */
-export function FootWords({ box, words }: { box: Box; words: readonly { x: number; text: string; strong?: boolean }[] }) {
+export function FootWords({ box, words, ends = false }: { box: Box; /** A word this close to an end of the drawing stands on it. */ ends?: boolean; words: readonly { x: number; text: string; strong?: boolean }[] }) {
   const free = freeRoom(box.width), y = box.height - 9;
   return words.map(({ x: wanted, text, strong }, i) => {
-    const half = wordWidth(text, strong) / 2, x = Math.max(half, Math.min(box.width - half, wanted));
-    return free({ x, y, strong, anchor: 'middle' }, text) && <text className={strong ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x} y={y} textAnchor="middle" key={i}>{text}</text>;
+    const half = wordWidth(text, strong) / 2, x = Math.max(half, Math.min(box.width - half, wanted)), end = !ends ? null : box.width - half - x < NEAR ? 'end' : x - half < NEAR ? 'start' : null, at = end === 'end' ? box.width : end ? 0 : x;
+    return free({ x: at, y, strong, anchor: end ?? 'middle' }, text) && <text className={strong ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={at} y={y} textAnchor={end ?? 'middle'} key={i}>{text}</text>;
   });
 }
 

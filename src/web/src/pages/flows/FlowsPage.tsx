@@ -62,8 +62,7 @@ export default function FlowsPage(props: PageProps) {
                 options={head.ways} words={{ close: 'Close', reading: 'Reading', none: 'None fits', most: '', count: String }} onPick={(way) => { const to = flowFor(scenario, { way: head.ways.find((w) => w.id === way)!.id }, look.online); look.pick(to.picked, to.online); }} />
               {head.nets && (
                 <div className="wl-page-flows__net">
-                  <span className="wl-page-flows__label" aria-hidden="true">Network</span>
-                  <Choice label="Network" press="flows.network" options={head.nets} value={head.net} onPick={(net) => { const to = flowFor(scenario, { net }); look.pick(to.picked, to.online); }} />
+                  <Choice boxed label="Network" press="flows.network" options={head.nets} value={head.net} onPick={(net) => { const to = flowFor(scenario, { net }); look.pick(to.picked, to.online); }} />
                 </div>
               )}
             </div>

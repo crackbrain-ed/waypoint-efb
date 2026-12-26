@@ -3,9 +3,9 @@
   .wl-page-events { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-8) var(--wl-space-12); }
   .wl-page-events__top { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
   .wl-page-events__title { font: var(--wl-type-title); }
-  .wl-page-events__way { color: var(--wl-color-muted); overflow-wrap: anywhere; }
+  .wl-page-events__way { max-width: var(--wl-size-read); color: var(--wl-color-muted); overflow-wrap: anywhere; }
   .wl-page-events__on { color: var(--wl-color-text); }
-  .wl-page-events__lists { grid-column: span 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }
+  .wl-page-events__lists { grid-column: span 5; display: grid; max-width: var(--wl-size-read); grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }
   .wl-page-events__globe { grid-column: span 7; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
   .wl-page-events__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-2); }
   .wl-page-events__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--wl-space-4); }
