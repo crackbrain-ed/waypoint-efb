@@ -32,7 +32,8 @@ test('the link says what counts, opens the page on a phone too, and the way back
     assert.equal(p.page.find('.wl-nav-rail__place[aria-current]').textContent, 'Fly');
     await p.press('evt.back');
     assert.equal(search(), '');
-    assert.match(texts(p, '.wl-page-before__set')[0], /^Set by Example Air: .*Event at XEXB, 2 more$/);
+    // On a phone the link is on the line under it.
+    assert.match(texts(p, '.wl-page-before__set, [data-v="evt.link"]').join(' '), /^Set by Example Air: .*Event at XEXB, 2 more$/);
     assert.equal(p.page.all('[data-press="fly.dispatch"]').length, 1);
     p.end();
   }

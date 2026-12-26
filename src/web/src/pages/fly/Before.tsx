@@ -26,6 +26,7 @@ import { NetState } from '../../ui/shell/NetState.tsx';
 import { Between } from '../../ui/weather/Between.tsx';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
+import { LineLink } from '../outside.tsx';
 import { SkyOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
@@ -41,20 +42,19 @@ const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;
 
 function Box({ box, held }: { box: FormBox; held: Held }) {
-  const { airports, free, search, again, failed, notes, wire, id, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
+  const { airports, free, search, again, failed, notes, wire, id, first, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
-    <SelectBox {...drawn} words={WORDS} wire={{ value: wire, notes }} onPick={(to) => held.pick(box, to)} failed={fails}
+    <SelectBox {...drawn} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
       search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports could not be read.', press: 'fly.airports.find' }) } : undefined}
       free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => held.again(box) }} />
   );
 }
 
 const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line: FormLine; onPress: (link: FormLink) => void }) => (
-  <div className="wl-page-before__line" data-align="note" data-tone={tone} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined}>
+  <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
-    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href && !__TABLET__ ? !l.disabled && <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>
-      : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={() => onPress(l)}>{l.text}</Button>))}</span>}
+    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <LineLink key={l.text} link={l} onPress={onPress} />)}</span>}
   </div>
 );
 
@@ -92,7 +92,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: <>
             <div className="wl-page-before__under" data-beside={beside}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
+              {/* On a phone it stands beside the link to a plan, so that Dispatch is in the first screen. */}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{linkWords(fly.events, fly.served, flight)}</Button></span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
               {form.lines.filter((l) => !l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
               {!beside && atc}

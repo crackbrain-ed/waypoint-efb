@@ -9,7 +9,7 @@ import type { Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
-import { beforeGets, beforeViews, type BeforeView } from './beforeViews.ts';
+import { beforeGets, beforeViews, FIRST, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
@@ -97,7 +97,8 @@ const beforeOne = (view: BeforeView): Held => {
   return {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
     answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
-    presses: view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
+    // Which flights come first is pressed in the list, and stays as the list closes: it is opened again as it is in the gallery.
+    presses: view.first ? [`.wl-select-box[data-press="${view.open}"]`, { press: '[data-press="fly.events.first"]', text: FIRST[view.first] }, '.wl-scrim'] : view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
   };
 };
 
@@ -195,7 +196,12 @@ const line = ({ told, lost, place: here = 'pc', opens }: Standing): Held => ({
 export const pageViews: Record<string, Views> = {
   ...stages,
   'cruise-list': { stage: listOf(stages.cruise.flying, valueList('air.togo')), wind: listOf(stages.cruise.flying, valueList('air.wind')) },
-  'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]') },
+  // On a phone Off blocks, Taxi out and Take-off lie so close that each one's list leads to the others.
+  'stages-list': { '': listOf(stages.stages.climb, '[data-press="more.stop"][aria-label^="Top of climb"]'), crowd: listOf(stages.stages.stand, '[data-press="more.stop"][aria-label^="Off blocks"]') },
+  'carried-list': {
+    plan: listOf(stages.carried.stand, valueList('std.off')), departure: listOf(stages.carried.stand, '[data-press="wx.more"]'),
+    warnings: listOf(stages.carried.warnings, valueList('air.togo')), unread: listOf(stages.carried.unread, valueList('air.togo')),
+  },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),

@@ -50,6 +50,8 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
+  // On the line the mark gives way to every other word, so its time stands in the lists too. It is the light on the way, not at the airport.
+  const { mark } = light, sun = mark ? [{ wire: 'sky.mark', label: mark.kind === 'sunset' ? 'Sunset on your way' : 'Sunrise on your way', text: mark.time.split(' ')[1] }] : [];
   // On a phone, which shows one airport, it is in the list of the plan alone.
   const time = stage === 'prepare' && shown.length === 2 ? flightTime(told) : null;
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
@@ -64,7 +66,7 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken, at) => <UnderLine view={view} steps={steps} taken={taken} aircraft={at} light={light} winds={line.winds} airports={shown} still={still} />,
     bands,
-    drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={list.rows} actions={list.ofp && <OfpLink ofp={list.ofp} actions={actions} />} />}</Popover>,
+    drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={[...list.rows, ...sun]} actions={list.ofp && <OfpLink ofp={list.ofp} actions={actions} />} />}</Popover>,
     said: light.mark ? [light.mark.time] : [],
   };
 }

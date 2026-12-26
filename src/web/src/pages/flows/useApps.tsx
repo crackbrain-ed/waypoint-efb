@@ -8,6 +8,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Dialog } from '../../ui/overlay/Dialog.tsx';
 import type { ArgsOf } from '../../wire/presses/index.ts';
+import { useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import type { Held } from '../settings/useHeld.ts';
 import { AddApp } from './AddApp.tsx';
@@ -28,7 +29,7 @@ export interface AppsOf {
 }
 
 export function useApps({ page: { lost, place, actions }, held, seen, onAdded, save = held.save }: AppsOf) {
-  const send = actions.press, go = useContext(PlacesContext), { view } = held;
+  const send = actions.press, outside = useOutside(actions), go = useContext(PlacesContext), { view } = held;
   const [where, setWhere] = useState<ReadonlySet<string>>(new Set()), [adding, setAdding] = useState(false), [forgets, setForgets] = useState<{ id: string; name: string } | null>(null), [first, setFirst] = useState(false);
 
   // The first of these that is there takes the focus, once the page is drawn with it: after a press elsewhere that leads here, and where a row has moved or gone.
@@ -63,7 +64,7 @@ export function useApps({ page: { lost, place, actions }, held, seen, onAdded, s
       case 'plg.toAccount': toPlugin(args.plugin as string, false); break;
       case 'plg.toPlugins': toPlugin(args.plugin as string, true); break;
       case 'acct.where': setWhere((now) => { const next = new Set(now), at = args.key as string; if (!next.delete(at)) next.add(at); return next; }); break;
-      case 'acct.find': void send('acct.find', args as ArgsOf<'acct.find'>[0]); break;
+      case 'acct.find': void outside('acct.find', args as ArgsOf<'acct.find'>[0]); break;
       case 'flows.add.open': setAdding(true); break;
       case 'flows.app.forget': setForgets(args as { id: string; name: string }); break;
       case 'flows.swap': void save(key, ({ view: { version } }) => send(id, { version, to: value as string })); break;

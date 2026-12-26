@@ -1,7 +1,4 @@
-/* WhereTo: The route in large, with a field in the place of where to.
-   Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.
-   States: empty, being typed, with airports to press.
-   Where: Fly. */
+/* WhereTo: The route in large, with a field in the place of where to. */
 @layer wl-components {
   .wl-where-to { display: grid; grid-auto-flow: column; justify-content: start; align-items: end; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-where-to__route { align-self: start; font: var(--wl-type-word); white-space: nowrap; }

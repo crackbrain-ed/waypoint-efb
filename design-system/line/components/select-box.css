@@ -1,16 +1,17 @@
-/* SelectBox: A box that shows the choice and opens the full list.
-   Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service, a network or a colour has a sign. Not to step through values one by one.
-   States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused.
-   Where: Fly, Settings. */
+/* SelectBox: A box that shows the choice and opens the full list. */
 @layer wl-components {
   .wl-select-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); min-height: calc(var(--wl-size-hit) + var(--wl-space-5)); padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-2) var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); transition: background var(--wl-motion-short), border-color var(--wl-motion-short); }
   .wl-select-box--sign { grid-template-columns: auto minmax(0, 1fr) auto; }
   .wl-select-box__swatch { width: var(--wl-size-tick); height: var(--wl-size-tick); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-s); background: var(--wl-color-ground); }
   .wl-select-box:hover { border-color: var(--wl-color-edge-strong); background: var(--wl-color-raised); }
+  /* The labels of boxes beside each other stand on one line, also where one has a third row. */
   .wl-select-box__words { min-width: 0; }
+  .wl-select-box:not(.wl-select-box--small) .wl-select-box__words { align-self: start; margin: var(--wl-size-hair) 0 calc(var(--wl-size-hair) * -1); }
   .wl-select-box__label { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__value { display: block; overflow: hidden; font: var(--wl-type-lead-strong); text-overflow: ellipsis; white-space: nowrap; }
   .wl-select-box__second { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
+  /* What is always shown stands under the value: beside it the box would push the next one into a row of its own. */
+  .wl-select-box__second[data-keep] { display: block; margin: calc(var(--wl-space-1) * -1) 0 0; }
   .wl-select-box__unit { margin-left: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__arrow { transition: transform var(--wl-motion-mid) var(--wl-motion-ease); }
   .wl-select-box[aria-expanded="true"] { border-color: var(--wl-color-accent); background: var(--wl-color-raised); }
@@ -38,8 +39,12 @@
   .wl-select-box__option[aria-disabled="true"] .wl-select-box__text { color: var(--wl-color-muted); font: var(--wl-type-body); }
   .wl-select-box__text { display: block; overflow-wrap: break-word; font: var(--wl-type-body-strong); }
   .wl-select-box__more, .wl-select-box__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-select-box__mark { grid-column: 2 / -1; font: var(--wl-type-small); overflow-wrap: anywhere; }
+  .wl-select-box__first { flex: none; padding: 0 var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-select-box__way { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-1); min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); margin-left: var(--wl-space-2); vertical-align: middle; color: var(--wl-color-accent); font: var(--wl-type-label); }
+  .wl-select-box__way[aria-pressed="true"] { color: var(--wl-color-text); font: var(--wl-type-label-strong); }
   .wl-select-box__read { justify-content: space-between; border-top: var(--wl-size-hair) solid var(--wl-color-edge); font: var(--wl-type-small); }
   .wl-select-box__state { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); color: var(--wl-color-muted); }
-  @media (max-width: 1160px) { .wl-select-box__second { display: none; } }
+  @media (max-width: 1160px) { .wl-select-box__second:not([data-keep]) { display: none; } }
   @media (max-width: 700px) { .wl-select-box__list { max-height: none; } .wl-select-box { gap: 0 var(--wl-space-2); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: var(--wl-space-1) var(--wl-space-2) var(--wl-space-1) var(--wl-space-2); } }
 }

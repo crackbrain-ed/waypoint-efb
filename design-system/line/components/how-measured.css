@@ -1,7 +1,4 @@
-/* HowMeasured: A link to where a figure comes from.
-   Use it under any figure wayPoint works out. Not for a plain reading from the sim.
-   States: how measured, how scored.
-   Where: Logbook. */
+/* HowMeasured: A link to where a figure comes from. */
 @layer wl-components {
   .wl-how-measured { min-height: var(--wl-size-hit); color: var(--wl-color-accent); }
   .wl-how-measured:hover { color: var(--wl-color-accent-strong); }

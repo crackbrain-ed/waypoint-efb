@@ -1,7 +1,4 @@
-/* PinField: A field for the PIN, shown as dots.
-   Use it for the lock and to set the PIN. Not for any other secret; that is a TextField.
-   States: empty, typed, wrong, wait, with the tablet's own keys.
-   Where: lock screen, Settings. */
+/* PinField: A field for the PIN, shown as dots. */
 @layer wl-components {
   .wl-pin-field { display: grid; justify-items: center; gap: var(--wl-space-2); }
   .wl-pin-field--start { justify-items: start; }

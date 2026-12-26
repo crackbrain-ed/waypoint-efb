@@ -1,4 +1,4 @@
-// Writes the words of descriptions.json into the head of every component file and into COMPONENTS.md.
+// Writes the words of descriptions.json into COMPONENTS.md, and what a component is into the head of its file.
 // usage: node tools/descriptions.mjs [--check]
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ for (const n of names) {
   const c = D.components[n];
   if (!files.includes(kebab(n))) { bad.push(n + ": no component file"); continue; }
   for (const k of ["what", "use", "states", "where"]) if (!c[k] || /\*\/|[<>\u2013\u2014!]/.test(c[k])) bad.push(n + ": " + k + " is missing or holds a sign it may not");
-  put("components/" + kebab(n) + ".css", (old) => "/* " + n + ": " + c.what + "\n   " + c.use + "\n   States: " + c.states + ".\n   Where: " + c.where + ". */\n" + old.replace(/^\s*\/\*[\s\S]*?\*\/\s*/, ""));
+  put("components/" + kebab(n) + ".css", (old) => "/* " + n + ": " + c.what + " */\n" + old.replace(/^\s*\/\*[\s\S]*?\*\/\s*/, ""));
 }
 const T = typeStyles(), min = JSON.parse(fs.readFileSync(at("theme-rules.json"), "utf8")).minText, say = (t) => t.replace("{min}", min);
 for (const n of new Set([...Object.keys(T), ...Object.keys(D.type.styles)])) if (!T[n] || !D.type.styles[n]) bad.push(n + ": the text styles of tokens.css and descriptions.json differ");

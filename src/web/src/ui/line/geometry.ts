@@ -15,8 +15,11 @@ export interface LineStop {
   above?: boolean;
   /** The step is the pilot's own: its mark is dotted. */
   yours?: boolean;
-  /** Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. */
-  press?: { id: string; open?: boolean; run: (from: HTMLElement) => void };
+  /**
+   * Makes it a button. It is given itself, so that what it opens can stand beside it; `open`: whether that is there now. `crowd`: where stops are closer
+   * than a finger is wide, all of them, from left to right, with itself: what it opens has to lead to the others, as a finger can't tell them apart.
+   */
+  press?: { id: string; open?: boolean; run: (from: HTMLElement, crowd: readonly string[]) => void };
 }
 /** The looks that share their shape with another, or warn: they always have a word. */
 export type ToldStretch = 'flownOffline' | 'aheadNoAtc' | 'turbulence' | 'storms';
@@ -49,7 +52,8 @@ export interface LinePicture {
   away?: { at: number; label: string; soon?: boolean } | null;
 }
 
-export interface Size { width: number; height: number; /** From the side of the room to the page's edge, where the ends of the line stand. */ edge?: number }
+/** `free` is the height there is without the room the small steps ask for, where that is less. `edge`: from the side of the room to the page's edge, where the ends of the line stand. */
+export interface Size { width: number; height: number; free?: number; edge?: number }
 export interface Box { left: number; right: number; top: number; bottom: number }
 
 /** Under this width the line is drawn for a phone. */
@@ -187,7 +191,9 @@ function keeps(was: Layout, now: Layout, width: number): boolean {
 const STEPS = [[210, 56], [210, 84], [210, 112], [320, 28], [320, 112]];
 const chosen = new WeakMap<readonly LineStop[], { of: LinePicture; at: string; ends: Ends | null }[]>();
 /** The ends of the picture as it is when nothing glides, with small steps and without: they do not change on the way, nor as the steps come and go. */
-function endsOf(p: LinePicture, size: Size): Ends | null {
+function endsOf(p: LinePicture, { free, ...room }: Size): Ends | null {
+  // What the steps ask for is no room for the line, on no window but a phone's.
+  const size = free === undefined || room.width < SMALL ? room : { ...room, height: Math.min(room.height, free) };
   const known = chosen.get(p.nodes) ?? [], at = [size.width, size.height, size.edge].join(), found = known.find((k) => k.at === at && k.of.stretches === p.stretches && k.of.marks === p.marks && k.of.camera === p.camera && k.of.aircraft === p.aircraft && k.of.away === p.away && k.of.own === p.own);
   if (found) return found.ends;
   const now = drawnOf(p), end = lastOf(p), before = placed(p, now, size, null, null), middle = size.width / 2, places = [null, ...STEPS].map((steps) => { const hanging = steps && { width: steps[0], height: steps[1], under: p.nodes.find((n) => rank(n) >= 9)?.id ?? '' }; return { hanging, was: layoutOf(p, now, placed(p, now, size, hanging, null), hanging) }; });
@@ -232,7 +238,7 @@ export function viewOf(p: LinePicture, now: Drawn, size: Size, hanging: Hanging 
   return placed(p, now, size, hanging, size.edge ? endsOf(p, size) : null);
 }
 
-function placed(p: LinePicture, now: Drawn, { width, height, edge = 0 }: Size, hanging: Hanging | null, ends: Ends | null): View {
+function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge = 0 }: Size, hanging: Hanging | null, ends: Ends | null): View {
   const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = lastOf(p);
   let { from, to } = now;
   const own = p.nodes.find((n) => n.id === p.own);
@@ -255,7 +261,8 @@ function placed(p: LinePicture, now: Drawn, { width, height, edge = 0 }: Size, h
   if (ends) [from, to] = onEdges(p, ends, { from, to, first, last, width, edge }, plane > 0 ? { at: now.at, side: usual(width) * 0.63 } : null);
   const px = width / (to - from);
 
-  const height01 = heightOf(p.heights), room = Math.max(0, height - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
+  // The room that is there only for the small steps lies under the line: it is drawn as without them, so it stands still when they come and go.
+  const height01 = heightOf(p.heights), room = Math.max(0, (small ? height : Math.min(height, free)) - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
   const inFlight = OVER + climb + (room - climb) / 2;
   let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
   // Before the flight the steps hang from the line's band into the space under it, so the line stays where it is.
@@ -424,7 +431,9 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
     if (!text || to <= from) return;
     const k = wide(text) / 2, tries: Words[] = [];
-    for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of [0.5, 0.3, 0.7, 0.1, 0.9]) {
+    // Last, words longer than their stretch end or begin with it: on a narrow phone the names of the stops on both sides leave no other room.
+    const over = to - from, beside = k * 2 > over ? [(over - k) / over, k / over] : [];
+    for (const parts of [[0.5, 0.3, 0.7, 0.1, 0.9], beside]) for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of parts) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
@@ -497,6 +506,13 @@ export function lifted(stops: readonly PlacedStop[]): boolean[] {
   // Connect has the name before Off blocks, and its button makes room for it: Off blocks has the taxi close on its other side.
   const order = (n: LineStop) => (n.id === 'connect' && rank(n) < 9 ? 5.5 : rank(n));
   return stops.map(({ x, stop }, i) => [stops[i - 1], stops[i + 1]].some((n) => n && Math.abs(n.x - x) < HIT && order(n.stop) > order(stop)));
+}
+
+/** Which of the buttons, from left to right by their middles, lie over each other: for each its crowd as places in the list, or nothing where it is alone. */
+export function crowds(places: readonly { x: number; y: number }[]): readonly (readonly number[])[] {
+  const of = places.map((_, i) => i);
+  places.forEach((a, i) => places.slice(0, i).forEach((b, j) => { if (Math.abs(a.x - b.x) < HIT && Math.abs(a.y - b.y) < HIT) { const [from, to] = [of[i], of[j]]; of.forEach((one, k) => { if (one === from) of[k] = to; }); } }));
+  return of.map((mine) => { const all = of.flatMap((one, i) => (one === mine ? [i] : [])); return all.length > 1 ? all : []; });
 }
 
 /** The aircraft's length in pixels for a drawing so many units long. */

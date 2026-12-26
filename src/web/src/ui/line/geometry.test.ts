@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { widthOf } from '../lib/letters.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, HIT, lifted } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, lifted } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -241,6 +241,13 @@ test('two stops closer than a finger is wide have their buttons one above the ot
   }
 });
 
+test('buttons that lie over each other are one crowd, also through one between them, and one alone is none', () => {
+  const at = (...all: [number, number][]) => crowds(all.map(([x, y]) => ({ x, y })));
+  assert.deepEqual(at([10, 50], [40, 28], [70, 50], [200, 50]), [[0, 1, 2], [0, 1, 2], [0, 1, 2], []]);
+  assert.deepEqual(at([10, 50], [54, 50], [60, 0]), [[], [], []], 'side by side and one above the other');
+  assert.deepEqual(at([10, 50], [30, 0], [60, 50], [80, 50]), [[], [], [2, 3], [2, 3]]);
+});
+
 test('the place to be back by gives way to the small steps, and stands wherever there are none', () => {
   let gone = 0;
   for (const size of ROOMS) for (let ahead = 0.2; ahead < 3; ahead += 0.2) {
@@ -284,4 +291,26 @@ test('the ends of the line stand on the edges of the page, with the aircraft who
     assert.ok(Math.abs(v.x(end) + (v.ends.right === 'words' && last ? half(last) : 6) - room.width + edge) < 0.6, `${where}: the line ends at ${v.x(end)}`);
   }
   assert.ok(seen.left.length > 5 && seen.words.length > 0 && seen.ring.length > 0, JSON.stringify(seen));
+});
+
+test('on the narrowest phone the words of a short stretch between two stops lie over neither of their names nor times', () => {
+  const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/carried.json', import.meta.url), 'utf8')).unread.line as LinePicture;
+  for (const width of [360, 390]) {
+    const { all } = laid(p, { width, height: 124 }), said = [...all.stretches.values()];
+    assert.ok(said.some((w) => w.text === 'No ATC seen online'), `${width}`);
+    for (const w of said) for (const s of all.stops) {
+      const words = wordsOf(s), box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+      assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}`);
+    }
+  }
+});
+
+test('in a low window the room asked for by the small steps lies under the line, which stands as without them', () => {
+  const { model } = STAGES.cruise, now = drawnOf(model), hanging = { under: '', width: 200, height: 100 }, ground = (size: Size, h: Hanging | null = null) => viewOf(model, now, size, h).ground;
+  const alone = ground({ width: 1000, height: 124 });
+  assert.equal(ground({ width: 1000, height: 202, free: 124 }, hanging), alone);
+  assert.notEqual(ground({ width: 1000, height: 202 }, hanging), alone);
+  // A high window has it anyway, and a phone moves all its rows for them.
+  assert.equal(ground({ width: 1000, height: 424, free: 424 }, hanging), ground({ width: 1000, height: 424 }, hanging));
+  assert.equal(ground({ width: 390, height: 202, free: 124 }), ground({ width: 390, height: 202 }));
 });

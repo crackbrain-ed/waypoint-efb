@@ -1,7 +1,4 @@
-/* Popover: A panel beside the thing that opened it.
-   Use it for a list or a few facts on a PC or tablet. Not for a question that must be answered; that is a Dialog.
-   States: wide, narrow.
-   Where: all pages. */
+/* Popover: A panel beside the thing that opened it. */
 @layer wl-components {
   .wl-popover { position: fixed; z-index: var(--wl-layer-popover); width: var(--wl-size-list); max-width: calc(var(--wl-size-view-wide) - var(--wl-space-4)); padding: var(--wl-space-2); overflow-y: auto; border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-raised); box-shadow: 0 var(--wl-space-1) var(--wl-space-3) var(--wl-color-shadow); overscroll-behavior: contain; animation: wl-popover-open var(--wl-motion-short) linear; }
   .wl-popover--narrow { width: var(--wl-size-menu); }

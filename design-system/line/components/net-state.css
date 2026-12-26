@@ -1,7 +1,4 @@
-/* NetState: Whether you are online, with a mark and a word.
-   Use it beside the callsign. Not for whether an app runs; that is an AppIcon.
-   States: not yet, connecting, online, lost, away, offline, can't tell.
-   Where: Fly. */
+/* NetState: Whether you are online, with a mark and a word. */
 @layer wl-components {
   .wl-net-state { display: flex; align-items: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); color: var(--wl-color-muted); }
   .wl-net-state__short { display: none; }

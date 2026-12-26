@@ -5,16 +5,23 @@ import { isPage, type Scene } from './scene.ts';
 const HIT = 44;
 /** What can be pressed or typed into. */
 const CONTROLS = ['button', 'a[href]', 'input:not([type="hidden"])', 'select', 'textarea', ...['button', 'link', 'switch', 'checkbox', 'radio', 'tab', 'option', 'menuitem', 'slider', 'spinbutton', 'textbox', 'searchbox', 'combobox'].map((role) => `[role="${role}"]`)];
-/** Drawn small beside a name, with a press area of 44 px over it (design-system/line/theme-rules.json, "reach"). */
-const SMALL = '.wl-choice--small';
+/** Drawn small, beside a name or as the name in a row, with a press area of 44 px over it (design-system/line/theme-rules.json, "reach"). */
+const SMALL = '.wl-choice--small, .wl-more-list__press';
 
 /** The scene, and what lies over it: that is drawn at the end of the page. */
 const DRAWN = ':is(.g-scene, body > .wl-root)';
+
+const later: (() => string[])[] = [];
+/** Is asked at every size once all pictures of the page are taken: a check that draws the page anew, which starts its movements again. */
+export const afterPictures = (check: () => string[]) => { later.push(check); };
+/** What was put off until then; or only whether there is any. */
+export const after = (any = false): string[] | boolean => (any ? later.length > 0 : later.flatMap((check) => check()));
 
 /** A sentence for each thing that is wrong with the scene in a window of this size. */
 export function look(name: string, scene: Scene, view: string | undefined, width: number, height: number): string[] {
   const root = document.documentElement, all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
   const wrong: string[] = [];
+  later.length = 0;
   if (!document.querySelector('.g-scene')?.firstElementChild) wrong.push('nothing is drawn');
   if (root.scrollHeight > height) wrong.push(`the page is ${root.scrollHeight} px high in a window of ${height}`);
   if (root.scrollWidth > width) wrong.push(`the page is ${root.scrollWidth} px wide in a window of ${width}`);

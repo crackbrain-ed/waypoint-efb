@@ -1,7 +1,4 @@
-/* Stamps: Airports you have been to, with city and date.
-   Use them for the newest airports. Not for the full list.
-   States: home, visited, no city drawing.
-   Where: Logbook. */
+/* Stamps: Airports you have been to, with city and date. */
 @layer wl-components {
   .wl-stamps { --color-skyline-sky-top: transparent; --color-skyline-sky-bottom: transparent; --color-skyline-disc: transparent; --color-skyline-accent: transparent; --color-skyline-far: var(--wl-color-city-far); --color-skyline-mass: var(--wl-color-city-mass); --color-skyline-landmark: var(--wl-color-city-landmark); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--wl-space-4); }
   .wl-stamps__city { display: block; width: 100%; border-bottom: var(--wl-size-stroke) solid var(--wl-color-edge); }

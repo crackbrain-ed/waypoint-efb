@@ -203,7 +203,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -671,7 +673,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -1134,7 +1138,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -1815,7 +1821,8 @@
    "sentence": {
     "tone": "caution",
     "icon": "pin",
-    "text": "Example Air has you at XEXD, your aircraft is at XEXA."
+    "text": "Example Air has you at XEXD, your aircraft is at XEXA.",
+    "second": "No flight from XEXA in vAMSYS."
    },
    "boxes": [
     {
@@ -1904,7 +1911,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -2634,7 +2643,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -3096,7 +3107,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -3865,7 +3878,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -4206,7 +4221,7 @@
     "tone": "caution",
     "icon": "needs-you",
     "text": "wayPoint can't read this page of vAMSYS.",
-    "second": "Press Dispatch, then pick your flight in vAMSYS and book it there."
+    "second": "Press Dispatch, then pick your flight in vAMSYS and book it there. wayPoint sees the booking, reads its plan and goes on. Open vAMSYS shows wayPoint which airport you are at."
    },
    "boxes": [
     {
@@ -4975,29 +4990,29 @@
      "search": "Airport",
      "airports": true,
      "empty": "Type the airport.",
-     "explain": "Where you flew before, or any airport you type.",
+     "explain": "Where you flew before, or any airport you type. Press one to fill in From and To.",
      "options": [
       {
        "id": "XEXB",
        "text": "XEXB",
-       "second": "Sampleville Airport, flown 7 times",
-       "note": "190 nm",
+       "second": "Sampleville Airport, flown 7 times, last 3 Jun",
+       "note": "190 nm, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
-       "second": "Lakowo Airport, flown 4 times",
-       "note": "240 nm",
+       "second": "Lakowo Airport, flown 4 times, last 20 May",
+       "note": "240 nm, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXD XEXA",
        "text": "XEXD to XEXA",
-       "second": "Exampleton Airport, flown once",
-       "note": "310 nm",
+       "second": "Exampleton Airport, flown once, 2 Nov",
+       "note": "310 nm, 0 h 57",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport Exampleton Airport Exampleton Exampleland Exampleton Airport exampleton exampleton airport",
        "group": "From other airports"
       }
@@ -5047,7 +5062,9 @@
      "value": {
       "id": "10:30",
       "text": "10:30",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 40 min",
+      "keep": true
      },
      "options": [
       {
@@ -5089,7 +5106,7 @@
      "search": "2 to 7 letters or digits",
      "free": "call",
      "empty": "Type the callsign.",
-     "explain": "SimBrief and VATSIM get it. Remembered."
+     "explain": "Filled into SimBrief and handed over for vPilot. Remembered."
     },
     {
      "id": "prof",
@@ -5596,7 +5613,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -5963,7 +5982,8 @@
    "sentence": {
     "tone": "plain",
     "icon": null,
-    "text": "Hi Captain, where do you want to go today?"
+    "text": "Hi Captain, where do you want to go today?",
+    "second": "Choose how you fly, pick the flight, press Dispatch."
    },
    "boxes": [
     {
@@ -6077,7 +6097,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -6520,7 +6542,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -7000,7 +7024,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -7323,7 +7349,8 @@
    "sentence": {
     "tone": "plain",
     "icon": null,
-    "text": "Hi Captain, where do you want to go today?"
+    "text": "Hi Captain, where do you want to go today?",
+    "second": "Choose how you fly, pick the flight, press Dispatch."
    },
    "boxes": [
     {
@@ -7364,6 +7391,35 @@
      "explain": "Decides who books and where the plan comes from."
     },
     {
+     "first": {
+      "label": "First",
+      "ways": [
+       {
+        "id": "focus",
+        "text": "Focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "events",
+        "text": "Events",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "both",
+        "text": "Event + focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "now",
+        "text": "Events now",
+        "on": true,
+        "press": "fly.events.first"
+       }
+      ]
+     },
      "id": "flight",
      "label": "Flight",
      "press": "fly.lists.aircraft",
@@ -7372,36 +7428,48 @@
      "placeholder": "Choose",
      "options": [
       {
-       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
-       "text": "XAMPLE1",
-       "group": "Today",
-       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
-       "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
-      },
-      {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
        "text": "XAMPLE3",
-       "group": "Today",
+       "group": "Events now",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 nm, 0:48 h",
+       "marks": [
+        "VATSIM event, Example Evening, 09:00 to 12:00Z"
+       ]
+      },
+      {
+       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+       "text": "XAMPLE1",
+       "group": "Your other flights",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "10:03Z, 190 nm, 0:40 h",
+       "marks": [
+        "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
        "text": "XAMPLE5",
-       "group": "Today",
+       "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 nm, 0:57 h",
+       "marks": [
+        "Tour, Example Summer Tour, 8 Jun to 31 Jul"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
        "text": "XAMPLE7",
-       "group": "Other days",
+       "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 nm, 0:57 h",
+       "marks": [
+        "Tour, Example Summer Tour, 8 Jun to 31 Jul"
+       ]
       }
      ],
      "search": "Airport or callsign",
@@ -7437,7 +7505,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -7880,7 +7950,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -8332,7 +8404,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {
@@ -8718,29 +8792,29 @@
      "search": "Airport",
      "airports": true,
      "empty": "Type the airport.",
-     "explain": "Where you flew before, or any airport you type.",
+     "explain": "Where you flew before, or any airport you type. Press one to fill in From and To.",
      "options": [
       {
        "id": "XEXB",
        "text": "XEXB",
-       "second": "Sampleville Airport, flown 7 times",
-       "note": "190 nm",
+       "second": "Sampleville Airport, flown 7 times, last 3 Jun",
+       "note": "190 nm, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
-       "second": "Lakowo Airport, flown 4 times",
-       "note": "240 nm",
+       "second": "Lakowo Airport, flown 4 times, last 20 May",
+       "note": "240 nm, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXD XEXA",
        "text": "XEXD to XEXA",
-       "second": "Exampleton Airport, flown once",
-       "note": "310 nm",
+       "second": "Exampleton Airport, flown once, 2 Nov",
+       "note": "310 nm, 0 h 57",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport Exampleton Airport Exampleton Exampleland Exampleton Airport exampleton exampleton airport",
        "group": "From other airports"
       }
@@ -8789,7 +8863,9 @@
      "value": {
       "id": "10:30",
       "text": "10:30",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 40 min",
+      "keep": true
      },
      "options": [
       {
@@ -8831,7 +8907,7 @@
      "search": "2 to 7 letters or digits",
      "free": "call",
      "empty": "Type the callsign.",
-     "explain": "SimBrief and VATSIM get it. Remembered."
+     "explain": "Filled into SimBrief and handed over for vPilot. Remembered."
     },
     {
      "id": "prof",
@@ -9287,7 +9363,8 @@
       "id": "10:15",
       "text": "10:15",
       "unit": "Z",
-      "second": "plan"
+      "second": "plan",
+      "keep": true
      },
      "options": [],
      "disabled": true
@@ -9620,7 +9697,8 @@
    "sentence": {
     "tone": "plain",
     "icon": null,
-    "text": "Hi Captain, where do you want to go today?"
+    "text": "Hi Captain, where do you want to go today?",
+    "second": "Choose how you fly, say where from, press Dispatch."
    },
    "boxes": [
     {
@@ -9699,29 +9777,29 @@
      "search": "Airport",
      "airports": true,
      "empty": "Type the airport.",
-     "explain": "Where you flew before, or any airport you type.",
+     "explain": "Where you flew before, or any airport you type. Press one to fill in From and To.",
      "options": [
       {
        "id": "XEXB",
        "text": "XEXB",
-       "second": "Sampleville Airport, flown 7 times",
-       "note": "190 nm",
+       "second": "Sampleville Airport, flown 7 times, last 3 Jun",
+       "note": "190 nm, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
-       "second": "Lakowo Airport, flown 4 times",
-       "note": "240 nm",
+       "second": "Lakowo Airport, flown 4 times, last 20 May",
+       "note": "240 nm, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "group": "From XEXA"
       },
       {
        "id": "XEXD XEXA",
        "text": "XEXD to XEXA",
-       "second": "Exampleton Airport, flown once",
-       "note": "310 nm",
+       "second": "Exampleton Airport, flown once, 2 Nov",
+       "note": "310 nm, 0 h 57",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport Exampleton Airport Exampleton Exampleland Exampleton Airport exampleton exampleton airport",
        "group": "From other airports"
       }
@@ -9999,6 +10077,23 @@
      "explain": "Decides who books and where the plan comes from."
     },
     {
+     "first": {
+      "label": "First",
+      "ways": [
+       {
+        "id": "focus",
+        "text": "Focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "now",
+        "text": "Events now",
+        "on": false,
+        "press": "fly.events.first"
+       }
+      ]
+     },
      "id": "flight",
      "label": "Flight",
      "press": "fly.lists.aircraft",
@@ -10012,7 +10107,10 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h, Focus +50"
+       "note": "10:03Z, 190 nm, 0:40 h",
+       "marks": [
+        "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
+       ]
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -10020,7 +10118,10 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h, VATSIM event"
+       "note": "11:20Z, 240 nm, 0:48 h",
+       "marks": [
+        "VATSIM event, Example Evening, 09:00 to 12:00Z"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -10102,7 +10203,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -10603,7 +10706,9 @@
      "value": {
       "id": "10:03",
       "text": "10:03",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 13 min",
+      "keep": true
      },
      "options": [
       {
@@ -10944,7 +11049,8 @@
    "sentence": {
     "tone": "plain",
     "icon": null,
-    "text": "Hi, where do you want to go today?"
+    "text": "Hi, where do you want to go today?",
+    "second": "Choose how you fly, pick the flight, press Dispatch."
    },
    "boxes": [
     {
@@ -11058,7 +11164,9 @@
      "value": {
       "id": "10:00",
       "text": "10:00",
-      "unit": "Z"
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
      },
      "options": [
       {

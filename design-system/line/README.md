@@ -58,7 +58,7 @@ Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stan
 
 `src/web/src/sky.ts` is the sky as the page uses it: the colours at a height of the sun, or none when the height isn't known. Its test holds the same limits as `check-tokens.mjs`, also for two different lights side by side. After a change of `tokens.css` or `sky.json` run `node src/web/scripts/themeSheet.mjs`.
 
-After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes the words into every component file and `COMPONENTS.md`; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
+After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md` and what each component is into the head of its file; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
 
 ## Alignment
 
@@ -108,6 +108,8 @@ Taken over as they are, where they are: the aircraft (`../wallpapers/aircraft`),
 ## The start picture
 
 What shows while wayPoint starts is not a component of Line: it must be on screen before any style or script of the page. Its markup stands in `src/web/index.html` between two comments, its style in `src/web/public/start.css`, the choice before the first paint in `public/start.js` and its end in `src/web/src/startPicture.ts`. It uses no class and no token of this folder. Its few colours are written out, and `startPicture.test.ts` holds them against `tokens.css` and its grounds against the program's window. Its words are in B612: the head asks for the two files of `fonts/` before the styles, at the address the page's own faces use, so nothing loads twice and no word changes its typeface. The gallery takes the markup from `index.html`, never a copy. The tablet's version has none. `npm run test:start` looks at it in a browser.
+
+On the PC the program shows the same picture in a small window of its own, before there is a page (`src/WayPoint.App/SplashDrawing.cs` and `Splash.cs`), so `start.js` keeps this one away in the program's window. A change of a point, a word, a time or a colour here is one there too: `SplashDrawingTests` reads `index.html` and `start.css` and fails when the two differ.
 
 ## Not here yet
 

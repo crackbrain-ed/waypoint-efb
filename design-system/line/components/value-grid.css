@@ -1,7 +1,4 @@
-/* ValueGrid: The large value and up to seven small ones, in line.
-   Use it for the top of a flight stage. Not for a table of flights.
-   States: two rows, one row, three columns on a phone, two with long units.
-   Where: Fly. */
+/* ValueGrid: The large value and up to seven small ones, in line. */
 @layer wl-components {
   .wl-value-grid { display: grid; --wl-value-grid-step: minmax(min-content, calc(var(--wl-size-step) - var(--wl-space-8))); grid-template-columns: var(--wl-value-grid-lead, min-content) repeat(3, var(--wl-value-grid-step)); justify-content: start; align-items: baseline; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-value-grid__item { min-width: 0; }

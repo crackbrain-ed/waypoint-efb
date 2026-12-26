@@ -1,6 +1,6 @@
 // The page before a flight as the tests, the check of the maps and the gallery have it: each view is what the core has told, and what the pilot
 // typed or chose. All of it is invented. A flight that was cancelled fills the form again, so it stands for one that was filled in.
-import type { EventsView } from '../events.ts';
+import type { EventFilter, EventsView } from '../events.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
 import { loadSetup } from './snapshots.ts';
 import { entry, planned } from './start.ts';
@@ -18,6 +18,12 @@ export const events = (name = 'Example Focus Week'): EventsView => ({
   airline: { at: 'ready', readAt: NOW, events: [{ id: 'e1', name, kind: 'focus', points: 50, start: '2026-06-08T00:00:00Z', end: '2026-06-14T23:59:00Z', airports: ['XEXB'], connected: [], networks: [], flightTime: null, link: 'https://example.test/e1', vatsimRequired: false }] },
   network: [{ id: 7, type: 'Event', name: 'Example Evening', link: 'https://example.test/7', airports: ['XEXC'], routes: [], start: '2026-06-10T09:00:00Z', end: '2026-06-10T12:00:00Z', description: null }],
 });
+/** With an event of the airline beside its focus airport, and one that is over by now. */
+export const manyEvents = (): EventsView => {
+  const view = events(), [focus] = view.airline.events;
+  view.airline.events.push({ ...focus, id: 'e2', name: 'Example Summer Tour', kind: 'tour', points: null, airports: ['XEXD'], end: '2026-07-31T23:59:00Z', vatsimRequired: true }, { ...focus, id: 'e3', name: 'Example Spring Tour', kind: 'tour', airports: ['XEXB', 'XEXC'], start: '2026-05-01T00:00:00Z', end: '2026-06-10T09:30:00Z' });
+  return view;
+};
 /** What the core has most evenings: no event, and who is online. It always answers, so every view has it. */
 export const quiet: EventsView = { now: NOW, places: {}, atc: { XEXA: ['TWR', 'APP'], XEXB: ['TWR'] }, networkAt: 'ready', networkReadAt: NOW, network: [], airline: { at: 'ready', readAt: NOW, events: [] } };
 export const flightRow = { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' };
@@ -32,6 +38,8 @@ export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
   };
 }
 
+/** The words over the flights. */
+export const FIRST = { focus: 'Focus', events: 'Events', both: 'Event + focus', now: 'Events now' };
 export interface BeforeView {
   /** Without it the quiet evening. */
   events?: EventsView;
@@ -40,6 +48,8 @@ export interface BeforeView {
   where?: string;
   /** The box that is open, by its press. */
   open?: string;
+  /** Which flights come first in that box, by their events. */
+  first?: EventFilter;
   /** A press that was made. */
   press?: string;
 }
@@ -99,7 +109,7 @@ export const beforeViews = {
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),
   craft: () => ({ ...before('vamsysVatsim', booked), open: 'fly.pick.craft' }),
-  flights: () => ({ ...before('vamsysVatsim'), open: 'fly.lists.aircraft' }),
+  flights: () => ({ ...before('vamsysVatsim'), open: 'fly.lists.aircraft', events: manyEvents(), first: 'now' as const }),
   ways: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), open: 'fly.pick.way' }),
   noFlight: () => ({ ...before('vamsysVatsim'), where: 'XEXE' }),
   own: () => before('simbriefVatsim', own),

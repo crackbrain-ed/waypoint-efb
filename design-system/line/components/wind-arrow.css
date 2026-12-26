@@ -1,7 +1,4 @@
-/* WindArrow: An arrow that points where the wind blows to.
-   Use it beside the wind in figures, or in the sky. Not without a reported or planned wind.
-   States: one to four heads by strength, gusts, planned as dots, old.
-   Where: Fly. */
+/* WindArrow: An arrow that points where the wind blows to. */
 @layer wl-components {
   .wl-wind-arrow { display: block; flex: none; width: var(--wl-size-icon-s); height: var(--wl-size-icon-s); fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .wl-wind-arrow--sky { color: var(--wl-color-accent); overflow: visible; opacity: .42; }

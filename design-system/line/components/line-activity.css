@@ -1,7 +1,4 @@
-/* LineActivity: Movement on the line that shows work going on.
-   Use it only while something is really happening. Not to make a quiet page livelier.
-   States: dots to a stop, rings at a stop, route being drawn, still.
-   Where: Fly. */
+/* LineActivity: Movement on the line that shows work going on. */
 @layer wl-components {
   .wl-line-activity__room { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
   .wl-line-activity__dot { fill: var(--wl-color-accent); opacity: 0; }

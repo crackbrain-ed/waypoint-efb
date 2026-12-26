@@ -1,9 +1,6 @@
-/* Greeting: What the first screen asks before a flight is chosen.
-   Use it once, over the field for where to. Not when something is asked or wrong; then the Sentence stands there.
-   States: with a name, without, with a second line.
-   Where: Fly. */
+/* Greeting: What the first screen asks before a flight is chosen. */
 @layer wl-components {
   .wl-greeting { font: var(--wl-type-title); overflow-wrap: anywhere; }
-  .wl-greeting__second { display: block; color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-greeting__second { display: block; margin-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-body); }
   @media (max-width: 700px) { .wl-greeting { font: var(--wl-type-lead); } }
 }

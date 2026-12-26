@@ -12,6 +12,7 @@ const line = fileURLToPath(new URL('../../../../design-system/line/', import.met
 /** The columns that take the width of what is in them, though nothing under or over them lines up with it, each with its reason. */
 const COLUMNS: Record<string, string> = {
   '.wl-page-before__ask': 'a sentence and its press, alone in their row',
+  '.wl-page-before__under': 'on a phone: links side by side, alone in their row',
   '.wl-page-events__read': 'words and the press after them, alone in their row',
   '.wl-page-first__pins': 'two codes side by side, alone in their row',
   '.wl-page-first__go': 'the presses under a question, alone in their row',

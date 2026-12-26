@@ -1,7 +1,4 @@
-/* Slider: A number in a range, with the number beside it.
-   Use it when the result can be seen while it moves. Not for an exact figure; that is a TextField.
-   States: normal, moving, being saved, disabled.
-   Where: Settings. */
+/* Slider: A number in a range, with the number beside it. */
 @layer wl-components {
   .wl-slider { display: flex; max-width: 100%; align-items: center; gap: var(--wl-space-4); }
   .wl-slider__range { width: var(--wl-size-range); min-width: 0; height: var(--wl-size-hit); accent-color: var(--wl-color-accent); }

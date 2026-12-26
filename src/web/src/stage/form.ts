@@ -1,8 +1,8 @@
 // The form before a flight: its boxes and their lists, the one thing that is missing, the sentence and what stands under the boxes. What a
 // choice does and what Dispatch sends is worked out in useFly.ts, which the page of today uses too; here is only what is shown of it.
 import { ordered } from '../airlineRows.ts';
-import { airlineSays, fleetGroups, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
-import { passLines, type EventsView, type RowBadge } from '../events.ts';
+import { airlineSays, dayWords, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
+import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import { SILENT } from '../lost.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
@@ -10,7 +10,8 @@ import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields, type StartDraft,
 } from '../startFields.ts';
-import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, ListsAt, MadePlan, OfferedAircraft, ProfilesView, Snapshot } from '../state.ts';
+import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, OfferedAircraft, ProfilesView, Snapshot } from '../state.ts';
+import { flyLines, hints } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
 import { scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
 import { formatNumber } from '../wire/format.ts';
@@ -18,7 +19,7 @@ import { calledFor, nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
 import { casesOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
-import { linkOf } from './events.ts';
+import { plainly, siteOf } from './events.ts';
 import type { StageSentence } from './sentence.ts';
 
 /** A place as the page knows it: its line under a code, its town, and all it is found by. */
@@ -39,6 +40,8 @@ export interface FormFly {
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
   /** Only the airline's flights to and from this airport are listed: it was pressed on the page of the events. */
   eventAirport?: string | null;
+  /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
+  chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
 export interface FormTold {
   s: Snapshot; fly: FormFly; lost: boolean;
@@ -59,11 +62,13 @@ export interface FormTold {
 }
 
 export type BoxId = 'way' | 'flight' | 'from' | 'to' | 'craft' | 'type' | 'dep' | 'call' | 'prof' | 'jump';
-export interface FormOption { id: string; text: string; second?: string; note?: string; disabled?: string; group?: string; icon?: string; find?: string }
+export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string }
 export interface FormBox {
   id: BoxId; label: string; press: string; wire: string; notes?: string; icon?: string;
-  value?: { id?: string; text: string; second?: string; unit?: string }; placeholder: string; explain?: string; options: FormOption[];
+  value?: { id?: string; text: string; second?: string; unit?: string; /** The second word is shown at every width. */ keep?: true }; placeholder: string; explain?: string; options: FormOption[];
   search?: string;
+  /** Over the rows: which of them come first, or are listed. */
+  first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] };
   /** The airports are looked for by the core. */
   airports?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
@@ -144,7 +149,9 @@ const minutesOf = (text: string | null | undefined): number | null => { const m 
 const list = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(', ') || undefined;
 /** "Read 09:48Z.", and that it may be old after half a day. */
 const reads = (at: string | null | undefined, now: string) => (at ? `Read ${readWords(at, now).words.replace(/^read /, '')}.` : undefined);
-const times = (n: number) => (n === 1 ? 'flown once' : `flown ${n} times`);
+/** What only explains a control. "Show tips" in Settings takes it away; what says how things stand is no tip. */
+const tip = (s: Snapshot, text: string): string | undefined => (live.showTips(s) === false ? undefined : text);
+const flownSays = ({ times: n, last }: FlownRoute) => (n === 1 ? `flown once, ${dayWords(last)}` : `flown ${n} times, last ${dayWords(last)}`);
 
 function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   const { list: airlines, working } = airlineSays(f.identity), here = f.leaves, n = f.lists.view?.flights.length ?? 0;
@@ -160,25 +167,29 @@ function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   const text = { airline: airlineOf(f), planned: 'My own route', free: 'Free flight' }[f.kind], second = f.kind === 'free' ? undefined : say(f.airline ? '{airline}' : '{planner}');
   return {
     id: 'way', label: 'Fly with', press: 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: unknown ? undefined : { id: f.kind, text, second }, placeholder: 'Choose', options: all,
-    explain: airlines ? say('Another airline is changed in every {airline} window you have open.') : 'Decides who books and where the plan comes from.', ...(working && { disabled: true }),
+    explain: airlines ? say('Another airline is changed in every {airline} window you have open.') : tip(s, 'Decides who books and where the plan comes from.'), ...(working && { disabled: true }),
   };
 }
 
+/** The events of a row in words, before it is chosen: what it is, its name, its points and its period. */
+const marksOf = (badges: RowBadge[]): { marks?: string[] } => (badges.length ? { marks: badges.map((b) => plainly(`${b.words} · ${b.title}`)) } : {});
 function flightBox({ s, fly: f, asked, place, far }: FormTold): FormBox {
-  const view = f.lists.view, rows = rowsOf(f), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
+  const chips = f.chips ?? [], lead = chips.find(([id]) => id === f.eventFilter), leads = (r: FlightRow) => !!lead && matchesFilter(f.badgesOf(r), lead[0]);
+  const view = f.lists.view, rows = firstMatching(rowsOf(f), f.badgesOf, lead?.[0] ?? null), some = !!rows[0] && leads(rows[0]), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
   const days = new Set(rows.map((r) => r.today)).size > 1, at = { from: f.leaves };
-  const group = (r: FlightRow) => (asked && rows.some((x) => x.to === asked) ? (r.to === asked ? `To ${asked}` : 'Your other flights') : !days ? undefined : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
+  const group = (r: FlightRow) => (asked && rows.some((x) => x.to === asked) ? (r.to === asked ? `To ${asked}` : 'Your other flights') : lead ? (!some ? 'None fits, so all flights' : leads(r) ? lead[1] : 'Your other flights') : !days ? undefined : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
   const options = first.map((r): FormOption => {
     const from = r.from ?? at.from, nm = from ? far(from, r.to) : null, to = place(r.to);
     return {
       id: flightKey(r), text: r.callsign ?? 'No callsign', group: group(r), find: to.find,
       second: list(from ? `${from} to ${r.to}` : `to ${r.to}`, to.town, r.operator !== null && r.operator !== f.identity?.name && rowAirline(r, f.identity), r.types.join(' '), r.today === false && r.days),
-      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`, ...f.badgesOf(r).map((b) => b.words)),
+      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`), ...marksOf(f.badgesOf(r)),
     };
   });
   const again = { press: 'fly.lists.read', name: 'Read the flights again', text: [endedOf(f) ?? f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: f.waits.flights ? undefined : 'Read again' }, reading = f.at === 'reading', said = f.waits.flights ?? stateOf(f.at);
+  const ways = [...chips.map(([id, text]) => ({ id, text, on: id === lead?.[0], press: 'fly.events.first' })), ...(f.eventAirport ? [{ id: 'airport', text: `Only ${f.eventAirport}`, name: `To and from ${f.eventAirport}. Show all`, on: true, press: 'fly.lists.all' }] : [])];
   return {
-    id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
+    ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     explain: list(`The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}`)! + (view?.cut ? '. The list is longer than wayPoint keeps.' : '.'),
     empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again,
@@ -230,12 +241,12 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
 }
 
 /** The types of the planner, where the aircraft does not tell its own. */
-function typeBox({ fly: f }: FormTold): FormBox | null {
+function typeBox({ s, fly: f }: FormTold): FormBox | null {
   if (f.kind !== 'planned' || f.byPlan || f.airframe || !f.fields.needsType) return null;
   const types = [...new Set([...(f.type ? [f.type] : []), ...(f.offer?.types ?? [])])];
   return {
     id: 'type', label: 'Type', press: 'fly.pick.type', wire: 'pre.type', placeholder: 'Choose', search: 'Type', value: f.type ? { id: f.type, text: f.type } : undefined, options: types.map((id) => ({ id, text: id })),
-    explain: say(`What {planner} plans ${f.registration} as. Remembered for this aircraft.`), empty: say('{planner} gave no types.'),
+    explain: tip(s, say(`What {planner} plans ${f.registration} as. Remembered for this aircraft.`)), empty: say('{planner} gave no types.'),
   };
 }
 
@@ -246,10 +257,12 @@ const later = (now: string, minutes: number) => clock(departureFor(null, new Dat
 export const presetTime = (f: Pick<FormFly, 'airline' | 'departureAt' | 'offer'>): string | null => (f.airline ? clock(f.departureAt) : f.offer ? clock(f.offer.departureTime) : null);
 function depBox({ s, fly: f }: FormTold): FormBox {
   const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = f.row?.scheduledAt;
-  if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan' }, options: [], disabled: true };
+  if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
+  // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
+  const until = (id: string) => { const m = f.airline && f.departureAt && id === own ? Math.round((Date.parse(f.departureAt) - Date.parse(now)) / 60_000) : minutesFrom(now, id); return Math.abs(m) > 720 ? undefined : inWords(m); };
   const ahead = !!listed && Date.parse(listed) > Date.parse(now), all: [string | null, string][] = [[own, f.airline ? (ahead ? "the airline's time" : 'as soon as possible') : 'time to prepare'], [later(now, SOON), 'as soon as possible'], [later(now, MORE), 'more time to prepare']];
-  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: inWords(minutesFrom(now, id)), find: id.replace(':', '') }]; });
-  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z' } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: 'When you leave the stand, in UTC.' };
+  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: until(id), find: id.replace(':', '') }]; });
+  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {
@@ -257,7 +270,7 @@ function fromBox({ s, fly: f, place }: FormTold): FormBox {
   if (f.plan) return { ...base, value, options: [], disabled: true };
   const seen = new Set<string>(), one = (id: string, note?: string): FormOption[] => { if (seen.has(id)) return []; seen.add(id); const { line, find } = place(id); return [{ id, text: id, second: line ?? undefined, note, find }]; };
   return {
-    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: f.offered ? 'Where you start. The first is where your aircraft is.' : "wayPoint doesn't know where your aircraft stands. Type the airport.",
+    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: f.offered ? tip(s, 'Where you start. The first is where your aircraft is.') : "wayPoint doesn't know where your aircraft stands. Type the airport.",
     options: [
       ...(f.offered ? one(f.offered.icao, f.offered.source === 'sim' ? 'your aircraft stands here' : 'you landed here last') : []), ...(live.offerNear(s) ?? []).flatMap((c) => one(c, 'near your aircraft')),
       ...(live.offerFlown(s) ?? []).flatMap((r) => one(r.from, 'flown from before')),
@@ -270,13 +283,14 @@ function toBox({ s, fly: f, place, far }: FormTold): FormBox {
   const free = f.kind === 'free', base = { id: 'to', label: free ? 'To, may stay empty' : 'To', press: 'fly.pick.to', wire: 'pre.to', placeholder: free ? 'Anywhere' : 'Choose' } as const, value = f.to ? { id: f.to, text: f.to } : undefined;
   if (f.plan) return { ...base, value, options: [], disabled: true };
   const flown = live.offerFlown(s) ?? [], here = flown.filter((r) => r.from === f.from), other = flown.filter((r) => r.from !== f.from), groups = here.length > 0 && other.length > 0;
-  const nm = (from: string, to: string) => { const d = far(from, to); return d === null ? undefined : `${formatNumber(d)} nm`; };
+  const marks = (r: FlownRoute) => marksOf(rowBadges(r.from, r.to, live.now(s), f.events, f.online, f.served));
+  const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} nm`, hoursWords(blockMinutes)); };
   return {
-    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: flown.length ? 'Where you flew before, or any airport you type.' : 'Type the airport, by its code, name or city.',
+    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: tip(s, flown.length ? `Where you flew before, or any airport you type. ${hints.routes}` : 'Type the airport, by its code, name or city.'),
     options: [
       ...(free && f.to ? [{ id: '', text: 'Anywhere', second: 'no airport is set' }] : []),
-      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, times(r.times)), note: nm(r.from, r.to), find: place(r.to).find, group: groups ? `From ${f.from}` : undefined })),
-      ...other.map((r): FormOption => ({ id: `${r.from} ${r.to}`, text: `${r.from} to ${r.to}`, second: list(place(r.to).line, times(r.times)), note: nm(r.from, r.to), find: `${place(r.from).find} ${place(r.to).find}`, group: groups ? 'From other airports' : undefined })),
+      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: place(r.to).find, group: groups ? `From ${f.from}` : undefined })),
+      ...other.map((r): FormOption => ({ id: `${r.from} ${r.to}`, text: `${r.from} to ${r.to}`, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: `${place(r.from).find} ${place(r.to).find}`, group: groups ? 'From other airports' : undefined })),
     ],
   };
 }
@@ -289,7 +303,7 @@ function callBox({ s, fly: f }: FormTold): FormBox {
     ...(own.length > 1 && own !== last ? [{ id: own, text: own, second: 'your registration' }] : []),
     ...(!f.online && f.callsign ? [{ id: '', text: 'None', second: 'not needed offline' }] : []),
   ];
-  return { ...base, value, options, search: '2 to 7 letters or digits', free: 'call', empty: 'Type the callsign.', explain: say(f.online ? '{planner} and {network} get it. Remembered.' : '{planner} gets it. Remembered.') };
+  return { ...base, value, options, search: '2 to 7 letters or digits', free: 'call', empty: 'Type the callsign.', explain: tip(s, say(f.online ? 'Filled into {planner} and handed over for {client}. Remembered.' : 'Optional. Filled into {planner}. Remembered.')) };
 }
 
 function profBox({ s, fly: f }: FormTold): FormBox {
@@ -300,7 +314,7 @@ function profBox({ s, fly: f }: FormTold): FormBox {
     options: [
       { id: 'default', text: 'Default', second: f.type ? `for ${f.type}` : undefined }, ...(view?.listed ?? []).map((p) => ({ id: p.id, text: p.name, group: say('From {planner}') })), ...(view?.saved ?? []).map((p) => ({ id: p.id, text: p.name, group: 'Saved by you' })),
     ],
-    ...((view?.listed.length ?? 0) + (view?.saved.length ?? 0) > 7 && { search: 'Profile' }), explain: 'Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.', ...((reading || rereading) && { loading: true as const }),
+    ...((view?.listed.length ?? 0) + (view?.saved.length ?? 0) > 7 && { search: 'Profile' }), explain: tip(s, 'Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.'), ...((reading || rereading) && { loading: true as const }),
     ...(view && (again || said || view.readAt) && { again: { text: said ?? reads(view.readAt, live.now(s)), link: again && !wait ? 'Read again' : undefined, press: 'fly.profiles.read', name: `Read again: ${label}` } }),
   };
 }
@@ -357,16 +371,11 @@ function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
   return lines;
 }
 
-/** The event's own page. Only an address of the web leads out. */
-const siteOf = ({ link, page, words: said }: ReturnType<typeof passLines>[number]): FormLink[] => {
-  const href = linkOf(link);
-  return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
-};
 /** What an event or a controller means for the flight that is chosen, in today's words. */
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
   return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
-    key: `event-${i}`, ...(l.kind === 'atc' && { atc: true as const }), wire: 'pre.events', links: siteOf(l), text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`),
+    key: `event-${i}`, ...(l.kind === 'atc' && { atc: true as const }), wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
   }));
 }
 
@@ -417,7 +426,8 @@ export function formOf(told: FormTold): Form {
     : unknown?.why === 'looking' ? { tone: 'working', icon: null, text: `Looking up ${unknown.code}` }
     : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
     : unknown ? caution(unknown.why === 'none' ? `wayPoint knows no airport ${unknown.code}.` : `wayPoint could not look up ${unknown.code}.`, 'Type its four letters again, or choose it from a list.')
-      : greets ? plain(greeting(name))
+      // The line of the place stands under it. What became of a switch takes its room.
+      : greets ? plain(greeting(name), turn ? undefined : tip(s, flyLines[f.kind]))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
           : missing ? plain(asks(f)[missing])
             : f.airline && f.from.length < 4 ? { tone: 'working', icon: null, text: "Waiting for the flight's departure airport" }

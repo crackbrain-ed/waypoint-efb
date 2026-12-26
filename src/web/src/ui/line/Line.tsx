@@ -4,7 +4,7 @@ import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { besideAircraft, between, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, between, crowds, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -66,8 +66,8 @@ export function Line(props: LineProps) {
   const { model, list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
   const measure = () => {
-    const { clientWidth: width, clientHeight: height } = place.current!, style = window.getComputedStyle(place.current!), read = (name: string) => parseFloat(style.getPropertyValue(name)), axis = read('--wl-size-axis') || 199, edge = read('--wl-space-page') || 40;
-    setSize((was) => (was.width === width && was.height === height && was.axis === axis && was.edge === edge ? was : { width, height, axis, edge }));
+    const { clientWidth: width, clientHeight: height } = place.current!, style = window.getComputedStyle(place.current!), read = (name: string) => parseFloat(style.getPropertyValue(name)), axis = read('--wl-size-axis') || 199, edge = read('--wl-space-page') || 40, free = freeOf(place.current!);
+    setSize((was) => (was.width === width && was.height === height && was.free === free && was.axis === axis && was.edge === edge ? was : { width, height, free, axis, edge }));
   };
   // The room changes with the window and with what stands over and under the line: a report shown as it was sent makes the foot higher.
   useLayoutEffect(measure);
@@ -89,6 +89,15 @@ export function Line(props: LineProps) {
       </div>
     </div>
   );
+}
+
+/** The height the page has for the line without what the small steps ask for: what that makes the page scroll is taken away again, down to the least the place has. */
+function freeOf(room: HTMLElement): number {
+  const height = room.clientHeight, place = room.parentElement!;
+  if (!(height <= parseFloat(room.style.minHeight))) return height;
+  let page: HTMLElement | null = place;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  return page ? Math.min(height, Math.max(parseFloat(getComputedStyle(place).minHeight) || 0, height - Math.max(0, page.scrollHeight - page.clientHeight))) : height;
 }
 
 /** So much the line has over it, for the aircraft: a small one on a phone. */
@@ -135,7 +144,9 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
   const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands with its aircraft under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 20) * 2);
-  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed);
+  // A stop near the edge of the window has the whole of its button in it, and none reaches over the presses above the line.
+  const pressed = all.stops.filter((s) => s.stop.press), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
+  const places = pressed.map(({ x: left, y: top }, i) => ({ x: whole(left), y: Math.max(HIT / 2, up[i] ? top - HIT / 2 : top) })), crowd = crowds(places).map((all) => all.map((i) => pressed[i].stop.id));
   return (
     <>
       <svg className="wl-line" data-flight={aircraft.at >= 0} role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
@@ -154,9 +165,10 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
           <Aircraft drawing={drawing} length={planeLength(view, units ?? 376) * view.plane} x={x(now.at)} y={y(now.at)} pitch={now.pitch} gear={aircraft.gear} grounded={grounded} dim={aircraft.dim || !aircraft.placed} />
         )}
       </svg>
-      {pressed.map(({ stop, x: left, y: top }, i) => (
-        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
-          style={{ left, top: up[i] ? top - HIT / 2 : top, zIndex: up[i] ? 0 : 1 }} onClick={(e) => stop.press!.run(e.currentTarget)} />
+      {/* All over the list of the small steps, which has the room under them. */}
+      {pressed.map(({ stop }, i) => (
+        <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} data-stop={stop.id} data-crowd={crowd[i].join(' ') || undefined} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
+          style={{ left: places[i].x, top: places[i].y, zIndex: up[i] ? 1 : 2 }} onClick={(e) => stop.press!.run(e.currentTarget, crowd[i])} />
       ))}
       {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}
       {steps && all.steps && (

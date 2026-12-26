@@ -11,9 +11,9 @@ const short = { ...year, from: '2025-12-10', days: year.days.filter((d) => d.dat
 export default function Scene() {
   return (
     <div style={{ display: 'grid', gap: 20, maxWidth: 740, padding: '16px 24px' }}>
-      <State name="a year, half of it on a phone"><div style={{ width: '100%' }}><DayGrid {...year} label={label} /></div></State>
-      <State name="five weeks"><div style={{ width: '100%' }}><DayGrid {...short} label={label} /></div></State>
-      <State name="no flight yet"><div style={{ width: '100%' }}><DayGrid {...year} days={[]} label={label} /></div></State>
+      <State name="a year, half of it on a phone"><div style={{ width: '100%' }}><DayGrid {...year} label={label} press="you.day" /></div></State>
+      <State name="five weeks"><div style={{ width: '100%' }}><DayGrid {...short} label={label} press="you.day" /></div></State>
+      <State name="no flight yet"><div style={{ width: '100%' }}><DayGrid {...year} days={[]} label={label} press="you.day" /></div></State>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 // The pictures of the website and the README, taken from the built program with its example flight, in headless Edge. No other picture belongs there.
+// They show the flight of the film at the top of the website, from Sofia to Amsterdam (filmFlight.mjs).
 // It only reads: scripts/held.mjs lets no request out and nothing be sent. The program runs with a folder and a port of its own.
 // The greeting never has a name, and no path of this PC and no sign-in is on any page: what is shown is the invented data of src/testing.
 //
@@ -18,6 +19,7 @@ import { catalogueFor } from '../src/testing/plugins.ts';
 import { load, loadSetup } from '../src/testing/snapshots.ts';
 import { aircraftSeen } from '../src/ui/gallery/readable.ts';
 import { startEdge } from './edge.mjs';
+import { before, cruising, flownAlready, named, ready } from './filmFlight.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
 import { saidWrong } from './saidWrong.mjs';
 import { STAND } from './pictures.mjs';
@@ -51,18 +53,18 @@ const flows = () => {
 };
 /** Settings during the example flight, scrolled to this heading. The plugins are those the program itself has. */
 const settings = (heading) => {
-  const { told, until } = pageViews.cruise.flying();
+  const { told, until } = cruising(372);
   return { told: { ...told, sessions: signedIn }, until, presses: [place('Settings'), { wait: '[data-press^="plg."]' }], to: { heading, gap: 24 }, answers: { setup: setUp() } };
 };
 
 const PICTURES = {
-  ready: () => real(pageViews.before.ready()),
-  dispatch: starting,
-  cruise: () => real(pageViews.cruise.flying()),
-  away: () => real(pageViews.away.away()),
-  debrief: () => real(pageViews.debrief.done()),
+  ready: () => real(ready()),
+  dispatch: () => named(starting()),
+  cruise: () => real(cruising(before('RDG'), pageViews.cruise.flying(), true)),
+  away: () => real(cruising(151, pageViews.away.away())),
+  debrief: () => real(flownAlready(pageViews.debrief.done())),
   flows,
-  insights: () => real(pageViews.insights.last()),
+  insights: () => real(flownAlready(pageViews.insights.last())),
   plugins: () => settings('Plugins'),
   notifications: () => settings('Notifications'),
 };

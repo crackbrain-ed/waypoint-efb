@@ -1,11 +1,9 @@
-/* StepsUnder: The small steps of an action, under their stop.
-   Use it while wayPoint works on a stop, or when a step needs you. Under Start it takes the place of the AppStrip, never both. Not for the main steps of the flight.
-   States: to come, at work, done, your turn, failed, stopped, not known.
-   Where: Fly. */
+/* StepsUnder: The small steps of an action, under their stop. */
 @layer wl-components {
   .wl-steps-under__whole { position: relative; }
   .wl-steps-under__whole--press { min-height: var(--wl-size-hit); }
-  .wl-steps-under__all { position: absolute; left: 0; top: 0; width: 100%; height: 100%; min-height: var(--wl-size-hit); }
+  /* To the end of the last step's words: the weather's name under it is a press of its own. */
+  .wl-steps-under__all { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--wl-space-2)); min-height: var(--wl-size-hit); }
   .wl-steps-under { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; font: var(--wl-type-label); }
   .wl-steps-under__step { position: relative; display: flex; gap: var(--wl-space-3); padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); white-space: nowrap; }
   .wl-steps-under__step:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--wl-size-tick) / 2 - var(--wl-size-hair)); top: var(--wl-space-5); bottom: calc(var(--wl-size-stroke) * -1); width: var(--wl-size-stroke); background: var(--wl-color-edge); }

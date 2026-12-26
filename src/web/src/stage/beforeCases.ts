@@ -99,9 +99,11 @@ function ofElsewhere(s: Snapshot, f: FormFly, pick: JumpseatPick): BeforeCase | 
       sentence: there ? caution(say('{airline} has you there already.')) : { tone: 'plain', icon: null, text: to ? `${airlineOf(f)} has you at ${here}.` : 'Jumpseat to which airport?', ...(!to && row.cantTell && { second: row.cantTell }) },
     };
   }
+  // Only a whole list says that no flight is there.
+  const view = f.lists.view, at = f.simElsewhere(here), none = f.at === 'ready' && !!view && !view.cut && !view.flights.some((r) => (r.from ?? view.from) === at);
   if (!by || f.openBooking || !jumpseatOver(live.jumpseat(s))) return null;
   return {
-    id: 'jump', wire: 'pre.case.jump', holds: false, sentence: { tone: 'caution', icon: 'pin', text: by }, press: offer && { press: 'fly.jumpseat', text: 'Jumpseat', icon: 'swap', args: { icao: offer.icao } }, links: offer ? [other] : [],
+    id: 'jump', wire: 'pre.case.jump', holds: false, sentence: { tone: 'caution', icon: 'pin', text: by, ...(none && { second: say(`No flight from ${at} in {airline}.`) }) }, press: offer && { press: 'fly.jumpseat', text: 'Jumpseat', icon: 'swap', args: { icao: offer.icao } }, links: offer ? [other] : [],
   };
 }
 /** That the two are not at the same airport. An airport near the aircraft is not another one. */
@@ -125,7 +127,10 @@ function ofAccount(f: FormFly): BeforeCase | null {
 function ofByHand(s: Snapshot, f: FormFly): BeforeCase | null {
   if (!f.airline || f.listed) return null;
   const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint can't read this page of {airline}.");
-  const how = say('Press Dispatch, then pick your flight in {airline} and book it there.'), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights;
+  // It is so only where the airline's page opens in wayPoint's own window and its plugin reads it.
+  const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner'));
+  const how = [say('Press Dispatch, then pick your flight in {airline} and book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),
+    seen && !f.airport && say('Open {airline} shows wayPoint which airport you are at.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights;
   return {
     id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You pick the flight in {airline}.'), second: how },
     links: [...(again ? [{ press: 'fly.lists.read', text: 'Read again' }] : []), { press: 'fly.airline.open', text: say('Open {airline}') }],

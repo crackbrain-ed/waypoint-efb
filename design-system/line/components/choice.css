@@ -1,7 +1,4 @@
-/* Choice: Two or three short words side by side, with one chosen.
-   Use it when every option fits and can be seen. Not for four or more; that is a SelectBox.
-   States: chosen, not chosen, being saved, disabled, small.
-   Where: Fly, Settings. */
+/* Choice: Two or three short words side by side, with one chosen. */
 @layer wl-components {
   .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); }
   .wl-choice__option { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border-radius: var(--wl-radius-s); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
@@ -11,7 +8,7 @@
   .wl-choice[aria-busy="true"] { --wl-choice-on: var(--wl-color-raised); }
   .wl-choice__option:disabled { opacity: .55; }
   /* A box beside others, with its label where theirs is. A press reaches over the label. */
-  .wl-choice--box { display: grid; grid-template-columns: auto auto; align-content: start; padding: calc(var(--wl-space-3) - var(--wl-size-hair)) var(--wl-space-2) 0; }
+  .wl-choice--box { display: grid; grid-template-columns: auto auto; align-content: start; padding: calc(var(--wl-space-2) + var(--wl-size-hair)) var(--wl-space-2) 0; }
   .wl-choice__label { grid-column: 1 / -1; padding: 0 var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-choice--box .wl-choice__option { align-items: flex-end; margin-top: calc(var(--wl-space-2) * -1); padding: 0 0 var(--wl-space-2); background: none; }
   .wl-choice__plate { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-space-7); padding: 0 var(--wl-space-2); border-radius: var(--wl-radius-s); }
@@ -22,7 +19,7 @@
   .wl-choice--small .wl-choice__option::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) 0; }
   @media (max-width: 700px) {
     .wl-choice--wide { width: 100%; }
-    .wl-choice--box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--wl-space-2) var(--wl-space-1) 0; }
+    .wl-choice--box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: calc(var(--wl-space-1) + var(--wl-size-hair)) var(--wl-space-1) 0; }
     .wl-choice__label { padding: 0 var(--wl-space-1); }
     /* A word wider than its place takes a second line and never pushes the page. */
     .wl-choice--wide .wl-choice__option { flex: 1 1 auto; min-width: 0; padding: 0 var(--wl-space-2); overflow-wrap: anywhere; white-space: normal; }

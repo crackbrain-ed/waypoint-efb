@@ -292,6 +292,21 @@ const cases = {
   },
 };
 
+// The program's own window, which has a splash instead (S1). Last, as the browser's name stays.
+cases['the program\'s own window: no picture before the first paint, and the late sentence'] = async () => {
+  await page.send('Emulation.setUserAgentOverride', { userAgent: 'wayPoint-window' });
+  await open({ delay: 600 });
+  assert.equal((await seen()).firstState, 'off');
+  assert.equal(await shown('.start-now'), false);
+  await page.until(`window.__start.drawn !== null`, 'the page');
+  assert.equal((await seen()).most, 0, 'nothing moves');
+  await page.until(`document.documentElement.hasAttribute('data-drawn')`, 'the word that it is drawn', 500);
+  await open({ script: false });
+  assert.equal((await seen()).firstState, 'off');
+  await page.until(`document.documentElement.getAttribute('data-start') === 'late'`, 'late', 7000);
+  assert.equal(await shown('.start-late'), true);
+};
+
 let failed = 0;
 try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });

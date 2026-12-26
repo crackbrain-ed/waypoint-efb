@@ -1,7 +1,4 @@
-/* ResetAsk: The question before something is taken away for good.
-   Use it where the pilot must see what goes and what stays, and type a word. Not for a plain question; that is a Dialog.
-   States: with a word to type, without one, refused, on its way, done.
-   Where: Settings. */
+/* ResetAsk: The question before something is taken away for good. */
 @layer wl-components {
   .wl-reset-ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
   .wl-reset-ask__title { font: var(--wl-type-label-strong); }

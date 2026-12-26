@@ -37,7 +37,7 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
  * before Dispatch have a view each, from `signedOut` to `same`, and `recent` has the last flights under the first screen.
  * pages/fly/beforeScene.test.ts holds the data to the page.
  */
-interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
+interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] }; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
 interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; atc?: true; links: Link[] }
 interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object; href?: string; name?: string }
 interface Drawn {
@@ -54,8 +54,8 @@ export const views = ['signedOut', 'asks', 'unsent', 'otherPlan', 'jump', 'jumpT
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
-function Drawing({ box: { search, free, again, notes, wire, id, ...box } }: { box: Box }) {
-  return <SelectBox {...box} words={WORDS} wire={{ value: wire, notes }} onPick={none} search={search ? { hint: search, ...((id === 'from' || id === 'to') && { press: 'fly.airports.find' }) } : undefined}
+function Drawing({ box: { search, free, again, notes, wire, id, first, ...box } }: { box: Box }) {
+  return <SelectBox {...box} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: none }} onPick={none} search={search ? { hint: search, ...((id === 'from' || id === 'to') && { press: 'fly.airports.find' }) } : undefined}
     free={free ? { check: () => null, onTake: none } : undefined} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: none }} />;
 }
 
@@ -76,7 +76,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const under = ({ key, text, wire, work, tone, links }: Under) => (
-    <div className="wl-page-before__line" data-align="note" data-tone={tone} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
+    <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
       {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
       {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
     </div>
@@ -103,7 +103,8 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           </>,
           set: <>
             <div className="wl-page-before__under" data-beside={beside}>
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={link} press="evt.open" onEvents={none} /></div>
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : link} press="evt.open" onEvents={none} /></div>}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
               {form.lines.filter((l) => !l.atc).map(under)}
               {!beside && atc}
@@ -130,7 +131,7 @@ export function check(): string[] {
   const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
   // Under one row of boxes the link to the events alone is no part the line has to follow.
   // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
-  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line:not([data-v="evt.link"])'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
   wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());

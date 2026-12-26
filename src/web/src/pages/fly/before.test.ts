@@ -9,6 +9,7 @@ import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
+import { flyLines } from '../../tips.ts';
 
 after(close);
 afterEach(() => act(() => pageTools.learn(wholeCatalogue())));
@@ -82,7 +83,7 @@ test('risk 2: nobody chose and nobody flew yet: wayPoint sets no network', async
 });
 
 test('risk 1: for a flight of the airline only its listed flights can be taken; an airport without one gets the sentence and no Dispatch', async () => {
-  const b = await openBefore(beforeViews.flights());
+  const b = await openBefore({ ...beforeViews.flights(), first: undefined });
   assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), airlineLists().flights.map((f) => f.callsign));
   b.end();
   const none = await openBefore(beforeViews.noFlight());
@@ -183,7 +184,7 @@ test('risk 8: the name is only text, and a device is not told it', async () => {
   assert.ok(l.said().startsWith(`Hi ${'x'.repeat(20)}, where`));
   l.end();
   const phone = await openBefore({ ...beforeViews.first(), device: true });
-  assert.equal(phone.said().trim(), 'Hi, where do you want to go today?');
+  assert.equal(phone.said().trim(), `Hi, where do you want to go today? ${flyLines.airline}`);
   assert.equal(phone.page.all('*').some((e) => e.textContent!.includes('Captain')), false);
   phone.end();
 });
