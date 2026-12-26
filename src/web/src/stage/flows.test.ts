@@ -152,7 +152,7 @@ test('the rule for all of them says which apps close without it, true on and off
     const f = flow({ view });
     return { note: step(f, 'start').rows.find((r) => r.key === 'flow-closing')!.note, shown: step(f, 'start').apps!.filter((a) => a.rows.some((r) => r.key === `app-${a.id}-close`)).map((a) => a.id) };
   };
-  for (const closes of [true, false]) assert.equal(at(closes).note, 'Off, wayPoint still closes the apps it started that show "Close it when MSFS closes" switched on.');
+  for (const closes of [true, false]) assert.equal(at(closes).note, 'Switched off, apps from your own list still close by their own switch.');
   assert.ok(['wx', 'load'].every((id) => at(true).shown.includes(id)));
   // The core leaves its own tools open then: none of them shows its switch.
   assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));

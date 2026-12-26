@@ -310,7 +310,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.
-  const byItself = all.some((a) => a.on && !a.tool) ? 'Off, wayPoint still closes the apps it started that show "Close it when MSFS closes" switched on.' : undefined;
+  const byItself = all.some((a) => a.on && !a.tool) ? 'Switched off, apps from your own list still close by their own switch.' : undefined;
   const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } }];
   if (!orders) return { says, rows };
   if (place !== 'pc' || !setup.appsHere(view)) return { says: [...says, 'The start order can be changed only on the PC.'], rows };

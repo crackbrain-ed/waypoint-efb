@@ -400,7 +400,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -880,7 +880,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1359,7 +1359,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1839,7 +1839,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2326,7 +2326,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2816,7 +2816,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3309,7 +3309,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3780,7 +3780,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4097,7 +4097,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4451,7 +4451,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
