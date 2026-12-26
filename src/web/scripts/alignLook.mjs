@@ -74,7 +74,9 @@ export function alignment(steps) {
     const sign = e.querySelector(':scope > .wl-sentence__sign'); if (!sign || sign.previousElementSibling?.matches('.wl-tag')) onLeft(e); else if (Math.abs(box(sign).left - left) > 0.6) wrong.push(`the sign of ${name(e)} stands ${off(box(sign).left - left)} px off the left edge`); });
   // In a narrow window the side is a row of its own, and its rule is that of the presses.
   const side = document.querySelector('.wl-app-shell__side'), beside = side && getComputedStyle(side).gridColumnStart === '2';
-  of('right').filter((e) => e !== side || beside).forEach((e) => onRight(e));
+  // A word as short as "Clear" stands in the middle of a press as broad as a finger: then the press ends on the edge, and not its last letter.
+  const short = (e) => { const [link] = e.querySelectorAll('.wl-button--link'); return e === side && e.querySelectorAll('button, a').length === 1 && link && box(link).width < 44.6 && Math.abs(box(link).right - right) < 0.6; };
+  of('right').filter((e) => (e !== side || beside) && !short(e)).forEach((e) => onRight(e));
   for (const kind of ['label', 'lead', 'note']) {
     const row = of(kind).map((e) => ({ e, at: base(e), x: first(e) })).filter((r) => r.at !== undefined);
     // What begins near the edge is meant to begin on it.
@@ -86,7 +88,9 @@ export function alignment(steps) {
   const word = document.querySelector('.wl-lead-value--word .wl-lead-value__figure, .wl-where-to__route'), press = side?.querySelector('button, a');
   if (word && press && beside && !document.querySelector('.wl-greeting') && !side.classList.contains('wl-app-shell__side--atc')) {
     const s = getComputedStyle(word), cap = letter(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, 'X').actualBoundingBoxAscent * parseFloat(s.fontSize) / 1000, middle = base(word) - cap / 2, r = box(press), at = (r.top + r.bottom) / 2;
-    if (Math.abs(at - middle) > 1.5) wrong.push(`the press "${press.textContent}" stands ${off(at - middle)} px off the middle of the big word`);
+    // A name so long that it breaks makes the press higher: it begins where a press of one line begins, and grows down.
+    const breaks = r.height > 57 && Math.abs(r.top + 22 - middle) <= 1.5;
+    if (Math.abs(at - middle) > 1.5 && !breaks) wrong.push(`the press "${press.textContent}" stands ${off(at - middle)} px off the middle of the big word`);
   }
 
   // The words of a sentence begin at one of two places.
@@ -196,6 +200,8 @@ export function alignment(steps) {
   // The flight's line and the main button are in the first screen. A flight that is over is a page that scrolls.
   const stage = document.querySelector('.wl-app-shell__stage');
   if (stage && stage.scrollTop === 0 && !stage.matches('[data-below]:not([data-before])')) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
+    // On a phone the reminder of a report, its button and Dispatch come before the line: with the whole form it begins under them, and what is pressed is in the first screen.
+    if (what === 'the line' && phone && stage.matches('[data-before]') && side?.querySelector('[data-press="fly.reportSent"]') && side.querySelector('[data-press="fly.dispatch"]')) continue;
     if (e && shown(e) && (box(e).bottom > box(stage).bottom || box(e).top < 0)) wrong.push(`${what} is off the first screen by ${off(box(e).bottom - box(stage).bottom)} px`);
   }
 

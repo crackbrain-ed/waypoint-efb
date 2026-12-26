@@ -28,6 +28,14 @@ test('the values are seen first and the sentence is read first; the form, the fr
   assert.equal(css.match(/[ {]order:/g)!.length, 1);
 });
 
+test('a question with three buttons or more has them under its words in a narrow window, and beside presses the words keep room', () => {
+  const buttons = (n: number, kind?: string) => Array.from({ length: n }, (_, i) => h('button', { kind, key: `${kind}${i}` } as object, 'x')), ask = (key: string, presses: unknown[]) => ({ key, name: key, sentence: 'words', presses });
+  const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [ask('three', buttons(3)), ask('two', [...buttons(2), ...buttons(1, 'link')]), ask('none', [])] } }));
+  assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.many), ['true', undefined, undefined]);
+  assert.equal(styles('__ask[data-many="true"]', '(max-width: 1160px)')['grid-template-columns'], 'minmax(0, 1fr)');
+  assert.match(styles('__ask')['grid-template-columns'], /^minmax\(calc\(var\(--wl-size-hit\) \* 7\), 1fr\) auto$/);
+});
+
 test('a part without content leaves no empty band, and a page without a stage is one page', () => {
   const { place, find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line' } }));
   assert.equal(place.querySelector('.wl-app-shell__said, .wl-app-shell__values, .wl-app-shell__form, .wl-app-shell__side, .wl-app-shell__pictures, .wl-app-shell__between, .wl-app-shell__foot'), null);
