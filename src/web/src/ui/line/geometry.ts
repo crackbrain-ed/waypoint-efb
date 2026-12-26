@@ -171,7 +171,7 @@ export interface Ends { left: boolean; right: 'words' | 'ring' | null }
 const WAYS: Ends[] = [{ left: true, right: 'words' }, { left: true, right: 'ring' }, { left: false, right: 'words' }, { left: false, right: 'ring' }, { left: true, right: null }];
 
 /** Nothing the pilot reads goes away for an edge. A stop that is passed may give its words to another. */
-function keeps(was: Layout, now: Layout, hanging: Hanging | null): boolean {
+function keeps(was: Layout, now: Layout, width: number): boolean {
   const said = (l: Layout) => l.stops.filter((s) => s.look !== 'dot'), has = said(now), lost = said(was).filter((s) => !has.some((n) => n.stop.id === s.stop.id));
   if (lost.some((s) => s.stop.state !== 'done') || has.length < said(was).length) return false;
   // Words that found no free place lie on something: never on more than before.
@@ -180,21 +180,25 @@ function keeps(was: Layout, now: Layout, hanging: Hanging | null): boolean {
   // A point can be pressed too.
   if (was.stops.some((s) => s.stop.state !== 'done' && !now.stops.some((n) => n.stop.id === s.stop.id))) return false;
   const words = (l: Layout) => [...l.sectors.map((s) => `${s.mark.at} ${s.mark.label} ${s.frequency} ${s.likely}`), ...[...l.stretches.keys()].map(String), ...l.points.map((p) => `${p.mark.at} ${p.words !== null}`), `away ${l.away !== null}`], all = words(now);
-  return words(was).every((w) => all.includes(w)) && (!was.steps || !now.steps || !hanging || now.steps.width >= Math.min(was.steps.width, hanging.width));
+  return words(was).every((w) => all.includes(w)) && (now.steps?.width ?? 0) >= Math.min(was.steps?.width ?? 0, width);
 }
 
+/** The room that small steps take: one to four, with short words and long ones. */
+const STEPS = [[210, 56], [210, 84], [210, 112], [320, 28], [320, 112]];
 const chosen = new WeakMap<readonly LineStop[], { of: LinePicture; at: string; ends: Ends | null }[]>();
-/** The ends of the picture as it is when nothing glides, so that they do not change on the way. */
-function endsOf(p: LinePicture, size: Size, hanging: Hanging | null): Ends | null {
-  const known = chosen.get(p.nodes) ?? [], at = [size.width, size.height, size.edge, hanging?.under, hanging?.width, hanging?.height].join(), found = known.find((k) => k.at === at && k.of.stretches === p.stretches && k.of.marks === p.marks && k.of.camera === p.camera && k.of.aircraft === p.aircraft && k.of.away === p.away && k.of.own === p.own);
+/** The ends of the picture as it is when nothing glides, with small steps and without: they do not change on the way, nor as the steps come and go. */
+function endsOf(p: LinePicture, size: Size): Ends | null {
+  const known = chosen.get(p.nodes) ?? [], at = [size.width, size.height, size.edge].join(), found = known.find((k) => k.at === at && k.of.stretches === p.stretches && k.of.marks === p.marks && k.of.camera === p.camera && k.of.aircraft === p.aircraft && k.of.away === p.away && k.of.own === p.own);
   if (found) return found.ends;
-  const now = drawnOf(p), end = lastOf(p), before = placed(p, now, size, hanging, null), was = layoutOf(p, now, before, hanging), middle = size.width / 2;
+  const now = drawnOf(p), end = lastOf(p), before = placed(p, now, size, null, null), middle = size.width / 2, places = [null, ...STEPS].map((steps) => { const hanging = steps && { width: steps[0], height: steps[1], under: p.nodes.find((n) => rank(n) >= 9)?.id ?? '' }; return { hanging, was: layoutOf(p, now, placed(p, now, size, hanging, null), hanging) }; });
   // An end far from its edge stays: a flight without a plan has nothing ahead, and its aircraft does not go to the other side.
   const far = { left: before.x(p.start) > middle, right: before.x(end) < middle };
   const ends = WAYS.find((way) => {
     if ((way.left && far.left) || (way.right && far.right)) return false;
-    const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), last = all.stops.find((s) => s.stop.at === end);
-    return (!way.right || !last || (last.look === 'dot') === (way.right === 'ring')) && keeps(was, all, hanging);
+    return places.every(({ hanging, was }) => {
+      const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), last = all.stops.find((s) => s.stop.at === end);
+      return (!!hanging || !way.right || !last || (last.look === 'dot') === (way.right === 'ring')) && keeps(was, all, hanging?.width ?? 0);
+    });
   }) ?? null;
   chosen.set(p.nodes, [{ of: p, at, ends }, ...known].slice(0, 6));
   return ends;
@@ -225,7 +229,7 @@ function onEdges(p: LinePicture, ends: Ends, was: { from: number; to: number; fi
 
 /** The size and the places of the picture, for the room it has. */
 export function viewOf(p: LinePicture, now: Drawn, size: Size, hanging: Hanging | null = null): View {
-  return placed(p, now, size, hanging, size.edge ? endsOf(p, size, hanging) : null);
+  return placed(p, now, size, hanging, size.edge ? endsOf(p, size) : null);
 }
 
 function placed(p: LinePicture, now: Drawn, { width, height, edge = 0 }: Size, hanging: Hanging | null, ends: Ends | null): View {

@@ -31,7 +31,7 @@ export function WhereTo({ before, hint, label, wire, press, value, onCode, onCha
   };
   return (
     <div className="wl-where-to">
-      <label className="wl-where-to__route" data-align="lead" style={atEdge(before)}>
+      <label className="wl-where-to__route" data-align="lead" style={{ ...atEdge(before), marginRight: atEdge(before).left }}>
         {before}{' '}
         <input className="wl-where-to__field" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={hint} aria-label={label} data-v={wire} data-press={press} value={value} onChange={(e) => type(e.target.value)} />
       </label>

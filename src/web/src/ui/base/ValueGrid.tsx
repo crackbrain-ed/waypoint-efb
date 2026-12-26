@@ -14,9 +14,11 @@ const drawn = (node: ReactNode) => Children.toArray(node).filter((one) => !isVal
 
 /** Whether the values stand in steps or, where these need more than the place has, as close as their words are wide. */
 function fit(grid: HTMLElement) {
+  // The place is as wide as it is without the steps: they may push it wider.
+  grid.dataset.close = 'true';
+  const place = grid.getBoundingClientRect().right;
   delete grid.dataset.close;
-  const end = Math.max(...[...grid.children].map((e) => e.getBoundingClientRect().right));
-  if (end > grid.getBoundingClientRect().right + 1) grid.dataset.close = 'true';
+  if (Math.max(...[...grid.children].map((e) => e.getBoundingClientRect().right)) > place + 1) grid.dataset.close = 'true';
 }
 
 /**
