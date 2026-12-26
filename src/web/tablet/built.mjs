@@ -16,10 +16,10 @@ const [filler, helper, script, style] = [/^filler-.+\.js$/, /^helper-.+\.js$/, /
 });
 assert.match(html, /<html[^>]* data-tablet>/, 'the tablet mark');
 assert.equal(files.filter((f) => f.endsWith('.js')).length, 3, 'the page is one script beside the filler and the helper');
-assert.deepEqual([...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map(([tag]) => tag), [
+assert.deepEqual([...html.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(([tag]) => tag), [
   `<script src="/tablet/assets/${filler}">`, `<script defer src="/tablet/assets/${helper}">`, `<script defer src="/tablet/assets/${script}">`, `<link rel="stylesheet" href="/tablet/assets/${style}">`,
 ], 'the filler comes first, then the helper, as plain scripts');
-assert.doesNotMatch(html, /<script[^>]*>[^<]|<style|\sstyle=|\son\w+=/, 'no script and no style inside index.html');
+assert.doesNotMatch(html, /<script[^>]*>[^<]|<style|\sstyle=|\son\w+=/i, 'no script and no style inside index.html');
 assert.equal(read(`assets/${filler}`), readFileSync(new URL('filler.js', import.meta.url), 'utf8'), 'the filler as it is in the repository');
 assert.doesNotMatch(read(`assets/${helper}`), /\/\*PAGE\*\//, 'the helper knows what the styles ask for');
 assert.doesNotMatch(read(`assets/${style}`), /@layer|@container|:(?:has|is|where)\(|[\s;{(,](?:min|max|clamp|env|color-mix|light-dark)\(/, 'the styles are converted');

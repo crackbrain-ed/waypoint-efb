@@ -21,9 +21,12 @@ const TECHNICAL = /^(id|key|href|src|rel|target|type|role|name|htmlFor|wire|pres
 /** Calls that look for a text and show none. */
 const LOOKS_FOR = /^(includes|startsWith|endsWith|indexOf|lastIndexOf|split|match|test|has|get|querySelector(All)?|closest|matches|(add|remove)EventListener|getAttribute|hasAttribute|normalize)$/;
 
+/** Class names of ours and what is filled in, in any order. Between two names something is filled in, so there is one way to read it. */
+const CLASSES = /^(?:\{\})*(?:-?wl-[\w-]*(?:\{\})+)*(?:-?wl-[\w-]*)?$/;
+
 /** A text that is no id, class, address or question to the browser about its screen: words with a space between, a capital first, the end of a sentence, a picture, or praise in one word. */
 export const isWords = (text: string): boolean => EMOJI.test(text) || (/^\p{L}+$/u.test(text) && FILLER.test(text)) || /\p{L}{2}/u.test(text)
-  && !text.trim().split(/\s+/).every((part) => /^(-?wl-[\w-]*|\{\})+$/.test(part))
+  && !text.trim().split(/\s+/).every((part) => CLASSES.test(part))
   && !/^\([\w-]+: [\w-]+\)$/.test(text) && (/\S\s+\S|^\s|\s$/.test(text) || /^\P{L}*\p{Lu}/u.test(text) || /[.?!…:]$/.test(text));
 
 /** Every text of a source that may be read. Types, imports, what is compared and what is looked for are not. */

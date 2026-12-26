@@ -52,7 +52,7 @@ const SAFE = {
   'box-sizing': /./, '-webkit-text-size-adjust': /./, background: /^var\(--ground\)$/, 'line-height': /^(?:1[89]|[2-9]\d)px$|^1\.\d+$/, 'text-wrap': /./, 'text-underline-offset': /./, 'list-style': /./, 'font-weight': /^(?:400|700)$/,
   color: /^var\(--(?:text|muted|accent|accent-strong)\)$/, 'font-size': /^(?:1[4-9]|[2-9]\d)px$|^clamp\((?:1[4-9]|[2-9]\d)px, /, font: /^400 16px\/26px var\(--face\)$/, 'overflow-x': /^hidden$/, width: /^100%$/, 'max-width': /^(?:[2-9]\d|1\d\d)ch$|^calc\(var\(--page\) \+ 2 \* var\(--gutter\)\)$/,
   margin: /^0(?: auto)?$/, 'margin-top': /^\d+px$|^clamp\(\d/, 'break-inside': /./, 'border-top': /./, display: /^(?:block|grid|flex)$/, 'flex-wrap': /^wrap$/, 'grid-template-columns': /^minmax\(0, [1-9]\w*\)(?: minmax\(0, [1-9]\w*\))?$/, gap: /^(?:\d+px )*(?:\d+px|clamp\(\d[^)]*\))$/, 'align-items': /^(?:start|end|center)$/, position: /^(?:static|sticky)$/, top: /^32px$/,
-  padding: /^(?:(?:0|\d+px|clamp\([^)]*\)|var\(--gutter\)) ?)+$/, 'padding-top': /^\d+(?:px)?$|^clamp\(\d/, 'padding-bottom': /^\d+px$|^clamp\(\d/, animation: /^none$/, transition: /^none$/, 'color-scheme': /^dark$/,
+  padding: /^(?:0|\d+px|clamp\([^)]*\)|var\(--gutter\))(?: (?:0|\d+px|clamp\([^)]*\)|var\(--gutter\)))*$/, 'padding-top': /^\d+(?:px)?$|^clamp\(\d/, 'padding-bottom': /^\d+px$|^clamp\(\d/, animation: /^none$/, transition: /^none$/, 'color-scheme': /^dark$/,
 };
 /** The colours of the words and their ground, which the styles above lean on. */
 const COLOURS = { '--ground': '#0b0d10', '--text': '#f1f4f8', '--muted': '#a3acb8', '--accent': '#8ccbff', '--accent-strong': '#a9d8ff' };
@@ -91,7 +91,7 @@ function outside(whole, policy = POLICY) {
   // The film's frame is the one part that may load a page, and only this page.
   const html = whole.replace(FRAME, ''), wrong = [], policies = [...html.matchAll(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/gi)].map((m) => m[1]);
   if (`${policies}` !== policy) wrong.push(`the policy: ${policies}`);
-  if (html.indexOf('Content-Security-Policy') > html.search(/<(script|style|link)\b/)) wrong.push('something is read before the policy');
+  if (html.indexOf('Content-Security-Policy') > html.search(/<(script|style|link)\b/i)) wrong.push('something is read before the policy');
   const loads = [...attributes(html, 'src'), ...attributes(html, 'srcset').flatMap((s) => s.split(',').map((one) => one.trim().split(/\s/)[0])), ...attributes(html, 'poster'), ...[...html.matchAll(/url\(\s*["']?([^"')]*)/g)].map((m) => m[1]).filter((u) => !/^(#|%23)/.test(u))];
   if (policy === POLICY && whole.split(FRAME).length !== 2) wrong.push('the frame of the film');
   for (const at of loads) if (!files.includes(at)) wrong.push(`not a file of this folder: ${at}`);
@@ -234,15 +234,18 @@ test('all of the page is there without scrolling to it, and it gives no number o
   assert.doesNotMatch(page, /ten minutes|10 min/i);
 });
 
+/** The page's own scripts, taken out of it: a test runs them itself, after its clock is set. */
+const ownScripts = (document) => [...document.querySelectorAll('script:not([src])')].map((s) => { s.remove(); return s.textContent; });
+
 /** The page worked by hand: its own scripts, with a clock of ours. */
 function worked(html, { less = false } = {}) {
-  const { window } = new JSDOM(html.replace(/<script>[\s\S]*?<\/script>/g, ''), { runScripts: 'outside-only' }), { document } = window;
+  const { window } = new JSDOM(html, { runScripts: 'outside-only' }), { document } = window, scripts = ownScripts(document);
   let waits = [], next = null, clock = 0;
   Object.assign(window, { innerWidth: 1280, matchMedia: () => ({ matches: less }), setTimeout: (does) => waits.push(does), clearTimeout: () => { waits = []; }, requestAnimationFrame: (does) => { next = does; return 1; }, cancelAnimationFrame: () => { next = null; }, ResizeObserver: class { observe() {} } });
   // A straight line across the window, as wide as the sky.
   Object.assign(window.SVGElement.prototype, { getTotalLength: () => 1000, getPointAtLength: (at) => ({ x: at, y: 100 }), setPointerCapture() {} });
   Object.defineProperties(document.querySelector('.sky'), { clientWidth: { value: 1000 }, clientHeight: { value: 200 } });
-  window.eval([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n').replaceAll('const calm', 'var calm'));
+  window.eval(scripts.join('\n').replaceAll('const calm', 'var calm'));
   const one = (s) => document.querySelector(s);
   return { one, all: (s) => [...document.querySelectorAll(s)], say: () => one('.run__say').textContent, title: () => one('#h-dispatch').textContent, press: () => one('.run__go').click(),
     pick: (name, value) => { const at = one(`[name=${name}][value=${value}]`); at.checked = true; at.dispatchEvent(new window.Event('change', { bubbles: true })); },
@@ -341,14 +344,14 @@ test('without a script every step and every picture stands on the page as a list
 
 /** The film's page, with a clock, a canvas and a sound of ours. */
 function filmed(html, { less = false } = {}) {
-  const { window } = new JSDOM(html.replace(/<script>[\s\S]*?<\/script>/g, ''), { runScripts: 'outside-only', pretendToBeVisual: true }), { document } = window, made = [];
+  const { window } = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true }), { document } = window, made = [], scripts = ownScripts(document);
   let next = null, sees = null, clock = 1000;
   const nothing = () => {}, pen = new Proxy({}, { get: (o, name) => (name === 'measureText' ? (s) => ({ width: s.length * 11 }) : /^create/.test(name) ? () => ({ addColorStop: nothing }) : name in o ? o[name] : nothing), set: (o, name, value) => { o[name] = value; return true; } });
   window.HTMLCanvasElement.prototype.getContext = () => pen;
   const part = () => new Proxy(nothing, { get: (_, name) => (name === 'state' ? 'running' : name === 'currentTime' || name === 'sampleRate' ? 1 : name === 'getChannelData' ? () => [] : name === 'then' ? undefined : part()), set: () => true, apply: () => part() });
   Object.assign(window, { matchMedia: () => ({ matches: less }), requestAnimationFrame: (does) => { next = does; return 1; }, ResizeObserver: class { observe() {} }, Path2D: class {}, IntersectionObserver: class { constructor(does) { sees = does; } observe() {} }, AudioContext: class { constructor() { made.push('sound'); return part(); } } });
   for (const [name, value] of [['clientWidth', 1200], ['clientHeight', 675]]) Object.defineProperty(document.getElementById('film'), name, { value });
-  window.eval(/<script>([\s\S]*?)<\/script>/.exec(html)[1]);
+  window.eval(scripts[0]);
   const id = (name) => document.getElementById(name);
   return { id, made, see: (yes) => sees([{ intersectionRatio: yes ? 1 : 0 }]), run: (seconds) => { for (let i = 0; next && i < seconds * 20; i++) { const does = next; next = null; does(clock += 50); } }, at: () => +id('track').getAttribute('aria-valuenow'), playing: () => id('play').getAttribute('aria-label') === 'Pause', voice: () => document.querySelectorAll('script[src]').length };
 }

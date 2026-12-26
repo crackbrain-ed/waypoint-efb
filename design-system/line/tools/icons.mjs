@@ -30,7 +30,10 @@ function shapes(file, text) {
       if (name === "viewBox" && value !== "0 0 24 24") no("the field " + value);
     }
   };
-  const whole = new RegExp("^<svg" + ATTRIBUTES + ">([\\s\\S]*)</svg>$").exec(text.replace(/<!--[\s\S]*?-->/g, "").trim());
+  // Each comment goes with its end. What still opens one after that is refused, so nothing can put itself together out of the rest.
+  const [before, ...notes] = text.split("<!--"), bare = before + notes.map((n) => (n.includes("-->") ? n.slice(n.indexOf("-->") + 3) : no("a comment without its end"))).join("");
+  if (bare.includes("<!--")) no("a comment inside a comment");
+  const whole = new RegExp("^<svg" + ATTRIBUTES + ">([\\s\\S]*)</svg>$").exec(bare.trim());
   if (!whole) no("not one plain svg");
   check("svg", whole[1], outside);
   const inner = whole[2].replace(/\s+/g, " ").trim(), part = new RegExp("\\s*(?:<(\\w+)" + ATTRIBUTES + "(/?)>|</(\\w+)>)", "y"), open = [];
