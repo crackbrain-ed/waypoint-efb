@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 // The page as an app on a phone's home screen.
 /** The dark ground around the page on a phone, while it opens and beside its own ground: a colour is changed here on purpose only. */
-const background = '#0A0B0D';
+const background = '#0B0D10';
 const manifest = JSON.parse(read('../public/manifest.webmanifest'));
 
 test('the manifest names wayPoint, standalone, and its icons', () => {

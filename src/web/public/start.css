@@ -2,12 +2,12 @@
    systems: its colours are written here, and startPicture.test.ts holds them against the window's and the tokens.
    data-start on the root: none (the drawing), mark (the still mark), off (nothing), late (the page never came). */
 #start {
-  --start-ground: #0A0B0D; --start-line: #8ccbff; --start-point: #f1f4f8; --start-word: #d5dbe3;
+  --start-ground: #0b0d10; --start-line: #8ccbff; --start-point: #f1f4f8; --start-word: #d5dbe3;
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
   background: var(--start-ground); color: var(--start-word); font: 400 16px/1.4 "B612", "Segoe UI", sans-serif; text-align: center;
 }
 @media (prefers-color-scheme: light) {
-  #start { --start-ground: #E8EAEE; --start-line: #0a579c; --start-point: #11161c; --start-word: #38414b; }
+  #start { --start-ground: #f3f5f8; --start-line: #0a579c; --start-point: #11161c; --start-word: #38414b; }
 }
 [data-start="off"] #start, [data-start="late"] .start-now, [data-start="mark"] .start-drawing, .start-still, .start-late { display: none; }
 [data-start="mark"][data-start-waits] .start-still, [data-start="late"] .start-late { display: block; }

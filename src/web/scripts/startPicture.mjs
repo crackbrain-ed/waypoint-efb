@@ -188,7 +188,7 @@ const cases = {
     assert.ok(s.gone < s.drawn, 'away before the page is there');
   },
   'the ground is the window\'s own, in Dark and in Light': async () => {
-    for (const [scheme, ground] of [['dark', '#0a0b0d'], ['light', '#e8eaee']]) {
+    for (const [scheme, ground] of [['dark', '#0b0d10'], ['light', '#f3f5f8']]) {
       await open({ scheme, delay: 3500 });
       assert.deepEqual(await corners(), Array(4).fill(ground), scheme);
       await sleep(350);

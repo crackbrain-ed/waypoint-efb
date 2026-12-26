@@ -229,7 +229,7 @@ public sealed class DesktopWindowTests : IDisposable
         await using var host = await Host.Start(new QuietSource(), Path.Combine(AppContext.BaseDirectory, "page"));
         var window = await _rig.Opened(host.Address);
         var (bar, browser) = _rig.On(() => (window.BarInUse!.Back, window.BrowserColour!.Value));
-        var page = await window.ScriptAsync("getComputedStyle(document.documentElement).backgroundColor");
+        var page = await window.ScriptAsync("getComputedStyle(document.body).backgroundColor");
         Assert.Equal($"\"rgb({bar.R}, {bar.G}, {bar.B})\"", page);
         Assert.Equal(bar.ToArgb(), browser.ToArgb());
     }
@@ -499,8 +499,8 @@ public sealed class DesktopWindowTests : IDisposable
         public void The_bar_colours_are_pinned()
         {
             // The page's ground on a phone's home screen has the dark one too: src/web/src/icons.test.ts.
-            Assert.Equal([0x0A0B0D, 0xECEEF1, 0x23272E, 0x2A2F37], Colours(BarColours.Dark));
-            Assert.Equal([0xE8EAEE, 0x15171B, 0xDCDFE4, 0xDCDFE4], Colours(BarColours.Light));
+            Assert.Equal([0x0B0D10, 0xECEEF1, 0x23272E, 0x2A2F37], Colours(BarColours.Dark));
+            Assert.Equal([0xF3F5F8, 0x15171B, 0xDCDFE4, 0xDCDFE4], Colours(BarColours.Light));
             static int[] Colours(BarColours.Set set) => [.. new[] { set.Back, set.Text, set.Hover, set.Line }.Select(c => c.ToArgb() & 0xFFFFFF)];
         }
 
