@@ -51,10 +51,10 @@ function headBefore(form: Form, { callsign, airline, type }: { callsign: string;
 }
 const netBefore = (nets: Form['nets']): { state: NetState; text: string; short?: string } | null => { const state = !nets ? null : nets.value === 'online' ? 'notYet' : 'offline'; return state && { state, text: netWords[state], short: netShort[state] }; };
 
-/** One airport of the foot. The core reads no weather before a flight, so nothing is said of it but when it comes. */
+/** One airport of the foot. The core reads no weather before a flight, so nothing is said of it but when it comes, once for the two. */
 interface PlaceBefore { end: 'from' | 'to'; icao: string; word: string | null; icon: null; age: null; none: string | null; sent: null; sentAs: 'METAR'; differs: null; cells: []; picture: object; first: boolean; city: 'dim'; onLine: null }
 function footBefore({ from, to }: Pick<Form, 'from' | 'to'>, town: (code: string) => string | null, planned: boolean): PlaceBefore[] {
-  const one = (end: 'from' | 'to', icao: string | null): PlaceBefore[] => (icao?.length === 4 ? [{ end, icao, word: town(icao), icon: null, age: null, none: planned ? 'Weather comes after Dispatch' : null, sent: null, sentAs: 'METAR', differs: null, cells: [], picture: {}, first: end === 'from' || !from, city: 'dim', onLine: null }] : []);
+  const one = (end: 'from' | 'to', icao: string | null): PlaceBefore[] => (icao?.length === 4 ? [{ end, icao, word: town(icao), icon: null, age: null, none: planned && (end === 'from' || !from) ? 'Weather comes after Dispatch' : null, sent: null, sentAs: 'METAR', differs: null, cells: [], picture: {}, first: end === 'from' || !from, city: 'dim', onLine: null }] : []);
   return [...one('from', from), ...one('to', to)];
 }
 
