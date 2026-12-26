@@ -3723,7 +3723,8 @@
          [
           "li",
           {
-           "class": "wl-page-around__added"
+           "class": "wl-page-around__added",
+           "data-long": "true"
           },
           [
            [
@@ -4122,7 +4123,8 @@
          [
           "li",
           {
-           "class": "wl-page-around__added"
+           "class": "wl-page-around__added",
+           "data-long": "true"
           },
           [
            [

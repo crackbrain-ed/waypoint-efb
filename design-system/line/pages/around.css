@@ -38,5 +38,8 @@
     .wl-page-around__sim { display: flex; order: -1; justify-content: center; align-items: center; padding: var(--wl-space-1) 0 0; }
     .wl-page-around__sim-state { margin-left: var(--wl-space-1); }
     .wl-page-around__head, .wl-page-around__today { grid-column: 1; }
+    /* A line of the log takes the whole width, else its long names stand one under the other. */
+    .wl-page-around__added[data-long] { grid-template-columns: minmax(0, 1fr); justify-items: end; gap: 0; }
+    .wl-page-around__added[data-long] .wl-page-around__fact { justify-self: stretch; padding-bottom: 0; }
   }
 }

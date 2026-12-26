@@ -48,7 +48,7 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
 }
 
 const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line: FormLine; onPress: (link: FormLink) => void }) => (
-  <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
+  <div className="wl-page-before__line" data-tone={tone} data-said={!!text} data-links={links.length}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
     {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href && !__TABLET__ ? !l.disabled && <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>
@@ -88,7 +88,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: (
             <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
+              {/* On a phone it stands beside the link to a plan, so that Dispatch is in the first screen. */}
+              {phone && <div className="wl-page-before__line" data-said={form.lines.every((l) => l.text)} data-v="evt.link"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{linkWords(fly.events, fly.served, flight)}</Button></div>}
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>

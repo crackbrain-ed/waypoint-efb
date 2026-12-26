@@ -49,7 +49,17 @@ test('it stands clear of the faded ends, wide and on a phone, and over the steps
   assert.ok(Number(mark({ at, floor: 275 }).querySelector('text')!.getAttribute('y')) <= 275);
   for (let floor = 150; floor < 400; floor++) {
     const sign = mark({ at, floor }).querySelector('line');
-    assert.ok(!sign || Number(sign.getAttribute('y1')) - 26 >= at.y + 18, `steps from ${floor} push the mark onto the line`);
+    assert.ok(sign && (Number(sign.getAttribute('y1')) - 26 >= at.y + 18 || Number(sign.getAttribute('y1')) + 23 <= at.y - 28), `steps from ${floor} push the mark onto the line`);
   }
-  assert.equal(mark({ at, floor: 260 }).querySelector('.wl-sun-mark'), null, 'no room between the line and the steps');
+  assert.ok(Number(mark({ at, floor: 260 }).querySelector('text')!.getAttribute('y')) < at.y - 28, 'no room between the line and the steps: it stands over the line');
+});
+
+test('where words stand under the line it stands over it, clear of what is there, and where there is no room either it is left out', () => {
+  const at = { x: 300, y: 200 }, name = { left: 260, right: 330, top: 310, bottom: 330 }, y = (taken: object[]) => { const text = mark({ at, taken }).querySelector('text'); return text && Number(text.getAttribute('y')); };
+  assert.equal(y([]), 327);
+  const over = y([name])!;
+  assert.ok(over < at.y - 28 && over > at.y - 60, String(over));
+  const plane = { left: 280, right: 340, top: 130, bottom: 190 }, higher = y([name, plane])!;
+  assert.ok(higher + 4 <= plane.top && higher - 47 >= 0, String(higher));
+  assert.equal(y([name, { ...plane, top: 40 }]), null);
 });

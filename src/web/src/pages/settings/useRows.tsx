@@ -8,6 +8,7 @@ import type { PluginRoute } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { SettingRows, type SettingRowsProps } from '../../ui/form/SettingRows.tsx';
 import { Dialog } from '../../ui/overlay/Dialog.tsx';
+import { useOutside } from '../outside.tsx';
 import type { GroupProps } from './group.ts';
 
 
@@ -23,7 +24,7 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
   useEffect(() => {
     if (aim) (document.getElementById(aim.field ?? '')?.closest('.wl-row')?.querySelector('input') ?? document.getElementById(aim.key))?.focus();
   }, [aim]);
-  const looked = useRef<string | null>(null), keyOf = group === 'accounts' ? accountKey : pluginKey, send = actions.press;
+  const looked = useRef<string | null>(null), keyOf = group === 'accounts' ? accountKey : pluginKey, send = actions.press, outside = useOutside(actions);
   const rows = catalogue?.plugins, ready = view !== null && rows !== undefined;
 
   // What was used is asked of the service once for each opening of its account. Nothing else goes out by itself.
@@ -92,7 +93,7 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
         link={(link) => {
           const { page } = link as typeof link & { page: Parameters<typeof send<'acct.find'>>[1]['page'] };
           // The tablet's own browser can't show it: the PC opens it.
-          return __TABLET__ ? <Button kind="link" icon="external" press="acct.find" onPress={() => void send('acct.find', { page })}>{link.words}</Button>
+          return __TABLET__ ? <Button kind="link" icon="external" press="acct.find" onPress={() => void outside('acct.find', { page })}>{link.words}</Button>
             : <a className="wl-button wl-button--link" data-press="acct.find" href={link.url} target="_blank" rel="noreferrer">{link.words}</a>;
         }} />
     ),

@@ -11,7 +11,7 @@ import { tick } from '../../testing/line.ts';
 
 after(close);
 // The page is opened moving, as the scene is; no frame comes here.
-Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, ResizeObserver: class { observe() {} disconnect() {} } });
+Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
 const { useBefore } = await source('/src/pages/fly/useBefore.ts') as typeof import('./useBefore.ts');
 const { underStop, wordsOf } = await source('/src/pages/fly/steps.ts') as typeof import('./steps.ts');
 const { StartContext } = await source('/src/startView.ts') as typeof import('../../startView.ts');

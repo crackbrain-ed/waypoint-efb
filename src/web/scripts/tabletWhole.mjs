@@ -4,6 +4,7 @@
 // PIN itself, and wayPoint stopped and started again is seen without a press. It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-whole
+//   npm run test:tablet-whole -- --look line    the frame opens the new pages: the stand-in for the sim gives it their address, and the packages stay as they are
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -15,12 +16,15 @@ import { installed, msfssdk } from '../../../tablet/testing/standIn.mjs';
 import { makeOld } from '../tablet/old.mjs';
 import { gone, sleep, startEdge } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
+import { SEARCH } from './linePlaces.mjs';
 import { startProgram } from './views.mjs';
+import { lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
+const line = lookOf(args) === 'line';
 const exe = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : undefined;
 const SHIPPED = 'http://127.0.0.1:9317', APP = '/html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.js', PANEL = '/html_ui/InGamePanels/WayPoint/WayPointPanel.html';
-const LINE = "wayPoint isn't running on this PC. Start it, and this page opens by itself.";
+const GONE = "wayPoint isn't running on this PC. Start it, and this page opens by itself.";
 const TABLET = { name: 'the tablet', hold: ['trigger', 'FOCUS_INPUT_FIELD', { title: 'wayPoint', description: '', default_text: '', is_numeric: false, is_efb: true }], release: ['trigger', 'UNFOCUS_INPUT_FIELD', 'waypoint-field'] };
 const TOOLBAR = { name: 'the panel', hold: ['trigger', 'FOCUS_INPUT_FIELD', 'waypoint-panel-field', '', '', '', false], release: ['trigger', 'UNFOCUS_INPUT_FIELD', 'waypoint-panel-field'] };
 const PIN = '48151623', FLIGHT = 'XMP123';
@@ -96,7 +100,7 @@ server = createServer((request, answer) => {
   const kind = KINDS[pathname.split('.')[1]] ?? 'text/html';
   const root = roots.find((r) => filesOf(r).includes(pathname.slice(1).replaceAll('/', join('/'))));
   if (SIM[pathname] === undefined && !root) { answer.writeHead(pathname.startsWith('/html_ui/') ? 404 : 200, { 'Content-Type': kind }).end(); return; }
-  answer.writeHead(200, { 'Content-Type': `${kind}; charset=utf-8` }).end(SIM[pathname] ?? readFileSync(join(root, pathname), 'utf8').replaceAll('coui://html_ui/', '/html_ui/'));
+  answer.writeHead(200, { 'Content-Type': `${kind}; charset=utf-8` }).end(SIM[pathname] ?? readFileSync(join(root, pathname), 'utf8').replaceAll('coui://html_ui/', '/html_ui/').replace(/\/tablet\/(?=[`"'])/g, line ? `/tablet/${SEARCH}` : '/tablet/'));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const outer = `http://localhost:${server.address().port}`;
@@ -133,9 +137,24 @@ async function standIn(as, path, width, height) {
   });
 }
 
-const drawn = `!!document.querySelector('main h1')`, locked = `!!document.querySelector('#unlock-pin')`, words = 'document.body.innerText';
-const stage = `document.querySelector('main h1')?.textContent`;
-const field = `document.querySelector('#simbrief-in')`, away = `document.querySelector('[role="dialog"] h2')`;
+const drawn = line ? `!!document.querySelector('.wl-nav-rail__place:enabled')` : `!!document.querySelector('main h1')`, locked = `!!document.querySelector('${line ? '.wl-lock-card input' : '#unlock-pin'}')`, words = 'document.body.innerText';
+const stage = `document.querySelector('${line ? '.wl-app-shell h1' : 'main h1'}')?.textContent`;
+const field = `document.querySelector('${line ? 'input[data-press="acct.save"]' : '#simbrief-in'}')`, away = `document.querySelector('${line ? 'main h2' : '[role="dialog"] h2'}')`;
+/** Opens a field that takes text: on the new pages the first account that has one, in Settings. */
+async function toField(one) {
+  if (line) {
+    await one.tap(`[...document.querySelectorAll('.wl-nav-rail__place')].find((e) => e.textContent.trim() === 'Settings')`, 'Settings');
+    const rows = `document.querySelectorAll('[data-press="acct.open"]')`;
+    await one.until(`${rows}.length > 0`, 'the accounts');
+    for (let i = 0; !await one.inside(`!!${field}`); i++) { await one.tap(`${rows}[${i}]`, 'an account with a field'); await sleep(300); }
+    return;
+  }
+  await one.tap(`[...document.querySelectorAll('.wp-nav-rail :is(a, button)')].find((e) => e.textContent.trim() === 'Flows')`, 'Flows');
+  await one.until(`[...document.querySelectorAll('button')].some((e) => e.getAttribute('aria-label') === 'SimBrief account')`, 'the accounts');
+  await one.press('SimBrief account');
+  await one.until(`!!${field}`, 'the account');
+  await one.press('Change SimBrief');
+}
 const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standIn(TOOLBAR, PANEL, 1000, 700);
   // --- Who may show it. No switch lets this test in: Edge changes the answer on its way, and the program sends what it always sends.
   const policy = (await fetch(`${url}tablet/`)).headers.get('content-security-policy') ?? '';
@@ -183,19 +202,16 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
 
   // --- The keyboard. A field in one, with the other closed meanwhile.
   for (const [one, other] of [[tablet, panel], [panel, tablet]]) {
-    await one.tap(`[...document.querySelectorAll('.wp-nav-rail :is(a, button)')].find((e) => e.textContent.trim() === 'Flows')`, 'Flows');
-    await one.until(`[...document.querySelectorAll('button')].some((e) => e.getAttribute('aria-label') === 'SimBrief account')`, 'the accounts');
-    await one.press('SimBrief account');
-    await one.until(`!!${field}`, 'the account');
-    await one.press('Change SimBrief');
+    await toField(one);
     await one.until(`${field}.offsetHeight > 0`, 'its field');
-    const early = await one.sim();
+    // The field of the new pages has the value that is kept in it; the one of today is empty.
+    const early = await one.sim(), was = line ? await one.inside(`${field}.value`) : '';
     await one.tap(field);
     for (const text of 'example') await one.page.send('Input.dispatchKeyEvent', { type: 'char', text });
     await sleep(500);
     const [held, others] = [await one.sim(), await other.sim()];
     const typed = await one.inside(`${field}.value`);
-    say(!early.length && same(held, [one.hold]) && typed === 'example' && !others.length, `a field in ${one.name} holds the sim's keyboard once, and ${other.name} says nothing`, [JSON.stringify([early, held, typed, others])]);
+    say(!early.length && same(held, [one.hold]) && (line ? typed.replace('example', '') === was && typed !== was : typed === 'example') && !others.length, `a field in ${one.name} holds the sim's keyboard once, and ${other.name} says nothing`, [JSON.stringify([early, held, typed, others])]);
 
     await one.inside('window.kept = true');
     const live = one.asked.filter((u) => u.startsWith('ws')).length;
@@ -203,7 +219,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
     await sleep(1000);
     const still = [await one.sim(), await one.inside(`[window.kept, ${field} === document.activeElement, ${field}.value]`), one.asked.filter((u) => u.startsWith('ws')).length - live];
     still.push(await other.box(), await other.sim());
-    say(same(still, [[], [true, true, 'example'], 0, null, []]), `closing ${other.name} meanwhile changes nothing in ${one.name}`, [JSON.stringify(still)]);
+    say(same(still, [[], [true, true, typed], 0, null, []]), `closing ${other.name} meanwhile changes nothing in ${one.name}`, [JSON.stringify(still)]);
 
     // Words from anyone but the frame: the page itself, and another frame in it.
     await one.page.evaluate(`(async () => {
@@ -248,7 +264,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   }
 
   // --- wayPoint stopped, another program in its place, and wayPoint again.
-  const gives = async (s) => (await s.box()) === null && (await s.line()) === LINE;
+  const gives = async (s) => (await s.box()) === null && (await s.line()) === GONE;
   const lines = async (what, from) => {
     const all = await wait(async () => (await gives(tablet)) && await gives(panel), 25000);
     say(all && Date.now() - from < 20000, `${what}: the line in both within 20 s`, [`${Date.now() - from} ms`, await tablet.line(), await panel.line()]);
@@ -259,7 +275,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   await lines('wayPoint stopped', from);
   await Promise.all(both.map((s) => s.sim()));
 
-  stranger = createServer((request, answer) => { answer.writeHead(200, { 'Content-Type': 'text/html' }).end(request.url === '/tablet/' ? STRANGER : ''); });
+  stranger = createServer((request, answer) => { answer.writeHead(200, { 'Content-Type': 'text/html' }).end((line ? request.url.split('?')[0] : request.url) === '/tablet/' ? STRANGER : ''); });
   await new Promise((ok) => stranger.listen(port, '127.0.0.1', ok));
   for (const s of both) {
     await s.until('window.done', `the other program's page in ${s.name}`);

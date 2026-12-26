@@ -54,6 +54,11 @@ for (const f of ours) assert.ok(readFileSync(new URL(f, dist)).equals(readFileSy
 assert.deepEqual(strange(css, ours.map((f) => `/${f}`)), [], 'each face of today\'s version has the files of Line\'s typeface');
 assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ urls }) => urls.includes(`/${f}`))), [], 'today\'s styles ask for every font file');
 
+// The tablet reads the whole script before it draws anything. Until G1b it holds the pages of today and the new ones. Before the first new page (V1) it had
+// 1,559,234 bytes; the plan allows 1.5 times that, and 1.55 until G1b takes today's pages out. Then this goes back to 1.5 or under it.
+const V1 = 1559234, TIMES = 1.55, size = bytes(script).length;
+assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
+
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
 
@@ -61,4 +66,4 @@ assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-
 const known = ['crackbrain-ed.github.io', 'creativecommons.org', 'dispatch.simbrief.com', 'fr24api.flightradar24.com', 'github.com', 'my.vatsim.net', 'react.dev', 'vamsys.io', 'vpilot.rosscarlson.dev', 'www.w3.org'];
 const hosts = [...`${read(`assets/${script}`)}${read(`assets/${filler}`)}${read(`assets/${helper}`)}${read(`assets/${style}`)}`.matchAll(/(?:\b(?:https?|wss?):|["'`(])\/\/([\w-]+(?:\.[\w-]+)+)/g)].map((m) => m[1]);
 assert.deepEqual([...new Set(hosts)].filter((h) => !known.includes(h)), [], 'no address of another host in the scripts and the styles');
-console.log(`dist/tablet: ${script}, ${filler}, ${helper}, ${style}`);
+console.log(`dist/tablet: ${script} (${size} bytes, ${(size / V1).toFixed(3)} times V1's), ${filler}, ${helper}, ${style}`);

@@ -107,7 +107,7 @@ function Facts({ facts, removed, setRemoved }: { facts: ReportFact[] | 'reading'
           {kept.map((fact, i) => {
             const words = fact.name;
             return (
-            <li className="wl-page-around__added" key={fact.id}>
+            <li className="wl-page-around__added" data-long={fact.text.length > 100 || undefined} key={fact.id}>
               <span className="wl-page-around__fact" data-v="report.fact"><b className="wl-page-around__name">{words}</b> {fact.text}</span>
               <Button kind="link" press="report.remove" onPress={() => change([...removed, keyOf(fact)], i)}><span aria-hidden="true">Remove</span><span className="wl-said">Remove {words}</span></Button>
             </li>

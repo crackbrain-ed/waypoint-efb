@@ -91,6 +91,7 @@ for (const [page, name] of [['today', 'today\'s version'], ['tablet', 'the table
   refused.push([`${name} with a face from the PC's own fonts`, (b) => { b.line(page); b.style(page, `@font-face{font-family:B612;src:local("B612"),url(${base}${regular})}`); }, faces]);
 }
 refused.push(
+  ['a script of more than 1.55 times what the tablet had before V1', (b) => { writeFileSync(join(b.tablet, 'index-1.js'), ' '.repeat(1559234 * 1.55 + 1)); }, /the tablet's script has 2416813 bytes, 1\.550 times/],
   ['a third font file in the PC\'s page', (b) => { b.line('today'); cpSync(join(LINE, 'B612-Bold.ttf'), join(b.today, hashed('B612-Italic.ttf'))); }, /Line's typeface in today's version: all three or none/],
   ['a third font file in the tablet\'s version', (b) => { b.line('tablet'); cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, hashed('B612-Italic.ttf'))); }, /the font files and their licence/],
   ['a WOFF2 of Line\'s typeface in the PC\'s page', (b) => { b.line('today'); writeFileSync(join(b.today, hashed('B612-Regular.woff2')), 'wOF2'); }, /Line's typeface in today's version: all three or none/],
