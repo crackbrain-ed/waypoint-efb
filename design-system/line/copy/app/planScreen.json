@@ -1,0 +1,22 @@
+[
+  "Open vAMSYS",
+  "Open SimBrief",
+  "Read the plan again",
+  "Plan goes {fromDiffers} {theirs}. You typed {mine}.",
+  "The plan in SimBrief, made {madeAt}",
+  "You typed at Start, {at}",
+  "Use the plan's airport makes this flight {from} to {to}. {site}.",
+  "Open vAMSYS takes you back to your airline's site",
+  "Open SimBrief takes you back to plan {from} to {to}",
+  "Use the plan's airport",
+  "{distanceNm} nm from {from}",
+  "Your aircraft is {away}. The plan starts there.",
+  "Your aircraft, in the sim",
+  "The plan in SimBrief",
+  "Load the {aircraftIcao} at {from} in the World Map. wayPoint sees it as soon as the flight loads.",
+  "Filed {filed}. The plan says {planned}.",
+  "Filed on {net}{at}{callsign}",
+  "as {callsign}",
+  "Airports, alternate, aircraft and route are the same.",
+  "Check again"
+]

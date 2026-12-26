@@ -85,6 +85,15 @@ test('risk 2: a failed step has the danger tone, its icon, its word and the reas
   assert.ok(work.step!.moves);
 });
 
+test("risk 2: a booking the airline refuses has failed: the danger tone, and the airline's own words", () => {
+  const [s] = dispatchViews.notPressed(), words = 'vAMSYS says: This aircraft is in maintenance.';
+  Object.assign(askOf(s), { activity: { at: 'refused', since: s.now }, line: `${words} Press Look at the form to see it there.` });
+  const d = now(s);
+  assert.deepEqual([d.sentence!.tone, d.sentence!.icon, node(d, 'book').state], ['failed', 'failed', 'failed']);
+  assert.ok(d.sentence!.text.includes(words), d.sentence!.text);
+  assert.deepEqual([d.step!.work, d.step!.moves, d.step!.wrong], [false, null, true]);
+});
+
 test('risk 4: no press of the maps cancels a booking', () => {
   const s = load('vamsys-window-working');
   assert.ok(live.flightId(s));

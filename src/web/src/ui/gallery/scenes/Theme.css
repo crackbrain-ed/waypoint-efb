@@ -1,0 +1,10 @@
+/* The colours and the text styles of a theme: where the samples stand. */
+.g-theme { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px 32px; padding: 24px 32px; }
+.g-theme > h3 { grid-column: 1 / -1; font: var(--wl-type-value); }
+.g-theme__colour { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: center; }
+.g-theme__colour i { height: 32px; border: var(--wl-size-hair) solid var(--wl-color-edge); }
+.g-theme__colour span { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+.g-theme--words { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; align-items: baseline; }
+.g-theme--words p { overflow: hidden; white-space: nowrap; }
+.g-theme--words span { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+@media (max-width: 700px) { .g-theme { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 18px; } .g-theme--words { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; } }

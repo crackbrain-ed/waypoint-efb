@@ -14,7 +14,7 @@ import { openGallery, serveGallery } from './galleryPage.mjs';
 const SIZES = [[1024, 768], [1280, 800], [1392, 814], [1920, 1080], [800, 1280], [390, 844]];
 /** Scenes that are not held, each with its reason. */
 const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
-const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'a stand-in for a page, which is held itself' : null);
+const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
 
 const args = process.argv.slice(2), onlyAt = args.indexOf('--only'), only = onlyAt < 0 ? null : args[onlyAt + 1].split(','), listed = args.includes('--list');
 const tokens = readFileSync(new URL('../../../design-system/line/tokens.css', import.meta.url), 'utf8'), { address, close } = await serveGallery();

@@ -2,7 +2,7 @@
 
 One line carries the flight. Everything else is type, space and one sky. It is the only style the page has.
 
-**See it:** the gallery is built from the real components: `npm run dev` in `src/web`, then `/gallery.html`. `src/web/src/ui/README.md` says how it grows. For a component that is not built yet, `COMPONENTS.md` says in words what it is for and which states it has.
+**See it:** the gallery is built from the real components: `npm run dev` in `src/web`, then `/gallery.html`. It has a scene for every component in its states, for every stage of a flight and for every page. `src/web/src/ui/README.md` says how it grows. `COMPONENTS.md` says in words what each component is for and which states it has. How Line came to be, and what became of the rules before it, is in `history.md`.
 
 ## Files
 
@@ -16,11 +16,13 @@ One line carries the flight. Everything else is type, space and one sky. It is t
 | `pages/*.css` | Where things stand on a page, nothing else |
 | `icons/*.svg`, `icons.js` | One file per icon, most of them after Lucide (`THIRD-PARTY-NOTICES.md`); the sprite is generated |
 | `landmarks.json`, `land.json` | The landmark of each city drawing; the globe's outlines, wayPoint's own, drawn by hand: the same as in `src/web/src/ui/lib/worldMap.ts` |
-| `theme-sheet.html`, `theme-sheet-light.html` | Dark and Light, each on one still page: every colour and its job, the text, the sky at every height of the sun, the weather on it. Open one in a browser. Written by `src/web/scripts/themeSheet.mjs`, which also takes pictures of them; their layout is `themeSheet.css` beside it. Not part of the program |
-| `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
+| `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 and TR10 to TR12 for the tablet, and the limits the checks read |
+| `honest-rules.json` | The rules about cautions, failed states and honest values, HV1 to HV22, each with the tests that hold it |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
 | `content-guide.md` | The rules for every sentence of the pages, and what stands there when a value can't be read |
-| `copy/` | The copy inventory: every sentence of the pages, one file for each stage and each page. The guide says how to add one |
+| `copy/` | The copy inventory: every sentence of the program's pages, one file for each stage, each page and each source beside them. The guide says how to add one |
+| `scenes/` | The data the page scenes of the gallery are drawn from. The tests of the pages write it and compare it, so a scene shows what the page draws |
+| `history.md` | What the rounds before Line decided, and what became of it |
 | `tools/` | The checks, and what writes the generated files |
 
 ## Rules
@@ -38,7 +40,42 @@ One line carries the flight. Everything else is type, space and one sky. It is t
 11. **Touch:** 44 px for every press, 48 px for main buttons on a phone. Nothing appears only by hovering.
 12. **Type:** one typeface, B612, regular and bold, for everything: text, codes, times, figures and the METAR. No monospace face, not even as a fallback. Only in the named styles of `tokens.css` (`--wl-type-*`), never under 13 px. A strong style is its plain twin at the same size. Figures have equal width. No capitals by style, codes too: the page turns them into capitals. `COMPONENTS.md` shows every style, its use and what not to do.
 
+## Cautions, failures and honest values
+
+These rules may not get lost with a change. Each stands in `honest-rules.json` as HV1 to HV22 with the tests that hold it, and `src/web/src/honestRules.test.ts` fails when a rule, or one of its tests, is gone or is skipped. In short:
+
+- **Failures and cautions.** Red is for what failed and for nothing else. No state is told by colour alone. The most urgent thing is said first and nothing covers it. A failed step says why and never looks as if it were at work.
+- **Presses.** What is asked has a press. Going on without a step says what will not happen. An answer that ends or removes something is never the filled one.
+- **Values.** A value of the plan says "plan". An old one keeps its figure, is muted and says its age. One that can't be read has its short sign, never a figure. What was not recorded is never a zero, a gap is never drawn as flown, and nothing unseen is told as a fact.
+
+To change one, change its row and its test together. A new one gets the next number, and `COUNT` in the test goes up with it.
+
+## Limits
+
+| What | Limit | Held by |
+|---|---|---|
+| All styles of Line | 180 KB | `check-line.mjs` |
+| Smallest text | 13 px | `check-line.mjs` |
+| Contrast of words, and of marks | 4.5 and 3 to 1, in both themes and at every height of the sun | `check-tokens.mjs` |
+| Press area | 44 px; 48 px for main buttons on a phone | the gallery run for 44, the style of the button for 48 |
+| Filled buttons on a page | one | the gallery run, `stage/model.test.ts` |
+| Shadow | one tone, 12 px | `check-line.mjs` |
+| Corners | 4 or 8 px; round only for what is a round thing | `check-line.mjs` |
+
 ## Checks
+
+What is run, from `src/web`:
+
+| Command | What it looks at |
+|---|---|
+| `npm test` | The rules, the colours, the words, the icons, every component and page |
+| `npm run test:gallery -- Example` | The pictures of one scene, in Dark and Light, moving and still, at five sizes, and with nothing named all of them |
+| `npm run test:align` | The lines everything stands on, below |
+| `npm run test:line` | The pictures of the page scenes against the built program |
+| `npm run test:behind` | Words over the pilot's own picture |
+| `npm run build` | What the tablet's older browser can't do |
+
+The two checks of this folder by themselves:
 
 ```powershell
 node design-system/line/tools/check-tokens.mjs
@@ -56,9 +93,9 @@ Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stan
 
 `npm test` in `src/web` runs both, and the two below with `--check`.
 
-`src/web/src/sky.ts` is the sky as the page uses it: the colours at a height of the sun, or none when the height isn't known. Its test holds the same limits as `check-tokens.mjs`, also for two different lights side by side. After a change of `tokens.css` or `sky.json` run `node src/web/scripts/themeSheet.mjs`.
+`src/web/src/sky.ts` is the sky as the page uses it: the colours at a height of the sun, or none when the height isn't known. Its test holds the same limits as `check-tokens.mjs`, also for two different lights side by side. After a change of `tokens.css` or `sky.json` look at the gallery's scene `Theme`: every colour with its job, the text styles, the colours of the charts.
 
-After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md` and what each component is into the head of its file; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
+After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md` and what each component is into the head of its file; with `--check` it only compares.
 
 ## Alignment
 
@@ -114,6 +151,6 @@ What shows while wayPoint starts is not a component of Line: it must be on scree
 
 On the PC the program shows the same picture in a small window of its own, before there is a page (`src/WayPoint.App/SplashDrawing.cs` and `Splash.cs`), so `start.js` keeps this one away in the program's window. A change of a point, a word, a time or a colour here is one there too: `SplashDrawingTests` reads `index.html` and `start.css` and fails when the two differ.
 
-## Not here yet
+## Behaviour
 
-- Behaviour. Focus, keys, placing and the live line belong to the React components in `src/web/src/ui`, which follow one after another. This folder holds only the looks.
+Focus, keys, placing and the live line belong to the React components in `src/web/src/ui`. This folder holds only the looks.

@@ -2,7 +2,7 @@
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { warningSay } from '../brief.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
@@ -11,7 +11,7 @@ import { stageModel, type StageModel } from '../stage/model.ts';
 import type { Page } from '../stage/values.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { wordFaults } from '../testing/banned.ts';
-import { bare, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
+import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { awayOthers, awayViews } from '../testing/awayViews.ts';
@@ -23,6 +23,10 @@ import { calledFor, say } from './names.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
 const guide = file('design-system/line/content-guide.md');
+
+// The sentences of the sources beside the pages (src/brief.ts) are listed by a run, and the difference is read:
+//   UPDATE_COPY=1 node --test src/wire/lineWords.test.ts
+if (process.env.UPDATE_COPY) for (const [name, list] of appCopies(besidePages(), inventory())) writeFileSync(new URL(`../../../../design-system/line/copy/app/${name}.json`, import.meta.url), `[\n${list.map((e) => `  ${JSON.stringify(e)}`).join(',\n')}\n]\n`);
 
 test('the new pages keep the rules, and their sentences are those of the copy inventory', () => {
   const sources = newSources();
@@ -313,6 +317,23 @@ test('risk 2: a sentence outside the inventory fails, and so does an entry nobod
   for (const name of ['the', 'Small Map', 'Look at the Big Map']) assert.ok(one('pages/Flows.tsx', named, [listing('pages/flows.json', { says: 'Look at the Big Map', names: ['Big Map', name] })]).some((w) => w.includes('is no name')), name);
 });
 
+test('a sentence of a source beside the pages is held both ways too, in the file of that source alone', () => {
+  const says = "export const a = (place: string) => `Storms near ${place}.`;", listed = listing('app/brief.json', 'Storms near {place}.');
+  assert.deepEqual(one('app/brief.ts', says, [listed]), []);
+  assert.deepEqual(one('app/brief.ts', says), ['app/brief.ts:1: not in the copy inventory: "Storms near {}."']);
+  assert.ok(one('app/brief.ts', says, [listing('app/report.json', 'Storms near {place}.')]).some((w) => w.includes('not in the copy inventory')), "another source's file");
+  assert.ok(one('app/brief.ts', says, [listing('stage/shared.json', 'Storms near {place}.')]).some((w) => w.includes('not in the copy inventory')), 'a file of the stages');
+  assert.deepEqual(one('app/brief.ts', says, [listing('app/brief.json', 'Storms near {place}.', 'Storms ahead.')]), ['copy/app/brief.json: nobody says it any more: "Storms ahead."']);
+  assert.ok(one('app/brief.ts', "export const a = 'Storms ahead!';", [listing('app/brief.json', 'Storms ahead!')]).length === 2, 'the words are looked at');
+  // The real ones: one sentence taken out of the inventory, and one put in that nobody says.
+  const real = besidePages(), all = inventory().filter((c) => c.folder === 'app'), brief = all.find((c) => c.name === 'brief')!;
+  assert.ok(real.length > 40 && all.length > 30);
+  assert.deepEqual(wrongWords(real, all), []);
+  assert.equal(wrongWords(real, all.map((c) => (c === brief ? { ...c, entries: c.entries.slice(1) } : c))).length, 1);
+  assert.equal(wrongWords(real, all.map((c) => (c === brief ? { ...c, entries: [...c.entries, { says: 'Keep flying' }] } : c))).length, 1);
+  assert.deepEqual(appCopies([['app/brief.ts', says]], [listing('app/brief.json', 'Storms near {point}.', 'Storms ahead.')]).get('brief'), ['Storms near {point}.'], 'a run keeps the names that were given');
+});
+
 test('risk 2: a fault in a source, a style or the inventory is found with its place', () => {
   const planted = one('pages/Flows.tsx', "export const A = () => <p>\n  <b>Welcome aboard!</b></p>;", [listing('pages/flows.json', 'Welcome aboard!')]);
   assert.deepEqual(planted.filter((w) => w.startsWith('pages/')), ['pages/Flows.tsx:2: an exclamation mark: "Welcome aboard!"', 'pages/Flows.tsx:2: filler: "Welcome aboard!"']);
@@ -352,7 +373,7 @@ test('the sentences each part names read as today under the shipped catalogue', 
 const NUMBER = String.raw`(?:\d+|\{\w*\})`;
 const noise = new RegExp(String.raw`\b(?:every|again in|check in|within|after) ${NUMBER} ?(?:s|secs?|seconds?|min|minutes?)\b|${NUMBER} ?(?:s|seconds?) ago\b|\b(?:once a|every) (?:second|minute)\b`, 'i');
 /** The pilot's own goals and their figures. */
-const OWN_TIME: string[] = [];
+const OWN_TIME = ['Top of descent within 2 min of plan', 'Pushback within 45 min of Start'];
 
 test('R5: no sentence of the pages says how often wayPoint looks, saves or asks', () => {
   for (const text of ['{network} read {time}, every 15 s', 'wayPoint asks again in {left} s.', 'next check in 12 s', 'saved 3 s ago', '{} s ago', 'Read from the sim once a second.', 'looks every 5 minutes', 'not ready within {limit} min']) assert.match(text, noise);

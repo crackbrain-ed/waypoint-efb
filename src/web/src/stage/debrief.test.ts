@@ -179,3 +179,13 @@ test('of a flight of which nothing was recorded no part of the line is drawn as 
   const m = pathOf(told as Snapshot, d, false);
   assert.deepEqual(m.stretches, [{ from: m.start, to: m.aircraft.at, kind: 'aheadUnknown', label: 'not recorded' }]);
 });
+
+test('risk 5: with the switch off the report is the pilot\'s: wayPoint says that it never files it, counts nothing down and has no press that sends it', () => {
+  const s = load('vamsys-complete');
+  assert.equal(live.trackerCountdown(s) ?? null, null);
+  assert.match(`${top(s).sentence!.text} ${top(s).sentence!.second}`, /press Complete Flight, then Submit\. wayPoint never files it for you\.$/);
+  for (const t of [top(s), top(s, { asked: true })]) {
+    const all = [...presses(t), ...(t.questions ?? []).flatMap((q) => q.presses.map((p) => p.press))];
+    assert.ok(all.length && !all.some((p) => p === 'deb.reportSend' || p === 'deb.leave'), all.join());
+  }
+});
