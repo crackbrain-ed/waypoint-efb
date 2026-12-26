@@ -40,6 +40,8 @@ const stand = `(async () => {
 const failures = [], began = Date.now();
 let pictures = 0;
 const fail = (what) => { failures.push(what); console.log(`FAIL ${what}`); };
+/** The guard's word on the planted request: its address, read as one, is the planted one and no other. */
+const isPlanted = (what) => what.split(/\s+/).map((part) => part.replace(/[:,]+$/, '')).filter((part) => URL.canParse(part)).map((part) => new URL(part)).some((u) => u.protocol === 'https:' && u.host === 'example.test' && u.pathname === '/planted');
 const save = (name, bytes) => { out ??= mkdtempSync(join(tmpdir(), 'wp-line-')); const to = join(out, name); mkdirSync(dirname(to), { recursive: true }); writeFileSync(to, bytes); };
 const program = await startProgram();
 let edge;
@@ -106,8 +108,8 @@ try {
           await page.evaluate("document.head.insertAdjacentHTML('beforeend', '<style id=planted>button, h1, h2, p, span { letter-spacing: 1px; }</style>'); fetch('https://example.test/planted').catch(() => 0)");
           if ((await compare(scene, name, held)).pixels <= PIXELS) fail('a planted rule of another style is not seen');
           await page.evaluate("document.getElementById('planted').remove()");
-          if (!wrongs.some((w) => w.includes('https://example.test/planted'))) fail('a request to another address is not seen');
-          wrongs = wrongs.filter((w) => !w.includes('example.test/planted'));
+          if (!wrongs.some(isPlanted)) fail('a request to another address is not seen');
+          wrongs = wrongs.filter((w) => !isPlanted(w));
         }
       } catch (e) { fail(`${at}: ${e.message}`); await page.shot(true).then((png) => save(join(scene, `${view}-${theme}-stopped.png`), png), () => {}); }
       wrongs.splice(0).forEach(fail);

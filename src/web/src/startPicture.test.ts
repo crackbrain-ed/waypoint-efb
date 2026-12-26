@@ -105,7 +105,7 @@ test('index.html has no inline script, no inline style and no outside address', 
 test('the tablet\'s page is the page without the picture', () => {
   const left = withoutStartPicture(html);
   assert.equal(new JSDOM(left).window.document.body.children.length, 2, 'the root and the script');
-  assert.deepEqual([...left.matchAll(/<(?:script|link)\b[^>]*>/g)].map(([tag]) => /(?:src|href)="([^"]+)"/.exec(tag)![1]),
+  assert.deepEqual([...new JSDOM(left).window.document.querySelectorAll('script, link')].map((e) => e.getAttribute('src') ?? e.getAttribute('href')),
     ['/manifest.webmanifest', '/icons/waypoint-192.png', '/icons/apple-touch-icon.png', '/src/main.tsx']);
   assert.throws(() => withoutStartPicture(html.replaceAll('<!-- start picture -->', '')), /between its comments/);
   assert.throws(() => withoutStartPicture(left), /between its comments/);

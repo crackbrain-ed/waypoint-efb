@@ -53,7 +53,7 @@ test('a warning on the route comes before the calm of being away, and before not
 
 test('risk 1: a stage that is not the cruise has every step too', () => {
   for (const name of ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-descent', 'vatsim-approach']) for (const n of steps) {
-    const m = built(at(n, {}, { s: load(name) })), said = n === 'away' ? /You are away|Your aircraft has started down|Come back|turbulence|storm/ : new RegExp(`^${step(n).sentence!.text.replace(/[.?]/g, '\\$&')}$`);
+    const m = built(at(n, {}, { s: load(name) })), said = n === 'away' ? /You are away|Your aircraft has started down|Come back|turbulence|storm/ : new RegExp(`^${step(n).sentence!.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
     assert.match(m.sentence!.text, said, `${name}: ${n}`);
   }
 });
