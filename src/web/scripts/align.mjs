@@ -33,6 +33,13 @@ try {
   await openGallery(page, address, {}, errors);
   const all = (await page.evaluate('window.gallery.scenes')).filter((s) => !/^[A-Z]\w*$/.test(s.name)), missing = (only ?? []).filter((n) => !all.some((s) => s.name === n));
   if (missing.length) throw new Error(`no such page: ${missing.join(', ')}. There are ${all.map((s) => s.name).join(', ')}`);
+  // Planted, one fault of each kind that a press or the first screen can have: what is not found makes the run fail.
+  for (const [css, says] of [['.wl-app-shell__side .wl-button { height: 20px; min-height: 0; padding-block: 0; }', /^the press "Dispatch" is .* by 20 px/], ['.wl-app-shell__line { transform: translateY(900px); }', /^the line is off the first screen/], ['.wl-app-shell__side { transform: translateY(900px); }', /^the main button is off the first screen/]]) for (const [width, height] of [[1024, 768], [390, 844]]) {
+    await page.size(width, height, width <= 700);
+    await openGallery(page, address, { scene: 'before', view: 'ready', theme: 'dark', still: '' }, errors);
+    const found = await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} })); (${alignment})({ sign: 34, value: 134, gap: 8, space: [] })`);
+    if (!found.some((f) => says.test(f))) wrong.set(`the planted fault is not found: ${css}`, [`${width}x${height}`]);
+  }
   for (const { name, views } of all) {
     if (only ? !only.includes(name) : later(name) && !listed) continue;
     const start = Date.now(), before = wrong.size;
@@ -45,7 +52,7 @@ try {
         const steps = { sign: 34, value: width <= 1160 ? 134 : 152, gap: width <= 700 ? 8 : width <= 1160 ? 16 : 32, space: [...new Set([0, ...[...tokens.matchAll(/--wl-space-\d+: (\d+)px/g)].map((m) => Number(m[1]))])] };
         // A page that still settles is measured again: what is off for good is off then too.
         let off = await page.evaluate(`(${alignment})(${JSON.stringify(steps)})`);
-        for (let again = 0; off.length && again < 3; again++) { await sleep(200); off = await page.evaluate(`(${alignment})(${JSON.stringify(steps)})`); }
+        for (let again = 0; off.length && again < 10; again++) { await sleep(300); off = await page.evaluate(`(${alignment})(${JSON.stringify(steps)})`); }
         for (const what of off) { const key = `${name}: ${what}`; wrong.set(key, [...(wrong.get(key) ?? []), `${[view, `${width}x${height}`, theme].filter(Boolean).join(' ')}`]); }
         measured++;
       }

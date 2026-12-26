@@ -40,6 +40,9 @@
   .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__line { min-height: 0; }
   .wl-app-shell__foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); pointer-events: none; }
+  /* Words in the empty part between the line and the foot: the foot keeps their room free. */
+  .wl-app-shell__free { position: relative; grid-area: 3 / 1; align-self: start; padding: 0 var(--wl-space-page); }
+  .wl-app-shell__stage[data-free="true"] .wl-app-shell__foot { grid-area: 3 / 1; padding-top: calc(var(--wl-size-hit) + var(--wl-space-4)); }
   .wl-app-shell__pictures { position: absolute; grid-area: 3 / 1 / 4 / 2; top: 0; right: 0; bottom: 0; left: calc(var(--wl-size-rail) * -1); pointer-events: none; }
   /* In a low window the small steps and several questions leave no sky free of words, and the airport's own words say the weather. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
