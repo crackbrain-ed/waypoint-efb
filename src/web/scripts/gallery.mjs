@@ -118,6 +118,12 @@ try {
       if (scene.smooth.includes(view) && banded(all.get(name))) fail(where, `the sky has bands: ${JSON.stringify(jumps(all.get(name)))}`);
       taken++;
     }
+    // A check that draws the page anew comes once every picture is taken: even where all stands as before, what moves is drawn with other edges.
+    if (await page.evaluate('window.gallery.after(true)')) for (const [width, height] of sizes) {
+      await page.size(width, height, width <= PHONE);
+      await page.evaluate(frames);
+      for (const what of await page.evaluate('window.gallery.after()')) fail(`${called}, ${width}x${height}-${theme}${still ? '-still' : ''}`, what);
+    }
     if (errors.length) fail(`${called}, ${theme}`, errors[0]);
     return all;
   }
