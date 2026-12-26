@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { AirlineLists, JumpseatAt, ListsAt } from '../../state.ts';
-import { airlineLists, before, beforeViews, jumpsTo, limited, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { LONGEST, airlineLists, before, beforeViews, jumpsTo, limited, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore as openPage } from '../../testing/openBefore.ts';
 import { close, document } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
@@ -138,6 +138,30 @@ test('no flight is listed: the page says it, asks for none, and leads to an own 
   const last = await shows({ ...beforeViews.noFlights(), snapshot });
   assert.match(last.said, /^The report for XAMPLE9.*Example Air has no flight from XEXA\./);
   assert.ok(last.can.includes('Fly my own route'));
+});
+
+test('no flight is listed while the aircraft stands at another airport: it is said once, with the way to an own route', async () => {
+  const b = await openBefore(beforeViews.jumpNoFlights());
+  assert.equal(said(b.page.find('.wl-app-shell__stage .wl-sentence__words')), 'Example Air has you at XEXD, your aircraft is at XEXA.');
+  const line = b.page.all('.wl-page-before__under .wl-page-before__line').find((e) => /has no flight/.test(said(e)))!;
+  assert.match(said(line), /^Example Air has no flight from XEX[AD]\. ?Fly my own route$/);
+  assert.deepEqual([labels().includes('Jumpseat'), b.page.all('[data-press="fly.dispatch"], [data-press="fly.missing"]').length], [true, 0]);
+  b.page.click(b.of('fly.ownRoute'));
+  await tick();
+  assert.deepEqual([b.value('fly.pick.way').startsWith('My own route'), b.value('fly.pick.from')], [true, 'XEXA']);
+  b.end();
+  // Without the planner it is still said, and nothing leads there.
+  const only = await shows(switchedOff(beforeViews.jumpNoFlights(), ['simbrief']));
+  assert.match(only.said, /Example Air has no flight from/);
+  assert.ok(!only.can.includes('Fly my own route'));
+});
+
+test('the longest name an airline\'s site may have stands whole in the presses, and is left out beside the airline', async () => {
+  assert.equal(LONGEST.length, 40);
+  const b = await openBefore(beforeViews.jumpLongName());
+  assert.ok(labels().includes(`Look at ${LONGEST}`) && labels().includes(`Read ${LONGEST} again`));
+  assert.equal(b.value('fly.pick.way'), 'Example Air');
+  b.end();
 });
 
 test('a last callsign that is still connected: the header does not say the opposite, on any way to fly', async () => {

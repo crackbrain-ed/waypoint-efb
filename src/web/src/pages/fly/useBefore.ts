@@ -186,7 +186,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
     'fly.reportSent': ({ flight }) => { if (flight) fly.tell(done(press('fly.reportSent', { flight }))); },
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
-    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: 'typed' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
+    // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.
+    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: 'typed' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao || (!asked && fly.simElsewhere(fly.leaves)) ? null : fly.leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     /** Over the flights: pressed again it is off. */

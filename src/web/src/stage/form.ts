@@ -164,7 +164,9 @@ function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
     ...(wayOff(s, 'planned') ? [] : [{ id: 'planned', text: 'My own route', second: say('{planner}'), icon: icons.planned, note: none('planner') ?? 'planned, not booked' }]),
     { id: 'free', text: 'Free flight', icon: icons.free, note: 'nothing booked or planned' },
   ];
-  const text = { airline: airlineOf(f), planned: 'My own route', free: 'Free flight' }[f.kind], second = f.kind === 'free' ? undefined : say(f.airline ? '{airline}' : '{planner}');
+  const text = { airline: airlineOf(f), planned: 'My own route', free: 'Free flight' }[f.kind], app = say(f.airline ? '{airline}' : '{planner}');
+  // The box has room for a short name beside the way. A longer one would be cut, and it stands under its stop on the line.
+  const second = f.kind === 'free' || [...app].length > 24 ? undefined : app;
   return {
     id: 'way', label: 'Fly with', press: 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: unknown ? undefined : { id: f.kind, text, second }, placeholder: 'Choose', options: all,
     explain: airlines ? say('Another airline is changed in every {airline} window you have open.') : tip(s, 'Decides who books and where the plan comes from.'), ...(working && { disabled: true }),
@@ -484,6 +486,6 @@ export function formOf(told: FormTold): Form {
     set: alone || off ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     // What is said stays while a Dispatch runs, but nothing of it can be pressed: all it sends would come beside the start.
-    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(empty && lead && !lead.holds && lead.id !== 'jump' ? [{ key: 'none', text: noneFrom, links: own ? [ownRoute] : [] }] : []), ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(empty && lead && !lead.holds ? [{ key: 'none', text: noneFrom, links: own ? [ownRoute] : [] }] : []), ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

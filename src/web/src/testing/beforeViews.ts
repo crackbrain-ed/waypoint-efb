@@ -2,6 +2,7 @@
 // typed or chose. All of it is invented. A flight that was cancelled fills the form again, so it stands for one that was filled in.
 import type { EventFilter, EventsView } from '../events.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
+import { wholeCatalogue } from './plugins.ts';
 import { loadSetup } from './snapshots.ts';
 import { entry, planned } from './start.ts';
 
@@ -52,7 +53,18 @@ export interface BeforeView {
   first?: EventFilter;
   /** A press that was made. */
   press?: string;
+  /** What a sentence and a press call the airline's plugin, where it is not the usual one. */
+  called?: string;
 }
+/** The catalogue with that name; undefined: the usual one stands. */
+export const calledNames = ({ called }: BeforeView) => {
+  const all = wholeCatalogue();
+  if (!called) return undefined;
+  for (const one of all.page!.about) if (one.role === 'airline') one.called = called;
+  return all;
+};
+/** As long as a plugin's name may be (ManifestCheck.LongestName), with a long word in it. */
+export const LONGEST = 'Exampletonianairline Crew Booking Centre';
 type Way = 'vamsysVatsim' | 'vamsysOffline' | 'simbriefVatsim' | 'simbriefOffline' | 'justFly';
 const routes = [{ from: 'XEXA', to: 'XEXB', times: 7, last: '2026-06-03', blockMinutes: 40 }, { from: 'XEXA', to: 'XEXC', times: 4, last: '2026-05-20', blockMinutes: 48 }, { from: 'XEXD', to: 'XEXA', times: 1, last: '2025-11-02', blockMinutes: 57 }];
 
@@ -113,6 +125,7 @@ export const caseViews = {
   jumpNoWindow: () => jumpsTo('noWindow'),
   jumpLimit: () => jumpsTo('noWindow', {}, limited),
   noFlights: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ flights: [], fleet: null }) }),
+  jumpNoFlights: () => away({ flights: [] }),
   bookedLimit: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...limited, open: wideOpen, from: 'XEXB', fleet: null }) }),
   bookedSignedOut: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ at: 'signedOut', open: wideOpen, from: 'XEXB', fleet: null }) }),
   signedOutFlights: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ ...none, at: 'signedOut' }), open: 'fly.lists.aircraft' }),
@@ -128,6 +141,7 @@ export const caseViews = {
 
 export const beforeViews = {
   ...caseViews,
+  jumpLongName: () => ({ ...jumpsTo('several'), called: LONGEST }),
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),
   craft: () => ({ ...before('vamsysVatsim', booked), open: 'fly.pick.craft' }),

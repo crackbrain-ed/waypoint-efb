@@ -117,8 +117,8 @@ function ofElsewhere(s: Snapshot, f: FormFly, pick: JumpseatPick): BeforeCase | 
       sentence: there ? caution(say('{airline} has you there already.')) : { tone: 'plain', icon: null, text: to ? `${airlineOf(f)} has you at ${here}.` : 'Jumpseat to which airport?', ...(!to && row.cantTell && { second: row.cantTell }) },
     };
   }
-  // Only a whole list says that no flight is there.
-  const view = f.lists.view, at = f.simElsewhere(here), none = f.at === 'ready' && !!view && !view.cut && !view.flights.some((r) => (r.from ?? view.from) === at);
+  // Only a whole list says that no flight is there. An empty one says it by itself, under the boxes.
+  const view = f.lists.view, at = f.simElsewhere(here), none = f.at === 'ready' && !!view && !view.cut && view.flights.length > 0 && !view.flights.some((r) => (r.from ?? view.from) === at);
   if (!by || f.openBooking || !jumpseatOver(live.jumpseat(s))) return null;
   return {
     id: 'jump', wire: 'pre.case.jump', holds: false, sentence: { tone: 'caution', icon: 'pin', text: by, ...(none && { second: say(`No flight from ${at} in {airline}.`) }) }, press: offer && { press: 'fly.jumpseat', text: 'Jumpseat', icon: 'swap', args: { icao: offer.icao } }, links: offer ? [other] : [],
