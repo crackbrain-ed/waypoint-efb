@@ -35,7 +35,7 @@ function current(folder) {
   }
 }
 
-/** The cores a run and what it starts may use: this PC's fast ones damage memory. */
+/** The cores a run and what it starts may use: on the fast ones four starts of the program fell over, on these none. Why is not proven. */
 export const CORES = 0xFFFF00;
 let bound = false;
 /** Puts this run on those cores; every program it starts from then on is on them too. A PC that has none of them stays as it is. */
