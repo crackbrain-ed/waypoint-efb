@@ -43,14 +43,13 @@ test('B1-R1: a lost core that could not save the flight says so once, after that
   for (const [problem, says] of [
     ['', "wayPoint can't save the flight. It keeps trying."], ['store-unreadable', "wayPoint can't use the flight file. Nothing is being saved."],
     ['backups-unavailable', "wayPoint can't read your backups. Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint."],
-  ] as const) for (const page of ['start', 'flows', 'logbook', 'settings', 'events'] as const) {
+  ] as const) for (const page of ['start', 'flows', 'logbook', 'settings', 'events', 'debrief'] as const) {
     // Its backup has no line without the core, so it takes nothing away here.
     const said = linesOf(unsaved(start({ ...all, ...damaged }), problem), { ...pc, page, lost: true }).map(lineText);
     assert.deepEqual(said, [`${old} ${says}`], `${page}, ${problem}`);
   }
   for (const page of ['start', 'flows', 'logbook', 'settings', 'events', 'debrief'] as const) assert.deepEqual(told({}, { page, lost: true }).map(lineText), [old], page);
-  // The sentence of a flight and of a debrief says it there.
-  assert.deepEqual(linesOf(unsaved(start()), { ...pc, page: 'debrief', lost: true }).map(lineText), [old]);
+  // The sentence of a flight says it there.
   assert.deepEqual(linesOf(unsaved(load('vatsim-cruise')), { ...pc, page: 'flight', lost: true }), []);
 });
 
