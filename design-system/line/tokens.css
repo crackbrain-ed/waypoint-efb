@@ -86,8 +86,8 @@
     --wl-motion-work: 1.3s; --wl-motion-drift: 9s; --wl-motion-fall: 2.4s;
 
     /* depth, the only z-index values */
-    --wl-layer-sky: 0; --wl-layer-page: 1; --wl-layer-sticky: 3; --wl-layer-popover: 20;
-    --wl-layer-toast: 50; --wl-layer-lock: 60;
+    --wl-layer-sky: 0; --wl-layer-page: 1; --wl-layer-line: 2; --wl-layer-sticky: 3; --wl-layer-popover: 20;
+    --wl-layer-sheet: 30; --wl-layer-dialog: 40; --wl-layer-toast: 50; --wl-layer-lock: 60;
   }
 
   [data-wl-theme="light"] {
