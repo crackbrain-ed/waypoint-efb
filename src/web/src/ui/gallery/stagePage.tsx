@@ -25,7 +25,7 @@ import { measure } from './line.tsx';
 import { Over } from './over.ts';
 import { arrowsSeen, readable } from './readable.ts';
 import { footApart } from './weather.tsx';
-import { afterPicture } from './look.ts';
+import { afterPictures } from './look.ts';
 import { check as shell } from './scenes/AppShell.tsx';
 import { clockInHead, moreInBar, moreWith } from './more.tsx';
 import { AIRLINER } from './plane.ts';
@@ -182,7 +182,7 @@ function stepsMove(): string[] {
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
-  afterPicture(stepsMove);
+  afterPictures(stepsMove);
   const labels = tops('.wl-value__label .wl-value__name'), lead = tops('.wl-lead-value__name')[0], small = labels[0];
   // The labels of a row stand on one line, a tag beside one or not.
   for (const a of labels) for (const b of labels) if (Math.abs(a.top - b.top) > 0.1 && Math.abs(a.top - b.top) < 12) wrong.push(`two labels of a row are ${Math.abs(a.top - b.top)} px apart`);

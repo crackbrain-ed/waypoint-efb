@@ -12,10 +12,10 @@ const SMALL = '.wl-choice--small';
 const DRAWN = ':is(.g-scene, body > .wl-root)';
 
 const later: (() => string[])[] = [];
-/** Is asked once the picture is taken: a check that draws the page anew, which would start its movements again. */
-export const afterPicture = (check: () => string[]) => { later.push(check); };
-/** What was put off until the picture was taken. */
-export const after = () => later.splice(0).flatMap((check) => check());
+/** Is asked at every size once all pictures of the page are taken: a check that draws the page anew, which starts its movements again. */
+export const afterPictures = (check: () => string[]) => { later.push(check); };
+/** What was put off until then; or only whether there is any. */
+export const after = (any = false): string[] | boolean => (any ? later.length > 0 : later.flatMap((check) => check()));
 
 /** A sentence for each thing that is wrong with the scene in a window of this size. */
 export function look(name: string, scene: Scene, view: string | undefined, width: number, height: number): string[] {
