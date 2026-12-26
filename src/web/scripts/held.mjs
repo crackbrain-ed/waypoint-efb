@@ -1,4 +1,4 @@
-// A page of the new look in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
+// A page in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
 // tell is the scene's. Every request goes through here: only the program itself is asked, it is only read, and nothing leaves this PC.
 import { readFileSync } from 'node:fs';
 import { addressOf } from './whichLook.mjs';

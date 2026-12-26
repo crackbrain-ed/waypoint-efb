@@ -67,7 +67,6 @@ for (const how of STARTS) {
       if (shots) writeFileSync(join(shots, `${how.name}-${i + 1}.png`), await page.shot());
       const out = await page.evaluate(`(() => { const most = document.documentElement.clientWidth; return [...document.querySelectorAll('.wl-page-first button, .wl-page-first input, .wl-page-first h2, .wl-page-first p')].filter((e) => { const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width && (b.right > most + 1 || b.left < -1); }).map((e) => e.textContent || e.getAttribute('aria-label') || e.tagName); })()`);
       if (out.length) say(`"${title}": out of the window: ${out.join(', ')}`);
-      if (await page.evaluate("!!document.querySelector('.wp-app, .wp-wizard')")) say(`"${title}": an old page`);
       if (!i) for (const text of how.offers ?? []) if (!await page.evaluate(`!!(${found('button', text)})`)) say(`"${title}" does not offer "${text}"`);
       if (/How do you fly/.test(title)) {
         // The first way is one with an airline, on the network: with it every question comes.

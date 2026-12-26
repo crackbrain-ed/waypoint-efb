@@ -1,7 +1,6 @@
-// The new pages in the real program, in headless Edge: every page scene of the gallery is held against its kept pictures, at the sizes that are kept,
-// Dark and Light, fed with the data the scene was made from (src/testing/pageViews.ts, where a new page gets its line). The program loads the styles
-// of today too, the gallery does not: a rule of today that reaches a new page shows here. It also looks that the old pages keep the browser's
-// own parts in the theme of Windows. It only reads: scripts/held.mjs lets no request out and nothing be sent.
+// The pages in the real program, in headless Edge: every page scene of the gallery is held against its kept pictures, at the sizes that are kept,
+// Dark and Light, fed with the data the scene was made from (src/testing/pageViews.ts, where a new page gets its line). A rule of another style
+// that reaches a page shows here. It only reads: scripts/held.mjs lets no request out and nothing be sent.
 //
 //   npm run test:line                                 every page, on the built program with the example flight
 //   npm run test:line -- --only flows [settings ...]  only these scenes, or one view as flows/line
@@ -14,8 +13,7 @@ import { keptOf, notHeld, pageViews } from '../src/testing/pageViews.ts';
 import { startEdge } from './edge.mjs';
 import { atSize, boxesOf, guard, hasRead, openHeld, within } from './held.mjs';
 import { decode, difference, encode, PIXELS, STAND } from './pictures.mjs';
-import { fed, startProgram } from './views.mjs';
-import { addressOf } from './whichLook.mjs';
+import { startProgram } from './views.mjs';
 
 /** The gallery's own, in its order. */
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
@@ -103,7 +101,7 @@ try {
           count++;
           const same = await hold(scene, name, held);
           if (planted || !same || held.only) continue;
-          // Once in a run: a rule as those of today, and a request to another address, are seen.
+          // Once in a run: a rule of another style, and a request to another address, are seen.
           planted = true;
           await page.evaluate("document.head.insertAdjacentHTML('beforeend', '<style id=planted>button, h1, h2, p, span { letter-spacing: 1px; }</style>'); fetch('https://example.test/planted').catch(() => 0)");
           if ((await compare(scene, name, held)).pixels <= PIXELS) fail('a planted rule of another style is not seen');
@@ -120,22 +118,6 @@ try {
   if (!pictures) fail('no picture was compared');
   else if (!planted) (only.length ? console.log : fail)('no rule was planted: none of these scenes is compared whole');
 
-  // The pages of today, with the other theme chosen for the new ones.
-  if (!only.length) {
-    at = 'the old pages';
-    Object.assign(now, { answers: {} });
-    await page.size(1280, 800, false);
-    for (const theme of ['dark', 'light']) {
-      await windows(theme);
-      await page.evaluate(`localStorage.setItem('wl-theme', '${theme === 'dark' ? 'light' : 'dark'}')`);
-      page.url = addressOf(program.url, 'today');
-      await fed('vatsim-cruise.json', '.wp-app')(page);
-      const scheme = await page.evaluate(`getComputedStyle(document.querySelector('.wp-app')).colorScheme`), name = `today-${theme}`;
-      if (keep) save(`${name}.png`, await page.shot());
-      if (scheme === theme) console.log(`ok   ${name}`); else fail(`${name}: the browser's own parts are ${scheme}`);
-    }
-    wrongs.splice(0).forEach(fail);
-  }
 } finally {
   await edge?.stop();
   await program.stop();

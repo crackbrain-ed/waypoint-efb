@@ -1,4 +1,4 @@
-// Every place of the new pages for the runs of the tablet and the phone, as views.mjs has those of today: each view of src/testing/pageViews.ts, whole,
+// Every place of the pages for the runs of the tablet and the phone: each view of src/testing/pageViews.ts, whole,
 // with what lies over it. And beside them the locked page, and the four places as the example flight of the program feeds them.
 import { pageViews } from '../src/testing/pageViews.ts';
 import { doAll, guard, hasRead, openHeld } from './held.mjs';

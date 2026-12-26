@@ -1,14 +1,12 @@
 // One status, said once (1.0.11, N2 and N2b): a check mark is the word "done", so no check, ok icon or tick stands beside
 // a word that says the same: "Done", "Saved", "Found", "Signed in", "Running" and the like. Shared by the page's tests
-// (jsdom) and the responsive check (Edge, every view of scripts/views.mjs), so it runs in the page and uses nothing from
+// (jsdom) and the responsive check (Edge, every view of testing/pageViews.ts), so it runs in the page and uses nothing from
 // outside it.
 
-/** Every check, ok icon or tick that has a visible word beside it that says the same, named for a failure message. `line`: on the new pages. */
-export function doneTwice(root: ParentNode = document, line = false): string[] {
+/** Every check, ok icon or tick that has a visible word beside it that says the same, named for a failure message. */
+export function doneTwice(root: ParentNode = document): string[] {
   const out: string[] = [];
-  const names = line
-    ? { marks: 'use, .wl-steps-under__step[data-state="done"] > .wl-steps-under__tick', checks: ['#wl-i-check', '#wl-i-ok'], unread: '.wl-said', icon: 'svg.wl-icon', row: '.wl-value, .wl-row, .wl-sentence, .wl-banner', step: '.wl-steps-under__tick, .wl-step-list__mark' }
-    : { marks: 'use, svg.wp-tick', checks: ['#i-check', '#i-ok'], unread: '.wp-visually-hidden', icon: 'svg.wp-icon', row: '.wp-vital', step: '.fx-chain__mark, .ol-chip__mark, .wp-ask-queue__close, .wp-stage__marker, .wp-steps__mark, .wp-step__label' };
+  const names = { marks: 'use, .wl-steps-under__step[data-state="done"] > .wl-steps-under__tick', checks: ['#wl-i-check', '#wl-i-ok'], unread: '.wl-said', icon: 'svg.wl-icon', row: '.wl-value, .wl-row, .wl-sentence, .wl-banner', step: '.wl-steps-under__tick, .wl-step-list__mark' };
   const done = /\bDone\b/;
   const same = new RegExp('\\b(Done|Saved|Found|Signed in|Ready|Running|Started|Loaded|Connected|Filed|Booked|Dispatched|Copied|Tracking|Plan read|To come'
     + '|Nothing to grant|The same|(ID|Key) saved|(is|are|[Aa]lready) (saved|running))\\b');

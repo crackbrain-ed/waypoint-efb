@@ -98,7 +98,7 @@ The page runs beside the sim. The budget, as a share of one processor core for t
 - **The weather** moves only while the window is shown and in front, by `document.visibilityState` and `document.hasFocus()`. Behind another window the whole picture stands, as in still mode: nothing is paused, as it could stop where it is not seen. In one picture at most 4 parts move, however many shapes they hold: the clouds, the fog, and two halves of the rain or snow. In one sky at most 12 arrows.
 - **The ladder** (`LADDER` in `lineClock.ts`). Frames that take over 40 ms for 5 seconds take one step: the weather stands; what moves at work stands (`data-wl-motion="quiet"`); figures change without rolling (`"plain"`); the camera jumps; the aircraft jumps; the sky is the flat ground. It goes back up only with another flight, or when the pilot sets Movement to Full again. Movement: Less is still mode: all but the last.
 
-`npm run test:cost` plays the scenes in a browser, `npm run test:cost-window` in the program's own window beside today's page.
+`npm run test:cost` plays the scenes in a browser, `npm run test:cost-window` in the program's own window.
 
 ## Signs and drawings
 
