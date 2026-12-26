@@ -1,7 +1,4 @@
-/* Scrim: The dim ground behind an open panel.
-   Use it under a dialog or a bottom sheet, so the page behind is out of reach. Not under a small list on a PC.
-   States: clear, dim.
-   Where: all pages. */
+/* Scrim: The dim ground behind an open panel. */
 @layer wl-components {
   .wl-scrim { position: fixed; inset: 0; z-index: var(--wl-layer-popover); background: none; touch-action: none; }
   .wl-scrim[data-dim="true"] { background: var(--wl-color-dim); }

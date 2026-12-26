@@ -1,7 +1,4 @@
-/* SunMark: Sunset or sunrise on the line, with its Zulu time.
-   Use it when the sun rises or sets during the flight. Not for the light at the airport; the weather says that.
-   States: sunset, sunrise, stars.
-   Where: Fly. */
+/* SunMark: Sunset or sunrise on the line, with its Zulu time. */
 @layer wl-components {
   .wl-sun-mark__sign { color: var(--wl-color-text); }
   .wl-sun-mark__line { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }

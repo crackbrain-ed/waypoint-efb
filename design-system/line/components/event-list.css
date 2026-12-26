@@ -1,7 +1,4 @@
-/* EventList: Events of your airline and VATSIM at your airports.
-   Use it when an event is on or near. Not drawn when there is none.
-   States: with a time, with an end date.
-   Where: Events page, from Fly. */
+/* EventList: Events of your airline and VATSIM at your airports. */
 @layer wl-components {
   .wl-event-list__row { display: grid; grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; gap: 0 var(--wl-space-3); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-event-list__name { min-width: 0; overflow-wrap: break-word; font: var(--wl-type-lead-strong); }

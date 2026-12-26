@@ -1,7 +1,4 @@
-/* ScoreBar: A score as a number and one bar cut into its parts.
-   Use it for the flight score. Not without a word on how it is scored.
-   States: scored, part not measured.
-   Where: Logbook, Fly after landing. */
+/* ScoreBar: A score as a number and one bar cut into its parts. */
 @layer wl-components {
   .wl-score-bar { display: grid; gap: var(--wl-space-2); }
   .wl-score-bar__number { font: var(--wl-type-title); }

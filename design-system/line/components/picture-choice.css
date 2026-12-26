@@ -1,7 +1,4 @@
-/* PictureChoice: One picture out of several, each with its name.
-   Use it for the wallpaper. Not for options that words describe better.
-   States: chosen, not chosen, being read, not to be shown, no room for another.
-   Where: Settings. */
+/* PictureChoice: One picture out of several, each with its name. */
 @layer wl-components {
   .wl-picture-choice { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-4); }
   .wl-picture-choice__place { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }

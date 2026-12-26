@@ -1,7 +1,4 @@
-/* StepsUnder: The small steps of an action, under their stop.
-   Use it while wayPoint works on a stop, or when a step needs you. Under Start it takes the place of the AppStrip, never both. Not for the main steps of the flight.
-   States: to come, at work, done, your turn, failed, stopped, not known.
-   Where: Fly. */
+/* StepsUnder: The small steps of an action, under their stop. */
 @layer wl-components {
   .wl-steps-under__whole { position: relative; }
   .wl-steps-under__whole--press { min-height: var(--wl-size-hit); }

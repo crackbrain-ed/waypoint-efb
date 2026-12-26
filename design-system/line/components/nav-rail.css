@@ -1,7 +1,4 @@
-/* NavRail: The four places: Fly, Flows, Logbook and Settings.
-   Use it once per page. Not for parts inside a page; those are Tabs. The page gives it wayPoint's mark.
-   States: here, elsewhere, locked, at the bottom on a phone with More at its end.
-   Where: all pages. */
+/* NavRail: The four places: Fly, Flows, Logbook and Settings. */
 @layer wl-components {
   .wl-nav-rail { display: flex; flex-direction: column; align-items: center; gap: var(--wl-space-4); padding-top: var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-nav-rail__mark { width: var(--wl-size-icon-l); height: var(--wl-size-icon-l); margin-bottom: var(--wl-space-2); }

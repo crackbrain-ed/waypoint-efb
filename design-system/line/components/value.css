@@ -1,7 +1,4 @@
-/* Value: A small figure with its label and unit.
-   Use it for a figure the pilot reads at a glance. Not for one already shown elsewhere on the page. An arrow beside the wind shows where it blows to. For ATC it holds the station, its frequency and the next one, each with the sign of its kind.
-   States: normal, old, no reading, a second line, opens a list, wind with its arrow, ATC station.
-   Where: Fly, Logbook. */
+/* Value: A small figure with its label and unit. */
 @layer wl-components {
   .wl-value { position: relative; display: block; min-width: 0; max-width: 100%; white-space: nowrap; }
   /* All but the last line float: a float gives no baseline, so a row of values stands on their last lines. */

@@ -1,7 +1,4 @@
-/* Menu: A short list of things to do.
-   Use it when there is no room for the buttons. Not to choose a value; that is a SelectBox.
-   States: plain, opens a window outside wayPoint, not available with the reason.
-   Where: Fly. */
+/* Menu: A short list of things to do. */
 @layer wl-components {
   .wl-menu { display: grid; }
   .wl-menu__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-1) var(--wl-space-3); border-radius: var(--wl-radius-s); font: var(--wl-type-control); text-decoration: none; }

@@ -1,7 +1,4 @@
-/* TextField: A line to type in.
-   Use it for a name, a code or a key. Not when wayPoint already knows the possible answers; that is a SelectBox. The page turns a code into capitals as it is typed; the style never does.
-   States: empty, typed, being saved, refused with the reason, a secret, large.
-   Where: Settings, first start. */
+/* TextField: A line to type in. */
 @layer wl-components {
   .wl-text-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
   .wl-text-field__label { color: var(--wl-color-muted); font: var(--wl-type-label); }

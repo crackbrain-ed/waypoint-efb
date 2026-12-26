@@ -1,7 +1,4 @@
-/* FlightList: Your flights, one per row.
-   Use it to find and open a flight. G comes first, ft/min and its word after it. Not to compare them; that is a chart.
-   States: recorded, not recorded, phone.
-   Where: Logbook. */
+/* FlightList: Your flights, one per row. */
 @layer wl-components {
   .wl-flight-list__row { display: grid; grid-template-columns: minmax(calc(var(--wl-size-box) + var(--wl-space-6)), 1fr) repeat(2, minmax(0, 1fr)) var(--wl-size-landing) var(--wl-size-icon); align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); font: var(--wl-type-control); overflow-wrap: break-word; }
   .wl-flight-list__row--opens:hover { background: var(--wl-color-raised); }

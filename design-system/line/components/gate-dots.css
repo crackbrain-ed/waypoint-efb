@@ -1,7 +1,4 @@
-/* GateDots: Whether each approach was stable at 1,000 and 500 ft.
-   Use it for a row of approaches. Not to give a count; say that in words.
-   States: stable, not yet, not recorded.
-   Where: Logbook. */
+/* GateDots: Whether each approach was stable at 1,000 and 500 ft. */
 @layer wl-components {
   .wl-gate-dots__name { fill: var(--wl-color-muted); font: var(--wl-type-small); }
 }

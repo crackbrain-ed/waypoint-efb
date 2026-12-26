@@ -1,7 +1,4 @@
-/* FormTape: Your first ten and last ten landings against the aim.
-   Use it to show which way a habit moves. Not for one flight.
-   States: first, last, aim.
-   Where: Logbook. */
+/* FormTape: Your first ten and last ten landings against the aim. */
 @layer wl-components {
   .wl-form-tape { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--wl-space-4); }
   .wl-form-tape__name { font: var(--wl-type-body-strong); }

@@ -23,6 +23,8 @@ export interface Stage {
   before?: boolean;
   /** The weather of one or both airports. */
   foot?: ReactNode;
+  /** Quiet lines over the foot: what an event asks of the flight. They take their room from the empty part under the line. */
+  notes?: ReactNode[];
   /** Distance and time between the two airports. */
   between?: ReactNode;
   /** Small steps hang from the line, or several questions stand over it: a phone and a low window give them the room. */
@@ -48,7 +50,7 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, between, tight, pictures, below } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, notes = [], between, tight, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined}>
@@ -75,6 +77,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
       <div className="wl-app-shell__line">{line}</div>
       {footed && <div className="wl-app-shell__foot">
         {between && <div className="wl-app-shell__between">{between}</div>}
+        {notes.length > 0 && <div className="wl-app-shell__notes">{notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
         <div className="wl-app-shell__airports">{foot}</div>
       </div>}
       {below && <div className="wl-app-shell__below">{below}</div>}

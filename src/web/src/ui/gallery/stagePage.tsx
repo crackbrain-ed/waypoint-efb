@@ -71,6 +71,8 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
+  /** What each event asks, while Dispatch runs: in a wide window and on a phone. */
+  notes?: Record<'wide' | 'phone', { text: string; when?: string; against?: true; links: { press: string; text: string; name?: string }[] }[]>;
   around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
@@ -116,7 +118,7 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
@@ -140,6 +142,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.press)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
@@ -163,10 +166,23 @@ function eventMoves(): string[] {
   return held === without ? [] : [`the event moves the page: ${held}, without it ${without}`];
 }
 
-/** The small steps come and go, and the line stands still, in a window however low. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. */
+/** What an event asks comes a moment after the page: no stop of the line, no press over it and no airport moves for it. */
+function notesMove(): string[] {
+  const notes = document.querySelector<HTMLElement>('.wl-app-shell__notes'), where = () => [...document.querySelectorAll('.wl-line-node circle, .wl-app-shell__top button, .wl-weather-block__head')].map((e) => Math.round(e.getBoundingClientRect().top + document.querySelector('.wl-app-shell__stage')!.scrollTop)).join(' ');
+  if (!notes) return [];
+  const stage = document.querySelector('.wl-app-shell__stage')!, scrolls = stage.scrollHeight > stage.clientHeight, held = where();
+  notes.style.display = 'none';
+  const without = where();
+  notes.style.display = '';
+  // A page that is longer than its window has its foot under the lines.
+  const least = scrolls ? document.querySelectorAll('.wl-line-node circle, .wl-app-shell__top button').length : Infinity, first = (all: string) => all.split(' ').slice(0, least).join(' ');
+  return first(held) === first(without) ? [] : [`the lines of the events move the page: ${held}, without them ${without}`];
+}
+
+/** The small steps come and go, and the line stands still, in a window however low. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. The debrief draws its page itself and has none that go. */
 function stepsMove(): string[] {
   const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect(), steps = box('.wl-line__steps');
-  if (!steps || innerWidth <= 700) return [];
+  if (!steps || !bare || innerWidth <= 700) return [];
   const stops = () => new Map([...document.querySelectorAll('.wl-line-node')].map((n) => [n.querySelector('text')?.textContent ?? '', n.querySelector('circle')?.getBoundingClientRect().top ?? 0]));
   const held = stops(), room = box('.wl-line__room')!;
   flushSync(() => bare!(true));
@@ -184,6 +200,7 @@ function stepsMove(): string[] {
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
   afterPictures(eventMoves);
+  afterPictures(notesMove);
   afterPictures(stepsMove);
   const labels = tops('.wl-value__label .wl-value__name'), lead = tops('.wl-lead-value__name')[0], small = labels[0];
   // The labels of a row stand on one line, a tag beside one or not.

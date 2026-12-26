@@ -1,7 +1,4 @@
-/* Digits: Figures that roll when they change.
-   Use it inside a value that changes during the flight. Not for codes or typed text.
-   States: rolling, still.
-   Where: Fly. */
+/* Digits: Figures that roll when they change. */
 @layer wl-components {
   .wl-digits { position: relative; display: inline-flex; align-items: baseline; }
   /* A figure is as high as its line, so a reel always stops on a whole pixel. */
