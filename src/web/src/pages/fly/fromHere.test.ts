@@ -120,7 +120,7 @@ test('a From the pilot picks lists its own routes, in the order the core offers 
   next.end();
 });
 
-/** The airline's flights, opened, where none is listed. The report of the last flight stands in front, so the boxes are there whatever became of the reading. */
+/** The airline's flights, opened, where none is listed. The report of the last flight stands in front, so the boxes are there while a list may still come. */
 async function flightsSay(lists: Parameters<typeof airlineLists>[0], lost = false) {
   const view: BeforeView = { ...beforeViews.unsent(), lists: airlineLists({ flights: [], fleet: null, ...lists }), open: 'fly.lists.aircraft' };
   view.snapshot.offer!.kept = undefined;
@@ -133,11 +133,23 @@ test('the airline has no flight from here: the box says so', async () => {
   assert.match(await flightsSay({}), /^Example Air lists no flight from here\./);
 });
 
-test('the list of the airline could not be read: the box says that, why, and never that there is no flight', async () => {
+test('the list of the airline could not be read: the page says that, why, and never that there is no flight', async () => {
   const unread = { readAt: null, from: null };
+  // No list comes by itself: the pilot picks the flight in the airline's window, so there is no box, and the line that says how says why.
   for (const [lists, says] of [
     [{ at: 'noAnswer' }, 'vAMSYS did not answer.'], [{ at: 'unreadable' }, "wayPoint can't read this page of vAMSYS."], [{ at: 'noWindow' }, "wayPoint can't open its window on this PC."],
-    [{ at: 'notInUse', off: 'Its plugin does not work.' }, 'Its plugin does not work.'], [{ at: 'limited', limit: 'Ask again at 10:05Z.', limitSeconds: 600 }, 'Ask again at 10:05Z.'], [{ at: 'signedOut' }, 'You are signed out of vAMSYS.'],
+    [{ at: 'notInUse', off: 'Its plugin does not work.' }, 'Its plugin does not work.'], [{ at: 'limited', limit: 'Ask again at 10:05Z.', limitSeconds: 600 }, 'Ask again at 10:05Z.'],
+  ] as const) {
+    const view: BeforeView = { ...beforeViews.unsent(), lists: airlineLists({ flights: [], fleet: null, ...unread, ...lists }) };
+    view.snapshot.offer!.kept = undefined;
+    const b = await openBefore(view), said = text('.wl-page-before__under');
+    assert.ok(said.includes(says), `${lists.at}: ${said}`);
+    assert.ok(!/no flight/i.test(said), lists.at);
+    assert.equal(b.page.all('.wl-select-box[data-press="fly.lists.aircraft"]').length, 0, lists.at);
+    b.end();
+  }
+  for (const [lists, says] of [
+    [{ at: 'signedOut' }, 'You are signed out of vAMSYS.'],
     [{ at: 'robotCheck' }, 'vAMSYS asks whether you are a person.'], [{ at: 'chooseAirline' }, 'vAMSYS asks which airline.'], [{ at: 'none' }, 'Not read yet.'],
   ] as const) assert.equal(await flightsSay({ ...unread, ...lists }), says, lists.at);
 });

@@ -93,6 +93,7 @@ export const caseViews = {
   // Its tracker is unknown, or its plugin is off.
   unsentOff: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9' }),
   unsentOwn: () => told(before('simbriefVatsim', own), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),
+  unsentAway: () => told(away(), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus', stillConnected: 'XAMPLE1' }),
   unsentByHand: () => ({ ...told(before('vamsysVatsim'), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
   otherPlan: () => { const v = before('simbriefVatsim', { ...own, planId: 'p1' }, { plan: { id: 'p2', from: 'XEXA', to: 'XEXC', madeAt: '2026-06-10T09:40:00Z', callsign: 'XAMPLE3', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T11:20:00Z', blockMinutes: 48 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }); return v; },
   jump: () => away(),
