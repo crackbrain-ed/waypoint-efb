@@ -28,7 +28,7 @@ const LONG = 32;
 export function MoreList({ title, rows, names, actions }: { title?: string; rows: MoreRow[]; /** The names are what is read, as of things to do, and the text beside each is the lesser. */ names?: boolean; actions?: ReactNode }) {
   const id = useId();
   return (
-    <div className="wl-more-list" data-scroll="" data-names={names || undefined} role={title === undefined ? undefined : 'group'} aria-labelledby={title === undefined ? undefined : id}>
+    <div className={actions ? 'wl-more-list wl-more-list--acts' : 'wl-more-list'} data-scroll="" data-names={names || undefined} role={title === undefined ? undefined : 'group'} aria-labelledby={title === undefined ? undefined : id}>
       {title !== undefined && <p className="wl-more-list__title" id={id}>{title}</p>}
       <dl>
         {rows.map((row, i) => (
