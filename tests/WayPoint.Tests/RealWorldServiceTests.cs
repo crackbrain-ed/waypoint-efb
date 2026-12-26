@@ -292,6 +292,31 @@ public sealed class RealWorldServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task F1_after_a_round_a_flight_ended_the_rest_is_due_the_next_hour_although_one_copy_failed()
+    {
+        var copies = OldCopies("TRACE-NUMBER");
+        File.WriteAllText(copies[0], "not a database");
+        var began = 0;
+        _free = _ =>
+        {
+            if (Interlocked.Exchange(ref began, 1) == 1) return null;
+            _session.Start(new("justFly", "XEXA", "XEXB"), At(0));
+            var seen = _direct!.Commands;
+            Assert.True(SpinWait.SpinUntil(() => _direct.Commands >= seen + 2, TimeSpan.FromSeconds(20)));
+            return null;
+        };
+        var service = Service();
+        await service.TickAsync();
+        Assert.Equal(1, began);
+        Assert.Contains("TRACE-NUMBER", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(copies[1])));
+        _session.Cancel(_session.Snapshot(At(1)).Flight!.Id, At(1));
+        _clock.Advance(TimeSpan.FromHours(1));
+        await service.TickAsync();
+        Assert.DoesNotContain("TRACE-NUMBER", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(copies[1])));
+        Assert.Equal("not a database", File.ReadAllText(copies[0]));
+    }
+
+    [Fact]
     public async Task Purge_waits_for_a_closed_store_and_runs_on_the_next_tick()
     {
         _store.SaveReal("old", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));

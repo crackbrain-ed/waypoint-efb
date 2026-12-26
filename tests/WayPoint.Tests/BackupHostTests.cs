@@ -14,12 +14,13 @@ public sealed class BackupHostTests : IDisposable
     private readonly TempFolder _folder = new();
     private readonly ManualClock _clock = new();
     private Func<long?> _free = () => null;
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _said = new();
 
     public void Dispose() => _folder.Dispose();
 
     private string Backups => Path.Combine(_folder.Path, "backups");
     private string[] Kept() => Directory.Exists(Backups) ? Directory.GetFiles(Backups).Select(f => Path.GetFileName(f)!).Order().ToArray() : [];
-    private StoreBackup Backup(TempFolder folder) => new(folder.Db, _clock, _ => _free());
+    private StoreBackup Backup(TempFolder folder) => new(folder.Db, _clock, _ => _free(), _said.Enqueue);
 
     /// <summary>The store as the program opens it: one that can't be read stays closed.</summary>
     private static ReopeningStore Reopening(TempFolder folder)
@@ -171,6 +172,45 @@ public sealed class BackupHostTests : IDisposable
         _clock.Advance(TimeSpan.FromHours(1));
         await StartAndClose();
         Assert.Equal([kept], Kept());
+    }
+
+    [Fact]
+    public async Task F1_closing_gives_a_backup_up_also_while_an_old_copy_waits_for_it_and_it_is_still_owed()
+    {
+        const string old = "waypoint-20251201T100000Z-v10.sqlite";
+        using (var other = new TempFolder())
+        {
+            FlightStore.Open(other.Db).Dispose();
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={other.Db};Pooling=False"))
+            {
+                db.Open();
+                using var command = db.CreateCommand();
+                command.CommandText = "PRAGMA application_id = 0";
+                command.ExecuteNonQuery();
+            }
+            Directory.CreateDirectory(Backups);
+            File.Copy(other.Db, Path.Combine(Backups, old));
+        }
+        var source = new PumpedSource();
+        using var hold = new ManualResetEventSlim();
+        using var asked = new ManualResetEventSlim();
+        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        await using (var host = await Start(source))
+        {
+            await Fly(host, source);
+            Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+            // The old copy waits for the backup now.
+            host.RealWorld.Start();
+            Assert.True(SpinWait.SpinUntil(() => _said.Contains("Backup: 1 not yet checked for real-world details."), TimeSpan.FromSeconds(30)));
+            var closing = RealWorldService.EndAsync(host.Backups!, host.RealWorld);
+            hold.Set();
+            await closing;
+        }
+        Assert.Equal([old], Kept());
+        _free = () => null;
+        _clock.Advance(source.Hand.GetUtcNow() - _clock.GetUtcNow());
+        await StartAndClose();
+        Assert.Equal(2, Kept().Length);
     }
 
     [Theory]

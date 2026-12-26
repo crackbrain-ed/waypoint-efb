@@ -281,8 +281,7 @@ internal static class Program
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
             tablet.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            backups.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            RealWorldService.EndAsync(backups, realWorld).GetAwaiter().GetResult();
             worker.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakePage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakeBooking?.DisposeAsync().AsTask().GetAwaiter().GetResult();

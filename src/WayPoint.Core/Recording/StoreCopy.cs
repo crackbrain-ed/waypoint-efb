@@ -68,7 +68,7 @@ public static class StoreCopy
             {
                 using var made = OpenReadOnly(part);
                 if (!Kept(from).SequenceEqual(Kept(made))) throw new BadCopyException("The copy does not hold everything of the old one.");
-                if (!IsClean(made)) throw new BadCopyException("The copy is not clean.");
+                if (withoutRaw is not null && !IsClean(made, withoutRaw)) throw new BadCopyException("The copy is not clean.");
                 if (stop?.Invoke() == true) throw new OperationCanceledException();
                 // Windows replaces no file that is open.
                 from.Close();
@@ -145,14 +145,13 @@ public static class StoreCopy
     }
 
     /// <summary>
-    /// A kept copy bears the mark, and no raw row is in it: a wayPoint from before the rule may have copied a flight file
-    /// that a later one had marked.
+    /// A kept copy bears the mark, and holds nothing these rules drop: a wayPoint from before the rule may have copied a
+    /// flight file that a later one had marked.
     /// </summary>
-    public static bool IsClean(SqliteConnection copy) => Scalar(copy, "PRAGMA application_id") is (long)FlightStore.Clean
-        && (Scalar(copy, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'real_world'") is 0L
-            || Scalar(copy, "SELECT EXISTS (SELECT 1 FROM real_world)") is 0L);
+    public static bool IsClean(SqliteConnection copy, RealAnswerRules rules) =>
+        Scalar(copy, "PRAGMA application_id") is (long)FlightStore.Clean && !RealAnswers.Any(copy, rules);
 
-    /// <summary>Every flight by its id, and how many rows each table has that the rules drop none from.</summary>
+    /// <summary>Every flight and every twin by its flight's id, and how many rows each table has that the rules drop none from. A twin that is no JSON says nothing, and is dropped.</summary>
     private static List<string> Kept(SqliteConnection db)
     {
         List<string> All(string sql)
@@ -165,7 +164,10 @@ public static class StoreCopy
             return read;
         }
         var tables = All("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('real_world', 'real_twins') ORDER BY name");
-        return [.. All("SELECT id FROM flights ORDER BY id"), .. tables.Select(t => $"{t}: {Scalar(db, $"SELECT count(*) FROM \"{t.Replace("\"", "\"\"")}\"")}")];
+        // An older format has no twins.
+        var twins = All("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'real_twins'").Count == 0 ? []
+            : All("SELECT 'twin ' || flight_id FROM real_twins WHERE json_valid(body) ORDER BY flight_id");
+        return [.. All("SELECT id FROM flights ORDER BY id"), .. twins, .. tables.Select(t => $"{t}: {Scalar(db, $"SELECT count(*) FROM \"{t.Replace("\"", "\"\"")}\"")}")];
     }
 
     /// <summary>

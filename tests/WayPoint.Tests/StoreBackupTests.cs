@@ -679,6 +679,8 @@ public sealed class StoreBackupTests : IDisposable
     [InlineData(true, "UPDATE flights SET id = 'c' WHERE id = 'b'")]
     [InlineData(false, "DELETE FROM track_samples WHERE seq = 1")]
     [InlineData(true, "DELETE FROM track_samples WHERE seq = 1")]
+    [InlineData(false, "DELETE FROM real_twins WHERE flight_id = 'a'")]
+    [InlineData(true, "DELETE FROM real_twins WHERE flight_id = 'a'")]
     public void F1_R1_a_new_copy_that_lacks_something_leaves_the_old_one_byte_for_byte(bool backup, string loses)
     {
         var path = OldCopy(backup, more: $"CREATE TRIGGER loses AFTER DELETE ON real_world BEGIN {loses}; END;");
@@ -744,12 +746,18 @@ public sealed class StoreBackupTests : IDisposable
         }
     }
 
-    [Fact]
-    public void F1_a_marked_copy_that_holds_raw_rows_all_the_same_is_cleared()
+    [Theory]
+    [InlineData("")]
+    [InlineData("DELETE FROM real_world;")]
+    [InlineData("DELETE FROM real_world; UPDATE real_twins SET body = 'TRACE-NUMBER cut off';")]
+    public void F1_a_marked_copy_that_holds_an_answer_all_the_same_is_cleared_once(string but)
     {
-        var path = OldCopy(backup: true, more: "PRAGMA application_id = 1464878406;");
+        var path = OldCopy(backup: true, more: "PRAGMA application_id = 1464878406;" + but);
         Assert.Equal(new ClearedCopies(1, 0, false), Backup().ClearOld(Go));
         Assert.DoesNotContain(Trace, Text(path));
+        var files = Files();
+        Assert.Equal(new ClearedCopies(0, 0, false), Backup().ClearOld(Go));
+        Assert.Equal(files, Files());
     }
 
     [Fact]

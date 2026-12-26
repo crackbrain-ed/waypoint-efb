@@ -124,7 +124,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
 
     /// <summary>
     /// The copies of the flight file from before the rule are cleared once, not during a flight: one that begins ends it, and the
-    /// next hour goes on. After one that could not be cleared, a day passes.
+    /// next hour goes on. After a whole round with one that could not be cleared, a day passes.
     /// </summary>
     private async Task ClearCopiesAsync()
     {
@@ -147,8 +147,9 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
             done = await work;
         }
         if (done.Cleared > 0) log($"Old copies cleared of real-world details: {done.Cleared}.");
-        _copiesFailed = done.Failed > 0 ? now : null;
-        if (done.Failed > 0) log("Old copies that could not be cleared are as they were, and tried again tomorrow.");
+        // Stopped: the ones it did not come to are due at the next hour.
+        _copiesFailed = done is { Failed: > 0, Stopped: false } ? now : null;
+        if (_copiesFailed is not null) log("Old copies that could not be cleared are as they were, and tried again tomorrow.");
     }
 
     /// <summary>Full summaries of flights found 29 days back or less whose summary is still due. False while the store is closed.</summary>
@@ -359,6 +360,13 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         RealReason.NotInUse => new(RealResult.NotInUse),
         _ => new(RealResult.Unreachable),
     };
+
+    /// <summary>
+    /// Both at once, the backups first: an old copy waits while a backup is made, so a backup that did not know yet that wayPoint
+    /// closes would be made to its end.
+    /// </summary>
+    public static Task EndAsync(BackupService backups, RealWorldService realWorld) =>
+        Task.WhenAll(backups.DisposeAsync().AsTask(), realWorld.DisposeAsync().AsTask());
 
     public async ValueTask DisposeAsync()
     {

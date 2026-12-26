@@ -58,6 +58,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     private static readonly string[] Sides = ["-journal", "-wal", "-shm"];
 
     private readonly string _store = Path.GetFullPath(store);
+    private RealAnswerRules Rules { get; } = rules ?? RealAnswerRules.None;
     private readonly Func<string, long?> _free = free ?? FreeSpace;
     // The backup itself is the copy from before a step to a newer format, so that step makes no other: it would write
     // over the one kept from the real upgrade.
@@ -151,7 +152,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
                 var at = clock.GetUtcNow();
                 while (File.Exists(Path.Combine(Folder, NameOf(at, FlightStore.VersionOf(source))))) at = at.AddSeconds(1);
                 made = Read(NameOf(at, FlightStore.VersionOf(source)))!;
-                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10), withoutRaw: rules ?? RealAnswerRules.None);
+                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10), withoutRaw: Rules);
             }
             log?.Invoke($"Backup: {made.Name} made, with {facts.Flights} flights.");
             DropOld(made);
@@ -191,7 +192,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
                     try
                     {
                         using var db = StoreCopy.OpenReadOnly(copy.Path);
-                        if (!StoreCopy.IsClean(db)) due.Add(copy);
+                        if (!StoreCopy.IsClean(db, Rules)) due.Add(copy);
                     }
                     catch (Exception e) { Failed(e); }
             }
@@ -217,12 +218,14 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     /// <summary>False when it held nothing that had to go; it bears the mark now too.</summary>
     private bool ClearOne(string path, int version, Func<bool> stop)
     {
+        // It may have waited for a backup.
+        if (stop()) throw new OperationCanceledException();
         // A copy with a damaged page is left alone: built anew, it might pass its check with less in it.
         if (StoreCopy.Check(path).Version != version) throw new BadCopyException("The copy is of another version than its name.");
         using var old = StoreCopy.OpenReadOnly(path);
         var rebuilt = StoreCopy.NeedsRebuild(old);
         if (!Room(path, rebuilt)) throw new IOException("Too little free space.");
-        StoreCopy.Make(old, path, overwrite: true, StoreCopy.PagesAtOnce, stop, withoutRaw: rules ?? RealAnswerRules.None, replaces: true);
+        StoreCopy.Make(old, path, overwrite: true, StoreCopy.PagesAtOnce, stop, withoutRaw: Rules, replaces: true);
         return rebuilt;
     }
 
