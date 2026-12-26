@@ -27,15 +27,13 @@ public sealed class AirlinePressTests
     };
 
     /// <summary>One of the three on a page of its own, up to its press and past it.</summary>
-    /// <summary>Its waits are over fifty times sooner: a page's time inside the plugin's call is 15 s.</summary>
-    private sealed class QuickClock : TimeProvider
+    private sealed class One(string which, PressingAirline plugin) : IBookingJobTold, IJumpseatTold
     {
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
-            base.CreateTimer(callback, state, dueTime > TimeSpan.Zero ? dueTime / 50 : dueTime, period);
-    }
-
-    private sealed class One(string which, PressingAirline plugin, TimeSpan? wait = null) : IBookingJobTold, IJumpseatTold
-    {
+        /// <summary>
+        /// What the plugin's calls are timed with. It stands until <see cref="GivesUp"/>, so a busy PC makes no call too late, neither a
+        /// reading of the page nor the press.
+        /// </summary>
+        private readonly ManualClock _pluginTime = new();
         public readonly PressedPages Pages = new();
         public readonly ManualClock Clock = new();
         public readonly List<string> Log = [];
@@ -61,6 +59,21 @@ public sealed class AirlinePressTests
         Task<bool> IJumpseatTold.MayPressAsync() => Yes();
         void IJumpseatTold.Over(JumpseatOver over) => Over = over;
 
+        /// <summary>
+        /// The time a call of the plugin is waited for goes by, for the one that hangs now. The wait may begin a moment after the call,
+        /// so the time goes on until the core has said that it gave the call up.
+        /// </summary>
+        public async Task GivesUp()
+        {
+            bool Given() => plugin.Log.Any(l => l.Contains("no answer in time"));
+            for (var i = 0; i < 20000 && !Given(); i++)
+            {
+                _pluginTime.Advance(new PluginLimits().Elsewhere + PluginOutside.Limit);
+                await Task.Delay(1);
+            }
+            Assert.True(Given());
+        }
+
         private Task<bool> Yes()
         {
             Yeses++;
@@ -70,7 +83,7 @@ public sealed class AirlinePressTests
 
         public async Task<One> Made()
         {
-            AirlineSource? At(BookingSite s) => plugin.At(s, wait, wait is null ? null : new QuickClock());
+            AirlineSource? At(BookingSite s) => plugin.At(s, _pluginTime);
             Func<Task> look;
             switch (which)
             {
@@ -171,15 +184,19 @@ public sealed class AirlinePressTests
     public async Task A_plugin_that_does_not_press_leaves_nothing_pressed_and_a_true_word(string which, string how)
     {
         IOpenForm? kept = null;
+        var gone = Task.CompletedTask;
         var plugin = new PressingAirline();
-        var one = new One(which, plugin, how == "hangs" ? TimeSpan.FromMilliseconds(200) : null);
+        var one = new One(which, plugin);
         plugin.Does = async (form, ct) =>
         {
             kept = form;
             switch (how)
             {
                 case "throws": throw new InvalidOperationException("Invented failure.");
-                case "hangs": await new TaskCompletionSource().Task; break;
+                case "hangs":
+                    gone = one.GivesUp();
+                    await new TaskCompletionSource().Task;
+                    break;
                 case "says done": return Answer.Of(ActState.Done);
                 case "too late":
                     one.Clock.SetWall(one.Clock.GetUtcNow());
@@ -194,6 +211,7 @@ public sealed class AirlinePressTests
         // At once after its call, while the yes would still be good, and later.
         one.Looked = async () => { if (kept is not null) await kept.PressAsync(default); };
         await one.Made();
+        await gone;
         await kept!.PressAsync(default);
         Assert.Empty(one.Pages.Pressed);
         // Asked for once and never again.
@@ -213,15 +231,22 @@ public sealed class AirlinePressTests
     {
         foreach (var which in new[] { "book", "jumpseat", "switch" })
         {
+            var gone = Task.CompletedTask;
             var plugin = new PressingAirline();
+            var one = new One(which, plugin);
             plugin.Does = async (form, ct) =>
             {
                 await form.PressAsync(ct);
                 if (how == "throws") throw new InvalidOperationException("Invented failure.");
-                if (how == "hangs") await new TaskCompletionSource().Task;
+                if (how == "hangs")
+                {
+                    gone = one.GivesUp();
+                    await new TaskCompletionSource().Task;
+                }
                 return Answer.CantTell<ActState>("no");
             };
-            var one = await new One(which, plugin, how == "hangs" ? TimeSpan.FromMilliseconds(200) : null).Made();
+            await one.Made();
+            await gone;
             Assert.Single(one.Pages.Pressed);
             if (which == "book") Assert.Equal(BookingAt.Pressed, one.Steps[^1].At);
             // It waits for what the page shows, as after any press.
@@ -253,9 +278,12 @@ public sealed class AirlinePressTests
     public async Task A_slow_page_is_waited_for_after_the_plugin_was_given_up()
     {
         var slow = new TaskCompletionSource();
-        var one = new One("book", new(), TimeSpan.FromMilliseconds(200));
+        var one = new One("book", new());
         one.Pages.Answers = slow.Task;
         var made = one.Made();
+        for (var i = 0; i < 20000 && !one.Pages.HasPress; i++) await Task.Delay(1);
+        Assert.True(one.Pages.HasPress);
+        await one.GivesUp();
         await Task.WhenAny(made, Task.Delay(1500));
         Assert.False(made.IsCompleted);
         slow.SetResult();
