@@ -14,6 +14,8 @@ export interface ChoiceProps {
   label?: string;
   press: string;
   onPick: (id: string) => void;
+  /** Its label is drawn in its frame, as in the boxes it stands beside. Two options only. */
+  boxed?: boolean;
   /** Drawn small beside a name. */
   small?: boolean;
   busy?: boolean;
@@ -25,24 +27,27 @@ const MOST_LETTERS = 12;
 const FITS = { 2: 15, 3: 10 };
 
 /** Every option is seen before the press. A press or an arrow takes the option it is on, never "the next one". */
-export function Choice({ options, value, label, press, onPick, small = false, busy = false, disabled = false }: ChoiceProps) {
+export function Choice({ options, value, label, press, onPick, boxed = false, small = false, busy = false, disabled = false }: ChoiceProps) {
   if (options.length < 2 || options.length > 3) throw new RangeError(`choice-of-${options.length}`);
   const long = options.find((o) => [...o.text].length > MOST_LETTERS);
   if (long) throw new RangeError(`choice-too-long-${long.id}`);
   const name = useName(label), signs = options.some((o) => o.icon);
-  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
+  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', boxed && 'wl-choice--box', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
   const entry = options.find((o) => o.id === value && !o.disabled) ?? options.find((o) => !o.disabled);
   return (
     <div className={look} role="radiogroup" {...name} aria-busy={busy || undefined} aria-disabled={disabled || undefined}
       onKeyDown={(e) => { if (!busy) along(e, '[role="radio"]')?.click(); }}>
+      {boxed && <span className="wl-choice__label" data-align="label" aria-hidden="true">{label}</span>}
       {options.map((o) => {
-        const chosen = o.id === value;
+        const chosen = o.id === value, words = <>
+          {busy && chosen && !small ? <WorkingRing icon={o.icon ?? 'hourglass'} work /> : o.icon && <Icon name={o.icon} size={18} />}
+          {o.text}
+          {signs && chosen && <Icon name="check" size={18} />}
+        </>;
         return (
           <button type="button" className="wl-choice__option" role="radio" key={o.id} value={o.id} aria-checked={chosen} tabIndex={o === entry ? 0 : -1}
             data-press={press} disabled={disabled || o.disabled} onClick={() => { if (!busy && !chosen) onPick(o.id); }}>
-            {busy && chosen && !small ? <WorkingRing icon={o.icon ?? 'hourglass'} work /> : o.icon && <Icon name={o.icon} size={18} />}
-            {o.text}
-            {signs && chosen && <Icon name="check" size={18} />}
+            {boxed ? <span className="wl-choice__plate">{words}</span> : words}
           </button>
         );
       })}

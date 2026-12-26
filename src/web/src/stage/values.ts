@@ -26,6 +26,8 @@ interface Drawn {
   under?: { wire: string; text: string };
   /** Which way the wind blows, for its arrow, against the track flown: 0 is ahead and points up. Left out while the track is not known. */
   toDeg?: number;
+  /** What it was, for a moment after it changed. */
+  was?: string;
   /** The one large value of the stage. */
   lead?: true;
   /** What is one press away: the facts behind it. The large value has the list of the whole stage. */

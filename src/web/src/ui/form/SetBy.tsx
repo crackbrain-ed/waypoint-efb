@@ -17,7 +17,7 @@ export interface SetByProps {
 /** What the airline has set for the flight. Nothing of it can be changed here, so nothing of it looks like a control. */
 export function SetBy({ by, facts, events, press, onEvents, disabled }: SetByProps) {
   return (
-    <div className="wl-set-by">
+    <div className="wl-set-by" data-align="note">
       {facts.length > 0 && (
         <p>
           {by}{' '}
@@ -26,7 +26,7 @@ export function SetBy({ by, facts, events, press, onEvents, disabled }: SetByPro
           </b>
         </p>
       )}
-      {events && press && onEvents && <Button kind="link" press={press} disabled={disabled} onPress={onEvents}>{events}</Button>}
+      {events && press && onEvents && <span className="wl-set-by__link"><Button kind="link" press={press} disabled={disabled} onPress={onEvents}>{events}</Button></span>}
     </div>
   );
 }

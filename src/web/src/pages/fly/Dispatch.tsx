@@ -23,6 +23,7 @@ import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
+import { useAsked } from './useAsked.ts';
 import { panels, panelsOf, underStop, wordsOf, type Panel } from './steps.ts';
 
 type Kind = 'filled' | 'quiet' | 'link';
@@ -64,7 +65,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const pressed = (b: AskPress) => { if (phone && b.again) setSure(b); else run(b); };
   const busy = (b: AskPress) => (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
   const off = (b: AskPress) => b.disabled || (!!chain.at && !busy(b)) || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
-  const press = (kind: Kind, b: AskPress, key: string = kind) => <Button key={key} kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
+  const press = (kind: Kind, b: AskPress, key: string = kind) => <Button key={key} kind={kind} start={kind === 'link'} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
   const here = (b: StageButton | null): b is StageButton => !!b && may(b.press as PressId, place);
 
   const asked: Asked[] = (step?.questions ?? [{ key: ONE, sentence, ...buttons, ways: step?.ways ?? [], copies: step?.copies ?? [], wrong: !!step?.wrong }]).map(({ sentence: said, ...q }): Asked => {
@@ -73,6 +74,9 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     const alone = q.key !== ONE && all.length === 1;
     return { ...q, text: said?.text ?? '', filled: here(q.filled) ? q.filled : null, quiet: here(q.quiet) ? q.quiet : null, ways: alone ? [] : all, link: q.key === ONE ? (here(buttons.link) ? buttons.link : null) : alone ? all[0] : null };
   }), many = asked.length > 1 || !!step?.questions;
+  // Without a step nothing is asked: what stands there then is no answer.
+  const answers = asked.map((q) => (!step ? [] : [q.filled, q.quiet, q.link, ...q.ways]).filter((b) => b !== null));
+  useAsked(JSON.stringify([step?.act, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), panels.ways.press, panels.values.press] : []));
   const isOpen = (panel: Open['panel'], of: string) => open?.panel === panel && open.of === of;
   /** The button of a panel, in its own question. */
   const at = (of: string, id: string) => ([...document.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].find((e) => e.dataset.ask === of) ?? document).querySelector<HTMLElement>(`[data-press="${id}"]`);
@@ -92,7 +96,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.
-  const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" icon="x" press={ends} onPress={() => onEnding(stop)}>Stop Dispatch</Button>] : [];
+  const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" start icon="x" press={ends} onPress={() => onEnding(stop)}>Stop Dispatch</Button>] : [];
   // On a phone it shares the row of a link. A button keeps its width, so that its words stay on one line.
   const beside = phone && !many && halt.length > 0 && drawn[drawn.length - 1]?.key === 'link';
   const filledIn = asked.findIndex((q) => q.filled);
@@ -126,7 +130,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

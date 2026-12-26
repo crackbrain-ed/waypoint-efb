@@ -15,14 +15,16 @@ export interface ButtonProps {
   wide?: boolean;
   /** A link beside words in one line. */
   beside?: boolean;
+  /** In a row of its own: a word narrower than a finger begins at the left of its place. */
+  start?: boolean;
   /** What a screen reader says in place of the words, where they are heard without what stands around them: "Change: Example". */
   name?: string;
   /** It opens something in the page: whether that is open. */
   opens?: boolean;
 }
 
-export function Button({ kind = 'filled', icon, children, press, onPress, busy = false, disabled = false, wide = false, beside = false, name: said, opens }: ButtonProps) {
-  const name = ['wl-button', kind !== 'filled' && `wl-button--${kind}`, wide && 'wl-button--wide', beside && 'wl-button--beside'].filter(Boolean).join(' ');
+export function Button({ kind = 'filled', icon, children, press, onPress, busy = false, disabled = false, wide = false, beside = false, start = false, name: said, opens }: ButtonProps) {
+  const name = ['wl-button', kind !== 'filled' && `wl-button--${kind}`, wide && 'wl-button--wide', beside && 'wl-button--beside', start && 'wl-button--start'].filter(Boolean).join(' ');
   return (
     <button type="button" className={name} aria-label={said} aria-expanded={opens} data-press={press} disabled={disabled || busy} aria-busy={busy || undefined} onClick={() => onPress()}>
       {icon && <Icon name={icon} size={18} />}

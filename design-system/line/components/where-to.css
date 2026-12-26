@@ -1,7 +1,7 @@
 /* WhereTo: The route in large, with a field in the place of where to. */
 @layer wl-components {
   .wl-where-to { display: grid; grid-auto-flow: column; justify-content: start; align-items: end; gap: var(--wl-space-3) var(--wl-space-8); }
-  .wl-where-to__route { font: var(--wl-type-word); white-space: nowrap; }
+  .wl-where-to__route { align-self: start; font: var(--wl-type-word); white-space: nowrap; }
   .wl-where-to__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
   .wl-where-to__field:placeholder-shown { font: var(--wl-type-ask); }
   .wl-where-to__field::placeholder { color: var(--wl-color-muted); opacity: 1; }

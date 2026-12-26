@@ -58,7 +58,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   for (const view of views as Name[]) {
-    const { page, end } = await openBefore(beforeViews[view](), { still: false }), parts = ['.wl-page-before__set', '.wl-page-before__line:not(:has([data-act]))', '.wl-app-shell__boxes', '.wl-app-shell__now', '.wl-app-shell__side', '.wl-app-shell__foot', '.wl-app-shell__below', '.wl-line__steps', '.wl-line-activity', '.wl-select-box__first', '.wl-select-box__option'];
+    const { page, end } = await openBefore(beforeViews[view](), { still: false }), parts = ['.wl-page-before__set', '.wl-page-before__line:not(:has([data-act]))', '.wl-app-shell__boxes > :not(.wl-page-before__under)', '.wl-app-shell__now', '.wl-app-shell__side', '.wl-app-shell__foot', '.wl-app-shell__below', '.wl-app-shell__free', '.wl-line__steps', '.wl-line-activity', '.wl-select-box__first', '.wl-select-box__option'];
     const taken = (root: ParentNode) => parts.map((p) => plain([...root.querySelectorAll(p)]).filter((x) => !x.includes('value="')));
     const drawn = taken(page.find('.wl-app-shell'));
     end();

@@ -346,11 +346,13 @@ test('the last flights stand under the first screen: three rows, a finished one 
   assert.deepEqual(rows.map((r) => !!r.querySelector('button')), [true, false, true]);
   assert.match(rows[1].textContent!, /XEXC to XEXB.*Ended incomplete/);
   b.end();
+  // Without flights the words stand in the empty part under the line, and nothing is under the page: it does not scroll.
   for (const [value, says] of [[[], 'No flights yet.'], [null, "wayPoint can't read the flight file."]] as const) {
     const view = before('vamsysVatsim');
     view.snapshot.recent = value as never;
     const one = await openBefore(view);
-    assert.ok(text(one, '.wl-app-shell__below').includes(says));
+    assert.ok(text(one, '.wl-app-shell__free').includes(says));
+    assert.equal(one.page.all('.wl-app-shell__below').length, 0);
     one.end();
   }
   assert.equal(recent.length, 4);

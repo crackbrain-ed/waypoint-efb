@@ -60,6 +60,29 @@ Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stan
 
 After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md` and what each component is into the head of its file; with `--check` it only compares. `tools/gallery-data.mjs` writes the tables and words as script for a gallery opened from disk; there is none here, so nobody needs to run it.
 
+## Alignment
+
+The parts of every page stand on the same lines. Each has its token; a page never has a number of its own for one.
+
+| Line | PC, 1161 and wider | PC, narrower | Tablet upright | Phone | Token |
+|---|---|---|---|---|---|
+| Left edge: header, large figure, sentence, boxes, notes, the first ring of the line, the first airport | 128 | 116 | 116 | 18 | `--wl-size-rail` + `--wl-space-page` |
+| Right edge: clock, main press, ATC, the last stop's words, the second airport's block | width - 40 | width - 28 | 772 | 372 | `--wl-space-page` |
+| Width of what is read: lists, texts, forms | 900 | 900 | all | all | `--wl-size-read` |
+| From a sign to its words | 34 | 34 | 34 | 34 | `--wl-size-icon` + `--wl-space-3` |
+| From one small value to the next | 152 | 134 | 134 | a third | `--wl-size-step` |
+| The second airport, and in flight the times of the one that is shown | width - 358 | width - 346 | width - 346 | | `--wl-size-axis` |
+
+- Text stands on a line by its ink. A large figure or capital has air of its own before it, so `atEdge` in `src/web/src/ui/lib/letters.ts` takes it off.
+- A ring around a sign turns around the sign's place and sticks out of it at both sides.
+- Labels of a row share a baseline, also in a box; the network switch beside the boxes is one of them.
+- The press at the right stands on the middle of the big word. On a phone a lone link, or a row of links, starts at the left edge.
+- Notes under the boxes are one line of text apart. The press of a link in one is 44 px high all the same and reaches over the air around it.
+- From one block to the next there is a step of `--wl-space-*`.
+- What is longer than its place moves the next one on, or takes a second line. Nothing is cut off for a line.
+
+A part that ends at an edge or shares a baseline says so with `data-align`: `left`, `right`, `label`, `lead` or `note`, a fixed word and never a value. `npm run test:align` in `src/web` measures them in every page scene at six sizes, Dark and Light; the pages in its list `LATER` are not held yet. `src/web/src/ui/alignRules.test.ts` reads the page styles for distances and columns that are on no line.
+
 ## Adding a component
 
 Write its words in `descriptions.json` first: what it is, its use, its states, where it stands. Then its file in `components/`, its line in `line.css`, the checks. Then the component itself, its test and its scene, which is pictured in Dark, Light, still and at every check size: `src/web/src/ui/README.md`.

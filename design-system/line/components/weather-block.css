@@ -1,8 +1,8 @@
 /* WeatherBlock: One airport's weather, time, runway and ATIS. */
 @layer wl-components {
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. */
-  .wl-weather-block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); min-width: 0; max-width: 100%; }
-  .wl-weather-block--two { grid-template: auto auto auto / minmax(0, var(--wl-size-weather)) minmax(0, var(--wl-size-weather-side)); gap: 0 var(--wl-space-4); width: auto; }
+  .wl-weather-block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; --wl-weather-block-side: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); width: var(--wl-weather-block-side); min-width: 0; max-width: 100%; }
+  .wl-weather-block--two { grid-template: auto auto auto / minmax(0, var(--wl-size-weather)) minmax(0, var(--wl-weather-block-side)); gap: 0 var(--wl-space-4); width: auto; }
   /* It stands over the block and takes no room: an event that comes or goes moves neither the weather nor the line. */
   .wl-weather-block__event { display: grid; align-content: end; justify-items: start; height: 0; }
   /* On the ground its place is always kept: so what hangs from the line never reaches it, and the line stands the same with it and without. */
@@ -25,37 +25,42 @@
   .wl-weather-block__cells .wl-weather-block__cell { display: inline-flex; margin-right: var(--wl-space-1); vertical-align: top; }
   .wl-weather-block__cells .wl-weather-block__cell:first-child { min-width: var(--wl-size-cell-first); }
   .wl-weather-block__cells .wl-weather-block__cell:nth-child(2) { min-width: var(--wl-size-cell-second); }
-  .wl-weather-block--two .wl-weather-block__cells .wl-weather-block__cell { margin-right: var(--wl-space-2); }
+  .wl-weather-block--two .wl-weather-block__report .wl-weather-block__cell { margin-right: var(--wl-space-2); }
+  /* So three have room in one row. */
+  .wl-weather-block--two .wl-weather-block__more .wl-weather-block__cell:nth-child(2) { min-width: var(--wl-size-cell-first); }
   /* One is left out: the others move together. */
   .wl-weather-block__cells[data-closed="true"] .wl-weather-block__cell { min-width: 0; margin-right: var(--wl-space-3); }
   .wl-weather-block__cells .wl-weather-block__cell:last-child { margin-right: 0; }
   .wl-weather-block--two .wl-weather-block__clocks { display: block; white-space: normal; }
   .wl-weather-block--two .wl-weather-block__time, .wl-weather-block--two .wl-weather-block__word { display: inline-block; margin-right: var(--wl-space-2); }
+  /* What it was, under the row for a moment. What stands there gives it its place, so nothing moves. */
+  .wl-weather-block__more { position: relative; align-self: start; }
+  .wl-weather-block__was { position: absolute; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); font: var(--wl-type-small); }
+  .wl-weather-block--was .wl-weather-block__differs, .wl-weather-block--was .wl-weather-block__source { visibility: hidden; }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
   .wl-weather-block__caution { grid-column: 1 / -1; color: var(--wl-color-caution); }
   .wl-weather-block__caution, .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); font: var(--wl-type-label); }
   .wl-weather-block__metar { font: var(--wl-type-code); overflow-wrap: anywhere; }
-  .wl-weather-block--two .wl-weather-block__event { grid-column: 1 / -1; grid-row: 1; }
-  .wl-weather-block--two .wl-weather-block__head { grid-column: 1; grid-row: 2; }
-  .wl-weather-block--two .wl-weather-block__times { grid-column: 2; grid-row: 2; }
-  .wl-weather-block--two .wl-weather-block__report { grid-column: 1; grid-row: 3; }
-  .wl-weather-block--two .wl-weather-block__more { grid-column: 2; grid-row: 3; }
+  .wl-weather-block--two .wl-weather-block__event { grid-area: 1 / 1 / auto / -1; }
+  .wl-weather-block--two .wl-weather-block__head { grid-area: 2 / 1; }
+  .wl-weather-block--two .wl-weather-block__times { grid-area: 2 / 2; }
+  .wl-weather-block--two .wl-weather-block__report { grid-area: 3 / 1; }
+  .wl-weather-block--two .wl-weather-block__more { grid-area: 3 / 2; }
   /* What is forecast for the landing stands under its time, so both sides have as many lines. */
-  .wl-weather-block--two .wl-weather-block__later { grid-column: 2; grid-row: 3; align-content: center; min-height: var(--wl-space-6); }
+  .wl-weather-block--two .wl-weather-block__later { grid-area: 3 / 2; align-content: center; min-height: var(--wl-space-6); }
   .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report { grid-row: 3 / span 2; }
   .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-row: 4; }
   /* As it was sent it has the whole width: it can be long. */
   .wl-weather-block--two[data-raw="true"] .wl-weather-block__report { grid-column: 1 / -1; }
   /* A window of 1024 by 768 has that place too, and does not scroll. */
-  @media (max-width: 1160px) { .wl-weather-block[data-room="true"] { margin-bottom: calc(var(--wl-space-3) * -1); } }
-  @media (max-width: 1160px) { .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { font: var(--wl-type-small); } }
-  @media (max-width: 900px) { .wl-weather-block--two { grid-template: auto auto auto / repeat(2, minmax(0, 1fr)); gap: 0 var(--wl-space-4); width: 100%; } }
+  @media (max-width: 1160px) { .wl-weather-block[data-room="true"] { margin-bottom: calc(var(--wl-space-3) * -1); } .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { font: var(--wl-type-small); } }
+  @media (max-width: 900px) { .wl-weather-block--two { grid-template-columns: minmax(0, 1fr) minmax(0, var(--wl-weather-block-side)); width: 100%; } }
   @media (max-width: 700px) {
     .wl-weather-block__cell { min-height: var(--wl-space-5); }
     .wl-weather-block--two .wl-weather-block__cells:not([data-closed]) .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-1); }
-    .wl-weather-block--two { grid-template: none / minmax(0, 1fr); width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); }
-    .wl-weather-block--two .wl-weather-block__head, .wl-weather-block--two .wl-weather-block__times, .wl-weather-block--two .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__more, .wl-weather-block--two .wl-weather-block__later,
+    .wl-weather-block--two { grid-template: none / minmax(0, 1fr); width: var(--wl-weather-block-side); }
+    .wl-weather-block--two > :not(.wl-weather-block__event),
     .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-column: 1; grid-row: auto; }
     .wl-weather-block--two .wl-weather-block__later { min-height: 0; }
   }

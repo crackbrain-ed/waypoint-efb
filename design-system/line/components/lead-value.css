@@ -16,6 +16,11 @@
   .wl-lead-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   /* On its own row what is longer than the window ends in dots. */
   .wl-lead-value__name, .wl-lead-value__word, .wl-lead-value__sign { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* As in Value. */
+  .wl-lead-value__was { position: absolute; top: calc(100% - var(--wl-space-2)); color: var(--wl-color-accent); }
+  .wl-lead-value__before { display: block; font: var(--wl-type-label); }
+  .wl-lead-value--under .wl-lead-value__was { top: 100%; }
+  .wl-lead-value--was .wl-lead-value__under { visibility: hidden; }
   .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value--word .wl-lead-value__figure { font: var(--wl-type-word); }
   .wl-lead-value[data-state="stale"] .wl-lead-value__figure { color: var(--wl-color-muted); }

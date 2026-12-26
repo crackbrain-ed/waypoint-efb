@@ -4,7 +4,9 @@
   .wl-select-box--sign { grid-template-columns: auto minmax(0, 1fr) auto; }
   .wl-select-box__swatch { width: var(--wl-size-tick); height: var(--wl-size-tick); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-s); background: var(--wl-color-ground); }
   .wl-select-box:hover { border-color: var(--wl-color-edge-strong); background: var(--wl-color-raised); }
+  /* The labels of boxes beside each other stand on one line, also where one has a third row. */
   .wl-select-box__words { min-width: 0; }
+  .wl-select-box:not(.wl-select-box--small) .wl-select-box__words { align-self: start; margin: var(--wl-size-hair) 0 calc(var(--wl-size-hair) * -1); }
   .wl-select-box__label { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__value { display: block; overflow: hidden; font: var(--wl-type-lead-strong); text-overflow: ellipsis; white-space: nowrap; }
   .wl-select-box__second { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
