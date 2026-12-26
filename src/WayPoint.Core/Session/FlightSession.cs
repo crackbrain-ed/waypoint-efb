@@ -627,12 +627,6 @@ public sealed partial class FlightSession
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
         (_flight, _takenUp) = (flight, flight.Id);
-        // A retry not yet used does not outlive the run: after a restart only a new "Try again" may press.
-        if (flight.State.Booking is { RetryAt: not null } retry)
-        {
-            flight.State.Booking = retry with { RetryAt = null };
-            _recorder.Touch();
-        }
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {

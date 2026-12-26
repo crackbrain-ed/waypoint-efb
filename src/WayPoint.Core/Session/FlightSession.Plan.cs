@@ -45,8 +45,8 @@ public sealed partial class FlightSession
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
-            (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
-            p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
+            (p.BookPressed, p.BookedAlready) = (OpenPress is not null, booking?.Number is not null);
+            p.AirlineOut = KeptOut(AirlineId);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);

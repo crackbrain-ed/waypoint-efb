@@ -99,16 +99,25 @@ public sealed class BookingRestartTests : IDisposable
     {
         public void At(string icao) { }
         public void Step(BookingStep step) { }
-        public Task<bool> MayPressAsync(BookingValues read) => Task.FromResult(false);
+        public Task<DateTimeOffset?> MayPressAsync(BookingValues read) => Task.FromResult<DateTimeOffset?>(null);
+        public void NotMade(DateTimeOffset recorded, bool noPart) { }
         public void Booked(string number) { }
         public void NoWindow() { }
     }
 
     private FlightSession New(IFlightStore store)
     {
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: Switched());
         session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
         return session;
+    }
+
+    /// <summary>A registry of its own: which plugins are off is what the settings say.</summary>
+    private Core.Plugins.PluginRegistry Switched()
+    {
+        var plugins = BuiltIns();
+        plugins.SwitchedOn = p => _setup.HasOn(p);
+        return plugins;
     }
 
     /// <summary>A Start as the running program takes it: with its run of programs.</summary>
@@ -160,6 +169,7 @@ public sealed class BookingRestartTests : IDisposable
     private FlightView? Flight(double t = 500) => _session.Snapshot(At(t)).Flight;
     private AskView Ask(double t = 500) => Flight(t)!.Asks.Single(a => a.Id == "makePlan");
     private BookingJob? Job(string id) => _session.BookingJobFor(id, new Silent());
+    private const string CantTell = "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.";
     private bool Press(string id, int t = 1) => Job(id) is { } job && _session.MayBook(id, job.Site, job.Values, At(t));
 
     /// <summary>The flight's rows in the file. Each kind must be there, or "nothing was deleted" proves nothing.</summary>
@@ -208,24 +218,162 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     [Fact]
-    public void A_retry_that_cannot_be_saved_changes_nothing_and_a_restart_takes_an_unused_one_back()
+    public void Try_again_with_an_open_press_writes_nothing_and_only_looks_also_after_a_restart()
     {
         var broken = new Broken(_store);
         _session = New(broken);
         var id = Start();
         Assert.True(Press(id));
+        var record = _store.Load(id)!.State.Booking;
         _session.Booking(id, new(BookingAt.CantTell), At(2));
+        // Nothing is written, so a file that refuses does not hold the look back.
         broken.Fail = true;
-        Assert.Equal(CommandResult.StoreUnavailable, _session.RetryBooking(id, At(3)));
-        Assert.Equal((true, false), (Job(id)!.Pressed, Job(id)!.CheckFirst));
-        Assert.False(Press(id, 4));
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(3 + i)));
+            Assert.Equal((true, false, false), (Job(id)!.LookOnly, Job(id)!.CheckFirst, Job(id)!.ByHand));
+            Assert.False(Press(id, 4 + i));
+        }
         broken.Fail = false;
-        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
-        Assert.Equal((false, true), (Job(id)!.Pressed, Job(id)!.CheckFirst));
-        // Left unused over a restart: opening the window again must not lead to a press.
+        Assert.Equal(record, _store.Load(id)!.State.Booking);
         Reopen();
-        Assert.Equal((true, false), (Job(id)!.Pressed, Job(id)!.CheckFirst));
-        Assert.False(Press(id, 6));
+        Assert.True(Job(id)!.LookOnly);
+        Assert.False(Press(id, 9));
+        Assert.Equal(record, _store.Load(id)!.State.Booking);
+    }
+
+    /// <summary>A1-R3: a file of an older version, in which "Try again" had freed the press or a second one was made.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void An_older_file_with_a_retry_or_a_second_press_lets_no_press_through(bool retry, bool again)
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        var old = _store.Load(id)!;
+        old.State.Booking = new(At(1), null, null, retry ? At(3) : null, again);
+        _store.Save(new FlightBatch(old, [], [], []));
+        Reopen();
+        Assert.Equal((id, At(1)), (Flight()!.Id, _session.OpenPress));
+        Assert.True(Job(id)!.LookOnly);
+        Assert.False(Press(id, 10));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(11)));
+        Assert.False(Press(id, 12));
+        Assert.True(Ask().MayBeBooked);
+    }
+
+    /// <summary>A1-R2: a look that stops at another airline says nothing of the press.</summary>
+    [Fact]
+    public void A_look_never_gives_the_press_back()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _session.Booking(id, new(BookingAt.CantTell), At(2));
+        foreach (var step in new BookingStep[] { new(BookingAt.OtherAirline), new(BookingAt.Closed), new(BookingAt.Limited, Shown: "Later."), new(BookingAt.NotPressed),
+            new(BookingAt.CantTell) { Looked = true }, new(BookingAt.ListUnread), new(BookingAt.AlreadyBooked) })
+        {
+            Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(3)));
+            _session.Booking(id, step, At(4));
+            Assert.Equal((At(1), true), (_session.OpenPress, Ask().MayBeBooked));
+            Assert.False(Press(id, 5));
+            _session.Booking(id, step, At(6));
+        }
+        Assert.Equal(At(1), _store.Load(id)!.State.Booking!.PressedAt);
+        // Nor does the read of the plan after the sign of a booking claim that this one was booked.
+        _session.Booking(id, new(BookingAt.NoPlanYet), At(7));
+        Assert.DoesNotContain("Booked", Ask().Line);
+    }
+
+    /// <summary>A1-R5: whatever is switched off beside the airline, an open press is only looked for and never booked by hand.</summary>
+    [Theory]
+    [InlineData("book", "Look at vAMSYS")]
+    [InlineData("planner", "Try again")]
+    public void With_booking_or_the_planner_off_an_open_press_is_looked_for(string off, string button)
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _setup = off == "book" ? _setup with { BookForMe = false } : _setup with { PluginsOff = ["simbrief"] };
+        Assert.Equal((true, false, "XEXA", "XEXB"), (Job(id)!.LookOnly, Job(id)!.ByHand, Job(id)!.Values.From, Job(id)!.Values.To));
+        Assert.Equal(("wayPoint pressed Create Booking once and can't tell if it was booked. Press " + button + ": wayPoint only looks for the booking.",
+            button), (Ask().Line, Ask().Open ?? (Ask().CanRetry ? "Try again" : null)));
+    }
+
+    [Fact]
+    public void With_the_airline_off_there_is_no_job_and_the_words_stay()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _setup = _setup with { PluginsOff = ["vamsys"] };
+        Assert.Null(Job(id));
+        Assert.Equal(("wayPoint pressed Create Booking once and can't tell if it was booked. Look in vAMSYS in your browser.", "Look at vAMSYS", true),
+            (Ask().Line, Ask().Open, Ask().MayBeBooked));
+    }
+
+    /// <summary>
+    /// A1-R6: every state with an open press, with each switch: a button leads on, the line names only buttons that are there, and nothing
+    /// invites a booking.
+    /// </summary>
+    [Theory]
+    [InlineData("on")]
+    [InlineData("book")]
+    [InlineData("planner")]
+    [InlineData("airline")]
+    public void No_state_with_an_open_press_is_a_dead_end_or_invites_a_booking(string off)
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _setup = off switch
+        {
+            "book" => _setup with { BookForMe = false }, "planner" => _setup with { PluginsOff = ["simbrief"] }, "airline" => _setup with { PluginsOff = ["vamsys"] }, _ => _setup,
+        };
+        List<BookingStep> steps = [.. Enum.GetValues<BookingAt>().Where(a => a != BookingAt.Booked).Select(a => new BookingStep(a, "From", "XEXA", "The airline's own words.")),
+            new(BookingAt.CantTell) { Looked = true }];
+        foreach (var step in steps)
+        {
+            _session.DropBooking();
+            _session.Booking(id, step, At(3));
+            var ask = Ask();
+            var what = $"{off}, {step.At}: {ask.Title} | {ask.Line} | {ask.Open}";
+            Assert.True(ask.MayBeBooked, what);
+            Assert.Null(ask.Differs);
+            List<string> buttons = [ask.Open ?? "Open vAMSYS", .. ask.CanRetry ? ["Try again"] : Array.Empty<string>()];
+            if (ask.Window == "working") Assert.Contains("Nothing to press.", ask.Line);
+            else Assert.True(ask.Open is not null || ask.CanRetry, what);
+            foreach (System.Text.RegularExpressions.Match named in System.Text.RegularExpressions.Regex.Matches(ask.Line, "\\b[Pp]ress ([A-Z][A-Za-z ]*?)(?=[:.,]| in a few| to see)"))
+                Assert.True(buttons.Contains(named.Groups[1].Value), $"{what}: {named.Groups[1].Value}");
+            foreach (var word in new[] { "press Create Booking", "Press Create Booking", "Book it for me", "Choose the flight", "book there", "goes on from its form", "Book your flight" })
+                foreach (var said in new[] { ask.Title, ask.Line, ask.Open ?? "" }) Assert.False(said.Contains(word, StringComparison.Ordinal), $"{what}: {word}");
+            Assert.False(ask.Line.Contains("does not press again") && ask.Line.Contains("one press for this flight"), what);
+        }
+    }
+
+    [Fact]
+    public void The_words_of_a_look()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        (string Title, string Line) Said(BookingStep step)
+        {
+            _session.Booking(id, step, At(3));
+            return (Ask().Title, Ask().Line);
+        }
+        Assert.Equal(("Booking your flight", "wayPoint pressed Create Booking and waits for vAMSYS. Nothing to press. If no booking shows within a minute, wayPoint says so here."), Said(new(BookingAt.Pressed)));
+        Assert.Equal(("Looking for your booking", "wayPoint looks for the booking in vAMSYS. Nothing to press."), Said(new(BookingAt.Opening)));
+        Assert.Equal(("Looking for your booking", "wayPoint looks for the booking in vAMSYS. Nothing to press."), Said(new(BookingAt.Finding)));
+        Assert.Equal("You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.", Said(new(BookingAt.SignedOut)).Line);
+        Assert.Equal("vAMSYS asks which airline. Press Choose the airline: wayPoint looks for the booking after that.", Said(new(BookingAt.ChooseAirline)).Line);
+        Assert.Equal("vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.", Said(new(BookingAt.RobotCheck)).Line);
+        // A1-R4: the look can't surely see at which airline the site is.
+        Assert.Equal("vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks.",
+            Said(new(BookingAt.CantTell) { Looked = true }).Line);
+        Assert.Equal("vAMSYS says: No aircraft. wayPoint pressed Create Booking once and does not press again. Press Look at vAMSYS to see it there.", Said(new(BookingAt.Refused, Shown: "No aircraft")).Line);
+        Assert.Equal("wayPoint can't read the flight list, so it can't tell if the booking is there. Press Look at vAMSYS to see.", Said(new(BookingAt.ListUnread)).Line);
+        Assert.Equal("wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press Look at vAMSYS to see.", Said(new(BookingAt.PageChanged)).Line);
+        Assert.Equal("vAMSYS was switched to another airline, so wayPoint can't look for the booking. Switch back there, then press Try again.", Said(new(BookingAt.OtherAirline)).Line);
+        Assert.Equal("vAMSYS has a booking open, so wayPoint did not book again. Press Look at vAMSYS to see it.", Said(new(BookingAt.AlreadyBooked)).Line);
+        Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Look in vAMSYS in your browser.", Said(new(BookingAt.NoRuntime)).Line);
+        Assert.Equal(("Look at vAMSYS", false), (Ask().Open, Ask().CanRetry));
     }
 
     [Fact]
@@ -235,7 +383,7 @@ public sealed class BookingRestartTests : IDisposable
         var job = Job(id)!;
         Assert.Equal(("XEXA", "XEXB", "X-EXMP", "VATSIM"), (job.Values.From, job.Values.To, job.Values.Registration, job.Values.Network));
         Assert.Null(job.Values.Callsign);
-        Assert.False(job.Pressed);
+        Assert.False(job.LookOnly);
         // The saved host alone: which page of it the window begins on is what the plugin declares.
         Assert.Equal("https://airline.example/", job.Site.Start.AbsoluteUri);
         Assert.Equal("https://airline.example/phoenix/flight-center/routes", VamsysPages.At(job.Site)!.Place!.Flights.AbsoluteUri);
@@ -252,17 +400,28 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Press(id));
         Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
         Assert.False(Press(id, 2));
-        Assert.True(Job(id)!.Pressed);
+        Assert.True(Job(id)!.LookOnly);
     }
 
     [Fact]
-    public void A_failed_save_leaves_the_press_used()
+    public void A_failed_save_makes_no_press_and_Try_again_looks_and_then_presses_once()
     {
+        var broken = new Broken(_store);
+        _session = New(broken);
         var id = Start();
-        _fails.Fail = true;
+        broken.Fail = true;
         Assert.False(Press(id));
-        Assert.Equal("wayPoint can't save right now, so it did not press. Press Try again: wayPoint looks for a booking first.", Ask().Line);
-        Assert.False(Press(id, 30));
+        Assert.Equal(("wayPoint can't save right now, so it did not press. Press Try again: wayPoint looks for a booking first.", false), (Ask().Line, Ask().MayBeBooked));
+        Assert.Null(_session.OpenPress);
+        Assert.Equal(CommandResult.StoreUnavailable, _session.RetryBooking(id, At(3)));
+        Assert.False(Press(id, 4));
+        Assert.Null(_session.OpenPress);
+        broken.Fail = false;
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
+        Assert.Equal((false, true), (Job(id)!.LookOnly, Job(id)!.CheckFirst));
+        Assert.True(Press(id, 6));
+        Assert.False(Press(id, 7));
+        Assert.Equal(At(6), _store.Load(id)!.State.Booking!.PressedAt);
     }
 
     [Fact]
@@ -295,7 +454,7 @@ public sealed class BookingRestartTests : IDisposable
         var flight = Flight()!;
         Assert.Equal((id, FlightStatus.Open, false), (flight.Id, flight.Status, flight.Active));
         Assert.Null(flight.Interruption);
-        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+        Assert.Equal(CantTell, Ask().Line);
         Assert.Equal(CommandResult.FlightOpen, _session.Start(Plans.Start(Tools.VamsysOffline), At(600)));
         Assert.False(Press(id, 601));
         Assert.DoesNotContain(_store.LoadEvents(id), e => e.Kind == EventKind.Interrupted);
@@ -543,13 +702,13 @@ public sealed class BookingRestartTests : IDisposable
 
     [Theory]
     [InlineData(BookingAt.Closed)]
-    [InlineData(BookingAt.NoRuntime)]
+    [InlineData(BookingAt.Limited)]
     public void With_the_press_used_a_lost_window_says_it_cannot_tell(BookingAt at)
     {
         var id = Start();
         Assert.True(Press(id));
         _session.Booking(id, new(at), At(3));
-        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+        Assert.Equal(CantTell, Ask().Line);
     }
 
     [Fact]
@@ -571,7 +730,7 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         var second = Start(600);
         Assert.NotEqual(first, second);
-        Assert.False(Job(second)!.Pressed);
+        Assert.False(Job(second)!.LookOnly);
         Assert.True(Press(second, 601));
     }
 
@@ -582,7 +741,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Press(id));
         _setup = _setup with { BookForMe = false };
         Reopen();
-        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+        Assert.Equal(CantTell.Replace("Press Try again", "Press Look at vAMSYS", StringComparison.Ordinal), Ask().Line);
     }
 
     [Fact]
@@ -650,11 +809,12 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Ask().MayBeBooked);
         _session.Booking(id, new(BookingAt.Pressed), At(4));
         Assert.True(Ask().MayBeBooked);
-        // wayPoint did not click: the pilot may.
-        _session.Booking(id, new(BookingAt.NotPressed), At(5));
+        // The job that was to press did not click: the pilot may.
+        _session.Booking(id, new(BookingAt.NotPressed) { NotMade = At(2) }, At(5));
         Assert.False(Ask().MayBeBooked);
+        // That is in the file at once.
         Reopen();
-        Assert.True(Ask().MayBeBooked);
+        Assert.False(Ask().MayBeBooked);
     }
 
     [Theory]
@@ -680,16 +840,25 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain("book there", Ask().Line);
     }
 
+    /// <summary>"Not made" is of one press, by its own time: late word of an old one leaves a newer one open.</summary>
     [Fact]
-    public void A_second_press_not_clicked_still_may_have_booked()
+    public void Late_word_of_an_old_press_leaves_a_newer_one_open()
     {
         var id = Start();
         Assert.True(Press(id, 2));
-        _session.Booking(id, new(BookingAt.CantTell), At(3));
-        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(4)));
-        Assert.True(Press(id, 5));
-        _session.Booking(id, new(BookingAt.NotPressed), At(6));
-        Assert.True(Ask().MayBeBooked);
+        _session.BookingNotMade(id, At(2), At(3));
+        Assert.Null(_session.OpenPress);
+        Assert.True(Press(id, 4));
+        _session.BookingNotMade(id, At(2), At(5));
+        _session.Booking(id, new(BookingAt.NotPressed) { NotMade = At(2) }, At(5));
+        _session.BookingTakenBack(id, At(2), BookingAt.NotPressed, At(5));
+        Assert.Equal((At(4), true), (_session.OpenPress, Ask().MayBeBooked));
+        // Its own word ends it, also where the ask said meanwhile that wayPoint can't tell.
+        _session.Booking(id, new(BookingAt.Closed), At(6));
+        Assert.Equal(CantTell, Ask().Line);
+        _session.BookingNotMade(id, At(4), At(7));
+        Assert.Equal((null, false), (_session.OpenPress, Ask().MayBeBooked));
+        Assert.DoesNotContain("wayPoint pressed", Ask().Line);
     }
 
     [Theory]
@@ -699,10 +868,12 @@ public sealed class BookingRestartTests : IDisposable
     [InlineData(BookingAt.OtherAirline, true)]
     public void A_press_known_not_to_be_made_is_no_booking_also_at_the_limit(BookingAt stop, bool closes)
     {
+        // A1-R8.
         const string Says = "wayPoint has asked vAMSYS as often as it may for now. Try again at 10:02Z.";
         var id = Start();
         Assert.True(Press(id, 2));
-        _session.Booking(id, new(stop), At(3));
+        _session.Booking(id, new(stop) { NotMade = At(2) }, At(3));
+        Assert.Null(_session.OpenPress);
         if (closes)
         {
             _session.Booking(id, new(BookingAt.Closed), At(4));
@@ -710,13 +881,15 @@ public sealed class BookingRestartTests : IDisposable
         }
         Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
         // It still looks for a booking first.
-        Assert.Equal((false, true), (Job(id)!.Pressed, Job(id)!.CheckFirst));
+        Assert.Equal((false, true), (Job(id)!.LookOnly, Job(id)!.CheckFirst));
         _session.Booking(id, new(BookingAt.Limited, Shown: Says), At(6));
         Assert.Equal((Says + " Press Open vAMSYS again then, or book in your browser and press I've booked it.", false), (Ask().Line, Ask().MayBeBooked));
         // The flight is kept over a restart, still with no booking claimed.
         Reopen();
         Assert.Equal(id, Flight()!.Id);
         Assert.False(Ask().MayBeBooked);
+        // Nor does the restart forget that a look comes first.
+        Assert.Equal((false, true), (Job(id)!.LookOnly, Job(id)!.CheckFirst));
         Assert.True(Press(id, 130));
         Assert.False(Press(id, 131));
     }
@@ -733,10 +906,9 @@ public sealed class BookingRestartTests : IDisposable
         _session.Booking(id, new(BookingAt.CantTell), At(4));
         Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
         _session.Booking(id, new(BookingAt.Limited, Shown: "Later."), At(6));
-        Assert.Equal((true, "Can't tell if the booking was made. Press Look at vAMSYS to see."), (Ask().MayBeBooked, Ask().Line));
-        // Nor does a later one that was not made undo it.
+        Assert.Equal((true, CantTell), (Ask().MayBeBooked, Ask().Line));
         Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(7)));
-        Assert.True(Press(id, 8));
+        Assert.False(Press(id, 8));
         _session.Booking(id, new(BookingAt.OtherAirline), At(9));
         Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(10)));
         _session.Booking(id, new(BookingAt.Limited, Shown: "Later."), At(11));
@@ -1035,7 +1207,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Null(_store.Load(id));
         var next = StartWithPrograms(300);
         Assert.NotEqual(id, next);
-        Assert.False(Job(next)!.Pressed);
+        Assert.False(Job(next)!.LookOnly);
         Assert.Equal(ProgramId.ActiveSky, Step(301));
     }
 
@@ -1052,7 +1224,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(CommandResult.StoreUnavailable, _session.Cancel(id, At(100)));
         Assert.Equal(id, Flight()!.Id);
         Assert.True(_session.BookingWanted(id));
-        Assert.True(Job(id)!.Pressed);
+        Assert.True(Job(id)!.LookOnly);
         Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
     }
 

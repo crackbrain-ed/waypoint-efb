@@ -52,7 +52,8 @@ public sealed class AirlinePressTests
         public Action Stop = () => { };
 
         void IBookingJobTold.Step(BookingStep step) => Steps.Add(step);
-        Task<bool> IBookingJobTold.MayPressAsync(BookingValues read) => Yes();
+        async Task<DateTimeOffset?> IBookingJobTold.MayPressAsync(BookingValues read) => await Yes() ? Clock.GetUtcNow() : null;
+        void IBookingJobTold.NotMade(DateTimeOffset recorded, bool noPart) { }
         void IBookingJobTold.Booked(string number) { }
         void IBookingJobTold.At(string icao) { }
         void IBookingJobTold.NoWindow() { }

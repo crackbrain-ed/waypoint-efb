@@ -99,7 +99,8 @@ public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
 public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
 
 /// <param name="PressedAt">Written before the click. Null when the pilot booked alone.</param>
-/// <param name="RetryAt">Not null: the pilot asked to try again, and one more press is allowed after a look that finds no booking.</param>
+/// <param name="RetryAt">Counts without PressedAt alone: the press was not made, and one may be made after a look that finds no booking.</param>
+/// <param name="Again">Written by older versions: an earlier press may have booked too.</param>
 public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, DateTimeOffset? BookedAt, DateTimeOffset? RetryAt = null, bool Again = false);
 
 /// <param name="Held">Nothing of it is started yet: the flight's booking, plan or filing is still to be seen.</param>

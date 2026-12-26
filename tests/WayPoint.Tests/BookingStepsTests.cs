@@ -24,9 +24,9 @@ public sealed class BookingStepsTests
         Network = v.Network, NetworkOffered = true, ReadyToDispatch = true, Buttons = 1,
     };
 
-    private sealed class Driver(BookingValues? values = null, bool pressed = false)
+    private sealed class Driver(BookingValues? values = null, bool lookOnly = false)
     {
-        public BookingSteps Steps { get; } = new(VamsysPages.Paths, values ?? Values(), pressed);
+        public BookingSteps Steps { get; } = new(VamsysPages.Paths, values ?? Values(), lookOnly);
         public List<BookingNext> Asked { get; } = [];
         private double _t;
         private string _address = "";
@@ -50,7 +50,7 @@ public sealed class BookingStepsTests
             return this;
         }
 
-        public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t));
+        public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t), Support.At(_t));
         public IEnumerable<string> Acts => Asked.OfType<BookingNext.Act>().Select(a =>
             System.Text.Json.JsonDocument.Parse(a.Command).RootElement.GetProperty("do").GetString()!);
         public int Presses => Asked.OfType<BookingNext.Press>().Count();
@@ -348,12 +348,97 @@ public sealed class BookingStepsTests
     }
 
     [Fact]
-    public void With_the_press_used_the_steps_only_watch()
+    public void A_look_with_an_open_press_only_watches()
     {
-        var d = new Driver(pressed: true).Show(Routes, List, 10).Show(Form, Filled(Values()) with { Aircraft = "" }, 10);
-        Assert.Equal((BookingAt.CantTell, 0), (d.At, d.Asked.Count));
+        var d = new Driver(lookOnly: true).Show(Routes, List, 10).Show(Form, Filled(Values()) with { Aircraft = "" }, 10);
+        Assert.Equal((new BookingStep(BookingAt.CantTell) { Looked = true }, 0), (d.Steps.Step, d.Asked.Count));
         d.Show(Booking, Blank with { From = "XEXA", To = "XEXB" }, 1);
         Assert.Equal(BookingAt.Booked, d.At);
+    }
+
+    /// <summary>The sign of an open booking does not say whose it is, and does not hide this flight's own.</summary>
+    [Fact]
+    public void A_look_takes_only_a_booking_page_with_both_codes_for_the_booking()
+    {
+        var d = new Driver(lookOnly: true).Show(Routes, List with { AdditionalBooking = true }, 2);
+        Assert.Equal(BookingAt.Opening, d.At);
+        d.Show(Routes, List with { AdditionalBooking = true }, 2);
+        Assert.Equal(BookingAt.AlreadyBooked, d.At);
+        foreach (var (from, to) in new (string?, string?)[] { (null, null), ("XEXA", null), (null, "XEXB"), ("", ""), ("XEXA", "XEXC"), ("XEXB", "XEXA") })
+            d.Show(Booking, Blank with { From = from, To = to }, 5);
+        // The sign stays said once, also where it is gone: the plan is read once for it.
+        d.Show(Routes, List, 10);
+        Assert.Equal((BookingAt.AlreadyBooked, 0), (d.At, d.Asked.Count));
+        d.Show(Booking, Blank with { From = "XEXA", To = "XEXB" }, 1);
+        Assert.Equal("900", Assert.IsType<BookingNext.Finished>(Assert.Single(d.Asked)).Number);
+    }
+
+    /// <summary>A1-R4: what stands in the way of a look is said, and the look goes on after it.</summary>
+    [Fact]
+    public void A_look_signed_out_says_so_and_goes_on_after_the_sign_in()
+    {
+        var d = new Driver(lookOnly: true).Show("https://vamsys.io/login", Blank with { SignIn = true }, 30);
+        Assert.Equal((BookingAt.SignedOut, 0), (d.At, d.Asked.Count));
+        d.Show("https://airline.example/two-factor-challenge", Blank, 20);
+        Assert.Equal((BookingAt.SignedOut, 0), (d.At, d.Asked.Count));
+        d.Show(Base + "home", Blank, 8);
+        Assert.IsType<BookingNext.Reopen>(Assert.Single(d.Asked));
+        d.Show("https://airline.example/select", Blank, 5);
+        Assert.Equal(BookingAt.ChooseAirline, d.At);
+        d.Show(Routes, List with { Robot = true }, 8);
+        Assert.Equal(BookingAt.RobotCheck, d.At);
+        d.Show(Routes, List, 1);
+        Assert.Equal(BookingAt.Finding, d.At);
+        d.Show(Routes, List);
+        Assert.Equal((new BookingStep(BookingAt.CantTell) { Looked = true }, 1), (d.Steps.Step, d.Asked.Count));
+        // The pilot goes on looking in that window: what the look read stays said.
+        d.Show(Base + "home", Blank, 30).Show(Routes, Blank, 30);
+        Assert.Equal(new BookingStep(BookingAt.CantTell) { Looked = true }, d.Steps.Step);
+    }
+
+    [Theory]
+    [InlineData("unread", BookingAt.ListUnread)]
+    [InlineData("other", BookingAt.PageChanged)]
+    [InlineData("loading", BookingAt.NoAnswer)]
+    [InlineData("changed", BookingAt.OtherAirline)]
+    public void A_look_that_could_not_be_made_is_not_taken_for_no_booking(string page, BookingAt at)
+    {
+        var d = new Driver(lookOnly: true);
+        if (page == "unread") d.Show(Routes, Blank, 12);
+        else if (page == "other") d.Show(Base + "overview", Blank, 12);
+        else if (page == "loading") d.Show(Routes, Blank with { Ready = false }, 62);
+        else d.Show(Base + "changed", Blank with { Changed = true }, 1).Show(Routes, List, 10);
+        Assert.Equal((at, false, 0), (d.At, d.Steps.Step.Looked, d.Asked.Count));
+    }
+
+    /// <summary>A1-R5: whatever a page shows, a look acts on none and asks for no press.</summary>
+    [Fact]
+    public void A_look_acts_on_no_page()
+    {
+        var v = Values();
+        BookingLook[] looks = [Blank, List, Filled(v), List with { Matches = 0, More = true }, List with { PageSizeOffered = true }, List with { Matches = 3 }, List with { Departures = ["XEXC"] },
+            Filled(v) with { Aircraft = null }, Filled(v) with { Network = "Another", Time = "09:00" }, Filled(v) with { Messages = ["No."] }, List with { AdditionalBooking = true }];
+        foreach (var address in new[] { Routes, Form, Booking, Base + "home", "https://airline.example/select" })
+            foreach (var look in looks)
+            {
+                var d = new Driver(v, lookOnly: true).Show(address, look, 40);
+                Assert.Equal((0, 0), (d.Acts.Count(), d.Presses));
+                d.Show(Form, Filled(v), 40).Show(Routes, List, 40).Show(Form, Filled(v), 40);
+                Assert.Equal((0, 0), (d.Acts.Count(), d.Presses));
+            }
+    }
+
+    /// <summary>Only the job that was to press can say that it did not.</summary>
+    [Fact]
+    public void Only_a_press_that_was_not_clicked_is_said_not_to_be_made()
+    {
+        foreach (var (clicked, notMade) in new (bool?, bool)[] { (true, false), (null, false), (false, true) })
+        {
+            var d = new Driver().Show(Form, Filled(Values()), 6);
+            Assert.Null(d.Steps.Step.NotMade);
+            d.Press(clicked);
+            Assert.Equal(notMade, d.Steps.Step.NotMade is not null);
+        }
     }
 
     [Fact]
