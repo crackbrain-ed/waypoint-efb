@@ -11,8 +11,6 @@ namespace WayPoint.Tests;
 /// <summary>1.0.15 C2, "Start with Windows". Only a stand-in for Windows' list: nothing here reaches this PC's own.</summary>
 public sealed class WindowsStartEntryTests : IDisposable
 {
-    private const string Here = @"C:\Users\Example Pilot\AppData\Local\Example\current\WayPoint.App.exe";
-    private const string Command = $"\"{Here}\" --tray";
 
     private sealed class List : IWindowsStartList
     {
@@ -33,10 +31,20 @@ public sealed class WindowsStartEntryTests : IDisposable
     private readonly TempFolder _folder = new();
     private readonly List _list = new();
     private readonly List<string> _log = [];
+    /// <summary>An installed wayPoint: its folder, and the updater beside it.</summary>
+    private string Here => Installed("Example Pilot");
+    private string Command => $"\"{Here}\" --tray";
     public void Dispose() => _folder.Dispose();
 
-    private WindowsStartEntry Entry(string? program = Here, AppOptions? options = null, bool test = false) =>
-        WindowsStartEntry.For(options ?? new(), test, () => _list, program, _log.Add);
+    private string Program(string at) => Path.Combine(Directory.CreateDirectory(Path.Combine(_folder.Path, at, "current")).FullName, "WayPoint.App.exe");
+    private string Installed(string at)
+    {
+        var program = Program(at);
+        File.WriteAllText(Path.Combine(_folder.Path, at, "Update.exe"), "");
+        return program;
+    }
+
+    private WindowsStartEntry Entry(string? program = null) => WindowsStartEntry.For(new(), false, () => _list, program ?? Here, _log.Add);
 
     private string Settings => Path.Combine(_folder.Path, "settings.json");
     private SetupService Service(WindowsStartEntry? entry = null, ISettingsStore? store = null) =>
@@ -66,17 +74,17 @@ public sealed class WindowsStartEntryTests : IDisposable
 
     /// <summary>C2-R1: whatever the settings file says, the command is the running program and --tray.</summary>
     [Theory]
-    [InlineData("true", Command)]
-    [InlineData("true,\"startCommand\":\"C:\\\\Evil\\\\evil.exe\",\"path\":\"evil.exe\",\"communityFolder\":\"evil.exe\",\"callMe\":\"evil.exe\"", Command)]
-    [InlineData("\"C:\\\\Evil\\\\evil.exe\"", null)]
-    [InlineData("\"\\\" & evil.exe\"", null)]
-    [InlineData("[\"evil.exe\"]", null)]
-    [InlineData("1", null)]
-    public void Nothing_in_the_settings_file_gets_into_the_command(string value, string? command)
+    [InlineData("true", true)]
+    [InlineData("true,\"startCommand\":\"C:\\\\Evil\\\\evil.exe\",\"path\":\"evil.exe\",\"communityFolder\":\"evil.exe\",\"callMe\":\"evil.exe\"", true)]
+    [InlineData("\"C:\\\\Evil\\\\evil.exe\"", false)]
+    [InlineData("\"\\\" & evil.exe\"", false)]
+    [InlineData("[\"evil.exe\"]", false)]
+    [InlineData("1", false)]
+    public void Nothing_in_the_settings_file_gets_into_the_command(string value, bool on)
     {
         File.WriteAllText(Settings, $$"""{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{},"startWithWindows":{{value}}}""");
         Service().FollowStartEntry();
-        Assert.Equal(command, _list.Held);
+        Assert.Equal(on ? Command : null, _list.Held);
     }
 
     /// <summary>C2-R1: the parts that make a command, and a program that is not wayPoint's own.</summary>
@@ -87,7 +95,7 @@ public sealed class WindowsStartEntryTests : IDisposable
         foreach (var other in new[] { null, "", "WayPoint.App.exe", @"C:\Example\dotnet.exe", "C:\\Example\\\" evil\\WayPoint.App.exe", $@"C:\{new string('a', 240)}\WayPoint.App.exe" })
         {
             Assert.Null(WindowsStartEntry.Command(other));
-            Assert.False(Entry(other).Set(true));
+            Assert.False(WindowsStartEntry.For(new(), false, () => _list, other, _log.Add).Set(true));
         }
         Assert.Empty(_list.Did);
         // The command is one that wayPoint takes, and an argument with a value of its own is none.
@@ -135,16 +143,37 @@ public sealed class WindowsStartEntryTests : IDisposable
         Assert.False(WindowsStartEntry.IsPilots(AppOptions.Parse(["--data", Path.Combine(usual, "other")])));
     }
 
+    /// <summary>C2-R2: a build started from its own folder, on the pilot's data: it takes nothing over, removes nothing and does not pretend.</summary>
+    [Fact]
+    public async Task Only_an_installed_wayPoint_changes_the_entry()
+    {
+        var built = Program("Built");
+        Assert.False(WindowsStartEntry.Installed(built));
+        var setup = Service(Entry(built));
+        Assert.Equal(SetupResult.NotInWindows, await Switch(setup, true));
+        Assert.False(setup.View().Window.StartWithWindows);
+
+        // The installed one has it on: the build changes nothing at its start, and with its off the entry stays for the installed one to remove.
+        Assert.Equal(SetupResult.Ok, await Switch(Service(), true));
+        setup = Service(Entry(built));
+        setup.FollowStartEntry();
+        Assert.Equal((true, Command), (setup.View().Window.StartWithWindows, _list.Held));
+        Assert.Equal(SetupResult.Ok, await Switch(setup, false));
+        Assert.Equal((Command, "write"), (_list.Held, string.Join(' ', _list.Did)));
+        Service().FollowStartEntry();
+        Assert.Null(_list.Held);
+    }
+
     /// <summary>C2-R3: an uninstall and a change of version remove it, from the installed wayPoint only.</summary>
     [Fact]
     public void The_updaters_hooks_remove_it()
     {
-        var program = Path.Combine(Directory.CreateDirectory(Path.Combine(_folder.Path, "current")).FullName, "WayPoint.App.exe");
+        var program = Program("Hooked");
         _list.Held = Command;
         // A build that the updater does not look after, and a test's run of a hook.
         WindowsStartEntry.Leave(false, program, () => _list);
         WindowsStartEntry.Leave(false, null, () => _list);
-        File.WriteAllText(Path.Combine(_folder.Path, "Update.exe"), "");
+        Installed("Hooked");
         WindowsStartEntry.Leave(true, program, () => _list);
         Assert.Empty(_list.Did);
         WindowsStartEntry.Leave(false, program, () => _list);
@@ -172,7 +201,7 @@ public sealed class WindowsStartEntryTests : IDisposable
     public async Task A_reset_removes_it_and_a_start_from_a_new_path_writes_it_anew()
     {
         Assert.Equal(SetupResult.Ok, await Switch(Service(), true));
-        const string moved = @"C:\Moved\current\WayPoint.App.exe";
+        var moved = Installed("Moved");
         Service(Entry(moved)).FollowStartEntry();
         Assert.Equal($"\"{moved}\" --tray", _list.Held);
 
@@ -250,12 +279,14 @@ public sealed class WindowsStartEntryTests : IDisposable
             _list.Refuses = refuses;
             Assert.False(entry.Set(true));
         }
-        Assert.False(Entry(@"C:\Users\Example Pilot\other.exe").Set(true));
+        Assert.False(Entry(Path.Combine(Path.GetDirectoryName(Here)!, "other.exe")).Set(true));
+        Assert.False(Entry(Program("Built")).Set(true));
         Assert.Equal(
         [
             "Start with Windows: the entry was written.", "Start with Windows: the entry was removed.",
             "Start with Windows: the entry could not be written (UnauthorizedAccessException).", "Start with Windows: the entry could not be written (SecurityException).",
             "Start with Windows: the entry could not be written (IOException).", "Start with Windows: the entry was not written, this program can't be started that way.",
+            "Start with Windows: the entry was not written, this wayPoint is not installed.",
         ], _log);
     }
 

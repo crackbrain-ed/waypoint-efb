@@ -672,11 +672,16 @@ public sealed class WiringTests : IDisposable
         // Windows' start list.
         Only(@"CreateSubKey|SetValue\(", "WindowsToasts.cs", "WindowsStartEntry.cs");
         Only(@"CurrentVersion\\Run\b", "WindowsStartEntry.cs");
-        Only(@"new WindowsStartList\b", "Program.cs");
+        Only(@"\bWindowsStartList\b", "WindowsStartEntry.cs", "Program.cs");
+        Assert.Equal(3, Regex.Matches(Sources().Single(f => f.Name == "Program.cs").Text, @"\(\) => new WindowsStartList\(\)").Count);
+        Assert.Equal(3, Regex.Matches(Sources().Single(f => f.Name == "Program.cs").Text, @"\bWindowsStartList\b").Count);
         var start = Sources().Single(f => f.Name == "WindowsStartEntry.cs").Text;
         Assert.Contains(@"private const string Key = @""Software\Microsoft\Windows\CurrentVersion\Run"", Name = ""wayPoint"";", start);
         Assert.Equal(["Registry.CurrentUser.OpenSubKey(Key, writable: false)", "Registry.CurrentUser.CreateSubKey(Key)", "Registry.CurrentUser.OpenSubKey(Key, writable: true)"],
             Regex.Matches(start, @"Registry\.\w+\.\w+\([^)]*\)").Select(m => m.Value));
+        // No other way to a key: through a base key, a sub key or a second name of the class.
+        Assert.Equal(["OpenSubKey", "CreateSubKey", "OpenSubKey"], Regex.Matches(start, @"\b(OpenSubKey|CreateSubKey|OpenBaseKey|OpenRemoteBaseKey)\b").Select(m => m.Value));
+        Assert.Equal(3, Regex.Matches(start, @"\bRegistry\.").Count);
         Assert.Equal(["SetValue(Name, command, RegistryValueKind.String)", "DeleteValue(Name, throwOnMissingValue: false)"],
             Regex.Matches(start, @"(Set|Delete)Value\([^)]*\)").Select(m => m.Value));
         var toasts = Sources().Single(f => f.Name == "WindowsToasts.cs").Text;

@@ -39,8 +39,8 @@ internal sealed class WindowsStartList : IWindowsStartList
 
 /// <summary>
 /// "Start with Windows". What is written is this program's own path and <see cref="AppOptions.TraySwitch"/>, and nothing that a
-/// setting or an argument says. Only the pilot's own wayPoint has the list: any other run leaves it alone. No path is logged,
-/// it may hold the Windows user name.
+/// setting or an argument says. Only the pilot's own run has the list, and only an installed wayPoint changes it: any other leaves
+/// it alone. No path is logged, it may hold the Windows user name.
 /// </summary>
 internal sealed class WindowsStartEntry
 {
@@ -51,15 +51,21 @@ internal sealed class WindowsStartEntry
 
     private readonly IWindowsStartList? _list;
     private readonly string? _command;
+    private readonly bool _installed;
     private readonly Action<string> _log;
 
-    private WindowsStartEntry(IWindowsStartList? list, string? command, Action<string> log) => (_list, _command, _log) = (list, command, log);
+    private WindowsStartEntry(IWindowsStartList? list, string? program, Action<string> log) =>
+        (_list, _command, _installed, _log) = (list, Command(program), Installed(program), log);
 
     /// <param name="test">A test run, by <see cref="UnseenWindows.Test"/>.</param>
     /// <param name="list">Makes the list; never asked for a run that is not the pilot's own.</param>
     /// <param name="program">The running program's path. An update keeps it: the updater changes what is in its folder.</param>
     public static WindowsStartEntry For(AppOptions options, bool test, Func<IWindowsStartList> list, string? program, Action<string> log) =>
-        new(!test && IsPilots(options) ? list() : null, Command(program), log);
+        new(!test && IsPilots(options) ? list() : null, program, log);
+
+    /// <summary>The updater stands beside the program's folder, as in an install and in the portable zip. A build started from its own folder has none.</summary>
+    internal static bool Installed(string? program) =>
+        Path.GetDirectoryName(Path.GetDirectoryName(program)) is { } root && File.Exists(Path.Combine(root, "Update.exe"));
 
     /// <summary>The real sim and the usual data folder: no replay, no example flight and no folder of its own.</summary>
     internal static bool IsPilots(AppOptions options) => options is { Sim: SimSourceKind.Real, Fixture: null }
@@ -72,11 +78,17 @@ internal sealed class WindowsStartEntry
 
     /// <summary>
     /// Writes the value where it is missing or differs, or removes it. False: Windows did not take it. A run that is not the
-    /// pilot's own changes nothing and says yes.
+    /// pilot's own changes nothing and says yes. One that is not installed changes nothing either: it can't switch this on, and what
+    /// it switches off the installed wayPoint removes at its next start.
     /// </summary>
     public bool Set(bool on)
     {
         if (_list is null) return true;
+        if (!_installed)
+        {
+            if (on) _log("Start with Windows: the entry was not written, this wayPoint is not installed.");
+            return !on;
+        }
         if (on && _command is null)
         {
             _log("Start with Windows: the entry was not written, this program can't be started that way.");
@@ -100,11 +112,6 @@ internal sealed class WindowsStartEntry
     /// <summary>
     /// For the updater's hooks, which have no options and no log: an uninstall, and a change of version. The next start of a
     /// wayPoint that knows the switch writes the value again; one that doesn't know <see cref="AppOptions.TraySwitch"/> would fail on it.
-    /// Only a wayPoint that the updater looks after has hooks: a build started with their arguments by hand removes nothing.
     /// </summary>
-    public static void Leave(bool test, string? program, Func<IWindowsStartList> list)
-    {
-        if (Path.GetDirectoryName(Path.GetDirectoryName(program)) is not { } root || !File.Exists(Path.Combine(root, "Update.exe"))) return;
-        For(new(), test, list, null, _ => { }).Set(false);
-    }
+    public static void Leave(bool test, string? program, Func<IWindowsStartList> list) => For(new(), test, list, program, _ => { }).Set(false);
 }
