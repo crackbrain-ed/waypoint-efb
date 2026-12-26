@@ -11,7 +11,7 @@ import { G_METHOD, GOOD, landingSay, limitSay, touchOf, type Touch } from './ins
 export const newestOf = (s: Snapshot): string | undefined => live.recent(s)?.[0]?.id;
 
 /** Said of the whole Logbook, on each of its tabs. */
-export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: 'Try again', none: 'No flights yet. Start one.', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
+export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: 'Read again', none: 'Start a flight', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
 /** The names of the tabs, in their order. */
 export const tabNames = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' } as const;
 

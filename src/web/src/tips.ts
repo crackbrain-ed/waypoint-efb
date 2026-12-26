@@ -1,5 +1,4 @@
-// The place lines and tips and the settings of the notifications, word for word, apart from the example
-// aircraft in "wayPoint needs you" (the guide names the frames' example, which sources never do). tips.test.ts checks them.
+// The place lines and tips and the settings of the notifications, word for word.
 
 import { OFF_NETWORK } from './oldNames.ts';
 import type { FlightKind } from './viewModel.ts';
@@ -11,7 +10,7 @@ export const places: Record<PlaceId, { name: string; line: string }> = {
   fly: { name: 'Fly', line: 'Choose how you fly, pick the flight, press Dispatch.' },
   flows: { name: 'Flows', line: 'What wayPoint does for this kind of flight, in order.' },
   logbook: { name: 'Logbook', line: 'Every flight you flew, and what they show over time.' },
-  settings: { name: 'Settings', line: 'Accounts, plugins, look, window, notifications, phone and reset.' },
+  settings: { name: 'Settings', line: 'Look, accounts, plugins, window, notifications, phone, logbook and reset.' },
 };
 
 /** Fly's line for each kind of flight. */
@@ -29,13 +28,13 @@ export const tips = {
   apps: "Change sets when the app starts. Locate points wayPoint at an app the scan didn't find.",
   countdown: 'Counts down to the plan\'s off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.',
   import: "wayPoint reads your past sessions from VATSIM's public data for your VATSIM ID. They are marked Imported and never used for landing or fuel notes.",
-  tablet: 'If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.',
+  tablet: 'A phone or tablet asks for the PIN before it shows anything.',
   pin: 'The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.',
 } as const;
 
 /** Settings › Notifications. */
 export const noteSettings = [
-  { key: 'needsYou', title: 'wayPoint needs you', help: 'Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.' },
+  { key: 'needsYou', title: 'wayPoint needs you', help: "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it." },
   { key: 'countdown', title: 'Countdown starting', help: 'Before wayPoint connects or starts something by itself. Stop is on the notification.' },
   { key: 'flightDone', title: 'Flight done', help: 'The report was sent through Pegasus, with the landing rate and the flight time.' },
   { key: 'updates', title: 'Updates', help: 'A newer wayPoint is out.' },

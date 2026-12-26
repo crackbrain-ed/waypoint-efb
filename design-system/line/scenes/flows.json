@@ -180,14 +180,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -240,14 +240,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -310,14 +310,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -339,14 +339,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -659,14 +659,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -719,14 +719,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -789,14 +789,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -818,14 +818,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -1137,14 +1137,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -1197,14 +1197,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -1267,14 +1267,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -1296,14 +1296,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -1616,14 +1616,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -1676,14 +1676,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -1746,14 +1746,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -1775,14 +1775,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -2102,14 +2102,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -2162,14 +2162,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -2232,14 +2232,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -2261,14 +2261,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -2591,14 +2591,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -2651,14 +2651,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -2721,14 +2721,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -2750,14 +2750,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -3063,14 +3063,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3123,14 +3123,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -3193,14 +3193,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -3224,14 +3224,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -3465,21 +3465,7 @@
      "says": [
       "You press Generate in the planner."
      ],
-     "rows": [
-      {
-       "key": "flow-plan-account",
-       "label": "Account",
-       "control": {
-        "kind": "button",
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "plans"
-        },
-        "text": "Not set up",
-        "name": "Not set up: Example Plans"
-       }
-      }
-     ],
+     "rows": [],
      "state": {
       "text": "Not set up",
       "tone": "caution"
@@ -3514,14 +3500,22 @@
         "args": {
          "plugin": "live"
         },
-        "text": "Not signed in",
-        "name": "Not signed in: ExNet"
+        "text": "Sign in",
+        "name": "Sign in: ExNet"
        }
       }
      ],
      "state": {
       "text": "Not signed in",
       "tone": "caution"
+     },
+     "fix": {
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "live"
+      },
+      "text": "Sign in",
+      "name": "Sign in: ExNet"
      },
      "does": true
     },
@@ -3548,14 +3542,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3621,14 +3615,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -3691,14 +3685,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -3733,14 +3727,14 @@
         },
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -3920,14 +3914,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3980,14 +3974,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -4050,14 +4044,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -4308,14 +4302,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -4360,14 +4354,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -4386,14 +4380,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }

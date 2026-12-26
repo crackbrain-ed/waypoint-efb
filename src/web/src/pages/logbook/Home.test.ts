@@ -100,7 +100,7 @@ test('risk 5: imported flights alone show their hours, the panel and the start b
   assert.equal(page.all('[data-v="hist.in"]').length, 1);
   assert.equal(page.all('[data-v="log.imported"] li').length, 4);
   assert.equal(page.all('[data-v="ins.g"], [data-v="ins.first"], .wl-page-insights__last').length, 0);
-  page.click(page.button('No flights yet. Start one.'));
+  page.click(page.button('Start a flight'));
   await settle();
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
   end();
@@ -116,7 +116,7 @@ test('risk 6: a hard landing has its word, and no tone or word of a fault', asyn
 
 test('the first page: the sentence, one filled button, what comes when, and the offer of the history', async () => {
   const { page, end } = await open(loadInsights('none'));
-  assert.match(text(page, 'ins.first'), /Nothing here yet, and that is fine.*No flights yet\. Start one\.$/);
+  assert.match(text(page, 'ins.first'), /Nothing here yet, and that is fine.*Start a flight$/);
   assert.deepEqual(page.all('.wl-page-insights__coming').map((e) => e.lastChild!.textContent), ['After your first flight', 'After 5 flights', 'After 20 flights']);
   assert.equal(page.all('[data-v="hist.offer"]').length, 1);
   assert.equal(page.all('.wl-page-insights__last').length, 0);

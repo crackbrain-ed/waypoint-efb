@@ -27,7 +27,7 @@
   { "says": "Connect {airline} to see your airline's events.", "reads": "Connect vAMSYS to see your airline's events." },
   { "says": "wayPoint reads your airline's events once Book for me in {airline} is on.", "reads": "wayPoint reads your airline's events once Book for me in vAMSYS is on.", "names": [ "Book for me" ] },
   { "says": "{airline} is read again after this flight.", "reads": "vAMSYS is read again after this flight." },
-  "Couldn't read again: {why} Showing what was read {when}.",
+  "Couldn't read again: {why}",
   "Plugin off.",
   "Focus airport",
   "Tour",

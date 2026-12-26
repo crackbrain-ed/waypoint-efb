@@ -2032,8 +2032,8 @@
    },
    "previewed": false,
    "dialog": {
-    "title": "Remove the imported history",
-    "body": "It takes out all 4 imported sessions and nothing else.",
+    "title": "Remove the imported history?",
+    "body": "It takes out the 3 imported sessions. Flights wayPoint recorded stay.",
     "keep": "Keep it",
     "remove": "Remove the imported history"
    }
@@ -3215,7 +3215,7 @@
   "none": {
    "landings": null,
    "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
-   "start": "No flights yet. Start one.",
+   "start": "Start a flight",
    "offer": {
     "title": "Start with the flying you have already done",
     "body": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. Nothing is kept until you bring it in.",
@@ -3229,7 +3229,7 @@
   },
   "imported": {
    "landings": null,
-   "start": "No flights yet. Start one.",
+   "start": "Start a flight",
    "imported": {
     "name": "Flights, imported",
     "rows": [
@@ -3344,7 +3344,7 @@
    "unread": {
     "says": "Couldn't read your flights.",
     "why": "The logbook file can't be opened.",
-    "again": "Try again"
+    "again": "Read again"
    }
   }
  }

@@ -956,32 +956,11 @@
    "title": "A PIN",
    "says": "Only if you want wayPoint on a phone or tablet.",
    "under": [
-    "With a PIN, wayPoint asks for it when it starts and after it locks."
+    "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks.",
+    "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray."
    ]
   },
-  "rows": [
-   {
-    "key": "first-pin-where",
-    "label": "",
-    "steps": {
-     "press": {
-      "press": "acct.where",
-      "args": {
-       "key": "first-pin-where"
-      },
-      "text": "Where do I find it?",
-      "name": "Where do I find it? PIN",
-      "opens": false
-     },
-     "list": [
-      "You set the PIN here: 4 to 8 digits.",
-      "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks."
-     ],
-     "cant": "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.",
-     "link": null
-    }
-   }
-  ],
+  "rows": [],
   "press": "first.done",
   "skip": "first.done",
   "pins": true

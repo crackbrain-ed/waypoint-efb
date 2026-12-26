@@ -22,7 +22,7 @@ import flows from '../../../../../../design-system/line/scenes/flows.json';
  * network, `device` on a phone. pages/flows/flowsScene.test.ts holds the data to the page.
  */
 type App = Omit<ListedApp, 'link' | 'more' | 'open'> & { says: string[]; rows: Setting[]; link?: SettingPress };
-type Step = Omit<ListedStep, 'link' | 'open' | 'children'> & { says: string[]; rows: Setting[]; apps?: App[]; link?: SettingPress };
+type Step = Omit<ListedStep, 'link' | 'open' | 'children'> & { says: string[]; rows: Setting[]; apps?: App[]; link?: SettingPress; fix?: SettingPress };
 interface Drawn {
   title: string; about?: string; places: Place[]; place: 'pc' | 'device'; header: HeaderProps;
   head: { ways: SelectOption[]; way: string; nets: [Option, Option] | null; net: string };
@@ -67,8 +67,8 @@ export default function Scene({ view = 'line' }: { view?: string }) {
           </div>
           <div data-v="flows.step">
             <StepList press={{ open: 'flows.step.open', on: 'flows.switch' }} controlName={(name) => `Let wayPoint do it: ${name}`} onOpen={none} onSwitch={none}
-              steps={flow.steps.map(({ says, rows: own, apps: list, link: to, ...s }) => ({
-                ...s, open: step === s.id, link: link(to), shut: list && place === 'pc' && <div className="wl-page-flows__adds wl-page-flows__adds--shut">{add}</div>,
+              steps={flow.steps.map(({ says, rows: own, apps: list, link: to, fix, ...s }) => ({
+                ...s, open: step === s.id, link: link(to), shut: fix ? <Button kind="link" start press={fix.press} name={fix.name} onPress={none}>{fix.text}</Button> : list && place === 'pc' && <div className="wl-page-flows__adds wl-page-flows__adds--shut">{add}</div>,
                 children: (
                   <div className="wl-page-flows__open" data-v="flows.options">
                     {texts(list ? [] : says)}{list && apps(list)}

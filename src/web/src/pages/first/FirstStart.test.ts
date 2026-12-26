@@ -454,10 +454,10 @@ test('risk 4: the name goes only to its own route and is kept nowhere in the bro
   end();
 });
 
-test('"Where do I find it?" stands at a new PIN on the PC, as it does today, and nowhere else at that question', async () => {
-  const { page, press, end } = await openView(firstViews.pin);
+test('V1e: there is nothing to find for a new PIN: where it is asked and the way on without it stand there, on the PC alone', async () => {
+  const { page, end } = await openView(firstViews.pin);
   assert.ok(!page.text('.wl-page-first').includes('asked only by phones'));
-  await press(page.find('[data-press="acct.where"]'));
+  assert.equal(page.all('[data-press="acct.where"]').length, 0);
   assert.match(page.text('.wl-page-first'), /It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks\./);
   assert.match(page.text('.wl-page-first'), /Forgot it\? Choose Remove PIN at wayPoint's icon in the Windows tray\./);
   end();
@@ -467,6 +467,7 @@ test('"Where do I find it?" stands at a new PIN on the PC, as it does today, and
   on.end();
   const phone = await openView(() => ({ ...firstViews.device(), at: 'pin' }));
   assert.equal(phone.page.all('[data-press="acct.where"]').length, 0);
+  assert.doesNotMatch(phone.page.text('.wl-page-first'), /Forgot it/);
   phone.end();
 });
 

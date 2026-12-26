@@ -124,6 +124,9 @@ test('risk 1: what was brought in names the part that counts elsewhere, and only
   assert.match(of({}, '2026-01-12T09:00:00+00:00')[0], /^Brought in on 10 Jan at 09:00Z\./);
   assert.deepEqual(of({ alsoRecorded: 1, noRoute: 2 }).slice(1), ['1 more is a flight wayPoint recorded; it counts there, once.', '2 sessions have no filing, so no route. They count for hours and days, not for airports.']);
   assert.equal(of({ alsoRecorded: 3, noRoute: 1 })[1], '3 more are flights wayPoint recorded; they count there, once.');
-  // The question counts those too: they go as well.
-  assert.equal(removal.body({ ...imported!, sessions: 4, alsoRecorded: 1 }), 'It takes out all 5 imported sessions and nothing else.');
+  // V1e: the question has the figure of the page, and says what stays.
+  const asks = (sessions: number) => removal.body({ ...imported!, sessions, alsoRecorded: 1 });
+  assert.deepEqual([4, 1, 0].map(asks), ['the 4 imported sessions', 'the imported session', 'what was imported'].map((what) => `It takes out ${what}. Flights wayPoint recorded stay.`));
+  assert.equal(broughtIn({ ...imported!, sessions: 4, alsoRecorded: 1 }, now, null).facts[0].figure, '4');
+  assert.equal(removal.title, `${removal.ask}?`);
 });

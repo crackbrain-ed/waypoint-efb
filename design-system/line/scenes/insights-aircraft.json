@@ -41,7 +41,7 @@
   }
  },
  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
- "start": "No flights yet. Start one.",
+ "start": "Start a flight",
  "files": {
   "XTWN": "generic-narrowbody.svg",
   "XPRP": "generic-narrowbody.svg",

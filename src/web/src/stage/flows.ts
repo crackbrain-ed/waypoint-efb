@@ -60,6 +60,8 @@ export interface FlowStep {
   still?: boolean;
   word?: string;
   link?: RowPress;
+  /** What puts it right, beside its switch: under its line while it is shut. Open, its rows have it. */
+  fix?: RowPress;
   says: string[];
   apps?: FlowApp[];
   rows: SettingRow[];
@@ -199,11 +201,13 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
     };
   }
   // The three services: an account each.
-  const session = id === 'file' && !live.files(s) ? undefined : live.sessions(s)?.[line.id as keyof NonNullable<Snapshot['sessions']>], none = line.state === 'notSetUp';
+  const session = id === 'file' && !live.files(s) ? undefined : live.sessions(s)?.[line.id as keyof NonNullable<Snapshot['sessions']>], none = line.state === 'notSetUp', out = !none && session === 'signedOut';
   const seen = session === 'checking' && told.lost ? 'cantTell' : session, account = none ? 'Not set up' : seen ? signed[seen] : 'Saved';
-  const rows: SettingRow[] = [...toPlanner, { key: accountOf(id), label: 'Account', control: { kind: 'button', ...toAccount(line.id, account) } }];
+  // One way to the account at a time: where the line of the step leads there, its rows only say how it stands, or nothing more.
+  const signIn = toAccount(line.id, 'Sign in'), leads = none || (id === 'plan' && switchesOf(scenario).kind !== 'airline' && setup.plannerInBrowser(view));
+  const rows: SettingRow[] = [...toPlanner, ...(none ? [] : [{ key: accountOf(id), label: 'Account', ...(leads ? { state: account } : { control: { kind: 'button' as const, ...(out ? signIn : toAccount(line.id, account)) } }) }])];
   const state: Mark | undefined = none ? { text: 'Not set up', tone: 'caution' } : seen === 'signedOut' ? { text: signed.signedOut, tone: 'caution' } : seen === 'checking' || seen === 'cantTell' ? { text: signed[seen] } : undefined;
-  const drawn: FlowStep = { ...base, state, notes, rows };
+  const drawn: FlowStep = { ...base, state, notes, rows, ...(out && !leads && { fix: signIn }) };
   if (none) return { ...drawn, link: toAccount(line.id, 'Set up'), says: [ended(line.does)] };
   switch (id) {
     case 'book': {
@@ -234,7 +238,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const closes = (id: string, name: string): SettingRow[] => {
     const tick = !tablet && closing.on ? closing.tools.find((t) => t.id === id) : undefined;
-    return tick ? [{ key: `app-${id}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.startTool.close', args: { id }, name: `Close ${name} after the flight`, on: tick.close } }] : [];
+    return tick ? [{ key: `app-${id}-close`, label: 'Close it when MSFS closes', control: { kind: 'switch', press: 'flows.startTool.close', args: { id }, name: `Close ${name} when MSFS closes`, on: tick.close } }] : [];
   };
   /** What wayPoint starts and closes by its own rules. It goes by these ticks also while the plugin is out, or the file is not found. */
   const ticks = (id: string, name: string): SettingRow[] => {
@@ -258,7 +262,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
       ...(missing ? locate(id, name) : []),
       ...(a.on ? [
         { key: `${at}-moment`, label: 'When it starts', wide: true, control: { kind: 'box', press: 'flows.app.moment', args: { id }, value: a.moment, hint: 'Choose', options: moments, close: 'Close', none: 'None fits' } },
-        { key: `${at}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.app.close', args: { id }, name: `Close ${name} after the flight`, on: a.close } },
+        { key: `${at}-close`, label: 'Close it when MSFS closes', control: { kind: 'switch', press: 'flows.app.close', args: { id }, name: `Close ${name} when MSFS closes`, on: a.close } },
         ...(a.options !== undefined ? [{ key: `${at}-options`, label: 'Start options', wide: true,
           note: `Words this app needs after its name. Most apps need none. Example: ${OPTIONS_EXAMPLE.app}'s ${OPTIONS_EXAMPLE.file} needs ${OPTIONS_EXAMPLE.needs} here, and starts before MSFS.`,
           control: { kind: 'field', press: 'flows.app.options', args: { id }, type: 'text', value: a.options, text: 'Save', name: `Save: start options of ${name}`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),

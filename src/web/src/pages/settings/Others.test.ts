@@ -313,7 +313,7 @@ test('risk 5: Erase everything needs the word and the second press; a refusal st
   act(() => answer('Erase everything').click());
   await sent.pop()!.answer({ restarting: true, copy: null });
   await tick();
-  assert.match(dialog().textContent!, /wayPoint is restarting into its first-run setup/);
+  assert.match(dialog().textContent!, /wayPoint is restarting and opens its first start/);
   assert.ok(answer('Keep everything').disabled);
   end();
 });

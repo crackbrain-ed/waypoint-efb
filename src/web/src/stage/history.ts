@@ -54,7 +54,7 @@ function readOf(now: HistoryState): ReadStep | null {
     lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
-  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Try again' } };
+  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Read again' } };
   return null;
 }
 
@@ -90,8 +90,8 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
   };
 }
 
-/** The question before the history is taken out. It names how much: the sessions, also those wayPoint recorded too. */
+/** The question before the history is taken out. It names the sessions that the page counts as imported; one wayPoint recorded too stays as its flight. */
 export const removal = {
-  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history',
-  body: ({ sessions, alsoRecorded }: ImportedView) => `It takes out all ${plural(sessions + alsoRecorded, 'imported session')} and nothing else.`,
+  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history?',
+  body: ({ sessions }: ImportedView) => `It takes out ${sessions === 0 ? 'what was imported' : sessions === 1 ? 'the imported session' : `the ${sessions} imported sessions`}. Flights wayPoint recorded stay.`,
 };

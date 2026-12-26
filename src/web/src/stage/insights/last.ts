@@ -112,7 +112,7 @@ export function lastFlight(view: Insights): LastFlight | null {
 
 /** Before the first flight: what the scores will show, and what comes when. */
 export const firstPage = {
-  scores: { title: 'Your scores', none: 'No flights yet. Fly once and your landing, your approach and your flight against the plan show up here.' },
+  scores: { title: 'Your scores', none: 'Fly once and your landing, your approach and your flight against the plan show up here.' },
   coming: { title: 'Milestones', rows: [{ name: 'First flight in your logbook', when: 'After your first flight' }, { name: 'Trends', when: 'After 5 flights' }, { name: 'Goals and your own range', when: 'After 20 flights' }] },
 };
 /** With an import and no flight of its own. */

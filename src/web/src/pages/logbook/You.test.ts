@@ -39,7 +39,7 @@ test('risk 4: imports alone show the figures, the calendar and the hours; nothin
   end();
   const none = await open(youViews.none());
   assert.deepEqual(heads(none.page), []);
-  assert.match(main(none.page), /^Nothing here yet, and that is fine\..*No flights yet\. Start one\.$/);
+  assert.match(main(none.page), /^Nothing here yet, and that is fine\..*Start a flight$/);
   none.end();
 });
 

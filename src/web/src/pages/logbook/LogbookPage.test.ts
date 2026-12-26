@@ -165,7 +165,7 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   }
   await go('Flights');
   broken = false;
-  page.click(page.button('Try again'));
+  page.click(page.button('Read again'));
   await settle();
   assert.equal(page.all('[data-v="log.unread"]').length, 0);
   assert.equal(rows(page).length, loadInsights('full').logbook.length);
@@ -230,7 +230,7 @@ test('without a line the list stands alone; no flight at all has its sentence an
   assert.match(main(page), /Nothing here yet, and that is fine/);
   assert.match(main(page), /Start with the flying you have already done/);
   assert.equal(page.all('[data-v="log.rows"], [data-v="log.trend"], [data-v="log.how"]').length, 0);
-  page.click(page.button('No flights yet. Start one.'));
+  page.click(page.button('Start a flight'));
   await settle();
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
   end();
@@ -265,7 +265,7 @@ test('risk 6: imported flights alone: their rows and the panel, no line, no figu
   assert.equal(drawn.length, 4);
   for (const row of drawn) { assert.match(row.textContent!, /Imported from VATSIM/); assert.doesNotMatch(row.textContent!, / G\b|ft\/min|Score|Not recorded/); assert.equal(row.querySelector('button'), null); }
   assert.equal(page.all('[data-v="log.trend"], [data-v="log.lead"], [data-v="log.rows"], [data-v="log.say"]').length, 0);
-  assert.match(main(page), /Your VATSIM history is in.*Brought in at 09:00Z\..*1 session has no filing, so no route\..*No flights yet\. Start one\.$/);
+  assert.match(main(page), /Your VATSIM history is in.*Brought in at 09:00Z\..*1 session has no filing, so no route\..*Start a flight$/);
   end();
 });
 
@@ -301,7 +301,7 @@ test('risk 2: it is taken out after a question that names how much, once, and th
   const recorded = rows(page).map((r) => r.textContent), { sessions, alsoRecorded } = before.imported!;
   const dialog = () => document.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]');
   page.click(page.button('Remove the imported history'));
-  assert.match(dialog()!.textContent!, new RegExp(`It takes out all ${sessions + alsoRecorded} imported sessions and nothing else\\.`));
+  assert.match(dialog()!.textContent!, new RegExp(`It takes out the ${sessions} imported sessions\\. Flights wayPoint recorded stay\\.`));
   const of = (press: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
   assert.doesNotMatch(of('hist.remove').className, /filled/);
   page.click(of('hist.keep'));
@@ -379,7 +379,7 @@ test('a refused press says why, a failed read can be tried again, and bringing i
   refused.end();
   const failed = await openLogbook(at(twenty({ imported: null }), historyAt({ state: 'failed', problem: "The network didn't answer." })));
   assert.match(main(failed.page), /The network didn't answer\./);
-  failed.page.click(failed.page.button('Try again'));
+  failed.page.click(failed.page.button('Read again'));
   await tick();
   assert.equal(failed.sent[0].url, '/api/history/read');
   failed.end();
