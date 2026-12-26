@@ -5,7 +5,7 @@ import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { calling, droppedOut } from '../../testing/stageViews.ts';
 import { twoWarnings } from '../../testing/carriedViews.ts';
-import { act, close, createElement, createRoot, document, media, render, source, type Page } from '../../testing/dom.ts';
+import { act, close, createElement, createRoot, document, media, source, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -114,14 +114,11 @@ const told: [what: string, steps: [() => Snapshot, string | null][]][] = [
 ];
 const message = () => all('.wp-toast__content, .wl-toast').map((e) => [...e.querySelectorAll('.wp-toast__title, .wp-toast__body, .wl-toast__text')].map((p) => p.textContent).join(' '))[0] ?? null;
 
-for (const [what, steps] of told) test(`risk 6: what wayPoint saw for itself is told once, as today: ${what}`, async () => {
+for (const [what, steps] of told) test(`risk 6: what wayPoint saw for itself is told once: ${what}`, async () => {
   const run = async (page: Page) => { const heard = [message()]; for (const [next] of steps.slice(1)) { page.update(next()); await tick(); heard.push(message()); } return heard; };
-  const old = render(steps[0][0]()), was = await run(old);
-  old.unmount();
   const { page, end } = await openLine(steps[0][0]()), now = await run(page);
   end();
   assert.deepEqual(now, steps.map(([, says]) => says));
-  assert.deepEqual(now, was, 'the same as on the page of today');
 });
 
 test('risk 6: an interruption drops what waited, and an ask for the sim that was put away tells nothing', async () => {

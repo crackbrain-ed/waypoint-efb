@@ -4,7 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { cleaned, checks } from '../../stage/form.ts';
 import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore, write } from '../../testing/openBefore.ts';
-import { act, close, document, pageTools, render, window } from '../../testing/dom.ts';
+import { act, close, document, pageTools, window } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -22,31 +22,27 @@ type Open = Awaited<ReturnType<typeof openBefore>>;
 const dispatch = (b: Open) => b.page.all<HTMLButtonElement>('[data-press="fly.dispatch"], [data-press="fly.missing"]')[0];
 const net = (b: Open) => b.page.all('[data-v="pre.net"] [aria-checked="true"], [data-v="pre.net"] :checked, [data-v="pre.net"] [aria-pressed="true"]').map((e) => (e.closest('label') ?? e).textContent!.trim());
 
-/** What the page of today posts for the same draft. */
-async function today(view: BeforeView) {
-  const answered = async () => structuredClone(view.lists!);
-  const page = render(structuredClone(view.snapshot), { lists: { view: answered, read: answered, aircraft: answered, show: answered, choose: answered, profiles: async () => ({ state: 'ready', listed: [{ id: 'l1', name: 'Example Twinjet, long range' }], saved: [], remembered: null, readAt: null }) as never } });
-  for (let i = 0; i < 6; i++) await tick();
-  const go = page.all<HTMLButtonElement>('button').find((b) => /^Dispatch/.test(b.textContent!.trim()));
-  assert.ok(go && !go.disabled, `today: ${page.all('main').map((m) => m.textContent).join().slice(0, 300)}`);
-  page.click(go);
-  await tick();
-  const { started } = page;
-  page.unmount();
-  return JSON.parse(JSON.stringify(started));
-}
+/** What the page before the new one posted for the same draft: read from it while it was there. */
+const twin = { from: 'XEXA', to: 'XEXB', registration: 'XX-AAA' }, planned = { ...twin, aircraftType: 'XTWN', departureTime: '10:30', callsign: 'XAMPLE1' };
+const booking = { ...twin, row: { callsign: 'XAMPLE1', departs: '10:03' }, departureAt: '2026-06-10T10:03:00.000Z' };
+const posted: Record<string, object> = {
+  vamsysVatsim: { scenario: 'vamsysVatsim', ...booking }, vamsysOffline: { scenario: 'vamsysOffline', ...booking },
+  simbriefVatsim: { scenario: 'simbriefVatsim', ...planned, keepProfile: true }, simbriefOffline: { scenario: 'simbriefOffline', ...planned, keepProfile: true },
+  justFly: { scenario: 'justFly', from: 'XEXA', to: 'XEXB' },
+  'a plan already made': { scenario: 'simbriefVatsim', ...planned, departureTime: '10:15', planId: 'p1' },
+  'a typed aircraft': { scenario: 'simbriefVatsim', ...planned, registration: 'XX-ABC', aircraftType: 'XJET', keepProfile: true },
+};
 
-test('risk 5: Dispatch posts what the page of today posts, field by field, once, for every way to fly', async () => {
+test('risk 5: Dispatch posts what the page before posted, field by field, once, for every way to fly', async () => {
   const typed = () => before('simbriefVatsim', { ...own, registration: 'XX-ABC', aircraftType: 'XJET' });
   const all: Record<string, () => BeforeView> = { ...Object.fromEntries(ways.map((w) => [w, () => whole(w)])), 'a plan already made': beforeViews.plan, 'a typed aircraft': typed };
   for (const [name, view] of Object.entries(all)) {
-    const was = await today(view()), b = await openBefore(view());
+    const b = await openBefore(view());
     assert.equal(b.said().startsWith('Ready.') || name === 'justFly', true, `${name}: ${b.said()}`);
     b.page.click(dispatch(b));
     b.page.click(dispatch(b));
     await tick();
-    assert.equal(was.length, 1, name);
-    assert.deepEqual(b.starts(), was, name);
+    assert.deepEqual(b.starts(), [posted[name]], name);
     b.end();
   }
 });

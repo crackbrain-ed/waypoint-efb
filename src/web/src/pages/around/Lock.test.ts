@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
-import { act, close, document, render, window } from '../../testing/dom.ts';
+import { act, close, document, window } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { newPin } from '../../testing/pins.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -47,18 +47,13 @@ test('risk 5: a flight that was open leaves nothing in the document once the pag
   }
 });
 
-test('risk 5: it asks the core for nothing the lock of today does not ask for', async () => {
-  const asked = async (line: boolean) => {
-    const { page, end } = await openLine(null as unknown as Snapshot, { lock: lockOf() }), urls: string[] = [], real = globalThis.fetch;
-    globalThis.fetch = ((url: string) => { urls.push(url); return new Promise(() => {}); }) as typeof fetch;
-    let today: { unmount(): void } | null = null;
-    if (!line) { page.unmount(); today = render(null, { lock: lockOf() }); }
-    await tick();
-    globalThis.fetch = real;
-    if (today) today.unmount(); else end();
-    return urls;
-  };
-  assert.deepEqual(await asked(true), await asked(false));
+test('risk 5: it asks the core for nothing', async () => {
+  const urls: string[] = [], { end } = await openLine(null as unknown as Snapshot, { lock: lockOf() }), real = globalThis.fetch;
+  globalThis.fetch = ((url: string) => { urls.push(url); return new Promise(() => {}); }) as typeof fetch;
+  await tick();
+  globalThis.fetch = real;
+  end();
+  assert.deepEqual(urls, []);
 });
 
 test('the PIN goes to the core once, and a wrong one is said until something is typed', async () => {

@@ -5,7 +5,7 @@ import { after, test } from 'node:test';
 import type { BackupNotice, UpdateView } from '../../state.ts';
 import type { TabletView } from '../../answer.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
-import { act, close, createElement, createRoot, document, source, window } from '../../testing/dom.ts';
+import { act, close, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
 import { board, openSettings, tick } from '../../testing/settings.ts';
 import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
@@ -13,8 +13,6 @@ import { settingsViews } from '../../testing/settingsViews.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
 after(() => { window.close(); return close(); });
-const { TabletCard, TabletContext } = await source('/src/components/TabletCard.tsx');
-const { AboutCard } = await source('/src/components/AboutCard.tsx');
 const { backupWords } = await source('/src/backupWords.ts') as typeof import('../../backupWords.ts');
 const { tabletWords } = await source('/src/stage/setTablet.ts') as typeof import('../../stage/setTablet.ts');
 const { backupRows } = await source('/src/stage/setBackup.ts') as typeof import('../../stage/setBackup.ts');
@@ -54,12 +52,16 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
   ];
   assert.deepEqual(today.filter((words) => !text.includes(words)), []);
   end();
-  const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
-  act(() => root.render(createElement(AboutCard, {})));
-  assert.ok(about.legal.startsWith(host.querySelector('.wp-about__note')!.textContent!), 'the note of today, letter for letter');
-  const links = (from: Element) => [...from.querySelectorAll('a')].map((a) => a.getAttribute('href')).sort();
-  assert.deepEqual(links(host), about.links.map((l) => l.url).sort());
-  act(() => root.unmount());
+  assert.ok(about.legal.startsWith('For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0.'), 'the note, letter for letter');
+  assert.deepEqual(about.links.map((l) => l.url).sort(), [
+    'https://crackbrain-ed.github.io/waypoint-efb/',
+    'https://creativecommons.org/licenses/by-sa/4.0/',
+    'https://github.com/crackbrain-ed/waypoint-efb',
+    'https://github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md',
+    'https://github.com/crackbrain-ed/waypoint-efb/releases',
+    'https://github.com/vatsimnetwork/simaware-tracon-project',
+    'https://github.com/vatsimnetwork/vatspy-data-project',
+  ]);
 });
 
 test('a switch of the window or of a notification goes through its route with the version, and turns when the core says so', async () => {
@@ -197,19 +199,28 @@ test('a second press of the same group while the first is on its way says so at 
   end();
 });
 
-test('risk 9: each state of the tablet has the sentence of today, letter for letter, and the presses of today', async () => {
-  const states: TabletView[] = (['off', 'adds', 'updates', 'removes', 'added', 'notFound', 'foreign', 'failed', 'someLeft', 'leftOut'] as const).flatMap((state) => [true, false].flatMap((wanted) => [true, false].map((unsure) => (
+/** The sentence and the presses of each state of the tablet's app. */
+const tabletSays: Record<TabletView['state'], (v: TabletView) => [words: string, presses: string[]]> = {
+  off: () => ["Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.", ['Add to the tablet']],
+  adds: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
+  updates: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
+  removes: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
+  added: () => ['Added. MSFS shows it after its next start.', ['Remove']],
+  notFound: ({ removing }) => [`wayPoint can't find your Community folder.${removing ? ' It removes the app once the folder is there.' : ''}`, ['Choose the folder']],
+  foreign: ({ wanted }) => ["A folder named waypoint-efb is there and is not wayPoint's. wayPoint leaves it alone.", wanted ? ['Remove'] : []],
+  failed: ({ wanted }) => ['Windows did not let wayPoint write there: Access is denied.', wanted ? ['Remove', 'Try again'] : ['Try again']],
+  someLeft: () => ["Removed. Some files in that folder are not wayPoint's. They were left.", ['Add to the tablet']],
+  leftOut: ({ wanted }) => ["This copy of wayPoint doesn't hold the app for the tablet.", wanted ? ['Remove'] : []],
+};
+
+test('risk 9: each state of the tablet has its sentence, letter for letter, and its presses', async () => {
+  const states: TabletView[] = (Object.keys(tabletSays) as TabletView['state'][]).flatMap((state) => [true, false].flatMap((wanted) => [true, false].map((unsure) => (
     { state, wanted, unsure, removing: !wanted, reason: 'Access is denied.', folder: 'waypoint-efb' }))));
   for (const view of states) {
-    const host = document.body.appendChild(document.createElement('div')), root = createRoot(host);
-    await act(async () => root.render(createElement(TabletContext.Provider, { value: { get: () => Promise.resolve(view) } }, createElement(TabletCard))));
-    assert.equal(tabletWords(view), host.querySelector('[role="status"]')!.textContent, view.state);
-    const old = [...host.querySelectorAll('button')].map((b) => b.textContent).sort();
-    act(() => root.unmount());
-    host.remove();
-    const { row, end } = await open({ tablet: view });
-    assert.deepEqual([...row('tablet-app').querySelectorAll('button')].map((b) => b.textContent).sort(), old, view.state);
-    assert.ok(row('tablet-app').textContent!.includes(tabletWords(view)));
+    const [words, presses] = tabletSays[view.state](view), { row, end } = await open({ tablet: view });
+    assert.equal(tabletWords(view), words, view.state);
+    assert.deepEqual([...row('tablet-app').querySelectorAll('button')].map((b) => b.textContent).sort(), presses, view.state);
+    assert.ok(row('tablet-app').textContent!.includes(words), view.state);
     end();
   }
 });
