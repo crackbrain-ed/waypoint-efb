@@ -86,6 +86,7 @@ public sealed partial class SessionWorker
                     s.AppFilesThere(there);
                     foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
                     if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
+                    if (give.Entry.Tool is null) _appStarts.Attempting(give.Entry.Id);
                     return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));
                 });
                 if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Task.Run(() => Attempt(parts, flight, tool, token)));

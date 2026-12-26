@@ -167,12 +167,12 @@ public sealed partial class SessionWorker
     /// <summary>The pilot's answer to a notice.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> AnswerAppAsync(string key, bool start)
     {
-        (string Id, string Hash, string? Flight, CancellationToken Token)? approved = null;
+        (string Id, string? Hash, string? Flight, CancellationToken Token)? wanted = null;
         var answer = await Command((s, now) =>
         {
             var said = _appStarts.Answer(key, start);
             if (said.Over) return CommandResult.NoticeOver;
-            if (said.Start is not { } hash)
+            if (said is { Start: null, Again: false })
             {
                 if (said.Flight is { } of) s.StartAppLeft(of, said.Id!, now);
                 return CommandResult.Ok;
@@ -182,10 +182,11 @@ public sealed partial class SessionWorker
                 _appStarts.Dropped(said.Id!);
                 return CommandResult.NoticeOver;
             }
-            approved = (said.Id!, hash, said.Flight, said.Flight is null ? _stop.Token : Wanted(said.Flight, said.Id!));
+            wanted = (said.Id!, said.Start, said.Flight, said.Flight is null ? _stop.Token : Wanted(said.Flight, said.Id!));
             return CommandResult.Ok;
         });
-        if (approved is { } yes) _appAttempts.Add(Task.Run(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, yes.Token)));
+        // A second try takes the way of the first: what runs by then is not started again, and a changed file is asked about.
+        if (wanted is { } yes) _appAttempts.Add(Task.Run(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, yes.Token)));
         return answer;
     }
 

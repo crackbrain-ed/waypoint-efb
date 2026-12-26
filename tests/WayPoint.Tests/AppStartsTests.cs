@@ -86,4 +86,37 @@ public sealed class AppStartsTests
         Assert.Equal(new AppAnswer(false, "a"), _starts.Answer(Assert.Single(_starts.Notices).Key, false));
         Assert.Empty(_starts.Notices);
     }
+
+    [Fact]
+    public void A_prompt_that_was_not_accepted_may_be_tried_again_and_never_twice_at_once()
+    {
+        Add("a");
+        _starts.Answered("a", AppStartResult.NeedsAdmin, null, null, "one");
+        var key = Assert.Single(_starts.Notices).Key;
+        // The flight's own run is at it already: no second start beside it, and the notice stays until that is answered.
+        _starts.Attempting("a");
+        Assert.True(_starts.Answer(key, true).Over);
+        _starts.Answered("a", AppStartResult.NeedsAdmin, null, null, "one");
+        key = Assert.Single(_starts.Notices).Key;
+        Assert.Equal(new AppAnswer(false, "a", null, "one", true), _starts.Answer(key, true));
+        Assert.Empty(_starts.Notices);
+        Assert.True(_starts.Answer(key, true).Over);
+        // Not accepted once more: it may be tried again, or left.
+        _starts.Answered("a", AppStartResult.NeedsAdmin, null, null, "one");
+        Assert.False(_starts.Answer(Assert.Single(_starts.Notices).Key, false).Again);
+        Assert.Empty(_starts.Notices);
+    }
+
+    [Theory]
+    [InlineData(AppStartResult.Missing)]
+    [InlineData(AppStartResult.Refused)]
+    [InlineData(AppStartResult.CantTell)]
+    [InlineData(AppStartResult.BadOptions)]
+    public void No_other_failed_start_is_tried_again(AppStartResult result)
+    {
+        Add("a");
+        _starts.Answered("a", result, null, null);
+        var said = _starts.Answer(Assert.Single(_starts.Notices).Key, true);
+        Assert.Equal((false, null), (said.Again, said.Start));
+    }
 }
