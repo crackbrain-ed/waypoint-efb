@@ -1,0 +1,18 @@
+[
+  "Where the aircraft is now",
+  "The sim keeps no flight in progress",
+  "What happened while wayPoint was closed",
+  "Nothing was recorded then",
+  "Whether it is the same flight",
+  "wayPoint doesn't match aircraft or positions",
+  "The time without the sim is marked on the flight line as not recorded.",
+  "The time wayPoint was closed is marked on the flight line as not recorded.",
+  "The time in between is marked on the flight line as not recorded.",
+  "Resume takes effect at once.",
+  "Resume waits for your aircraft.",
+  "Resume waits for the sim and the aircraft.",
+  "The flights recorded after this one landed stay as new flights.",
+  "What has been recorded since {recordingSince} becomes part of this flight.",
+  "to",
+  "Not recorded"
+]

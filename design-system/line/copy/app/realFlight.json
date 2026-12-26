@@ -1,0 +1,16 @@
+[
+  "{credits} credits",
+  "Compare with the real flight ({cost})",
+  "No aircraft was seen live on this route, so there is no trace to compare with.",
+  "There is no track to fetch for this flight.",
+  "{m} min",
+  "Took off",
+  "Landed",
+  "Runways",
+  "{runwayOff} to {runwayOn}",
+  "{runwayOff}, landing runway {NOT_IN_DATA}",
+  "{runwayOn} for landing, take-off runway {NOT_IN_DATA}",
+  "Distance",
+  "{distanceNm} nm",
+  "In the air"
+]

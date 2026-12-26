@@ -1,0 +1,12 @@
+[
+  "Choose a whole number of credits from 0 to 100,000.",
+  "not known",
+  "Pilot ID or username",
+  "VATSIM ID",
+  "Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.",
+  "Credits left this month: {left} of your {ceiling}",
+  "Credits used in the last 30 days: not read from Flightradar24",
+  "Flightradar24 counts {fr24Last30Days} credits used in the last 30 days",
+  "Choose a whole number{Infinity}.",
+  "from {min} to {max}"
+]
