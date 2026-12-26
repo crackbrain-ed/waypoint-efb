@@ -54,10 +54,7 @@ public sealed class AirlinePressHostTests
             await b.Host.SetUp();
             await b.Host.Setup("airline", new { value = "airline.example" });
             await b.Pages.ForgetChecks(b.Host);
-            b.Id = (await b.Host.Ok("/api/flights", new
-            {
-                scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
-            })).GetProperty("flight").GetProperty("id").GetString()!;
+            await b.Dispatch();
             b.Window = Assert.Single(b.Pages.Windows);
             b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
             var running = Running(b.Of);
@@ -81,6 +78,13 @@ public sealed class AirlinePressHostTests
             var ask = (await Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
             return (ask.GetProperty("line").GetString()!, ask.TryGetProperty("mayBeBooked", out var may) && may.GetBoolean());
         }
+
+        public async Task Dispatch(string from = "XEXA", string to = "XEXB") => Id = (await Host.Ok("/api/flights", new
+        {
+            scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+        })).GetProperty("flight").GetProperty("id").GetString()!;
+
+        public Task<JsonElement> Cancel() => Host.Ok($"/api/flights/{Id}/cancel");
 
         private object Form(Uri at)
         {
@@ -402,6 +406,59 @@ public sealed class AirlinePressHostTests
         Assert.Equal((2, true, 1), (b.Pages.Windows.Count, b.Window.Closed, b.Pages.Window.Fronts));
         await b.Looks(20);
         Assert.Equal((Looked, 0, 1), (await b.Said(), b.Pages.Window.Hides, b.AllPresses));
+    }
+
+    /// <summary>
+    /// A2a-R1: no sign of the booking on any page, and the flight is cancelled. The next Dispatch, on the same route or another, only
+    /// looks. The late booking is found, which ends it, and the flight after that is booked.
+    /// </summary>
+    [Theory]
+    [InlineData("XEXA", "XEXB")]
+    [InlineData("XEXC", "XEXD")]
+    public async Task A_cancelled_flight_s_press_is_looked_for_by_the_next_and_never_repeated(string from, string to)
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        await b.Cancel();
+        await b.Dispatch(from, to);
+        for (var i = 0; i < 3; i++)
+        {
+            await b.Looks(20);
+            b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+            await b.Looks(40);
+            Assert.Equal((Looked, 1, true), (await b.Said(), b.AllPresses, (await b.Ask()).MayBeBooked));
+            await b.Again();
+        }
+        Assert.All(b.Pages.Windows.Skip(1), w => Assert.DoesNotContain(w.Commands, c => c.EndsWith('!')));
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/booking/778899"));
+        await b.Looks(4);
+        Assert.Null(await b.Host.Command((s, _) => s.OpenPress));
+        Assert.Equal((from == "XEXA" ? "778899" : null, 1), ((await b.Record())?.Number, b.AllPresses));
+        await b.Cancel();
+        await b.Dispatch();
+        Assert.False(Get<BookingJob>(Running(b.Of), "Job").LookOnly);
+        // Neither the note nor what is said of it: the log has no site, route or time of a press.
+        Assert.DoesNotContain(b.Host.Log, l => l.Contains("airline.example") || l.Contains("XEXA") || l.Contains("778899"));
+    }
+
+    /// <summary>A2a-R4: the flight is cancelled between the yes and the page. Nothing went out, so nothing is kept, and the next flight has its press.</summary>
+    [Fact]
+    public async Task A_flight_cancelled_before_the_page_had_the_press_leaves_nothing_behind()
+    {
+        await using var b = await Booking.Open();
+        await b.Cancel();
+        await b.Yes.GoOn();
+        for (var i = 0; i < 500 && await b.Host.Command((s, _) => s.CanStart) is false; i++) await Task.Delay(10);
+        await b.Host.Command((_, _) => true);
+        Assert.Equal(0, b.AllPresses);
+        await b.Dispatch();
+        Assert.False(Get<BookingJob>(Running(b.Of), "Job").LookOnly);
+        b.Pages.Clock.Advance(TimeSpan.FromHours(1));
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((BookingAt.Pressed, 1), (await b.At(), b.AllPresses));
     }
 
     /// <summary>A1.5: with "Book for me" off the look is made all the same; with the airline off the look ends and its site opens in the browser.</summary>

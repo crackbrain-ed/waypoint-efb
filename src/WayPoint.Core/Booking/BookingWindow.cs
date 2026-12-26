@@ -118,6 +118,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             if (_running is { } open && open.Job.FlightId == job.FlightId && open.Start == start && open.Job.ByHand == job.ByHand
                 // A look never goes on in the window of the job that pressed, nor a booking in the window of a look.
                 && open.Job.LookOnly == job.LookOnly
+                // Nor a look for another press's airports.
+                && (!job.LookOnly || open.Job.Values == job.Values)
                 // A look that has ended is made anew: its page is as old as its answer.
                 && !(job.LookOnly && open.Step.At == BookingAt.CantTell))
             {

@@ -28,6 +28,8 @@ public sealed partial class FlightSession
     {
         if (_rowsUnread || _flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _restored
             || _plan is not { MakePlanSkipped: true } || (flight.State.Starts is not null && !heldActive)) return false;
+        // Its press may have booked: kept while that can't be written down beside it.
+        if (!KeepPress()) return false;
         DropRestored();
         return true;
     }
@@ -51,6 +53,7 @@ public sealed partial class FlightSession
             return;
         }
         if (now - pick.DepartureTime <= Overdue) return;
+        KeepPress();
         (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
         _recorder.Touch();
         // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
@@ -74,12 +77,48 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// The time of a press that was allowed and is neither known not made nor answered by a booking number: the booking may exist. While
-    /// it stands every job only looks and nothing is pressed. No time ends it, and finding no booking does not either.
+    /// it stands every job only looks and nothing is pressed. No time ends it, and finding no booking does not either. It is the flight's
+    /// own, or an earlier flight's at the same site.
     /// </summary>
-    public DateTimeOffset? OpenPress => _flight?.State.Booking is { PressedAt: { } at, Number: null } ? at : null;
+    public DateTimeOffset? OpenPress => OwnPress ?? EarlierPress?.At;
+
+    private DateTimeOffset? OwnPress => _flight?.State.Booking is { PressedAt: { } at, Number: null } ? at : null;
+
+    /// <summary>A booking may be made for this flight at a page of the airline's, and none was made or pressed for it.</summary>
+    private bool Unbooked => _flight is { State.Booking: null or { PressedAt: null, Number: null } } && On.Booked;
+
+    /// <summary>What an earlier flight left at this flight's site, whichever airline it was for: wayPoint can't surely tell at which one the site is.</summary>
+    private BookingPress? EarlierPress => Unbooked && AirlineAt is { } site ? _presses.Of(site.Host) : null;
+
+    /// <summary>Why wayPoint can't tell whether an earlier flight left a press; <see cref="PressNote.Read"/> when it can, or need not.</summary>
+    private PressNote PressNote => Unbooked && AirlineAt is not null && Site.Books is not null ? _presses.Note : PressNote.Read;
+
+    /// <summary>A press may have booked, or nobody can tell whether one did: every job only looks.</summary>
+    private bool OnlyLooks => OpenPress is not null || PressNote != PressNote.Read;
+
+    /// <summary>
+    /// The flight held is about to be let go, or was taken up from an earlier run. Its press is written down beside it, also one of a
+    /// wayPoint that kept none, unless its own plan or number has answered it.
+    /// </summary>
+    /// <returns>False: it is not written, and would be forgotten with the flight.</returns>
+    private bool KeepPress()
+    {
+        if (_flight is not { } flight || OwnPress is not { } at || PlanAnswers) return true;
+        // Its site is not known now, and a press made since there is this file has its entry.
+        if (AirlineAt is not { } site) return _presses.Made(at) is not null;
+        return _presses.Keep(new(AirlineId ?? "", site.Host, flight.Start?.From ?? "", flight.Start?.To ?? "", at));
+    }
+
+    /// <summary>The flight's own plan came, or the pilot said that it is booked where no plan is read. It answers this flight's press and no other.</summary>
+    private bool PlanAnswers => _plan is { } plan && plan.FlightId == _flight?.Id && plan.StateOf(AskId.MakePlan) is "seen" or "done";
+
+    private void EndAnsweredPress()
+    {
+        if (OwnPress is { } at && PlanAnswers) _presses.End(at);
+    }
 
     /// <summary>The one press was made, and whether it booked is not known yet: that is still read once the airline is switched off.</summary>
-    public bool BookingSent(string id) => _flight?.Id == id && OpenPress is not null;
+    public bool BookingSent(string id) => _flight?.Id == id && OnlyLooks;
 
     /// <summary>The airline of the flight held, else the pilot's, by what its plugin declared.</summary>
     public FlightAirline Site => FlightAirline.Of(_plugins, AirlineId);
@@ -97,8 +136,10 @@ public sealed partial class FlightSession
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
     {
         if (!BookingWanted(id) || KeptOut(AirlineId) || AirlineAt is not { } site) return null;
+        // The pilot books, so this is no way to a press: the note of earlier ones is read again here too.
+        if (!BooksForMe) _presses.Again();
         // The booking may be there already: whatever the switches say, the job only looks for it.
-        if (OpenPress is not null) return new(id, BookingSite.For(site, AirlineId), ValuesToLookFor(), true, told);
+        if (OnlyLooks) return new(id, BookingSite.For(site, AirlineId), ValuesToLookFor(), true, told);
         // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
         if (!BooksForMe || ValuesToBook() is not { } values)
             return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true };
@@ -108,7 +149,9 @@ public sealed partial class FlightSession
 
     /// <summary>What a look compares: the airports alone decide, so a flight without its pick is still looked for.</summary>
     private BookingValues ValuesToLookFor() =>
-        ValuesToBook() ?? BookingValues.None with { From = _flight?.Start?.From ?? "", To = _flight?.Start?.To ?? "" };
+        // Of an earlier flight's press: its own airports. Without them no page of the airline can be that booking's.
+        EarlierPress is { } earlier ? earlier.RouteKnown ? BookingValues.None with { From = earlier.From, To = earlier.To } : BookingValues.None
+        : ValuesToBook() ?? BookingValues.None with { From = _flight?.Start?.From ?? "", To = _flight?.Start?.To ?? "" };
 
     /// <summary>From the Start and the pick alone: nothing read from the sim or a plan is booked.</summary>
     private BookingValues? ValuesToBook() =>
@@ -118,25 +161,27 @@ public sealed partial class FlightSession
             : null;
 
     /// <summary>
-    /// The one press of a flight: true only once it is in the file. A save that fails puts back what was there: no click follows. If the
+    /// The one press of a flight: true only once it is in both files, first in the one that outlives the flight. A save that fails puts back what was there: no click follows. If the
     /// file has the press after all, a restart shows an open press, which is wrong towards not pressing.
     /// </summary>
     /// <param name="site">Where the window that asks is: the press is for the airline saved now, or for none.</param>
     public bool MayBook(string id, BookingSite site, BookingValues read, DateTimeOffset now)
     {
         if (!BookingWanted(id) || _flight is not { } flight) return false;
-        if (OpenPress is not null) return Held(BookingAt.CantTell);
+        if (OnlyLooks) return Held(BookingAt.CantTell);
         // Switched off since the window opened: the press is the pilot's.
         if (!BooksForMe) return Held(BookingAt.Yours);
         if (!string.Equals(AirlineAt!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase) || site.Airline is { } other && other != AirlineId) return Held(BookingAt.NotPressed);
         if (flight.Active) return Held(BookingAt.Moved);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(BookingAt.NotRecorded);
         if (read != ValuesToBook()) return Held(BookingAt.NotPressed);
+        if (!_presses.Add(new(AirlineId ?? "", AirlineAt.Host, read.From, read.To, now))) return Held(BookingAt.NotRecorded);
         var before = flight.State.Booking;
         flight.State.Booking = new(now, null, null);
         _recorder.Touch();
         if (_recorder.Flush(now)) return true;
         flight.State.Booking = before;
+        _presses.End(now);
         return Held(BookingAt.NotRecorded);
 
         bool Held(BookingAt why)
@@ -165,18 +210,22 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// The press was not made, and that is certain: the record goes back at once, also for a flight that no longer wants its booking in the
-    /// window. A record of an older run that holds two presses keeps them: nobody can tell what became of the first.
+    /// window, and what is kept beyond the flight goes also when the flight is gone. A record of an older run that holds two presses keeps them: nobody can tell what became of the first.
     /// </summary>
     /// <param name="recorded">The press's own time, as it was written down: word of an earlier press says nothing of a newer one.</param>
     public void BookingNotMade(string id, DateTimeOffset recorded, DateTimeOffset now)
     {
-        if (_flight is not { } flight || flight.Id != id || OpenPress is not { } open || !open.EqualsExact(recorded)
-            || flight.State.Booking is not { Again: false } record) return;
-        flight.State.Booking = record with { PressedAt = null, RetryAt = now };
-        _recorder.Touch();
-        _recorder.Flush(now);
+        var open = OpenPress is { } stands && stands.EqualsExact(recorded);
+        if (_flight is { } flight && flight.Id == id && OwnPress is not null && open)
+        {
+            if (flight.State.Booking is not { Again: false } record) return;
+            flight.State.Booking = record with { PressedAt = null, RetryAt = now };
+            _recorder.Touch();
+            _recorder.Flush(now);
+        }
+        _presses.End(recorded);
         // "Can't tell" was said of that press, and is not true any more. What a running job shows stays.
-        if (_booking is { Step.At: BookingAt.CantTell } said && said.FlightId == id) DropBooking();
+        if (open && _booking is { Step.At: BookingAt.CantTell }) DropBooking();
     }
 
     /// <summary>
@@ -187,8 +236,9 @@ public sealed partial class FlightSession
     {
         if (!BookingWanted(id) || !BooksForMe || _flight is not { } flight) return CommandResult.NoAsk;
         if (_booking is { } held && held.FlightId == id && (held.Step.Works || held.Step.Waits)) return CommandResult.BookingBusy;
+        _presses.Again();
         // It came as far as asking for the press, so the next job looks before it books.
-        if (flight.State.Booking is not null || _booking is not { Step.At: BookingAt.NotRecorded or BookingAt.NotPressed or BookingAt.OtherAirline } stop
+        if (OnlyLooks || flight.State.Booking is not null || _booking is not { Step.At: BookingAt.NotRecorded or BookingAt.NotPressed or BookingAt.OtherAirline } stop
             || stop.FlightId != id) return CommandResult.Ok;
         flight.State.Booking = new(null, null, null, RetryAt: now);
         _recorder.Touch();
@@ -203,12 +253,20 @@ public sealed partial class FlightSession
         // By what the job says of its press, never by the step alone: a look can stop at the same step, and that proves nothing.
         if (step.NotMade is { } recorded) BookingNotMade(id, recorded, now);
         if (!BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking?.Number is null)) return;
-        if (OpenPress is not null)
+        if (OnlyLooks)
         {
             // The booking may exist: nothing may invite a second one, and nothing says that it is there before its number was seen.
             if (step.At == BookingAt.NoPlanYet) return;
+            // The earlier flight's own booking: what it means for this one follows with its number.
+            if (step.At == BookingAt.Booked && EarlierPress is { } earlier && !IsRouteOf(earlier)) return;
             if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited)
                 step = new(BookingAt.CantTell) { InBrowser = step.At == BookingAt.NoRuntime };
+        }
+        else if (step.Looked)
+        {
+            // A look for a press that turned out not to be made: there is nothing to look for any more, and the flight may be booked.
+            DropBooking();
+            return;
         }
         var changed = _booking is not { } held || held.FlightId != id || held.Step.At != step.At;
         _booking = (id, step);
@@ -216,9 +274,20 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The booking page with its number was seen.</summary>
-    public bool Booked(string id, string number, DateTimeOffset now)
+    /// <param name="press">The press it answers, by its own time; null when there was none, or the job did not know of one.</param>
+    public bool Booked(string id, string number, DateTimeOffset now, DateTimeOffset? press = null)
     {
+        var earlier = EarlierPress is { } left && press is { } answered && left.At.EqualsExact(answered) ? left : null;
+        if (press is { } at) _presses.End(at);
+        // A number for this flight answers its own press, whatever the job knew.
+        if (OwnPress is { } own && BookingWanted(id)) _presses.End(own);
         if (!BookingWanted(id) || _flight is not { } flight) return false;
+        // It is the booking of the earlier flight, on another route: this one is not booked, and that one is in its way.
+        if (earlier is not null && !IsRouteOf(earlier))
+        {
+            Booking(id, new(BookingAt.BookingOpen), now);
+            return false;
+        }
         flight.State.Booking = new(flight.State.Booking?.PressedAt, number, now);
         _recorder.Touch();
         if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
@@ -227,13 +296,15 @@ public sealed partial class FlightSession
         return true;
     }
 
+    private bool IsRouteOf(BookingPress press) => _flight?.Start is { } start && press.From == start.From && press.To == start.To;
+
     /// <summary>What the booking ask shows. It needs only the open ask: a finished job's words stay.</summary>
     public BookingStep? BookingStepOf(string id)
     {
         if (!BookingAskOpen(id)) return null;
         if (_booking is { } b && b.FlightId == id) return b.Step;
         if (_flight!.State.Booking?.Number is not null) return new(BookingAt.NoPlanYet);
-        return OpenPress is not null ? new(BookingAt.CantTell) : null;
+        return OnlyLooks ? new(BookingAt.CantTell) : null;
     }
 
     /// <summary>Nothing is said of a job that is over.</summary>

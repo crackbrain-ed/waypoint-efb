@@ -411,6 +411,20 @@ public sealed class BookingStepsTests
         Assert.Equal((at, false, 0), (d.At, d.Steps.Step.Looked, d.Asked.Count));
     }
 
+    /// <summary>A2a-R5: only a booking page with both airports of the press ends it. A look without airports, of a changed file, never does.</summary>
+    [Theory]
+    [InlineData("XEXA", "XEXC")]
+    [InlineData("XEXC", "XEXB")]
+    [InlineData(null, "XEXB")]
+    [InlineData("XEXA", null)]
+    [InlineData("XEXA", "XEXB", false)]
+    [InlineData("", "", false)]
+    public void A_booking_page_with_other_airports_or_one_unread_ends_no_look(string? from, string? to, bool known = true)
+    {
+        var d = new Driver(known ? null : BookingValues.None, lookOnly: true).Show(Booking, Blank with { From = from, To = to }, 20);
+        Assert.Equal((BookingAt.AlreadyBooked, 0), (d.At, d.Asked.Count));
+    }
+
     /// <summary>A1-R5: whatever a page shows, a look acts on none and asks for no press.</summary>
     [Fact]
     public void A_look_acts_on_no_page()

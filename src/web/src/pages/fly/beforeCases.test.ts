@@ -121,7 +121,7 @@ test('an airport near the aircraft is not another one, and a position of an earl
 
 test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
   const { dispatchViews } = await import('../../testing/dispatchViews.ts');
-  for (const view of ['unsure', 'looked'] as const) {
+  for (const view of ['unsure', 'looked', 'earlier', 'earlierLooked'] as const) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
     assert.match(page.text('.wl-sentence__words'), /wayPoint only looks/);
     const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');

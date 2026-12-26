@@ -12,8 +12,14 @@ public sealed partial class PlanFlow
     /// <summary>The switch "Book for me" is on.</summary>
     public bool BooksInWindow { get; set; }
 
-    /// <summary>An open press stands: it was allowed, and is neither known not made nor answered by a booking number.</summary>
+    /// <summary>An open press stands: it was allowed, and is neither known not made nor answered by a booking number. Also when nobody can tell whether one does.</summary>
     public bool BookPressed { get; set; }
+
+    /// <summary>The open press is an earlier flight's.</summary>
+    public BookingPress? EarlierPress { get; set; }
+
+    /// <summary>The note of earlier presses can't be used, so wayPoint does not press.</summary>
+    public PressNote PressNote { get; set; }
 
     /// <summary>The airline is switched off: wayPoint has no window there to look in.</summary>
     public bool AirlineOut { get; set; }
@@ -96,7 +102,8 @@ public sealed partial class PlanFlow
         };
 
     /// <summary>The same with an open press: the pilot's part in a look, "Try again" where the line names it, or the airline's page.</summary>
-    private string? LookOpenWords(BookingStep step) => step.At switch
+    private string? LookOpenWords(BookingStep step) => NoteStops(step) && PressNote == PressNote.CantRead ? BookingLookWords
+        : NoteStops(step) ? MayRetry ? null : BookingLookWords : step.At switch
     {
         BookingAt.SignedOut => BookingSignInWords,
         BookingAt.RobotCheck => CheckWords,
@@ -189,11 +196,32 @@ public sealed partial class PlanFlow
 
     private string BookPressedWords => $"wayPoint pressed {BookButton} and waits for {_site.Name}. Nothing to press. If no booking shows within a minute, wayPoint says so here.";
 
+    /// <summary>The note is what holds the booking back, whatever a look that is over said. The pilot's part in a look, and the sign of a booking, come first.</summary>
+    private bool NoteStops(BookingStep step) => PressNote != PressNote.Read && step is { Works: false, Waits: false, At: not BookingAt.AlreadyBooked };
+
+    private string NoteWords(BookingStep step)
+    {
+        var browser = step.InBrowser || AirlineOut ? $"Look in {_site.Name} in your browser." : null;
+        return PressNote == PressNote.CantOpen
+            ? $"wayPoint can't open its note of earlier presses right now, so it does not press. {browser ?? $"Press {(MayRetry ? "Try again" : BookingLookWords)}."}"
+            : $"wayPoint can't read its note of earlier presses, so it does not press. {browser ?? $"Look in {_site.Name}."}";
+    }
+
+    /// <summary>The earlier flight's press by its route and time, short enough for a phone.</summary>
+    private string EarlierWords(BookingPress press, BookingStep step)
+    {
+        var (route, at) = (press.RouteKnown ? $"{press.From} to {press.To}" : null, press.At.UtcDateTime.ToString("d MMM 'at' HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+        return step.Looked
+            ? $"{_site.Name} doesn't show {route ?? "the booking"} yet, pressed on {at} UTC. Check its airline, then press {(MayRetry ? "Try again" : BookingLookWords)}: wayPoint only looks."
+            : $"wayPoint may have booked {route ?? "a flight"} on {at} UTC. {(step.InBrowser || AirlineOut ? $"Look in {_site.Name} in your browser." : OnlyLooks)}";
+    }
+
     /// <summary>What the look is asked for with, by the button that is offered.</summary>
     private string OnlyLooks => $"Press {(MayRetry ? "Try again" : BookingLookWords)}: wayPoint only looks for the booking.";
 
     private string CantTellWords(BookingStep step) =>
-        step.Looked ? $"{_site.Name} shows no booking yet. Check its airline, "
+        EarlierPress is { } earlier ? EarlierWords(earlier, step)
+        : step.Looked ? $"{_site.Name} shows no booking yet. Check its airline, "
             + $"then press {(MayRetry ? "Try again" : BookingLookWords)} in a few minutes: wayPoint only looks."
         : $"wayPoint pressed {BookButton} once and can't tell if it was booked. "
             + (step.InBrowser || AirlineOut ? $"Look in {_site.Name} in your browser." : OnlyLooks);
@@ -209,6 +237,7 @@ public sealed partial class PlanFlow
         if (step.At is BookingAt.FormOpening or BookingAt.Aircraft or BookingAt.Setting or BookingAt.Checking)
             return ("Booking your flight", "wayPoint is booking: checking the form. Nothing to press.");
         if (step.At == BookingAt.Pressed) return ("Booking your flight", BookPressedWords);
+        if (NoteStops(step)) return ($"Check your booking in {_site.Name}", NoteWords(step));
         return (step.Works || step.Waits ? "Looking for your booking" : $"Check your booking in {_site.Name}", step.At switch
         {
             BookingAt.Opening or BookingAt.Finding => $"wayPoint looks for the booking in {_site.Name}. Nothing to press.",
@@ -219,7 +248,7 @@ public sealed partial class PlanFlow
             BookingAt.Refused => $"{_site.Name} says: {Ended(step.Shown)} wayPoint pressed {BookButton} once and does not press again. Press {BookingLookWords} to see it there.",
             BookingAt.ListUnread => $"wayPoint can't read the flight list, so it can't tell if the booking is there. Press {BookingLookWords} to see.",
             BookingAt.PageChanged => $"wayPoint doesn't know the page {_site.Name} shows, so it can't tell if the booking is there. Press {BookingLookWords} to see.",
-            BookingAt.NoAnswer => $"{_site.Name} has not answered in time. Press {BookingLookWords} to see why. wayPoint's one press for this flight is used.",
+            BookingAt.NoAnswer => $"{_site.Name} has not answered in time. Press {BookingLookWords} to see why.{(EarlierPress is null ? " wayPoint's one press for this flight is used." : "")}",
             BookingAt.OtherAirline => $"{_site.Name} was switched to another airline, so wayPoint can't look for the booking. Switch back there, then press {(MayRetry ? "Try again" : BookingLookWords)}.",
             _ => CantTellWords(step),
         });
