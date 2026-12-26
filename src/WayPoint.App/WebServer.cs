@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -61,7 +62,7 @@ public static class WebServer
         /// <summary>The plugins this wayPoint was built with; none in a test that leaves it out.</summary>
         public WayPoint.Core.Plugins.PluginRegistry? Plugins { get; init; }
 
-        /// <summary>Where a plugin's path that is not used is written down, and that a name was set; none in a test that leaves it out.</summary>
+        /// <summary>Where a plugin's path that is not used is written down, that a name was set, and a route that failed; none in a test that leaves it out.</summary>
         public Action<string>? Log { get; init; }
 
         /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
@@ -199,6 +200,30 @@ public static class WebServer
         }
     }
 
+    private static readonly string[] KnownMethods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
+
+    /// <summary>
+    /// What the log says of a route that failed. The exception's message, the path as it was sent, the query, the headers
+    /// and the body can hold the pilot's data or a key: none of them is in it.
+    /// </summary>
+    private static string FailedLine(HttpContext context, Exception e)
+    {
+        var type = e.GetType().Name;
+        if (e is BadHttpRequestException refused) return $"Route failed: {type} {refused.StatusCode}.";
+        // The method is the sender's own word, so only a known one is written.
+        var method = KnownMethods.Contains(context.Request.Method) ? context.Request.Method : "other";
+        var pattern = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "no route";
+        return $"Route failed: {method} {pattern}: {type} in {MethodOf(e)}.";
+    }
+
+    /// <summary>Where it was thrown. An async method and a lambda are named by the method they were written in.</summary>
+    private static string MethodOf(Exception e)
+    {
+        if (e.TargetSite is not { } thrower) return "unknown";
+        var name = thrower.Name == "MoveNext" ? thrower.DeclaringType?.Name ?? thrower.Name : thrower.Name;
+        return Regex.Match(name, "<([^<>]+)>") is { Success: true } written ? written.Groups[1].Value : name;
+    }
+
     private static void Configure(WebApplication app, Where where, WebParts parts)
     {
         var (worker, hub, broadcastInterval, webRoot, pin, setup, apps, history) =
@@ -216,6 +241,7 @@ public static class WebServer
                 if (e is BadHttpRequestException) context.Response.Headers.Connection = "close";
                 context.Response.ContentLength = 0;
                 SayWhoMayFrame(context, where);
+                parts.Log?.Invoke(FailedLine(context, e));
             }
         });
 
