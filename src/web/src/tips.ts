@@ -6,11 +6,10 @@ import type { FlightKind } from './viewModel.ts';
 export type PlaceId = 'fly' | 'flows' | 'logbook' | 'settings';
 
 /** The place's name and its one line: always shown, it is the place's title. */
-export const places: Record<PlaceId, { name: string; line: string }> = {
+export const places: Record<Exclude<PlaceId, 'settings'>, { name: string; line: string }> = {
   fly: { name: 'Fly', line: 'Choose how you fly, pick the flight, press Dispatch.' },
   flows: { name: 'Flows', line: 'What wayPoint does for this kind of flight, in order.' },
   logbook: { name: 'Logbook', line: 'Every flight you flew, and what they show over time.' },
-  settings: { name: 'Settings', line: 'Look, accounts, plugins, window, notifications, phone, logbook and reset.' },
 };
 
 /** Fly's line for each kind of flight. */

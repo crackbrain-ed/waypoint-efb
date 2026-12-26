@@ -5,8 +5,6 @@
   "What wayPoint does for this kind of flight, in order.",
   "Logbook",
   "Every flight you flew, and what they show over time.",
-  "Settings",
-  "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
   "Choose how you fly, set the route, press Dispatch.",
   "Choose how you fly, say where from, press Dispatch.",
   "On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself.",

@@ -24,7 +24,7 @@ import { lookViews, own, told as withLook, wall, type LookView } from './lookVie
 import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
 import { passportViews } from './passportViews.ts';
 import { catalogueFor } from './plugins.ts';
-import { settingsViews, type SettingsView } from './settingsViews.ts';
+import { sectionOf, settingsViews, type SettingsView } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
@@ -150,15 +150,17 @@ const flows = ({ snapshot, view, catalogue, device, scenario, step, app, found }
   to: step || app ? { at: app ? `[data-opens="${app}"]` : `[data-step="${step}"]`, gap: 24, once: true } : undefined,
 });
 function place(name: string): Press { return { press: '.wl-nav-rail__place', text: name }; }
+/** A section of Settings, from its list. */
+function section(name: string | undefined): Press[] { return name ? [{ press: '.wl-sections__entry', text: name }] : []; }
 
 const { VERSION, BUILD } = Object.fromEntries([...readFileSync(new URL('../version.ts', import.meta.url), 'utf8').matchAll(/const (\w+) = '?([^';]+)/g)].map(([, name, value]) => [name, value]));
 /** The rows of Settings, with the example pictures of the gallery for those that ship. */
 const settings = ({ snapshot, view, catalogue, device, opens, to, others }: SettingsView): Held => ({
   told: snapshot, flat: true, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet }, until: '.wl-nav-rail',
   answers: { 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
-  presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
+  presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section(sectionOf(to)), ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
   // The lines about wayPoint itself have a scene of their own (standing).
-  hides: '.wl-banner', to: to === undefined ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
+  hides: '.wl-banner', to: to === undefined || to === sectionOf(to) ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
 });
 /** The picture of the gallery for each of those to choose from: `picture` for the chosen one, the four in turn for the others. */
 const TURNS = ['bright', 'dark', 'evening', 'morning'];
@@ -172,8 +174,8 @@ const look = ({ look: chosen, picture, device, says, waits = [] }: LookView): He
   const ships = chosen.picture && picture && !chosen.own ? { [`/assets/${chosen.picture}-*.svg`]: { picture }, [`/assets/${chosen.picture}-*.js`]: 'gone' as const } : {};
   return {
     told: snapshot, lock: { here: device ? 'device' : 'pc' }, until: '.wl-nav-rail', answers: { ...ships, ...pictures, setup: view, 'plugins?with=page': catalogueFor(view, snapshot.sessions, device) },
-    presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...(says ? [{ press: 'input[type="file"]', bytes: 21 * 1024 * 1024 }] : [])], tiles: TURNS,
-    hides: '.wl-page-settings > :not(:first-child), .wl-app-shell .wl-banner',
+    presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section('Look'), ...(says ? [{ press: 'input[type="file"]', bytes: 21 * 1024 * 1024 }] : [])], tiles: TURNS,
+    hides: '.wl-app-shell .wl-banner',
   };
 };
 

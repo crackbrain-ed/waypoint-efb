@@ -50,7 +50,7 @@ export type AppShellProps = {
   banner?: ReactNode;
   /** The one ground behind everything. Without it that of the page's `Ground`, else the flat tone. */
   sky?: ReactNode;
-} & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
+} & ({ stage: Stage; children?: undefined; fixed?: undefined } | { stage?: undefined; children: ReactNode; /** The page itself does not scroll: a part inside it does. */ fixed?: boolean });
 
 /** Two links in a row of their own stand beside each other from the left edge. */
 const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every((p) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link'); };
@@ -95,7 +95,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
 export const Ground = createContext<ReactNode>(null);
 
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
-export function AppShell({ title, about, place, nav, header, banner, sky, stage, children }: AppShellProps) {
+export function AppShell({ title, about, place, nav, header, banner, sky, stage, children, fixed }: AppShellProps) {
   const ground = useContext(Ground), heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
@@ -103,7 +103,7 @@ export function AppShell({ title, about, place, nav, header, banner, sky, stage,
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>
-        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page">{heading}{about && <p className="wl-app-shell__about" data-v="tips">{about}</p>}{children}</main>}
+        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page" data-fixed={fixed || undefined}>{heading}{about && <p className="wl-app-shell__about" data-v="tips">{about}</p>}{children}</main>}
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 {
  "accounts": {
   "title": "Settings",
-  "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
+  "at": "accounts",
+  "open": true,
   "places": [
    {
     "id": "fly",
@@ -3057,9 +3058,11 @@
   ]
  },
  "plugins": {
+  "at": "plugins",
   "to": "Networks"
  },
  "apps": {
+  "at": "plugins",
   "parts": [
    {
     "title": "Networks",
@@ -3390,9 +3393,11 @@
   "to": "Apps on this PC"
  },
  "aircraft": {
+  "at": "plugins",
   "to": "Aircraft"
  },
  "device": {
+  "at": "plugins",
   "place": "device",
   "accounts": [
    {
@@ -4233,9 +4238,12 @@
   ]
  },
  "top": {
+  "at": "look",
+  "open": false,
   "to": null
  },
  "samples": {
+  "at": "notifications",
   "to": "In flight",
   "notify": {
    "rows": [
@@ -4463,6 +4471,7 @@
   }
  },
  "phoneOff": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
@@ -4550,6 +4559,7 @@
   ]
  },
  "phone": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
@@ -4738,6 +4748,7 @@
   ]
  },
  "pin": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
@@ -4874,6 +4885,7 @@
   ]
  },
  "logbook": {
+  "at": "logbook",
   "to": "Logbook",
   "phone": [
    {
@@ -5004,6 +5016,7 @@
   ]
  },
  "waypoint": {
+  "at": "waypoint",
   "header": {
    "route": null,
    "meta": "Example flight, Example Twinjet",
@@ -5163,6 +5176,8 @@
   ]
  },
  "topOnDevice": {
+  "at": "look",
+  "open": false,
   "place": "device",
   "accounts": [
    {
@@ -6003,6 +6018,7 @@
   ]
  },
  "phoneOnDevice": {
+  "at": "phone",
   "place": "device",
   "accounts": [
    {
@@ -6874,6 +6890,7 @@
   ]
  },
  "waypointInFlight": {
+  "at": "waypoint",
   "to": "wayPoint",
   "waypoint": [
    {

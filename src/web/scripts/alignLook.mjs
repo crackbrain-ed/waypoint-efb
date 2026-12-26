@@ -139,10 +139,10 @@ export function alignment(steps) {
   if (page) {
     // What has places of its own: rows that slide, drawings, and what lies over the page.
     const OWN = '.wl-tabs, .wl-said, .wl-digits, .wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast, .wl-chart, .wl-line';
-    const COLUMNS = '.wl-page-logbook > *, .wl-page-insights__last > *, .wl-page-insights__beside > *, .wl-page-insights__notes > *, .wl-page-events__lists, .wl-page-events__globe, .wl-row-group__rows, .wl-page-first__apps > *';
-    // Words with a place at the right end of their row.
+    const COLUMNS = '.wl-page-logbook > *, .wl-page-insights__last > *, .wl-page-insights__beside > *, .wl-page-insights__notes > *, .wl-page-events__lists, .wl-page-events__globe, .wl-row-group, .wl-sections__list, .wl-sections__one, .wl-page-first__apps > *';
+    // Words with a place at the right end of their row. The name under a picture begins with it, and ends where its words do.
     const ENDS = 'button, a, .wl-event-list__time, .wl-row__version, .wl-step-list__by';
-    const asked = page.querySelector('.wl-page-first'), lists = page.querySelector('.wl-page-flows, .wl-page-settings');
+    const asked = page.querySelector('.wl-page-first'), lists = page.querySelector('.wl-page-flows');
     const edges = (e) => { const c = e.closest(COLUMNS) ?? asked; return c ? box(c) : { left, right: lists ? Math.min(right, left + px('--wl-size-read')) : right }; };
     const drawn = (e) => { let found = null; for (let p = e; p && p !== page; p = p.parentElement) { const s = getComputedStyle(p), r = box(p); if (parseFloat(s.borderLeftWidth) > 0 || (!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor) && r.height > 3)) found = p; } return found; };
     const seen = new Set(), near = (part, l, r, ends) => {
@@ -162,12 +162,14 @@ export function alignment(steps) {
       range.selectNodeContents(n);
       const rows = [...range.getClientRects()].filter((r) => r.width > 1), at = edges(e);
       // Words that stand at the right end there; a line that breaks ends where it breaks.
-      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS))));
+      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS)) && !e.closest('.wl-picture-choice__name')));
     }
     for (const e of page.querySelectorAll('.wl-icon, input, [role="switch"], .wl-step-list__mark')) if (!e.closest(`${OWN}, .wl-event-list__open`) && shown(e) && box(e).width > 1) whole(drawn(e) ?? e);
 
-    // Settings and Flows are as wide as what is read; the first start stands in the middle, and its first and last stop on its edges.
-    if (lists) { const by = box(lists.querySelector('.wl-step-list__step, .wl-row-group__rows') ?? lists).right - Math.min(right, left + px('--wl-size-read')); if (Math.abs(by) > 1) wrong.push(`the page ends ${off(by)} px off the width of what is read`); }
+    // Flows is as wide as what is read, and the rows of a section as a row may be; the first start stands in the middle, and its first and last stop on its edges.
+    if (lists) { const by = box(lists.querySelector('.wl-step-list__step') ?? lists).right - Math.min(right, left + px('--wl-size-read')); if (Math.abs(by) > 1) wrong.push(`the page ends ${off(by)} px off the width of what is read`); }
+    const rows = [...page.querySelectorAll('.wl-sections__inner')].find((e) => box(e).width);
+    if (rows) { const place = box(rows.parentElement), by = box(rows).right - Math.min(place.left + rows.parentElement.clientWidth - parseFloat(getComputedStyle(rows.parentElement).paddingRight), box(rows).left + px('--wl-size-row')); if (Math.abs(by) > 1) wrong.push(`the rows end ${off(by)} px off the width of a row`); }
     const stops = asked ? [...asked.querySelectorAll('.wl-line-node')] : [];
     if (stops.length) { onColumn(stops[0], first, box(asked).left, 'begins'); onColumn(stops.at(-1), last, box(asked).right, 'ends'); }
     // The small words of a chart: its first sign, the word of its band and the name of a row begin where the drawing does.

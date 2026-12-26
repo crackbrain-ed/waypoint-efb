@@ -198,9 +198,9 @@ States: plain, with a note, with sign and version, with a caution, refused, lead
 
 ### RowGroup
 
-A word and the rows that belong to it. Use it to split a long page of settings by subject. Not for a single row.
+The rows of one section, some under a word of their own. Use it for the rows in a section of Settings; the section says its name. Not for a single row.
 
-States: beside the rows, above them on a narrow page. Where: Settings.
+States: rows alone, rows under a word, with a press at the end of the word. Where: Settings.
 
 ### TextField
 
@@ -303,6 +303,12 @@ States: sky, picture with the sky over it, picture faded for the words, flat. Wh
 The four places: Fly, Flows, Logbook and Settings. Use it once per page. Not for parts inside a page; those are Tabs. The page gives it wayPoint's mark.
 
 States: here, elsewhere, locked, at the bottom on a phone with More at its end. Where: all pages.
+
+### Sections
+
+The list of a page's sections, and the one that is chosen beside it. Use it where a page has more sections than Tabs have room for, and each is long. A gap parts the groups. Not for the places; those are the NavRail.
+
+States: chosen, not chosen, the list alone and the section alone where there is no room for both. Where: Settings.
 
 ### Header
 
