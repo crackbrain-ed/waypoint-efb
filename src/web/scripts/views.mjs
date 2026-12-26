@@ -35,6 +35,18 @@ function current(folder) {
   }
 }
 
+/** The cores a run and what it starts may use: this PC's fast ones damage memory. */
+export const CORES = 0xFFFF00;
+let bound = false;
+/** Puts this run on those cores; every program it starts from then on is on them too. A PC that has none of them stays as it is. */
+export function onSmallCores() {
+  if (bound) return;
+  bound = true;
+  const said = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+    `$p = Get-Process -Id ${process.pid}; $m = [int64]$p.ProcessorAffinity -band ${CORES}; if ($m) { $p.ProcessorAffinity = [IntPtr]$m }; 'done'`], { windowsHide: true, encoding: 'utf8' });
+  if (!said.stdout?.includes('done')) throw new Error(`the run could not be put on the small cores: ${said.stderr}`);
+}
+
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
  * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
@@ -44,6 +56,7 @@ function current(folder) {
  */
 export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port, speed = 20, from = 0, seen = false, fixture: flight = join(root, 'tests', 'fixtures', 'example-flight.jsonl'), more = [], aside = false, started } = {}) {
   dressed = dress;
+  onSmallCores();
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
   if (!named) current(dirname(exe));

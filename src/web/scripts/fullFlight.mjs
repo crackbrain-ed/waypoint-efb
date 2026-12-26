@@ -89,6 +89,8 @@ function sunAt(time, sample) {
   return sun({ lat: a.lat + (b.lat - a.lat) * share, lon: a.lon + (b.lon - a.lon) * share }, sample.sim + time - sample.now);
 }
 const NEAR = 2;
+/** The middle of the picture is this far from the aircraft at most, in degrees of the sun: a quarter of an hour. */
+const BESIDE = 4;
 /** The left edge is the way behind, the right edge the way ahead: the sun of now stands between them. Before the flight and after it they are its two ends. */
 function skyFaults(samples) {
   const wrong = [], middles = [], fits = (colour, height) => heightsOf(colour).some((h) => Math.abs(h - height) <= NEAR);
@@ -101,6 +103,7 @@ function skyFaults(samples) {
     } else if (s.off && s.now >= s.off && !s.on) {
       if (Math.max(...heightsOf(left)) < here - NEAR) wrong.push(`${said}: the sky behind is later than now, ${left}`);
       if (Math.min(...heightsOf(right)) > here + NEAR) wrong.push(`${said}: the sky ahead is earlier than now, ${right}`);
+      if (!heightsOf(middle).some((h) => Math.abs(h - here) <= BESIDE)) wrong.push(`${said}: the sky in the middle is not the one around the aircraft, ${middle}`);
     } else if (!fits(left, sunAt(s.off ?? s.planned, s))) wrong.push(`${said}: the sky at the left is not the one of off blocks, ${left}`);
     middles.push([s.sim, Math.max(...heightsOf(middle))]);
   }
@@ -108,6 +111,10 @@ function skyFaults(samples) {
   // The middle is that of the part of the line in the picture, which goes on in steps and at off blocks is still the one before the flight: so it is taken from its highest.
   const flown = samples.filter((x) => x.sky && x.off && !x.on).map((x) => heightsOf(x.sky[1])).filter((h) => h.length), highest = Math.max(...flown.map((h) => h[0])), last = Math.max(...(flown.at(-1) ?? []));
   if (!(highest - last >= 5)) wrong.push(`the sun in the middle went down by less than 5 degrees over the flight: ${highest.toFixed(1)} to ${last.toFixed(1)}`);
+  // With the aircraft on its stand and the sim's clock standing, the sky of the flight stands too.
+  const stood = samples.filter((x) => x.sky && x.on && !x.over).map((x) => heightsOf(x.sky[0])).filter((h) => h.length), ends = [stood[0], stood.at(-1)].map((h) => (h ? (h[0] + h.at(-1)) / 2 : NaN));
+  if (stood.length < 20) wrong.push(`only ${stood.length} looks at the sky after on blocks`);
+  else if (Math.abs(ends[0] - ends[1]) > 1) wrong.push(`the sky of the flown flight went on, from a sun at ${ends[0].toFixed(1)} to ${ends[1].toFixed(1)}`);
   return wrong;
 }
 
@@ -191,7 +198,7 @@ try {
   const without = (change) => seen.map((x) => ({ ...x, ...change(x) })), planted = {
     'no splash': { came: ['window'] }, 'an old page': { seen: without((x) => ({ old: x === seen[3] })) }, 'the page throws': { thrown: ['a planted fault'] },
     'no steps': { seen: without(() => ({ steps: [] })) }, 'no done marks': { seen: without((x) => ({ away: false, stops: x.stops.map(([w]) => [w, 'ahead']), steps: x.steps.map(([w, s]) => [w, s === 'done' ? 'work' : s]) })) },
-    'the sky of the PC clock': { samples: samples.map((s) => ({ ...s, sim: s.now })) }, 'a sky that stands still': { samples: samples.map((s) => ({ ...s, sky: s.sky && samples.find((x) => x.sky).sky })) },
+    'the sky of the PC clock': { samples: samples.map((s) => ({ ...s, sim: s.now })) }, 'a sun an hour late that goes down as it should': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim - 3600_000 })) }, 'a sun an hour early': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim + 3600_000 })) }, 'a sky that stands still': { samples: samples.map((s) => ({ ...s, sky: s.sky && samples.find((x) => x.sky).sky })) },
   };
   for (const [name, change] of Object.entries(planted)) if (faultsOf({ ...run, ...change }).length <= wrong.length) wrong.push(`the check did not see the planted fault: ${name}`);
   for (const w of new Set(wrong)) console.log(`  ${w}`);
