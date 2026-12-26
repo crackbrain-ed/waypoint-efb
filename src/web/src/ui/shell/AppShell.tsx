@@ -76,8 +76,8 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
       </div>
       <div className="wl-app-shell__line">{line}</div>
       {footed && <div className="wl-app-shell__foot">
-        {notes.length > 0 && <div className="wl-app-shell__notes">{notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
         {between && <div className="wl-app-shell__between">{between}</div>}
+        {notes.length > 0 && <div className="wl-app-shell__notes">{notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
         <div className="wl-app-shell__airports">{foot}</div>
       </div>}
       {below && <div className="wl-app-shell__below">{below}</div>}

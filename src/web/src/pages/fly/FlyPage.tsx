@@ -27,7 +27,7 @@ import { signWords } from './steps.ts';
 
 function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
-  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, drawing.stage, actions), around = useAround({ told, lost, still, actions }, drawing, events.foot), { nodes } = picture.model;
+  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, drawing.stage, actions, phone && !!asks.steps?.steps.some((s) => s.press)), around = useAround({ told, lost, still, actions }, drawing, events.foot), { nodes } = picture.model;
   const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
@@ -44,7 +44,8 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
             // Rings leave the aircraft while a controller waits.
             activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : asks.activity} steps={asks.steps} apps={drawing.apps && { id: 'start', apps: drawing.apps, states: signWords }} route={drawing.route}>{around.under}</Line>,
-          ...around.bands, notes: events.notes, tight: asks.tight, ...(asks.full && { pictures: undefined }),
+          ...around.bands,
+          notes: events.notes, tight: asks.tight, ...(asks.full && { pictures: undefined }),
         }} />
       {more.drawn}{around.drawn}
       {online.menu}

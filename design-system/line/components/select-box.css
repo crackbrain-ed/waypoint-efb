@@ -41,8 +41,8 @@
   .wl-select-box__text { display: block; overflow-wrap: break-word; font: var(--wl-type-body-strong); }
   .wl-select-box__more, .wl-select-box__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__mark { grid-column: 2 / -1; font: var(--wl-type-small); overflow-wrap: anywhere; }
-  .wl-select-box__first { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0 var(--wl-space-4); padding: 0 var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-small); }
-  .wl-select-box__way { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-1); min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); color: var(--wl-color-accent); font: var(--wl-type-label); }
+  .wl-select-box__first { flex: none; padding: 0 var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-select-box__way { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-1); min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); margin-left: var(--wl-space-2); vertical-align: middle; color: var(--wl-color-accent); font: var(--wl-type-label); }
   .wl-select-box__way[aria-pressed="true"] { color: var(--wl-color-text); font: var(--wl-type-label-strong); }
   .wl-select-box__read { justify-content: space-between; border-top: var(--wl-size-hair) solid var(--wl-color-edge); font: var(--wl-type-small); }
   .wl-select-box__state { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); color: var(--wl-color-muted); }

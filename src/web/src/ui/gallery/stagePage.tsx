@@ -72,7 +72,7 @@ export interface Drawn {
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
   /** What each event asks, while Dispatch runs: in a wide window and on a phone. */
-  notes?: Record<'wide' | 'phone', { text: string; when?: string; links: { press: string; text: string; name?: string }[] }[]>;
+  notes?: Record<'wide' | 'phone', { text: string; when?: string; against?: true; links: { press: string; text: string; name?: string }[] }[]>;
   around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
@@ -141,7 +141,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          notes: notes?.[phone ? 'phone' : 'wide'].map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-app-shell__when">, {when}</span>}</span>{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
+          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.press)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,

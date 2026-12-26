@@ -44,9 +44,13 @@
   /* In a low window the small steps and several questions leave no sky free of words, and the airport's own words say the weather. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
-  .wl-app-shell__notes { position: relative; display: flex; flex-wrap: wrap; gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
-  /* The foot has it in a wide window. */
-  .wl-app-shell__when { display: none; }
+  .wl-app-shell__notes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 5), max-content)); gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
+  /* Between the airports there is room for them, so the foot is no higher for them. */
+  @media (min-width: 1000px) {
+    .wl-app-shell__notes, .wl-app-shell__airports { grid-area: 1 / 1; }
+    .wl-app-shell__notes { grid-template-columns: minmax(0, 1fr); align-self: end; justify-self: center; width: calc(100% - var(--wl-size-hit) * 15); padding-bottom: 0; text-align: center; }
+    .wl-app-shell__between + .wl-app-shell__notes { padding-bottom: var(--wl-space-10); }
+  }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 1160px) {
     .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
@@ -55,7 +59,6 @@
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
   }
   @media (max-width: 900px) {
-    .wl-app-shell__when { display: inline; }
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
     /* Between the line and the weather, with room to both. */

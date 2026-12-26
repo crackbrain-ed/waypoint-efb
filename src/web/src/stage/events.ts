@@ -119,8 +119,8 @@ export const siteOf = ({ link, page, words: said }: PassLine): FormLink[] => {
 /** Today's words of an event as the new pages write them: with commas, and "to" in a period. */
 export const plainly = (text: string): string => text.replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`);
 
-/** `when`: its period, which the foot says too in a wide window. */
-export interface EventNote { text: string; when?: string; links: FormLink[] }
+/** `when`: its period, which the foot says too in a wide window. `against`: this flight does not count for it. */
+export interface EventNote { text: string; when?: string; against?: true; links: FormLink[] }
 /** While Dispatch runs: what each event means for the flight, as today's pass says it. The name of one that stands in the foot is not said twice; a phone has no such line there. */
 export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenStage, phone: boolean): EventNote[] {
   const way = live.start(s)?.scenario, f = flightNow(s, stage);
@@ -130,7 +130,7 @@ export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenSt
   const notes = (id: string, e: AirlineEvent | NetworkEvent, only: Pick<EventsView, 'network'> & { events: AirlineEvent[] }) => {
     const one = { ...view, network: only.network, airline: { ...view.airline, events: only.events } }, at = inFoot.get(id), period = ` · ${periodWords(e)}`;
     return passLines(f.from ?? '', f.to ?? '', departs, one, isOnline(way), new Set()).filter((l) => l.kind !== 'atc').map((l): EventNote => {
-      if (!at || l.kind === 'restriction') return { text: plainly(l.words), links: siteOf(l) };
+      if (!at || l.kind === 'restriction') return { text: plainly(l.words), ...(l.kind === 'restriction' && { against: true }), links: siteOf(l) };
       const dated = l.words.endsWith(period), said = (dated ? l.words.slice(0, -period.length) : l.words).replace(` · ${e.name}`, () => (l.kind === 'airline' ? ` at ${at}` : ''));
       return { text: plainly(said), ...(dated && { when: plainly(period.slice(' · '.length)) }), links: siteOf(l) };
     });

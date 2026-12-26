@@ -83,7 +83,7 @@ test('risk 2: nobody chose and nobody flew yet: wayPoint sets no network', async
 });
 
 test('risk 1: for a flight of the airline only its listed flights can be taken; an airport without one gets the sentence and no Dispatch', async () => {
-  const b = await openBefore(beforeViews.flights());
+  const b = await openBefore({ ...beforeViews.flights(), first: undefined });
   assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), airlineLists().flights.map((f) => f.callsign));
   b.end();
   const none = await openBefore(beforeViews.noFlight());

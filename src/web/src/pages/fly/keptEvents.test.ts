@@ -120,15 +120,16 @@ const bonus = (to: string, more = {}) => own('b', 'Example Bonus Field', { kind:
 test('while Dispatch runs the event says its points, its period, its page, and that it counts only on the network', async () => {
   media.phone = true;
   const offline = await running('vamsys-book-offline', (_, to) => ({ airline: { events: [bonus(to)] } }));
-  assert.deepEqual(notes(), ['Focus airport, Example Bonus Field, +50 points, VATSIM required, 1 Jan to 31 DecOpen its page', 'Counts for Example Bonus Field only on VATSIM']);
+  // The booking has a press at its small step: there is room for what is against this flight.
+  assert.deepEqual(notes(), ['Counts for Example Bonus Field only on VATSIM']);
   assert.ok(document.querySelector('.wl-app-shell__notes')!.closest('.wl-app-shell__foot'), 'under the line, so no press and no stop moves');
   offline.end();
   // In a wide window the foot has the name and the period, so here is what the foot does not say.
   media.phone = false;
   const wide = await running('vamsys-book-offline', (from) => ({ airline: { events: [bonus(from)] } }));
   assert.deepEqual(texts('.wl-event-line__name'), ['Example Bonus Field']);
-  assert.deepEqual(notes(), [`Focus airport at ${wide.from}, +50 points, VATSIM required, 1 Jan to 31 DecOpen its page`, 'Counts for Example Bonus Field only on VATSIM']);
-  assert.deepEqual(texts('.wl-app-shell__when'), [', 1 Jan to 31 Dec']);
+  assert.deepEqual(notes(), [`Focus airport at ${wide.from}, +50 points, VATSIM required, 1 Jan to 31 Dec Open its page`, 'Counts for Example Bonus Field only on VATSIM']);
+  assert.deepEqual(texts('.wl-event-line__else'), [', 1 Jan to 31 Dec']);
   wide.end();
   // Before there is a plan nobody knows when the flight lands, and the foot has no event there: the whole of it stands here.
   const unplanned = await running('vamsys-book-offline', (_, to) => ({ airline: { events: [bonus(to)] } }));
@@ -139,6 +140,7 @@ test('while Dispatch runs the event says its points, its period, its page, and t
   media.phone = true;
   const online = await running('vatsim-file-working', (_, to) => ({ airline: { events: [bonus(to)] }, network: [net(3, 'Example Evening', { airports: [to], start: '2026-01-01T00:00:00Z', end: '2026-12-31T00:00:00Z' })] }));
   assert.ok(notes().some((n) => n.startsWith(`Event at ${online.to}, Example Evening, `)), notes().join(' | '));
+  assert.ok(notes().includes('Focus airport, Example Bonus Field, +50 points, VATSIM required, 1 Jan to 31 Dec Open its page'));
   assert.ok(!/only on/.test(notes().join()));
   assert.ok(!/ATC online/.test(notes().join()), 'who is online stands elsewhere');
 });
@@ -188,5 +190,20 @@ test('risk 4: the lines ask for nothing more than the foot does, read nothing of
     assert.deepEqual(notes(), [], name);
     assert.deepEqual(later.sent, [], name);
     later.end();
+  }
+});
+
+test('on a phone a press at a small step has the room, and the lines are back once the pilot has done it', async () => {
+  const { dispatchViews } = await import('../../testing/dispatchViews.ts'), asked = dispatchViews.file()[0], to = asked.flight!.start!.to!;
+  const events = async () => eventsView({ now: asked.now, network: [], airline: { events: [bonus(to)] } });
+  const opens = async (s: Snapshot) => { const p = kept(await openLine(s, { lists: { view: () => new Promise(() => {}), profiles: () => new Promise(() => {}), events } })); await tick(); return p; };
+  for (const [phone, turn, work] of [[true, 0, 1], [false, 1, 1]] as const) {
+    media.phone = phone;
+    const one = await opens(asked);
+    assert.equal(notes().length, turn);
+    one.end();
+    const two = await opens(dispatchViews.fill()[0]);
+    assert.equal(notes().length, work);
+    two.end();
   }
 });

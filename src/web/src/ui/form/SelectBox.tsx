@@ -127,6 +127,8 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
     onClose();
     if (o.id !== value?.id) p.onPick(o.id);
   };
+  // The rows that come first are seen at once.
+  const lead = (id: string) => { ways?.onPress(id); if (list.current) list.current.scrollTop = 0; };
   const enter = () => {
     if (aim) return pick(aim);
     if (!free || !typed) return;
@@ -207,7 +209,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
         {ways && ways.ways.length > 0 && (
           <div className="wl-select-box__first" role="group" aria-label={ways.label}>
             <span aria-hidden="true">{ways.label}</span>
-            {ways.ways.map((w) => <button type="button" className="wl-select-box__way" key={w.id} aria-pressed={w.on} aria-label={w.name} data-press={w.press} onClick={() => { ways.onPress(w.id); list.current!.scrollTop = 0; }}>{w.on && <Icon name="check" size={18} />}{w.text}</button>)}
+            {ways.ways.map((w) => <button type="button" className="wl-select-box__way" key={w.id} aria-pressed={w.on} aria-label={w.name} data-press={w.press} onClick={() => lead(w.id)}>{w.on && <Icon name="check" size={18} />}{w.text}</button>)}
           </div>
         )}
         {waits && <p className="wl-select-box__state" role="status"><WorkingRing icon="search" work />{words.reading}</p>}
