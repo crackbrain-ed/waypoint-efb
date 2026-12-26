@@ -5,7 +5,7 @@ import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, 
 import { UNTIL_TOLD } from '../oldNames.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
-import { knowsWay } from '../viewModel.ts';
+import { knowsWay, scenarioFor } from '../viewModel.ts';
 import { calledOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
@@ -155,6 +155,10 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   };
 }
 
+/** How a booking that is there already is flown: wayPoint goes on only from one made after Dispatch, so the way is its plan, as a route of the pilot's own. */
+const howBooked = (s: Snapshot): string => say(!live.needs(s)?.[scenarioFor('planned', false)]?.includes(withRole('planner'))
+  ? "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its {planner} plan. Start {tracker} yourself." : "wayPoint can't go on from a booking yet. Fly it with your airline's own apps.");
+
 /** What is left of the last flight. While its report was not seen as sent, looking in its tracker is the button and Dispatch the quiet one beside it. It stands whatever is chosen for the next one. */
 function ofLast(s: Snapshot): BeforeCase[] {
   const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s), tracker = live.unsentReportTracker(s);
@@ -191,6 +195,8 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
         ...(from && to && { under: say(`${from} to ${to} is booked in {airline} already.`) }),
         sentence: { tone: 'plain', icon: 'ticket', text: say(from && to ? 'This flight is booked in {airline} already.' : 'A flight is booked in {airline} already.') },
       });
+      // Under a sign-in or a question it is only named: that comes first, and then this stands in front.
+      if (out.length === 1) out[0].sentence.second = howBooked(s);
     }
   }
   const plan = f.otherFlight && f.madePlan;

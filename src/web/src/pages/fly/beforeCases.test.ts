@@ -144,19 +144,24 @@ test('risk 2: after an unclear answer wayPoint only looks, and nothing on the pa
 });
 
 test('risk 2: a flight that is booked already is not dispatched, and each press is one request of today', async () => {
-  const b = await openBefore(caseViews.booked());
-  assert.deepEqual([words(b), labels(b)], ['This flight is booked in vAMSYS already.', ['Change it in vAMSYS', 'Read again']]);
+  const own = " wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself.", b = await openBefore(caseViews.booked());
+  assert.deepEqual([words(b), labels(b)], [`This flight is booked in vAMSYS already.${own}`, ['Change it in vAMSYS', 'Read again']]);
   await press(b, 'Change it in vAMSYS');
   assert.deepEqual(posts(b), [['/api/airline/open', null]]);
   b.end();
   // Its route is not told: it is not guessed. No other airline is offered while it is open.
   const lists = airlineLists({ open: { from: null, to: null, listName: '<img onerror=x>', listCode: null }, airline: { name: 'Example Air', from: 'select', choices: 2, list: [{ id: 'a1', name: 'Example Air', prefix: 'XEA', current: true }, { id: 'a2', name: 'Sample Wings', prefix: 'XWS', current: false }] } });
   const u = await openBefore({ ...before('vamsysVatsim'), lists });
-  assert.equal(words(u), 'A flight is booked in vAMSYS already.');
+  assert.equal(words(u), `A flight is booked in vAMSYS already.${own}`);
   u.page.click(u.boxOf('fly.pick.way'));
   await tick();
   assert.ok(!u.options().some((o) => /Sample Wings/.test(o.textContent!)));
+  assert.ok(u.options().some((o) => /My own route/.test(o.textContent!)), 'the way it names is there');
   u.end();
+  // Where the way over the plan is not there, it is not named.
+  const n = await openBefore(switchedOff(caseViews.booked(), ['simbrief']));
+  assert.equal(words(n), "This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. Fly it with your airline's own apps.");
+  n.end();
 });
 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {

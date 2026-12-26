@@ -28,6 +28,8 @@
   "Choose another way",
   { "says": "You are signed out of {airline}.", "reads": "You are signed out of vAMSYS." },
   { "says": "Change it in {airline}", "reads": "Change it in vAMSYS" },
+  { "says": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its {planner} plan. Start {tracker} yourself.", "reads": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself." },
+  "wayPoint can't go on from a booking yet. Fly it with your airline's own apps.",
   { "says": "This flight is booked in {airline} already.", "reads": "This flight is booked in vAMSYS already." },
   { "says": "{from} to {to} is booked in {airline} already.", "reads": "{from} to {to} is booked in vAMSYS already." },
   { "says": "A flight is booked in {airline} already.", "reads": "A flight is booked in vAMSYS already." },
