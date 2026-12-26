@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, part } from '../../testing/ui.ts';
+import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
 
 const ValueGrid = await part('base/ValueGrid'), Value = await part('base/Value'), LeadValue = await part('base/LeadValue');
 const value = (n: number) => h(Value, { wire: `x.${n}`, label: `Value ${n}`, figure: String(n), key: n });
@@ -52,4 +52,18 @@ test('two long units take two columns on a phone, one or a short one do not', ()
   assert.match(grid('of 5,900 kg', 'wind 3 kt from the right', 'kt', 'kg'), /wl-value-grid--two/);
   assert.doesNotMatch(grid('of 5,900 kg', 'kt', 'kg', 'nm'), /--two/);
   assert.doesNotMatch(grid('kt, M .70', 'kt', 'kg', 'nm'), /--two/);
+});
+
+test('steps that need more than the place has give way, so no value is cut, and come back in a wider window', () => {
+  let needs = 900;
+  const own = window.HTMLElement.prototype.getBoundingClientRect;
+  // The grid is 800 px wide; its values reach as far as they need, unless they stand close.
+  window.HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) { return { right: this.matches('ul') ? 800 : this.parentElement!.dataset.close ? 780 : needs } as DOMRect; };
+  try {
+    const { find } = draw(h(ValueGrid, {}, values(2)));
+    assert.equal(find('.wl-value-grid').dataset.close, 'true');
+    needs = 700;
+    act(() => { window.dispatchEvent(new window.Event('resize')); });
+    assert.equal(find('.wl-value-grid').dataset.close, undefined);
+  } finally { window.HTMLElement.prototype.getBoundingClientRect = own; }
 });

@@ -52,7 +52,7 @@ const Boxes = ({ chosen, open }: { chosen?: boolean; open?: boolean }) => <>
   <Box label="Aircraft" value="XX-AAA" second="XTWN" /><Box label="Off blocks" value="10:03Z" /><Box label="Network" value="Online" icon="globe" />
 </>;
 const Under = ({ facts }: { facts?: string }) => (
-  <div className="wl-set-by">{facts && <p>Set by Example Air: <b className="wl-set-by__facts">{facts}</b></p>}<Button kind="link" {...press}>Events</Button></div>
+  <div className="wl-set-by" style={{ gridColumn: '1 / -1' }}>{facts && <p>Set by Example Air: <b className="wl-set-by__facts">{facts}</b></p>}<Button kind="link" {...press}>Events</Button></div>
 );
 
 /** The stops before the flight as they hang in the band, or the line of a flight in its middle. */
@@ -174,7 +174,7 @@ export function check(view = 'ready', full = true): string[] {
     main.scrollTop = 0;
     if (view === 'page') return wrong;
   }
-  const [values, said, form, side, line, foot, airports, pictures, way] = ['values', 'said', 'form', 'side', 'line', 'foot', 'airports', 'pictures', 'between'].map(box);
+  const [values, said, form, side, line, foot, airports, pictures, way] = ['values', 'said', 'boxes', 'side', 'line', 'foot', 'airports', 'pictures', 'between'].map(box);
   const order = [values, said, form, rail && !document.querySelector('.wl-app-shell__side--atc') ? undefined : rail && innerWidth > 1160 ? undefined : side, line].filter((b) => b !== undefined);
   order.forEach((b, i) => { if (i && b.top < order[i - 1].bottom - 0.5) wrong.push(`band ${i + 1} begins at ${b.top}, over the end of the one before at ${order[i - 1].bottom}`); });
   if (main.querySelector('.wl-app-shell__said, .wl-app-shell__values')?.className === 'wl-app-shell__values' && said) wrong.push('the sentence is not read first');

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
 import { SkyGround } from './SkyGround.tsx';
 
 /** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
@@ -15,7 +15,7 @@ export interface Stage {
   next?: ReactNode;
   /** The buttons. */
   actions?: ReactNode;
-  /** The form before a flight: its boxes, and what stands under them. */
+  /** The form before a flight: its boxes, and what stands under them. Both stand in one grid, so that a note can begin under its box. */
   boxes?: ReactNode;
   set?: ReactNode;
   line: ReactNode;
@@ -29,6 +29,8 @@ export interface Stage {
   between?: ReactNode;
   /** Small steps hang from the line, or several questions stand over it: a phone and a low window give them the room. */
   tight?: boolean;
+  /** A few quiet words in the empty part under the line. The page scrolls only where there is no room for them. */
+  free?: ReactNode;
   /** The drawings behind the foot. They go on behind the rail, to the window's edge. */
   pictures?: ReactNode;
   /** Rows under the line, for one whole flight that is over: the stage scrolls to them. */
@@ -50,10 +52,13 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, notes = [], between, tight, pictures, below } }: { title: ReactNode; stage: Stage }) {
+/** Two links in a row of their own stand beside each other from the left edge. */
+const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every((p) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link'); };
+
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}
@@ -64,17 +69,18 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
               {asks.map((a) => (
                 <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
                 </div>
               ))}
             </div>
           )}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </div>
-        {(boxes || set) && <div className="wl-app-shell__form">{boxes && <div className="wl-app-shell__boxes">{boxes}</div>}{set}</div>}
-        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`}>{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
+        {boxes && <div className="wl-app-shell__boxes" data-align="left">{boxes}{set}</div>}
+        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`} data-align="right">{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
+      {free && <div className="wl-app-shell__free">{free}</div>}
       {footed && <div className="wl-app-shell__foot">
         {between && <div className="wl-app-shell__between">{between}</div>}
         {notes.length > 0 && <div className="wl-app-shell__notes">{notes.map((n, i) => <p key={i}>{n}</p>)}</div>}

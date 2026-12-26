@@ -37,13 +37,13 @@ function Way({ out }: { out: Out }) {
 export function Header({ callsign, route, meta, clock, clockMore, old = false, net, outs = [], more }: HeaderProps) {
   const time = { className: 'wl-header__clock', 'data-v': 'head.clock', 'data-state': old ? 'stale' : undefined };
   return (
-    <header className="wl-header">
+    <header className="wl-header" data-align="left">
       {callsign && <span className="wl-header__id" data-v="head.callsign">{callsign}</span>}
       {route && <span className="wl-header__route" data-v="head.route">{route}</span>}
       {net}
       {meta && <span className="wl-header__meta" data-v="head.meta">{meta}</span>}
       {outs.length > 0 && <span className="wl-header__outs">{outs.map((out) => <Way key={out.press} out={out} />)}</span>}
-      <span className="wl-header__end">
+      <span className="wl-header__end" data-align="right">
         {more && <div className="wl-header__more">{more}</div>}
         {clock && (clockMore ? <button type="button" {...time} data-press={clockMore.press} aria-haspopup="dialog" aria-expanded={clockMore.open} onClick={(e) => clockMore.onPress(e.currentTarget)}>{clock}<span className="wl-said">, {clockMore.name}</span></button> : <span {...time}>{clock}</span>)}
       </span>

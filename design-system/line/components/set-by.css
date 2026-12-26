@@ -1,6 +1,8 @@
 /* SetBy: What the airline has set for the flight, with a link to the events. */
 @layer wl-components {
-  .wl-set-by { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: center; gap: 0 var(--wl-space-5); min-height: var(--wl-size-hit); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-set-by { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: baseline; gap: 0 var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  /* As high as a finger needs, and no more room than its line. */
+  .wl-set-by__link { margin-block: calc(var(--wl-space-3) * -1); }
   .wl-set-by__facts { color: var(--wl-color-text); }
   @media (max-width: 700px) { .wl-set-by { grid-template-columns: minmax(0, 1fr); justify-items: start; min-height: 0; font: var(--wl-type-small); } }
 }

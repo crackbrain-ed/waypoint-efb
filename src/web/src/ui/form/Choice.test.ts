@@ -84,3 +84,12 @@ test('on a phone the options stand side by side while each has room, else under 
   assert.deepEqual([stacked(themes), stacked(long), stacked(signs), stacked(long.slice(1)), stacked(long, { small: true }), stacked(signs.slice(0, 2)), stacked([signs[0], { ...signs[1], text: 'Twelve signs' }])], [false, true, true, false, false, false, true]);
   assert.match(readFileSync(new URL('../../../../../design-system/line/components/choice.css', import.meta.url), 'utf8'), /\.wl-choice--wide \.wl-choice__option \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere; white-space: normal/);
 });
+
+test('beside the boxes its label is in its frame, once for the eye and once for a screen reader, and all of an option is its press', () => {
+  const told: string[] = [], { find, place } = draw(h(Choice, { ...words, options: [{ id: 'net', text: 'Online', icon: 'globe' }, { id: 'off', text: 'Offline', icon: 'power' }], value: 'net', label: 'Network', boxed: true, onPick: (id: string) => told.push(id) }));
+  assert.equal(find('[role="radiogroup"]').getAttribute('aria-label'), 'Network');
+  assert.deepEqual([find('.wl-choice__label').textContent, find('.wl-choice__label').getAttribute('aria-hidden'), find('.wl-choice__label').dataset.align], ['Network', 'true', 'label']);
+  assert.deepEqual(radios(place).map((r) => [r.textContent, r.children.length, r.children[0].className]), [['Online', 1, 'wl-choice__plate'], ['Offline', 1, 'wl-choice__plate']]);
+  click(radios(place)[1].firstElementChild!);
+  assert.deepEqual(told, ['off']);
+});

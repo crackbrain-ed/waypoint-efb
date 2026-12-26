@@ -31,12 +31,18 @@
   .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
   .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
-  .wl-app-shell__form { display: grid; grid-column: 1 / -1; gap: var(--wl-space-3); }
-  .wl-app-shell__boxes { display: grid; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)); gap: var(--wl-space-3); }
+  /* On the middle of the big word. */
+  .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: var(--wl-space-2); }
+  .wl-app-shell__boxes { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)) minmax(0, 1fr); gap: var(--wl-space-3); }
+  /* The sixth track is the rest of the row, for the notes: no box stands in it. */
+  .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: 1; }
   /* The small steps hang from the line into the space above the weather: the drawings lie under them, and the empty part of the foot takes no press. */
   .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__line { min-height: 0; }
   .wl-app-shell__foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); pointer-events: none; }
+  /* Words in the empty part between the line and the foot: the foot keeps their room free. */
+  .wl-app-shell__free { position: relative; grid-area: 3 / 1; align-self: start; padding: 0 var(--wl-space-page); }
+  .wl-app-shell__stage[data-free="true"] .wl-app-shell__foot { grid-area: 3 / 1; padding-top: calc(var(--wl-size-hit) + var(--wl-space-4)); }
   .wl-app-shell__pictures { position: absolute; grid-area: 3 / 1 / 4 / 2; top: 0; right: 0; bottom: 0; left: calc(var(--wl-size-rail) * -1); pointer-events: none; }
   /* In a low window the small steps and several questions leave no sky free of words, and the airport's own words say the weather. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
@@ -51,6 +57,7 @@
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 1160px) {
     .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
+    .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: auto; }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
     /* The next frequency beside the call. */
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
@@ -74,7 +81,9 @@
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
+    .wl-app-shell__pair[data-links], .wl-app-shell__presses[data-links] { grid-template-columns: auto auto; justify-content: start; gap: var(--wl-space-3); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
+    .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     /* With small steps under the line: the next frequency beside the call. */
     .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }
