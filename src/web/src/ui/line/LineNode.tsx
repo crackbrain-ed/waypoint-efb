@@ -1,8 +1,8 @@
-import type { PlacedStop } from './geometry.ts';
+import type { PlacedStop, Words } from './geometry.ts';
 import { signAt } from './sign.ts';
 
 /** A stop or a gate, drawn into the line: its mark with the sign, its name and its last line. A point where its words have no room. */
-export function LineNode({ stop, last, x, y, look, wordsX, wordY, timeY, align, words }: PlacedStop & { /** The end of the line it stands at. */ align?: 'left' | 'right'; /** Its words begin or end at `wordsX`, for a stop on an edge. In the middle there without it. */ words?: 'start' | 'end' }) {
+export function LineNode({ stop, last, x, y, look, wordsX, wordY, timeY, align, words }: PlacedStop & { /** The end of the line it stands at. */ align?: 'left' | 'right'; /** Its words begin or end at `wordsX`, for a stop on an edge. In the middle there without it. */ words?: Words['anchor'] }) {
   if (look === 'dot') return <circle className="wl-line__start" data-done={stop.state === 'done'} cx={x} cy={y} r="5" data-align={align} />;
   const style = words && { textAnchor: words };
   return (
