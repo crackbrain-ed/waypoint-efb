@@ -14,4 +14,13 @@ export default function Scene({ view = 'plan' }: { view?: string }) {
   const [of, press] = lists[view as keyof typeof lists];
   return <Opens press={press}><StagePage drawn={all[of]} /></Opens>;
 }
-export const check = () => inWindow(innerWidth <= 700 ? '.wl-bottom-sheet' : '.wl-popover');
+/** Low windows too: the presses under the facts are in sight before anything is scrolled. */
+export const sizes: [number, number][] = [[1024, 600], [390, 600]];
+export function check(): string[] {
+  const panel = innerWidth <= 700 ? '.wl-bottom-sheet' : '.wl-popover', wrong = inWindow(panel), end = document.querySelector(panel)?.getBoundingClientRect().bottom ?? 0;
+  for (const press of document.querySelectorAll('.wl-more-list__actions :is(button, a)')) {
+    const { left, right, top, bottom } = press.getBoundingClientRect();
+    if (bottom > end || !press.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))) wrong.push(`"${press.textContent}" is out of sight`);
+  }
+  return wrong;
+}

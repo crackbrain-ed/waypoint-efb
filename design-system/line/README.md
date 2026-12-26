@@ -78,10 +78,13 @@ The parts of every page stand on the same lines. Each has its token; a page neve
 - Labels of a row share a baseline, also in a box; the network switch beside the boxes is one of them.
 - The press at the right stands on the middle of the big word. On a phone a lone link, or a row of links, starts at the left edge.
 - Notes under the boxes are one line of text apart. The press of a link in one is 44 px high all the same and reaches over the air around it.
+- The first start stands in the middle of the page, 750 wide; its first and last stop end at its edges.
+- The small words of a chart begin at its left edge: the word of its band, the names of its rows and the first sign of its key. The figures of a scale end beside the drawing. The last day ends at its right edge.
+- The presses of a list in a panel stay in sight while its rows scroll.
 - From one block to the next there is a step of `--wl-space-*`.
 - What is longer than its place moves the next one on, or takes a second line. Nothing is cut off for a line.
 
-A part that ends at an edge or shares a baseline says so with `data-align`: `left`, `right`, `label`, `lead` or `note`, a fixed word and never a value. `npm run test:align` in `src/web` measures them in every page scene at six sizes, Dark and Light; the pages in its list `LATER` are not held yet. `src/web/src/ui/alignRules.test.ts` reads the page styles for distances and columns that are on no line.
+A part that ends at an edge or shares a baseline says so with `data-align`: `left`, `right`, `label`, `lead` or `note`, a fixed word and never a value. `npm run test:align` in `src/web` measures them in every page scene at six sizes, Dark and Light. In the pages that are read it also takes every text, sign and box: what begins or ends within 16 px of an edge of its column has to do it on the edge. `src/web/src/ui/alignRules.test.ts` reads the page styles for distances and columns that are on no line.
 
 ## Adding a component
 
