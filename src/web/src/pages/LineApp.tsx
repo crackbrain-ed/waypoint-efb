@@ -3,6 +3,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
 import type { OwnPage, PageId } from '../page.ts';
+import { LONGEST } from '../startPicture.ts';
 import { flightOf, ownEnded } from '../stage/debrief/flight.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
@@ -17,6 +18,7 @@ import { useMoreEntry } from './fly/More.tsx';
 import { interrupted } from '../stage/interrupted.ts';
 import { Lines, SettingsLine } from './around/Lines.tsx';
 import { NoAnswer } from './around/NoAnswer.tsx';
+import { NoPage } from './around/NoPage.tsx';
 import { Behind, type Pictures } from './Behind.tsx';
 import { Head, HeadLines, HeadMore, Lost, Sim, Today } from './Frame.tsx';
 import { PageSky } from './PageSky.tsx';
@@ -25,19 +27,20 @@ import { around, entryFor, placeFor, places, type Over, type PageEntry, type Pag
 type Load = Part<never>['load'];
 const loaded = new Map<Load, ComponentType<never>>();
 
-/** A part whose code comes when it is first shown. Until then `waiting`; `instead` where it did not come. `onDrawn`: one of the two stands. */
-function Loaded<Props extends object>({ load, props, waiting = null, instead = null, onDrawn }: { load: Part<Props>['load']; props: Props; waiting?: ReactNode; instead?: ReactNode; onDrawn?: () => void }) {
-  const [, seen] = useState(0), [failed, setFailed] = useState<Load | null>(null), key = load as Load;
+/** A part whose code comes when it is first shown. Until then `waiting`; `instead` where it did not come, or is not there after as long as the start picture stands at most. `onDrawn`: it stands, or the words in its place. */
+function Loaded<Props extends object>({ load, props, waiting = null, instead, onDrawn }: { load: Part<Props>['load']; props: Props; waiting?: ReactNode; instead?: (why: 'failed' | 'late') => ReactNode; onDrawn?: () => void }) {
+  const [, seen] = useState(0), [without, setWithout] = useState<{ key: Load; why: 'failed' | 'late' } | null>(null), key = load as Load;
   useEffect(() => {
     if (loaded.has(key)) return;
     let gone = false;
-    load().then((m) => { loaded.set(key, m.default as ComponentType<never>); if (!gone) seen((n) => n + 1); }, () => { if (!gone) setFailed(() => key); });
-    return () => { gone = true; };
+    const late = window.setTimeout(() => setWithout({ key, why: 'late' }), LONGEST);
+    load().then((m) => { loaded.set(key, m.default as ComponentType<never>); if (!gone) seen((n) => n + 1); }, () => { if (!gone) setWithout({ key, why: 'failed' }); }).finally(() => window.clearTimeout(late));
+    return () => { gone = true; window.clearTimeout(late); };
   }, [load, key]);
   const Draw = loaded.get(key) as ComponentType<Props> | undefined;
-  const stands = !!Draw || failed === key;
+  const why = without?.key === key ? without.why : null, stands = !!Draw || why !== null;
   useEffect(() => { if (stands) onDrawn?.(); }, [stands]);
-  return Draw ? <Draw {...props} /> : failed === key ? instead : waiting;
+  return Draw ? <Draw {...props} /> : why ? instead?.(why) ?? null : waiting;
 }
 
 /** A flight that was interrupted has this page until the pilot has answered and it goes on. It shows no page of today by itself, so no file registers it. */
@@ -115,7 +118,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
-      {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} onDrawn={onPage} /> : props.today}
+      {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={(why) => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />} onDrawn={onPage} /> : props.today}
       {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>

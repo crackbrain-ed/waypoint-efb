@@ -123,6 +123,8 @@
   "How the outside air is read",
   "The outside air the sim has at the aircraft.",
   "wayPoint isn't answering.",
+  "This page can't be loaded.",
+  "This page is not loaded yet.",
   "Sim paused.",
   "Sim paused. The values are {age}.",
   "wayPoint isn't answering. The values were read at {time}.",

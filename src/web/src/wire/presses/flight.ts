@@ -144,5 +144,6 @@ export const flight = {
   'deb.muteMenu': { on: 'Link "Mute" on a note', does: 'open the two ways to mute it', who: 'all' },
   'more.value': { on: 'A value with a list', does: 'open or close its list', who: 'all' },
   'overlay.close': { on: 'Button "Close" of a panel on a phone', does: 'close it', who: 'all' },
+  'page.again': { on: 'Button "Try again" where the code of a page did not come', does: "load wayPoint's page anew", who: 'all' },
   'nav.place': { on: 'The rail or the bottom bar', does: 'change the place', who: 'all' },
 } as const satisfies Record<string, PressRow>;

@@ -33,6 +33,8 @@ const stands = (s: Snapshot): boolean => live.sim(s) === 'paused' || silent(s);
 export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || stands(s) ? live.simReadAt(s) : undefined);
 
 export const UNANSWERED = "wayPoint isn't answering.";
+/** The code of a page did not come, or is not there yet. */
+export const noPage = (why: 'failed' | 'late') => ({ tone: why === 'failed' ? 'failed' as const : 'caution' as const, text: why === 'failed' ? "This page can't be loaded." : 'This page is not loaded yet.', press: { press: 'page.again', label: 'Try again' } });
 /** Nothing on the page is new any more, so nothing else is said but that the flight was not being saved. The time stands, and an age would stand with it: so the time of the values is said. */
 export function notAnswering(s: Snapshot, page: Page): StageSentence {
   const at = allOldSince(s, page), second = notSaved(s);
