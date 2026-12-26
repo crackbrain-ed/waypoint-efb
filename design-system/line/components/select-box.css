@@ -11,6 +11,8 @@
   .wl-select-box__label { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__value { display: block; overflow: hidden; font: var(--wl-type-lead-strong); text-overflow: ellipsis; white-space: nowrap; }
   .wl-select-box__second { margin-left: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
+  /* What is always shown stands under the value: beside it the box would push the next one into a row of its own. */
+  .wl-select-box__second[data-keep] { display: block; margin: calc(var(--wl-space-1) * -1) 0 0; }
   .wl-select-box__unit { margin-left: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__arrow { transition: transform var(--wl-motion-mid) var(--wl-motion-ease); }
   .wl-select-box[aria-expanded="true"] { border-color: var(--wl-color-accent); background: var(--wl-color-raised); }
@@ -40,6 +42,6 @@
   .wl-select-box__more, .wl-select-box__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-select-box__read { justify-content: space-between; border-top: var(--wl-size-hair) solid var(--wl-color-edge); font: var(--wl-type-small); }
   .wl-select-box__state { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-3); color: var(--wl-color-muted); }
-  @media (max-width: 1160px) { .wl-select-box__second { display: none; } }
+  @media (max-width: 1160px) { .wl-select-box__second:not([data-keep]) { display: none; } }
   @media (max-width: 700px) { .wl-select-box__list { max-height: none; } .wl-select-box { gap: 0 var(--wl-space-2); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: var(--wl-space-1) var(--wl-space-2) var(--wl-space-1) var(--wl-space-2); } }
 }

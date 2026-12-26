@@ -48,7 +48,7 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
 }
 
 const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line: FormLine; onPress: (link: FormLink) => void }) => (
-  <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
+  <div className="wl-page-before__line" data-tone={tone} data-said={!!text} data-links={links.length}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
     {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href && !__TABLET__ ? !l.disabled && <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>

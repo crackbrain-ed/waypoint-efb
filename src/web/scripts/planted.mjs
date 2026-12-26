@@ -18,6 +18,7 @@ export const PLANTED = {
   steps: ['a list of small steps under a stop', `{ ${button('Planted steps', plain, "b.className = 'wl-steps-under__all';")}; ${button('Stop', { ...plain, width: '44px', height: '44px', margin: '8px 0 0 8px' }, "b.className = 'wl-line__press';")} }`, /"Planted steps" has no 44 by 44 px that no stop lies over/],
   twice: ['a state said twice', `document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="wl-row"><svg class="wl-icon" width="24" height="24"><use href="#wl-i-check"></use></svg><span>Done</span></p>')`, /Done/],
   dispatch: ['Dispatch pushed out of sight', `Object.assign(document.querySelector('[data-press="fly.dispatch"]').style, { position: 'relative', top: '2000px' })`, /Dispatch is out of sight/],
+  barred: ['Dispatch half under the bar with the places', `{ const d = document.querySelector('[data-press="fly.dispatch"]'), by = document.querySelector('.wl-nav-rail').getBoundingClientRect().top - d.getBoundingClientRect().top - 24; Object.assign(d.style, { position: 'relative', top: by + 'px' }); }`, /Dispatch is out of sight/],
 };
 
 /** Plants each of `which` into its own fresh page, and asks the run: `fresh` draws the page anew, `found` gives what the run says of it. */

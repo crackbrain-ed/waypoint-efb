@@ -36,13 +36,13 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 // A part further down the page is brought into sight again at every width.
 const inSight = { 'settings-plugin-': '.wp-conn-group .wp-flow-step[data-open]', 'settings-plugins-unset': '.wp-conn-group .wp-flow-step[data-open]', 'flows-accounts': '.wp-flow-step[data-open]', 'flows-vpilot': '.wp-flow-step[data-open]', 'flows-row': '.wp-flow-step[data-open]', 'flows-foot': '.wp-flow-mains', 'start-order': '.wp-flow-cap', 'fly-profile': '#fly-profile-list', 'fly-typing': '#fly-to', 'fly-airline-typing': '#fly-to', 'fly-aircraft-mismatch': '.fx-fact__note' };
-// On Fly, Dispatch is in sight at every width without scrolling.
+// On Fly, the whole of Dispatch is in sight at every width without scrolling: on a phone above the bar with the places.
 const dispatchSeen = `(() => {
   const el = document.querySelector('${line ? '[data-press="fly.dispatch"], [data-press="fly.missing"]' : '.fx-dispatch'}');
   if (!el) return [];
   ${line ? "document.querySelector('main').scrollTop = 0;" : ''}
-  const r = el.getBoundingClientRect();
-  return r.top >= 0 && r.bottom <= innerHeight ? [] : ['Dispatch is out of sight: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' of ' + innerHeight];
+  const r = el.getBoundingClientRect(), bar = document.querySelector('.wl-nav-rail')?.getBoundingClientRect(), end = bar && bar.width > innerWidth / 2 ? bar.top : innerHeight;
+  return r.top >= 0 && r.bottom <= end ? [] : ['Dispatch is out of sight: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' of ' + Math.round(end)];
 })()`;
 
 // The page has drawn the new width: two frames have passed, the fonts are in, and on Fly the strip with Dispatch is there
@@ -58,7 +58,7 @@ const settled = `(async () => {
 })()`;
 
 /** The places on Fly before a flight. */
-const onFly = line ? /^(before\/|live\/fly$)/ : /^fly/;
+const onFly = line ? /^((before|dispatch|starting)\/|live\/fly$)/ : /^fly/;
 // Not walked here: today's page has a small fault in each, on a narrow screen. "Remove key" is 2 px too wide for its row, and
 // "Enter a new key" is 20 px high.
 const KNOWN = ['flows-fr24-key', 'flight-key-refused'];
@@ -104,7 +104,7 @@ try {
     page.url = program.url;
     const say = (ok, name, problems = []) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) for (const p of problems) console.log(`  ${p}`); };
     await page.size(390, 844, true);
-    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch'], one('before/ready'), () => all(true), say);
+    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch', 'barred'], one('before/ready'), () => all(true), say);
   }
 } finally {
   await stop();

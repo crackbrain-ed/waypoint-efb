@@ -78,6 +78,6 @@
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }
     /* The whole form, the stops and the distance fit one screen. */
-    .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { row-gap: var(--wl-space-2); }
+    .wl-app-shell__stage[data-before="true"] :is(.wl-app-shell__top, .wl-app-shell__now, .wl-app-shell__form) { row-gap: var(--wl-space-2); }
   }
 }

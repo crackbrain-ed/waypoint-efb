@@ -100,7 +100,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               {phone && <div className="wl-page-before__line" data-said={form.lines.every((l) => l.text)} data-v="evt.link"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></div>}
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
-                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
+                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} data-links={links.length} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
                   {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
                 </div>
