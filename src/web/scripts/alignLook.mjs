@@ -131,6 +131,18 @@ export function alignment(steps) {
   const blocks = [...document.querySelectorAll('.wl-weather-block')].filter(shown), one = blocks.length === 1 && !phone && blocks[0].matches('.wl-weather-block--two') ? blocks[0].querySelector('.wl-weather-block__times') : null, starts = right - 2 * (px('--wl-size-axis') - pad);
   if (one && box(blocks[0]).left > left + 1 && Math.abs(box(one).left - starts) > 1) wrong.push(`the times begin at ${off(box(one).left)}, the arrival's block at ${off(starts)}`);
 
+  // Every press has the room of a finger. What reaches over its words, as at a small choice, counts.
+  for (const e of document.querySelectorAll('.wl-app-shell__main :is(button, a[href], [role="radio"])')) {
+    if (!shown(e) || !box(e).width || e.closest('.wl-app-shell__below')) continue;
+    const over = getComputedStyle(e, '::after'), more = over.position === 'absolute' && over.content !== 'none', tall = Math.max(box(e).height, more ? parseFloat(over.height) || 0 : 0), broad = Math.max(box(e).width, more ? parseFloat(over.width) || 0 : 0);
+    if (Math.min(tall, broad) < steps.hit - 0.6) wrong.push(`the press "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" is ${off(broad)} by ${off(tall)} px, less than ${steps.hit}`);
+  }
+  // The flight's line and the main button are in the first screen.
+  const stage = document.querySelector('.wl-app-shell__stage');
+  if (stage && stage.scrollTop === 0) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
+    if (e && shown(e) && (box(e).bottom > box(stage).bottom || box(e).top < 0)) wrong.push(`${what} is off the first screen by ${off(box(e).bottom - box(stage).bottom)} px`);
+  }
+
   // A part that is meant to stand on a line carries its mark.
   for (const [what, inside] of [['.wl-header', ''], ['.wl-header__end', ''], ['.wl-sentence', ''], ['.wl-greeting', ''], ['.wl-lead-value', ' [data-align]'], ['.wl-app-shell__boxes', ''], ['.wl-set-by', ''], ['.wl-page-before__line', ''], ['.wl-select-box__label', '']]) {
     for (const e of document.querySelectorAll(`.wl-app-shell__main ${what}`)) if (shown(e) && !e.closest('.wl-app-shell__below') && !(inside ? e.querySelector(inside) : e.matches('[data-align]'))) wrong.push(`${what} has no mark`);

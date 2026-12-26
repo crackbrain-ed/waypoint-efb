@@ -42,7 +42,7 @@ try {
       for (const [width, height] of SIZES) {
         await page.size(width, height, width <= 700);
         await page.evaluate('new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)');
-        const steps = { sign: 34, value: width <= 1160 ? 134 : 152, gap: width <= 700 ? 8 : width <= 1160 ? 16 : 32, space: [...new Set([0, ...[...tokens.matchAll(/--wl-space-\d+: (\d+)px/g)].map((m) => Number(m[1]))])] };
+        const steps = { sign: 34, hit: width <= 700 ? 48 : 44, value: width <= 1160 ? 134 : 152, gap: width <= 700 ? 8 : width <= 1160 ? 16 : 32, space: [...new Set([0, ...[...tokens.matchAll(/--wl-space-\d+: (\d+)px/g)].map((m) => Number(m[1]))])] };
         // A page that still settles is measured again: what is off for good is off then too.
         let off = await page.evaluate(`(${alignment})(${JSON.stringify(steps)})`);
         for (let again = 0; off.length && again < 3; again++) { await sleep(200); off = await page.evaluate(`(${alignment})(${JSON.stringify(steps)})`); }
