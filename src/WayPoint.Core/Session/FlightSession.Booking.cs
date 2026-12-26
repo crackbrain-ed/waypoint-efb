@@ -112,6 +112,12 @@ public sealed partial class FlightSession
     /// <summary>The flight's own plan came, or the pilot said that it is booked where no plan is read. It answers this flight's press and no other.</summary>
     private bool PlanAnswers => _plan is { } plan && plan.FlightId == _flight?.Id && plan.StateOf(AskId.MakePlan) is "seen" or "done";
 
+    /// <summary>
+    /// The flight may go though its press can't be written down: nothing can be pressed for it, or its booking ask was skipped, where the
+    /// pilot has no word to say any more. A press of this wayPoint is in the note since before its click.
+    /// </summary>
+    private bool GoesWithPress => AirlineAt is null || _plan is { MakePlanSkipped: true };
+
     private void EndAnsweredPress()
     {
         if (OwnPress is { } at && PlanAnswers) _presses.End(at);
@@ -247,6 +253,50 @@ public sealed partial class FlightSession
         return CommandResult.StoreUnavailable;
     }
 
+    /// <summary>The job in the window only looks. Until that is told, a step that waits may be of the job that pressed.</summary>
+    public bool BookingLooks { get; set; }
+
+    /// <summary>
+    /// The pilot looked and says "No booking there": the open press ends, and the flight may be booked again after a look. The way out
+    /// where wayPoint never finds an answer, so no switch refuses it. It is about the press that was shown and about no other.
+    /// </summary>
+    /// <param name="press">The time of the open press as the ask had it; null where wayPoint can't read whether there is one.</param>
+    /// <param name="stop">Ends the window's job, before anything is written: it says and does nothing after it.</param>
+    public CommandResult NoBookingThere(string id, DateTimeOffset? press, Action stop, DateTimeOffset now)
+    {
+        if (!BookingAskOpen(id) || _flight is not { } flight) return CommandResult.NoAsk;
+        if (_rowsUnread) return CommandResult.StoreUnavailable;
+        if (_booking is { } held && held.FlightId == id && (held.Step.Works || (held.Step.Waits && !BookingLooks))) return CommandResult.BookingBusy;
+        // It may open or be written by now.
+        _presses.Again();
+        if (Plan is not { MayEndPress: true } || !(OpenPress is { } open ? press is { } shown && shown.EqualsExact(open) : press is null)) return CommandResult.QuestionChanged;
+        stop();
+        var own = OwnPress is not null;
+        var before = flight.State.Booking;
+        // First the flight, which looks before it books from now on, then the note: whatever stops in between leaves a press that holds it back.
+        if (!Recorded(new(null, null, null, RetryAt: now)))
+        {
+            flight.State.Booking = before;
+            return CommandResult.StoreUnavailable;
+        }
+        // The flight's own press ends in its record at least, so that Cancel and End are open. A note that keeps it holds the site back as before.
+        if (!(press is { } at ? _presses.Forget(at) : _presses.SetAside()) && !own)
+        {
+            if (!Recorded(before)) flight.State.Booking = before;
+            return CommandResult.StoreUnavailable;
+        }
+        DropBooking();
+        _log?.Invoke("The pilot looked and found no booking of the press before.");
+        return CommandResult.Ok;
+
+        bool Recorded(BookingRecord? record)
+        {
+            flight.State.Booking = record;
+            _recorder.Touch();
+            return _recorder.Flush(now);
+        }
+    }
+
     /// <summary>A step of the window's job. Each change is kept as an event: its name and time only.</summary>
     public void Booking(string id, BookingStep step, DateTimeOffset now)
     {
@@ -259,6 +309,8 @@ public sealed partial class FlightSession
             if (step.At == BookingAt.NoPlanYet) return;
             // The earlier flight's own booking: what it means for this one follows with its number.
             if (step.At == BookingAt.Booked && EarlierPress is { } earlier && !IsRouteOf(earlier)) return;
+            // The pilot looked at the page and closed it: what the look found stays said, and can still be answered.
+            if (step.At == BookingAt.Closed && _booking is { } ended && ended.FlightId == id && PlanFlow.EndsLook(ended.Step)) return;
             if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited)
                 step = new(BookingAt.CantTell) { InBrowser = step.At == BookingAt.NoRuntime };
         }

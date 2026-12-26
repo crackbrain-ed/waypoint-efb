@@ -99,7 +99,7 @@ const known: Record<string, string> = {
   TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
-  PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked reads mayBeFiled canRetry inRest activity',
+  PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress reads mayBeFiled canRetry inRest activity',
   'Insights.home': 'week scores form latest run',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '

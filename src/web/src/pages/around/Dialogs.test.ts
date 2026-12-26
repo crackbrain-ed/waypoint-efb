@@ -5,6 +5,7 @@ import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
 import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, type Shown } from '../../testing/aroundViews.ts';
+import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { moreViews, REPORTED } from '../../testing/moreViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
@@ -153,6 +154,13 @@ test('what goes and what stays is said as today', async () => {
   const cancel = await asked(load('starting-tools'), 'more.cancel');
   assert.match(said(), /a booking, plan or filing already made elsewhere\. wayPoint cancels nothing in any other system\./);
   cancel.end();
+  // The booking of this flight may exist: that it stays is said. Of an earlier flight's press, or once none is open, it is not.
+  const stays = /wayPoint pressed Create Booking for this flight\. If vAMSYS booked it, the booking stays there: wayPoint never cancels one\./;
+  for (const [view, says] of [['looked', true], ['refused', true], ['earlierLooked', false], ['locked', false], ['notPressed', false]] as const) {
+    const pressed = await asked(dispatchViews[view]()[0], 'more.cancel');
+    assert.equal(stays.test(said()), says, view);
+    pressed.end();
+  }
   const ends = await asked(load('vatsim-cruise'), 'more.end');
   assert.match(said(), /Kept: track, times and stages since \d\d:\d\dZ\./);
   assert.match(said(), /MSFS, vPilot and Pegasus\. wayPoint presses nothing there/);

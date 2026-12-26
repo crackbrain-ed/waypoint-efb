@@ -130,6 +130,8 @@ export interface Limit { icon: string; head?: string; text: string; wire?: strin
 export interface Question { title: string; text: string; limits: Limit[]; keep: string; go: string }
 
 export function questionOf(s: Snapshot, { kind }: Ending): Question {
+  // This flight's own press alone: of an earlier one nothing changes with this flight.
+  const pressed = live.asks(s)?.find((a) => a.openPress?.of === 'flight')?.openPress;
   if (kind === 'cancel') {
     return {
       title: 'Cancel this flight?', text: "wayPoint discards this flight and what it recorded. It won't be in Recent flights.", keep: 'Keep the flight', go: 'Cancel this flight',
@@ -137,6 +139,7 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
         { icon: 'record', head: 'Kept:', text: 'what you picked and typed on Fly.' },
         { icon: 'stopped', head: 'Starting stops:', text: 'no app that still waits is started. What already runs is left alone.' },
         { icon: 'info', head: 'Stays as it is:', text: 'a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system.' },
+        ...(pressed ? [{ icon: 'ticket', text: say(`wayPoint pressed ${pressed.button} for this flight. If {airline} booked it, the booking stays there: wayPoint never cancels one.`) }] : []),
         ...(hasPlan(live.start(s)?.scenario) ? [{ icon: 'route', text: "wayPoint won't use that plan or booking for another flight." }] : []),
       ],
     };

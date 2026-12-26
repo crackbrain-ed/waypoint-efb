@@ -26,6 +26,7 @@
   "POST /api/flights/{id}/asks/{ask}/done",
   "POST /api/flights/{id}/asks/{ask}/skip",
   "POST /api/flights/{id}/away/{press}",
+  "POST /api/flights/{id}/booking/none",
   "POST /api/flights/{id}/booking/retry",
   "POST /api/flights/{id}/cancel",
   "GET /api/flights/{id}/debrief",

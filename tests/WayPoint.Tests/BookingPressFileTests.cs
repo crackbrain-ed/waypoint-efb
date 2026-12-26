@@ -129,6 +129,63 @@ public sealed class BookingPressFileTests : IDisposable
         Assert.True(file.Add(Press(6, "other.example")));
     }
 
+    /// <summary>A2b-R5: the pilot's word takes one press out, for good. One that can't be written out stays and holds its site back.</summary>
+    [Fact]
+    public void A_forgotten_press_is_gone_only_once_that_is_written()
+    {
+        var file = New();
+        Assert.True(file.Add(Press(1)) && file.Add(Press(2, "other.example")));
+        File.SetAttributes(At_, FileAttributes.ReadOnly);
+        try
+        {
+            Assert.False(file.Forget(At(1)));
+            Assert.Equal((Press(1), false), (file.Of("airline.example"), file.Add(Press(3))));
+        }
+        finally { File.SetAttributes(At_, FileAttributes.Normal); }
+        Assert.Equal(Press(1), New().Of("airline.example"));
+        Assert.True(file.Forget(At(1)));
+        foreach (var held in new[] { file, New() }) Assert.Equal((null, Press(2, "other.example")), (held.Of("airline.example"), held.Of("other.example")));
+        Assert.True(file.Forget(At(1)));
+        Assert.True(file.Add(Press(3)));
+    }
+
+    /// <summary>A2b.11: a word that could not be written is only of that flight. The file keeps the press and holds the site back once it opens.</summary>
+    [Fact]
+    public void A_locked_file_keeps_a_press_the_pilot_ended()
+    {
+        Assert.True(New().Add(Press(1)));
+        var file = New();
+        using (new FileStream(At_, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.False(file.Keep(Press(4, "fourth.example")));
+            Assert.True(file.Forget(At(1)) && file.Forget(At(4)));
+            Assert.False(file.SetAside());
+            Assert.False(file.Add(Press(2, "other.example")));
+        }
+        file.Again();
+        foreach (var held in new[] { file, New() }) Assert.Equal((Press(1), null), (held.Of("airline.example"), held.Of("fourth.example")));
+    }
+
+    /// <summary>A2b.11: a file that says nothing is kept under another name, and a new one begins. One that can be read is never set aside.</summary>
+    [Theory]
+    [MemberData(nameof(Broken))]
+    public void A_file_that_says_nothing_is_set_aside_once(string text)
+    {
+        File.WriteAllText(At_, text);
+        var file = New();
+        using (new FileStream(At_, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.False(file.SetAside());
+            Assert.Equal((PressNote.CantRead, false), (file.Note, file.Add(Press(1))));
+        }
+        Assert.True(file.SetAside());
+        Assert.False(file.SetAside());
+        Assert.Equal((text, "[]"), (File.ReadAllText(Path.Combine(_folder.Path, "booking-presses.unreadable.json")), File.ReadAllText(At_)));
+        Assert.Equal(PressNote.Read, New().Note);
+        Assert.True(file.Add(Press(1)));
+        Assert.DoesNotContain(_log, l => l.Contains("example") || l.Contains("XEX") || l.Contains('\\') || l.Contains("booking-presses"));
+    }
+
     /// <summary>A2a-R8: the log is told that something went wrong and nothing of what is in the file.</summary>
     [Fact]
     public void The_log_holds_no_site_route_time_or_path()

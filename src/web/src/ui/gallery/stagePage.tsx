@@ -87,10 +87,13 @@ function hung(under: UnderStop | null | undefined, act?: string): LineProps['ste
   return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ press, ...s }) => ({ ...s, ...(press && { press: { id: press.press, label: press.label, icon: press.icon ?? undefined, disabled: press.disabled, run: () => {} } }) })), ...(all && { onAll: () => {} }) };
 }
 
+/** The word after a look for a booking: on a phone it shares the row of the filled button. */
+const isAnswer = (b: { press: string } | undefined): boolean => b?.press === 'dis.notBooked';
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
-function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
+function paired<B extends { press: string }>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
   const two = all.filter(opens), at = all.findIndex(opens);
   if (phone && apps && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2).map(draw)}</div>, draw(all[2])];
+  if (phone && isAnswer(all[1])) return [<div className="wl-app-shell__pair" key="answers">{all.slice(0, 2).map(draw)}</div>, ...paired(all.slice(2), opens, draw, false)];
   if (phone && all.length === 2 && two.length < 2) return [<div className="wl-app-shell__pair" key="pair">{all.map(draw)}</div>];
   return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
 }
@@ -136,7 +139,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === within ? [...q.presses, stop!] : q.presses).map(pressed) })),
-          tight: !!steps?.wide || !!questions,
+          tight: !!steps?.wide || !!questions || (phone && isAnswer(buttons[1])),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,

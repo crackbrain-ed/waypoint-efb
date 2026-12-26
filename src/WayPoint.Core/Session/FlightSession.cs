@@ -541,7 +541,7 @@ public sealed partial class FlightSession
         if (_flight is not { } flight || flight.Id != id) return CommandResult.NoFlight;
         if (!CanCancel(StateAt(now))) return CommandResult.NotCancellable;
         // The booking may exist: the next flight must know of the press. Without a site there is nowhere to press.
-        if (!KeepPress() && AirlineAt is not null) return CommandResult.StoreUnavailable;
+        if (!KeepPress() && !GoesWithPress) return CommandResult.StoreUnavailable;
         var prepared = _detector?.Stage == FlightStage.Prepare;
         var (start, pick) = (flight.Start!, flight.State.Pick);
         var (from, to) = _typed is { } typed && typed.Id == id ? (typed.From, typed.To) : (start.From, start.To);
@@ -568,7 +568,7 @@ public sealed partial class FlightSession
     public CommandResult End(string id, DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id) return CommandResult.NotOpen;
-        if (!KeepPress() && AirlineAt is not null) return CommandResult.StoreUnavailable;
+        if (!KeepPress() && !GoesWithPress) return CommandResult.StoreUnavailable;
         if (flight is { Start: null, Active: false })
         {
             // It began by itself and nothing was flown: a load discards it the same way.

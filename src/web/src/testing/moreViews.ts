@@ -1,5 +1,6 @@
 // What lies over the page, by the views of its scene (around): the snapshot, and what a pilot presses for it. The first press is always "More".
 import type { Snapshot } from '../state.ts';
+import { dispatchViews } from './dispatchViews.ts';
 import { load } from './snapshots.ts';
 
 /** As wide as a callsign can be: the longest there is, in the widest letters. */
@@ -14,7 +15,9 @@ export interface MoreView { told: () => Snapshot; pinSet?: boolean; /** Pressed 
 export const moreViews: Record<string, MoreView> = {
   more: { told: wide, pinSet: true }, asks: { told: wide, pinSet: true, then: ['more.asks'] }, apps: { told: () => load('cruise'), then: ['more.apps'] }, record: { told: () => load('vatsim-cruise'), then: ['more.record'] }, before: { told: () => load('plan-make') },
   real: { told: () => load('twin-adsblol') }, key: { told: refusedKey }, counting: { told: () => load('closing-countdown'), then: ['more.record'] },
-  end: { told: () => load('vatsim-cruise'), then: ['more.end'] }, cancel: { told: () => load('starting-tools'), then: ['more.cancel'] }, refused: { told: () => load('starting-tools'), then: ['more.cancel', 'more.cancel'], refusal: TOO_LATE },
+  end: { told: () => load('vatsim-cruise'), then: ['more.end'] }, cancel: { told: () => load('starting-tools'), then: ['more.cancel'] },
+  // This flight's booking was pressed and has no answer.
+  cancelPressed: { told: () => dispatchViews.looked()[0], then: ['more.cancel'] }, refused: { told: () => load('starting-tools'), then: ['more.cancel', 'more.cancel'], refusal: TOO_LATE },
 };
 /** What is typed into the report. */
 export const REPORTED = { title: 'The line stops', text: 'After take-off the line did not move.' };

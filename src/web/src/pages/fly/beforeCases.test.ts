@@ -121,11 +121,17 @@ test('an airport near the aircraft is not another one, and a position of an earl
 
 test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
   const { dispatchViews } = await import('../../testing/dispatchViews.ts');
-  for (const view of ['unsure', 'looked', 'earlier', 'earlierLooked'] as const) {
+  const views = { unsure: 'Try again', looked: 'Try again', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Try again', earlierLooked: 'Try again', earlierLookedAt: 'Look at vAMSYS',
+    inOwnBrowser: 'Look at vAMSYS', locked: 'Try again', unread: 'Look at vAMSYS' } as const;
+  for (const [view, button] of Object.entries(views) as [keyof typeof views, string][]) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
-    assert.match(page.text('.wl-sentence__words'), /wayPoint only looks/);
-    const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');
-    assert.match(first.textContent!, /^Try again/);
+    const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button'), labels = [first, ...more].map((e) => e.textContent!.trim());
+    assert.equal(labels[0], button, view);
+    assert.equal(new Set(labels).size, labels.length, `${view}: a button twice: ${labels}`);
+    // The word that ends the press is there where a look has ended or none can be made, and is never the filled button.
+    assert.equal(labels.includes('No booking there'), !['unsure', 'earlier', 'locked'].includes(view), view);
+    // What the tracker does with a booking helps nobody while it is not known whether there is one.
+    assert.doesNotMatch(document.body.textContent!, /flies your oldest open booking/, view);
     assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
     // The values stay to be copied, without the press that books.
     page.click(page.all<HTMLButtonElement>('[data-press="dis.values"]')[0]);

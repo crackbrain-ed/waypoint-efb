@@ -11,6 +11,8 @@ public sealed partial class SessionWorker
 {
     /// <summary>The flight being booked in the window, and the airline and its host it was started for.</summary>
     private (string FlightId, string? Airline, string Host, bool ByHand, bool LookOnly)? _bookingJob;
+    /// <summary>What that job tells the flight with.</summary>
+    private BookingTold? _bookingTold;
     /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
     private (string FlightId, BookingValues Values, string Site, DateTimeOffset Recorded)? _bookingYes;
 
@@ -30,6 +32,7 @@ public sealed partial class SessionWorker
         (told.Site, told.Press) = (job.Site, job.LookOnly ? session.OpenPress : null);
         _bookingYes = null;
         _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand, job.LookOnly);
+        (_bookingTold, session.BookingLooks) = (told, job.LookOnly);
         // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
         if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
         // An open window keeps what it said: another press on Open only brings it to the front.
@@ -98,6 +101,14 @@ public sealed partial class SessionWorker
         return result;
     });
 
+    /// <summary>"No booking there": the job ends and what it still says is not heard, then the open press ends. The next job looks before it books.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> NoBookingThereAsync(string id, DateTimeOffset? press) => Command((s, now) => s.NoBookingThere(id, press, () =>
+    {
+        if (_bookingTold is { } told) told.Over = true;
+        (_bookingJob, _bookingYes, _bookingTold) = (null, null, null);
+        _plans?.Booking?.Stop();
+    }, now));
+
     /// <summary>A job ends once its flight no longer wants it, the airline's address changed, or wayPoint may not book any more.</summary>
     private void BookingJobs()
     {
@@ -162,10 +173,13 @@ public sealed partial class SessionWorker
         public BookingSite Site = null!;
         /// <summary>The press this job is about: the one it looks for, or its own once that was allowed. On the session's channel.</summary>
         public DateTimeOffset? Press;
+        /// <summary>The pilot ended what this job was about: no step of it counts any more. On the session's channel.</summary>
+        public bool Over;
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
             if (step is { NotMade: { } recorded, NoPart: true }) worker.NoTurn(recorded);
+            if (Over) return;
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
@@ -183,6 +197,7 @@ public sealed partial class SessionWorker
             {
                 return await worker.Command<DateTimeOffset?>((s, now) =>
                 {
+                    if (Over) return null;
                     // A floor between two bookings and a few a day, over all flights.
                     var calls = worker._plans?.Outside;
                     if (s.Site.Books is { } books && calls?.Until(books.Site) is { } held)
@@ -220,7 +235,7 @@ public sealed partial class SessionWorker
                 return;
             }
             // Not for another airline than the one saved now: its site is not opened, so it is not said to be.
-            if (!s.BookingWanted(id)
+            if (Over || !s.BookingWanted(id)
                 || !string.Equals(worker.SiteOf(Site.Airline)?.Host, Site.Start.Host, StringComparison.OrdinalIgnoreCase)) return;
             worker._plans?.Opener.Open(fallback);
             s.Booking(id, new(BookingAt.NoRuntime) { NoPart = noPart }, now);
