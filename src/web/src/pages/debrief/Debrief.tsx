@@ -27,7 +27,7 @@ import { activities as maps } from '../../wire/activities.ts';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
-import { Head } from '../Frame.tsx';
+import { Head, HeadLines } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
 import { stepWords } from '../fly/steps.ts';
 import { useNames } from '../logbook/useNames.ts';
@@ -69,11 +69,12 @@ export function Debrief({ from, flight, own, ...page }: DebriefProps) {
   return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onAsk={() => { setSent(false); setAsked(true); }} onSent={() => setSent(true)} />;
 }
 
+/** Without the core the line over the head says why it can't be read. */
 function Unread({ told, lost, place, nav, error, from }: PageProps & { error: string | null; from: OpenDebrief }) {
   return (
     <div className="wl-root">
       <AppShell title="Debrief" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
-        <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={error ?? undefined}>{error ? "The debrief can't be read." : 'Reading the flight.'}</Sentence>
+        <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={lost ? undefined : error ?? undefined}>{error ? "The debrief can't be read." : 'Reading the flight.'}</Sentence>
         <Button kind="link" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>
       </AppShell>
     </div>
@@ -127,10 +128,12 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const stand = questions?.map((q) => ({ key: q.key, name: q.sentence.text, sentence: <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, presses: q.presses.filter((b) => may(b.press as SentId, place)).map((b) => button(b, b.kind)) }));
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
     : sentence && drawSentence(sentence, lost);
+  // Without the core its own sentence says all that the line over the head would. Until it is drawn the line stands.
+  const lines = useContext(HeadLines);
   return (
     <div className="wl-root" data-act={top.act ?? undefined}>
       <AppShell title={top.list.title} place={place} nav={nav} sky={around.sky}
-        header={<Head told={{ ...top.told, now: told.now }} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
+        header={<HeadLines.Provider value={lost ? null : lines}><Head told={{ ...top.told, now: told.now }} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} /></HeadLines.Provider>}
         stage={{
           // The rows below have the finding of their own: the sentence is the one of the page.
           sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,

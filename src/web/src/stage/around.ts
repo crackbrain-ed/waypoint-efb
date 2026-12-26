@@ -10,7 +10,7 @@ import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
 import { interrupted } from './interrupted.ts';
 import { settingsUnread } from './settings.ts';
-import { UNREAD } from './trouble.ts';
+import { notSaved, UNREAD } from './trouble.ts';
 
 type Place = 'pc' | 'device';
 /** `press` is its id in the maps, `args` what it is sent with. `href`: it leads out, and the browser follows it. */
@@ -127,14 +127,16 @@ const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id,
 /** Where no sentence of a flight says it: on Start, on the first questions, which are asked again while nobody can read the answers, while the page of a flight is on its way, and on one that was interrupted. */
 const saysNot = (s: Snapshot, { page, waits }: AroundPage): boolean => page === 'start' || page === 'firstRun' || (page === 'flight' && (!!waits || interrupted(s)));
 const unread = (s: Snapshot, at: AroundPage): AroundLine[] => (saysNot(s, at) && settingsUnread(s) ? [{ id: 'settings', wire: 'set.unread', tone: 'caution', icon: 'failed', ...UNREAD, actions: [] }] : []);
+/** Under it that the flight was not being saved, by the last that was told. */
+const lostLines = (s: Snapshot): AroundLine[] => banners(null, true, false).map(plain('lost')).map((l) => ({ ...l, body: [l.body, notSaved(s)].filter(Boolean).join(' ') }));
 const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 /**
  * The first is the one that shows; the others are one press behind it. Without the core only that is said, once: a flight's own sentence says
- * it on its page, and nothing else is of now.
+ * it on its page, a debrief that is drawn takes the line away for its own (Debrief.tsx), and nothing else is of now.
  */
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
-  if (at.lost) return at.page === 'flight' ? [] : banners(null, true, false).map(plain('lost'));
+  if (at.lost) return at.page === 'flight' ? [] : lostLines(s);
   const start = at.page === 'start';
   return [
     ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),

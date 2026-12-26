@@ -9,6 +9,16 @@
   "clock": "10:00Z",
   "old": true
  },
+ "lost-unsaved": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "wayPoint isn't answering. What you see may be old. wayPoint can't use the flight file. Nothing is being saved.",
+   "actions": []
+  },
+  "clock": "10:00Z",
+  "old": true
+ },
  "count": {
   "banner": {
    "tone": "caution",
