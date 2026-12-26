@@ -53,7 +53,7 @@ internal sealed class Splash : ISplash, IDisposable
     /// <param name="Draw">Draws a moment; a test puts its own here.</param>
     internal sealed record Look(Func<Seen> Ask, Action<Graphics, Size, double, SplashDrawing.Colours, SplashFont, bool> Draw)
     {
-        /// <summary>For a test: runs on the splash's thread once its window is on the screen.</summary>
+        /// <summary>Runs on the splash's thread once its window is on the screen.</summary>
         public Action? Shown { get; init; }
     }
 
@@ -63,8 +63,9 @@ internal sealed class Splash : ISplash, IDisposable
 
     /// <summary>Starts it, or gives null for a start that has none. Returns at once.</summary>
     /// <param name="port">The port wayPoint will ask for: when it is taken the start ends with a message instead.</param>
-    public static Splash? Begin(SplashStart start, string dataFolder, int port, Action<string> log) =>
-        Wanted(start) ? Begin(new Look(() => Ask(dataFolder, port), SplashDrawing.Draw), log) : null;
+    /// <param name="shown">Runs on the splash's thread once its first frame is on the screen.</param>
+    public static Splash? Begin(SplashStart start, string dataFolder, int port, Action<string> log, Action? shown = null) =>
+        Wanted(start) ? Begin(new Look(() => Ask(dataFolder, port), SplashDrawing.Draw) { Shown = shown }, log) : null;
 
     internal static Splash Begin(Look look, Action<string> log)
     {

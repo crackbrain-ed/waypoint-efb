@@ -108,11 +108,11 @@ public sealed class SplashTests : IDisposable
         public void End() { Stands = false; Interlocked.Increment(ref Ends); }
     }
 
-    private DesktopWindow Behind(ISplash splash, Uri address, Func<string>? runtime = null)
+    private DesktopWindow Behind(ISplash splash, Uri address, Func<string>? runtime = null, StartMoments? moments = null)
     {
         var window = new DesktopWindow(address, _rig.Folder, _rig.Ui.Post, _rig.Opener, localOnly: true,
             line => { lock (_rig.Log) _rig.Log.Add(line); }, text => { lock (_rig.Told) _rig.Told.Add(text); },
-            () => { Assert.False(splash.Standing); Interlocked.Increment(ref _rig.Browser); }, runtime) { Splash = splash };
+            () => { Assert.False(splash.Standing); Interlocked.Increment(ref _rig.Browser); }, runtime) { Splash = splash, Moments = moments };
         _windows.Add(window);
         return window;
     }
@@ -128,6 +128,34 @@ public sealed class SplashTests : IDisposable
 
     private void End() => _rig.On(() => { foreach (var window in _windows) window.Dispose(); });
     private static Task Draws(DesktopWindow window, string root = "document.documentElement") => window.ScriptAsync($"{root}.setAttribute('data-drawn', '')");
+
+    /// <summary>Behind the picture, and in a start that has none, as beside a sim that fills the screen.</summary>
+    [RuntimeTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_moments_of_the_windows_start_are_told_once_each(bool behind)
+    {
+        await using var pages = await LocalPages.Start();
+        var log = new List<string>();
+        List<string> Told() { lock (log) return log.Select(l => l[7..l.IndexOf(" at ", StringComparison.Ordinal)]).ToList(); }
+        var moments = new StartMoments(TimeSpan.Zero);
+        moments.WriteTo(line => { lock (log) log.Add(line); });
+        var window = Behind(new StandIn { Stands = behind }, pages.Origin, moments: moments);
+        window.Open();
+        await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
+        Assert.DoesNotContain("page says it is drawn", Told());
+        await Draws(window);
+        await DesktopRig.Until(() => Told().Contains("page says it is drawn") && Told().Contains("window shown"), "the last moments");
+        string[] browser = ["process begun", "browser environment ready", "browser try 1", "browser in the window", "cache cleared", "navigation begun", "navigation done", "page says it is drawn"];
+        Assert.Equal(browser, Told().Where(name => name != "window shown"));
+        // The window is seen last behind the picture, and first without it.
+        Assert.Equal(behind ? browser.Length : 1, Told().IndexOf("window shown"));
+        _rig.On(() => window.ToggleFullScreen());
+        window.Open();
+        await Task.Delay(200);
+        Assert.Equal(browser.Length + 1, Told().Count);
+        End();
+    }
 
     [Theory]
     [InlineData(true, true, false, true)]
