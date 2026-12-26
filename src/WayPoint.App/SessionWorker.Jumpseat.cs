@@ -145,6 +145,8 @@ public sealed partial class SessionWorker
     {
         var icao = ask.Icao;
         var plans = _plans!;
+        // Its window went while this was asked: how it ended comes next and says why.
+        if (plans.Jumpseat?.Ending == true) return false;
         JumpseatView? no = null;
         if (ReadsAirline && session.CanStart && _pressed is null && Jumpseating && session.Site.JumpseatSite is { } moves
             && string.Equals(SiteOf(PilotsAirline)!.Host, host, StringComparison.OrdinalIgnoreCase))
@@ -170,6 +172,8 @@ public sealed partial class SessionWorker
 
     private void JumpseatOver(FlightSession session, JumpseatAsk ask, string host, JumpseatOver over)
     {
+        // First: the reading that follows is refused while it counts as busy.
+        _plans?.Jumpseat?.Took(ask);
         var icao = ask.Icao;
         if (!over.Pressed)
         {
