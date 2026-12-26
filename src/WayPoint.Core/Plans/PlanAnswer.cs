@@ -27,7 +27,7 @@ public abstract record PlanAnswer
         Got => null,
         UnknownPilot => $"{planner} doesn't know that name or pilot ID.",
         NoAnswer { Said: { } said } => said,
-        _ => $"No answer from {planner}",
+        _ => $"No answer from {planner}.",
     };
 }
 

@@ -66,7 +66,7 @@ public sealed class PluginPlansTests
             "no fixes" => Plan with { Fixes = null! }, _ => Plan with { Times = null! },
         };
         var (plans, registry, log) = Over(Says(bad));
-        for (var i = 0; i < 4; i++) Assert.Equal("No answer from Example gives", (await plans.ReadLatestAsync(Id, default)).Problem(plans.Planner));
+        for (var i = 0; i < 4; i++) Assert.Equal("No answer from Example gives.", (await plans.ReadLatestAsync(Id, default)).Problem(plans.Planner));
         Assert.Equal((0L, false), (registry.All[0].Counts["IPlanSource"].Failures, registry.All[0].Counts["IPlanSource"].Off));
         Assert.Empty(log);
     }
@@ -164,7 +164,7 @@ public sealed class PluginPlansTests
         for (var i = 0; i < 5; i++)
         {
             var read = await reader.ReadAsync(ReadReason.MadeThePlan, Id, "a", default, "tag");
-            Assert.Equal("No answer from Example gives", read.Problem(plans.Planner));
+            Assert.Equal("No answer from Example gives.", read.Problem(plans.Planner));
             Assert.DoesNotContain(Marker, read.ToString());
         }
         Assert.Equal((3, true), (plugin.Asked, registry.All[0].Counts["IPlanSource"].Off));
@@ -194,7 +194,7 @@ public sealed class PluginPlansTests
     {
         foreach (var plans in new[] { PluginPlans.Of(null), PluginPlans.Of(Started([]).Registry) })
         {
-            Assert.Equal("No answer from your planner", (await plans.ReadLatestAsync(Id, default)).Problem(plans.Planner));
+            Assert.Equal("No answer from your planner.", (await plans.ReadLatestAsync(Id, default)).Problem(plans.Planner));
             Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadByIdAsync(Id, "tag", default));
             Assert.Null((await plans.ReadAsync(default)).All);
             Assert.Equal(KeptPlan.NotNow, await plans.KeptAsync("{}"));

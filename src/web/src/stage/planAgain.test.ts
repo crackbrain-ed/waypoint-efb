@@ -56,6 +56,9 @@ test('a read that failed says so beside the plan', () => {
   const m = stageModel(s, { lost: false });
   assert.ok(m.built);
   assert.deepEqual(m.values[0].more.rows.filter((r) => r.wire === 'more.planStatus'), [{ wire: 'more.planStatus', label: 'Read last', text: "SimBrief didn't answer." }]);
+  // The core's own words end with their full stop: there is one, not two.
+  s.flight!.planRead!.message = 'No answer from SimBrief.';
+  assert.deepEqual(planFacts(s).filter((r) => r.wire === 'more.planStatus').map((r) => r.text), ['No answer from SimBrief.']);
 });
 
 test('risk 2: the passengers and the flight time are the plan\'s and say so, from the plan on and without a handling program', () => {

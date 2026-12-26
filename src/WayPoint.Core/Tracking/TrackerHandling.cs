@@ -262,6 +262,16 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     private readonly string OtherFlight = $"{name} has another flight loaded, not this one. wayPoint presses nothing there.";
 
+    /// <summary>
+    /// What to do about another flight before this one moved. After a start that may be made nothing sends the pilot to a second one.
+    /// That wayPoint goes on is said only while Next and Start Flight are both still its own: else the start is the pilot's to finish.
+    /// </summary>
+    private string LoadIt => Of(TrackerStep.Start).Made ? ""
+        : StillOurs(TrackerStep.Next) && StillOurs(TrackerStep.Start) ? $" Load this flight in {name}: wayPoint goes on by itself." : $" Load this flight in {name}.";
+
+    /// <summary>Not pressed yet, and nothing but another flight's booking stopped it.</summary>
+    private bool StillOurs(TrackerStep step) => known.Contains(step) && Of(step) is { Made: false } s && (s.Open || s is { State: State.Stopped, Why: Differs });
+
     /// <summary>A flight is open, the page it is started from or another.</summary>
     internal static bool FlightShown(TrackerLook look) => look is { Reach: WindowReach.Open, Page: TrackerPage.Opened or TrackerPage.Start };
 
@@ -279,7 +289,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     {
         // Not final: once this flight shows again, what it stopped goes on.
         if (f.Unmoved && (OtherBooking(f.Look) || (Prepares.Any(s => Of(s).Why == Differs) && !ThisFlightShows(f.Look))))
-            return OtherFlight;
+            return OtherFlight + LoadIt;
         var start = Of(TrackerStep.Start);
         // Once the flight moved the tracking should have been there.
         if (!start.Made || (f.Unmoved && start.State != State.Stopped)) return null;

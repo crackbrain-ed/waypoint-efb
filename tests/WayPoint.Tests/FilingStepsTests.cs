@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plans;
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
@@ -160,6 +162,25 @@ public sealed class FilingStepsTests
         Look(null);
         Look(null, 60);
         Assert.Equal(FilingAt.NoAnswer, _steps.Step.At);
+    }
+
+    /// <summary>The wait says that wayPoint says so here when the filing does not show: past its limit the same ask does.</summary>
+    [Fact]
+    public void B5_R1_A_filing_that_does_not_show_is_said_where_the_wait_promised_it()
+    {
+        var flow = new PlanFlow("f1", new(Tools.SimBriefVatsim, "XEXA", "XEXB", T0), [], plugins: Support.BuiltIns());
+        flow.Read(Plans.Read("matching.json", SimBriefAddress.StaticId("f1")), T0.AddSeconds(40));
+        string Line()
+        {
+            (flow.Filing, flow.FilingPressed) = (_steps.Step, true);
+            return flow.Asks().Single(a => a.Id == "submitFiling").Line;
+        }
+        Settle(Page(), 3);
+        _steps.PressMade(_now);
+        Look(Page(), 179);
+        Assert.EndsWith("waits for VATSIM to show the filing. Nothing to press. If it does not show, wayPoint says so here.", Line());
+        Look(Page(), 1);
+        Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line());
     }
 
     [Theory]

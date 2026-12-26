@@ -69,6 +69,8 @@ export const dispatchViews = {
   unread: () => [open("wayPoint can't read its note of earlier presses, so it does not press. Look in vAMSYS. Press No booking there only if it shows no booking.", { of: 'note', at: null }, { ...LOOK, canRetry: true }), false],
   failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
+  // The tracker holds another flight: what to do there, and that wayPoint goes on.
+  otherFlight: () => [rests('vamsys-refresh', 'stopped', 'Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.', { window: undefined }), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
   count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
   three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],

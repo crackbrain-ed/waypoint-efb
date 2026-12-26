@@ -1,6 +1,7 @@
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -62,6 +63,35 @@ public class PlanStepsTests
         run.Pressed();
         Assert.IsType<PlanNext.Nothing>(run.For(120, Look(origin: 2), document: 2).Next);
         Assert.Equal(MakingAt.NoAnswer, run.At);
+    }
+
+    /// <summary>The wait says that wayPoint says so here when no plan comes: past its limit the same ask does, for a press of this run and one of before.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B5_R1_A_plan_that_does_not_come_is_said_where_the_wait_promised_it(bool pressedBefore)
+    {
+        var run = new Run(pressedBefore);
+        var flow = new PlanFlow("f1", new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true };
+        flow.Press(Support.T0);
+        flow.PressedInThisRun = !pressedBefore;
+        string Line()
+        {
+            flow.Making = run.Steps.Step;
+            return flow.Asks().Single(a => a.Id == "makePlan").Line;
+        }
+        if (!pressedBefore)
+        {
+            Assert.IsType<PlanNext.Press>(run.For(20, Look()).Next);
+            run.Pressed();
+        }
+        run.For(5, Look());
+        Assert.EndsWith("Nothing to press. If no plan comes, wayPoint says so here.", Line());
+        run.For(120, Look());
+        Assert.StartsWith("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing", Line());
+        // Switched off meanwhile, the ask says nothing more of the planner's plan: then it promises nothing.
+        (run, flow.PlannerOff) = (new Run(pressed: true), true);
+        Assert.EndsWith("waits for SimBrief's plan. Nothing to press.", Line());
     }
 
     [Fact]

@@ -87,7 +87,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         Assert.Equal(
         [
             "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
-            "makePlan: wayPoint couldn't read the plan / No answer from Example Planner Press I've booked it again in a moment.",
+            "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment.",
             "submitFiling: Submit the filing / File your plan on Example Net yourself.",
             "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
             "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.",
@@ -328,7 +328,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     {
         var run = flights.Marked;
         Assert.Equal("noAnswer", (string?)run.Said["sorryLists"]["at"]);
-        Assert.Equal(("failed", "No answer from Example Planner"), ((string?)run.Said["state9"]["flight"]!["planRead"]!["state"], (string?)run.Said["state9"]["flight"]!["planRead"]!["message"]));
+        Assert.Equal(("failed", "No answer from Example Planner."), ((string?)run.Said["state9"]["flight"]!["planRead"]!["state"], (string?)run.Said["state9"]["flight"]!["planRead"]!["message"]));
         Assert.Contains(run.Asked, a => a.Text.Contains("/online "));
         // Its feed was not read for minutes, and what it said of that is nowhere.
         Assert.Equal("unknown", (string?)run.Said["state1440"]["flight"]!["network"]!["state"]);

@@ -182,7 +182,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.EndsWith("wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.", Made().Line);
         // Its page opened again.
         restored.Making = new(MakingAt.Pressed);
-        Assert.Equal("wayPoint may have pressed Generate Flight and waits for SimBrief's plan. Nothing to press.", Made().Line);
+        Assert.Equal("wayPoint may have pressed Generate Flight and waits for SimBrief's plan. Nothing to press. If no plan comes, wayPoint says so here.", Made().Line);
         restored.Making = new(MakingAt.Closed);
         Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again.", Made().Line);
         // Its plugin is not there at all.
