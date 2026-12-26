@@ -6,7 +6,7 @@ import type { ListsAt } from '../../state.ts';
 import { airlineLists, away, before, beforeViews, caseViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { close, document, media } from '../../testing/dom.ts';
 import { openBefore } from '../../testing/openBefore.ts';
-import { flyLines, hints } from '../../tips.ts';
+import { flyLines } from '../../tips.ts';
 
 after(close);
 afterEach(() => { media.phone = false; });
@@ -63,7 +63,7 @@ test('risk 3: a flight of the airline counts to its own day, also with midnight 
 test('F16: a route flown before says its distance, its time and the day it was flown last', async () => {
   const { rows } = await listOf(before('simbriefVatsim', { ...own, to: null }), 'fly.pick.to');
   assert.match(rows, /XEXB.*flown 7 times, last 3 Jun.*190 nm, 0 h 40/);
-  assert.match(rows, /XEXD to XEXA.*flown once, 2/);
+  assert.doesNotMatch(rows, /XEXD/, 'no route of another airport');
 });
 
 test('F16 and risk 2: with the aircraft elsewhere it is said that the airline has no flight from there, and only of a whole list that was read', async () => {
@@ -98,11 +98,11 @@ test('F12: the line of the page stands under its greeting, one for each kind of 
   }
 });
 
-test('F12 and risk 4: the hints of the callsign and of the routes flown before stand in their lists, and "Show tips" takes them away', async () => {
+test('F12 and risk 4: the tips of the callsign and of the routes flown before stand in their lists, and "Show tips" takes them away', async () => {
   const online = before('simbriefVatsim', own), offline = before('simbriefOffline', own), where = before('simbriefVatsim', { ...own, to: null });
   assert.equal((await listOf(online, 'fly.pick.call')).explain, 'Filled into SimBrief and handed over for vPilot. Remembered.');
   assert.equal((await listOf(offline, 'fly.pick.call')).explain, 'Optional. Filled into SimBrief. Remembered.');
-  assert.ok((await listOf(where, 'fly.pick.to')).explain.endsWith(hints.routes));
+  assert.equal((await listOf(where, 'fly.pick.to')).explain, 'Where you flew before from XEXA, or any airport you type.');
   for (const [view, open] of [[online, 'fly.pick.call'], [where, 'fly.pick.to'], [online, 'fly.pick.time'], [online, 'fly.pick.profile'], [before('vamsysVatsim'), 'fly.pick.way']] as const) {
     assert.notEqual((await listOf(tips(view, true), open)).explain, '', open);
     assert.equal((await listOf(tips(view, false), open)).explain, '', open);

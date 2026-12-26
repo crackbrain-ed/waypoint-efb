@@ -81,10 +81,10 @@ test('a row says what its event is, its name and its period, to the eye and in t
   for (const mark of document.querySelectorAll('.wl-select-box__mark')) assert.ok(!mark.closest('[aria-hidden], [title]') && !mark.closest('[role="option"]')!.hasAttribute('aria-label'), 'it is no hover, and it is read out with the row');
 });
 
-test('the routes flown before have the same marks in the list of To, also those from another airport', async () => {
+test('the routes flown before have the same marks in the list of To', async () => {
   const view = { ...beforeViews.own(), events: manyEvents(), open: 'fly.pick.to' };
   kept(await openBefore(view));
-  assert.deepEqual(rows(), [{ call: 'XEXB', marks: ['Focus +50, Example Focus Week, 8 Jun to 14 Jun'] }, { call: 'XEXC', marks: ['VATSIM event, Example Evening, 09:00 to 12:00Z'] }, { call: 'XEXD to XEXA', marks: ['Tour, Example Summer Tour, 8 Jun to 31 Jul'] }]);
+  assert.deepEqual(rows(), [{ call: 'XEXB', marks: ['Focus +50, Example Focus Week, 8 Jun to 14 Jun'] }, { call: 'XEXC', marks: ['VATSIM event, Example Evening, 09:00 to 12:00Z'] }]);
 });
 
 test('risk 3: an event that is over by now marks no flight, no route and no way to list them; one to come has its period', async () => {
