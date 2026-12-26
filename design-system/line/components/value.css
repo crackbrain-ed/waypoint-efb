@@ -3,11 +3,12 @@
   .wl-value { position: relative; display: block; min-width: 0; max-width: 100%; white-space: nowrap; }
   /* All but the last line float: a float gives no baseline, so a row of values stands on their last lines. */
   .wl-value__label:not(:last-child), .wl-value__figure:not(:last-child) { float: left; }
-  .wl-value__label { display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__label, .wl-value__under, .wl-value__next { display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); }
+  .wl-value__label { font: var(--wl-type-label); }
   .wl-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-2); font: var(--wl-type-value); }
   /* With a second line the figure stays the line the row stands on, and the second hangs below it. */
   .wl-value--under .wl-value__figure { float: none; }
-  .wl-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-value__under { clear: left; font: var(--wl-type-label); }
   /* A tag that would cut the label on a phone. */
   .wl-value__low { display: flex; clear: left; margin-top: var(--wl-size-stroke); padding-bottom: var(--wl-size-stroke); }
   /* A label longer than its place ends in dots; its list holds it in full. */
@@ -32,7 +33,7 @@
   .wl-value:not(.wl-value--call) > .wl-value__sign::before { content: ""; font: var(--wl-type-value); }
   .wl-value[data-state="stale"] .wl-value__figure, .wl-value[data-state="stale"] .wl-value__frequency { color: var(--wl-color-muted); }
   .wl-value__arrow { align-self: center; }
-  .wl-value__next { clear: left; display: flex; align-items: center; gap: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-value__next { clear: left; font: var(--wl-type-body); }
   .wl-value__frequency { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
   .wl-value--call .wl-value__figure { font: var(--wl-type-call); }
   .wl-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }

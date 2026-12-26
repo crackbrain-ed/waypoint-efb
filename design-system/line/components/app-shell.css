@@ -30,8 +30,8 @@
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
   /* Two presses that stand beside each other on a phone: those that open something, or the only two. */
-  .wl-app-shell__pair { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
-  .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); grid-column: 2; grid-row: 1; }
+  .wl-app-shell__pair, .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
+  .wl-app-shell__side { grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
   /* On the middle of the big word. */
   .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: var(--wl-space-2); }
