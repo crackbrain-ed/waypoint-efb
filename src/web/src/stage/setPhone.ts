@@ -4,7 +4,7 @@ import { findHelp, PIN } from '../findHelp.ts';
 import { waitWords } from '../lockWords.ts';
 import { tips } from '../tips.ts';
 import { phone as readPhone, pin as readPin } from '../wire/select.ts';
-import { ON_THE_PC, pcRow, switchRow, unreadRow, type PinFields, type SettingRow, type Where } from './settings.ts';
+import { PC_ONLY, pcRow, saidOnce, switchRow, unreadRow, type PinFields, type SettingRow, type Where } from './settings.ts';
 
 export type PhoneView = Parameters<typeof readPhone.on>[0];
 export type PinView = Parameters<typeof readPin.set>[0];
@@ -101,17 +101,17 @@ function pinRows(told: PhoneTold): SettingRow[] {
   // While the PIN is typed in the row above, this row does not offer the same once more. Closed there, it is back.
   const sets = !(area === 'phone' && !on);
   const row: SettingRow = {
-    ...PIN_ROW, state: on ? 'On' : 'Off', note: told.tips ? tips.pin : undefined, ...(!pc && { more: ON_THE_PC }),
+    ...PIN_ROW, state: on ? 'On' : 'Off', note: told.tips ? tips.pin : undefined, ...(!pc && { elsewhere: PC_ONLY }),
     ...(pc && sets && { control: { kind: 'button', ...(on ? opener('change', 'Change', 'Change: PIN', open) : opener('set', 'Set', 'Set: PIN', open)) } }), ...(pc && on && { links: [opener('remove', 'Remove', 'Remove: PIN', open)] }),
     ...(pc && open && { under: fieldsOf(open, told) }),
   };
   if (!on) return [row];
-  if (!pc) return [row, { ...AFTER, state: words, more: ON_THE_PC }];
+  if (!pc) return [row, { ...AFTER, state: words, elsewhere: PC_ONLY }];
   const options = (times.some(([m]) => m === after) ? times : [...times, [after, words] as const]).map(([m, text]) => ({ id: String(m), text }));
   return [row, { ...AFTER, wide: true, control: { kind: 'box', press: 'set.pin.lockAfter', args: {}, value: String(after), hint: words, explain: 'After this long without a press wayPoint asks for the PIN again.', options, close: 'Close', none: 'No time' } }];
 }
 
 export function phoneAndPin(told: PhoneTold): SettingRow[] {
-  if (told.where === 'tablet') return [pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks'), pcRow('tablet-app', "In the sim's tablet")];
-  return [...phoneRows(told), ...pinRows(told)];
+  if (told.where === 'tablet') return saidOnce([pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks'), pcRow('tablet-app', "In the sim's tablet")]);
+  return saidOnce([...phoneRows(told), ...pinRows(told)]);
 }

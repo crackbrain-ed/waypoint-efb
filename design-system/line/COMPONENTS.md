@@ -242,7 +242,7 @@ States: chosen, not chosen, scrolling on a phone. Where: Logbook.
 
 Settings drawn from what the page says of each. Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
 
-States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, pictures to choose from, a slider, being saved, saved, refused. Where: Settings.
+States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, pictures to choose from, a slider, being saved, saved, refused, changed on the PC only. Where: Settings.
 
 ### SelectBox
 

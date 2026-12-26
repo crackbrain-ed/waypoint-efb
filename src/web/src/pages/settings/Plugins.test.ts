@@ -5,7 +5,7 @@ import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
 import { act, close, document, shownSection, source, window } from '../../testing/dom.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
-import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
+import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
@@ -261,16 +261,16 @@ test('V1f.26: a missing key is called the same in Plugins and in Accounts; on a 
 test('risk 5: on a device no service, profile or key can be switched, and it says where; an app\'s tick can', async () => {
   const view = full(), catalogue = switches(view, true);
   catalogue.plugins.push(...ownProfiles(true));
-  const { page, row, text, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
+  const { page, row, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
   await allOpen(page);
   for (const p of catalogue.plugins) {
     if (p.ticked !== undefined) assert.ok(toggle(row(`plugin-${p.id}`)), p.id);
     else {
       assert.equal(toggle(row(`plugin-${p.id}`)), null, p.id);
-      if (p.state !== 'notUsed') assert.match(text(`plugin-${p.id}`), /Change this on the PC\./, p.id);
+      if (p.state !== 'notUsed') assert.ok(onlyOnPc(row(`plugin-${p.id}`)), p.id);
     }
   }
-  assert.match(text('own-profiles'), /Change this on the PC\.$/);
+  assert.ok(onlyOnPc(row('own-profiles')));
   assert.equal(page.all('[data-press="plg.folder"], [data-press="plg.use.plugin"]').length, 0);
   await press('plugin-gsx', 'plg.use.app');
   assert.equal(sent.at(-1)!.url, '/api/setup/tools');

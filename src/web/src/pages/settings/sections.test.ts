@@ -25,14 +25,17 @@ const ROWS: Record<string, string> = {
   Logbook: 'backup-on backup-folder history',
   wayPoint: 'waypoint-version waypoint-report reset-settings reset-everything (reset-never) (waypoint-pages) (waypoint-legal)',
 };
-/** What a phone and a tablet have in their place. */
-const ON_DEVICE = { Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': 'phone-on pin' };
+/** What a phone and a tablet have in their place. Where several rows are changed on the PC only, the line that says so stands over them. */
+const OVER = '(over)', ON_DEVICE: Record<string, string> = {
+  Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': `${OVER} phone-on pin`,
+  ...Object.fromEntries(['Window', 'Plugins', 'wayPoint'].map((name) => [name, `${OVER} ${ROWS[name]}`])),
+};
 /** What a view has in their place. */
 const KEPT = { Accounts: `${ROWS.Accounts} kept-gone` }, IN_VIEW: Record<string, Record<string, string>> = {
   keys: KEPT, keysOnDevice: KEPT, kept: KEPT,
   phone: { 'Phone and tablet': 'phone-on phone-address phone-pick phone-firewall phone-devices pin pin-after tablet-app' },
   pin: { 'Phone and tablet': 'phone-on pin pin-after tablet-app' },
-  phoneOnDevice: { 'Phone and tablet': 'phone-on phone-address pin pin-after' },
+  phoneOnDevice: { 'Phone and tablet': `${OVER} phone-on phone-address pin pin-after` },
   logbook: { Logbook: 'backup-on backup-notice backup-upgrade backup-folder history' },
 };
 /** The rows under the open ones, by the key each stands under. */

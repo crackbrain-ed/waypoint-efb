@@ -66,6 +66,8 @@ export interface Setting {
   outs?: readonly SettingLink[];
   pictures?: SettingPictures;
   text?: string;
+  /** It is changed somewhere else: a sign stands in the place of its control, and this is the sign's word. With `text` it is the line that tells what the sign is. */
+  elsewhere?: string;
   samples?: readonly WindowsNoteProps[];
   /** The rows that are open under it. */
   under?: readonly Setting[];
@@ -147,6 +149,9 @@ function Steps({ row: { key }, steps: { press, list, cant, link }, onPress, link
   );
 }
 
+/** The sign of a row that is changed somewhere else. The same in the line that tells what it is. */
+const Elsewhere = ({ label }: { label?: string }) => <span className="wl-setting-rows__sign"><Icon name="monitor" label={label} /></span>;
+
 /** What stands between the rows and has no control of a row. */
 function Part({ row, busy, said, onPins, onPress, link: other }: One) {
   const { key, pins, code, outs, pictures, text, samples } = row;
@@ -172,6 +177,7 @@ function Part({ row, busy, said, onPins, onPress, link: other }: One) {
 
 function One(p: One) {
   const { row, said, busy, onPress, wires } = p, { control, under } = row, version = (text: string | undefined) => (text && wires ? <span data-v={wires.version}>{text}</span> : text);
+  if (row.text && row.elsewhere) return <li className="wl-setting-rows__over" id={row.key}><Elsewhere /><p>{row.text}</p></li>;
   if (row.steps) return <Steps {...p} steps={row.steps} />;
   if (row.pins || row.code || row.outs || row.pictures || row.text || row.samples) return <Part {...p} />;
   // A field says by itself why it was refused.
@@ -181,7 +187,7 @@ function One(p: One) {
       leads={row.links?.length ? row.links.map((l) => <Button key={l.press + l.text} kind="link" beside press={l.press} name={l.name} opens={l.opens} disabled={busy?.has(row.key) && l.opens === undefined} onPress={() => onPress(row.key, l.press, l.args)}>{l.text}</Button>) : undefined}
       note={row.note} consequence={row.more} says={says} wide={row.wide} wire={row.wire}
       under={under?.length ? <SettingRows {...p} rows={under} wires={undefined} /> : undefined}>
-      {control && <Control {...p} control={control} />}
+      {control ? <Control {...p} control={control} /> : row.elsewhere && <Elsewhere label={row.elsewhere} />}
     </Row>
   );
 }

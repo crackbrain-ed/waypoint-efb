@@ -111,6 +111,7 @@
     }
    }
   ],
+  "over": [],
   "parts": [
    {
     "title": "Networks",
@@ -1849,6 +1850,7 @@
       "key": "account-real-key",
       "label": "Key",
       "state": "Saved, ends in 1234",
+      "elsewhere": "Changed on the PC only.",
       "more": "Change this on the PC."
      },
      {
@@ -1880,7 +1882,15 @@
     },
     "label": "Example Routes: Key for the route search",
     "note": "Saved, but this plugin can't be used now.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "parts": [
@@ -1908,7 +1918,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -1928,7 +1938,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -1948,7 +1958,7 @@
         "name": "Sign-in needed: Example Network"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -1960,7 +1970,7 @@
       "version": "plugin 1.0.14",
       "state": "On",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -1973,7 +1983,8 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -2104,7 +2115,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -2115,7 +2126,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -2131,7 +2142,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -2291,31 +2302,37 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
     "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
     "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "notify": {
@@ -2381,6 +2398,7 @@
      "label": "Sound",
      "note": "Off: notifications come without Windows' sound.",
      "state": "On",
+     "elsewhere": "Changed on the PC only.",
      "more": "Change this on the PC."
     }
    ],
@@ -2490,18 +2508,24 @@
   },
   "phone": [
    {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
     "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -2510,6 +2534,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -2530,6 +2555,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -2560,13 +2591,13 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
@@ -3477,6 +3508,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -3502,7 +3541,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -3522,7 +3561,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -3534,7 +3573,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -3554,7 +3593,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -3567,7 +3606,8 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -3698,7 +3738,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -3709,7 +3749,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -3725,12 +3765,12 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
   ],
-  "to": "Networks",
+  "to": "Plugins",
   "look": [
    {
     "key": "look-theme",
@@ -3886,31 +3926,37 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
     "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
     "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "notify": {
@@ -3976,6 +4022,7 @@
      "label": "Sound",
      "note": "Off: notifications come without Windows' sound.",
      "state": "On",
+     "elsewhere": "Changed on the PC only.",
      "more": "Change this on the PC."
     }
    ],
@@ -4085,18 +4132,24 @@
   },
   "phone": [
    {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
     "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -4105,6 +4158,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -4125,6 +4179,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -4155,13 +4215,13 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
@@ -5247,6 +5307,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -5272,7 +5340,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -5292,7 +5360,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -5304,7 +5372,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -5324,7 +5392,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -5337,7 +5405,8 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -5468,7 +5537,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -5479,7 +5548,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -5495,7 +5564,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -5656,31 +5725,37 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
     "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
     "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "notify": {
@@ -5746,6 +5821,7 @@
      "label": "Sound",
      "note": "Off: notifications come without Windows' sound.",
      "state": "On",
+     "elsewhere": "Changed on the PC only.",
      "more": "Change this on the PC."
     }
    ],
@@ -5855,18 +5931,24 @@
   },
   "phone": [
    {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
     "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -5875,6 +5957,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -5895,6 +5978,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -5925,13 +6014,13 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
@@ -6088,6 +6177,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -6113,7 +6210,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -6133,7 +6230,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -6145,7 +6242,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -6165,7 +6262,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -6178,7 +6275,8 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -6309,7 +6407,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -6320,7 +6418,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -6336,7 +6434,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -6497,31 +6595,37 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
     "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
     "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "notify": {
@@ -6587,6 +6691,7 @@
      "label": "Sound",
      "note": "Off: notifications come without Windows' sound.",
      "state": "On",
+     "elsewhere": "Changed on the PC only.",
      "more": "Change this on the PC."
     }
    ],
@@ -6696,11 +6801,17 @@
   },
   "phone": [
    {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
     "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "phone-address",
@@ -6722,13 +6833,13 @@
     "label": "PIN",
     "state": "On",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin-after",
     "label": "Lock after",
     "state": "15 minutes",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -6737,6 +6848,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -6757,6 +6869,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -6787,13 +6905,13 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",

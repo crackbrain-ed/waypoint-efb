@@ -6,7 +6,6 @@
   .wl-lead-value__label { display: flex; align-items: center; gap: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-lead-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
   .wl-lead-value--under { padding-bottom: var(--wl-space-2); }
-  .wl-lead-value--under .wl-lead-value__figure { float: none; }
   .wl-lead-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-lead-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value__arrow { flex: none; align-self: center; }
