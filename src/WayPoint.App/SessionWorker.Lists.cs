@@ -229,8 +229,10 @@ public sealed partial class SessionWorker
         // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
         if (MayRead(session, out var site) != ListsResult.Ok || SignInOpen || lists.Ended == ListsAt.None) return;
-        if (lists.Ended == ListsAt.Ready) events.Read(site, again);
-        else events.NotRead(Said(lists.Ended), lists.Held);
+        // How the flights stand decides: the aircraft of one of them may have been read last, and their failure is not the events'.
+        var at = lists.View.At;
+        if (at == ListsAt.Ready) events.Read(site, again);
+        else events.NotRead(Said(at), lists.Held);
     }
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>
