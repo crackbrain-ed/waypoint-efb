@@ -1,7 +1,4 @@
-/* SelectBox: A box that shows the choice and opens the full list.
-   Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service, a network or a colour has a sign. Not to step through values one by one.
-   States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused.
-   Where: Fly, Settings. */
+/* SelectBox: A box that shows the choice and opens the full list. */
 @layer wl-components {
   .wl-select-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); min-height: calc(var(--wl-size-hit) + var(--wl-space-5)); padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-2) var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); transition: background var(--wl-motion-short), border-color var(--wl-motion-short); }
   .wl-select-box--sign { grid-template-columns: auto minmax(0, 1fr) auto; }

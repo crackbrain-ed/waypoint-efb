@@ -1,7 +1,4 @@
-/* WeatherBlock: One airport's weather, time, runway and ATIS.
-   Use one per airport, at the foot of the page. Not for a value already shown at the top.
-   States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list, one or two columns.
-   Where: Fly. */
+/* WeatherBlock: One airport's weather, time, runway and ATIS. */
 @layer wl-components {
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. */
   .wl-weather-block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); min-width: 0; max-width: 100%; }

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { EventsView } from '../../events.ts';
 import type { Snapshot } from '../../state.ts';
-import { before, beforeViews, manyEvents, type BeforeView } from '../../testing/beforeViews.ts';
+import { before, beforeViews, FIRST, manyEvents, type BeforeView } from '../../testing/beforeViews.ts';
 import { act, close, document, media } from '../../testing/dom.ts';
 import { eventsView, own, net } from '../../testing/eventsViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
-import { FIRST, openBefore } from '../../testing/openBefore.ts';
+import { openBefore } from '../../testing/openBefore.ts';
 import { load } from '../../testing/snapshots.ts';
 
 type Open = { page: { all: (at: string) => Element[] }; end: () => void };

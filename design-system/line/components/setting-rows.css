@@ -1,7 +1,4 @@
-/* SettingRows: Settings drawn from what the page says of each.
-   Use it where the settings come from the core and the page can't know them. Not for a setting of the page's own; that is a Row.
-   States: a switch, a press, a field, a box, open with rows under it, steps to read, the fields of a PIN, an address for a camera, pages outside, a paragraph, pictures to choose from, a slider, being saved, saved, refused.
-   Where: Settings. */
+/* SettingRows: Settings drawn from what the page says of each. */
 @layer wl-components {
   .wl-setting-rows__switch { display: inline-flex; }
   .wl-setting-rows__steps { padding-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }

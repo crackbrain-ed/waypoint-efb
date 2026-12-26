@@ -1,7 +1,4 @@
-/* RowGroup: A word and the rows that belong to it.
-   Use it to split a long page of settings by subject. Not for a single row.
-   States: beside the rows, above them on a narrow page.
-   Where: Settings. */
+/* RowGroup: A word and the rows that belong to it. */
 @layer wl-components {
   .wl-row-group { display: grid; grid-template-columns: var(--wl-size-label) minmax(0, var(--wl-size-row)); gap: 0 var(--wl-space-10); padding-bottom: var(--wl-space-7); }
   .wl-row-group__title { display: flex; align-items: center; height: calc(var(--wl-size-hit) + var(--wl-space-3)); font: var(--wl-type-lead-strong); }

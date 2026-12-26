@@ -1,7 +1,4 @@
-/* StepList: The steps of a flight from top to bottom.
-   Use it to choose who does each step. Not to show how far a flight is; that is the Line.
-   States: wayPoint does it, you do it, not set up, nobody switches it.
-   Where: Flows, first start. */
+/* StepList: The steps of a flight from top to bottom. */
 @layer wl-components {
   .wl-step-list__step { position: relative; display: grid; grid-template-columns: var(--wl-size-node) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-5); padding: var(--wl-space-2) 0; }
   .wl-step-list__step:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--wl-size-node) / 2 - var(--wl-size-stroke)); top: calc(var(--wl-size-hit) - var(--wl-space-1)); bottom: calc(var(--wl-space-4) * -1); border-left: var(--wl-size-line) dotted var(--wl-color-edge); }

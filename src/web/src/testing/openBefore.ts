@@ -1,5 +1,5 @@
 // Opens the page before a flight as beforeViews.ts has it.
-import { beforeGets, type BeforeView } from './beforeViews.ts';
+import { beforeGets, FIRST, type BeforeView } from './beforeViews.ts';
 import { document, window, act } from './dom.ts';
 import { openLine, tick } from './line.ts';
 
@@ -9,8 +9,6 @@ export function write(field: HTMLInputElement, text: string) {
     field.dispatchEvent(new window.Event('input', { bubbles: true }));
   });
 }
-/** The words over the flights. */
-export const FIRST = { focus: 'Focus', events: 'Events', both: 'Event + focus', now: 'Events now' };
 const steady = async (times = 6) => { for (let i = 0; i < times; i++) await tick(); };
 export async function openBefore(view: BeforeView, more: { lost?: boolean; still?: boolean } = {}) {
   const gets = beforeGets(view), opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never, events: async () => gets['/api/events']() as never }, ...more });

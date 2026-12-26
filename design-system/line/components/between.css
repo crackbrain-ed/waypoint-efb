@@ -1,7 +1,4 @@
-/* Between: Distance and flight time between the two airports.
-   Use it between the cities before the flight. Not in the air; To go says it there.
-   States: wide, narrow.
-   Where: Fly. */
+/* Between: Distance and flight time between the two airports. */
 @layer wl-components {
   .wl-between { display: grid; justify-items: center; white-space: nowrap; }
   .wl-between__way { display: flex; align-items: center; gap: var(--wl-space-4); font: var(--wl-type-value); }

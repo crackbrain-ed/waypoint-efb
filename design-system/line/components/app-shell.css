@@ -1,7 +1,4 @@
-/* AppShell: The frame of a page: places, header, top, line and foot.
-   Use it once, around every page. Not inside another part.
-   States: PC, narrow, phone.
-   Where: all pages. */
+/* AppShell: The frame of a page: places, header, top, line and foot. */
 @layer wl-components {
   .wl-app-shell { position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; }
   /* Nothing of the page has a layer of its own: a sheet, a dialog or a toast that opens in it then lies over the places too.

@@ -1,7 +1,4 @@
-/* Header: Callsign, route, online state, airline and time in one line.
-   Use it at the top of every page. Not for values that change during the flight, apart from the clock. A link out has its sign after the word, and is drawn only when it can be used.
-   States: wide, without links, phone.
-   Where: all pages. */
+/* Header: Callsign, route, online state, airline and time in one line. */
 @layer wl-components {
   .wl-header { display: flex; align-items: center; gap: var(--wl-space-6); min-height: var(--wl-size-hit); padding: var(--wl-space-3) var(--wl-space-page) 0; white-space: nowrap; }
   .wl-header__id { font: var(--wl-type-body-strong); }

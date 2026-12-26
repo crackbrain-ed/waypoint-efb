@@ -1,7 +1,4 @@
-/* EveningLine: The time from Start to pushback, in pieces.
-   Use it to show where an evening went. Not for the flight itself; that is the Line.
-   States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan.
-   Where: Logbook. */
+/* EveningLine: The time from Start to pushback, in pieces. */
 @layer wl-components {
   .wl-evening-line__piece { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); }
   .wl-evening-line__piece[data-kind="tool"] { stroke-dasharray: 7 5; }

@@ -38,6 +38,8 @@ export function airlineLists(more: Partial<AirlineLists> = {}): AirlineLists {
   };
 }
 
+/** The words over the flights. */
+export const FIRST = { focus: 'Focus', events: 'Events', both: 'Event + focus', now: 'Events now' };
 export interface BeforeView {
   /** Without it the quiet evening. */
   events?: EventsView;

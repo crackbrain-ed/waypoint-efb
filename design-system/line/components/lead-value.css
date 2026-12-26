@@ -1,7 +1,4 @@
-/* LeadValue: The one large figure or word of a stage.
-   Use it for what matters most right now. Never two on a page.
-   States: figure, word, old, no reading, a second line, opens a list.
-   Where: Fly. */
+/* LeadValue: The one large figure or word of a stage. */
 @layer wl-components {
   .wl-lead-value { display: block; min-width: max-content; white-space: nowrap; }
   /* The label floats over a figure, as in Value. */

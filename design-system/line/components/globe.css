@@ -1,7 +1,4 @@
-/* Globe: A globe with your airports and the routes between them.
-   Use it with the list of airports beside it. Not as the only way to find an airport.
-   States: airport, chosen airport, route.
-   Where: Logbook. */
+/* Globe: A globe with your airports and the routes between them. */
 @layer wl-components {
   .wl-globe__sea { fill: var(--wl-color-sea); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-globe__land { fill: var(--wl-color-land); }
