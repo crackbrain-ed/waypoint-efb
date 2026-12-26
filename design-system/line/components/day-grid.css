@@ -1,12 +1,13 @@
 /* DayGrid: A square for each day, filled when you flew.
    Use it for half a year at a time. Not for hours or distance.
-   States: none, flown, imported, both, two or more.
+   States: none, flown, imported, both, two or more, chosen.
    Where: Logbook. */
 @layer wl-components {
   .wl-day-grid__day { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); fill-opacity: .7; }
   .wl-day-grid__day[data-flown] { fill: var(--wl-color-chart); fill-opacity: 1; }
   .wl-day-grid__day[data-imported] { fill: var(--wl-color-ground); fill-opacity: 1; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
   .wl-day-grid__inside { fill: var(--wl-color-chart); }
+  .wl-day-grid__chosen { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
   .wl-day-grid__more { fill: var(--wl-color-chart); }
   .wl-day-grid__more[data-flown] { fill: var(--wl-color-ground); }
 }

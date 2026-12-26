@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NARROW, type Box } from '../lib/chart.ts';
 import { daysOf, lastWeeks, weeksOf } from '../lib/days.ts';
 import { Chart, FootWords, sideOf, type Signs } from './Chart.tsx';
@@ -21,11 +22,14 @@ interface Data {
   months: readonly string[];
   /** The two columns of its table: the day, and what was flown. */
   head: readonly [string, string];
+  /** The day whose words stand under the grid. */
+  chosen?: string;
 }
-export interface DayGridProps extends Data {
+export interface DayGridProps extends Omit<Data, 'chosen'> {
   /** The chart in one sentence, with the count of the days that are shown: a phone has the last 26 weeks. */
   label: (days: number) => string;
   signs: { flown: string; imported: string; both: string; more: string };
+  press: string;
 }
 
 /** A phone has half a year. */
@@ -34,6 +38,7 @@ const FEW_WEEKS = 26;
 const LARGE = 18, FOOT = 26;
 const lately = (data: Data): Data => { const from = lastWeeks(data.from, data.to, FEW_WEEKS); return { ...data, from, days: data.days.filter((d) => d.date >= from) }; };
 const sizeOf = ({ from, to, weekdays }: Data, width: number) => Math.min(LARGE, (width - sideOf(weekdays) + 8) / weeksOf(from, to));
+const gapOf = (size: number) => (size > 13 ? 3 : 2);
 const edges = ({ weekdays }: Data) => ({ left: sideOf(weekdays) - 8, right: 0, top: 0, bottom: FOOT });
 const table = ({ head, days }: Data) => ({ head, rows: days.map((d) => ({ id: d.date, cells: [d.name, d.held] })) });
 
@@ -50,7 +55,7 @@ export function Square({ x, y, size, flights, imported }: { x: number; y: number
 }
 
 function draw(data: Data, box: Box) {
-  const { from, to, weekdays, months } = data, size = sizeOf(data, box.width), gap = size > 13 ? 3 : 2, flown = new Map(data.days.map((d) => [d.date, d])), all = daysOf(from, to), at = (week: number) => box.left + week * size;
+  const { from, to, weekdays, months } = data, size = sizeOf(data, box.width), gap = gapOf(size), flown = new Map(data.days.map((d) => [d.date, d])), all = daysOf(from, to), chosen = all.find((d) => d.date === data.chosen), at = (week: number) => box.left + week * size;
   // The month stands under the week its first day is in, and under the first week of all.
   const starts = all.filter((d, i) => i === 0 || d.date.endsWith('-01')).map((d) => ({ x: at(d.week), text: months[+d.date.slice(5, 7) - 1] }));
   return (
@@ -58,8 +63,9 @@ function draw(data: Data, box: Box) {
       {[0, 2, 4, 6].map((day) => <text className="wl-chart__word" x="0" y={day * size + size / 2 + 3} key={day}>{weekdays[day]}</text>)}
       {all.map((d) => {
         const day = flown.get(d.date);
-        return <g key={d.date}>{day && <title>{`${day.name}: ${day.held}`}</title>}<Square x={at(d.week)} y={d.day * size} size={size - gap} flights={day?.flights ?? 0} imported={day?.imported ?? 0} /></g>;
+        return <g key={d.date}><Square x={at(d.week)} y={d.day * size} size={size - gap} flights={day?.flights ?? 0} imported={day?.imported ?? 0} /></g>;
       })}
+      {chosen && <rect className="wl-day-grid__chosen" x={at(chosen.week) - 1} y={chosen.day * size - 1} width={size - gap + 2} height={size - gap + 2} rx="4" />}
       {/* The latest asks first. A word stands from its week on. */}
       <FootWords box={{ ...box, height: 7 * size + FOOT }} words={starts.reverse().map((s) => ({ x: s.x + s.text.length * 3.6, text: s.text }))} />
     </>
@@ -71,8 +77,22 @@ const signsOf = ({ flown, imported, both, more }: DayGridProps['signs']) => ({ d
   return [...(days.some((d) => d.flights) ? [sign(flown, 1, 0)] : []), ...(days.some((d) => d.imported) ? [sign(imported, 0, 1)] : []), ...(days.some((d) => d.flights && d.imported) ? [sign(both, 1, 1)] : []), ...(days.some((d) => d.flights + d.imported > 1) ? [sign(more, 2, 0)] : [])];
 };
 
-/** A square for each day, the weeks as columns. */
-export function DayGrid({ label, signs, ...data }: DayGridProps) {
+const pointsOf = ({ days }: Data) => days.map((d) => ({ id: d.date, name: d.name, said: `${d.name}: ${d.held}` }));
+/** The day with a flight that is nearest to a place: one square is smaller than a finger. */
+function nearest(data: Data, { x, y, width }: { x: number; y: number; width: number }) {
+  const size = sizeOf(data, width), half = (size - gapOf(size)) / 2, { left } = edges(data), flown = new Set(data.days.map((d) => d.date));
+  let found: string | undefined, least = Infinity;
+  for (const d of daysOf(data.from, data.to)) {
+    const far = Math.hypot(left + d.week * size + half - x, d.day * size + half - y);
+    if (flown.has(d.date) && far < least) [found, least] = [d.date, far];
+  }
+  return found;
+}
+
+/** A square for each day, the weeks as columns. A finger, the mouse or the arrows choose a day that was flown, the latest at first: its words stand under the grid. */
+export function DayGrid({ label, signs, press, ...given }: DayGridProps) {
+  const [picked, setPicked] = useState<string | null>(null), { days } = given, chosen = (days.find((d) => d.date === picked) ?? days.at(-1))?.date, data = { ...given, chosen };
   return <Chart label={(shown) => label(shown.days.length)} data={data} draw={draw} table={table} short={lately} edges={edges} signs={signsOf(signs)}
+    pick={chosen === undefined ? undefined : { of: pointsOf, at: nearest, value: chosen, press, onPick: setPicked }}
     height={(width) => Math.ceil(7 * sizeOf(width < NARROW ? lately(data) : data, width)) + FOOT} />;
 }

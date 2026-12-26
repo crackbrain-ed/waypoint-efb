@@ -1,6 +1,6 @@
-import { Fragment, useId, useMemo, useRef, useState, type DOMAttributes, type ReactNode } from 'react';
+import { Fragment, useId, useMemo, useRef, useState, type DOMAttributes, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { curve, freeRoom, linePath, NARROW, runs, slotAt, usual, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
-import { alongAt, wayOf } from '../lib/pick.ts';
+import { alongAt, spotAt, wayOf } from '../lib/pick.ts';
 import { useSame } from '../lib/same.ts';
 import { useWidth } from '../lib/width.ts';
 import { isStill } from '../line/lineClock.ts';
@@ -21,6 +21,8 @@ export interface Picking<D> {
   of: (data: D) => readonly { id: string; name: string; said: string }[];
   value: string;
   press: string;
+  /** The one under a place of the drawing, in pixels, where they don't stand side by side. */
+  at?: (data: D, spot: { x: number; y: number; width: number }) => string | undefined;
   onPick: (id: string) => void;
   /** Enter on the chosen one, or a second press on it. */
   onOpen?: (id: string) => void;
@@ -90,26 +92,29 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
   const signs = typeof told === 'function' ? told(data) : told;
   const points = pick?.of(data) ?? [], n = points.length, at = points.findIndex((p) => p.id === pick?.value), point = points[at];
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); return to?.id; };
-  const under = (along: number | null) => (along === null ? undefined : go(slotAt((along / 100) * width, n, box)));
+  const under = (e: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) => {
+    const along = alongAt(e);
+    return along === null ? undefined : go(pick?.at ? points.findIndex((p) => p.id === pick.at!(data, spotAt(e))) : slotAt((along / 100) * width, n, box));
+  };
   const inPlot = (along: number | null) => along !== null && (along / 100) * width >= box.left && (along / 100) * width <= box.right;
   const picture = (
     <svg className="wl-chart" data-enter={!entered || undefined} style={{ height }} aria-hidden="true" onAnimationEnd={() => setEntered(true)}>{drawing}</svg>
   );
   return (
     <div>
-      {pick ? (
+      {pick && n > 0 ? (
         <div className="wl-chart__place" ref={place} role="slider" tabIndex={0} aria-label={label} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1 || n} aria-valuetext={point?.name}
           data-press={pick.press}
           onPointerDown={(e) => {
-            const along = alongAt(e), id = under(along);
+            const along = alongAt(e), id = under(e);
             // A mouse has shown the flight before it presses, a finger has not.
             const seen = e.pointerType === 'mouse' || id === settled.current;
             second.current = id !== undefined && id === pick.value && seen && inPlot(along) ? { id, x: e.clientX } : null;
             settled.current = id ?? settled.current;
           }}
-          onPointerMove={(e) => { under(alongAt(e)); if (second.current && Math.abs(e.clientX - second.current.x) > DRAG) second.current = null; }}
+          onPointerMove={(e) => { under(e); if (second.current && Math.abs(e.clientX - second.current.x) > DRAG) second.current = null; }}
           onPointerCancel={() => { second.current = null; }}
-          onClick={(e) => { const id = under(alongAt(e)), opens = id !== undefined && id === second.current?.id; second.current = null; if (opens) pick.onOpen?.(id); }}
+          onClick={(e) => { const id = under(e), opens = id !== undefined && id === second.current?.id; second.current = null; if (opens) pick.onOpen?.(id); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && point && pick.onOpen) { e.preventDefault(); return pick.onOpen(point.id); }
             const way = wayOf(e);

@@ -128,7 +128,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.') } : null;
   const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
   const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief can't be read.", second: unread } : null;
-  const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: 'check', text: SAVED } : null);
+  const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;

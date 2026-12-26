@@ -5,17 +5,23 @@
 //   npm run test:tablet-lock                             every place, then the lock
 //   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/views.mjs), then the lock
 //   npm run test:tablet-lock -- --only none              the lock alone
+//   npm run test:tablet-lock -- --look line              the new pages: every place (the names of scripts/linePlaces.mjs), then the lock
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
+import { linePlaces, PC_ONLY, SEARCH } from './linePlaces.mjs';
 import { chosen, startProgram } from './views.mjs';
+import { lookOf } from './whichLook.mjs';
+import { presses } from '../src/wire/presses/index.ts';
+import { change } from '../src/testing/flowsViews.ts';
+import { pageViews } from '../src/testing/pageViews.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(',');
+const only = opt('only')?.split(','), line = lookOf(args) === 'line';
 
 // What belongs to the PC: what it is, the elements it can be, and what they say.
 const PC = [
@@ -47,11 +53,44 @@ const PC = [
   ['the app in the sim\'s tablet', '[aria-label="In the sim\'s tablet"] button', /^/],
   ['a file window', 'input[type="file"]', /^/],
 ];
+const press = (...ids) => ids.map((id) => `[data-press="${id}"]`).join(', ');
+/** The same on the new pages, one for one, by the names of the presses. */
+const LINE = [
+  ['reset', press('set.reset.open', 'set.reset.keep', 'set.reset.copy', 'set.reset.read')],
+  ['set, change or remove the PIN', press('set.pin.open', 'set.pin.set', 'set.pin.remove')],
+  ['a field for a new PIN', '.wl-pin-field input'],
+  ['the minutes until it locks', press('set.pin.lockAfter')],
+  ['the switch for phones', press('set.phone.on')],
+  ['sign out the phones', press('set.phone.signOut')],
+  ['the switch for backups', press('set.backup.on')],
+  ['the folder of the backups', press('set.backup.folder')],
+  ['use a backup', press('set.backup.use')],
+  ['the Flightradar24 key', `${press('acct.key.save')}, input[type="password"]:not(.wl-pin-field input)`],
+  ['remove the Flightradar24 key', press('acct.key.remove')],
+  ['the way to a new Flightradar24 key', press('more.key')],
+  ['add an app', press('flows.add.open', 'flows.add.list', 'flows.add.tab', 'flows.scan')],
+  ['forget an app', press('flows.app.forget')],
+  ['find an app', press('flows.add.browse')],
+  ['swap an app', press('flows.swap')],
+  ['the order of the apps', press('flows.move', 'flows.suggested')],
+  ['which apps start', press('flows.app.on')],
+  ['when an app starts and closes', press('flows.app.moment', 'flows.app.options', 'flows.app.close')],
+  ['which tools are used', press('plg.use.plugin')],
+  ['start an app that has changed', press('app.answer')],
+  ['your apps', press('plg.folder')],
+  ['update wayPoint', press('update.press', 'update.page')],
+  ['the window', press('set.window.onTop', 'set.window.keepAwake')],
+  ['the app in the sim\'s tablet', press('set.tablet.add', 'set.tablet.remove', 'set.tablet.folder', 'set.tablet.read')],
+  ['a file window', 'input[type="file"]'],
+];
+/** Every other press that the map gives to the PC alone. */
+const REST = Object.keys(presses).filter((id) => presses[id].who === 'pc' && !LINE.some(([, where]) => where.includes(`"${id}"`)));
 /** In the page: which of them are there. Hidden ones count. */
-const seen = `(${JSON.stringify(PC.map(([name, where, says]) => [name, where, says.source]))}).filter(([, where, says]) => [...document.querySelectorAll(where)]
+const seen = line ? `(${JSON.stringify([...LINE, ...REST.map((id) => [id, press(id)])])}).filter(([, where]) => document.querySelector(where)).map(([name]) => name)`
+  : `(${JSON.stringify(PC.map(([name, where, says]) => [name, where, says.source]))}).filter(([, where, says]) => [...document.querySelectorAll(where)]
   .some((e) => new RegExp(says).test((e.getAttribute('aria-label') || e.textContent).trim().replace(/\\s+/g, ' ')))).map(([name]) => name)`;
 // The places of today's version that hold them.
-const HOLDS = /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
+const HOLDS = line ? /^(first|flows|settings|look|around|missing|before|standing)\// : /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
 
 const KEY = 'example-fr24-key-good-0001';
 const digits = () => Array.from({ length: 8 }, () => randomInt(10)).join('');
@@ -73,6 +112,16 @@ const LOOKS = [
   { look: "today's look", search: '', field: '#unlock-pin', keys: '.tablet-keys button', error: '#unlock-error', heading: 'main h1' },
   { look: 'the new look', search: '?look=line', field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' },
 ];
+/** What no place of the new pages has open: two weather apps to choose from, and the third way to an app. */
+const MORE = {
+  'flows, two weather apps': () => {
+    const held = pageViews.flows.app(), view = held.answers.setup;
+    view.apps.groups[0].apps.push({ id: 'wx-2', name: 'Example Clouds', tool: false, on: false, moment: 'beforeSim', close: false, state: 'notRunning' });
+    change(view, 'wx', { control: { kind: 'swap', on: true, enabled: true } });
+    return { ...held, presses: [...held.presses.slice(0, 2), '[data-opens="wx"]'], to: undefined };
+  },
+  'flows, Browse': () => { const held = pageViews.flows.add(); return { ...held, presses: [...held.presses, { press: '[data-press="flows.add.tab"]', text: 'Browse' }] }; },
+};
 const post = async (path, body, token) => {
   const answer = await fetch(`${program.url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { 'X-WayPoint-Token': token }) }, body: JSON.stringify(body) });
   if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
@@ -113,18 +162,24 @@ try {
     await page.size(1392, 814, false);
     let told = 0, unread = 0;
     const holding = [];
+    // The new pages are held, but for the live ones: what those read is what the program answers.
+    const pages = line && only?.[0] !== 'none' ? await linePlaces(page, program, { only }) : null, inTablet = line ? pages?.places.filter(([n]) => !(n in PC_ONLY)) ?? [] : chosen(only, true);
     const walk = async (address, reach) => {
       page.url = address;
-      await page.go(address);
-      await page.until(drawn, 'the page');
-      await sleep(200);
+      if (!line) {
+        await page.go(address);
+        await page.until(drawn, 'the page');
+        await sleep(200);
+      }
       await reach(page);
       await sleep(300);
       return page.evaluate(seen);
     };
-    for (const [name, reach] of chosen(only, true)) {
+    // The lock itself has a field for the PIN there.
+    const unlocks = (name) => name === 'lock' || name.startsWith('lock/');
+    for (const [name, reach] of inTablet) {
       try {
-        const there = await walk(base, reach);
+        const there = (await walk(base, reach)).filter((w) => !(line && unlocks(name) && w === 'a field for a new PIN'));
         say(!there.length, `${name}: nothing that belongs to the PC`, there);
         for (const { path, text } of (await all()).splice(0)) {
           if (text === null) unread++;
@@ -136,12 +191,20 @@ try {
     }
     if (told) say(!holding.length, `no answer the tablet's page read holds the Flightradar24 key: ${told} answers, ${unread} that Edge no longer had`, [...new Set(holding)]);
     const today = new Set();
-    const holds = chosen(only).filter(([n]) => HOLDS.test(n));
+    if (pages) {
+      await walk(base, pages.one('cruise/flying'));
+      await page.evaluate(`{ const b = document.createElement('button'); b.dataset.press = 'set.reset.open'; document.querySelector('main').append(b); }`);
+      say((await page.evaluate(seen)).includes('reset'), 'planted, and found: a press of the PC in the tablet');
+    }
+    const every = line ? pages?.places ?? [] : chosen(only), holds = every.filter(([n]) => HOLDS.test(n)), what = line ? LINE : PC;
     for (const [name, reach] of holds) {
       try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
     }
-    if (holds.length === chosen().filter(([n]) => HOLDS.test(n)).length) say(today.size === PC.length, `the same look finds all ${PC.length} in today's version`, PC.map(([n]) => n).filter((n) => !today.has(n)).map((n) => `not found: ${n}`));
+    if (pages) for (const [name, make] of Object.entries(MORE)) try { (await walk(program.url, pages.held(make))).forEach((w) => today.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
+    const missing = what.map(([n]) => n).filter((n) => !today.has(n));
+    if (line ? !only : holds.length === chosen().filter(([n]) => HOLDS.test(n)).length) say(!missing.length, `the same look finds all ${what.length} in ${line ? "the PC's" : "today's"} version`, missing.map((n) => `not found: ${n}`));
     else console.log(`today's version has there: ${[...today].join(', ') || 'none'}`);
+    if (line) console.log(`of the other ${REST.length} presses of the PC, not drawn in any place looked at: ${REST.filter((id) => !today.has(id)).join(', ') || 'none'}`);
     answers.length = 0;
   } finally { await stop(); }
 

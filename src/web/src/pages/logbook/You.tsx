@@ -104,7 +104,7 @@ export default function You({ view, start, open, lost, actions, change }: TabPro
         </section>
         {flown && <Landings {...flown.landings} open={open} />}
         {flown && <Scores {...flown.scores} open={open} />}
-        <Section id="calendar" title={words.calendar} wide how={calendar.how} sub={calendar.sub}><div data-v="you.calendar"><DayGrid {...days} label={counted(label)} /></div></Section>
+        <Section id="calendar" title={words.calendar} wide how={calendar.how} sub={calendar.sub}><div data-v="you.calendar"><DayGrid {...days} label={counted(label)} press="you.day" /></div></Section>
         <Section id="hours" title={words.hours} how={hours.how} sub={hours.sub}>
           <div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div>
           <Notes notes={[hours.note]} />

@@ -137,6 +137,7 @@ export const flight = {
   'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
   'wx.more': { on: "The name of an airport in the foot", does: 'open or close the list of its report and its brief', who: 'all' },
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
+  'more.beside': { on: 'The name of a stop close beside the one whose list is open', does: 'open the list of that stop', who: 'all' },
   'deb.back': { on: 'Button "Back" of a debrief opened from a list', does: 'back to where it was opened', who: 'all' },
   'deb.read': { on: 'The flight profile, under a finger, the mouse or the arrows', does: 'read the height at that time', who: 'all' },
   'deb.measured': { on: '"How measured", "How scored"', does: 'say where the figures come from', who: 'all' },

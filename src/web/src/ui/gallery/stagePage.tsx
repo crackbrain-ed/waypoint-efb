@@ -126,7 +126,8 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   // With several questions it stands on a phone where one press stands alone, the last of them first, else under the last question.
   const lone = questions?.map((q) => q.presses.length).lastIndexOf(1) ?? -1, within = phone && questions && stop ? (lone < 0 ? questions.length - 1 : lone) : -1;
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
-  const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement) => { opener.current = from; setOpen({ id: `stop ${n.id}`, list: stops[n.id] }); } } }));
+  const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
+  const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
   return (
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
@@ -148,7 +149,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,
           }),
         }} />
-      <Popover anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
+      <Popover key={open?.id} anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
       <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );

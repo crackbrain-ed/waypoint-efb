@@ -5,8 +5,8 @@ import { isPage, type Scene } from './scene.ts';
 const HIT = 44;
 /** What can be pressed or typed into. */
 const CONTROLS = ['button', 'a[href]', 'input:not([type="hidden"])', 'select', 'textarea', ...['button', 'link', 'switch', 'checkbox', 'radio', 'tab', 'option', 'menuitem', 'slider', 'spinbutton', 'textbox', 'searchbox', 'combobox'].map((role) => `[role="${role}"]`)];
-/** Drawn small beside a name, with a press area of 44 px over it (design-system/line/theme-rules.json, "reach"). */
-const SMALL = '.wl-choice--small';
+/** Drawn small, beside a name or as the name in a row, with a press area of 44 px over it (design-system/line/theme-rules.json, "reach"). */
+const SMALL = '.wl-choice--small, .wl-more-list__press';
 
 /** The scene, and what lies over it: that is drawn at the end of the page. */
 const DRAWN = ':is(.g-scene, body > .wl-root)';

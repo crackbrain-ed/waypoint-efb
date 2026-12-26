@@ -96,10 +96,11 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           </>,
           set: (
             <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
-              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={link} press="evt.open" onEvents={none} /></div>
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : link} press="evt.open" onEvents={none} /></div>}
+              {phone && <div className="wl-page-before__line" data-said={form.lines.every((l) => l.text)} data-v="evt.link"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></div>}
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map(({ key, text, wire, work, tone, links }) => (
-                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} key={key}>
+                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} data-links={links.length} key={key}>
                   {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
                   {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
                 </div>
@@ -126,7 +127,7 @@ export function check(): string[] {
   const listed = !!document.querySelector('[role="listbox"]'), phone = innerWidth <= 700;
   // Under one row of boxes the link to the events alone is no part the line has to follow.
   // The last flights begin where the first screen ends, so it scrolls by them alone. With one row of boxes the line keeps its place.
-  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
+  const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line:not([data-v="evt.link"])'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
   wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());

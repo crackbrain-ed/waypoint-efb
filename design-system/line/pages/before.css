@@ -17,5 +17,11 @@
     .wl-page-before__set, .wl-page-before__line[data-said="true"] { grid-column: 1 / -1; }
   }
   /* With the network under them the boxes fill their rows, and the way to fly has room for its name. */
-  @media (max-width: 700px) { .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; } }
+  @media (max-width: 700px) {
+    .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; }
+    /* Dispatch is in the first screen: words alone need no room for a finger, and two links stand under theirs. */
+    .wl-page-before__line { font: var(--wl-type-label); }
+    .wl-page-before__line[data-links="0"] { min-height: var(--wl-space-5); }
+    .wl-page-before__line[data-links="2"] { display: grid; gap: 0; }
+  }
 }
