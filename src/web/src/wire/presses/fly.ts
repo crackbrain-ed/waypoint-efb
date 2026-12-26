@@ -3,13 +3,11 @@ import {
   listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
 } from '../../answer.ts';
 import { searchAirports } from '../../airports.ts';
-import type { PcPage } from '../../onThePc.ts';
 import type { SessionSite } from '../../state.ts';
 import type { PressRow } from '../rows.ts';
 
 /** The first of the calls that a test's core may leave out. The page's own list has them all. */
 const lists = listCalls as Required<typeof listCalls>;
-interface Page { page: PcPage }
 
 export const fly = {
   // What is chosen in the form is held by the page until Dispatch sends it.
@@ -38,6 +36,7 @@ export const fly = {
     each: ({ to, callsign, departs }: { to: string; callsign: string | null; departs: string | null; version: string }) => JSON.stringify([to, callsign, departs]),
     send: ({ to, callsign, departs, version }: { to: string; callsign: string | null; departs: string | null; version: string }) => lists.aircraft(to, callsign, departs, version),
   },
+  'fly.lists.all': { on: 'Link "Show all flights"', does: 'list every flight of the airline again, not only those with the airport of an event', who: 'all' },
   'fly.lists.show': { on: 'Link "Show the window" while the flights are read', does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show() },
   'fly.airline.open': { on: "The button that changes the booking at the airline's site; links to look at it or open it", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open() },
   'fly.airline.choose': { on: '"Open the window", where a switch of the airline needs the pilot', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
@@ -48,17 +47,11 @@ export const fly = {
   'fly.jumpseat.other': { on: 'Link "Another airport"', does: 'choose another airport for the jumpseat, or not', who: 'all' },
   'fly.pick.jumpseat': { on: 'Option in "Jumpseat to"', does: 'choose the airport for the jumpseat', who: 'all', kind: 'box' },
   'fly.profiles.read': { on: 'Link "Read again" in the profile list', does: "read the planner's profiles", who: 'all', send: ({ type, registration }: { type: string; registration: string }) => lists.readProfiles(type, registration) },
-  'fly.events.read.airline': { on: 'Link "Read again" in Events', does: "read the airline's events", who: 'all', send: ({ again }: { again: boolean }) => lists.readEvents(again), until: 'E13' },
-  'fly.events.read.network': { on: 'Link "Read again" in Events', does: "read the network's events", who: 'all', send: () => lists.readNetworkEvents(), until: 'E13' },
+  'fly.events.read.airline': { on: 'Link "Read again" in Events', does: "read the airline's events", who: 'all', send: ({ again }: { again: boolean }) => lists.readEvents(again) },
+  'fly.events.read.network': { on: 'Link "Read again" in Events', does: "read the network's events", who: 'all', send: () => lists.readNetworkEvents() },
   'fly.airports.find': { on: 'Typing in an airport list', does: 'search airports', who: 'all', newest: true, each: ({ typed }: { typed: string }) => typed, send: ({ typed }: { typed: string }) => searchAirports(typed) },
   'fly.reportSent': { on: 'Button "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }) },
   'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
   'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
 
-  'evt.open': { on: "The foot's line; the link beside \"Set by\"", does: 'open the events page', who: 'all', until: 'E13' },
-  'evt.back': { on: 'The way back', does: 'back to Fly', who: 'all', until: 'E13' },
-  'evt.all': { on: 'Choice "All events", "Only my airports"', does: "filter the network's list", who: 'all', kind: 'choice', until: 'E13' },
-  'evt.pick': { on: 'An airport on the globe or in a row', does: 'show its events and turn the globe', who: 'all', until: 'E13' },
-  'evt.flights': { on: '"Flights to" an airport', does: 'back to the first screen with the airport chosen', who: 'all', until: 'E13' },
-  'evt.site': { on: "An event's name", does: "open the event's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ page }: Page) => page, until: 'E13' },
 } as const satisfies Record<string, PressRow>;

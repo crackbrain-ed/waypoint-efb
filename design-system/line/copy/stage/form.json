@@ -146,5 +146,11 @@
   "Jumpseat to",
   { "says": "{airline} moves you there. Your aircraft stays where it is.", "reads": "vAMSYS moves you there. Your aircraft stays where it is." },
   "Jumpseat to another airport",
-  "You landed last at {airport}."
+  "You landed last at {airport}.",
+  "{airlinename} has no flight between {airport} and {airport}.",
+  "{airlinename} has no flight to or from {airport}.",
+  "Only flights to and from {airport} are listed.",
+  "Show all flights",
+  "Open its page",
+  "Open its page: {event}"
 ]

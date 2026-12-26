@@ -16,6 +16,7 @@ import { accountsOf, useFly } from '../../useFly.ts';
 import { scenarioFor, type FlightKind } from '../../viewModel.ts';
 import type { SelectOption } from '../../ui/form/SelectBox.tsx';
 import { folded, placeLine, townOf } from '../../wire/placeName.ts';
+import { useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 
 const NEED = '[data-need="true"]';
@@ -26,7 +27,7 @@ interface Typed { text: string; at: 'known' | NonNullable<FormTold['unknown']>['
 const EMPTY: Typed = { text: '', at: 'short', kind: null }, SHUT: JumpseatPick = { opened: false, to: '' };
 
 export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions'>) {
-  const { draft, change, reads, flownOn } = useContext(StartContext) ?? noStart, go = useContext(PlacesContext), book = useContext(BookContext), place = __TABLET__ ? 'device' : here, press = actions.press;
+  const { draft, change, reads, flownOn, events: between } = useContext(StartContext) ?? noStart, go = useContext(PlacesContext), book = useContext(BookContext), place = __TABLET__ ? 'device' : here, press = actions.press, outside = useOutside(actions);
   const calls = useRef(reads);
   calls.current = reads;
   const lists = useMemo(() => {
@@ -79,6 +80,24 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     flownOn.current = false;
     document.querySelector<HTMLElement>('.wl-where-to__field, #fly-to')?.focus();
   });
+
+  // "Flights to" an airport was pressed on the page of the events: the airline's flights with it, and their list opens once they are there; else it is where to.
+  const [opensList, setOpensList] = useState(false);
+  useEffect(() => {
+    const code = between?.wanted.current;
+    if (!code || !fly.pickEventAirport || fly.busy) return;
+    between.wanted.current = null;
+    fly.pickEventAirport(code);
+    setKept(EMPTY);
+    if (fly.airline) setOpensList(true);
+  });
+  useEffect(() => {
+    if (!opensList || !fly.lists.view) return undefined;
+    // After the page has given the focus to its heading.
+    const timer = window.setTimeout(() => { setOpensList(false); if (fly.flights.length) boxAt('fly.lists.aircraft')?.click(); });
+    return () => window.clearTimeout(timer);
+  }, [opensList, !!fly.lists.view]);
+  useEffect(() => () => { if (between) between.wanted.current = null; }, []);
 
   // After a choice the focus goes to the box that is missing now, else it stays at the one that was pressed.
   const next = useRef<{ press: string; opens?: true } | null>(null);
@@ -169,7 +188,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.airline.open': fly.openAirline, 'fly.otherWay': () => document.querySelector<HTMLElement>(NEED)?.click(), 'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
     'fly.reportSent': ({ flight }) => { if (flight) fly.tell(done(press('fly.reportSent', { flight }))); },
-    'fly.ownRoute': () => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
+    'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
+    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     form, fly, checks, apps, looking, names, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,

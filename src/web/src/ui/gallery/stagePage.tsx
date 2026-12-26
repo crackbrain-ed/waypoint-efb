@@ -1,4 +1,5 @@
 import { useContext, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
@@ -6,6 +7,7 @@ import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { StripApp } from '../data/AppStrip.tsx';
+import { EventLine, type EventLineProps } from '../data/EventLine.tsx';
 import type { LinePicture } from '../line/geometry.ts';
 import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
@@ -23,6 +25,7 @@ import { measure } from './line.tsx';
 import { Over } from './over.ts';
 import { arrowsSeen, readable } from './readable.ts';
 import { footApart } from './weather.tsx';
+import { afterPictures } from './look.ts';
 import { check as shell } from './scenes/AppShell.tsx';
 import { clockInHead, moreInBar, moreWith } from './more.tsx';
 import { AIRLINER } from './plane.ts';
@@ -68,7 +71,7 @@ export interface Drawn {
   label: string;
   list: string[];
   /** The sky of both themes, the light on the line, and the airports of the foot. */
-  around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
+  around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
 type StepOf = StepsUnderProps['steps'][number];
@@ -108,10 +111,15 @@ const under = ({ presses = [], ofp }: Shown, clear?: Drawn['clear'] | null) => (
   {ofp && <a className="wl-button wl-button--link" href="https://example.test/" data-press="out.ofp">Open the OFP</a>}
 </>;
 
-export function StagePage({ drawn }: { drawn: Drawn }) {
+/** Takes the small steps away, and gives them back. */
+let bare: ((on: boolean) => void) | null = null;
+export function StagePage({ drawn: whole }: { drawn: Drawn }) {
+  const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
+  bare = setWithout;
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around } = drawn;
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
+  const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
   // With several questions it stands on a phone where one press stands alone, the last of them first, else under the last question.
   const lone = questions?.map((q) => q.presses.length).lastIndexOf(1) ?? -1, within = phone && questions && stop ? (lone < 0 ? questions.length - 1 : lone) : -1;
@@ -133,7 +141,7 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground={around.ground} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
+            foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
             pictures: !(phone && steps && (questions || atc)) && <Pictures airports={shown} phone={phone} still={false} bare={over !== null} />,
           }),
         }} />
@@ -143,9 +151,39 @@ export function StagePage({ drawn }: { drawn: Drawn }) {
   );
 }
 
+/** An event that comes or goes moves nothing: the line and the weather stand where they stand without it. */
+function eventMoves(): string[] {
+  const events = [...document.querySelectorAll<HTMLElement>('.wl-weather-block__event')], where = () => [...document.querySelectorAll('.wl-app-shell__line, .wl-app-shell__foot, .wl-weather-block__head')].map((e) => { const { top, bottom } = e.getBoundingClientRect(); return [top, bottom].map(Math.round).join(); }).join(' ');
+  if (!events.length) return [];
+  const held = where();
+  for (const e of events) e.style.display = 'none';
+  const without = where();
+  for (const e of events) e.style.display = '';
+  return held === without ? [] : [`the event moves the page: ${held}, without it ${without}`];
+}
+
+/** The small steps come and go, and the line stands still, in a window however low. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. */
+function stepsMove(): string[] {
+  const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect(), steps = box('.wl-line__steps');
+  if (!steps || innerWidth <= 700) return [];
+  const stops = () => new Map([...document.querySelectorAll('.wl-line-node')].map((n) => [n.querySelector('text')?.textContent ?? '', n.querySelector('circle')?.getBoundingClientRect().top ?? 0]));
+  const held = stops(), room = box('.wl-line__room')!;
+  flushSync(() => bare!(true));
+  const without = stops(), alone = box('.wl-line__steps');
+  flushSync(() => bare!(false));
+  if (alone) return ['the steps do not go'];
+  for (const [name, y] of held) {
+    const by = (without.get(name) ?? y) - y;
+    if (Math.abs(by) > 1 && !(by > 0 && steps.bottom + by > room.bottom - 8)) return [`"${name}" of the line moves by ${by} px as the steps go, with ${room.bottom - steps.bottom} px under them`];
+  }
+  return [];
+}
+
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+  afterPictures(eventMoves);
+  afterPictures(stepsMove);
   const labels = tops('.wl-value__label .wl-value__name'), lead = tops('.wl-lead-value__name')[0], small = labels[0];
   // The labels of a row stand on one line, a tag beside one or not.
   for (const a of labels) for (const b of labels) if (Math.abs(a.top - b.top) > 0.1 && Math.abs(a.top - b.top) < 12) wrong.push(`two labels of a row are ${Math.abs(a.top - b.top)} px apart`);

@@ -134,3 +134,12 @@ test('what is forecast for the landing stands once, right under its time; not be
   assert.equal(block({ forecast, mode: 'metar' }).place.textContent!.includes(forecast), false);
   assert.equal(block().place.querySelectorAll('.wl-weather-block__later').length, 0);
 });
+
+test('an event stands over the block and takes no room; where something hangs down to it, its place is there without one too', () => {
+  const { find } = block({ event: 'Example Morning' });
+  assert.equal(find('section').firstElementChild!.className, 'wl-weather-block__event');
+  assert.equal(find('section').getAttribute('data-room'), null);
+  assert.equal(block({ room: true }).find('section').getAttribute('data-room'), 'true');
+  assert.match(css, /\.wl-weather-block__event \{[^}]*align-content: end;[^}]*height: 0;/);
+  assert.match(css, /\.wl-weather-block\[data-room="true"\] \{ padding-top: var\(--wl-space-8\); \}/);
+});

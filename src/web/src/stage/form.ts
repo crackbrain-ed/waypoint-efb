@@ -3,6 +3,7 @@
 import { ordered } from '../airlineRows.ts';
 import { airlineSays, fleetGroups, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
 import { passLines, type EventsView, type RowBadge } from '../events.ts';
+import type { PcPage } from '../onThePc.ts';
 import { SILENT } from '../lost.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
@@ -17,6 +18,7 @@ import { calledFor, nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
 import { casesOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
+import { linkOf } from './events.ts';
 import type { StageSentence } from './sentence.ts';
 
 /** A place as the page knows it: its line under a code, its town, and all it is found by. */
@@ -35,6 +37,8 @@ export interface FormFly {
   profiles: { view: ProfilesView | null; reading: boolean; rereading: boolean; problem: string | null; again: (() => void) | null }; profileId: string; profileName: string;
   signedOut: string | null; disabled: boolean; busy: boolean; wrong: string | null; waits: { flights: string | null; profiles: string | null; plan: string | null };
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
+  /** Only the airline's flights to and from this airport are listed: it was pressed on the page of the events. */
+  eventAirport?: string | null;
 }
 export interface FormTold {
   s: Snapshot; fly: FormFly; lost: boolean;
@@ -68,7 +72,7 @@ export interface FormBox {
   again?: { text?: string; link?: string; press: string; name: string };
 }
 /** `args`: what goes with the press, where the page does not know it by itself. */
-export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; use?: boolean }; disabled?: true }
+export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; use?: boolean; page?: PcPage }; disabled?: true; /** An address of the web: the browser follows it by itself. */ href?: string; /** What is said of it where the words around it are not heard. */ name?: string }
 export interface FormLine { key: string; text: string; wire?: string; act?: 'act.sessions'; work?: true; tone?: 'caution'; links: FormLink[] }
 export interface Form {
   /** Nothing is chosen yet: the field stands in the place of where to. */
@@ -132,6 +136,8 @@ const flightKey = (r: FlightRow) => JSON.stringify([r.to, r.callsign, r.departs]
 export const flightOf = (f: Pick<FormFly, 'lists'>, id: string): FlightRow | null => f.lists.view?.flights.find((r) => flightKey(r) === id) ?? null;
 /** The listed flights to an airport: none of the airline's flights comes from anywhere else. */
 export const flightsTo = (f: Pick<FormFly, 'lists'>, code: string): FlightRow[] => ordered(f.lists.view?.flights ?? []).filter((r) => r.to === code);
+/** The airline's flights that are shown: all, or those with the airport of an event. */
+const rowsOf = (f: Pick<FormFly, 'lists' | 'eventAirport' | 'leaves'>): FlightRow[] => ordered(f.lists.view?.flights ?? []).filter((r) => !f.eventAirport || r.to === f.eventAirport || (r.from ?? f.leaves) === f.eventAirport);
 const listRead = (f: FormFly): boolean => !!f.lists.view && (f.at === 'ready' || f.lists.view.flights.length > 0);
 
 const minutesOf = (text: string | null | undefined): number | null => { const m = /^(\d{1,2}):(\d\d)$/.exec(text?.trim() ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
@@ -159,7 +165,7 @@ function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
 }
 
 function flightBox({ s, fly: f, asked, place, far }: FormTold): FormBox {
-  const view = f.lists.view, rows = ordered(view?.flights ?? []), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
+  const view = f.lists.view, rows = rowsOf(f), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
   const days = new Set(rows.map((r) => r.today)).size > 1, at = { from: f.leaves };
   const group = (r: FlightRow) => (asked && rows.some((x) => x.to === asked) ? (r.to === asked ? `To ${asked}` : 'Your other flights') : !days ? undefined : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
   const options = first.map((r): FormOption => {
@@ -175,9 +181,19 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold): FormBox {
     id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     explain: list(`The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}`)! + (view?.cut ? '. The list is longer than wayPoint keeps.' : '.'),
-    empty: listRead(f) ? `${airlineOf(f)} lists no flight from here.` : said, again,
+    empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again,
     ...(reading && !f.silent && !rows.length && { loading: true as const }), ...(!listRead(f) && !reading && { failed: { text: said, again: 'Read again', press: 'fly.lists.read' } }),
   };
+}
+/** That none of the flights has the airport of an event; null while one has, or no airport was pressed. */
+const noFlightWith = (f: FormFly): string | null => (!f.eventAirport || !listRead(f) || rowsOf(f).length ? null
+  : f.leaves && f.leaves !== f.eventAirport ? `${airlineOf(f)} has no flight between ${f.leaves} and ${f.eventAirport}.` : `${airlineOf(f)} has no flight to or from ${f.eventAirport}.`);
+/** Which flights are listed, once an airport was pressed on the page of the events, and the ways on. */
+function withLine(s: Snapshot, f: FormFly): FormLine[] {
+  if (!f.airline || !f.eventAirport) return [];
+  const none = noFlightWith(f), own = none && f.leaves !== f.eventAirport && !wayOff(s, 'planned') && f.accounts.planner;
+  return [{ key: 'with', wire: 'pre.with', text: none ?? `Only flights to and from ${f.eventAirport} are listed.`, links: [
+    ...(own ? [{ press: 'fly.ownRoute', text: say('Fly it with {planner}'), args: { icao: f.eventAirport } }] : []), { press: 'fly.lists.all', text: 'Show all flights' }] }];
 }
 /** Where a reading of the airline's site stands, where it is not at work. */
 const stateOf = (at: ListsAt): string => say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint can't read this page of {airline}." } as Partial<Record<ListsAt, string>>)[at] ?? 'Not read yet.');
@@ -341,11 +357,16 @@ function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
   return lines;
 }
 
+/** The event's own page. Only an address of the web leads out. */
+const siteOf = ({ link, page, words: said }: ReturnType<typeof passLines>[number]): FormLink[] => {
+  const href = linkOf(link);
+  return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
+};
 /** What an event or a controller means for the flight that is chosen, in today's words. */
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
   return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
-    key: `event-${i}`, wire: 'pre.events', links: [], text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`),
+    key: `event-${i}`, wire: 'pre.events', links: siteOf(l), text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`),
   }));
 }
 
@@ -426,6 +447,6 @@ export function formOf(told: FormTold): Form {
     set: alone ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     // What is said stays while a Dispatch runs, but nothing of it can be pressed: all it sends would come beside the start.
-    lines: [...apart, ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told, lead?.id === 'otherPlan').filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...(alone || off ? [] : withLine(s, f)), ...rest.map(lineOf), ...(off || lead?.id === 'unknownWay' ? [] : linesOf(told, lead?.id === 'otherPlan').filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

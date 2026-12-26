@@ -1,8 +1,9 @@
 // The page before a flight: where to, the boxes of the form with their lists, the case that stands before Dispatch, and Dispatch. It draws
 // what stage/form.ts gives, and the last flights under it.
-import { useMemo, type ReactNode } from 'react';
+import { useContext, useMemo, type ReactNode } from 'react';
 import { useAirport } from '../../airports.ts';
 import type { FormBox, FormLine, FormLink } from '../../stage/form.ts';
+import { linkWords } from '../../stage/events.ts';
 import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
 import { useTools } from '../../tools.ts';
@@ -28,6 +29,8 @@ import { Head } from '../Frame.tsx';
 import { SkyOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
 import { drawSentence } from '../stageParts.tsx';
+import { StartContext } from '../../startView.ts';
+import { eventLines } from './footEvents.tsx';
 import { underStop, wordsOf } from './steps.ts';
 import { useBefore } from './useBefore.ts';
 
@@ -48,13 +51,14 @@ const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line
   <div className="wl-page-before__line" data-tone={tone} data-said={!!text}>
     {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}
     {text && <span role={work ? 'status' : undefined} data-v={wire} data-act={act}>{text}</span>}
-    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={() => onPress(l)}>{l.text}</Button>)}</span>}
+    {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href && !__TABLET__ ? !l.disabled && <a key={l.text} className="wl-button wl-button--link" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>
+      : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={() => onPress(l)}>{l.text}</Button>))}</span>}
   </div>
 );
 
 function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; props: PageProps }) {
   const { form, fly, names } = held, { sentence, dispatch, way, nets, set, ideas } = form;
-  const from = useAirport(form.from), to = useAirport(form.to), { type, head, net, picture, between, heights, foot, activity, steps } = aroundForm({ s: told, fly, form, apps: held.apps, ends: endsOf(told, from, to), town: (code) => names(code).town });
+  const from = useAirport(form.from), to = useAirport(form.to), { type, head, net, picture, between, heights, foot, activity, steps, flight } = aroundForm({ s: told, fly, form, apps: held.apps, ends: endsOf(told, from, to), town: (code) => names(code).town });
   const drawing = useAircraftDrawing(type), key = JSON.stringify(foot);
   const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
   const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && drawSentence(sentence, lost);
@@ -64,7 +68,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
     ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title!} />} />, { recent } = held;
-  const its = form.case, small = underStop(steps, phone, sentence?.text);
+  const across = useContext(StartContext)?.events, toEvents = (airport: string | null) => { if (!fly.busy) across?.open(flight, airport); }, its = form.case, small = underStop(steps, phone, sentence?.text);
   return (
     <div className="wl-root" data-act={form.act ?? undefined}>
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
@@ -82,9 +86,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options as [Option, Option]} value={nets.value} disabled={nets.disabled} onPick={held.network} /></div>}
           </>,
           set: (
-            <div className="wl-page-before__under">
+            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              {set && <div className="wl-page-before__set"><SetBy by={set.by} facts={set.facts.map((f) => ({ ...f, wire: 'pre.set' }))} /></div>}
+              <div className="wl-page-before__set" data-v="evt.link"><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>
               {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
               {form.lines.map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
             </div>
@@ -97,7 +101,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </section>
           ),
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
+            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
           }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />

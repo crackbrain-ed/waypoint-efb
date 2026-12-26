@@ -19,6 +19,11 @@ export interface AirlineEvent {
   id: string; name: string; kind: AirlineEventKind | null; points: number | null; start: string | null; end: string | null;
   airports: string[]; connected: string[]; networks: string[]; flightTime: string | null; link: string | null; vatsimRequired: boolean;
 }
+/** It counts only for who flies it on the network. */
+export const asksNetwork = (e: AirlineEvent): boolean => e.vatsimRequired;
+/** What the PC opens by its name: the event's own page. */
+export const airlinePage = (e: AirlineEvent): PcPage => ['airline-event', e.id];
+export const networkPage = (e: NetworkEvent): PcPage => ['vatsim-event', `${e.id}`];
 export interface NetworkEvent {
   id: number; type: string | null; name: string; link: string | null; airports: string[]; routes: { from: string; to: string }[];
   start: string; end: string; description: string | null;
@@ -31,6 +36,18 @@ export interface EventsView {
   networkAt: EventsAt; networkReadAt: string | null; network: NetworkEvent[];
   atc: Record<string, string[]> | null;
   places: Record<string, [number, number]>;
+}
+
+/** The flight an event is held against. */
+export interface EventsFlight {
+  from: string | null; to: string | null;
+  /** When it leaves and lands by the plan, in real time. Null: not known. */
+  departs: string | null; lands: string | null;
+  online: boolean;
+  /** It has left the ground: what is on where it began is no longer on its way. */
+  left: boolean;
+  /** It has landed: no event counts for it any more. */
+  landed: boolean;
 }
 
 export type EventFilter = 'focus' | 'events' | 'both' | 'now';
@@ -148,17 +165,17 @@ export function passLines(from: string, to: string, departure: string, view: Eve
     const kind = e.kind === 'focus' ? 'Focus airport' : e.kind === 'tour' ? 'Tour' : 'Event';
     lines.push({
       kind: 'airline',
-      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
+      words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, asksNetwork(e) ? `${networkName()} required` : null, periodWords(e)].filter(Boolean).join(' · '),
       link: e.link,
     });
-    if (__TABLET__) lines[lines.length - 1].page = ['airline-event', e.id];
-    if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
+    if (__TABLET__) lines[lines.length - 1].page = airlinePage(e);
+    if (asksNetwork(e) && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on ${networkName()}`, link: null });
   }
   if (online) {
     for (const e of networkFor(view, served, true)) {
       const where = [from, to].find((a) => e.airports.includes(a));
       if (where) lines.push({ kind: 'network', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
-      if (__TABLET__ && where) lines[lines.length - 1].page = ['vatsim-event', `${e.id}`];
+      if (__TABLET__ && where) lines[lines.length - 1].page = networkPage(e);
     }
     lines.push({ kind: 'atc', words: atcWords([from, to].filter((a) => a.length === 4), view.atc), link: null });
   }
@@ -210,6 +227,18 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 
+/** The words of a page for where the airline's events stand. */
+export interface EventsWords {
+  states: Record<EventsAt, (name: string | null) => EventsState>;
+  connect: string; flows: string; after: string;
+  /** A reading that failed, over what was read before. */
+  before: (says: string, read: string) => string;
+}
+const today: EventsWords = {
+  states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
+  before: (says, read) => `Couldn't read again: ${says} Showing what was read ${read}.`,
+};
+
 /**
  * What is said over, or in place of, the airline's events; null while the list says it all. Only a reading that worked can say
  * that there are none. What was read before has its read line in the head: there stand the reading sign and the wait.
@@ -225,20 +254,20 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   refused: string | null;
   /** Why vAMSYS may not be read now: then no press reads. */
   waits?: string | null;
-}): EventsState | null {
+}, words: EventsWords = today): EventsState | null {
   const { readAt } = view.airline;
-  if (!connected) return { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] };
-  if (!reads) return { words: "wayPoint reads your airline's events once Book for me in vAMSYS is on.", presses: ['flows'] };
-  if (flightOpen && !readAt) return { words: AFTER_FLIGHT, presses: [] };
+  if (!connected) return { words: words.connect, presses: ['connect'] };
+  if (!reads) return { words: words.flows, presses: ['flows'] };
+  if (flightOpen && !readAt) return { words: words.after, presses: [] };
   const at: EventsAt = view.airline.at === 'signedOut' && signedIn ? (readAt ? 'ready' : 'none') : view.airline.at;
-  const none = current(view.airline.events, view.now).length > 0 ? null : eventsStates.ready(name);
+  const none = current(view.airline.events, view.now).length > 0 ? null : words.states.ready(name);
   if (readAt && (flightOpen || ['reading', 'limited'].includes(at))) return none;
-  const state = at === 'notInUse' && view.airline.off ? { ...eventsStates[at](name), words: view.airline.off } : eventsStates[at](name);
+  const state = at === 'notInUse' && view.airline.off ? { ...words.states[at](name), words: view.airline.off } : words.states[at](name);
   if (waits && !readAt) return { words: ['none', 'limited'].includes(at) ? waits : `${state.words} ${waits}`, presses: state.presses.filter((p) => p !== 'read' && p !== 'again') };
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      words: `Couldn't read again: ${state.words.replace(/^You're/, "you're")} Showing what was read ${readTime(readAt, view.now)}.`,
+      words: words.before(state.words.replace(/^You're/, "you're"), readTime(readAt, view.now)),
       presses: waits || at === 'notInUse' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }

@@ -3,7 +3,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
 import type { OwnPage, PageId } from '../page.ts';
-import { ownEnded } from '../stage/debrief/flight.ts';
+import { flightOf, ownEnded } from '../stage/debrief/flight.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
 import { useStep } from '../ui/lib/moves.ts';
@@ -79,7 +79,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
     else root.removeAttribute('data-wl-motion');
   }, [moves]);
   // It goes back up with another flight, or by the pilot's press on Movement.
-  const flight = told?.flight?.id ?? null, of = useRef({ flight, asked });
+  const flight = told && flightOf(told), of = useRef({ flight, asked });
   useEffect(() => {
     const was = of.current;
     of.current = { flight: flight ?? was.flight, asked };

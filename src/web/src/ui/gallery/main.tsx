@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { setTheme } from '../base/theme.ts';
-import { look } from './look.ts';
+import { after, look } from './look.ts';
 import { isPage, type Scene } from './scene.ts';
 
 const scenes = Object.fromEntries(Object.entries(import.meta.glob<Scene>('./scenes/**/*.tsx', { eager: true }))
@@ -52,7 +52,7 @@ function Drawn({ children }: { children: ReactNode }) {
 declare global {
   interface Window {
     /** For scripts/gallery.mjs. */
-    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: Scene['kept']; stillAlike?: boolean; stillElsewhere?: boolean }[]; look: (width: number, height: number) => string[] };
+    gallery?: { ready: boolean; scenes: { name: string; views: string[]; sizes: [number, number][]; keys: Record<string, string[]>; smooth: string[]; kept?: Scene['kept']; stillAlike?: boolean; stillElsewhere?: boolean }[]; look: (width: number, height: number) => string[]; after: (any?: boolean) => string[] | boolean };
   }
 }
 const scene = name !== null && Object.hasOwn(scenes, name) ? scenes[name] : undefined;
@@ -60,5 +60,6 @@ window.gallery = {
   ready: false,
   scenes: Object.entries(scenes).map(([n, { views = [''], sizes = [], keys = {}, smooth = [], kept, stillAlike, stillElsewhere }]) => ({ name: n, views, sizes, keys, smooth, kept, stillAlike, stillElsewhere })),
   look: (width, height) => (scene ? look(name!, scene, view, width, height) : [`there is no scene ${name}`]),
+  after,
 };
 createRoot(document.getElementById('gallery')!).render(<Drawn>{scene ? <div className="g-scene"><scene.default view={view} /></div> : <Index />}</Drawn>);

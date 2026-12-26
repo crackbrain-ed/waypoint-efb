@@ -42,7 +42,7 @@ function useSame<T>(now: T): T {
   return kept.current;
 }
 
-export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told' | 'lost' | 'still' | 'actions'>, drawing: StageDrawing & { stage: ScreenStage }): AroundStage {
+export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told' | 'lost' | 'still' | 'actions'>, drawing: StageDrawing & { stage: ScreenStage }, event?: Parameters<typeof Foot>[0]['event']): AroundStage {
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
@@ -53,13 +53,13 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
   // On a phone, which shows one airport, it is in the list of the plan alone.
   const time = stage === 'prepare' && shown.length === 2 ? flightTime(told) : null;
   const bands = useMemo((): AroundStage['bands'] => (shown.length === 0 ? {} : {
-    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
+    foot: <Foot airports={shown} phone={phone} ground={stage === 'prepare'} event={event} modes={MODES} wire="wx.brief" wires={WIRES} of={({ end }) => ({
       mode: modes[end], onMode: (mode) => write(kept[end], mode),
       more: { press: 'wx.more', open: open === end, onPress: (from) => { opener.current = from; setOpen(end); } },
     })} />,
     pictures: <Pictures airports={shown} phone={phone} still={still} bare={bare} />,
     ...(time && { between: <div data-v="more.flightTime"><Between time={time} tag="plan" /></div> }),
-  }), [time, shown, phone, stage, modes, open, still, bare]);
+  }), [time, shown, phone, stage, modes, open, still, bare, event]);
   return {
     sky: <SkyOf heights={light.heights} />,
     under: (view, steps, taken, at) => <UnderLine view={view} steps={steps} taken={taken} aircraft={at} light={light} winds={line.winds} airports={shown} still={still} />,

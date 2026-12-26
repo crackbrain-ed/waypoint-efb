@@ -34,12 +34,6 @@ export const before = {
   'pre.case.stillConnected': { shows: 'The callsign that is still connected after flying on', reads: ['live.stillConnected'], shape: ['StartScreen.StartScreen'], missing: 'never', pace: 'step' },
   'pre.recent': { shows: 'Recent flights', reads: ['live.recent'], shape: ['RecentFlights.RecentFlights'], missing: { says: "wayPoint can't read the flight file." }, pace: 'step' },
 
+  'pre.with': { shows: 'That only the flights with the airport of an event are listed, or that there is none', reads: ['lists.flights'], shape: ['stage/form.ts'], missing: 'hide', pace: 'press' },
   'pre.events': { shows: "The marks of an event at a flight's row, and the lines under a chosen flight", reads: ['events.airline', 'events.network'], shape: ['events.rowBadges', 'events.passLines'], missing: 'hide', pace: 'press' },
-  'evt.foot': { shows: "The event above the airport's name in the foot", reads: ['events.airline', 'events.network', 'live.departureTime', 'live.landingAbout'], shape: ['stage/events.ts', 'events.passLines'], missing: { says: 'no line' }, pace: 'press', until: 'E13' },
-  'evt.link': { shows: 'The link to the events, with how many', reads: ['events.airline', 'events.network'], shape: ['stage/events.ts', 'events.current', 'events.onNow'], missing: { says: 'Events' }, pace: 'press', until: 'E13' },
-  'evt.airline': { shows: "The airline's list", reads: ['events.airline'], shape: ['events.startsWords', 'events.periodWords', 'EventsPanel.kindWords'], missing: { says: 'a part that is not given is left out' }, pace: 'press', until: 'E13' },
-  'evt.network': { shows: "The network's list, with its sentences for none and for more elsewhere", reads: ['events.network'], shape: ['events.relevant', 'events.networkFor', 'events.servedAirports'], missing: { says: "today's sentences" }, pace: 'press', until: 'E13' },
-  'evt.read': { shows: 'When each was read', reads: ['events.airlineReadAt', 'events.networkReadAt'], shape: ['events.readTime'], missing: { says: 'Not read yet.' }, pace: 'press', until: 'E13' },
-  'evt.state': { shows: 'How each list stands, with its press', reads: ['events.airlineAt', 'events.networkAt', 'events.airlineLimit'], shape: ['events.eventsStates', 'events.airlineState'], missing: 'never', pace: 'press', until: 'E13' },
-  'evt.globe': { shows: "The events' airports and lines on the globe, and those not on it", reads: ['events.places', 'events.airline', 'events.network'], shape: ['stage/events.ts'], missing: { says: 'listed under the globe' }, pace: 'press', until: 'E13' },
 } as const satisfies Record<string, ValueRow>;
