@@ -149,7 +149,8 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   // What is left to do comes before a debrief that can't be read.
   if (!lost && also) several.push({ key: 'rest', sentence: also, presses: toTracker ? [{ ...openTracker, kind: 'filled' }] : [] });
   if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [] });
-  const questions = several.length > 1 ? several.map((q, i) => (i === several.length - 1 ? { ...q, sentence: under(q.sentence) } : q)) : null;
+  // A countdown has little time: its press stands beside its sentence, also where it is the only one.
+  const questions = several.length > (counts ? 0 : 1) ? several.map((q, i) => (i === several.length - 1 ? { ...q, sentence: under(q.sentence) } : q)) : null;
   const sentence = lost ? notAnswering(s, page) : questions ? null : wrong ? under(wrong) : now && under(now);
 
   const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
