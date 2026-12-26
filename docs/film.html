@@ -230,7 +230,7 @@ function s2(t,noFloor){
  else{const u=t-CRASH;o.mouth=u<1?2:-1;o.wide=u<1.2;o.L=u<1?[-90,-225]:[-44,-92];o.R=u<1?[90,-225]:t>33&&t<34.6?[86,-165]:[44,-92];if(t>33&&t<34.6)o.L=[-86,-165];o.look=[u<1.4?0:sin(t*1.6)*13,u>1?6:-7];o.tilt=t>33?.08:0;o.shut=t>32.2&&t<33}
  person(800,G,1,o);
  if(crash)for(let i=0;i<6;i++)restHat(i,t);
- if(n&&t<CRASH+.4&&t>15.5)at(800,G+41,1+lands*.1,0,()=>{rr(-138,-34,276,56,28,WHITE);txt(`Typed ${Math.min(n,3)+(n>5)} time${n>1?'s':''}`,0,5,29,ERR,'center',900)});
+ if(n&&t<CRASH+.4&&t>15.5)at(800,G+41,1+lands*.1,0,()=>{rr(-172,-34,344,56,28,WHITE);txt(`Same flight, ${Math.min(n,3)+(n>5)} form${n>1?'s':''}`,0,5,29,ERR,'center',900)});
 }
 /* 3. One press */
 function button(t){const u=back(sg(t,37,37.7))*(1-ez(sg(t,44.6,45.1)));if(u<=0)return;const d=t>PRESS-.05&&t<PRESS+.5?20:0;

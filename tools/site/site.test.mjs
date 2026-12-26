@@ -250,31 +250,59 @@ function worked(html, { less = false } = {}) {
 /** Dispatch on the page has the steps and the apps the program has for each kind of flight, one after another, and never an app before what it waits for. */
 function dispatching(html) {
   const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = worked(html), apps = () => a.all('.apps li:not(.is-off) b').map((b) => b.textContent).join(', '), state = (id) => a.one(`[data-app=${id}] span`).textContent;
-  for (const [how, net, steps, has, word] of [['vamsys', 'vatsim', 'Book Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Pegasus, Volanta', 'Booking'], ['vamsys', 'offline', 'Book Plan Start Fly Close', 'Discord, Active Sky, MSFS 2024, Pegasus, Volanta', 'Booking'], ['simbrief', 'vatsim', 'Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Volanta', 'Planning'],
-    ['simbrief', 'offline', 'Plan Start Fly Close', 'Discord, Active Sky, MSFS 2024, Volanta', 'Planning'], ['none', 'vatsim', 'Start Fly Close', 'Discord, Active Sky, MSFS 2024, Volanta', 'Starting']]) {
-    a.pick('with', how); a.pick('net', net); is(`${how} ${net}: ${a.steps()}, ${apps()}`, a.steps() === steps && apps() === has);
-    is('without a plan the network can be chosen', a.one('.picks__net').disabled === (how === 'none'));
+  for (const [how, steps, has, word] of [['airline', 'Book Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Pegasus, Volanta', 'Booking'], ['vatsim', 'Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Volanta', 'Planning'], ['offline', 'Plan Start Fly Close', 'Discord, Active Sky, MSFS 2024, Volanta', 'Planning']]) {
+    a.pick('fly', how); is(`${how}: ${a.steps()}, ${apps()}`, a.steps() === steps && apps() === has);
     a.press(); const said = [a.say()], titles = [a.title()]; for (let i = 0; i < 20 && a.wait(); i++) { said.push(a.say()); titles.push(a.title()); }
-    const all = said.join(' '); is(`${how} ${net}: ${titles}`, titles[0] === word && titles.at(-1) === 'Done');
-    is(`${how} ${net}: it speaks of what this flight has not: ${all}`, (how === 'vamsys' || !/vAMSYS|[Bb]ooked|Pegasus/.test(all)) && ((how !== 'none' && net === 'vatsim') || !/VATSIM|vPilot|[Ff]iled|ATC/.test(all)) && (how !== 'none' || !/[Pp]lan/.test(all)));
+    const all = said.join(' '); is(`${how}: ${titles}`, titles[0] === word && titles.at(-1) === 'Done');
+    is(`${how}: it speaks of what this flight has not: ${all}`, (how === 'airline' || !/vAMSYS|[Bb]ooked|Pegasus/.test(all)) && (how !== 'offline' || !/VATSIM|vPilot|[Ff]iled|ATC/.test(all)));
   }
-  a.pick('with', 'vamsys'); a.pick('net', 'vatsim'); is('it runs before the press', a.title() === 'Try it here' && !a.wait() && a.say() === 'Nothing is booked from this page.');
-  a.press(); const seen = [a.title()]; is('it says nothing of the booking', a.say().includes('Create Booking')); is('the choices are open while it runs', a.one('.picks fieldset').disabled && a.one('.run__go').textContent === 'Stop');
+  a.pick('fly', 'airline'); is('it runs before the press', a.title() === 'See it work' && !a.wait() && a.say().includes('Nothing is booked from this page.'));
+  a.press(); const seen = [a.title()]; is('it says nothing of the booking', a.say().includes('Create Booking')); is('the choices are open while it runs', a.one('.run .picks fieldset').disabled && a.one('.run__go').textContent === 'Stop');
   is('an app starts before the filing', ['sky', 'sim', 'vpilot', 'pegasus', 'volanta'].every((id) => !/starting|running/.test(state(id))));
   const until = (word) => { for (let i = 0; i < 20 && a.title() !== word; i++) { a.wait(); if (seen.at(-1) !== a.title()) seen.push(a.title()); } };
-  until('Starting'); is('Active Sky is not first', state('sky') === 'starting' && state('sim') === 'the sim'); a.wait(); is('the others do not wait for the sim', state('sim') === 'starting' && ['vpilot', 'pegasus', 'volanta'].every((id) => state(id) === 'waits for the sim'));
+  until('Starting'); is('Active Sky is not first', state('sky') === 'starting' && state('sim') === 'the simulator'); a.wait(); is('the others do not wait for the sim', state('sim') === 'starting' && ['vpilot', 'pegasus', 'volanta'].every((id) => state(id) === 'waits for the sim'));
   a.wait(); is('the rest does not start', state('sim') === 'running' && state('vpilot') === 'starting'); until('Connecting'); is('vPilot is not online', state('vpilot') === 'online as XKW417' && state('pegasus') === 'tracking');
   until('Closing'); is('it closes the sim itself, or the apps cannot be kept', a.say().startsWith('You closed the sim.') && !a.one('.run__keep').hidden && state('sky') === 'running');
-  until('Done'); is(`the order: ${seen}`, `${seen}` === 'Booking,Planning,Filing,Starting,Connecting,Flying,Parked,Closing,Done'); is('it does not end', a.all('.is-done').length === 7 && a.one('.run__go').textContent === 'Dispatch again' && !a.one('.picks fieldset').disabled && a.one('.run__keep').hidden);
+  until('Done'); is(`the order: ${seen}`, `${seen}` === 'Booking,Planning,Filing,Starting,Connecting,Flying,Parked,Closing,Done'); is('it does not end', a.all('.is-done').length === 7 && a.one('.run__go').textContent === 'Dispatch again' && !a.one('.run .picks fieldset').disabled && a.one('.run__keep').hidden);
   is('Discord is closed, or another app stays', state('discord') === 'already running' && ['sky', 'sim', 'vpilot', 'pegasus', 'volanta'].every((id) => state(id) === 'closed'));
   a.press(); until('Closing'); a.one('.run__keep').click(); is('the apps are not kept open', a.say() === 'Your apps stay open.' && state('sky') === 'running' && !a.wait());
-  a.press(); a.press(); is('Stop does not stop it', a.title() === 'Try it here' && !a.all('.steps .is-now, .steps .is-done').length && !a.wait());
+  a.press(); a.press(); is('Stop does not stop it', a.title() === 'See it work' && !a.all('.steps .is-now, .steps .is-done').length && !a.wait());
   return wrong;
 }
 test('Dispatch on the page runs the steps and the apps of each kind of flight, only after the press, and can be stopped', () => {
   assert.deepEqual(dispatching(page), []);
-  for (const [is, put] of [['file: f.net', 'file: true'], ['book: f.air', 'book: true'], ['vpilot: !f.net', 'vpilot: false'], ['clearTimeout(timer); end(); line', 'end(); line'], ['(running ? reset() : run())', 'run()'], ['disabled = running || !f.plan', 'disabled = running'], ['Nothing is booked from this page.', ''], ["app(id, '', 'waits for the sim')", "app(id, 'is-now', 'starting')"], ["['sky', ...ids]", "['sky', 'discord', ...ids]"], ["addEventListener('click', () => { clearTimeout(timer); step", "addEventListener('click', () => { step"]])
+  for (const [is, put] of [['file: f.net', 'file: true'], ['book: f.air', 'book: true'], ['vpilot: !f.net', 'vpilot: false'], ['clearTimeout(timer); end(); line', 'end(); line'], ['(running ? reset() : run())', 'run()'], ['kind.disabled = running', 'kind.disabled = false'], ['Nothing is booked from this page.', ''], ["app(id, '', 'waits for the sim')", "app(id, 'is-now', 'starting')"], ["['sky', ...ids]", "['sky', 'discord', ...ids]"], ["addEventListener('click', () => { clearTimeout(timer); step", "addEventListener('click', () => { step"]])
     assert.ok(dispatching(plant(page, is, put)).length, `${put || is} is not seen`);
+});
+
+/** One flight by hand and with wayPoint: the steps of each kind, in one line that is wound or straight. */
+function flowing(html) {
+  const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = worked(html), texts = (s) => a.all(s).filter((li) => !li.hidden).map((li) => li.textContent), [byHand, byWay] = a.all('.why__pick button');
+  const spots = () => a.all('.why__hand li').filter((li) => !li.hidden).map((li) => /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(li.style.transform).slice(1).map(Number)), pressed = () => [byHand, byWay].map((b) => b.getAttribute('aria-pressed')).join();
+  is('it does not stand straight at first', !a.one('.why__top').hidden && pressed() === 'false,true' && new Set(spots().map(([, y]) => y)).size === 1);
+  is('it says more than three steps are left', texts('.why__with li:not(.is-way)').join() === 'Pick the flight,Press Dispatch,Fly');
+  for (const [kind, steps, rows] of [['airline', 'Book it on vAMSYS,Plan it in SimBrief,File it on VATSIM,Start Active Sky,Start the sim and wait,Start vPilot and connect,Start Pegasus and the flight,Look up who is online ahead,Fly,Send the report,Disconnect vPilot,Close your apps', 3],
+    ['vatsim', 'Plan it in SimBrief,File it on VATSIM,Start Active Sky,Start the sim and wait,Start vPilot and connect,Look up who is online ahead,Fly,Disconnect vPilot,Close your apps', 3], ['offline', 'Plan it in SimBrief,Start Active Sky,Start the sim and wait,Start your other apps,Fly,Close your apps', 2]]) {
+    a.pick('kind', kind); is(`${kind}: ${texts('.why__hand li')}`, texts('.why__hand li').join() === steps);
+    is(`${kind}: the demo has another kind`, a.one('[name=fly]:checked').value === kind);
+    const way = texts('.why__with .is-way').join(' '); is(`${kind}: ${way}`, (kind === 'airline') === /books/.test(way) && (kind === 'offline') === !/vPilot|files/.test(way));
+    byHand.click(); a.rest(); is(`${kind}: by hand it does not wind`, pressed() === 'true,false' && new Set(spots().map(([, y]) => y)).size === rows);
+    byWay.click(); a.rest(); const now = spots(); is(`${kind}: it is not pulled straight, or its steps change places`, pressed() === 'false,true' && new Set(now.map(([, y]) => y)).size === 1 && now.every(([x], i) => !i || x > now[i - 1][0]));
+    is(`${kind}: wayPoint takes the flying`, a.all('.why__hand li:not([hidden]):not(.is-taken)').map((li) => li.textContent).join() === 'Fly');
+  }
+  a.pick('fly', 'vatsim'); is('the demo does not change the list', a.one('[name=kind]:checked').value === 'vatsim' && texts('.why__hand li').length === 9);
+  const calm = worked(html, { less: true }), press = calm.all('.why__pick button')[0]; press.click(); is('it moves for a visitor who wants no movement', calm.one('.why__hand li').style.getPropertyValue('--t') === '0.000');
+  return wrong;
+}
+test('one flight by hand is a line of steps for each kind of flight, and wayPoint pulls it straight and leaves the flying', () => {
+  assert.deepEqual(flowing(page), []);
+  for (const [is, put] of [['<li data-for="airline"><span>Book it on vAMSYS', '<li><span>Book it on vAMSYS'], ['<li data-for="airline vatsim"><span>File it', '<li data-for="airline vatsim offline"><span>File it'], ['i !== fly && pull', 'pull'], ['say(true); move(1, 1, 2.2)', 'say(true); move(1, 0, 2.2)'], ['say(false); move(1, 0, 1.8)', 'say(false)'], ['if (calm.matches) { drawn = ink', 'if (false) { drawn = ink'], ['o.checked = o.value === one.value', 'void o'], ['wayPoint plans it and starts your apps in the right order', 'wayPoint plans and files it']])
+    assert.ok(flowing(plant(page, is, put)).length, `${put} is not seen`);
+});
+test('the top says who it is for, and beside the first download what is not proven', () => {
+  const { document } = new JSDOM(page).window, top = document.querySelector('.first').textContent;
+  assert.ok(top.includes('Fly offline? It works too. You need no airline and no VATSIM.'));
+  assert.equal(document.querySelector('.first__get .first__new').textContent, 'New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk.');
 });
 
 /** The aircraft on the line: it is dragged or sent to a stop, and what is told beside a picture is what stands in it. */
@@ -304,7 +332,7 @@ test('without a script every step and every picture stands on the page as a list
   assert.deepEqual([...document.querySelectorAll('.leg img')].map((i) => i.getAttribute('src')), ['img/ready.png', 'img/cruise.png', 'img/away.png', 'img/debrief.png']);
   for (const e of document.querySelectorAll('.run__go, .run__keep, .picks')) assert.ok(e.hidden);
   const css = /<style>([\s\S]*?)<\/style>/.exec(page)[1].replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [, selector] of css.matchAll(/([^{}]*)\{[^{}]*(?:opacity: 0|visibility: hidden|display: none)/g)) assert.match(selector.trim(), /\.live |^(?:\[hidden\]|\.steps button span|\.apps li\.is-off)$|^\.(?:picks input|line, \.line__aircraft|sky|reads|run__go\.is-running svg|sky__stop\[aria-current="true"\]::before)$/, selector);
+  for (const [, selector] of css.matchAll(/([^{}]*)\{[^{}]*(?:opacity: 0|visibility: hidden|display: none)/g)) assert.match(selector.trim(), /\.live |^(?:\[hidden\]|\.steps button span|\.apps li\.is-off)$|^\.(?:picks input|line, \.line__aircraft|sky|reads|why__line|run__go\.is-running svg|sky__stop\[aria-current="true"\]::before)$/, selector);
 });
 
 /** The film's page, with a clock, a canvas and a sound of ours. */
