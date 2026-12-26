@@ -12,8 +12,8 @@ type Open = Awaited<ReturnType<typeof opened>>;
 /** A test that fails leaves no page open: the run would never end. */
 let left: (() => void) | null = null;
 afterEach(() => left?.());
-async function openBefore(view: BeforeView): Promise<Open> {
-  const b = await opened(view), end = left = () => { if (left === end) left = null; b.end(); };
+async function openBefore(view: BeforeView, more: Parameters<typeof opened>[1] = {}): Promise<Open> {
+  const b = await opened(view, more), end = left = () => { if (left === end) left = null; b.end(); };
   return { ...b, end };
 }
 const TYPE = 'Type the airport, by its code, name or city.';
@@ -90,12 +90,25 @@ test('S0.1-R1: every row of To and every idea, pressed, leaves From as it was, a
   }
 });
 
+test('a From the pilot picks lists its own routes, in the order the core offers them, and From names each airport once', async () => {
+  const flown = [...['XEXB', 'XEXC'].map((to) => route('XEXA', to)), route('XEXD', 'XEXC'), route('XEXE', 'XEXA'), route('XEXD', 'XEXB')], b = await openBefore(before('justFly', null, { flown }));
+  b.page.click(b.boxOf('fly.pick.from'));
+  await tick();
+  assert.deepEqual(codes(b), ['XEXA', 'XEXD', 'XEXE']);
+  b.end();
+  const next = await openBefore(before('justFly', null, { flown }));
+  await next.take('fly.pick.from', 'XEXD');
+  next.page.click(next.boxOf('fly.pick.to'));
+  await tick();
+  assert.deepEqual(codes(next), ['XEXC', 'XEXB']);
+  next.end();
+});
+
 /** The airline's flights, opened, where none is listed. The report of the last flight stands in front, so the boxes are there whatever became of the reading. */
-async function flightsSay(lists: Parameters<typeof airlineLists>[0], change: (view: BeforeView) => void = () => {}) {
+async function flightsSay(lists: Parameters<typeof airlineLists>[0], lost = false) {
   const view: BeforeView = { ...beforeViews.unsent(), lists: airlineLists({ flights: [], fleet: null, ...lists }), open: 'fly.lists.aircraft' };
   view.snapshot.offer!.kept = undefined;
-  change(view);
-  const b = await openBefore(view), said = { rows: b.options().length, says: text('.wl-select-box__state > [role="status"]') || text('.wl-select-box__state') };
+  const b = await openBefore(view, { lost }), said = { rows: b.options().length, says: text('.wl-select-box__state > [role="status"]') || text('.wl-select-box__state') };
   b.end();
   assert.equal(said.rows, 0);
   return said.says;
@@ -111,4 +124,8 @@ test('the list of the airline could not be read: the box says that, why, and nev
     [{ at: 'notInUse', off: 'Its plugin does not work.' }, 'Its plugin does not work.'], [{ at: 'limited', limit: 'Ask again at 10:05Z.', limitSeconds: 600 }, 'Ask again at 10:05Z.'], [{ at: 'signedOut' }, 'You are signed out of vAMSYS.'],
     [{ at: 'robotCheck' }, 'vAMSYS asks whether you are a person.'], [{ at: 'chooseAirline' }, 'vAMSYS asks which airline.'], [{ at: 'none' }, 'Not read yet.'],
   ] as const) assert.equal(await flightsSay({ ...unread, ...lists }), says, lists.at);
+});
+
+test('wayPoint stopped answering while the list was read: the box says that nobody can tell', async () => {
+  assert.equal(await flightsSay({ at: 'reading', readAt: null, from: null }, true), "Can't tell: wayPoint isn't answering.");
 });
