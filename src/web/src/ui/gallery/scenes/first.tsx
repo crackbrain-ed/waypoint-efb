@@ -7,6 +7,8 @@ import { RowName } from '../../form/rowName.ts';
 import { SettingRows, type Setting } from '../../form/SettingRows.tsx';
 import { Switch } from '../../form/Switch.tsx';
 import { TextField } from '../../form/TextField.tsx';
+import { atEdge } from '../../lib/letters.ts';
+import { evenly } from '../../line/geometry.ts';
 import { LineNode } from '../../line/LineNode.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header, type HeaderProps } from '../../shell/Header.tsx';
@@ -35,7 +37,7 @@ const settings = (list: Setting[], kind = '') => list.length > 0 && <ul classNam
 
 export default function Scene({ view = 'apps' }: { view?: string }) {
   const { places, place, header, line, stops, asked, rows, press, skip, apps, app, ways, notes, field, book, pins } = all[view];
-  const x = (i: number) => `${((i + 0.5) / stops.length) * 100}%`, at = stops.findIndex((s) => s.state === 'at'), half = Math.ceil((apps?.length ?? 0) / 2);
+  const spot = (i: number) => evenly(i, stops.length), x = (i: number) => `${spot(i).share * 100}%`, at = stops.findIndex((s) => s.state === 'at'), half = Math.ceil((apps?.length ?? 0) / 2);
   const side = (list: App[]) => (
     <AppRows press="flows.app.on" switchName={(name) => `Start ${name}`} onSwitch={none} opens={{ press: 'flows.app.open', onOpen: none }}
       apps={list.map(({ says, rows: own, ...a }) => { const more = says.length + own.length > 0, open = app === a.id; return { ...a, icon: a.id, open: more ? open : undefined, more: more && open ? <>{says.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>)}{settings(own)}</> : undefined }; })} />
@@ -46,15 +48,15 @@ export default function Scene({ view = 'apps' }: { view?: string }) {
         <div className="wl-page-first">
           <div className="wl-page-first__stops" data-v="first.steps">
             <svg className="wl-line" role="img" aria-label={line} style={{ '--wl-line-in': '0%', '--wl-line-out': '0%' } as CSSProperties}>
-              {at > 0 && <line className="wl-line__path wl-line__path--flown" x1={x(0)} x2={x(at)} y1={AT} y2={AT} />}
-              {at < stops.length - 1 && <line className="wl-line__path wl-line__path--unknown" x1={x(at)} x2={x(stops.length - 1)} y1={AT} y2={AT} />}
-              {stops.map((s, i) => <svg className="wl-page-first__stop" key={s.id} x={x(i)}><LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={0} y={AT} look="full" wordsX={0} wordY={AT + 34} timeY={AT + 52} /></svg>)}
+              {at > 0 && <line className="wl-line__path wl-line__path--flown" x1="2%" x2={x(at)} y1={AT} y2={AT} />}
+              {at < stops.length - 1 && <line className="wl-line__path wl-line__path--unknown" x1={x(at)} x2="98%" y1={AT} y2={AT} />}
+              {stops.map((s, i) => <svg className="wl-page-first__stop" key={s.id} x={x(i)}><LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={spot(i).by} y={AT} look="full" wordsX={i % (stops.length - 1) ? spot(i).by : 0} wordY={AT + 34} timeY={AT + 52} /></svg>)}
             </svg>
-            {stops.map((s, i) => s.back && <button key={s.id} type="button" className="wl-line__press" data-press="first.stop" aria-label={s.back} style={{ left: x(i), top: AT }} />)}
+            {stops.map((s, i) => s.back && <button key={s.id} type="button" className="wl-line__press" data-press="first.stop" aria-label={s.back} style={{ left: `calc(${x(i)} + ${spot(i).by}px)`, top: AT }} />)}
           </div>
           <div className="wl-page-first__question">
             <div>
-              <h2 className="wl-page-first__title" id="title" tabIndex={-1}>{asked.title}</h2>
+              <h2 className="wl-page-first__title" id="title" tabIndex={-1} style={atEdge(asked.title)}>{asked.title}</h2>
               {asked.says && <p className="wl-page-first__says" id="says">{asked.says}</p>}
             </div>
             {apps && (
@@ -69,7 +71,7 @@ export default function Scene({ view = 'apps' }: { view?: string }) {
             {pins && <div className="wl-page-first__pins">{['New PIN', 'Repeat the PIN'].map((label, i) => <PinField key={label} label={label} help={i ? undefined : '4 to 8 digits'} digits={8} press="set.pin.set" keep start keys={keys} onDone={none} />)}</div>}
             <div className="wl-page-first__go">
               <div className="wl-page-first__next"><Button press={press} wide onPress={none}>{view === 'pin' ? 'Done' : 'Next'}</Button></div>
-              {skip && <Button kind="link" press={skip} onPress={none}>Skip</Button>}
+              {skip && <Button kind="link" start press={skip} onPress={none}>Skip</Button>}
               <div className="wl-page-first__later"><Button kind="link" press="first.done" onPress={none}>Finish later</Button></div>
             </div>
             {settings(rows)}
