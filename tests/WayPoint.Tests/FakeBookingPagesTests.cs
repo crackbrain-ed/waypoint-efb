@@ -343,7 +343,7 @@ public sealed class BookingWholeWayTests
                 {
                     scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
                 })).GetProperty("flight").GetProperty("id").GetString()!;
-                await host.Until(s => Line(s).StartsWith("vAMSYS doesn't show XEXA to XEXB yet, pressed on "), 60);
+                await host.Until(s => Line(s).StartsWith("Not in vAMSYS yet: XEXA to XEXB, "), 60);
                 await host.Ok($"/api/flights/{id}/cancel");
             }
             await using (var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true))

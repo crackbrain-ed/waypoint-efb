@@ -360,9 +360,9 @@ public sealed class BookingRestartTests : IDisposable
             Assert.DoesNotContain("<b>", ask.Line);
             if (press is "locked" or "unread" && step is { Works: false, Waits: false } and not { At: BookingAt.AlreadyBooked }) Assert.Contains("its note of earlier presses", ask.Line);
             if (press == "earlier" && step.At == BookingAt.CantTell)
-                Assert.StartsWith(step.Looked ? "vAMSYS doesn't show XEXA to XEXB yet, pressed on 10 Jan at 10:00 UTC." : "wayPoint may have booked XEXA to XEXB on 10 Jan at 10:00 UTC.", ask.Line);
+                Assert.StartsWith(step.Looked ? "Not in vAMSYS yet: XEXA to XEXB, 10 Jan at 10:00 UTC." : "wayPoint may have booked XEXA to XEXB on 10 Jan at 10:00 UTC.", ask.Line);
             if (press == "no route" && step.At == BookingAt.CantTell)
-                Assert.StartsWith(step.Looked ? "vAMSYS doesn't show the booking yet, pressed on 10 Jan at 10:00 UTC." : "wayPoint may have booked a flight on 10 Jan at 10:00 UTC.", ask.Line);
+                Assert.StartsWith(step.Looked ? "Not in vAMSYS yet: a booking, 10 Jan at 10:00 UTC." : "wayPoint may have booked a flight on 10 Jan at 10:00 UTC.", ask.Line);
             if (press != "own") Assert.DoesNotContain("for this flight is used", ask.Line);
             var what = $"{off}, {step.At}: {ask.Title} | {ask.Line} | {ask.Open}";
             Assert.True(ask.MayBeBooked, what);
@@ -443,6 +443,29 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(CommandResult.Ok, how == "end" ? _session.End(id, At(4)) : _session.Cancel(id, At(4)));
         Reopen();
         Assert.False(Press(Start(10), 11));
+    }
+
+    /// <summary>A2a-R1: a press of before the note is written down at the start already, so that a program ended by force loses none.</summary>
+    [Fact]
+    public void A_press_of_an_older_wayPoint_is_written_down_at_the_start()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        File.Delete(Note);
+        // Locked at the start, it is written when the flight ends by itself.
+        using (new FileStream(Note, FileMode.Create, FileAccess.ReadWrite, FileShare.None)) Reopen();
+        File.Delete(Note);
+        _session.Tick(At(3600 * 14));
+        Assert.Null(_session.Snapshot(At(3600 * 14)).Flight);
+        Assert.Equal(At(1), new BookingPressFile(_folder.Path, _ => { }).Of("airline.example")!.At);
+        File.Delete(Note);
+        _session = New(_fails);
+        id = Start(3600 * 15);
+        Assert.True(Press(id, 3600 * 15 + 1));
+        File.Delete(Note);
+        Reopen();
+        Assert.Equal(id, Flight(3600 * 15)!.Id);
+        Assert.Equal(new BookingPress("vamsys", "airline.example", "XEXA", "XEXB", At(3600 * 15 + 1)), new BookingPressFile(_folder.Path, _ => { }).Of("airline.example"));
     }
 
     /// <summary>A2a-R3: a press at another site is another one, and neither overwrites the other.</summary>

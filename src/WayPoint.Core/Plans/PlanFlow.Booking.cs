@@ -212,7 +212,7 @@ public sealed partial class PlanFlow
     {
         var (route, at) = (press.RouteKnown ? $"{press.From} to {press.To}" : null, press.At.UtcDateTime.ToString("d MMM 'at' HH:mm", System.Globalization.CultureInfo.InvariantCulture));
         return step.Looked
-            ? $"{_site.Name} doesn't show {route ?? "the booking"} yet, pressed on {at} UTC. Check its airline, then press {(MayRetry ? "Try again" : BookingLookWords)}: wayPoint only looks."
+            ? $"Not in {_site.Name} yet: {route ?? "a booking"}, {at} UTC. Check its airline, then press {(MayRetry ? "Try again" : BookingLookWords)}: wayPoint only looks."
             : $"wayPoint may have booked {route ?? "a flight"} on {at} UTC. {(step.InBrowser || AirlineOut ? $"Look in {_site.Name} in your browser." : OnlyLooks)}";
     }
 

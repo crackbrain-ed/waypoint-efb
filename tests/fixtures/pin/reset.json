@@ -16,6 +16,7 @@
     ],
     "copyHolds": [
       "aircraft.json",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",
@@ -71,6 +72,7 @@
     ],
     "copyHolds": [
       "aircraft.json",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",
@@ -94,6 +96,7 @@
       "aircraft.json",
       "app-profile",
       "backups",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",
