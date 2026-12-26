@@ -95,10 +95,10 @@ const noInput = () => {};
 const HOP = 'waypoint-plugin';
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls, line: wanted = null, actions }:
-  Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; line?: Look | null; actions?: Actions }) {
+export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls, line: wanted = null, actions, onPage }:
+  Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; line?: Look | null; actions?: Actions; onPage?: () => void }) {
   useTools();
-  // The new pages, where the address asks for them. The lock comes first there too, as it is today.
+  // The new pages, unless the address asks for the old ones. The lock comes first there too, as it is today.
   const line = wanted && actions && !lock.locked ? { ...wanted, actions } : null;
   // Its lock has no picture behind it: nothing of today's look is drawn with it.
   const newLock = !!wanted && !!actions && lock.locked;
@@ -411,7 +411,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const keepReport = (now: ReportDraft) => { if (reporting) drafts.current[reporting.kind] = { ...now, last: reporting.last }; };
   const over = { message: toast, onMessageGone: hideToast, report: reporting && { ...reporting, draft: drafts.current[reporting.kind] }, onReportKeep: keepReport, onReportClose: closeReport };
   const drawnPage = () => (line ? (
-    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}><LineApp over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
+    <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}><LineApp onPage={onPage} over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={line.actions} still={line.still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }}>{shownPage()}</LineApp></StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
   ) : shownPage());
   // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
@@ -440,10 +440,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   );
 }
 
-/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. `line`: the new pages. */
+/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. Of the new pages the code comes by itself, and the frame alone is no page yet. `line`: the new pages, null the old ones. */
 export function App({ onDrawn, line }: { onDrawn?: () => void; line?: Look | null }) {
   const live = useLiveState();
-  const drawn = live.snapshot !== null || live.lock.locked;
+  const [paged, setPaged] = useState(false), drawn = live.lock.locked || (live.snapshot !== null && (!line || paged));
   useEffect(() => { if (drawn) onDrawn?.(); }, [drawn, onDrawn]);
-  return <AppView {...live} line={line} />;
+  return <AppView {...live} line={line} onPage={() => setPaged(true)} />;
 }

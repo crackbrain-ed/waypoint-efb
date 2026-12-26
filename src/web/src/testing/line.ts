@@ -44,6 +44,7 @@ export async function openLine(first: Snapshot | null, { lock: more = {}, still 
   // Null: the core has told nothing yet.
   if (first || lock.locked) socket.onmessage?.({ data: JSON.stringify(first) });
   const actions = createActions(session), page = render(first, { ...options, lock, line: { still }, actions });
-  await shown(page);
+  // Until the core has told something there is the frame alone.
+  await (first || lock.locked || options.lost ? shown(page) : tick());
   return { page, sent, session, actions, end: () => { page.unmount(); actions.stop(); session.stop(); } };
 }

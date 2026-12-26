@@ -6,7 +6,7 @@
       "help": {
         "steps": [
           "Sign in at vAMSYS, choose your airline, then copy the address in the browser\u0027s address bar.",
-          "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between."
+          "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between."
         ],
         "cant": "Can\u0027t find it? The airline list shows only after sign-in, so wayPoint couldn\u0027t check it from outside. Your airline\u0027s Discord or website links its vAMSYS page.",
         "link": "https://vamsys.io/select",

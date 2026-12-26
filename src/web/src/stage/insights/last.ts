@@ -49,9 +49,10 @@ function scoreOf(score: Score | null): LastScore | null {
     ...(scored && { number: { figure: `${score.number}`, of: score.counted < score.of ? `landing score, from ${score.counted} of ${score.of} parts` : 'landing score' } }),
     none: 'No landing score yet', label: 'The parts of the landing score', head: ['Part', 'Points', 'Why'],
     // The centreline goes with the touchdown point: both wait for runway data.
-    parts: score.parts.filter((p) => p.id !== 'centreline' || p.points !== null).map((p) => ({
+    parts: score.parts.filter((p) => p.id !== 'centreline' || p.points !== null).map((p, i, all) => ({
       id: p.id, name: PARTS[p.id] ?? 'Centreline', points: p.points === null ? null : formatNumber(Math.round(p.points)), of: `of ${p.max}`, max: p.max, got: p.points,
-      ...(p.points === null && { why: p.reason === 'noRunwayData' ? 'no runway data' : REASON_WORDS[p.reason ?? 'notRecorded'] }),
+      // One reason for several in a row is said once, at the first of them.
+      ...(p.points === null && !(all[i - 1]?.points === null && all[i - 1].reason === p.reason) && { why: p.reason === 'noRunwayData' ? 'no runway data' : REASON_WORDS[p.reason ?? 'notRecorded'] }),
     })),
   };
 }

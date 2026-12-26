@@ -1,13 +1,18 @@
-// The new pages register themselves, each with one line. What nobody registers is drawn by the page of today in the new frame.
+// The new pages register themselves, each with one line. What nobody registers would be drawn by the old page in the new frame.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { PageId } from '../page.ts';
+import { pageFor, type PageId } from '../page.ts';
+import { ownEnded } from '../stage/debrief/flight.ts';
+import { interrupted, interruptedOf } from '../stage/interrupted.ts';
+import { stageModel } from '../stage/model.ts';
+import type { Snapshot } from '../state.ts';
 import { close, source } from '../testing/dom.ts';
 import { openLine } from '../testing/line.ts';
-import { ofToday } from '../testing/snapshots.ts';
+import { loadInsights, ofToday } from '../testing/snapshots.ts';
+import { answers } from '../testing/wire.ts';
 
 after(close);
 const { around, entryFor, gathered, pages, placeFor, places } = await source('/src/pages/registry.ts') as typeof import('./registry.ts');
@@ -35,10 +40,34 @@ test('each page of today marks its place', () => {
   assert.equal(placeFor('debrief', true), 'logbook');
 });
 
-test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
-  // The four places of the rail have pages of their own, and so has the page a flight is started from. What a flight still lacks is the page of today.
+test('risk 1: every address has a new page, and nothing the core tells leads to an old one', async () => {
+  const every: Record<PageId, string> = { flight: 'fly', start: 'before', firstRun: 'first', debrief: 'debrief', flows: 'flows', logbook: 'logbook', settings: 'settings', events: 'events' };
+  assert.deepEqual(Object.fromEntries((Object.keys(every) as PageId[]).map((p) => [p, entryFor(p)?.id])), every);
   assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
-  assert.equal(entryFor('start')?.id, 'before');
+  // The Logbook: each tab, what is one press away, and each section of Insights.
+  const { tabFor } = await source('/src/pages/logbook/tab.ts') as typeof import('./logbook/tab.ts'), { homeFor, homeOrder, leftOfToday } = await source('/src/pages/logbook/homePart.ts') as typeof import('./logbook/homePart.ts');
+  for (const tab of ['home', 'approach', 'logbook', 'you', 'aircraft', 'type', 'airports', 'airport', 'evenings'] as const) assert.ok(tabFor(tab), tab);
+  for (const { id } of homeOrder) assert.ok(homeFor(id), id);
+  assert.equal(leftOfToday(loadInsights('full-imported'), (tab) => !!tabFor(tab)), null);
+  // A flight has a stage of its own, the question of an interrupted one, or its debrief; also once the core is lost.
+  const seen = { stage: 0, resume: 0, debrief: 0, other: 0 };
+  for (const [file, answer] of answers().live) for (const lost of [false, true]) {
+    const told = answer as Snapshot;
+    if (pageFor(told, null) !== 'flight') seen.other++;
+    else if (interrupted(told)) { assert.ok(interruptedOf(told, { lost, last: null }), file); seen.resume++; }
+    else if (ownEnded(told)) seen.debrief++;
+    else { assert.ok(stageModel(told, { lost }).built, file); seen.stage++; }
+  }
+  assert.ok(seen.stage > 100 && seen.resume > 2 && seen.debrief > 10 && seen.other > 5, JSON.stringify(seen));
+});
+
+test('before the core has told anything there is the frame alone, nothing of an old page', async () => {
+  const { page, end } = await openLine(null);
+  assert.deepEqual([page.all('.wl-nav-rail').length, page.all('.wl-page-around__today > *').length], [1, 0]);
+  end();
+});
+
+test('risk 9: a page nobody registered is the page of today in the new frame', async () => {
   assert.equal(entryFor('start', []), null);
   const { page, end } = await openLine(ofToday());
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');

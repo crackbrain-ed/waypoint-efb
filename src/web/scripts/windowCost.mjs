@@ -43,9 +43,9 @@ const window = (pid, how) => shell(`Add-Type -Namespace W -Name U -MemberDefinit
 
 /** What is measured: the scene, whether it is on the page of today, whether the page is in front, whether the window is put away. */
 const cases = {
-  old: { scene: 'cruise/rain', look: '', until: '.wp-app' }, 'new-rest': { scene: 'cruise/rain' }, 'new-rain': { scene: 'cruise/rain', front: true }, 'new-wind': { scene: 'cruise/wind', front: true },
-  'new-climb': { scene: 'climb/none', front: true }, 'new-work': { scene: 'file/none', front: true }, 'new-work-rain': { scene: 'file/rain', front: true }, 'new-still': { scene: 'cruise/rain', front: true, look: '?look=line&motion=still' },
-  'old-hidden': { scene: 'cruise/rain', look: '', until: '.wp-app', hidden: true }, 'new-hidden': { scene: 'cruise/rain', hidden: true },
+  old: { scene: 'cruise/rain', look: 'today', until: '.wp-app' }, 'new-rest': { scene: 'cruise/rain' }, 'new-rain': { scene: 'cruise/rain', front: true }, 'new-wind': { scene: 'cruise/wind', front: true },
+  'new-climb': { scene: 'climb/none', front: true }, 'new-work': { scene: 'file/none', front: true }, 'new-work-rain': { scene: 'file/rain', front: true }, 'new-still': { scene: 'cruise/rain', front: true, at: '&motion=still' },
+  'old-hidden': { scene: 'cruise/rain', look: 'today', until: '.wp-app', hidden: true }, 'new-hidden': { scene: 'cruise/rain', hidden: true },
 };
 const names = Object.keys(cases).filter((c) => !only || only.includes(c));
 if (!names.length || !(rounds > 0) || !(seconds > 0)) { console.log(`nothing to measure: there are ${Object.keys(cases).join(', ')}`); process.exit(1); }
@@ -63,9 +63,9 @@ try {
   const now = { answers: {}, count: new Map(), asking: new Map() }, wrongs = new Set();
   await guard(page, program.url, now, (why) => wrongs.add(why));
   for (let round = 0; round < rounds; round++) for (const name of names) {
-    const { scene, look, until = '.wl-line', front = false, hidden = false } = cases[name], told = costView(...scene.split('/'));
+    const { scene, look, at, until = '.wl-line', front = false, hidden = false } = cases[name], told = costView(...scene.split('/'));
     await window(program.pid, 9);
-    await openHeld(page, program.url, { told, look, until, answers: { 'sessions/check': told } }, now);
+    await openHeld(page, program.url, { told, look, at, until, answers: { 'sessions/check': told } }, now);
     // Said to the page for each case: whoever clicks elsewhere on this PC changes nothing.
     await page.evaluate(`document.hasFocus = () => ${front}; dispatchEvent(new Event('${front ? 'focus' : 'blur'}'))`);
     if (hidden) await window(program.pid, 6);

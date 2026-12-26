@@ -40,7 +40,7 @@ export interface Held {
   /** The core tells this once and is not heard again. */
   lost?: boolean;
   lock?: Partial<LockState>;
-  /** What stands in the address behind `?look=line`. */
+  /** What stands in the address behind the program's own. */
   at?: string;
   /** What the core answers, by the beginning of the address without `/api/`: the longest that fits. `/assets/name-*.svg` is a file of the page. What is not here the program answers itself, on its example flight; nothing else can be sent. */
   answers?: Record<string, Answer>;

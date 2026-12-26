@@ -1085,7 +1085,7 @@ export interface Snapshot {
     simBriefProfile?: string;
     twin?: Twin;
   };
-  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only. Both are null until read. */
+  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. */
   values: Record<string, Value>;
   recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
   /** At most three; null when the file can't be read. */

@@ -1001,15 +1001,15 @@ public class LockHostTests
             host.Lock.LockAll();
             using var rig = new DesktopRig();
             var window = await rig.Opened(host.Address);
-            const string card = "!!document.querySelector('#unlock-pin')";
+            const string card = "!!document.querySelector('.wl-lock-card input')";
             const string flight = "/Resume flight/.test(document.body.textContent)";
             await DesktopRig.Page(window, card);
             Assert.Equal("false", await window.ScriptAsync(flight));
             // As typing: React reads the value from its own input event.
-            await window.ScriptAsync("var i = document.querySelector('#unlock-pin');"
+            await window.ScriptAsync("var i = document.querySelector('.wl-lock-card input');"
                 + "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '" + Pin + "');"
                 + "i.dispatchEvent(new Event('input', { bubbles: true }))");
-            await window.ScriptAsync("document.querySelector('.wp-button--primary').click()");
+            await window.ScriptAsync("document.querySelector('.wl-lock-card [data-press=\"lock.unlock\"]').click()");
             await DesktopRig.Page(window, $"!({card}) && {flight}");
             host.Lock.LockAll();
             await DesktopRig.Page(window, $"{card} && !({flight})");

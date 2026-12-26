@@ -2,20 +2,21 @@
 // Edge knows gaps in flex boxes, the tablet's browser does not: they are taken from Edge here, so that the helper's margins
 // (tablet/helper.js) are what is seen. Today's page gets the tablet's typeface here, so that the widths of the words are the same. The rest of what that browser lacks is not tried: it is a stand-in.
 //
-//   npm run test:tablet-look                         the stages of the example flight and the main places, at three sizes
-//   npm run test:tablet-look -- --only stage-cruise  these places (the names of scripts/views.mjs)
+//   npm run test:tablet-look                         every place, at three sizes
+//   npm run test:tablet-look -- --only cruise        these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-look -- --pictures <folder>  and a picture of each, today's and the tablet's side by side
-//   npm run test:tablet-look -- --look line          the new pages: every place (the names of scripts/linePlaces.mjs), the PC's version as a device is given
-//                                                    it. They have one typeface everywhere and no styles for a finger alone, so nothing is put into the PC's version.
+//   npm run test:tablet-look -- --look today         the old pages (the names of scripts/views.mjs): the stages of the example flight and the main places
+//
+// Of the new pages the PC's version is drawn as a device is given it. They have one typeface everywhere and no styles for a finger alone, so nothing is put into it.
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { APART as apartIn, linePlaces, SEARCH } from './linePlaces.mjs';
+import { APART as apartIn, linePlaces } from './linePlaces.mjs';
 import { chosen, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -190,8 +191,8 @@ try {
   await page.size(1392, 814, false);
   for (const check of [kinds, behaviour]) for await (const [ok, name, problems] of check(page)) say(ok, name, problems);
 
-  const tablet = `${program.url}tablet/`;
-  if (line) await walkLine(`${tablet}${SEARCH}`);
+  const tablet = addressOf(`${program.url}tablet/`, look);
+  if (line) await walkLine(tablet);
   const style = await fetch(tablet).then((r) => r.text()).then((html) => fetch(new URL(/href="([^"]*\.css)"/.exec(html)[1], tablet))).then((r) => r.text());
   // A link counts its border on top of its height, a press within it: 2 px that are no fault.
   const faces = style.match(/@font-face \{[^}]*\}/g).join('') + 'a.wp-button { box-sizing: border-box; }';
@@ -209,7 +210,7 @@ try {
         // The example flight goes on: when it moved between the two, both are drawn again.
         let today, there;
         for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || same(today) !== same(there)); turn++) {
-          today = await as(touch(faces), program.url);
+          today = await as(touch(faces), addressOf(program.url, look));
           there = await as(noFlexGap, tablet);
         }
         const time = await page.evaluate(timed);

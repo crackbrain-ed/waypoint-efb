@@ -182,16 +182,14 @@ test('the most urgent is said', () => {
   assert.equal(mostUrgent(null), null);
 });
 
-test('what has no place in the drawing yet goes to the page of today', () => {
-  const cases: [string, (s: Snapshot) => void][] = [
-    ['a countdown to a press', (s) => { s.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 }; }],
-    ['another stage', (s) => { s.stage.id = 'onStand'; }],
-  ];
-  for (const [name, change] of cases) {
-    const s = load('vatsim-cruise');
-    change(s);
-    assert.equal(stageModel(s, here).built, false, name);
-  }
+test('what is no stage of a flight that goes on is not built here', () => {
+  const atEnd = load('vatsim-cruise');
+  atEnd.stage.id = 'onStand';
+  assert.equal(stageModel(atEnd, here).built, false);
+  // The report is sent after the flight has ended. Its countdown takes no page of a flight away.
+  const counts = load('vatsim-cruise');
+  counts.pegasus = { flightId: 'example', step: 'submit', round: 2, secondsLeft: 10 };
+  assert.equal(stageModel(counts, here).built, true);
   // An app's notice and the apps closing are the line over the head of every page (stage/around.ts): the page stays.
   const s = load('vatsim-cruise');
   s.appNotices = [{ key: 'n1', id: 'x', name: 'Example app', kind: 'failed', why: 'refused' }];

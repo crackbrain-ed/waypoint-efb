@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { SITE } from '../../oldNames.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SessionState } from '../../state.ts';
+import { openMore, refusedKey } from '../../testing/aroundViews.ts';
 import { act, close, document, window } from '../../testing/dom.ts';
 import { catalogueFor } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
@@ -314,20 +315,23 @@ test('a help link is drawn only over https to a host its plugin declares', async
   }
 });
 
-test('"Enter a new key" opens the account with the focus in the field for it, on a device with the focus on its name', async () => {
-  const snapshot = load('ambiguous');
-  snapshot.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' };
-  // The key is asked for in the head of today, so this is a flight that still has today's page.
-  snapshot.pegasus = { flightId: snapshot.flight!.id, step: 'submit', round: 2, secondsLeft: 10 };
+test('"Enter a new key" opens the account with the focus in the field for it; a device, where no key is entered, says where to do it', async () => {
+  const snapshot = refusedKey();
   for (const here of ['pc', 'device'] as const) {
     const { page, row, end } = await openSettings({ snapshot, holds: core(full(withKey), undefined, snapshot, here === 'device'), lock: { here } });
     page.click(page.button('Fly'));
-    const link = () => page.all('.wp-flight-header__fix')[0];
-    for (let i = 0; i < 40 && !link(); i++) await tick();
-    page.click(link());
+    await tick();
+    openMore(page);
+    if (here === 'device') {
+      assert.equal(document.querySelectorAll('[data-press="more.key"]').length, 0);
+      assert.match(document.body.textContent!, /did not accept your key\. Enter a new key on the PC\./);
+      end();
+      continue;
+    }
+    page.click(document.querySelector<HTMLElement>('[data-press="more.key"]')!);
     for (let i = 0; i < 40 && !document.activeElement!.closest('.wl-row'); i++) await tick();
-    assert.equal(document.activeElement, here === 'pc' ? input(row('account-fr24-key')) : document.getElementById('account-fr24'), here);
-    if (here === 'pc') assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
+    assert.equal(document.activeElement === input(row('account-fr24-key')), true, 'the focus is in the field');
+    assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
     end();
   }
 });

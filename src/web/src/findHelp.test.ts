@@ -23,7 +23,7 @@ test('every help has steps, a can\'t-find-it line, and a link that is https on a
   const { pegasus, vamsys } = helps();
   assert.equal(findLink(pegasus), null);
   // Several airlines are switched in wayPoint, not chosen on vAMSYS's page each time.
-  assert.equal(vamsys.steps[1], 'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.');
+  assert.equal(vamsys.steps[1], 'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between.');
   assert.ok(vamsys.steps.every((s) => !/choose there each time/.test(s)));
   assert.equal(findHelp('pin')!.link, undefined);
   assert.equal(findHelp('example'), null);
