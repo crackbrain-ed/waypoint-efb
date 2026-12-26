@@ -454,12 +454,13 @@ test('risk 4: the name goes only to its own route and is kept nowhere in the bro
   end();
 });
 
-test('V1e: there is nothing to find for a new PIN: where it is asked and the way on without it stand there, on the PC alone', async () => {
+test('V1e: there is nothing to find for a new PIN: where it is asked stands there, on the PC alone', async () => {
   const { page, end } = await openView(firstViews.pin);
   assert.ok(!page.text('.wl-page-first').includes('asked only by phones'));
   assert.equal(page.all('[data-press="acct.where"]').length, 0);
   assert.match(page.text('.wl-page-first'), /It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks\./);
-  assert.match(page.text('.wl-page-first'), /Forgot it\? Choose Remove PIN at wayPoint's icon in the Windows tray\./);
+  // Nobody has forgotten a PIN that is only being made up.
+  assert.doesNotMatch(page.text('.wl-page-first'), /Forgot it/);
   end();
   const on = await openView(() => ({ ...firstViews.pin(), at: 'apps', pinSet: true }));
   await on.to('The PIN is on');

@@ -8,6 +8,7 @@ import { close, document } from '../testing/dom.ts';
 import { flowsViews } from '../testing/flowsViews.ts';
 import { pressesIn, sameTwice, viewFaults } from '../testing/onceInAView.ts';
 import { openSettings, tick } from '../testing/settings.ts';
+import { resetNow } from '../testing/settingsOthers.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
 
 after(close);
@@ -60,7 +61,7 @@ function refused(root: Element): string[] {
   if (has('evt.all') && !root.querySelector('[data-v="evt.network"] [data-v="evt.read"]')) wrong.push('all events of a list that was not read');
   if (has('hist.id') && (has('hist.read') || has('hist.bring'))) wrong.push('the history is read without an ID');
   if ((has('hist.ask') || has('hist.remove')) && !root.querySelector('[data-v="hist.in"], .wl-dialog')) wrong.push('a history is removed that is not there');
-  if (has('set.reset.open') && /A flight is open|Finish the flight/.test(text)) wrong.push('a reset during a flight');
+  if (has('set.reset.open') && /Reset is off during a flight/.test(text)) wrong.push('a reset during a flight');
   if (root.querySelector('[data-press="set.phone.on"][aria-checked="false"]:not([disabled])') && has('set.pin.open') && /Set a PIN first/.test(text)) wrong.push('the phone is let in without a PIN');
   return wrong;
 }
@@ -77,5 +78,8 @@ test('the rules find what they are for: the faults the inspection named', () => 
   assert.equal(faults(press('log.start', 'No flights yet. Start one.')), 1);
   assert.deepEqual(sameTwice(pressesIn({ link: { press: 'a', args: { id: 1 }, text: 'Set up' }, rows: [{ control: { press: 'a', args: { id: 1 }, text: 'Not set up' } }, { control: { press: 'a', args: { id: 2 }, text: 'Set up' } }] })), ['a {"id":1}: "Set up" and "Not set up"']);
   assert.equal(refused(drawn(`${press('fly.signIn', 'Sign in')}${press('fly.events.read.airline', 'Read again')}`)).length, 1);
+  const reset = (more: string) => refused(drawn(`<button data-press="set.reset.open"${more}>Erase</button><p>${resetNow(false).reason}</p>`));
+  assert.deepEqual([reset(''), reset(' disabled')], [['a reset during a flight'], []]);
+  assert.ok(readFileSync(new URL('../../../WayPoint.App/ResetService.cs', import.meta.url), 'utf8').includes(`FlightOpenReason = "${resetNow(false).reason}"`), 'the reason is the core\'s');
   assert.equal(refused(drawn(`<div data-v="evt.network">${press('evt.all', 'All events')}</div>`)).length, 1);
 });

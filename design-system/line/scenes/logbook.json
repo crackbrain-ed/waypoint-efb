@@ -2033,7 +2033,7 @@
    "previewed": false,
    "dialog": {
     "title": "Remove the imported history?",
-    "body": "It takes out the 3 imported sessions. Flights wayPoint recorded stay.",
+    "body": "It takes out everything brought in: 3 sessions, and 1 of a flight wayPoint recorded too. The flights wayPoint recorded stay.",
     "keep": "Keep it",
     "remove": "Remove the imported history"
    }

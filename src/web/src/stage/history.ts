@@ -90,8 +90,12 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
   };
 }
 
-/** The question before the history is taken out. It names the sessions that the page counts as imported; one wayPoint recorded too stays as its flight. */
+/** The question before the history is taken out. It names all that goes: the sessions the page counts as imported, and those of flights wayPoint recorded too, whose flights stay. */
+const goes = ({ sessions, alsoRecorded: too }: ImportedView): string => {
+  const own = plural(sessions, 'session'), ofFlights = too === 1 ? 'of a flight wayPoint recorded too' : 'of flights wayPoint recorded too';
+  return !too ? own : sessions ? `${own}, and ${too} ${ofFlights}` : `${plural(too, 'session')} ${ofFlights}`;
+};
 export const removal = {
   ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history?',
-  body: ({ sessions }: ImportedView) => `It takes out ${sessions === 0 ? 'what was imported' : sessions === 1 ? 'the imported session' : `the ${sessions} imported sessions`}. Flights wayPoint recorded stay.`,
+  body: (view: ImportedView) => `It takes out everything brought in: ${goes(view)}. The flights wayPoint recorded stay.`,
 };

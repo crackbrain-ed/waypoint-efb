@@ -301,7 +301,7 @@ test('risk 2: it is taken out after a question that names how much, once, and th
   const recorded = rows(page).map((r) => r.textContent), { sessions, alsoRecorded } = before.imported!;
   const dialog = () => document.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]');
   page.click(page.button('Remove the imported history'));
-  assert.match(dialog()!.textContent!, new RegExp(`It takes out the ${sessions} imported sessions\\. Flights wayPoint recorded stay\\.`));
+  assert.ok(dialog()!.textContent!.includes(`It takes out everything brought in: ${sessions} sessions, and ${alsoRecorded} of ${alsoRecorded === 1 ? 'a flight' : 'flights'} wayPoint recorded too. The flights wayPoint recorded stay.`));
   const of = (press: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
   assert.doesNotMatch(of('hist.remove').className, /filled/);
   page.click(of('hist.keep'));

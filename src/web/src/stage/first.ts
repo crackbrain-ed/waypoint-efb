@@ -119,9 +119,6 @@ const brings = (role: Role) => { const text = roleOf(withRole(role)) === role ? 
 /** Fuel and boarding, once there are an app for each and both are ticked. */
 const loaderOf = (view: SetupView) => { const row = doneRows(asFound(view)).find((r) => r.key === 'loading'); return row ? [`Fuel and boarding: ${row.meta}.`] : []; };
 
-/** There is nothing to find for a new PIN: where it is asked, and the way on without it, stand there as they are. */
-const pinSays = () => { const { steps, cant } = findHelp(PIN)!; return [steps[1], cant]; };
-
 /** `list`: whether the apps could be listed. Without a list nothing is said of how many there are. */
 export function askedOf(question: Question, view: SetupView, at: { apps: number; list: 'read' | 'reading' | 'failed'; looking: boolean; pinSet: boolean; here: boolean }): Asked {
   switch (question) {
@@ -141,7 +138,7 @@ export function askedOf(question: Question, view: SetupView, at: { apps: number;
     case 'history': return { title: 'Your past flights', under: [] };
     case 'pin': return !at.here ? { title: 'A PIN', says: 'It is set on the PC, in Settings, under Phone and tablet.', under: [] }
       : at.pinSet ? { title: 'The PIN is on', says: 'Change it any time in Settings, under Phone and tablet.', under: [] }
-      : { title: 'A PIN', says: 'Only if you want wayPoint on a phone or tablet.', under: pinSays() };
+      : { title: 'A PIN', says: 'Only if you want wayPoint on a phone or tablet.', under: [findHelp(PIN)!.steps[1]] };
   }
 }
 

@@ -54,8 +54,8 @@
   "Remove the imported history",
   "Remove the imported history?",
   "Keep it",
-  "what was imported",
-  "the imported session",
-  "the {} imported sessions",
-  "It takes out {}. Flights wayPoint recorded stay."
+  "of a flight wayPoint recorded too",
+  "of flights wayPoint recorded too",
+  "{}, and {} {}",
+  "It takes out everything brought in: {}. The flights wayPoint recorded stay."
 ]
