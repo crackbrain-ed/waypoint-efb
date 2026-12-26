@@ -363,7 +363,7 @@
       "under": {
        "date": "55 min",
        "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts only"
+       "figure": "Parts scored, no total"
       },
       "opens": true
      },
@@ -1015,7 +1015,7 @@
       "under": {
        "date": "55 min",
        "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts only"
+       "figure": "Parts scored, no total"
       },
       "opens": true
      },
@@ -1667,7 +1667,7 @@
       "under": {
        "date": "55 min",
        "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts only"
+       "figure": "Parts scored, no total"
       },
       "opens": true
      },
@@ -2325,7 +2325,7 @@
       "under": {
        "date": "55 min",
        "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts only"
+       "figure": "Parts scored, no total"
       },
       "opens": true
      },
@@ -2926,7 +2926,7 @@
       "under": {
        "date": "55 min",
        "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts only"
+       "figure": "Parts scored, no total"
       },
       "opens": true
      },

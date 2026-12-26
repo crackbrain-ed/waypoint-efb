@@ -21,8 +21,9 @@ export function Lock({ lock, actions }: { lock: Locked; actions: Actions }) {
     const went = await actions.press('lock.unlock', { pin });
     setBusy(false);
     // How long to wait comes with the lock's own state.
-    if (went.end === 'lost') setError("wayPoint isn't answering.");
-    if (went.end === 'refused') setError(went.code === 'pin-wait' ? null : [went.says, went.fix].filter(Boolean).join(' '));
+    // A locked page learns of it by this very press: then it is a refusal without a code.
+    if (went.end === 'lost' || (went.end === 'refused' && !went.code)) setError("wayPoint isn't answering. Check that it is running on the PC, then enter the PIN again.");
+    else if (went.end === 'refused') setError(went.code === 'pin-wait' ? null : [went.says, went.fix].filter(Boolean).join(' '));
   };
   const waiting = lock.waitSeconds > 0, notes = [...(lock.asksWaiting > 0 ? [waits(lock.asksWaiting, 'ask')] : []), ...(lock.messagesWaiting ? [waits(lock.messagesWaiting, 'message')] : [])];
   return (

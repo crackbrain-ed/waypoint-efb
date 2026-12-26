@@ -58,7 +58,7 @@ export function chosenOf(view: Insights, id: string): ChosenLanding {
 export interface FlightRow {
   id: string; route: string; names?: string; date: string; aircraft: string; figure: string; rate?: string; recorded: boolean; under?: { date?: string; aircraft?: string; figure?: string }; mark?: string; opens: boolean;
 }
-const scoreOf = (score: ScoreSummary) => (score.state === 'scored' ? `Score ${score.number} of 100` : score.state === 'partsOnly' ? 'Parts only' : 'No score');
+const scoreOf = (score: ScoreSummary) => (score.state === 'scored' ? `Score ${score.number} of 100` : score.state === 'partsOnly' ? 'Parts scored, no total' : 'No score');
 export function flownRoute({ from, to, toReason }: LogRow): string {
   if (from && to) return `${from} to ${to}`;
   if (from) return toReason === 'noAirport' ? `${from} to no airport` : `From ${from}`;

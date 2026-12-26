@@ -30,6 +30,8 @@ import { Stops } from './Stops.tsx';
 type Send = Parameters<Held['save']>[1];
 /** What was typed or picked, over what was saved then. Another page's change of that takes it away; a refusal does not. */
 interface Draft<What> { now: What; over: string; kept?: boolean }
+/** Said under the refusal of an entry that Finish later can't save. */
+const STAYS = "That entry can't be saved. Correct it or clear the field, then press Later.";
 const DONE = 'first-done', BOOK = 'first-book', PIN = 'first-pin', DIGITS = 8;
 const keys = { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' };
 const fieldOf = (q: Question): FieldId | null => (q === 'name' || q === 'airline' || q === 'planner' || q === 'network' ? q : null);
@@ -159,13 +161,15 @@ export default function FirstStart(props: PageProps) {
     pins.forEach((one) => one.current?.clear());
     end(false);
   };
-  /** What stands at this question is kept too. A PIN is set only by Done. */
+  /** What stands at this question is kept too; a wrong entry stays to be corrected or cleared. A PIN is set only by Done. */
   const later = async () => {
     if (!view || works || lost) return;
     if (at === 'apps' && !view.toolsChosen && !viewOf(await saveTools())) return;
     if (at === 'ways' && !viewOf(await saveWays(view))) return;
-    const value = field && unsaved(view, field);
-    if (field && value !== null && !wrongIn(field, value)) {
+    const value = field && unsaved(view, field), bad = field && value !== null ? wrongIn(field, value) : null;
+    // It would be gone without a word.
+    if (bad) return setWrong(`${bad} ${STAYS}`);
+    if (field && value !== null) {
       const out = await saveField(field, value);
       // Not over a change the pilot has taken back.
       if (out.end === 'refused' && out.code === 'history-question') return;

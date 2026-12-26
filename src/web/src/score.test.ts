@@ -52,8 +52,8 @@ test('a scored flight shows parts, the number in whole points and what it is fro
 test('parts only and nothing measurable say so', () => {
   const d = loadDebrief('first');
   const landing = scorePanel(d, d.landing!);
-  assert.equal(landing.sub, 'The parts, measured tonight. A number comes later.');
-  assert.equal(landing.number, 'Parts only for now');
+  assert.equal(landing.sub, 'The parts, measured tonight.');
+  assert.equal(landing.number, 'No total yet');
   assert.equal(landing.of, null);
   assert.equal(landing.from, 'A score starts with your fourth flight on a type. This is your first on the XTWN.');
   d.type = { name: null, number: 2 };

@@ -253,7 +253,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
   const sub = !landing ? 'Scored on its own. The landing is not counted again here.'
     : goArounds(d) > 0 ? 'Only the final approach is scored. A go-around never lowers a score.'
       : scored ? 'The parts first, then the number. The softest landing is not the best one.'
-        : score.state === 'partsOnly' ? 'The parts, measured tonight. A number comes later.' : '';
+        : score.state === 'partsOnly' ? 'The parts, measured tonight.' : '';
   const at = d.figures.landedAt;
   return {
     title: landing ? 'Landing' : 'Flight',
@@ -266,7 +266,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       fill: part.points === null ? 0 : (part.points / part.max) * 100,
       why: why(d, part),
     })),
-    number: scored ? String(score.number) : score.state === 'partsOnly' ? 'Parts only for now' : 'No score',
+    number: scored ? String(score.number) : score.state === 'partsOnly' ? 'No total yet' : 'No score',
     of: scored ? 'of 100' : null,
     quiet: !scored,
     from,

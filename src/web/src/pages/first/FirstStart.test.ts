@@ -288,7 +288,7 @@ test('a question that is no longer needed gives way to the ways to fly', async (
   end();
 });
 
-test('Finish later keeps what stands there, sends no ID that is wrong and no PIN', async () => {
+test('Finish later keeps what stands there and sends no PIN', async () => {
   const at = async (make: typeof firstViews.apps, typed?: string) => {
     const one = await openView(make);
     if (typed) one.write(typed);
@@ -299,12 +299,27 @@ test('Finish later keeps what stands there, sends no ID that is wrong and no PIN
   assert.deepEqual(await at(firstViews.apps), [['tools', ['wx', 'msfs2024', 'load', 'chat', 'track']], ['done', true]]);
   assert.deepEqual(await at(firstViews.name, 'Example'), [['name', 'Example'], ['done', true]]);
   assert.deepEqual(await at(firstViews.ways), [['scenarios', ['vamsysVatsim']], ['done', true]]);
-  assert.deepEqual(await at(firstViews.network, '12ab'), [['done', true]]);
   const { page, core, press, end } = await openView(firstViews.pin);
   type(pins(page)[0], newPin());
   await press('Finish later');
   assert.deepEqual(core.posts.map(([to]) => to), ['done']);
   end();
+});
+
+test('B6-R1: Finish later stays at a wrong entry and says so; cleared or corrected, it leaves', async () => {
+  const STAYS = "Digits only: the number you sign in to ExNet with. That entry can't be saved. Correct it or clear the field, then press Later.";
+  for (const [to, posts] of [['', [['done', true]]], ['100', [['vatsim', '100'], ['done', true]]]] as const) {
+    const { page, core, write, press, title, end } = await openView(firstViews.network), error = () => page.text('.wl-text-field__error');
+    write('12ab');
+    await press('Finish later');
+    await press('Finish later');
+    assert.deepEqual([title(), core.posts.length, error()], [NETWORK, 0, STAYS]);
+    write(to);
+    assert.equal(error(), '', 'it goes with the next letter');
+    await press('Finish later');
+    assert.deepEqual(core.posts.map(([one, b]) => [one, b.value ?? b.later]), posts);
+    end();
+  }
 });
 
 test('an ID that is not a number is not sent and says why', async () => {
