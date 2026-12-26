@@ -144,6 +144,21 @@ test('V1e: an app closes when MSFS closes, and says so in the words of the rule 
   assert.doesNotMatch(JSON.stringify(f), /after the flight/i);
 });
 
+test('the rule for all of them says which apps close without it, true on and off, and only with an app it is true of', () => {
+  const at = (closes: boolean, own = true) => {
+    const view = flowsSetup();
+    view.closing.on = closes;
+    if (!own) for (const g of view.apps!.groups) for (const a of g.apps) if (!a.tool) a.on = false;
+    const f = flow({ view });
+    return { note: step(f, 'start').rows.find((r) => r.key === 'flow-closing')!.note, shown: step(f, 'start').apps!.filter((a) => a.rows.some((r) => r.key === `app-${a.id}-close`)).map((a) => a.id) };
+  };
+  for (const closes of [true, false]) assert.equal(at(closes).note, 'Off, wayPoint still closes the apps it started that show "Close it when MSFS closes" switched on.');
+  assert.ok(['wx', 'load'].every((id) => at(true).shown.includes(id)));
+  // The core leaves its own tools open then: none of them shows its switch.
+  assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));
+  assert.equal(at(false, false).note, undefined);
+});
+
 test('N5: the file names no app of its own', () => {
   assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });

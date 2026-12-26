@@ -96,6 +96,7 @@
   "{app} and {other} are both on. They drive the same hardware, so one is usually enough.",
   "wayPoint can't tell which apps the sim starts itself: the sim's start list could not be read.",
   "Close my apps when MSFS closes",
+  { "says": "Off, wayPoint still closes the apps it started that show \"Close it when MSFS closes\" switched on.", "names": ["Close it when MSFS closes"] },
   "The start order can be changed only on the PC.",
   "This is your own order",
   "This is the order wayPoint suggests",
