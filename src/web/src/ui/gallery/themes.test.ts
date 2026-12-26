@@ -90,7 +90,7 @@ const FROM_SAMPLES = ['Sky', 'skyOf', 'eventsFree', 'footApart', 'check as shell
   // The words and the points of the approaches: what is drawn of them is the page's, by approachScene.test.ts and debriefScene.test.ts.
   'LANES', 'APPROACH_WORDS'];
 /** What measures a scene, and draws nothing. */
-const TOOLS = /^ui\/gallery\/(?:page|line|look|readable|reached|apart|fadeStep|keptLimits|keptSizes|scene|over|plane|jobs|wide)\.tsx?$/;
+const TOOLS = /^ui\/gallery\/(?:page|line|look|readable|fadeStep|keptLimits|keptSizes|plane|wide)\.tsx?$/;
 /** Values a page scene has of its own all the same. The head and the count beside it stand behind what the scene shows; the rest are measures. */
 const HEAD = ['text: XEXA', 'text: XEXB', 'meta: Example flight, XTWN'];
 const OWN: Record<string, string[]> = {

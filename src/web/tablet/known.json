@@ -1,5 +1,5 @@
 {
-  "about": "What the tablet's browser of 2017 knows. The conversion (convert.mjs) and the check (check.mjs) both read it. Each group says where its names are from: \"seen in the sim\" with the date, or \"likely\" with the reason.",
+  "about": "What the tablet's browser of 2017 knows. The conversion (convert.mjs) and the check (check.mjs) both read it. Each group says where its names are from: \"seen in the sim\" with the date, or \"likely\" with the reason. The lists are what that browser knows, not exceptions: a name stays when no page uses it today. The only exceptions are script.exceptions; one that nothing uses any more fails the build.",
   "styles": {
     "properties": [
       {
@@ -163,7 +163,7 @@
       },
       {
         "source": "likely: wayPoint sets it itself",
-        "names": "tabletHelper wlAppIcons wlIcons wpAppIcons wpIcons wpSkylines"
+        "names": "tabletHelper wlAppIcons wlIcons wpSkylines"
       },
       {
         "source": "likely: it came with requestAnimationFrame, which ran there; in the tablet the line stands still and drops no frame",

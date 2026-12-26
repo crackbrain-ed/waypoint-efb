@@ -57,8 +57,8 @@ assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / 
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
 
-// The page's own links, the names of XML's drawings, and React's page about its errors. None is loaded.
-const known = ['crackbrain-ed.github.io', 'creativecommons.org', 'dispatch.simbrief.com', 'fr24api.flightradar24.com', 'github.com', 'my.vatsim.net', 'react.dev', 'vamsys.io', 'vpilot.rosscarlson.dev', 'www.w3.org'];
+// The page's own links (those to the services come from the core), the names of XML's drawings, and React's page about its errors. None is loaded.
+const known = ['crackbrain-ed.github.io', 'creativecommons.org', 'github.com', 'react.dev', 'www.w3.org'];
 const hosts = [...`${read(`assets/${script}`)}${read(`assets/${filler}`)}${read(`assets/${helper}`)}${read(`assets/${style}`)}`.matchAll(/(?:\b(?:https?|wss?):|["'`(])\/\/([\w-]+(?:\.[\w-]+)+)/g)].map((m) => m[1]);
 assert.deepEqual([...new Set(hosts)].filter((h) => !known.includes(h)), [], 'no address of another host in the scripts and the styles');
 console.log(`dist/tablet: ${script} (${size} bytes, ${(size / V1).toFixed(3)} times V1's), ${filler}, ${helper}, ${style}`);

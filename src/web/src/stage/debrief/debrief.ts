@@ -104,7 +104,9 @@ function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
   const now = netOf(s, { lost });
   if (!own) return isOnline(live.start(s)?.scenario) ? { state: 'unknown', text: say('{network}?'), stale: false } : { state: 'offline', text: 'Offline', stale: false };
   const asks = live.asks(s) ?? [], end = asks.find((a) => a.id === 'disconnect'), was = end ? end.state !== 'current' && end.state !== 'waiting' : asks.some((a) => a.id === 'connect' && a.state === 'seen');
-  if (!['notYet', 'lost', 'offline'].includes(now.state) || (now.state === 'offline' && !was)) return now;
+  // The core saw the pilot leave: that the network gives no fresh answer after it takes nothing from that.
+  const left = end?.state === 'seen' && now.state === 'unknown';
+  if ((!left && !['notYet', 'lost', 'offline'].includes(now.state)) || (now.state === 'offline' && !was)) return now;
   return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
 }
 

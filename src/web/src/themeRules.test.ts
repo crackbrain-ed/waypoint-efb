@@ -54,6 +54,10 @@ test('the lists of what a component may do name only components that exist', () 
   const nobody = (names: string[]) => names.filter((name) => !components.includes(name));
   for (const list of ['gradient', 'round', 'accentGround', 'frame', 'caution', 'danger', 'shadow', 'repeats']) assert.deepEqual(nobody(rules[list]), [], list);
   assert.deepEqual(nobody(['button', 'card']), ['card']);
+  // And only those that need it: without the entry the styles break the rule.
+  const needless = (list: string, names: string[]) => names.filter((name) => !check(files, { ...rules, [list]: names.filter((n) => n !== name) }).length).map((name) => `${list}: ${name}`);
+  for (const list of ['gradient', 'round', 'accentGround', 'frame', 'caution', 'danger', 'shadow', 'repeats']) assert.deepEqual(needless(list, rules[list]), []);
+  assert.deepEqual(needless('round', [...rules.round, 'value']), ['round: value']);
 });
 
 test('TH2: the city and the line fade with a mask, and only the sky is painted with a gradient', () => {
