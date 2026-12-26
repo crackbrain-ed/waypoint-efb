@@ -1,0 +1,97 @@
+{
+  "about": "The rules about cautions, failed states and honest values, each with the tests that hold it: the file under src/web and the name of the test as it stands there. src/web/src/honestRules.test.ts fails when one is gone.",
+  "rules": [
+    { "id": "HV1", "rule": "Red stands only for something that failed.", "by": [
+      { "file": "src/lineRules.test.ts", "test": "the guard, the colours, the words and the icons: each tool runs in the repository without an error" }
+    ] },
+    { "id": "HV2", "rule": "A state is never told by colour alone: it has a word, a shape or a sign too, and the state colours stay apart for red-weak and green-weak sight.", "by": [
+      { "file": "src/pages/fly/Dispatch.test.ts", "test": "risk 2: failed, at work and the pilot's turn are told apart on the page" },
+      { "file": "src/lineRules.test.ts", "test": "the colour check fails on a caution too faint to read, on two states that look alike, and on violet" }
+    ] },
+    { "id": "HV3", "rule": "A caution and a failure stand out more than what is plain, and lie over the drawing.", "by": [
+      { "file": "src/ui/base/Sentence.test.ts", "test": "risk 2: a caution and a failure are larger and stand out no less than on today's banner, on a PC and on a phone" },
+      { "file": "src/pages/fly/FlyPage.test.ts", "test": "risk 2: a caution lies over the wind arrows and the marks of the line" }
+    ] },
+    { "id": "HV4", "rule": "Of several things to say the most urgent is said, and none of them loses its press.", "by": [
+      { "file": "src/stage/model.test.ts", "test": "the most urgent is said" },
+      { "file": "src/stage/missing.test.ts", "test": "risk 2: with something asked, what failed stands in front and both keep their presses; no sim gives way to the question" }
+    ] },
+    { "id": "HV5", "rule": "What opens over the page never covers a caution.", "by": [
+      { "file": "src/ui/overlay/BottomSheet.test.ts", "test": "risk 11: it ends under a caution, stands over a phone's keyboard, and has the height of its content without either" },
+      { "file": "src/ui/overlay/place.test.ts", "test": "it stands past a caution under its opener, and one beside it is in nobody's way" }
+    ] },
+    { "id": "HV6", "rule": "A failed step has its word, its sign and the reason, and never looks as if it were at work. A short list never hides it.", "by": [
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 2: a failed step has the danger tone, its icon, its word and the reason, and never looks like one at work" },
+      { "file": "src/stage/activity.test.ts", "test": "a short list keeps every failed step, every one of the pilot and the one at work, and counts the rest" },
+      { "file": "src/ui/data/AppStrip.test.ts", "test": "risk 4: with eight apps and the eighth failed, the failed one is among the six that are shown" }
+    ] },
+    { "id": "HV7", "rule": "No step is shown done before the core says so.", "by": [
+      { "file": "src/stage/activity.test.ts", "test": "risk 4: for every action and every state of the core no step is done ahead of it" },
+      { "file": "src/stage/activity.test.ts", "test": "risk 4: a state the map does not know, or none, is at work with no step done" }
+    ] },
+    { "id": "HV8", "rule": "What is asked always has a press, and going on without a step says what will not happen.", "by": [
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 1: no pinned answer with something asked is without a press" },
+      { "file": "src/stage/starting.test.ts", "test": "risk 1: going on without the tracker, the client or the sim says what will not happen, beside the press" }
+    ] },
+    { "id": "HV9", "rule": "The answer that ends, drops or removes something is never the filled one, and one press never does it.", "by": [
+      { "file": "src/ui/overlay/Dialog.test.ts", "test": "a dangerous answer is never the filled button, and one is filled at most" },
+      { "file": "src/pages/around/Dialogs.test.ts", "test": "risk 1: one press never ends or drops a flight, and the press in the dialog is never the filled one" }
+    ] },
+    { "id": "HV10", "rule": "No press of wayPoint cancels a booking, and no line claims that it sees what it can't.", "by": [
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 4: no press of the maps cancels a booking" },
+      { "file": "src/stage/keptDispatch.test.ts", "test": "risk 1: no line says that wayPoint sees what it can't" }
+    ] },
+    { "id": "HV11", "rule": "What comes from the plan says \"plan\" and never stands for a reading.", "by": [
+      { "file": "src/stage/stages.test.ts", "test": "risk 6: what comes from the plan is tagged so, in every list" },
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 9: the facts of the plan are tagged, and without a plan there are none" }
+    ] },
+    { "id": "HV12", "rule": "An old reading keeps its figure, is muted, says its age and never looks as if it were of now.", "by": [
+      { "file": "src/ui/base/Value.test.ts", "test": "${name}, risk 1: an old reading keeps its figure, is muted, does not roll and says its age with a sign" },
+      { "file": "src/stage/missing.test.ts", "test": "E2.1: every value of a flight has its missing and its stale case, as its row of the map says" },
+      { "file": "src/ui/shell/NetState.test.ts", "test": "while the page has lost wayPoint no state looks as if it were of now: muted, an empty mark, and nothing turns" }
+    ] },
+    { "id": "HV13", "rule": "Without the core or the sim nothing is counted down, warned of as current, or offered to press.", "by": [
+      { "file": "src/stage/model.test.ts", "test": "without the core the page says so, warns of nothing and has nothing to press" },
+      { "file": "src/stage/missing.test.ts", "test": "risk 3: a sim that stopped or is paused, and a page without the core: no figure is of now, in every stage" },
+      { "file": "src/stage/sector.test.ts", "test": "risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place" }
+    ] },
+    { "id": "HV14", "rule": "What can't be read has its short sign or no place, never a figure, and \"can't tell\" never stands alone.", "by": [
+      { "file": "src/stage/model.test.ts", "test": "risk 2: a value the core marks unreadable closes its place, also with a figure still in it" },
+      { "file": "src/wire/lineWords.test.ts", "test": "risk 1: a sample that shows a figure, a claim or a bare can't tell for an unread value fails, and the sign passes" },
+      { "file": "src/words.test.ts", "test": "no source of the page holds can't tell alone between quotes or tags" }
+    ] },
+    { "id": "HV15", "rule": "A thing not seen is never told as a fact: no \"nobody online\" by an old or unread list, no autopilot \"Off\" the aircraft never showed, no clear weather nobody reported.", "by": [
+      { "file": "src/stage/atc.test.ts", "test": "risks 2 and 7: with an old feed, an unplaced station, no outlines, or a span not known, nothing says that nobody is there" },
+      { "file": "src/pages/resume/Resume.test.ts", "test": "the list has how long and how far it had flown, its track and the autopilot, or why that is not known" },
+      { "file": "src/stage/weather.test.ts", "test": "\"clear\" is only said where the report says so, or was read whole" }
+    ] },
+    { "id": "HV16", "rule": "What was not recorded says so. It is never a zero and never looks like a reading, and a gap is never drawn as flown.", "by": [
+      { "file": "src/pages/debrief/debrief.test.ts", "test": "risk 2: nothing recorded is told as that, and never as 0" },
+      { "file": "src/stage/debrief.test.ts", "test": "of a flight of which nothing was recorded no part of the line is drawn as flown" },
+      { "file": "src/ui/data/ProfileChart.test.ts", "test": "risk 3: over a gap nothing is drawn as flown, and nothing is read" }
+    ] },
+    { "id": "HV17", "rule": "A part of a score that can't be measured is left out with its reason, and without a score there is no number.", "by": [
+      { "file": "src/ui/data/ScoreParts.test.ts", "test": "a part has its points; one that was left out has the reason and no points; how it is scored is one press away" },
+      { "file": "src/ui/data/ScoreBar.test.ts", "test": "no score: its words, no bar, and the parts stay" }
+    ] },
+    { "id": "HV18", "rule": "No chart has the colours of a caution or a failure, and a hard landing is no fault.", "by": [
+      { "file": "src/ui/data/charts.test.ts", "test": "risk 2: no chart has the colours of a warning or a fault, and a point outside the band has no fill" },
+      { "file": "src/pages/logbook/Home.test.ts", "test": "risk 6: a hard landing has its word, and no tone or word of a fault" }
+    ] },
+    { "id": "HV19", "rule": "Where the source and the plan or two tools differ, both values are shown and wayPoint picks none.", "by": [
+      { "file": "src/planScreen.test.ts", "test": "what differs is shown with both values, and with its one-press way out" }
+    ] },
+    { "id": "HV20", "rule": "An app or an account that is missing or signed out keeps its sign and its word, and is a caution, not a failure.", "by": [
+      { "file": "src/pages/flows/FlowsPage.test.ts", "test": "risk 4: \"Not found\", \"Not set up\" and \"Not signed in\" keep their sign and their words, at a step and at an app" },
+      { "file": "src/stage/starting.test.ts", "test": "risk 5: one the core can't tell about has its own mark and word, and is never lit or counted as running" }
+    ] },
+    { "id": "HV21", "rule": "Off blocks that is late says \"late\" with the tone of a caution. Without its time, or without the core, nothing is counted.", "by": [
+      { "file": "src/stage/minutes.test.ts", "test": "off blocks that is late says so with a caution, and before that it has neither" },
+      { "file": "src/stage/stages.test.ts", "test": "at the stand the plan's time stands while the core is lost" }
+    ] },
+    { "id": "HV22", "rule": "A flight that is not saved says so until it is, and a press that is refused says why.", "by": [
+      { "file": "src/stage/missing.test.ts", "test": "E2.7: a flight that is not saved says so until it is, with the words of today for each cause" },
+      { "file": "src/wire/actions.test.ts", "test": "risk 3: a refusal is told in the core's words, with its fix, and stays until the control is pressed again" }
+    ] }
+  ]
+}
