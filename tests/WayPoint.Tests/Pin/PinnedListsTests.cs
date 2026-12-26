@@ -223,7 +223,7 @@ public sealed class PinnedListsTests
         string[] names =
         [
             "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json", "aircraft.json", "vatsim-events.json",
-            "pegasus-report.json", "waypoint.sqlite", "waypoint.sqlite-wal", WayPoint.Core.Outside.OutsideCalls.FileName, .. FolderReset.SettingsParts.Where(p => p.EndsWith(".json")),
+            "pegasus-report.json", "waypoint.sqlite", "waypoint.sqlite-wal", WayPoint.Core.Outside.OutsideCalls.FileName, WayPoint.Core.Booking.BookingPressFile.FileName, .. FolderReset.SettingsParts.Where(p => p.EndsWith(".json")),
             "wallpapers/one.jpg", "window-profile/Cookies", "app-profile/Local State", "replay/settings.json",
             "backups/waypoint-20260110T100000Z-v10.sqlite", "logs/waypoint.log", FolderReset.Marker,
         ];

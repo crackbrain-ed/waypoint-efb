@@ -60,7 +60,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>wayPoint's own files that are called as a plugin's might be. They stay with the logbook, so no plugin may declare one. Windows tells no letter case apart.</summary>
-    internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
+    internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.Equals(Booking.BookingPressFile.FileName, StringComparison.OrdinalIgnoreCase) || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a network's public events are kept in, behind its id.</summary>
     public const string EventsEnd = "-events.json";

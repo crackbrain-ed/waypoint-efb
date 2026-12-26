@@ -20,7 +20,7 @@ public sealed class ResetPartsTests : IDisposable
     ];
 
     /// <summary>What stays when the settings are reset.</summary>
-    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "logs", "backups", "replay"];
+    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "logs", "backups", "replay"];
 
     private readonly TempFolder _data = new();
     public void Dispose() => _data.Dispose();
@@ -142,6 +142,7 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("example-report.json")]
     [InlineData("example-events.json")]
     [InlineData("outside-calls.json", "outside")]
+    [InlineData("booking-presses.json", "booking")]
     // Windows tells no letter case apart.
     [InlineData("oUtside-calls.json", "oUtside")]
     [InlineData("exAmple-one.json")]

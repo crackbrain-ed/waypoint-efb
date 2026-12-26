@@ -39,6 +39,9 @@ export const dispatchViews = {
   // After an unclear answer wayPoint only looks: it never presses again, and a look that finds no booking does not say that there is none.
   unsure: () => [rests('vamsys-window-working', 'cantTell', "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", { canRetry: true, mayBeBooked: true }), false],
   looked: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
+  // The same for a press of an earlier flight, which is named by its route and time.
+  earlier: () => [rests('vamsys-window-working', 'cantTell', 'wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.', { canRetry: true, mayBeBooked: true }), false],
+  earlierLooked: () => [rests('vamsys-window-working', 'cantTell', 'Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Try again: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
   failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.

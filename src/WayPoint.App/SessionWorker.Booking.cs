@@ -27,7 +27,7 @@ public sealed partial class SessionWorker
         job = job with { Show = show && job.LookOnly };
         // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
         if (job is { ByHand: false, LookOnly: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
-        told.Site = job.Site;
+        (told.Site, told.Press) = (job.Site, job.LookOnly ? session.OpenPress : null);
         _bookingYes = null;
         _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand, job.LookOnly);
         // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
@@ -160,6 +160,8 @@ public sealed partial class SessionWorker
     {
         /// <summary>The airline's site of the job, set before the window has it.</summary>
         public BookingSite Site = null!;
+        /// <summary>The press this job is about: the one it looks for, or its own once that was allowed. On the session's channel.</summary>
+        public DateTimeOffset? Press;
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
@@ -191,6 +193,7 @@ public sealed partial class SessionWorker
                     if (s.Site.Books is not { } its || !s.MayBook(id, Site, read, now) || s.OpenPress is not { } recorded) return null;
                     calls?.Take(its.Site);
                     worker._bookingYes = (id, read, its.Site, recorded);
+                    Press = recorded;
                     return recorded;
                 });
             }
@@ -199,7 +202,7 @@ public sealed partial class SessionWorker
 
         public void Booked(string number) => worker._work.Writer.TryWrite((s, now) =>
         {
-            if (s.Booked(id, number, now)) worker.ReadAfterBooking(id);
+            if (s.Booked(id, number, now, Press)) worker.ReadAfterBooking(id);
         });
 
         public void At(string icao) => worker._work.Writer.TryWrite((s, now) => { if (Site.Airline == worker.PilotsAirline) worker.AirportSeen(s, icao, Site.Start.Host, now); });
