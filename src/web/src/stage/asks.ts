@@ -188,7 +188,7 @@ export function unpressed(line: string, label: string | undefined): string {
 const PILOTS = { plan: ['inBrowser', 'noRuntime'], book: ['yours', 'closed', 'noRuntime', 'limited'] };
 /** The plan was looked for and is not there: the title says so, and the line why. At any other state the line says how that stands, and with an open press what became of it. */
 export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
-  ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && PILOTS[isAirline(scenario(s)) ? 'book' : 'plan'].includes(ask.activity.at)));
+  ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && (isAirline(scenario(s)) ? !!ask.mayBeBooked && PILOTS.book.includes(ask.activity.at) : PILOTS.plan.includes(ask.activity.at))));
 
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
@@ -203,9 +203,9 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
-/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked. */
+/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked, or where a look found no booking. */
 export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
-  (ask.id === 'makePlan' && !ask.openPress && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+  (ask.id === 'makePlan' && !ask.openPress && ask.activity?.at !== 'cantTell' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];

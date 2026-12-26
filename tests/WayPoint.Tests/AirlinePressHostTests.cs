@@ -680,6 +680,33 @@ public sealed class AirlinePressHostTests
         Assert.Equal((BookingAt.Pressed, 1), (await b.At(), b.AllPresses));
     }
 
+    /// <summary>B2-R2: a press of wayPoint's without an answer, then "I've booked it", then "No booking there": opening the airline and "Try again" still only look.</summary>
+    [Fact]
+    public async Task B2_R2_After_No_booking_there_Ive_booked_it_still_holds_the_press_back()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        await b.Made();
+        await b.Again();
+        await b.Looks(40);
+        Assert.Equal((Looked, (HttpStatusCode.OK, (string?)null)), (await b.Said(), await b.None()));
+        b.Pages.Clock.Advance(TimeSpan.FromHours(1));
+        await b.LookAt();
+        await b.Looks(20);
+        await b.Again();
+        await b.Looks(20);
+        Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
+        Assert.DoesNotContain("dispatch!", b.Pages.Window.Commands);
+        await b.BookForMe();
+        await b.Looks(12);
+        Assert.Contains("dispatch!", b.Pages.Window.Commands);
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((BookingAt.Pressed, 2), (await b.At(), b.AllPresses));
+    }
+
     /// <summary>B2-R2: the word comes after the press was allowed and before the page has it. It is not made, and the next job only looks.</summary>
     [Fact]
     public async Task B2_R2_A_press_allowed_just_before_Ive_booked_it_is_not_made()

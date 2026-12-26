@@ -10649,7 +10649,6 @@
    "tone": "failed",
    "icon": "failed",
    "words": "vAMSYS shows no booking. wayPoint looks once more, then fills in the form and presses Create Booking once.",
-   "second": "Pegasus flies your oldest open booking first.",
    "work": true
   },
   "lead": {

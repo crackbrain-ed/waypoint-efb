@@ -633,6 +633,88 @@ public sealed class BookingRestartTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// B2-R2: "No booking there" ends a press, an earlier flight's or this one's, and not "I've booked it": wayPoint still only looks, and
+    /// "Book it for me" is there again after a look that found none.
+    /// </summary>
+    [Theory]
+    [InlineData("earlier", false)]
+    [InlineData("earlier", true)]
+    [InlineData("own", false)]
+    [InlineData("own", true)]
+    [InlineData("unread", false)]
+    [InlineData("unread", true)]
+    public void B2_R2_No_booking_there_leaves_Ive_booked_it_standing(string press, bool restart)
+    {
+        string id;
+        if (press == "earlier")
+        {
+            Left();
+            id = Start(10, from: "XEXC", to: "XEXD");
+        }
+        else
+        {
+            if (press == "unread")
+            {
+                File.WriteAllText(Note, "{");
+                Reopen();
+            }
+            id = Start();
+            if (press == "own") Assert.True(Press(id));
+        }
+        _session.SaidBooked(id, () => Assert.Fail("A look for a press goes on."), At(11));
+        _session.Booking(id, Looked, At(12));
+        Assert.Equal(CommandResult.Ok, None(id, 13));
+        Assert.Equal((null, new BookingRecord(null, null, null, At(13), PilotBooked: true)), (_session.OpenPress, _store.Load(id)!.State.Booking));
+        if (restart)
+        {
+            Reopen();
+            Assert.Equal(id, Flight(14)!.Id);
+        }
+        // Neither opening the airline nor "Try again" books.
+        Assert.Equal(("Look at vAMSYS", true), (Ask(15).Open, Ask(15).MayBeBooked));
+        Assert.Equal(CommandResult.Ok, _session.BookForMe(id, () => { }, At(15)));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(15)));
+        Assert.True(Job(id)!.LookOnly);
+        Assert.False(Press(id, 16));
+        _session.DropBooking();
+        _session.Booking(id, Looked, At(17));
+        Assert.Equal(("Book it for me", (OpenPressView?)null), (Ask(18).Open, Ask(18).OpenPress));
+        Assert.Equal(CommandResult.Ok, _session.BookForMe(id, () => { }, At(19)));
+        Assert.Equal((false, true), (Job(id)!.LookOnly, Job(id)!.CheckFirst));
+        Assert.True(Press(id, 20));
+        Assert.False(Press(id, 21));
+    }
+
+    /// <summary>A read of wayPoint's own that finds no plan is no word of the pilot's: the ask stays as its window stands, with its reason and its presses.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(BookingAt.Limited)]
+    [InlineData(BookingAt.Yours)]
+    [InlineData(BookingAt.Closed)]
+    [InlineData(BookingAt.NoRuntime)]
+    [InlineData(BookingAt.NotPressed)]
+    public void Without_Ive_booked_it_a_read_without_the_plan_changes_nothing(BookingAt? at)
+    {
+        foreach (var reason in new[] { ReadReason.Start, ReadReason.BookingSeen })
+        {
+            var id = Start();
+            if (at is { } step) _session.Booking(id, new(step, Shown: "The site was opened too often."), At(1));
+            var before = Said();
+            var ticket = new ReadTicket(id, _session.Generation, reason, new ReadContext(), _setup.Planner!);
+            _session.PlanChecking(ticket);
+            Assert.Equal(before, Said());
+            _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(3));
+            Assert.True(Ask(4).Stalled);
+            // Where the pilot books, the line is the general one, and "Try again" stays.
+            if (at is BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime) Assert.Equal((before.Title, null, before.CanRetry, false), (Ask(4).Title, Ask(4).Open, Ask(4).CanRetry, Ask(4).MayBeBooked));
+            else Assert.Equal(before, Said());
+            Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(5)));
+        }
+
+        (string Title, string Line, string? Open, bool CanRetry, bool MayBeBooked) Said() => Ask(4) is var a ? (a.Title, a.Line, a.Open, a.CanRetry, a.MayBeBooked) : default;
+    }
+
     /// <summary>With "Book for me" off the pilot books in the window as before; switched on again, "I've booked it" still stands.</summary>
     [Fact]
     public void B2_R2_With_the_switch_off_the_pilot_books_and_the_word_stands()

@@ -220,6 +220,14 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }
+  // Without that word the line says how the window stands.
+  for (const at of ['yours', 'closed', 'noRuntime', 'limited']) {
+    const s = asks('vamsys-window-working', { window: 'stopped', stalled: true, title: 'Book XEXA to XEXB in vAMSYS', line: 'The site was opened too often.', activity: { at, since: '2026-01-10T10:00:00+00:00' } });
+    assert.equal(now(s).sentence!.text, 'The site was opened too often.', at);
+  }
+  // Where a look found no booking the tracker has none to fly first.
+  assert.doesNotMatch(JSON.stringify(now(dispatchViews.bookedNone()[0]).sentence), /oldest open booking/);
+  assert.match(JSON.stringify(now(dispatchViews.bookedSaid()[0]).sentence), /oldest open booking/);
   // Of the presses that open the airline's page only "Book it for me" says that it books, and it is the one filled button.
   const all = (view: 'bookedSaid' | 'bookedNone' | 'bookedNotThere') => { const d = now(dispatchViews[view]()[0]), filled = d.buttons.filled; return { filled, open: [filled, ...d.step!.ways].filter((p) => p?.press === 'dis.open') }; };
   assert.deepEqual(all('bookedNone').open.map((p) => [p!.label, p!.args]), [['Book it for me', { flight: 'example', book: true }]]);

@@ -326,7 +326,8 @@ public sealed partial class FlightSession
         var own = OwnPress is not null;
         var before = flight.State.Booking;
         // First the flight, which looks before it books from now on, then the note: whatever stops in between leaves a press that holds it back.
-        if (!Recorded(new(null, null, null, RetryAt: now)))
+        // "I've booked it" is about this flight's booking and stays: "Book it for me" is there again after a look that finds none.
+        if (!Recorded(new(null, null, null, RetryAt: now, PilotBooked: PilotBooked)))
         {
             flight.State.Booking = before;
             return CommandResult.StoreUnavailable;

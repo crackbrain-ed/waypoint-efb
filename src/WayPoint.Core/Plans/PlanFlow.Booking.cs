@@ -113,15 +113,18 @@ public sealed partial class PlanFlow
     /// The pilot said it is booked, and no job of wayPoint's is at it: that the plan is read, or wasn't there, is said over where the window
     /// stands, and nothing tells how to book. An open press keeps its own words.
     /// </summary>
-    private bool BookedByPilot => (NotThere || (_read == "checking" && !PlannerOff))
+    private bool BookedByPilot => PilotBooked && (NotThere || (_read == "checking" && !PlannerOff))
         && (Booking is null || (!PressMayHaveBooked && Booking is { At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited }));
+
+    /// <summary>The plan was read without that word and wasn't there: said over where the window of the pilot's own booking stands.</summary>
+    private bool BookedNotThere => NotThere && Booking is { At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime };
 
     /// <summary>
     /// The one filled button, by what it does; null while wayPoint works, and where "Try again" or reading the plan is the
     /// thing to do. With the press used it only ever looks: nothing invites a second booking.
     /// </summary>
     private string? BookingOpenWords => BookedByPilot ? null : SaidBooked ? SaidOpenWords : Booking is not { } step ? BookingIdle ? BookWords : null
-        : step.Works ? null
+        : step.Works || BookedNotThere ? null
         : OnlyLooked ? LookOpenWords(step)
         : step.At switch
         {
@@ -170,6 +173,7 @@ public sealed partial class PlanFlow
             return (title, open && BookingIdle
                 ? $"Press {BookWords}: wayPoint fills in {_site.Name}'s form and presses {BookButton} once."
                 : line);
+        if (open && BookedNotThere) return (title, line);
         if (open && OnlyLooked) return LookWords(step);
         if (open && (step.At is BookingAt.Booked or BookingAt.NoPlanYet || BookedAlready)) 
             title = (step.At == BookingAt.Booked ? step.Flight : null) is { } route ? $"Booked {route}" : _start.To is null ? $"Booked in {_site.Name}" : $"Booked {_start.From} to {_start.To} in {_site.Name}";

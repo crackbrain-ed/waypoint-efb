@@ -43,7 +43,7 @@ export const dispatchViews = {
   planNotThere: () => [rests('plan-window-working', 'noRuntime', `${NOT_THERE} wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.`, { title: "The new plan isn't there yet", stalled: true }), false],
   planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],
   // The same of a booking the pilot made in the browser: nothing tells how to book.
-  bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.", { title: "The new plan isn't there yet", stalled: true }), false],
+  bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.", { title: "The new plan isn't there yet", stalled: true, mayBeBooked: true }), false],
   // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
   bookedSaid: () => [rests('vamsys-window-working', 'closed', "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Look at vAMSYS' }), false],
   bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],
