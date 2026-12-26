@@ -3,6 +3,8 @@ import { State } from '../State.tsx';
 
 const more = { opens: 'opens Events', press: 'example', onOpen: () => {} };
 export const views = ['states', 'focus'];
+/** A phone has no line to focus: its picture would be that of `states`. */
+export const kept: Record<string, [number, number][]> = { focus: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]] };
 export const keys = { focus: ['Tab'] };
 
 export default function Scene() {

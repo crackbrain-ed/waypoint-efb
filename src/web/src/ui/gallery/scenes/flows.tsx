@@ -31,6 +31,8 @@ interface Drawn {
 }
 const all = flows as unknown as Record<string, Drawn>, none = () => {};
 export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device'];
+/** On a phone the change stands below the edge: its picture would be that of `line`. */
+export const kept: Record<string, [number, number][]> = { report: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]] };
 
 const texts = (list: string[]) => list.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>);
 const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list} words={{ saving: 'Saving', saved: 'Saved' }} onPress={none} link={(l) => <a className="wl-button wl-button--link" data-press="acct.find" href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} /></ul>;
