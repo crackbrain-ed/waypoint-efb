@@ -3,7 +3,7 @@
 //
 //   npm run test:align                          every page scene
 //   npm run test:align -- --only before,cruise  only these
-//   npm run test:align -- --list                also the pages that are not held yet, without failing for them
+//   npm run test:align -- --list                also the scenes that are not held
 //
 // It opens only the gallery, which is built in memory and served on a free port of this PC. A request to any other address fails the run.
 import { readFileSync } from 'node:fs';
@@ -12,9 +12,9 @@ import { alignment } from './alignLook.mjs';
 import { openGallery, serveGallery } from './galleryPage.mjs';
 
 const SIZES = [[1024, 768], [1280, 800], [1392, 814], [1920, 1080], [800, 1280], [390, 844]];
-/** Pages whose parts are not on the shared lines yet, each with its reason. */
-const LATER = Object.fromEntries(['flows', 'logbook', 'settings', 'look', 'first', 'events', 'start-picture', 'standing', 'around', 'no-answer'].map((n) => [n, 'its page follows in S2b']));
-const later = (name) => LATER[name] ?? (/^insights/.test(name) ? 'its page follows in S2b' : /^(themes|weather)\//.test(name) ? 'a stand-in for a page, which is held itself' : null);
+/** Scenes that are not held, each with its reason. */
+const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
+const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'a stand-in for a page, which is held itself' : null);
 
 const args = process.argv.slice(2), onlyAt = args.indexOf('--only'), only = onlyAt < 0 ? null : args[onlyAt + 1].split(','), listed = args.includes('--list');
 const tokens = readFileSync(new URL('../../../design-system/line/tokens.css', import.meta.url), 'utf8'), { address, close } = await serveGallery();
@@ -36,7 +36,7 @@ try {
   for (const { name, views } of all) {
     if (only ? !only.includes(name) : later(name) && !listed) continue;
     const start = Date.now(), before = wrong.size;
-    for (const view of views.filter((v) => listed || name !== 'behind' || !/^(logbook|insights|settings|first)-/.test(v))) for (const theme of ['dark', 'light']) {
+    for (const view of views) for (const theme of ['dark', 'light']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
       await openGallery(page, address, { scene: name, theme, still: '', ...(view && { view }) }, errors);
       for (const [width, height] of SIZES) {

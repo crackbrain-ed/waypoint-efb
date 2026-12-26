@@ -68,6 +68,9 @@ export function alignment(steps) {
   of('left').forEach((e) => {
     // Without a flight the header has only its end.
     if (e.matches('.wl-header')) { const at = Math.min(...[...e.children].filter((c) => !c.matches('.wl-header__end')).map(first)); if (Number.isFinite(at) && at < left + 200) return void (Math.abs(at - left - 0.75) > 1.4 && wrong.push(`the header begins ${off(at - left)} px off the left edge`)); return; }
+    // Beside the figure of the Logbook a sentence stands on its line, and under it at the edge.
+    const figure = e.closest('.wl-page-logbook__lead')?.querySelector('.wl-lead-value__figure');
+    if (figure && box(e).left > left + 16) { if (Math.abs(base(figure) - base(e)) > 1) wrong.push(`${name(e)} stands ${off(base(e) - base(figure))} px off the line of its figure`); return; }
     const sign = e.querySelector(':scope > .wl-sentence__sign'); if (!sign || sign.previousElementSibling?.matches('.wl-tag')) onLeft(e); else if (Math.abs(box(sign).left - left) > 0.6) wrong.push(`the sign of ${name(e)} stands ${off(box(sign).left - left)} px off the left edge`); });
   // In a narrow window the side is a row of its own, and its rule is that of the presses.
   const side = document.querySelector('.wl-app-shell__side'), beside = side && getComputedStyle(side).gridColumnStart === '2';
@@ -130,6 +133,48 @@ export function alignment(steps) {
   // The times of the one airport in flight begin where the arrival's block begins before the flight.
   const blocks = [...document.querySelectorAll('.wl-weather-block')].filter(shown), one = blocks.length === 1 && !phone && blocks[0].matches('.wl-weather-block--two') ? blocks[0].querySelector('.wl-weather-block__times') : null, starts = right - 2 * (px('--wl-size-axis') - pad);
   if (one && box(blocks[0]).left > left + 1 && Math.abs(box(one).left - starts) > 1) wrong.push(`the times begin at ${off(box(one).left)}, the arrival's block at ${off(starts)}`);
+
+  // The pages that are read. What begins or ends near an edge of its column does it on the edge; what is drawn as a box does it with that.
+  const page = document.querySelector('.wl-app-shell__page');
+  if (page) {
+    // What has places of its own: rows that slide, drawings, and what lies over the page.
+    const OWN = '.wl-tabs, .wl-said, .wl-digits, .wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast, .wl-chart, .wl-line';
+    const COLUMNS = '.wl-page-logbook > *, .wl-page-insights__last > *, .wl-page-insights__beside > *, .wl-page-insights__notes > *, .wl-page-events__lists, .wl-page-events__globe, .wl-row-group__rows, .wl-page-first__apps > *';
+    // Words with a place at the right end of their row.
+    const ENDS = 'button, a, .wl-event-list__time, .wl-row__version, .wl-step-list__by';
+    const asked = page.querySelector('.wl-page-first'), lists = page.querySelector('.wl-page-flows, .wl-page-settings');
+    const edges = (e) => { const c = e.closest(COLUMNS) ?? asked; return c ? box(c) : { left, right: lists ? Math.min(right, left + px('--wl-size-read')) : right }; };
+    const drawn = (e) => { let found = null; for (let p = e; p && p !== page; p = p.parentElement) { const s = getComputedStyle(p), r = box(p); if (parseFloat(s.borderLeftWidth) > 0 || (!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor) && r.height > 3)) found = p; } return found; };
+    const seen = new Set(), near = (part, l, r, ends) => {
+      const at = edges(part), a = l - at.left, b = r - at.right;
+      if ((a < -0.6 && a > -16) || (a > 2.3 && a < 16)) wrong.push(`${name(part)} begins ${off(a)} px off the edge of its column`);
+      if (b > 0.6 || (ends && b < -2.1 && b > -16)) wrong.push(`${name(part)} ends ${off(b)} px off the edge of its column`);
+    };
+    // A sign after words ends where they do.
+    const whole = (e) => { if (!seen.has(e)) { seen.add(e); const r = box(e); near(e, r.left, r.right, !e.matches('.wl-icon') || !e.parentElement.textContent.trim()); } };
+    const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      const e = n.parentElement, words = n.data.trim();
+      if (!words || e.closest(OWN) || !shown(e)) continue;
+      const frame = drawn(e);
+      if (frame) { whole(frame); continue; }
+      const s = getComputedStyle(e), font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, size = parseFloat(s.fontSize) / 1000, a = letter(font, words[0]), z = letter(font, words.at(-1));
+      range.selectNodeContents(n);
+      const rows = [...range.getClientRects()].filter((r) => r.width > 1), at = edges(e);
+      // Words that stand at the right end there; a line that breaks ends where it breaks.
+      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS))));
+    }
+    for (const e of page.querySelectorAll('.wl-icon, input, [role="switch"], .wl-step-list__mark')) if (!e.closest(`${OWN}, .wl-event-list__open`) && shown(e) && box(e).width > 1) whole(drawn(e) ?? e);
+
+    // Settings and Flows are as wide as what is read; the first start stands in the middle, and its first and last stop on its edges.
+    if (lists) { const by = box(lists.querySelector('.wl-step-list__step, .wl-row-group__rows') ?? lists).right - Math.min(right, left + px('--wl-size-read')); if (Math.abs(by) > 1) wrong.push(`the page ends ${off(by)} px off the width of what is read`); }
+    const stops = asked ? [...asked.querySelectorAll('.wl-line-node')] : [];
+    if (stops.length) { onColumn(stops[0], first, box(asked).left, 'begins'); onColumn(stops.at(-1), last, box(asked).right, 'ends'); }
+    // The small words of a chart: its first sign, the word of its band and the name of a row begin where the drawing does.
+    for (const c of page.querySelectorAll('.wl-chart')) for (const e of c.querySelectorAll('.wl-trend-line__band, [data-row]')) onColumn(e, first, box(c).left, 'begins');
+    for (const c of page.querySelectorAll('.wl-chart__key')) if (box(c).width) { const sign = c.querySelector('.wl-chart__swatch'); if (sign) onColumn(sign, first, box(c).left, 'begins'); }
+  }
+  function onColumn(e, end, line, does) { const by = end(e) - line; if (Math.abs(by) > 2.1) wrong.push(`${name(e)} ${does} ${off(by)} px off the edge of its column`); }
 
   // A part that is meant to stand on a line carries its mark.
   for (const [what, inside] of [['.wl-header', ''], ['.wl-header__end', ''], ['.wl-sentence', ''], ['.wl-greeting', ''], ['.wl-lead-value', ' [data-align]'], ['.wl-app-shell__boxes', ''], ['.wl-set-by', ''], ['.wl-page-before__line', ''], ['.wl-select-box__label', '']]) {
