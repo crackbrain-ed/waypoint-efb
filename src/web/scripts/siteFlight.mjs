@@ -1,13 +1,10 @@
-// The flight of the film at the top of the website: Sofia to Amsterdam, by an airline and a callsign that do not exist. The pages are those of the
+// The flight the website shows: Sofia to Amsterdam, by an airline and a callsign that do not exist. The pages are those of the
 // example flight (src/testing); what they say is changed here, in the copy they are given, so nothing the tests read is touched.
 import { pageViews } from '../src/testing/pageViews.ts';
-import { load, loadSetup } from '../src/testing/snapshots.ts';
-import { alone } from '../src/testing/startingViews.ts';
 
 export const FLIGHT = { from: 'LBSF', to: 'EHAM', alternate: 'EDDL', callsign: 'XKW417', type: 'A320', registration: 'XX-KWA', airline: 'Kitewing Air', offBlocks: '10:03', level: 360, passengers: 142 };
 /** The radio beacons and points between the two, with where they stand, and the two airports. Not for real navigation. */
 const FIXES = [['LBSF', 42.695, 23.408], ['NIS', 43.347, 21.827], ['BABIT', 46.15, 19.9], ['SNU', 47.875, 16.288], ['LNZ', 48.23, 14.103], ['RDG', 49.04, 12.526], ['WRB', 51.506, 9.111], ['RKN', 52.133, 6.764], ['ARTIP', 52.511, 5.569], ['EHAM', 52.308, 4.764]];
-export const ROUTE = FIXES.slice(1, -1).map(([ident]) => ident);
 
 const RAD = Math.PI / 180, DAY = '2026-01-10T';
 function miles([, a, b], [, c, d]) { return 3440.065 * Math.acos(Math.min(1, Math.sin(a * RAD) * Math.sin(c * RAD) + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.cos((b - d) * RAD))); }
@@ -77,23 +74,13 @@ export function cruising(toGo, held = pageViews.cruise.flying(), warned = false)
   return { ...held, told: s };
 }
 
-const network = () => ({ ...structuredClone(pageViews.dispatch.filed().told.flight.network), state: 'notConnected' });
-const nothingFiled = (n) => ({ ...n, filing: { ...n.filing, state: 'none', filedAt: null, seenAt: null, callsign: null, differences: [] } });
-const seconds = (s, n) => { const a = s.flight.asks.find((x) => x.state === 'current').activity; s.now = new Date(Date.parse(a.since) + n * 1000).toISOString(); return s; };
-const page = (told) => ({ told: flight(told), until: '.wl-line', keeps: { 'wl-weather-from': 'brief', 'wl-weather-to': 'brief' } });
-/** Without the note on an older booking, which this flight has not: it is about Pegasus, and only for a pilot who has one open. */
-const noOlder = (s) => { s.flight.flow = s.flight.flow.filter((x) => x !== 'pegasus'); return s; };
-const planned = () => { const s = alone(load('starting-tools')); delete s.flight.starting; for (const t of s.tools) t.state = 'notRunning'; s.flight.network = nothingFiled(network()); return s; };
-
-/** `small`: on a phone who is online would push the line of the page down, so there it is not read. */
-export function ready(small) {
+export function ready() {
   const held = pageViews.before.ready(), earlier = (value) => JSON.parse(JSON.stringify(renamed(value)).replace(/T09:(50|49|48):00/g, (_, m) => `T09:${m - 10}:00`));
   const answers = earlier(held.answers), lists = answers['airline/'], told = earlier(held.told);
-  // The four apps that start later in the film.
+  // The four apps that start with it.
   const four = ['msfs2024', 'activeSky', 'vpilot', 'pegasus'];
   for (const tool of answers.setup.tools) tool.ticked = four.includes(tool.id);
   answers.setup.starting.tools = four.map((id) => ({ id, start: true }));
-  if (small) answers.events = 'gone';
   Object.assign(lists.flights[0], { duration: '2:45' });
   Object.assign(lists.fleet.figures, { passengers: String(FLIGHT.passengers), level: String(FLIGHT.level), alternate: FLIGHT.alternate });
   const spot = { LBSF: [42.695, 23.408], EHAM: [52.308, 4.764], EDDL: [51.289, 6.767] };
@@ -110,7 +97,7 @@ const over = (value) => JSON.parse(JSON.stringify(value).replace(/2026-01-10T10:
   return new Date(b + (now - a) / (c - a) * (d - b)).toISOString().replace('.000Z', '+00:00');
 }), (key, x) => (/^(height|altitude|pressureAltitude)Ft$/.test(key) && x > 3000 ? 3000 + (x - 3000) * 33000 / 22000 : key === 'distanceNm' && x > 190 && x < 200 ? Math.round(whole) : x));
 /** Any other page of the program, with this flight's codes and names in place of the example's: for the pictures of the website. */
-export const named = (held) => { const told = flight(held.told); return { ...held, told, answers: held.answers && renamed(held.answers) }; };
+const named = (held) => { const told = flight(held.told); return { ...held, told, answers: held.answers && renamed(held.answers) }; };
 export const flownAlready = (held) => { const { told, answers } = named({ ...held, told: over(held.told), answers: over(held.answers) }), plan = told.flight.plan, air = minutes(whole);
   // The flight's own record, on the debrief and first in the logbook, says the same.
   for (const one of [answers['flights/'], answers.insights?.home.latest]) if (one) {
@@ -124,14 +111,3 @@ export const flownAlready = (held) => { const { told, answers } = named({ ...hel
   told.now = time('12:49');
   return { ...held, told, answers };
 };
-/** The pages of the film, in their order. vPilot's own page is not one of them: it counts down to off blocks, and so would say how long all this took. */
-export const PAGES = {
-  ready,
-  book: () => { const s = load('vamsys-window-setting'); s.flight.network = nothingFiled(network()); return page(noOlder(seconds(s, 3))); },
-  plan: () => { const s = load('vamsys-window-booked'); s.flight.network = nothingFiled(network()); return page(noOlder(seconds(s, 4))); },
-  file: () => { const s = planned(), filing = load('vatsim-file-working').flight.asks.find((a) => a.state === 'current'); s.flight.asks = [...s.flight.asks.filter((a) => a.id !== filing.id), filing]; return page(seconds(s, 3)); },
-  start: () => { const s = alone(load('starting-tools')), n = network(); s.flight.network = { ...n, filing: { ...n.filing, state: 'seen', differences: [] } }; return page(s); },
-  // On a phone how far the next controller is has no room.
-  cruise: (small) => { const held = cruising(372); if (small) held.told.flight.atc.next.forEach((x) => { x.minutes = x.distanceNm = null; }); return held; },
-};
-export const setup = (held) => ({ ...renamed(held.answers?.setup ?? loadSetup('done')), callMe: null });
