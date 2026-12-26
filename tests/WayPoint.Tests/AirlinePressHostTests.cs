@@ -25,7 +25,8 @@ public sealed class AirlinePressHostTests
     private sealed class HeldBooking(IBookingJobTold inner, HeldYes yes) : IBookingJobTold
     {
         public void Step(BookingStep step) => inner.Step(step);
-        public Task<bool> MayPressAsync(BookingValues read) => yes.Hold(inner.MayPressAsync(read));
+        public Task<DateTimeOffset?> MayPressAsync(BookingValues read) => yes.Hold(inner.MayPressAsync(read));
+        public void NotMade(DateTimeOffset recorded, bool noPart) => inner.NotMade(recorded, noPart);
         public void Booked(string number) => inner.Booked(number);
         public void At(string icao) => inner.At(icao);
         public void NoWindow() => inner.NoWindow();
@@ -234,7 +235,7 @@ public sealed class AirlinePressHostTests
         await using var b = await Booking.Open();
         var calls = Plans(b.Host).Outside!;
         var told = Get<BookingJob>(Running(b.Of), "Job").Told;
-        BookingStep step = new(BookingAt.NotPressed) { NoPart = true };
+        BookingStep step = new(BookingAt.NotPressed) { NoPart = true, NotMade = (await b.Record())!.PressedAt };
         Assert.NotNull(b.BookingHold);
         // The step is told of a press that is over.
         Assert.True(b.Of.TakeBack());
@@ -358,6 +359,23 @@ public sealed class AirlinePressHostTests
         await b.Again();
         await b.Looks(40);
         Assert.Equal((Looked, 2), (await b.Said(), b.AllPresses));
+    }
+
+    /// <summary>
+    /// The window goes right after the yes, and "Try again" has opened a look by the time the old job says that it pressed nothing. The
+    /// flight has its press again, and the step of the look stays.
+    /// </summary>
+    [Fact]
+    public async Task A_job_that_is_over_gives_its_press_back_and_says_no_step()
+    {
+        await using var b = await Booking.Open();
+        b.Window.Request.Hidden!();
+        Assert.Equal((new BookingStep(BookingAt.CantTell), true), (await b.Said(), (await b.Ask()).MayBeBooked));
+        await b.Again();
+        Assert.Equal(BookingAt.Opening, await b.At());
+        await b.Yes.GoOn();
+        for (var i = 0; i < 500 && (await b.Record())!.PressedAt is not null; i++) await Task.Delay(10);
+        Assert.Equal((null, BookingAt.Opening, 0), ((await b.Record())!.PressedAt, await b.At(), b.AllPresses));
     }
 
     /// <summary>A1.9: only the job that pressed can say what became of it, so nothing takes its window until it has ended. A look has a window of its own.</summary>

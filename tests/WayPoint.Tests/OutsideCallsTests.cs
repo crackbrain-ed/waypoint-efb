@@ -355,7 +355,8 @@ public sealed class OutsideCallsTests : IDisposable
     {
         public readonly List<BookingStep> Steps = [];
         public void Step(BookingStep step) => Steps.Add(step);
-        public Task<bool> MayPressAsync(BookingValues read) => Task.FromResult(false);
+        public Task<DateTimeOffset?> MayPressAsync(BookingValues read) => Task.FromResult<DateTimeOffset?>(null);
+        public void NotMade(DateTimeOffset recorded, bool noPart) { }
         public void Booked(string number) { }
         public void NoWindow() { }
         public void At(string icao) { }

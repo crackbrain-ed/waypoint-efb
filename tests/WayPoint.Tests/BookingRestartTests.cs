@@ -99,7 +99,8 @@ public sealed class BookingRestartTests : IDisposable
     {
         public void At(string icao) { }
         public void Step(BookingStep step) { }
-        public Task<bool> MayPressAsync(BookingValues read) => Task.FromResult(false);
+        public Task<DateTimeOffset?> MayPressAsync(BookingValues read) => Task.FromResult<DateTimeOffset?>(null);
+        public void NotMade(DateTimeOffset recorded, bool noPart) { }
         public void Booked(string number) { }
         public void NoWindow() { }
     }
@@ -809,7 +810,7 @@ public sealed class BookingRestartTests : IDisposable
         _session.Booking(id, new(BookingAt.Pressed), At(4));
         Assert.True(Ask().MayBeBooked);
         // The job that was to press did not click: the pilot may.
-        _session.Booking(id, new(BookingAt.NotPressed) { NotMade = true }, At(5));
+        _session.Booking(id, new(BookingAt.NotPressed) { NotMade = At(2) }, At(5));
         Assert.False(Ask().MayBeBooked);
         // That is in the file at once.
         Reopen();
@@ -839,6 +840,27 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain("book there", Ask().Line);
     }
 
+    /// <summary>"Not made" is of one press, by its own time: late word of an old one leaves a newer one open.</summary>
+    [Fact]
+    public void Late_word_of_an_old_press_leaves_a_newer_one_open()
+    {
+        var id = Start();
+        Assert.True(Press(id, 2));
+        _session.BookingNotMade(id, At(2), At(3));
+        Assert.Null(_session.OpenPress);
+        Assert.True(Press(id, 4));
+        _session.BookingNotMade(id, At(2), At(5));
+        _session.Booking(id, new(BookingAt.NotPressed) { NotMade = At(2) }, At(5));
+        _session.BookingTakenBack(id, At(2), BookingAt.NotPressed, At(5));
+        Assert.Equal((At(4), true), (_session.OpenPress, Ask().MayBeBooked));
+        // Its own word ends it, also where the ask said meanwhile that wayPoint can't tell.
+        _session.Booking(id, new(BookingAt.Closed), At(6));
+        Assert.Equal(CantTell, Ask().Line);
+        _session.BookingNotMade(id, At(4), At(7));
+        Assert.Equal((null, false), (_session.OpenPress, Ask().MayBeBooked));
+        Assert.DoesNotContain("wayPoint pressed", Ask().Line);
+    }
+
     [Theory]
     [InlineData(BookingAt.OtherAirline, false)]
     [InlineData(BookingAt.NotPressed, false)]
@@ -850,7 +872,7 @@ public sealed class BookingRestartTests : IDisposable
         const string Says = "wayPoint has asked vAMSYS as often as it may for now. Try again at 10:02Z.";
         var id = Start();
         Assert.True(Press(id, 2));
-        _session.Booking(id, new(stop) { NotMade = true }, At(3));
+        _session.Booking(id, new(stop) { NotMade = At(2) }, At(3));
         Assert.Null(_session.OpenPress);
         if (closes)
         {

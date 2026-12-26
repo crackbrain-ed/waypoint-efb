@@ -50,7 +50,7 @@ public sealed class BookingStepsTests
             return this;
         }
 
-        public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t));
+        public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t), Support.At(_t));
         public IEnumerable<string> Acts => Asked.OfType<BookingNext.Act>().Select(a =>
             System.Text.Json.JsonDocument.Parse(a.Command).RootElement.GetProperty("do").GetString()!);
         public int Presses => Asked.OfType<BookingNext.Press>().Count();
@@ -435,9 +435,9 @@ public sealed class BookingStepsTests
         foreach (var (clicked, notMade) in new (bool?, bool)[] { (true, false), (null, false), (false, true) })
         {
             var d = new Driver().Show(Form, Filled(Values()), 6);
-            Assert.False(d.Steps.Step.NotMade);
+            Assert.Null(d.Steps.Step.NotMade);
             d.Press(clicked);
-            Assert.Equal(notMade, d.Steps.Step.NotMade);
+            Assert.Equal(notMade, d.Steps.Step.NotMade is not null);
         }
     }
 

@@ -157,9 +157,9 @@ public sealed partial class FlightSession
     /// The press allowed just before was taken back in time, so it was never made: the flight has it again, after a look for a
     /// booking.
     /// </summary>
-    public void BookingTakenBack(string id, BookingAt why, DateTimeOffset now)
+    public void BookingTakenBack(string id, DateTimeOffset recorded, BookingAt why, DateTimeOffset now)
     {
-        BookingNotMade(id, now);
+        BookingNotMade(id, recorded, now);
         Booking(id, new(why), now);
     }
 
@@ -167,12 +167,16 @@ public sealed partial class FlightSession
     /// The press was not made, and that is certain: the record goes back at once, also for a flight that no longer wants its booking in the
     /// window. A record of an older run that holds two presses keeps them: nobody can tell what became of the first.
     /// </summary>
-    public void BookingNotMade(string id, DateTimeOffset now)
+    /// <param name="recorded">The press's own time, as it was written down: word of an earlier press says nothing of a newer one.</param>
+    public void BookingNotMade(string id, DateTimeOffset recorded, DateTimeOffset now)
     {
-        if (_flight is not { } flight || flight.Id != id || OpenPress is null || flight.State.Booking is not { Again: false } record) return;
+        if (_flight is not { } flight || flight.Id != id || OpenPress is not { } open || !open.EqualsExact(recorded)
+            || flight.State.Booking is not { Again: false } record) return;
         flight.State.Booking = record with { PressedAt = null, RetryAt = now };
         _recorder.Touch();
         _recorder.Flush(now);
+        // "Can't tell" was said of that press, and is not true any more. What a running job shows stays.
+        if (_booking is { Step.At: BookingAt.CantTell } said && said.FlightId == id) DropBooking();
     }
 
     /// <summary>
@@ -197,7 +201,7 @@ public sealed partial class FlightSession
     public void Booking(string id, BookingStep step, DateTimeOffset now)
     {
         // By what the job says of its press, never by the step alone: a look can stop at the same step, and that proves nothing.
-        if (step.NotMade) BookingNotMade(id, now);
+        if (step.NotMade is { } recorded) BookingNotMade(id, recorded, now);
         if (!BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking?.Number is null)) return;
         if (OpenPress is not null)
         {

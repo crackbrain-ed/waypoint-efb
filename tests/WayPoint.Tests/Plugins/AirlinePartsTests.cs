@@ -207,7 +207,8 @@ public sealed class AirlinePartsTests
         public int NoParts;
         public JumpseatOver? Over;
         public void Step(BookingStep step) => Assert.Fail($"{step}");
-        public Task<bool> MayPressAsync(BookingValues read) => throw new InvalidOperationException();
+        public void NotMade(DateTimeOffset recorded, bool noPart) => Assert.Fail("no press was allowed");
+        public Task<DateTimeOffset?> MayPressAsync(BookingValues read) => throw new InvalidOperationException();
         public void Booked(string number) { }
         public void At(string icao) { }
         public void NoWindow() => Assert.Fail("said the wrong thing");

@@ -12,7 +12,7 @@ public sealed partial class SessionWorker
     /// <summary>The flight being booked in the window, and the airline and its host it was started for.</summary>
     private (string FlightId, string? Airline, string Host, bool ByHand, bool LookOnly)? _bookingJob;
     /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
-    private (string FlightId, BookingValues Values, string Site)? _bookingYes;
+    private (string FlightId, BookingValues Values, string Site, DateTimeOffset Recorded)? _bookingYes;
 
     /// <summary>On the session's channel. False when the window is not to be used: the browser is, as before.</summary>
     /// <param name="show">The pilot asked for the airline's page: a look is made in front of them.</param>
@@ -117,14 +117,14 @@ public sealed partial class SessionWorker
             _bookingYes = null;
             if (!window.TakeBack()) return;
             plans.Outside?.GiveBack(yes.Site);
-            _session.BookingTakenBack(yes.FlightId, why, _source.Clock.GetUtcNow());
+            _session.BookingTakenBack(yes.FlightId, yes.Recorded, why, _source.Clock.GetUtcNow());
             return;
         }
         // Allowed and not made: certain only while the window can still take it back, so before it goes.
         if (_bookingYes is { } allowed && (back || window.TakeBack()))
         {
             plans.Outside?.GiveBack(allowed.Site);
-            _session.BookingNotMade(allowed.FlightId, _source.Clock.GetUtcNow());
+            _session.BookingNotMade(allowed.FlightId, allowed.Recorded, _source.Clock.GetUtcNow());
         }
         (_bookingJob, _bookingYes) = (null, null);
         window.Stop();
@@ -148,6 +148,14 @@ public sealed partial class SessionWorker
         }));
     }
 
+    /// <summary>The press never went to the page, so it was no turn. By the press's own time: a later turn at the site is another press's.</summary>
+    private void NoTurn(DateTimeOffset recorded)
+    {
+        if (_bookingYes is not { } yes || !yes.Recorded.EqualsExact(recorded)) return;
+        _plans?.Outside?.GiveBack(yes.Site);
+        _bookingYes = null;
+    }
+
     private sealed class BookingTold(SessionWorker worker, string id, Uri fallback) : IBookingJobTold
     {
         /// <summary>The airline's site of the job, set before the window has it.</summary>
@@ -155,37 +163,38 @@ public sealed partial class SessionWorker
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
-            // The press never went to the page, so it was no turn. Said once: a later turn at the site is another press's.
-            if (step is { At: BookingAt.NotPressed, NoPart: true } && worker._bookingYes is { } yes && yes.FlightId == id)
-            {
-                worker._plans?.Outside?.GiveBack(yes.Site);
-                worker._bookingYes = null;
-            }
+            if (step is { NotMade: { } recorded, NoPart: true }) worker.NoTurn(recorded);
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
         });
 
-        public async Task<bool> MayPressAsync(BookingValues read)
+        public void NotMade(DateTimeOffset recorded, bool noPart) => worker._work.Writer.TryWrite((s, now) =>
+        {
+            if (noPart) worker.NoTurn(recorded);
+            s.BookingNotMade(id, recorded, now);
+        });
+
+        public async Task<DateTimeOffset?> MayPressAsync(BookingValues read)
         {
             try
             {
-                return await worker.Command((s, now) =>
+                return await worker.Command<DateTimeOffset?>((s, now) =>
                 {
                     // A floor between two bookings and a few a day, over all flights.
                     var calls = worker._plans?.Outside;
                     if (s.Site.Books is { } books && calls?.Until(books.Site) is { } held)
                     {
                         s.Booking(id, new(BookingAt.Limited, Shown: held.Words), now);
-                        return false;
+                        return null;
                     }
-                    if (s.Site.Books is not { } its || !s.MayBook(id, Site, read, now)) return false;
+                    if (s.Site.Books is not { } its || !s.MayBook(id, Site, read, now) || s.OpenPress is not { } recorded) return null;
                     calls?.Take(its.Site);
-                    worker._bookingYes = (id, read, its.Site);
-                    return true;
+                    worker._bookingYes = (id, read, its.Site, recorded);
+                    return recorded;
                 });
             }
-            catch (OperationCanceledException) { return false; }
+            catch (OperationCanceledException) { return null; }
         }
 
         public void Booked(string number) => worker._work.Writer.TryWrite((s, now) =>

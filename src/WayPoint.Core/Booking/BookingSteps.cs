@@ -29,8 +29,8 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
     public bool Looked { get; init; }
     /// <summary>With CantTell: wayPoint has no window to look in, so the airline's site is in the pilot's browser.</summary>
     public bool InBrowser { get; init; }
-    /// <summary>The press this job was allowed was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
-    public bool NotMade { get; init; }
+    /// <summary>The press recorded with this time was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
+    public DateTimeOffset? NotMade { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck;
@@ -120,14 +120,15 @@ public sealed class BookingSteps
     /// <param name="clicked">Null: no answer came, so it can't be told.</param>
     /// <param name="noPart">Not clicked, because the page was never asked to.</param>
     /// <param name="other">Not clicked, because the page is open at another airline.</param>
-    public void PressMade(bool? clicked, DateTimeOffset now, bool other = false, bool noPart = false)
+    /// <param name="recorded">The time the press was written down with.</param>
+    public void PressMade(bool? clicked, DateTimeOffset now, DateTimeOffset recorded, bool other = false, bool noPart = false)
     {
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
         Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell })
         {
-            NoPart = noPart, NotMade = clicked == false,
+            NoPart = noPart, NotMade = clicked == false ? recorded : null,
         };
     }
 

@@ -64,11 +64,12 @@ public sealed class BookingPilotAndPressTests
         public bool Asked;
 
         public void Step(BookingStep step) { lock (Steps) Steps.Add(step.At); }
-        public async Task<bool> MayPressAsync(BookingValues read)
+        public void NotMade(DateTimeOffset recorded, bool noPart) { }
+        public async Task<DateTimeOffset?> MayPressAsync(BookingValues read)
         {
             Asked = true;
             await Recording();
-            return true;
+            return Support.At(0);
         }
         public void Booked(string number) => Number = number;
         public void NoWindow() { }
