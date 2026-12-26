@@ -244,17 +244,46 @@ test('a refused name stands there with the stored one beside it; one that is not
   end();
 });
 
-test('B6-R1: Finish later is not held up by a failure that is not of the entry, but by picks that could not be saved', async () => {
+test('B6-R1: what else the core answers to Finish later is read once, in its own words; the same again holds nobody up', async () => {
   const fields = [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.planner, 'simbrief'], [firstViews.network, 'vatsim']] as const;
-  for (const code of ['setup-changed', 'settings-unavailable', 'bad-request', '']) for (const [make, to] of fields) {
-    const { core, write, press, end } = await openView(make);
+  for (const code of ['setup-changed', 'settings-unavailable', 'bad-request']) for (const [make, to] of fields) for (const again of [true, false]) {
+    const { page, core, write, press, title, end } = await openView(make), asked = title(), typed = to === 'vatsim' ? '100' : 'something', posts = () => core.posts.map(([one]) => one);
     core.refuses[to] = { code, message: 'No.' };
-    write(to === 'vatsim' ? '100' : 'something');
+    write(typed);
+    // Another page has saved something since.
+    core.save({});
     await press('Finish later');
-    assert.deepEqual(core.posts.map(([one]) => one), [to, 'done'], `${code} ${to}`);
-    assert.ok(!document.body.textContent!.includes("That entry can't be saved"), `${code} ${to}`);
+    assert.deepEqual([title(), posts(), page.text('.wl-text-field__error')], [asked, [to], 'No.'], `${code} ${to}`);
+    assert.equal(page.all<HTMLInputElement>('.wl-page-first .wl-text-field__input')[0].value, typed);
+    if (!again) core.refuses[to] = undefined;
+    await press('Finish later');
+    assert.deepEqual(posts(), [to, to, 'done'], `${code} ${to}`);
+    const [, sent] = core.posts[1];
+    assert.equal(sent.value ?? sent.name, typed);
+    if (!again) assert.notEqual(sent.version, core.posts[0][1].version, 'it goes out with the version the core has now');
     end();
   }
+});
+
+test('B6-R1: an ID that is saved while its history could not be removed: that is read, and the next press leaves', async () => {
+  const { page, core, write, press, end } = await openView(firstViews.network);
+  core.refuses.vatsim = { code: 'history-not-removed', message: 'The ID is saved. The history is still there.' };
+  write('100');
+  core.save({ vatsim: 'saved', vatsimId: '100' });
+  await press('Finish later');
+  assert.deepEqual([core.posts.map(([one]) => one), page.text('.wl-text-field__error')], [['vatsim'], 'The ID is saved. The history is still there.']);
+  await press('Finish later');
+  assert.deepEqual(core.posts.map(([one]) => one), ['vatsim', 'done']);
+  end();
+});
+
+test('Finish later is not held up where nobody answers the field, but by picks that could not be saved', async () => {
+  const none = await openView(firstViews.airline);
+  none.core.refuses.airline = { code: '', message: 'No.' };
+  none.write('something');
+  await none.press('Finish later');
+  assert.deepEqual(none.core.posts.map(([one]) => one), ['airline', 'done']);
+  none.end();
   const { page, core, press, end } = await openView(firstViews.ways);
   core.refuses.scenarios = { code: 'bad', message: 'The setup file is held.' };
   await press('Finish later');
