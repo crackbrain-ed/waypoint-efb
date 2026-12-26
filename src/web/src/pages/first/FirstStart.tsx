@@ -243,7 +243,7 @@ export default function FirstStart(props: PageProps) {
               <Stops stops={stopsOf(view, at, pinSet)} still={works} onBack={go} />
               <div className="wl-page-first__question">
                 <div>
-                  <h2 className="wl-page-first__title" id={id} ref={title} tabIndex={-1} style={atEdge(asked.title)}>{asked.title}</h2>
+                  <h2 className="wl-page-first__title" id={id} ref={title} tabIndex={-1} style={{ ...atEdge(asked.title), marginRight: atEdge(asked.title).left }}>{asked.title}</h2>
                   {asked.says && <p className="wl-page-first__says" id={`${id}says`}>{asked.says}</p>}
                 </div>
                 {at === 'apps' && problem.plugins && !catalogue && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The apps could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}

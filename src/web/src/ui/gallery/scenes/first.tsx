@@ -56,7 +56,7 @@ export default function Scene({ view = 'apps' }: { view?: string }) {
           </div>
           <div className="wl-page-first__question">
             <div>
-              <h2 className="wl-page-first__title" id="title" tabIndex={-1} style={atEdge(asked.title)}>{asked.title}</h2>
+              <h2 className="wl-page-first__title" id="title" tabIndex={-1} style={{ ...atEdge(asked.title), marginRight: atEdge(asked.title).left }}>{asked.title}</h2>
               {asked.says && <p className="wl-page-first__says" id="says">{asked.says}</p>}
             </div>
             {apps && (
