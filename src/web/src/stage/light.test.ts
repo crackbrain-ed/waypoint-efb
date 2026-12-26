@@ -27,6 +27,13 @@ test('the light of a planned moment is the sim\'s now and the way to that moment
   assert.equal(lightTime(s, landing), landing);
 });
 
+test('while the sim\'s time goes on by the real clock, the light of a flown flight stands still', () => {
+  const at = (minutes: number) => { const s = load('vatsim-taxi-in'); s.now = new Date(Date.parse(s.now) + minutes * 60000).toISOString(); simOff(s, 10); Object.assign(s.values.simTime, { state: 'stale' }); return s; };
+  const landed = minute('10:43'), light = lightTime(at(0), landed);
+  assert.equal(new Date(light!).toISOString().slice(0, 16), '2026-01-10T20:43');
+  for (const minutes of [1, 25, 600]) assert.equal(lightTime(at(minutes), landed), light);
+});
+
 test('before the flight the left is the departure at off blocks and the right the arrival at the landing', () => {
   const s = load('plan-loading'), ends = endsOf(s, null, null), heights = heightsAtStand(s, ends);
   assert.equal(heights[0], sunHeight(ends.from, minute('10:03')));

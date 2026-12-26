@@ -319,6 +319,55 @@ public class AltimeterSessionTests
     }
 
     [Fact]
+    public void The_sims_time_goes_on_from_the_last_reading_while_its_clock_stands_and_after_the_sim_closed()
+    {
+        // The sim is ten hours ahead of the PC.
+        using var drive = new Flown(Changed(t => t.Replace("2026-01-10T10:00:05Z", "2026-01-10T20:00:05Z"))).To(900);
+        var ahead = TimeSpan.FromHours(10);
+        var last = drive.Snapshot.Now;
+        ValueView Said(int seconds) => drive.Session.Snapshot(last.AddSeconds(seconds)).Values["simTime"];
+        Assert.Equal(new ValueView(last + ahead, ValueState.Ok, last, null), Said(0));
+
+        // Its clock stands: the same time is read again and again.
+        void Read(int seconds, DateTimeOffset? time) =>
+            drive.Session.Handle(new SimSampled(last.AddSeconds(seconds), Example().Signals().OfType<SimSampled>().First(x => x.Sample.OnGround == false).Sample with { SimTimeUtc = time }));
+        foreach (var s in new[] { 1, 60, 1200 }) Read(s, last + ahead);
+        Assert.Equal(last.AddSeconds(1200) + ahead, Said(1200).Value);
+        // A reading that fails for once changes nothing.
+        Read(1201, null);
+        Assert.Equal((last.AddSeconds(1201) + ahead, ValueState.Stale), ((DateTimeOffset)Said(1201).Value!, Said(1201).State));
+
+        // The pilot sets another time on purpose: it is followed, back and ahead, also where the clock then stands.
+        foreach (var hours in new[] { -3, 14 })
+        {
+            Read(1202, last.AddHours(hours));
+            Assert.Equal(last.AddHours(hours), Said(1202).Value);
+            Read(1300, last.AddHours(hours));
+            Assert.Equal(last.AddHours(hours).AddSeconds(98), Said(1300).Value);
+        }
+
+        // The sim closed: the flight goes on having its light, and the value says it is an old one.
+        drive.Session.Handle(new SimClosed(last.AddSeconds(1301)));
+        Assert.Equal(SimState.Off, drive.Session.Snapshot(last.AddSeconds(1301)).Sim.State);
+        Assert.Equal(new ValueView(last.AddHours(14).AddSeconds(5000 - 1202), ValueState.Stale, last.AddSeconds(1300), null), Said(5000));
+    }
+
+    [Fact]
+    public void A_sims_time_never_read_stays_unsaid_and_one_from_a_flight_that_is_over_is_not_kept()
+    {
+        using var never = Started().Using(Changed(t => System.Text.RegularExpressions.Regex.Replace(t, @",""simTimeUtc"":""[^""]+""", ""))).Play(900);
+        never.Session.Handle(new SimClosed(At(901)));
+        Assert.Equal((null, ValueState.Unavailable, "simOff"), (never.Session.Snapshot(At(902)).Values["simTime"].Value, never.Session.Snapshot(At(902)).Values["simTime"].State, never.Session.Snapshot(At(902)).Values["simTime"].Reason));
+
+        using var over = new Flown(Example()).To(3000);
+        var (flight, at) = (over.Snapshot.Flight!, over.Snapshot.Now.AddMinutes(1));
+        over.Session.Handle(new SimClosed(at));
+        Assert.Equal(ValueState.Stale, over.Session.Snapshot(at).Values["simTime"].State);
+        Assert.Equal(CommandResult.Ok, over.Session.Done(flight.Id, at, without: true));
+        Assert.Equal("simOff", over.Session.Snapshot(at).Values["simTime"].Reason);
+    }
+
+    [Fact]
     public void What_a_flight_does_not_give_is_said_to_be_not_read()
     {
         // Risk 7: as from a sim that gives none of the three, or with the gates closed.
