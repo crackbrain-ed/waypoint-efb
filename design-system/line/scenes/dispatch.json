@@ -521,6 +521,53 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -1007,6 +1054,41 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -1493,6 +1575,41 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -2363,6 +2480,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -3503,6 +3668,54 @@
   "list": [
    "The aircraft is between File and Start"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -4652,6 +4865,54 @@
   "list": [
    "The aircraft is between File and Start"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -7853,6 +8114,41 @@
   "list": [
    "The aircraft is between Plan and Start"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -8342,6 +8638,41 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -8945,6 +9276,53 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -10837,6 +11215,53 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -11709,6 +12134,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -12587,6 +13060,53 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -13479,6 +13999,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -15982,6 +16550,54 @@
   "list": [
    "The aircraft is between File and Start"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -17052,6 +17668,41 @@
   "list": [
    "The aircraft is between Start and Off blocks"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -18077,6 +18728,54 @@
   "list": [
    "The aircraft is between File and Start"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -20463,6 +21162,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -22769,6 +23516,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -23870,6 +24665,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -24759,6 +25602,53 @@
   "list": [
    "The aircraft is between Book and Plan"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -25305,6 +26195,41 @@
   "list": [
    "The aircraft is between Book and Plan"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "links": []
+    }
+   ]
+  },
   "around": {
    "sky": {
     "dark": null,
@@ -26176,6 +27101,54 @@
   "list": [
    "The aircraft is between Plan and File"
   ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB",
+     "when": "10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
   "around": {
    "time": "35 min",
    "sky": {

@@ -2,18 +2,20 @@
 // network's list and the globe. The rules are today's (events.ts); here are the words and what is drawn. Every time is real UTC, and an event
 // is held against real times only: now, the planned departure and the planned landing. The sim's own clock is never asked.
 import {
-  airlinePage, airlineState, asksNetwork, current, networkFor, networkPage, readTime, startsWords,
-  type AirlineEvent, type EventsAt, type EventsFlight, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent,
+  airlinePage, airlineState, asksNetwork, current, networkFor, networkPage, passLines, periodWords, readTime, startsWords,
+  type AirlineEvent, type EventsAt, type EventsFlight, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent, type PassLine,
 } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
+import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
-import { knowsWay, shortDate, switchesOf, type ScenarioId } from '../viewModel.ts';
+import { isOnline, knowsWay, shortDate, switchesOf, type ScenarioId } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
+import type { FormLink } from './form.ts';
 import { headOf } from './head.ts';
 import type { InfoOf } from './insights/airports.ts';
 import { unheard } from './sentence.ts';
@@ -107,6 +109,34 @@ export function footEvents(view: EventsView | null, f: EventsFlight | null, airl
     return e ? { name: e.name, when: whenOf(e, view!.now).replace(/^today, /, ''), ...(who && { who }) } : null;
   };
   return { from: one('from'), to: one('to') };
+}
+
+/** The event's own page. Only an address of the web leads out. */
+export const siteOf = ({ link, page, words: said }: PassLine): FormLink[] => {
+  const href = linkOf(link);
+  return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
+};
+/** Today's words of an event as the new pages write them: with commas, and "to" in a period. */
+export const plainly = (text: string): string => text.replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`);
+
+/** `when`: its period, which the foot says too in a wide window. */
+export interface EventNote { text: string; when?: string; links: FormLink[] }
+/** While Dispatch runs: what each event means for the flight, as today's pass says it. The name of one that stands in the foot is not said twice; a phone has no such line there. */
+export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenStage, phone: boolean): EventNote[] {
+  const way = live.start(s)?.scenario, f = flightNow(s, stage);
+  if (!view || !way || !f || stage !== 'prepare' || !ticketShown(s)) return [];
+  const planned = live.departureTime(s)?.value, departs = typeof planned === 'string' && /^\d{4}-\d\d-\d\dT/.test(planned) ? planned : view.now;
+  const inFoot = new Map(phone ? [] : (['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => [e.id, f[end]!] as const)));
+  const notes = (id: string, e: AirlineEvent | NetworkEvent, only: Pick<EventsView, 'network'> & { events: AirlineEvent[] }) => {
+    const one = { ...view, network: only.network, airline: { ...view.airline, events: only.events } }, at = inFoot.get(id), period = ` · ${periodWords(e)}`;
+    return passLines(f.from ?? '', f.to ?? '', departs, one, isOnline(way), new Set()).filter((l) => l.kind !== 'atc').map((l): EventNote => {
+      if (!at || l.kind === 'restriction') return { text: plainly(l.words), links: siteOf(l) };
+      const dated = l.words.endsWith(period), said = (dated ? l.words.slice(0, -period.length) : l.words).replace(` · ${e.name}`, () => (l.kind === 'airline' ? ` at ${at}` : ''));
+      return { text: plainly(said), ...(dated && { when: plainly(period.slice(' · '.length)) }), links: siteOf(l) };
+    });
+  };
+  // One that is over by now is not told, whatever the plan says.
+  return [...current(read.airline(view), view.now).flatMap((e) => notes(`a${e.id}`, e, { events: [e], network: [] })), ...read.network(view).flatMap((e) => notes(`n${e.id}`, e, { events: [], network: [e] }))];
 }
 
 /** The airports that are the pilot's: those the airline serves, and those of this flight. */

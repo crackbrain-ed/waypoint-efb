@@ -1,12 +1,12 @@
 // Fly without its looks: which scenario is chosen, what each one holds, what is missing and what Dispatch posts.
 // StartScreen.tsx draws it; another layout can be put in its place without touching this file.
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { matching, ordered, sameRow } from './airlineRows.ts';
 import { airportNames } from './airports.ts';
 import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './components/NavRail.tsx';
-import { firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
+import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
 import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';
 import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
@@ -326,7 +326,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
 
   // Events: the airline's own and VATSIM's, matched against the airports the airline serves.
-  const reading = useEventsReads(listCalls, snapshot.lists?.version), { view: events, refuse, readAirline: readEvents } = reading;
+  const reading = useEventsReads(listCalls, snapshot.lists?.version), { view: told, refuse, readAirline: readEvents } = reading;
+  // One that is over by now marks nothing, whatever the airline's page still lists.
+  const events = useMemo(() => told && { ...told, airline: { ...told.airline, events: current(told.airline.events, told.now) } }, [told]);
   const [eventFilter, setEventFilter] = useState<EventFilter | null>(null);
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   const [eventsOpen, setEventsOpen] = useState(false);

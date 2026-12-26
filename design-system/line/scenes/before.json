@@ -7385,6 +7385,35 @@
      "explain": "Decides who books and where the plan comes from."
     },
     {
+     "first": {
+      "label": "First",
+      "ways": [
+       {
+        "id": "focus",
+        "text": "Focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "events",
+        "text": "Events",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "both",
+        "text": "Event + focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "now",
+        "text": "Events now",
+        "on": true,
+        "press": "fly.events.first"
+       }
+      ]
+     },
      "id": "flight",
      "label": "Flight",
      "press": "fly.lists.aircraft",
@@ -7393,36 +7422,48 @@
      "placeholder": "Choose",
      "options": [
       {
-       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
-       "text": "XAMPLE1",
-       "group": "Today",
-       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
-       "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
-      },
-      {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
        "text": "XAMPLE3",
-       "group": "Today",
+       "group": "Events now",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 nm, 0:48 h",
+       "marks": [
+        "VATSIM event, Example Evening, 09:00 to 12:00Z"
+       ]
+      },
+      {
+       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+       "text": "XAMPLE1",
+       "group": "Your other flights",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "10:03Z, 190 nm, 0:40 h",
+       "marks": [
+        "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
        "text": "XAMPLE5",
-       "group": "Today",
+       "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 nm, 0:57 h",
+       "marks": [
+        "Tour, Example Summer Tour, 8 Jun to 31 Jul"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
        "text": "XAMPLE7",
-       "group": "Other days",
+       "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 nm, 0:57 h",
+       "marks": [
+        "Tour, Example Summer Tour, 8 Jun to 31 Jul"
+       ]
       }
      ],
      "search": "Airport or callsign",
@@ -10027,6 +10068,23 @@
      "explain": "Decides who books and where the plan comes from."
     },
     {
+     "first": {
+      "label": "First",
+      "ways": [
+       {
+        "id": "focus",
+        "text": "Focus",
+        "on": false,
+        "press": "fly.events.first"
+       },
+       {
+        "id": "now",
+        "text": "Events now",
+        "on": false,
+        "press": "fly.events.first"
+       }
+      ]
+     },
      "id": "flight",
      "label": "Flight",
      "press": "fly.lists.aircraft",
@@ -10040,7 +10098,10 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h, Focus +50"
+       "note": "10:03Z, 190 nm, 0:40 h",
+       "marks": [
+        "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
+       ]
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -10048,7 +10109,10 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h, VATSIM event"
+       "note": "11:20Z, 240 nm, 0:48 h",
+       "marks": [
+        "VATSIM event, Example Evening, 09:00 to 12:00Z"
+       ]
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",

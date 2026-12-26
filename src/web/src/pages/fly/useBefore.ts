@@ -2,6 +2,7 @@
 // today; the presses go out by wire/actions.ts. Here is only which choice of a box is which of its calls.
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
+import type { EventFilter } from '../../events.ts';
 import { PlacesContext } from '../../components/NavRail.tsx';
 import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime, routeIn, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
@@ -192,6 +193,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
   };
   return {
+    /** Over the flights: pressed again it is off. */
+    first: (id: string) => (id === 'airport' ? fly.setEventAirport(null) : fly.setEventFilter(fly.eventFilter === id ? null : id as EventFilter)),
     form, fly, checks, apps, looking, names, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
     typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
     press: ({ press: id, args = {} }: FormLink) => { if (!fly.busy || id === 'fly.recent.all') presses[id]?.(args); },

@@ -22,7 +22,7 @@ const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
 const { footOf } = await source('/src/stage/foot.ts') as typeof import('../../stage/foot.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
-const { airlineName, flightNow, footEvents } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
+const { airlineName, eventNotes, flightNow, footEvents } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
 const { write } = await source('/src/wire/keep.ts') as typeof import('../../wire/keep.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
@@ -39,6 +39,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   const ordered = <B extends { kind: string }>(own: B[]) => [...own.filter((b) => b.kind !== 'link'), ...opens, ...own.filter((b) => b.kind === 'link')];
   // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined });
+  const notes = (phone: boolean) => eventNotes(s, eventsOf(scene, s), m.stage, phone).map(({ links, ...n }) => ({ ...n, links: links.map(({ press, text, name }) => ({ press, text, name })) }));
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
@@ -54,6 +55,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map((w) => ({ ...goes(w), icon: w.icon, outside: w.opens ?? undefined, ...(w.why && { note: w.why, disabled: true }) })),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    ...(notes(false).length > 0 && { notes: { wide: notes(false), phone: notes(true) } }),
     around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
   }, (key, value) => (key === 'ofp' && value ? '#' : value)));
 }

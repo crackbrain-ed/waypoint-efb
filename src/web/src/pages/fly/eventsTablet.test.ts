@@ -6,6 +6,9 @@ process.env.WAYPOINT_PAGE = 'tablet';
 const { act, close, document } = await import('../../testing/dom.ts');
 const { tick } = await import('../../testing/line.ts');
 const { eventsViews } = await import('../../testing/eventsViews.ts');
+const { eventsView, own } = await import('../../testing/eventsViews.ts');
+const { openLine } = await import('../../testing/line.ts');
+const { load } = await import('../../testing/snapshots.ts');
 const { openEvents } = await import('../../testing/openEvents.ts');
 
 after(close);
@@ -44,5 +47,19 @@ test("the tablet: an event's page and the sign-in open on the PC, once the quest
       assert.equal(p.posts().length > was && !dialog(), true, press);
     }
     assert.ok(p.posts().some((url) => /sign-in/.test(url)) && p.posts().some((url) => /pages|open/.test(url)), p.posts().join());
+  } finally { p.end(); }
+});
+
+test("the tablet: while Dispatch runs an event's page is a press that asks first, and opens it on the PC by its name", async () => {
+  const s = load('vatsim-file-working'), start = s.flight!.start! as { to: string };
+  const p = await openLine(s, { lock: { here: 'device' }, lists: { view: () => new Promise(() => {}), profiles: () => new Promise(() => {}), events: async () => eventsView({ now: s.now, network: [], airline: { events: [own('e9', 'Example Bonus Field', { airports: [start.to], start: '2026-01-01T00:00:00Z', end: '2026-12-31T00:00:00Z' })] } }) } });
+  try {
+    await tick();
+    assert.equal(p.page.all('.wl-app-shell__notes a').length, 0);
+    p.page.click(p.page.find('.wl-app-shell__notes [data-press="evt.site"]'));
+    await tick();
+    assert.deepEqual([p.sent.length, !!dialog()], [0, true]);
+    await answer([...dialog()!.querySelectorAll('.wl-dialog__actions button')].findIndex((b) => b.textContent !== 'Not now'));
+    assert.deepEqual(p.sent.map((x) => [x.url, x.body]), [['/api/pc/open', { name: 'airline-event', id: 'e9' }]]);
   } finally { p.end(); }
 });
