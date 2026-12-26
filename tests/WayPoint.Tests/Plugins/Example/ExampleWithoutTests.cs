@@ -135,8 +135,7 @@ public sealed class ExampleWithoutTests
         if (listed)
         {
             flown.Lists = await Ready("/api/airline/lists", "The airline's one flight", l => (string?)l["at"] == "ready" && l["flights"]!.AsArray().Count == 1);
-            // The events are read by themselves after the flights, and are waited for here: aircraft that can't be read, asked for before
-            // that, take the reading of the events with them ("unreadable", and not asked again), as in 1.0.12.
+            // The events are read by themselves after the flights, and are waited for here. Aircraft asked for before that: EventsLostTests.
             flown.Events = await Ready("/api/events", "The airline's one event", e => (string?)e["airline"]!["at"] == "ready" && e["airline"]!["events"]!.AsArray().Count == 1);
             var row = flown.Lists["flights"]![0]!;
             await run.Post("/api/airline/aircraft", new { to = "XEXB", flight = (string?)row["callsign"], callsign = (string?)row["callsign"], departs = (string?)row["departs"], version = (string?)flown.Lists["version"] });
