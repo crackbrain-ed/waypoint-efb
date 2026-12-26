@@ -15,7 +15,7 @@ import { isOnline, knowsWay, switchesOf, type ScenarioId } from '../viewModel.ts
 import { formatTime, shortDate } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
-import type { FormLink } from './form.ts';
+import type { FormLine, FormLink } from './form.ts';
 import { headOf } from './head.ts';
 import type { InfoOf } from './insights/airports.ts';
 import { unheard } from './sentence.ts';
@@ -143,12 +143,16 @@ export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenSt
 const mine = (served: ReadonlySet<string>, f: EventsFlight | null): Set<string> => new Set([...served, ...[f?.from, f?.to].filter((c): c is string => !!c)]);
 const isOn = (e: { start: string | null; end: string | null }, now: string) => startsWords(e, now) === 'on now';
 
-/** "Event at XEXB, 2 more", "3 events", and "Events" where no flight is chosen or none is on. */
-export function linkWords(view: EventsView | null, served: ReadonlySet<string>, f: EventsFlight | null): string {
+/** The lines of a form that say an event, without who controls. */
+export const eventTexts = (lines: readonly FormLine[]): string[] => lines.filter((l) => l.key.startsWith('event-') && !l.atc).map((l) => l.text);
+
+/** "Event at XEXB, 2 more", "3 events", and "Events" where no flight is chosen or none is on. `lines`: what stands of the events beside it already, and then it says only how many more there are. */
+export function linkWords(view: EventsView | null, served: ReadonlySet<string>, f: EventsFlight | null, lines: readonly string[] = []): string {
   if (!view || !f) return 'Events';
   const to = countsFor(view, 'to', f), from = countsFor(view, 'from', f), at = to.length ? f.to : from.length ? f.from : null;
   const on = [...read.airline(view).map(ofAirline), ...networkFor(view, mine(served, f), false).map(ofNetwork)].filter((e) => isOn(e, view.now));
-  const all = new Set([...to, ...from, ...on].map((e) => e.id)).size;
+  const every = new Map([...to, ...from, ...on].map((e) => [e.id, plainly(e.name)])), all = every.size, more = [...every.values()].filter((name) => !lines.some((l) => `${l},`.includes(`, ${name},`))).length;
+  if (more < all) return more ? `Events, ${more} more` : 'Events';
   if (at) return all > 1 ? `Event at ${at}, ${all - 1} more` : `Event at ${at}`;
   return all ? plural(all, 'event') : 'Events';
 }

@@ -3,7 +3,7 @@
 import { useContext, useMemo, type ReactNode } from 'react';
 import { useAirport } from '../../airports.ts';
 import type { FormBox, FormLine, FormLink } from '../../stage/form.ts';
-import { linkWords } from '../../stage/events.ts';
+import { eventTexts, linkWords } from '../../stage/events.ts';
 import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
 import { useTools } from '../../tools.ts';
@@ -76,6 +76,8 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title!} />} />, { recent } = held;
   const across = useContext(StartContext)?.events, toEvents = (airport: string | null) => { if (!fly.busy) across?.open(flight, airport); }, its = form.case, small = underStop(steps, phone, sentence?.text);
+  // The event at an airport of the flight has a line of its own: the link to the page does not say it again.
+  const eventsLink = linkWords(fly.events, fly.served, flight, eventTexts(form.lines));
   // Who controls stands under the network where that is the fifth in the boxes' row.
   const beside = (!!nets && form.boxes.length === BESIDE) || undefined, atc = form.lines.filter((l) => l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />);
   return (
@@ -97,9 +99,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: <>
             <div className="wl-page-before__under" data-beside={beside}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : eventsLink} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
               {/* On a phone it stands beside the link to a plan, so that Dispatch is in the first screen. */}
-              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{linkWords(fly.events, fly.served, flight)}</Button></span></div>}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{eventsLink}</Button></span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
               {form.lines.filter((l) => !l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
               {!beside && atc}

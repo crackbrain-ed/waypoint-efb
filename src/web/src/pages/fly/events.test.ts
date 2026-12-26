@@ -26,14 +26,14 @@ test('the link says what counts, opens the page on a phone too, and the way back
   for (const phone of [false, true]) {
     media.phone = phone;
     const p = await openEvents(eventsViews.full(), { opened: false });
-    assert.deepEqual(texts(p, '[data-press="evt.open"]:not(.wl-event-line)'), ['Event at XEXB, 2 more']);
-    await p.press('evt.open', 'Event at');
+    assert.deepEqual(texts(p, '[data-press="evt.open"]:not(.wl-event-line)'), ['Events, 1 more']);
+    await p.press('evt.open', 'Events, 1 more');
     assert.deepEqual([texts(p, 'h1'), search()], [['Events'], '?p=events']);
     assert.equal(p.page.find('.wl-nav-rail__place[aria-current]').textContent, 'Fly');
     await p.press('evt.back');
     assert.equal(search(), '');
     // On a phone the link is on the line under it.
-    assert.match(texts(p, '.wl-page-before__set, [data-v="evt.link"]').join(' '), /^Set by Example Air: .*Event at XEXB, 2 more$/);
+    assert.match(texts(p, '.wl-page-before__set, [data-v="evt.link"]').join(' '), /^Set by Example Air: .*Events, 1 more$/);
     assert.equal(p.page.all('[data-press="fly.dispatch"]').length, 1);
     p.end();
   }
@@ -53,7 +53,7 @@ test('risk 7: the foot has the line of each airport above its name on a wide pag
   assert.equal(search(), '?p=events&key=XEXA');
   // The link names none, so the page chooses the arrival again.
   await p.press('evt.back');
-  await p.press('evt.open', 'Event at');
+  await p.press('evt.open', 'Events, 1 more');
   assert.match(p.main(), /XEXB: Example Morning/);
   p.end();
   // During a flight as well.
