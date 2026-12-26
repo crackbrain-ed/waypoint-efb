@@ -4989,7 +4989,7 @@
      },
      "search": "Airport",
      "airports": true,
-     "empty": "Type the airport.",
+     "empty": "",
      "explain": "Where you flew before from XEXA, or any airport you type.",
      "options": [
       {
@@ -8781,7 +8781,7 @@
      },
      "search": "Airport",
      "airports": true,
-     "empty": "Type the airport.",
+     "empty": "",
      "explain": "Where you flew before from XEXA, or any airport you type.",
      "options": [
       {
@@ -9756,7 +9756,7 @@
      "placeholder": "Anywhere",
      "search": "Airport",
      "airports": true,
-     "empty": "Type the airport.",
+     "empty": "",
      "explain": "Where you flew before from XEXA, or any airport you type.",
      "options": [
       {

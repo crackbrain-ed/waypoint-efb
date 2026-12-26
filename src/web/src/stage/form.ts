@@ -292,8 +292,8 @@ function toBox({ s, fly: f, place, far }: FormTold): FormBox {
   const marks = (r: FlownRoute) => marksOf(rowBadges(r.from, r.to, live.now(s), f.events, f.online, f.served));
   const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} nm`, hoursWords(blockMinutes)); };
   return {
-    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.',
-    // With nothing listed this is the reason, so it is no tip.
+    ...base, value, search: 'Airport', airports: true, empty: '',
+    // With nothing listed this is the reason, so it is no tip, and the list does not say it again.
     explain: here.length ? tip(s, `Where you flew before from ${f.from}, or any airport you type.`) : 'Type the airport, by its code, name or city.',
     options: [
       ...(free && f.to ? [{ id: '', text: 'Anywhere', second: 'no airport is set' }] : []),

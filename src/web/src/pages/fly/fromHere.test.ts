@@ -5,7 +5,7 @@ import { after, afterEach, test } from 'node:test';
 import { airlineLists, before, beforeViews, type BeforeView } from '../../testing/beforeViews.ts';
 import { close, document } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
-import { openBefore as opened } from '../../testing/openBefore.ts';
+import { openBefore as opened, write } from '../../testing/openBefore.ts';
 
 after(close);
 type Open = Awaited<ReturnType<typeof opened>>;
@@ -30,7 +30,7 @@ async function toList(view: BeforeView) {
   b.end();
   return said;
 }
-const NONE = { rows: [], explain: TYPE, state: 'Type the airport.', groups: '', ideas: 0 };
+const NONE = { rows: [], explain: TYPE, state: '', groups: '', ideas: 0 };
 
 test('the case of the owner: the only route flown ends where the pilot landed last, so To lists nothing and asks for the airport', async () => {
   for (const way of ['justFly', 'simbriefVatsim'] as const) {
@@ -38,6 +38,22 @@ test('the case of the owner: the only route flown ends where the pilot landed la
     assert.deepEqual(await toList(view()), NONE, way);
     // It is why nothing is listed, so "Show tips" does not take it away.
     assert.deepEqual(await toList(noTips(view())), NONE, way);
+  }
+});
+
+test('with no route from here it is said once to type the airport, and a search that finds nothing says so', async () => {
+  for (const way of ['justFly', 'simbriefVatsim'] as const) for (const tips of [true, false]) {
+    const view = before(way, null, { flown: [route('XEXD', 'XEXA')] }), b = await openBefore({ ...(tips ? view : noTips(view)), open: 'fly.pick.to' }), panel = () => text('.wl-select-box__panel');
+    assert.equal(panel().split('Type the airport').length, 2, way);
+    write(document.querySelector<HTMLInputElement>('.wl-select-box__typed')!, 'QQQQ');
+    await new Promise((ok) => setTimeout(ok, 250));
+    await steady();
+    const find = b.sent.find((x) => /airports/.test(x.url));
+    if (find) await find.answer([]);
+    await steady();
+    assert.equal(text('.wl-select-box__state'), 'Nothing fits.', way);
+    assert.equal(b.options().length, 0);
+    b.end();
   }
 });
 
