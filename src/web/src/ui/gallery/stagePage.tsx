@@ -13,6 +13,7 @@ import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
+import { useLowPhone } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
@@ -126,10 +127,10 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
-  // With several questions it stands on a phone where one press stands alone, the last of them first, else under the last question.
-  const lone = questions?.map((q) => q.presses.length).lastIndexOf(1) ?? -1, within = phone && questions && stop ? (lone < 0 ? questions.length - 1 : lone) : -1;
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
+  // On a low phone it stands with several questions at the other end of the first row that has one press alone, which is not the filled one.
+  const shared = useLowPhone() && stop ? questions?.findIndex((q) => q.presses.length === 1 && q.presses[0].kind !== 'filled') ?? -1 : -1;
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
   return (
     <div className="wl-root" data-act={act}>
@@ -138,12 +139,12 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
         header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === within ? [...q.presses, stop!] : q.presses).map(pressed) })),
+          sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === shared ? [...q.presses, stop!] : q.presses).map(pressed), apart: i === shared })),
           tight: !!steps?.wide || !!questions || (phone && isAnswer(buttons[1])),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
+          actions: (buttons.length > 0 || (stop && shared < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && shared < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.asks)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),

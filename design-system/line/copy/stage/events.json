@@ -2,6 +2,7 @@
   "until {day}",
   "Events",
   "Event at {airport}, {n} more",
+  "Events, {n} more",
   "Event at {airport}",
   "Fly",
   "On your way:",

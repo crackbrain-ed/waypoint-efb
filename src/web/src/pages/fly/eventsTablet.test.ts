@@ -21,7 +21,7 @@ test("the tablet: each event's name opens the page that today's panel opens, on 
     assert.equal(p.page.all('a[href^="http"]').length, 0, 'its browser follows no link');
     const press = async (names: string[]) => { for (const name of names) { const at = p.page.all('[data-press="evt.site"]').find((e) => (e.getAttribute('aria-label') ?? e.textContent!).includes(name)); assert.ok(at, name); p.page.click(at); await tick(); await answer([...dialog()!.querySelectorAll('.wl-dialog__actions button')].findIndex((b) => b.textContent !== 'Not now')); await p.sent.at(-1)!.answer({}, 202); await tick(); } };
     await press(['Example Summer Tour', 'Example Morning']);
-    await p.press('evt.open', 'Event at');
+    await p.press('evt.open', 'Events, 1 more');
     await press(['Example Bonus Field', 'Example Summer Tour', 'Example Morning']);
     // By its name, as the PC opens it: never by an address.
     const page = (name: string, id: string) => ['/api/pc/open', { name, id }], tour = page('airline-event', 'e2'), morning = page('vatsim-event', '7');

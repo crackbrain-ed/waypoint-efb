@@ -14,5 +14,7 @@
   .wl-button--wide { width: 100%; }
   .wl-button:disabled { border: var(--wl-size-hair) solid var(--wl-color-edge); background: none; color: var(--wl-color-muted); }
   .wl-button--link:disabled { border: 0; }
+  /* Its press is over: the place stays, and nothing is seen or pressed there. */
+  .wl-button[data-gone="true"] { visibility: hidden; }
   .wl-button[aria-busy="true"] { border-color: var(--wl-color-accent); color: var(--wl-color-text); }
 }

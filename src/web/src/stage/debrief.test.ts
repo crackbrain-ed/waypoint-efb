@@ -21,7 +21,7 @@ const asks = (s: Snapshot, id: PlanAsk['id']) => s.flight!.asks!.find((a) => a.i
 const with_ = (name: Name, change: (s: Snapshot) => void) => { const s = load(name); change(s); return s; };
 
 test('risk 1: every state of the report has its own words and steps', () => {
-  const said = (name: Name) => { const t = top(name); return [t.sentence?.tone, t.act, steps(t)]; };
+  const said = (name: Name) => { const t = top(name); return [(t.sentence ?? t.questions![0].sentence).tone, t.act, steps(t)]; };
   assert.deepEqual(said('pegasus-complete-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: work', 'Submit: toCome', 'Report sent: toCome']]);
   assert.deepEqual(said('pegasus-submit-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: done', 'Submit: work', 'Report sent: toCome']]);
   // Nothing says which of the two presses it is once the countdown is over, so the step names neither.
@@ -29,7 +29,7 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.deepEqual(said('pegasus-send'), ['turn', 'act.report', ['Press in Pegasus: turn', 'Report sent: toCome']]);
   assert.deepEqual(said('pegasus-cant-tell'), ['caution', 'act.report', ['Press in Pegasus: stopped', 'Report sent: toCome']]);
   assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
-  assert.match(top('pegasus-submit-countdown').sentence!.text, /^Sending your report in Pegasus in \d+ s\.$/);
+  assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
 });
 
 test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the core', () => {
@@ -52,11 +52,11 @@ const asked = (t: ReturnType<typeof top>) => t.questions?.map((q) => [q.key, ...
 
 test('risk 5: the press that stops a countdown stands there while it counts, with its round, and also while the question is asked', () => {
   const s = load('pegasus-submit-countdown'), count = live.trackerCountdown(s)!, alone = top(s), both = top(s, { asked: true });
-  assert.equal(alone.questions, null);
+  assert.deepEqual([asked(alone), alone.sentence, presses(alone)], [[['report', 'quiet deb.leave']], null, ['deb.done', 'deb.flyOn']], 'beside its sentence, and nowhere else');
   assert.deepEqual(asked(both), [['report', 'quiet deb.leave'], ['question', both.questions![1].presses[0].press === 'deb.reportSend' ? 'filled deb.reportSend' : 'filled fly.openTracker', 'link deb.done']]);
   assert.deepEqual(presses(both), [], 'the page has no second filled button, and Fly on waits for the answer');
   assert.match(both.questions![1].sentence.text, /is not sent yet\.$/);
-  for (const leave of [alone.buttons.link!, both.questions![0].presses[0]]) {
+  for (const leave of [alone.questions![0].presses[0], both.questions![0].presses[0]]) {
     assert.deepEqual([leave.press, leave.args, leave.disabled], ['deb.leave', { flight: count.flightId, round: count.round }, false]);
   }
   assert.ok(!presses(top('pegasus-send')).includes('deb.leave'));
@@ -88,9 +88,9 @@ test('that the flight is not saved comes first, and no press goes for it', () =>
   assert.deepEqual([t.sentence!.tone, t.sentence!.text], ['failed', "wayPoint can't save the flight."]);
   assert.deepEqual(presses(t), presses(plain));
   for (const [name, first] of [['counting', 'report'], ['your turn', 'rest'], ['disconnecting', 'disconnect']] as const) {
-    const was = top(debriefViews[name]().told), now = top(broken(debriefViews[name]().told));
+    const was = top(debriefViews[name]().told), each = (of: typeof was) => [...presses(of), ...(of.questions ?? []).flatMap((q) => q.presses.map((p) => p.press))].sort(), now = top(broken(debriefViews[name]().told));
     assert.deepEqual(now.questions!.map((q) => q.key), ['trouble', first], name);
-    assert.deepEqual([...presses(now), ...now.questions!.flatMap((q) => q.presses.map((p) => p.press))].sort(), presses(was).sort(), name);
+    assert.deepEqual(each(now), each(was), name);
   }
   const off = broken(load('vatsim-disconnect'));
   off.flight!.disconnectsOnNext = true;
@@ -119,9 +119,9 @@ test('without a recorded landing the list with the flight has its way in on the 
 });
 
 test('the disconnect counts with Stop, and says so when it is done', () => {
-  const counts = debriefViews.disconnecting(), t = top(counts.told);
-  assert.match(t.sentence!.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
-  assert.deepEqual([t.act, t.buttons.link!.press, (t.buttons.link!.args as { round: number }).round], ['act.disconnect', 'dis.stop', 3]);
+  const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
+  assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
+  assert.deepEqual([t.act, t.questions!.length, stop.press, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 3, null]);
   assert.deepEqual(steps(t), ['Report sent: done', 'Disconnecting XAMPLE1: work', 'Off VATSIM: toCome']);
   const done = top(debriefViews.done().told);
   assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);
