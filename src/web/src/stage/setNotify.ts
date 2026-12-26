@@ -3,9 +3,9 @@ import type { SetupView, Snapshot } from '../state.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { say } from '../wire/names.ts';
 import { setup } from '../wire/select.ts';
-import { orUnread, switchRow, type SettingRow } from './settings.ts';
+import { orUnread, pcRow, switchRow, type SettingRow, type Where } from './settings.ts';
 
-type Kind = keyof SetupView['notifications'];
+type Kind = Exclude<keyof SetupView['notifications'], 'sound'>;
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
 const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
   needsYou: ['wayPoint needs you', 'Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.'],
@@ -26,6 +26,11 @@ const row = (view: SetupView, which: Kind, [label, note]: [string, string]): Set
   key: `notify-${which}`, label: say(label), note: say(note), on: setup.notifications(view)?.[which] ?? true, press: 'set.notify', args: { which },
 });
 
+/** Windows' sound with all of them. The PC makes it, so only the PC changes it. */
+const SOUND = { key: 'notify-sound', label: 'Sound' };
+const soundRow = (view: SetupView, where: Where): SettingRow => (where === 'tablet' ? pcRow(SOUND.key, SOUND.label)
+  : switchRow({ ...SOUND, note: "Off: notifications come without Windows' sound.", on: setup.notifications(view)?.sound ?? true, press: 'set.notify.sound', mayPress: where === 'pc' }));
+
 export const SAMPLES = 'notify-samples';
 const sample = (title: string, body: string, when: string, ...buttons: string[]) => ({ app: 'wayPoint', title: say(title), body: say(body), when, buttons, label: `Windows notification: ${say(title)}. ${say(body)}` });
 const samples = () => [
@@ -36,10 +41,10 @@ const samples = () => [
 ];
 
 export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
-export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>): Notices {
+export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>, where: Where): Notices {
   const opens = open.has(SAMPLES);
   return {
-    rows: orUnread(s, noteSettings.map(({ key }) => row(view, key, first[key]))),
+    rows: orUnread(s, [...noteSettings.map(({ key }) => row(view, key, first[key])), soundRow(view, where)]),
     flight: [
       ...orUnread(s, [
         ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),

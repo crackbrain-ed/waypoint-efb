@@ -311,6 +311,38 @@ public class ToastTests
         Assert.All(xml.Descendants("action"), a => Assert.Equal("foreground", a.Attribute("activationType")!.Value));
     }
 
+    /// <summary>C1-R2: a controller's words can't break out of the text, with the silent part beside them or without.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Silence_is_one_audio_element_whatever_the_title_holds(bool silent)
+    {
+        const string Markup = "</text><audio silent=\"false\" src='x'/> & \" ' <![CDATA[ ]]> <!-- <toast>";
+        var toast = new Toast("t", ToastKind.AtcMessage, Markup, Markup, [new(Markup, "open")]) { Silent = silent };
+        var xml = System.Xml.Linq.XDocument.Parse(WindowsToasts.Xml(toast));
+        Assert.Equal([Markup, Markup], xml.Descendants("text").Select(t => t.Value));
+        Assert.Equal(Markup, xml.Descendants("action").Single().Attribute("content")!.Value);
+        if (!silent) Assert.Empty(xml.Descendants("audio"));
+        else
+        {
+            var audio = Assert.Single(xml.Descendants("audio"));
+            Assert.Equal((xml.Root, "silent=\"true\""), (audio.Parent, Assert.Single(audio.Attributes()).ToString()));
+        }
+    }
+
+    /// <summary>C1.4: "Sound" is read with each notification, and takes none away.</summary>
+    [Fact]
+    public async Task With_the_sound_off_every_notification_is_sent_silent()
+    {
+        var (sent, sound) = (new FakeToasts(), false);
+        await using var service = new ToastService(new SnapshotHub(), () => AllOn with { Sound = sound }, () => false, () => false, _ => { }, (_, _) => Task.CompletedTask, _ => { }) { Sender = sent };
+        service.Look(Quiet());
+        service.Look(Counting(4, 10));
+        sound = true;
+        service.Look(Done());
+        Assert.Equal([(ToastKind.Countdown, true), (ToastKind.FlightDone, false)], sent.Shown.Select(t => (t.Kind, t.Silent)));
+    }
+
     /// <summary>The start's own case: wayPoint's window waits behind the splash, unseen, and has even been given the focus.</summary>
     [Fact]
     public async Task While_the_splash_stands_a_notification_is_sent_and_nobody_watches()

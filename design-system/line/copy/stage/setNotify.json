@@ -29,6 +29,8 @@
   "Restart wayPoint to update. Your flights and settings stay.",
   "Wrong altimeter setting",
   "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+  "Sound",
+  "Off: notifications come without Windows' sound.",
   "How they look in Windows",
   "Show",
   "{press}: How they look in Windows"

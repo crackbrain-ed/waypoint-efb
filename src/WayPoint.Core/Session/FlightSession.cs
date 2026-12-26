@@ -356,6 +356,12 @@ public sealed partial class FlightSession
     public bool CanStart => !(_flight is { Status: FlightStatus.Interrupted }
         || (_flight is { Status: FlightStatus.Open } open && (open.Start is not null || open.Active)));
 
+    /// <summary>
+    /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not done yet, or the client is
+    /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
+    /// </summary>
+    public bool FlightUnderWay => !CanStart || (_flight is { Status: FlightStatus.Completed } flight && flight.Id != _doneId) || _flownOff is not null;
+
     public CommandResult Start(StartRequest request, DateTimeOffset now)
     {
         if (request.Scenario is not { } scenario || !Scenarios.Has(scenario)) return CommandResult.UnknownScenario;

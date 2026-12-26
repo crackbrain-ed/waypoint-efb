@@ -41,9 +41,10 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     {
         try
         {
-            foreach (var change in _rules.Look(snapshot, settings(), inFront(), locked()))
+            var allowed = settings();
+            foreach (var change in _rules.Look(snapshot, allowed, inFront(), locked()))
             {
-                if (change is ToastChange.Show show) Sender.Show(show.Toast);
+                if (change is ToastChange.Show show) Sender.Show(show.Toast with { Silent = !allowed.Sound });
                 else if (change is ToastChange.Hide hide) Sender.Hide(hide.Tag);
             }
         }

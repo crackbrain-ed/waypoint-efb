@@ -179,6 +179,7 @@ wayPoint's page in a WebView2 window with a bar of its own in the page's colours
 
 - **Bar.** Drag it to move and snap, double click it to maximise, resize at every edge. **Minimise**, **Full screen** and **Close** are on it.
 - **Close** (also Alt+F4) only hides the window; wayPoint goes on tracking. A balloon says so the first time. **Exit** in the tray ends it.
+- **Close to the tray** (**Settings**, **Window**, on at first). Off: closing the window ends wayPoint, unless a flight is open, interrupted or completed and not done yet, or a job at the airline or the network is at work or waits. Then the window hides and a balloon says why, once a run. In `settings.json` it is `closeToTray`.
 - **Full screen.** The button or F11; F11 or Esc leaves it (Esc also closes an open sheet on the page).
 - **Sizes.** The page is 1280x800 at first and never below 1024x768, at 100 % scale; a smaller screen gets a window of its work area. Place, size, maximised and full screen are remembered in `window.json` in the data folder. A window whose screen is gone opens on the main screen, not in full screen. One whose screen goes while wayPoint runs is brought to the main screen at Open or on leaving full screen; a sign-in window when it is next shown.
 - **Touch.** Controls grow to touch size after a touch and shrink again after a mouse click.

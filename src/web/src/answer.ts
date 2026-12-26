@@ -172,7 +172,9 @@ export type SetupPost =
   | ['vatsim/window', { on: boolean }]
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
-  | ['window', { on: boolean } | { keepAwake: boolean }]
+  | ['window', { on: boolean } | { keepAwake: boolean } | { closeToTray: boolean }]
+  /** Windows' sound with the notifications. */
+  | ['notifications/sound', { on: boolean }]
   /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
   | ['name', { name: string }]
   | ['charts', { on: boolean }]

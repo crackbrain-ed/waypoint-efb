@@ -607,7 +607,7 @@ export interface SetupView extends SetupBrief {
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
-    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean };
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -628,8 +628,8 @@ export interface SetupView extends SetupBrief {
   starting: { on: boolean; tools: { id: string; start: boolean }[] };
   /** "wayPoint handles Pegasus". `asks`: the buttons it doesn't know yet, so it asks the pilot for those. */
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
-  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". */
-  window: { onTop: boolean; keepAwake: boolean };
+  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. */
+  window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean };
   /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
   callMe?: string | null;
   /** "Your apps". */

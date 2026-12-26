@@ -17,8 +17,8 @@ public sealed class PinnedSetupTests
     [Fact]
     public async Task Everything_off() => await Check("setup-off", PinnedRun.Everything with
     {
-        StartTools = false, CloseTools = false, BriefFigures = false, ChartsButton = false, KeepAwake = false,
-        Notifications = new(false, false, false, false, false, false, false, false, false),
+        StartTools = false, CloseTools = false, BriefFigures = false, ChartsButton = false, KeepAwake = false, CloseToTray = false,
+        Notifications = new(false, false, false, false, false, false, false, false, false, Sound: false),
     }, _ => Task.CompletedTask);
 
     [Fact]

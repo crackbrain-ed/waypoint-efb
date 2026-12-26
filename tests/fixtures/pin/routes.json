@@ -105,6 +105,7 @@
   "POST /api/setup/fr24/usage",
   "POST /api/setup/name (this PC only)",
   "POST /api/setup/notifications",
+  "POST /api/setup/notifications/sound (this PC only)",
   "POST /api/setup/pegasus",
   "POST /api/setup/pegasus/submit",
   "POST /api/setup/scenarios",

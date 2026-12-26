@@ -17,6 +17,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
 {
     /// <summary>What a press on the notification itself does.</summary>
     public string Launch => Buttons.LastOrDefault()?.Action ?? ToastPress.OpenAction;
+    /// <summary>Shown without Windows' sound.</summary>
+    public bool Silent { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }

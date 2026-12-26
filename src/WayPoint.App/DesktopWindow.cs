@@ -74,7 +74,7 @@ public sealed class DesktopWindow : IDisposable
     private CoreWebView2? _core;
     private ulong? _first;
     private bool _firstDone;
-    private bool _inTray, _toldTray, _toldFailure;
+    private bool _inTray, _toldTray, _toldFailure, _toldWork;
     private Drawn _look = new(null, false);
     /// <summary>The window is made, and stays unseen while the splash stands.</summary>
     private volatile bool _cloaked;
@@ -100,6 +100,15 @@ public sealed class DesktopWindow : IDisposable
 
     /// <summary>Hears the moments of the first window's start, for the log.</summary>
     internal StartMoments? Moments { get; init; }
+
+    /// <summary>"Close to the tray". Off: closing the window ends wayPoint, unless something is under way.</summary>
+    internal Func<bool> ToTray { get; init; } = () => true;
+
+    /// <summary>Whether the end of wayPoint would cut a flight or a job of its own.</summary>
+    internal Func<Task<bool>> UnderWay { get; init; } = () => Task.FromResult(true);
+
+    /// <summary>Ends wayPoint, as the tray's Exit does.</summary>
+    internal Action Exit { get; init; } = () => { };
 
     /// <summary>Whether the window is on the screen: visible, not cloaked and not minimised. Any thread may ask.</summary>
     public bool OnScreen => _onScreen;
@@ -196,7 +205,7 @@ public sealed class DesktopWindow : IDisposable
         form.Place(placed);
         form.FormClosing += (_, e) =>
         {
-            // The program's end is never cancelled. Every other close only hides, so the recording goes on.
+            // The program's end is never cancelled. Every other close hides first, so nothing is cut before it is asked for.
             if (e.CloseReason is CloseReason.ApplicationExitCall or CloseReason.WindowsShutDown)
             {
                 Save(form);
@@ -208,6 +217,11 @@ public sealed class DesktopWindow : IDisposable
             // Closed from the taskbar while the splash stands: it stays closed.
             Uncloak(form);
             Save(form);
+            if (!ToTray())
+            {
+                Leave(form);
+                return;
+            }
             if (_toldTray) return;
             _toldTray = true;
             _tell("wayPoint keeps running here and goes on tracking. Open it or exit from this icon.");
@@ -228,6 +242,28 @@ public sealed class DesktopWindow : IDisposable
             catch (Exception x) when (x is InvalidOperationException or COMException) { }
         };
         return form;
+    }
+
+    /// <summary>The longest a close waits for the answer whether something is under way.</summary>
+    internal static readonly TimeSpan AnswerWait = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// The window was closed and "Close to the tray" is off: wayPoint ends, but only when it is sure that nothing is under way. No answer
+    /// counts as something. A window opened again meanwhile is wanted.
+    /// </summary>
+    private async void Leave(AppForm form)
+    {
+        var busy = true;
+        try { busy = await UnderWay().WaitAsync(AnswerWait); }
+        catch (Exception e) { _log($"Closing the window: whether something is under way is not known ({e.GetType().Name})."); }
+        if (_disposed || form != _form || !_inTray) return;
+        if (!busy) Exit();
+        // Once a run: a pilot who wants wayPoint to end hears why it did not.
+        else if (!_toldWork)
+        {
+            _toldWork = true;
+            _tell("wayPoint is still at work, so it keeps running here. Exit from this icon.");
+        }
     }
 
     private async Task Start(AppForm form)

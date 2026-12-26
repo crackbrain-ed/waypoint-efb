@@ -67,7 +67,7 @@ internal sealed class WindowsToasts : IToastSender
         }
     }
 
-    /// <summary>The notification's XML: title and body, then the buttons. Every press comes back to wayPoint.</summary>
+    /// <summary>The notification's XML: title and body, the buttons, and no sound where the pilot wants none. Every press comes back to wayPoint.</summary>
     internal static string Xml(Toast toast)
     {
         static string E(string text) => SecurityElement.Escape(Allowed(text)) ?? "";
@@ -76,7 +76,8 @@ internal sealed class WindowsToasts : IToastSender
         var scenario = toast.Kind == ToastKind.Countdown ? " scenario=\"reminder\"" : "";
         return $"<toast launch=\"{E(toast.Launch)}\" activationType=\"foreground\"{scenario}><visual><binding template=\"ToastGeneric\">"
             + $"<text>{E(toast.Title)}</text><text>{E(toast.Body)}</text></binding></visual>"
-            + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
+            + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "")
+            + (toast.Silent ? "<audio silent=\"true\"/>" : "") + "</toast>";
     }
 
     /// <summary>Without what XML does not allow: one such character, and Windows would not show the notification.</summary>

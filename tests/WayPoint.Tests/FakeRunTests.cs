@@ -310,6 +310,9 @@ public class SetupRouteTests
     [InlineData("/api/setup/charts", """{"on":false,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/window", "{}", 400, "bad-request")]
     [InlineData("/api/setup/window", """{"on":true,"version":"old"}""", 409, "setup-changed")]
+    [InlineData("/api/setup/notifications/sound", "{}", 400, "bad-request")]
+    [InlineData("/api/setup/notifications/sound", """{"on":false,"version":"old"}""", 409, "setup-changed")]
+    [InlineData("/api/setup/notifications", """{"sound":false}""", 400, "bad-request")]
     [InlineData("/api/setup/pegasus", "{}", 400, "bad-request")]
     [InlineData("/api/setup/pegasus", """{"on":true,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/pegasus/submit", "{}", 400, "bad-request")]
@@ -367,6 +370,10 @@ public class SetupRouteTests
         Assert.True(again.GetProperty("window").GetProperty("keepAwake").GetBoolean());
         var asleep = (await host.Setup("window", new { keepAwake = false })).GetProperty("window");
         Assert.Equal((true, false), (asleep.GetProperty("onTop").GetBoolean(), asleep.GetProperty("keepAwake").GetBoolean()));
+
+        var stays = (await host.Setup("window", new { closeToTray = false })).GetProperty("window");
+        Assert.Equal((true, false, false), (stays.GetProperty("onTop").GetBoolean(), stays.GetProperty("keepAwake").GetBoolean(), stays.GetProperty("closeToTray").GetBoolean()));
+        Assert.False((await host.Setup("notifications/sound", new { on = false })).GetProperty("notifications").GetProperty("sound").GetBoolean());
 
         var file = Path.Combine(host.DataFolder, "replay", "settings.json");
         var before = File.ReadAllText(file);

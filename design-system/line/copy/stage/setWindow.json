@@ -1,5 +1,7 @@
 [
   "Keep wayPoint on top",
+  "Close to the tray",
+  "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
   "Keep the PC awake during a flight",
   "From Dispatch until 30 minutes after you park. The screen may still turn off."
 ]

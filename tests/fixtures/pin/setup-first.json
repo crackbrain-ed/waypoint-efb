@@ -19,7 +19,7 @@
   "starting": {"on":true,"tools":[]},
   "pegasus": {"on":true,"submit":true,"asks":[]},
   "vPilot": {"on":true,"state":"ready"},
-  "window": {"onTop":false,"keepAwake":true},
+  "window": {"onTop":false,"keepAwake":true,"closeToTray":true},
   "callMe": null,
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
   "notifications": {
@@ -32,7 +32,8 @@
     "atcMessages": true,
     "offVatsim": true,
     "away": true,
-    "wrongAltimeter": true
+    "wrongAltimeter": true,
+    "sound": true
   },
   "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
   "flows": {
