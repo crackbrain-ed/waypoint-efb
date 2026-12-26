@@ -5191,7 +5191,7 @@
     "tone": "plain",
     "icon": "ticket",
     "text": "This flight is booked in vAMSYS already.",
-    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself."
+    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
    },
    "boxes": [
     {
@@ -10283,7 +10283,7 @@
     "tone": "plain",
     "icon": "ticket",
     "text": "This flight is booked in vAMSYS already.",
-    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself."
+    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
    },
    "boxes": [
     {

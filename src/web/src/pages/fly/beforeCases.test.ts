@@ -144,7 +144,7 @@ test('risk 2: after an unclear answer wayPoint only looks, and nothing on the pa
 });
 
 test('risk 2: a flight that is booked already is not dispatched, and each press is one request of today', async () => {
-  const own = " wayPoint can't go on from a booking yet. To fly it, choose My own route and use its SimBrief plan. Start Pegasus yourself.", b = await openBefore(caseViews.booked());
+  const own = " wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself.", b = await openBefore(caseViews.booked());
   assert.deepEqual([words(b), labels(b)], [`This flight is booked in vAMSYS already.${own}`, ['Change it in vAMSYS', 'Read again']]);
   await press(b, 'Change it in vAMSYS');
   assert.deepEqual(posts(b), [['/api/airline/open', null]]);
@@ -158,10 +158,29 @@ test('risk 2: a flight that is booked already is not dispatched, and each press 
   assert.ok(!u.options().some((o) => /Sample Wings/.test(o.textContent!)));
   assert.ok(u.options().some((o) => /My own route/.test(o.textContent!)), 'the way it names is there');
   u.end();
-  // Where the way over the plan is not there, it is not named.
+  // Where wayPoint makes no plan that way is not there, and it is not named.
   const n = await openBefore(switchedOff(caseViews.booked(), ['simbrief']));
-  assert.equal(words(n), "This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. Fly it with your airline's own apps.");
+  assert.equal(words(n), "This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. Start Pegasus yourself.");
   n.end();
+  // A planner that is not set up is asked for first, and the way over it waits.
+  const unset = caseViews.booked();
+  unset.snapshot.setup.simbrief = 'none' as never;
+  const w = await openBefore(unset);
+  assert.equal(words(w), 'SimBrief is not set up yet.');
+  assert.doesNotMatch(w.page.text(), /with the same airports/);
+  w.end();
+  // The tracker is the one of this way of flying, by its own name, and none is named where it has none.
+  for (const [other, says] of [['Example Tracker', ' Start Example Tracker yourself.'], [null, '']] as const) {
+    const c = wholeCatalogue(), way = c.page!.scenarios.find((x) => x.id === 'vamsysVatsim')!, was = c.page!.about.find((a) => a.role === 'tracker')!;
+    way.tools = way.tools.filter((id) => id !== was.id);
+    if (other) { c.plugins.push({ ...c.plugins.find((p) => p.id === was.id)!, id: 'exampleTracker', name: other }); c.page!.about.push({ ...was, id: 'exampleTracker', name: other, called: other }); way.tools.push('exampleTracker'); }
+    const view = caseViews.booked();
+    pageTools.learn(c);
+    const t = await openBefore(view);
+    assert.equal(words(t), `This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports.${says}`);
+    t.end();
+    pageTools.learn(wholeCatalogue());
+  }
 });
 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {
