@@ -11,10 +11,13 @@ import { WindArrow } from '../line/WindArrow.tsx';
 export const LIGHTS = ['night', 'nautical', 'twilight', 'horizon', 'low', 'day'] as const;
 export type Light = (typeof LIGHTS)[number];
 const theme = () => (document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark');
-/** The sky of three lights, from the left to the right. */
-export function Sky({ lights: [left, middle = left, right = middle], ...more }: { lights: [Light, Light?, Light?] } & Omit<Parameters<typeof SkyGround>[0], 'colors' | 'ground'>) {
+/** The colours of a sky of three lights, from the left to the right, and its tone, in the theme of now. */
+export function skyOf([left, middle = left, right = middle]: [Light, Light?, Light?]) {
   const at = (light: Light) => sky[theme()][LIGHTS.indexOf(light)], c = (light: Light) => at(light).sky as unknown as SkyColour;
-  return <SkyGround colors={[c(left), c(middle), c(right)]} ground={at(middle).ground as unknown as SkyColour} {...more} {...useContext(Over)} />;
+  return { colors: [c(left), c(middle), c(right)] as const, ground: at(middle).ground as unknown as SkyColour };
+}
+export function Sky({ lights, ...more }: { lights: [Light, Light?, Light?] } & Omit<Parameters<typeof SkyGround>[0], 'colors' | 'ground'>) {
+  return <SkyGround {...skyOf(lights)} {...more} {...useContext(Over)} />;
 }
 
 export const MODES = { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'example' };
