@@ -1,6 +1,6 @@
 // Every place of the page and how to get there, with the program that shows it: shared by the responsive check and the
 // check for stacked panels.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -38,9 +38,11 @@ function current(folder) {
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
  * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
- * `speed` and `from` say how fast the flight goes and at which second it starts. `seen`: its window is drawn on the screen, and answers DevTools.
+ * `speed` and `from` say how fast the flight goes and at which second it starts, `fixture` which one it is, `more` what else the
+ * program is started with. `settings` null: an empty profile, as on the first start. `seen`: its window is drawn on the screen, and answers DevTools.
+ * `aside`: as `seen`, on a desktop no screen shows, so nothing comes over what the pilot does: its splash and its window are drawn there. `started` is told its process id at once.
  */
-export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port, speed = 20, from = 0, seen = false } = {}) {
+export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port, speed = 20, from = 0, seen = false, fixture: flight = join(root, 'tests', 'fixtures', 'example-flight.jsonl'), more = [], aside = false, started } = {}) {
   dressed = dress;
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
@@ -48,15 +50,18 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   const data = mkdtempSync(join(tmpdir(), 'wp-responsive-'));
   // First run done, with example identities only: the places are what is checked, not the wizard.
   mkdirSync(join(data, 'replay'), { recursive: true });
-  writeFileSync(join(data, 'replay', 'settings.json'), JSON.stringify({
+  if (settings) writeFileSync(join(data, 'replay', 'settings.json'), JSON.stringify({
     stored: true, scenarios: ['vamsysVatsim', 'vamsysOffline', 'simbriefVatsim', 'simbriefOffline', 'justFly'], tools: {},
     simBrief: { kind: 'username', value: 'examplepilot' }, vatsim: { value: '1000001' }, airline: { address: 'https://va.example.com' },
     defaults: 1, ...settings,
   }));
   port ??= await freePort();
-  const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', String(speed), '--from', String(from),
-    '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : [])],
-  { stdio: 'ignore', env: { ...process.env, ...(seen ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' } : { WAYPOINT_TEST_UNSEEN_WINDOWS: '1' }) } });
+  const launcher = join(root, 'tests', 'WayPoint.WindowRounds', 'bin', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.WindowRounds.exe');
+  if (aside && !existsSync(launcher)) throw new Error(`${launcher} is not there: run dotnet.exe build tests/WayPoint.WindowRounds first`);
+  const child = spawn(aside ? launcher : exe, [...(aside ? ['hidden', exe] : []), '--sim', 'fake', '--fixture', flight, '--speed', String(speed), '--from', String(from),
+    '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : []), ...more],
+  { stdio: 'ignore', env: { ...process.env, ...((seen || aside) && { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' }), ...(!seen && { WAYPOINT_TEST_UNSEEN_WINDOWS: aside ? 'drawn' : '1' }) } });
+  started?.(child.pid);
   const url = `http://127.0.0.1:${port}/`;
   for (let i = 0; i < 150; i++) {
     try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ }
@@ -68,6 +73,8 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
     data,
     pid: child.pid,
     stop: async () => {
+      // The launcher's own program goes with it.
+      if (aside && child.exitCode === null) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
       await ended(child);
       gone(data);
     },
