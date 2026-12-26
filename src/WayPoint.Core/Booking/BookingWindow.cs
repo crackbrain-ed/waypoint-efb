@@ -57,6 +57,10 @@ public interface IBookingHandOver
     /// Takes back a press that was asked for. True: it is certain never to be made, and the caller says why. False: there is none, or the page has it.
     /// </summary>
     bool TakeBack() => false;
+    /// <summary>Brings the window the pilot has open without a flight to the front, on the page they left it at. False: there is none.</summary>
+    bool FrontByHand() => false;
+    /// <summary>When wayPoint's own limit lets a window of the airline be opened; null: now.</summary>
+    Outside.OutsideHold? Until(BookingSite site, bool onBooking) => null;
     /// <summary>A job is running.</summary>
     bool Busy => false;
 }
@@ -110,7 +114,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             job.Told.NoPart();
             return;
         }
-        var start = job.OnBooking && to.Booking is { } made ? made : to.Flights;
+        var start = StartOf(to, job.OnBooking);
         Running running;
         lock (_gate)
         {
@@ -168,6 +172,21 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             return true;
         }
     }
+
+    public bool FrontByHand()
+    {
+        lock (_gate)
+        {
+            if (_running is not { Job: { ByHand: true, FlightId: "" } } open) return false;
+            open.Shown = true;
+            open.Window?.Front();
+            return true;
+        }
+    }
+
+    private static Uri StartOf(AirlinePlace to, bool onBooking) => onBooking && to.Booking is { } made ? made : to.Flights;
+
+    public Outside.OutsideHold? Until(BookingSite site, bool onBooking) => source(site)?.Place is { } to ? host.Until(StartOf(to, onBooking)) : null;
 
     public void Stop()
     {
