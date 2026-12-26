@@ -402,7 +402,7 @@ public sealed class AirlinePressHostTests
         Assert.Equal((2, false), (b.Pages.Windows.Count, look.Closed));
         await b.Looks(20);
         Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
-        Assert.EndsWith("Press Look at vAMSYS in a few minutes: wayPoint only looks.", (await b.Ask()).Line);
+        Assert.EndsWith("then press Look at vAMSYS in a few minutes: wayPoint only looks.", (await b.Ask()).Line);
         await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
         await b.Host.Command((_, _) => true);
         Assert.True(look.Closed);
@@ -424,7 +424,7 @@ public sealed class AirlinePressHostTests
         await b.Host.Command((_, _) => true);
         Assert.Equal((1, 1), (b.Host.Opener.Opened.Count, b.AllPresses));
         var (line, may) = await b.Ask();
-        Assert.EndsWith("It does not press again. Look in vAMSYS in your browser.", line);
+        Assert.EndsWith("can't tell if it was booked. Look in vAMSYS in your browser.", line);
         Assert.True(may);
     }
 

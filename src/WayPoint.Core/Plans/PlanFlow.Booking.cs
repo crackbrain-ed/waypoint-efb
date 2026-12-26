@@ -193,9 +193,9 @@ public sealed partial class PlanFlow
     private string OnlyLooks => $"Press {(MayRetry ? "Try again" : BookingLookWords)}: wayPoint only looks for the booking.";
 
     private string CantTellWords(BookingStep step) =>
-        step.Looked ? $"wayPoint looked: {_site.Name} shows no booking now. It may still come, so wayPoint does not press again. Check that {_site.Name} is at the airline you booked with. "
-            + $"Press {(MayRetry ? "Try again" : BookingLookWords)} in a few minutes: wayPoint only looks."
-        : $"wayPoint pressed {BookButton} once and can't tell if {_site.Name} booked it. It does not press again. "
+        step.Looked ? $"{_site.Name} shows no booking yet. Check its airline, "
+            + $"then press {(MayRetry ? "Try again" : BookingLookWords)} in a few minutes: wayPoint only looks."
+        : $"wayPoint pressed {BookButton} once and can't tell if it was booked. "
             + (step.InBrowser || AirlineOut ? $"Look in {_site.Name} in your browser." : OnlyLooks);
 
     /// <summary>

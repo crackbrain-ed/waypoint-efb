@@ -10680,7 +10680,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint pressed Create Booking once and can't tell if vAMSYS booked it. It does not press again. wayPoint only looks for the booking.",
+   "words": "wayPoint pressed Create Booking once and can't tell if it was booked. wayPoint only looks for the booking.",
    "second": "Pegasus flies your oldest open booking first.",
    "work": true
   },
@@ -11291,7 +11291,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint looked: vAMSYS shows no booking now. It may still come, so wayPoint does not press again. Check that vAMSYS is at the airline you booked with. Press Try again in a few minutes: wayPoint only looks.",
+   "words": "vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks.",
    "second": "Pegasus flies your oldest open booking first.",
    "work": true
   },

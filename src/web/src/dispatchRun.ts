@@ -110,7 +110,7 @@ export function withoutPress(line: string, words: string | null | undefined): st
   if (at < 0) return line;
   const after = line.slice(at + 'Press '.length + words!.length);
   // A sentence that weighs the button against another way is said as it is.
-  if (/^( then)?,? or |^ then\b|^ to go on|^ in a few minutes/.test(after)) return line;
+  if (/^( then)?,? or |^ then\b|^ to go on/.test(after)) return line;
   const rest = after.replace(/^ to see( why| it)?( there)?\.\s*/, '').replace(/^\.\s*/, '').replace(/^(:|,| to| and) (then )?/, '');
   // wayPoint and myVATSIM keep their small letter.
   const said = /^(wayPoint|myVATSIM|vAMSYS|vPilot)\b/.test(rest) ? rest : rest.charAt(0).toUpperCase() + rest.slice(1);

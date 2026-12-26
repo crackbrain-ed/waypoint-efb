@@ -298,7 +298,7 @@ public sealed class BookingWholeWayTests
             await using var again = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, booksForMe: true);
             var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
             Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
-            Assert.Equal("wayPoint pressed Create Booking once and can't tell if vAMSYS booked it. It does not press again. Press Try again: wayPoint only looks for the booking.", Line(state));
+            Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Line(state));
             Assert.Null(again.FakeBooking.Origin);
             var (status, _) = await again.Post("/api/flights", new
             {
@@ -321,11 +321,11 @@ public sealed class BookingWholeWayTests
             using var folder = new TempFolder(browser: true);
             await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true);
             var id = await Start(host, "vamsysOffline");
-            await host.Until(s => Line(s).Contains("can't tell if vAMSYS booked it"), 100);
+            await host.Until(s => Line(s).Contains("can't tell if it was booked"), 100);
             for (var i = 0; i < 3; i++)
             {
                 Assert.Contains("looks for the booking", Line(await host.Ok($"/api/flights/{id}/booking/retry")));
-                await host.Until(s => Line(s).StartsWith("wayPoint looked: vAMSYS shows no booking now."), 60);
+                await host.Until(s => Line(s).StartsWith("vAMSYS shows no booking yet."), 60);
             }
             Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
             Assert.Equal(0, host.FakeBooking.Created);
@@ -382,7 +382,7 @@ public sealed class BookingWholeWayTests
         [InlineData("refused", "vAMSYS says: <b>Refused</b> by the invented airline")]
         [InlineData("no-button", "can't find Create Booking")]
         [InlineData("changed", "doesn't know the page")]
-        [InlineData("silent", "can't tell if vAMSYS booked it")]
+        [InlineData("silent", "can't tell if it was booked")]
         public async Task Each_case_stops_with_its_line_and_presses_nothing_else(string mode, string line)
         {
             using var ui = new UiThread();

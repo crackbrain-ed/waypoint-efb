@@ -37,8 +37,8 @@ export const dispatchViews = {
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],
   // After an unclear answer wayPoint only looks: it never presses again, and a look that finds no booking does not say that there is none.
-  unsure: () => [rests('vamsys-window-working', 'cantTell', "wayPoint pressed Create Booking once and can't tell if vAMSYS booked it. It does not press again. Press Try again: wayPoint only looks for the booking.", { canRetry: true, mayBeBooked: true }), false],
-  looked: () => [rests('vamsys-window-working', 'cantTell', 'wayPoint looked: vAMSYS shows no booking now. It may still come, so wayPoint does not press again. Check that vAMSYS is at the airline you booked with. Press Try again in a few minutes: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
+  unsure: () => [rests('vamsys-window-working', 'cantTell', "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", { canRetry: true, mayBeBooked: true }), false],
+  looked: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
   failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.

@@ -123,7 +123,7 @@ test('risk 2: after an unclear answer wayPoint only looks, and nothing on the pa
   const { dispatchViews } = await import('../../testing/dispatchViews.ts');
   for (const view of ['unsure', 'looked'] as const) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
-    assert.match(page.text('.wl-sentence__words'), /does not press again/);
+    assert.match(page.text('.wl-sentence__words'), /wayPoint only looks/);
     const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');
     assert.match(first.textContent!, /^Try again/);
     assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
