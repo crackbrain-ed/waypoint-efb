@@ -10,7 +10,7 @@ public sealed class AdsbLolPlugin : IPlugin, IKnowsRoutes
     /// <summary>What everything fed by it must show.</summary>
     public const string Credit = "Data: adsb.lol (ODbL)";
 
-    internal static PluginManifest Declared { get; } = new("adsblol", "adsb.lol", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "plane", "slate",
+    internal static PluginManifest Declared { get; } = new("adsblol", "adsb.lol", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "plane", "slate",
         "A free source, which only knows the route.")
     {
         WhenOff = "Not asked. Flightradar24 is not touched by it.",
