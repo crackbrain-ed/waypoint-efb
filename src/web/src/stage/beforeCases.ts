@@ -187,7 +187,7 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   // What became of a jumpseat is said also to who is signed out by now.
   if (!jumpseat?.holds) add(jumpseat);
   if (!account && !f.airlineOut) add(ofElsewhere(s, f, pick));
-  // It says to press Dispatch, which is not there while a jumpseat runs.
-  if (!account && !jumpseat?.holds) add(ofByHand(s, f));
+  // It says to press Dispatch, which is not there while a case holds.
+  if (!out.some((c) => c.holds)) add(ofByHand(s, f));
   return [...out.filter((c) => c.holds), ...out.filter((c) => !c.holds)];
 }

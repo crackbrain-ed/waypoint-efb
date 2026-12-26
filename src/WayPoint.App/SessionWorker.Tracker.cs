@@ -266,7 +266,12 @@ internal static class TrackerRoutes
         yield return new(plugin, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.LeaveTrackerAsync(id, round)) : Refusal(CommandResult.TrackerOver, called));
-        yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
+        yield return new(plugin, "open", RouteMethod.Post, async (string id) =>
+        {
+            // The reminder's tracker may be another one than this: the answer names the one that was to come.
+            var its = await worker.Command((s, _) => s.TrackerToOpen(id));
+            return Told(await worker.OpenTrackerAsync(id), its.Tracker is null ? called : its.Called);
+        }, OpensWindow: true) { AnotherDoes = id => worker.Command((s, _) => s.ReminderOpens(id)) };
         yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
         if (parts.Setup is not { } setup) yield break;
         yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Handle, on, shown))) { Field = "on" };

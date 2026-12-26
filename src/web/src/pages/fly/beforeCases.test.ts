@@ -283,6 +283,35 @@ test('an unsent report: one filled button at most, whatever stands beside it', a
   jump.end();
 });
 
+test('a button that is named is in the view, in every case with an unsent report, with its tracker and without', async () => {
+  const reads: ListsAt[] = ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'ready', 'signedOut', 'robotCheck'], none = { readAt: null, flights: [], fleet: null, from: null }, open = { from: null, to: null, listName: null, listCode: null };
+  const views: Record<string, () => BeforeView> = { ...caseViews, 'books alone': () => before('vamsysVatsim', null, {}, { bookForMe: false }), 'an app off': () => switchedOff(before('vamsysVatsim'), ['vpilot']), 'the network off': () => switchedOff(before('vamsysVatsim'), ['vatsim']), 'free': () => before('justFly') };
+  for (const at of reads) { views[`list ${at}`] = () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at, ...none }) }); views[`list ${at}, booked`] = () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at, ...none, open }) }); }
+  for (const at of JUMPS) views[`jumpseat ${at}, unread`] = () => jumpsTo(at, {}, { at: 'unreadable', ...none });
+  let named = 0;
+  for (const [name, view] of Object.entries(views)) for (const tracker of ['pegasus', undefined]) {
+    const v = view();
+    Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: tracker });
+    const b = await openBefore(v), of = `${name}, ${tracker}`, said = `${words(b)} ${text(b, '.wl-page-before__under')}`;
+    const there = b.page.all<HTMLButtonElement>('.wl-app-shell__stage button').filter((e) => !e.disabled).map((e) => e.textContent!.trim());
+    assert.match(said, /not seen as sent/, of);
+    if (/Press Dispatch/.test(said)) { named++; assert.ok(there.includes('Dispatch'), `${of}: ${there.join(', ')}`); }
+    if (/Open vAMSYS shows/.test(said)) assert.ok(there.includes('Open vAMSYS'), of);
+    assert.equal(there.includes('Open Pegasus'), !!tracker, of);
+    assert.ok(kinds(b).filter(([, kind]) => kind === 'filled').length <= 1, of);
+    b.end();
+  }
+  assert.ok(named > 10, `${named}`);
+  // With the reminder in front it is the start the pilot who books alone has without it.
+  const v = caseViews.byHand();
+  Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
+  const b = await openBefore(v);
+  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]);
+  await press(b, 'Dispatch');
+  assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '' }]);
+  b.end();
+});
+
 test('the tracker that can not be opened is said, and the reminder keeps its presses', async () => {
   const b = await openBefore(caseViews.unsent());
   await press(b, 'Open Pegasus');

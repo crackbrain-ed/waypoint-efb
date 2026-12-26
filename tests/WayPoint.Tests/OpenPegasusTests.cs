@@ -96,11 +96,21 @@ public sealed class OpenPegasusTests
         Assert.Equal(Another, Opens(await host.State()));
         Assert.Equal(HttpStatusCode.OK, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
         Assert.Equal([Another], host.Front.Asked);
+        // Today's switched off, the one that has the report still comes, and a refusal names that one.
+        await host.Setup("tools", new { ticked = new[] { ProgramId.Msfs2024, Another } });
+        Assert.Equal(Another, Opens(await host.State()));
+        Assert.Equal(HttpStatusCode.OK, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
+        Assert.Equal([Another, Another], host.Front.Asked);
+        host.Front.Result = FrontResult.Hidden;
+        Assert.Contains("Other's window is hidden", (await host.Post($"/api/flights/{Left}/pegasus/open")).Body.ToString());
+        // Another flight's id gets no further than before.
+        Assert.Equal("not-in-use", (await host.Post("/api/flights/example-8/pegasus/open")).Body.Code());
+        Assert.Equal(3, host.Front.Asked.Count);
         // Switched off, there is nothing to open, and today's is not taken for it.
         await host.Setup("tools", new { ticked = new[] { ProgramId.Msfs2024, ProgramId.Pegasus } });
         Assert.Null(Opens(await host.State()));
         Assert.Equal(CommandResult.ToolNotFound, (await host.Worker.OpenTrackerAsync(Left)).Result);
-        Assert.Equal([Another], host.Front.Asked);
+        Assert.Equal(3, host.Front.Asked.Count);
     }
 
     [Fact]

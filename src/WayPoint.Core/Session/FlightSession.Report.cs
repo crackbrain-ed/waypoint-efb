@@ -28,6 +28,9 @@ public sealed partial class FlightSession
     public (bool Known, string? Tracker, string Called) TrackerToOpen(string id) => _unsentReport?.FlightId == id
         ? (true, UnsentTracker?.Id, UnsentTracker?.Called ?? "your tracker") : (HoldsFlight(id) && id != _doneId, TrackerId, TrackerName);
 
+    /// <summary>This flight is the reminder's, and its tracker can be opened.</summary>
+    public bool ReminderOpens(string id) => _unsentReport?.FlightId == id && UnsentTracker is not null;
+
     /// <summary>The finished flight taken up from the file: for its report and for nothing else.</summary>
     private ReportKept? _takenForReport;
     private ReportKept? _reportWritten;
