@@ -1948,7 +1948,7 @@
     "rows": [
       {
         "id": "storms",
-        "name": "Storms in the last ATIS",
+        "name": "Thunderstorms in the last ATIS",
         "value": "None",
         "plan": false,
         "warn": false
