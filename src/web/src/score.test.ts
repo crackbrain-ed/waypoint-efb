@@ -139,7 +139,7 @@ test('flew the plan, air time and go-arounds', () => {
   d.metrics['flight.topOfDescent'].value = d.metrics['flight.topOfDescentPlan'].value! + 1.5;
   d.metrics['flight.level'].value = 27000;
   assert.equal(why(d, d.flight!, 'plan'),
-    'Level 27,000 ft, planned 25,000 ft. Top of climb 1 min quicker, top of descent 1 min later, counted from take-off.');
+    'FL270, planned FL250. Top of climb 1 min quicker, top of descent 1 min later, counted from take-off.');
   d.flight!.parts[0].missing = ['levels'];
   d.metrics['flight.level'].value = null;
   assert.equal(why(d, d.flight!, 'plan'),

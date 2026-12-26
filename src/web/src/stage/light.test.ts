@@ -159,8 +159,8 @@ test('between two places the way goes over the globe, also over the date line', 
 test('between the airports stands the great circle until there is a plan, then the plan\'s own, and nothing without a destination', () => {
   const plain = load('start-empty'), ends = { from: { lat: 0, lon: 0 }, to: { lat: 0, lon: 60 } };
   assert.equal(Math.round(greatCircle(ends.from, { lat: 0, lon: 1 })), 60);
-  assert.deepEqual(betweenAirports(plain, ends), { nm: '3,602 nm', time: null });
-  assert.deepEqual(betweenAirports(plain, ends, 455), { nm: '3,602 nm', time: 'about 7:35 h' });
+  assert.deepEqual(betweenAirports(plain, ends), { nm: '3,602 NM', time: null });
+  assert.deepEqual(betweenAirports(plain, ends, 455), { nm: '3,602 NM', time: 'about 7:35 h' });
   assert.equal(betweenAirports(plain, { ...ends, to: null }), null);
-  assert.deepEqual(betweenAirports(load('plan-loading'), ends, 455), { nm: '188 nm', time: 'about 0:44 h' });
+  assert.deepEqual(betweenAirports(load('plan-loading'), ends, 455), { nm: '188 NM', time: 'about 0:44 h' });
 });

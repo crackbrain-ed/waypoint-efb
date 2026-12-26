@@ -22,7 +22,7 @@ import { SkyOf, useAirportsOf } from '../PageSky.tsx';
 import { OfpLink } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 
-const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
+const MODES = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' } as const;
 const WIRES = { local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' } as const;
 const kept = { from: 'weatherFrom', to: 'weatherTo' } as const;
 

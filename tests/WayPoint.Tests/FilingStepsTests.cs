@@ -178,7 +178,7 @@ public sealed class FilingStepsTests
         Settle(Page(), 3);
         _steps.PressMade(_now);
         Look(Page(), 179);
-        Assert.EndsWith("waits for VATSIM to show the filing. Nothing to press. If it does not show, wayPoint says so here.", Line());
+        Assert.EndsWith("waits for VATSIM to show your flight plan. Nothing to press. If it does not show, wayPoint says so here.", Line());
         Look(Page(), 1);
         Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line());
     }

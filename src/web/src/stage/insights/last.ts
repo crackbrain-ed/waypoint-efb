@@ -87,7 +87,7 @@ function profileOf(d: Debrief, from: string | null, to: string | null): LastProf
     return height === undefined ? [] : [{ id, flown: minute(at), height, text: `${name} ${formatTime(at)}`, ...(words && { words }), side }];
   };
   const marks = [...mark('climb', d.topOfClimbAt, reached ?? 'Top of climb', 'flight.topOfClimb', 'flight.topOfClimbPlan', 'start'), ...mark('descent', d.topOfDescentAt, 'Down', 'flight.topOfDescent', 'flight.topOfDescentPlan', 'end')], planned = plan.length > 1;
-  const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} nm`;
+  const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} NM`;
   return {
     label: `${planned ? 'The altitude that was flown, over the plan' : 'The altitude that was flown'}${reached ? `: up to ${reached}` : ''}.`,
     scale: { from: 0, to: Math.max(end, ...plan.map((p) => p.at)) }, flown, plan: planned ? plan : [], gaps, marks, from: from ?? none, to: to ?? none, lineWords: planned ? `${distance}, with the plan dotted` : distance,

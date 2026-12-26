@@ -144,7 +144,7 @@ export function flightBand(s: Snapshot, lost: boolean): Band {
       id: gate.id, name: gate.name, when, long: (when?.length ?? 0) > 10, late: left !== null && left <= -MINUTE && !old,
       soon: left !== null && left < MINUTE && left > -MINUTE && !old, at: gate.at, kind: gate.kind,
       note: gate.id === 'off' && gate.at === null ? noOffBlockTime : gate.kind ?? gate.note,
-      distance: distance === null ? null : `${formatNumber(distance)} nm`,
+      distance: distance === null ? null : `${formatNumber(distance)} NM`,
       tone: gate.id === 'off' && when !== null && left !== null ? offBlockTone(left) : null,
     };
     const from = at === 0 ? null : gates[at - 1].at;

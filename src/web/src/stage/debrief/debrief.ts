@@ -160,7 +160,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', ...(word.under && { under: { wire: 'deb.report', text: word.under } }), more: { title: 'Report', rows: [row('deb.report', [word.figure, word.under].filter(Boolean).join(' '), word.why), ...saved] } } satisfies StageValue),
   ].filter((v) => v !== null);
   const distance = live.flown(told), rows: StageRow[] = [
-    ...(word ? [] : saved), ...(distance == null ? [] : [row('more.flown', 'Flown', `${formatNumber(distance)} nm`)]),
+    ...(word ? [] : saved), ...(distance == null ? [] : [row('more.flown', 'Flown', `${formatNumber(distance)} NM`)]),
     ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(told))),
   ];
   // The list of the flight hangs on the large value, and on the first one where no landing was recorded.

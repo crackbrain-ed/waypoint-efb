@@ -75,7 +75,7 @@ export function wordOf(w: AirportWeather, dark: boolean): { word: string | null;
   if (said.length) return { word: said.slice(0, 2).join(', '), icon: icon ?? 'cloud' };
   if (seen(r) < LOW) return { word: 'low visibility', icon: 'weather-fog' };
   const most = Math.max(-1, ...r.clouds.map((c) => rank.indexOf(covers.get(c.cover)!)));
-  if (r.clouds.some((c) => c.kind === 'CB')) return { word: 'storm cloud', icon: 'weather-storm' };
+  if (r.clouds.some((c) => c.kind === 'CB')) return { word: 'cumulonimbus', icon: 'weather-storm' };
   if (most >= 0) return { word: coverWords[rank[most]], icon: 'cloud' };
   return isClear(w) ? { word: 'clear', icon: dark ? 'moon' : 'weather-sun' } : { word: null, icon: null };
 }

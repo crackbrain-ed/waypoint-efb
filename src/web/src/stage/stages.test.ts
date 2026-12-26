@@ -119,7 +119,7 @@ test('risk 6: while the sim is paused what runs stands at the last reading, and 
 
 test('off the plan\'s route the runway stands by itself with the wind against it, on the way down and on the approach', () => {
   for (const view of ['descent', 'approach'] as const) {
-    const d = at(view, (s) => { s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' }; }), run = d.values.find((v) => v.wire === 'air.run')!;
+    const d = at(view, (s) => { s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' }; }), run = d.values.find((v) => v.wire === 'air.run')!;
     assert.deepEqual([run.label, run.figure, lead(d)!.label], ['Runway', '34', 'Level'], view);
     assert.match(run.unit!, /^wind \d+ kt /, view);
     assert.equal(at(view).values.filter((v) => v.wire === 'air.run').length, 1, view);

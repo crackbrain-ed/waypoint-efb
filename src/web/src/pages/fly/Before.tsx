@@ -36,7 +36,7 @@ import { underStop, wordsOf } from './steps.ts';
 import { useBefore } from './useBefore.ts';
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
-const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
+const MODES = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' } as const;
 /** With so many boxes the network is the last of their one row, and who controls stands under it. */
 const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;

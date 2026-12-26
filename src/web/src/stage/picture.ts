@@ -43,7 +43,7 @@ export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | nul
   const way = head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line';
   return {
     model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && formatTime(n.time.at) })) },
-    label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} nm to go` : way,
+    label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} NM to go` : way,
     // What reads the same is said once.
     list: [...new Set([
       ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),

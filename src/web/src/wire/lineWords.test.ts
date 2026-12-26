@@ -245,7 +245,7 @@ test('risk 2: the words that fail, and those that pass', () => {
     'Add it in Settings, Plugins.', 'Change it in Accounts.', 'Behind the page, in Look', 'Turn on Show tips.', 'Dark or Light', 'Back to Sign in', 'After Step away', 'Swap From and To', 'Most weeks two flights, mostly on Fridays.',
     'Flown in November', '10 Jan', 'Late flaps, until 1 Feb', 'From Dispatch to off blocks', 'You press Start, Complete and Submit yourself.', 'Choose Retry.', 'XEXA Tower', '{} Ground', '{} Nothing is kept until you bring it in.',
     'Example Air has a notice.', 'Any phone on your Wi-Fi', 'Open on GitHub', 'UNICOM 122.800', 'TAF and SIGMET', 'ETA 10:39', 'OK', 'SID and STAR', 'XX-AAA', 'XXAAA', 'Turbulence near XAAAC', 'XA101', 'MSFS 2024 closed.', 'A SELCAL from {}',
-    'XEXA_TWR', '{}_APP 119.100', 'Paste them into Details.', 'The plan failed.', '© OpenStreetMap', 'Great circle 104 nm', 'Ready to push back.', "The top of climb can't be told.",
+    'XEXA_TWR', '{}_APP 119.100', 'Paste them into Details.', 'The plan failed.', '© OpenStreetMap', 'Great circle 104 NM', 'Ready to push back.', "The top of climb can't be told.",
     'Hi, where do you want to go today?', 'No ATC seen online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', "Can't tell if the app runs", 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
   for (const text of pass) assert.deepEqual(wordFaults(text), [], text);
 });
@@ -384,11 +384,12 @@ test('R5: no sentence of the pages says how often wayPoint looks, saves or asks'
 });
 
 // One thing has one name, the one of flying: these are the words that went for it. Real pushback, by the handling program, is no movement of the pilot's evening and has none here.
-const RETIRED = /\b(touchdown rate|flight time|(on|from) the nose|from behind|that matters?|sky hidden|swinging|changing directions|along the runway|against the runway|across the runway|at the gate|left the blocks|to pushback|at pushback|before pushback|press of start|pressing start|plan('s)? route|last (point|fix) passed|above the field|tidy arrival|climb and descent|(your|last \d+) filings?|no filing, so|zulu)\b|^((at|on) the stand$|the height (that|of)|burn$)/i;
+const RETIRED = /\b(touchdown rate|flight time|(on|from) the nose|from behind|that matters?|sky hidden|swinging|changing directions|along the runway|against the runway|across the runway|at the gate|left the blocks|to pushback|at pushback|before pushback|press of start|pressing start|plan('s)? route|last (point|fix) passed|above the field|tidy arrival|climb and descent|(your|last \d+) filings?|no filing, so|zulu)\b|^((at|on) the stand$|the height (that|of)|burn$)|\b(storm|towering) cloud\b|^call on\b|\b(flight|arrival) brief\b/i, SMALL = /(^|[\d}] )nm\b/;
 
 test('T1: a word of flying that was replaced does not come back', () => {
-  for (const text of ['Touchdown rate', '12 kt on the nose', 'No clouds that matter', 'Dispatch to pushback', 'when your filing is on {network}', "on the plan's route", '{} Zulu', 'Burn']) assert.match(text, RETIRED, text);
+  for (const text of ['Touchdown rate', '12 kt on the nose', 'No clouds that matter', 'Dispatch to pushback', 'when your filing is on {network}', "on the plan's route", '{} Zulu', 'Burn', 'storm cloud', 'Flight brief']) assert.match(text, RETIRED, text);
+  for (const [text, wrong] of [['{distance} nm', true], ['nm', true], ['{distance} NM', false], ['104 NM to go', false]] as const) assert.equal(SMALL.test(text), wrong, text);
   for (const text of ['Landing rate', 'headwind {} kt', 'to the stand', 'On stand', 'Skip filing', 'wayPoint is filing your plan', 'Fuel burn against the plan', 'height above the touchdown point', 'at the gates']) assert.doesNotMatch(text, RETIRED, text);
-  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => RETIRED.test(text.slice(text.indexOf(': ') + 2)));
+  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => [RETIRED, SMALL].some((old) => old.test(text.slice(text.indexOf(': ') + 2))));
   assert.deepEqual(all, []);
 });

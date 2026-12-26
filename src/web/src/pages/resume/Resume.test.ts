@@ -79,7 +79,7 @@ test('what is not there names the debrief and the score, and a landing only wher
 
 test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {
   const rows = (s: Snapshot) => interruptedOf(s, now)!.values[0].more.rows.filter((r) => r.wire !== 'int.board').map((r) => [r.label, r.text]);
-  const flown = [['In the air', '16 min'], ['Flown', '92 nm'], ['Track, true', '090°']];
+  const flown = [['In the air', '16 min'], ['Flown', '92 NM'], ['Track, true', '090°']];
   assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
   assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
   // Each reason the core can give has its words; a new one does not compile without them.

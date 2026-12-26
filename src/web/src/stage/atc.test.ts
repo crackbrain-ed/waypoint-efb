@@ -33,7 +33,7 @@ test('risk 1: every station from an outline is "likely", here, next, in the list
   const marks = d.line.marks.filter((m) => m.kind === 'sector');
   assert.deepEqual(marks.map((m) => [m.label, m.frequency, m.station, m.likely]), [['XEXB Approach', '124.200', 'approach', true], ['XEXB Tower', '122.100', 'tower', true]]);
   const far = cruise((s) => { s.flight!.atc!.next[0].minutes = null; });
-  assert.match(far.atc!.next!.text, /^XEXB Approach, likely in \d+ nm$/);
+  assert.match(far.atc!.next!.text, /^XEXB Approach, likely in \d+ NM$/);
 });
 
 test('the spans are the line ahead, without a gap, and a stretch where nobody is seen is in the words too (risk 5)', () => {
@@ -119,7 +119,7 @@ test('every station today\'s box lists is in the new list with its frequency, in
 
 test('a controller\'s call leads: the frequency, whose turn it is, and the messages in the list as they were sent', () => {
   const d = drawn(stageViews.atc.call()[0]), lead = d.values.find((v) => v.lead)!;
-  assert.deepEqual([lead.label, lead.figure, d.sentence?.tag, d.sentence?.text, d.calls, d.atc], ['Call on', '126.700', 'Your turn', 'Example Control wants to talk to you.', true, null]);
+  assert.deepEqual([lead.label, lead.figure, d.sentence?.tag, d.sentence?.text, d.calls, d.atc], ['Contact on', '126.700', 'Your turn', 'Example Control wants to talk to you.', true, null]);
   assert.ok(!d.values.some((v) => v.wire === 'air.fuel') && lead.more.rows.some((r) => r.wire === 'air.fuel'), 'the fuel is in the list');
   assert.ok(lead.more.rows.some((r) => r.text.endsWith(': XAMPLE1, contact me on 126.700 please.')));
   assert.equal(d.sentence?.second, 'XAMPLE1, contact me on 126.700 please.');
@@ -238,7 +238,7 @@ test('E3.10a: two of one kind count as one: the next is another kind, and a name
   assert.equal(drawn(only).atc!.value.sign, 'Only Delivery online at XEXA');
 });
 
-test('E3.10a: at 8 nm the Tower takes over once and stays, without a distance the Approach leads, and after a go-around it starts anew', () => {
+test('E3.10a: at 8 NM the Tower takes over once and stays, without a distance the Approach leads, and after a go-around it starts anew', () => {
   const step = (toGo: number | null, last: Page['last'], change: (s: Snapshot) => void = () => {}) => {
     const s = manned('far', ALL, toGo);
     change(s);

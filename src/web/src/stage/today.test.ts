@@ -121,7 +121,7 @@ function missing(s: Snapshot, lost: boolean, rows: Record<string, TodayRow> = fl
 const set = (s: Snapshot, name: string, change: Partial<Value>) => Object.assign((s.values as unknown as Record<string, Value>)[name], change);
 const pause = (s: Snapshot) => { s.sim.state = 'paused'; for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') v.state = 'stale'; };
 const ways: [name: string, change: (s: Snapshot) => void, lost?: boolean][] = [
-  ['as it is', () => {}], ['not placed', (s) => { if (s.flight!.plan) s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' }; }],
+  ['as it is', () => {}], ['not placed', (s) => { if (s.flight!.plan) s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' }; }],
   ['nothing of a place', (s) => { s.flight!.place = null; }], ['paused', pause], ['lost', () => {}, true],
   ['the autopilot not seen on', (s) => set(s, 'autopilot', { value: null, state: 'unavailable', reason: 'notDriven' })],
   ['no autopilot', (s) => set(s, 'autopilot', { value: null, state: 'unavailable', reason: 'notReported' })],
@@ -181,7 +181,7 @@ test('risk 10: one that has no row, and one that is gone from the page, are foun
 });
 
 test('risk 11: a row whose reading is not there has the reason and no figure', () => {
-  const gone: [names: string[], label: string][] = [[['groundSpeed'], 'Ground speed'], [['windFrom'], 'Wind'], [['windSpeed'], 'Wind'], [['temperature'], 'Outside air'], [['indicatedSpeed'], 'IAS'], [['pressureAltitude', 'altitude'], 'Level']];
+  const gone: [names: string[], label: string][] = [[['groundSpeed'], 'Ground speed'], [['windFrom'], 'Wind'], [['windSpeed'], 'Wind'], [['temperature'], 'OAT'], [['indicatedSpeed'], 'IAS'], [['pressureAltitude', 'altitude'], 'Level']];
   for (const [names, label] of gone) for (const value of [null, 77777]) {
     const s = load('vatsim-cruise');
     for (const n of names) set(s, n, { state: 'unavailable', value });
@@ -207,11 +207,11 @@ test('the stage\'s list goes with the large value, and stays where no value is l
   assert.deepEqual(whole.values.slice(1).map((v) => v.more.title), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel', 'Landing']);
   for (const v of whole.values) assert.ok(['more.source', 'more.method'].every((w) => v.more.rows.some((r) => r.wire === w)), v.label);
 
-  s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the planned route.' };
+  s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   const off = stageModel(s, { lost: false });
   assert.ok(off.built);
   assert.deepEqual([off.values[0].wire, off.values[0].more.title], ['air.level', 'Cruise']);
-  assert.deepEqual(off.values[0].more.rows.find((r) => r.wire === 'more.why'), { wire: 'more.why', label: 'To go, not read now', text: 'The aircraft is more than 50 nm from the planned route.' });
+  assert.deepEqual(off.values[0].more.rows.find((r) => r.wire === 'more.why'), { wire: 'more.why', label: 'To go, not read now', text: 'The aircraft is more than 50 NM from the planned route.' });
 
   const bare = load('cruise');
   for (const n of Object.keys(bare.values)) set(bare, n, { state: 'unavailable', value: null, reason: 'notReported' });

@@ -135,7 +135,7 @@ export const flight = {
   'line.more': { on: '"2 more" at the line over the head', does: 'open or close the other lines about wayPoint', who: 'all' },
   'line.apps': { on: '"Which apps" at the line over the head', does: 'open or close what is closed and what is left open', who: 'all' },
   'head.time': { on: 'The clock of the head', does: 'open or close your own time and date', who: 'all' },
-  'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
+  'wx.side': { on: 'Choice "Briefing", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
   'wx.more': { on: "The name of an airport in the foot", does: 'open or close the list of its report and its brief', who: 'all' },
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
   'more.beside': { on: 'The name of a stop close beside the one whose list is open', does: 'open the list of that stop', who: 'all' },

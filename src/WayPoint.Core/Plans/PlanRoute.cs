@@ -37,7 +37,7 @@ public static class PlanRoute
 
     public const string NoRoute = "The plan has no route to place the aircraft on.";
     public const string NoPosition = "The aircraft doesn't report its position.";
-    public const string OffRoute = "The aircraft is more than 50 nm from the planned route.";
+    public const string OffRoute = "The aircraft is more than 50 NM from the planned route.";
 
     private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
 

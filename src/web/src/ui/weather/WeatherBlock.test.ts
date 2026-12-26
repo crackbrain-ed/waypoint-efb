@@ -10,7 +10,7 @@ const cell = (key: string, text: string | null, more = {}): WeatherCell => ({ ke
 const CELLS = [cell('arr.wind', '290° 12 kt, gusts 22, crosswind 9', { label: 'Wind' }), cell('arr.visibility', 'over 10 km'), cell('arr.cloud', '1,800 ft', { muted: 'then 1,400' }), cell('arr.runway', '34, ILS'), cell('arr.qnh', 'QNH 1012, TL 70'), cell('arr.atis', 'ATIS L', { mark: 'new' })];
 const TIMES = { local: { time: '12:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'local 12:39, 10:39 Zulu, landing, dark' };
 const METAR = 'XEXB 100950Z 29012G22KT 9999 -RA BKN018 07/05 Q1012';
-const block = (props: object = {}) => draw(h(WeatherBlock, { name: 'XEXB', word: 'light rain', icon: 'weather-rain', cells: CELLS, times: TIMES, metar: METAR, mode: 'brief', onMode: () => {}, modes: { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'wx.mode' }, ...props }));
+const block = (props: object = {}) => draw(h(WeatherBlock, { name: 'XEXB', word: 'light rain', icon: 'weather-rain', cells: CELLS, times: TIMES, metar: METAR, mode: 'brief', onMode: () => {}, modes: { label: 'Weather as', brief: 'Briefing', metar: 'METAR', press: 'wx.mode' }, ...props }));
 const shown = (place: Element) => [...place.querySelectorAll('[data-v]')].map((c) => c.getAttribute('data-v'));
 const closed = (place: Element) => [...place.querySelectorAll('.wl-weather-block__cells')].map((c) => c.getAttribute('data-closed'));
 

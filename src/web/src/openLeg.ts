@@ -288,7 +288,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const first = plan?.fixes.find((f) => !topIdents.includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
   const cruiseFt = plan?.initialAltitudeFt ?? null;
   const trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
-  const flown = () => row('flown', 'route', 'Flown', figures?.distanceNm == null ? null : `${formatNumber(figures.distanceNm)} nm`, old);
+  const flown = () => row('flown', 'route', 'Flown', figures?.distanceNm == null ? null : `${formatNumber(figures.distanceNm)} NM`, old);
   const airborne = () => row('air', 'timer', 'In the air', figures?.takeOffAt ? running(figures.takeOffAt) : null, old);
   const trackRow = () => row('track', 'heading', 'Track', track === null ? null : degreesText(track), { note: 'true', ...old });
   /** What the sim has at the aircraft, for the weather box of climb and cruise. */
@@ -296,7 +296,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     const c = num('temperature');
     return [
       live('windHere', 'Wind here', 'wind', simWind, 'windSpeed', 'The wind the sim has at the aircraft.'),
-      live('airHere', 'Outside air here', 'thermometer', c === null ? null : [{ text: temperatureWords(c) }], 'temperature', 'The outside air the sim has at the aircraft.'),
+      live('airHere', 'OAT here', 'thermometer', c === null ? null : [{ text: temperatureWords(c) }], 'temperature', 'The outside air temperature the sim has at the aircraft.'),
     ];
   };
   const arrivalRows = () => {
@@ -418,7 +418,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const hereFt = place?.plannedLevelFt ?? null;
       planKg('fuelHere', 'Plan fuel here', place?.planFuelHereKg);
       airborne();
-      if (place) row('toGo', 'route', 'To go', `${formatNumber(place.toGoNm)} nm`, { note: toGoIn, ...old });
+      if (place) row('toGo', 'route', 'To go', `${formatNumber(place.toGoNm)} NM`, { note: toGoIn, ...old });
       else flown();
       trackRow();
       const label = [nowFt === null ? 'Altitude tape without a reading' : `Altitude tape: at ${level(nowFt)}`, hereFt !== null && `the plan has ${level(hereFt)} here`,
@@ -439,7 +439,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const wind = simKt && simFrom !== null && track !== null ? turn(simFrom, track) : null;
       const route = planless ? 'No plan, so no route to draw.' : !place ? unplaced
         : `The route ahead, track up: ${[...marks.map((m, i) => `${m.ident} in ${formatNumber(m.nm)}${i ? '' : ' nautical miles'}`), ...(end ? ['then top of descent'] : [])].join(', ')}.`;
-      const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'nm' }], {
+      const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'NM' }], {
         source: "Planned route and the sim's position", stale, method: "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
       const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
@@ -529,7 +529,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const atc = s.flight!.atc;
   for (const r of atc?.here.slice(0, 2) ?? []) add(r.name ?? r.callsign, 'likely here', r.frequency);
   for (const r of atc?.next.slice(0, 2) ?? []) {
-    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
+    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} NM` : 'likely next', r.frequency);
   }
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at destination', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()

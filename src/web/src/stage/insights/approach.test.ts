@@ -34,12 +34,12 @@ test('risk 2: a change inside a gap, and no speed near the runway, are not told'
 
 test('risk 2: "usually" needs five approaches before with a speed; the last flight stands alone under it', () => {
   const before = (n: number) => Array.from({ length: n }, (_, i) => slowed(3 + i / 2, {}, i + 1));
-  assert.equal(speed([slowed(1.75), ...before(5)]), 'Usually settled by 4 nm. Last night by 1.8 nm.');
-  assert.equal(speed([slowed(1.75), ...before(4)]), 'Last night settled by 1.8 nm.');
-  assert.equal(speed([slowed(1.75), ...before(4), slowed(5, { touchdownSpeedKt: null })]), 'Last night settled by 1.8 nm.');
-  assert.equal(speed([slowed(1.75, { touchdownSpeedKt: null }), ...before(5)]), 'Usually settled by 4 nm.');
+  assert.equal(speed([slowed(1.75), ...before(5)]), 'Usually settled by 4 NM. Last night by 1.8 NM.');
+  assert.equal(speed([slowed(1.75), ...before(4)]), 'Last night settled by 1.8 NM.');
+  assert.equal(speed([slowed(1.75), ...before(4), slowed(5, { touchdownSpeedKt: null })]), 'Last night settled by 1.8 NM.');
+  assert.equal(speed([slowed(1.75, { touchdownSpeedKt: null }), ...before(5)]), 'Usually settled by 4 NM.');
   // One that was never settled counts as settled at the runway, so the usual place is not told better than it is, and it is one that was flown.
-  assert.equal(speed([slowed(-1), ...before(4), slowed(-1), slowed(-1)]), 'Usually settled by 3 nm. Last night not before the runway.');
+  assert.equal(speed([slowed(-1), ...before(4), slowed(-1), slowed(-1)]), 'Usually settled by 3 NM. Last night not before the runway.');
   assert.equal(speed([slowed(-1), ...before(2)]), 'Last night not settled before the runway.');
 });
 
@@ -60,11 +60,11 @@ test('no advice on the flaps, whatever was flown', () => {
 
 test('the head line: the type when it is one, and the flights that are left out', () => {
   const view = someApproaches(3, 2);
-  assert.deepEqual(headOf(view), { sub: 'Your last 3 approaches on one axis. Where the lines meet early, you are settled early.', line: 'XTRI · from 10 nm to the runway · 2 flights left out: no approach was recorded' });
+  assert.deepEqual(headOf(view), { sub: 'Your last 3 approaches on one axis. Where the lines meet early, you are settled early.', line: 'XTRI · from 10 NM to the runway · 2 flights left out: no approach was recorded' });
   view.approaches[1].aircraft = 'XTWN';
-  assert.equal(headOf({ ...view, leftOut: 0 }).line, 'from 10 nm to the runway');
+  assert.equal(headOf({ ...view, leftOut: 0 }).line, 'from 10 NM to the runway');
   assert.equal(headOf(someApproaches(1, 1)).sub, 'One approach so far. The next ones are drawn over it.');
-  for (const none of [null, { approaches: [], leftOut: 2 } as ApproachesView]) assert.deepEqual(headOf(none), { sub: null, line: 'from 10 nm to the runway' });
+  for (const none of [null, { approaches: [], leftOut: 2 } as ApproachesView]) assert.deepEqual(headOf(none), { sub: null, line: 'from 10 NM to the runway' });
   assert.deepEqual([noneSay(0), noneSay(1), noneSay(2)], ['', ' 1 flight without a recorded approach.', ' 2 flights without a recorded approach.'].map((more) => `Your approaches show here after your first landing.${more}`));
   assert.equal(inDepth({ approaches: [], leftOut: 0 }, TODAY), null);
 });

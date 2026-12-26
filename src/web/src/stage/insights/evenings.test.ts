@@ -59,7 +59,7 @@ test('H9.3: the last evening with its day, its times, its shares and every new p
   assert.deepEqual(last.line!.marks, [{ at: 27, word: 'A newer plan read', figure: 'after 27 min' }, { at: 58, word: 'A newer plan read', figure: 'after 58 min' }]);
   const older = full();
   older.today = '2026-03-01';
-  assert.match(of(older).last.says[0], /^9 Jan, from Start/);
+  assert.match(of(older).last.says[0], /^9 Jan, from Dispatch/);
   assert.equal(of(older).bars.chart!.marked!.text, '9 Jan');
   const short = eveningsOfMinutes([1, 2, 1, 2, 1], evening([['unknown', 0.3]]));
   assert.equal(of(short).last.says[1], 'under 1 min.');

@@ -57,11 +57,11 @@ test('the runway goes where the top has it, and comes back where it does not; af
 
 test('local first, then Zulu: the departure has now, the arrival the landing, and after it now', () => {
   const said = (s: Snapshot, more?: FootOptions) => both(s, more).map((a) => a.times.said);
-  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 Zulu, now', 'Local 08:39, 10:39 Zulu, landing, day']);
-  assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 Zulu, now', 'Local 08:45, 10:45 Zulu, now']);
-  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 Zulu', 'Local 08:39, 10:39 Zulu, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local 08:39, 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 UTC, now', 'Local 08:45, 10:45 UTC, now']);
+  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local 08:39, 10:39 UTC, landing, day']);
   // Without a landing to come nobody says one.
-  assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 Zulu, now');
+  assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 UTC, now');
 });
 
 test('risk 2: without a zone there is the Zulu time alone, and nothing stands for the other', () => {
@@ -69,7 +69,7 @@ test('risk 2: without a zone there is the Zulu time alone, and nothing stands fo
     const s = load('vatsim-cruise');
     arrivalOf(s).zone = zone;
     const { times } = both(s)[1];
-    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', '10:39 Zulu, landing, day']);
+    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', '10:39 UTC, landing, day']);
   }
 });
 
@@ -127,7 +127,7 @@ test('the forecast stands beside the report where it is something else, and only
   assert.deepEqual(told({ rain: 'moderate', rainHow: 'expected', cloudCover: 'BKN', cloudBaseFt: 1400 }), ['then rain, 1,400', null]);
   assert.deepEqual(told({ rain: 'moderate', rainHow: 'atTimes' }), [null, 'rain at times at landing']);
   assert.deepEqual(told({ rain: 'light', rainHow: 'expected' }), [null, null], 'it rains lightly now');
-  assert.deepEqual(told({ storms: 'possible' }), [null, 'storms possible at landing']);
+  assert.deepEqual(told({ storms: 'possible' }), [null, 'thunderstorms possible at landing']);
   assert.deepEqual(told({ storms: 'expected' }, { weather: ['TSRA'] }), [null, null]);
   assert.deepEqual(both(load('vatsim-taxi-in'))[1].forecast, null, 'it has landed');
 });

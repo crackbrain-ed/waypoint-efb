@@ -34,7 +34,7 @@ export function debriefText(d: Debrief): DebriefText {
   const codes = d.start ? `from ${d.start.from}${d.start.to ? ` to ${d.start.to}` : ''}` : null;
   const sub = [
     d.start ? scenarioName(d.start.scenario) : 'Recorded by itself', codes, longDate(d.startedAt), d.aircraft,
-    f.distanceNm === null ? null : `${formatNumber(f.distanceNm)} nm`,
+    f.distanceNm === null ? null : `${formatNumber(f.distanceNm)} NM`,
     block ? `block time ${block}` : 'block time not recorded',
     plan?.durations.blockMin == null ? null : `plan ${minutes(plan.durations.blockMin)}`,
   ].filter(Boolean).join(' · ');

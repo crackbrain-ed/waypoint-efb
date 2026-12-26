@@ -11,6 +11,6 @@
   "{runwayOff}, landing runway {NOT_IN_DATA}",
   "{runwayOn} for landing, take-off runway {NOT_IN_DATA}",
   "Distance",
-  "{distanceNm} nm",
+  "{distanceNm} NM",
   "Air time"
 ]

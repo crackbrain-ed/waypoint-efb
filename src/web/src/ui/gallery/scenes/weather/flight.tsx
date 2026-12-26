@@ -47,7 +47,7 @@ export default function Scene({ view = 'sunset' }: { view?: string }) {
   const [, again] = useReducer((n: number) => n + 1, 0);
   useEffect(() => { addEventListener('resize', again); return () => removeEventListener('resize', again); }, []);
   const look = LOOKS[view], stage = STAGES[look.stage], model = look.stretch ? { ...stage.model, stretches: [...stage.model.stretches.filter((s) => s.kind !== 'storms' && s.kind !== 'turbulence'), look.stretch] } : stage.model;
-  const values = <ValueGrid lead={<LeadValue wire="a" label="To go" figure="104" unit="nm" />}><Value wire="b" label="Level" figure="FL250" /><Value wire="c" label="Wind" figure="30" unit="kt" /><Value wire="d" label="Landing" figure="10:39" unit="Z" /></ValueGrid>;
+  const values = <ValueGrid lead={<LeadValue wire="a" label="To go" figure="104" unit="NM" />}><Value wire="b" label="Level" figure="FL250" /><Value wire="c" label="Wind" figure="30" unit="kt" /><Value wire="d" label="Landing" figure="10:39" unit="Z" /></ValueGrid>;
   const nav = <NavRail places={PLACES} value="fly" onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', press: 'example', onPress: () => {} }} />;
   return (
     <AppShell place="pc" nav={nav} header={<Header callsign="XAMPLE1" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example Air, XTWN" clock="10:22Z" />} sky={<Sky lights={look.lights} />} stage={{

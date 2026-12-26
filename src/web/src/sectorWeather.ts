@@ -38,7 +38,7 @@ function simRow(v: Vital): SectorRow {
 
 function warningLine(w: SectorWeather['warnings'][number]): SectorLine {
   const near = w.near ? ` near ${w.near}` : '';
-  const where = w.aheadNm <= 0 ? ` here${near}` : near || ` in ${formatNumber(w.aheadNm)} nm`;
+  const where = w.aheadNm <= 0 ? ` here${near}` : near || ` in ${formatNumber(w.aheadNm)} NM`;
   const height = !w.levelTold ? 'level not told' : w.topFt === null ? null : `up to ${level(w.topFt)}`;
   const time = `${w.from ? `from ${formatTime(w.from)} ` : ''}until ${formatTime(w.until)}`;
   return { icon: w.kind === 'storms' ? 'storm' : 'turbulence', strong: w.kind === 'storms' ? 'Thunderstorms' : 'Severe turbulence', text: `${where}, ${[height, time].filter(Boolean).join(', ')}` };
@@ -53,10 +53,10 @@ function moreLine(s: SectorWeather): string | null {
 
 /** What is said beside the warnings, or in their place. "None" only when all of them were read. */
 function readLine(s: SectorWeather): string | null {
-  if (s.read === 'none') return 'Warnings not read';
-  if (s.read === 'over') return "Can't tell the warnings: those read are over";
-  if (s.read === 'part') return 'Warnings not read in full';
-  return s.warnings.length ? null : 'No thunderstorm or turbulence warnings on this stretch';
+  if (s.read === 'none') return 'SIGMETs not read';
+  if (s.read === 'over') return "Can't tell the SIGMETs: those read are over";
+  if (s.read === 'part') return 'SIGMETs not read in full';
+  return s.warnings.length ? null : 'No thunderstorm or turbulence SIGMETs on this stretch';
 }
 
 /** `sector` null: not placed on the planned route. `lost`: nobody sees that a warning has ended, so none is shown. */
@@ -74,8 +74,8 @@ export function sectorCard(here: Vital[], sector: SectorWeather | 'noPlan' | nul
   return {
     until: `Until ${gates[sector.gate]}`, rows: [...rows, ...winds], more: moreLine(sector),
     lines: [
-      ...(lost ? [say("Can't tell the warnings now")] : [...sector.warnings.map(warningLine), ...(read ? [{ ...say(read), ...(sector.read === 'whole' && { icon: 'info' }) }] : [])]),
+      ...(lost ? [say("Can't tell the SIGMETs now")] : [...sector.warnings.map(warningLine), ...(read ? [{ ...say(read), ...(sector.read === 'whole' && { icon: 'info' }) }] : [])]),
     ],
-    foot: sector.readAt && !lost ? `Real-world warnings, read ${formatTime(sector.readAt)}` : null,
+    foot: sector.readAt && !lost ? `Real-world SIGMETs, read ${formatTime(sector.readAt)}` : null,
   };
 }

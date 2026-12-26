@@ -31,7 +31,7 @@ public sealed class RealComparisonTests
         var made = RealComparison.Make(new FlownFacts(92, 500, 11, 9, "27R", "09"), Full, track, T);
         Assert.Equal(["airTime", "distance", "runway", "climb", "descent"], made.Lines.Select(l => l.Topic));
         Assert.Equal("Air time: yours 92 min, the real flight 90 min.", made.Lines[0].Words);
-        Assert.Equal("Distance flown: yours 500 nm, the real flight 500 nm.", made.Lines[1].Words);
+        Assert.Equal("Distance flown: yours 500 NM, the real flight 500 NM.", made.Lines[1].Words);
         var none = RealComparison.Make(new FlownFacts(null, null, null, null, null, null), null, null, T);
         Assert.All(none.Lines.Where(l => l.Topic != "runway"), l => Assert.EndsWith("yours not recorded, the real flight's not known.", l.Words));
     }

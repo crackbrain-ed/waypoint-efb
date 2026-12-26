@@ -46,7 +46,7 @@ test('few evenings and none: the sentences of today, and no chart', async () => 
     assert.equal(page.all('[data-v="ev.bars"] .wl-chart').length, 0, name);
     assert.equal(page.all('[data-v="ev.last"] .wl-chart').length, line ? 1 : 0, name);
     assert.match(part(page, 'caught'), /Last 30 days: nothing to report\./, name);
-    if (!line) assert.match(part(page, 'evening'), /No flight with a Start and a pushback yet\./);
+    if (!line) assert.match(part(page, 'evening'), /No flight from Dispatch to off blocks yet\./);
     end();
   }
 });

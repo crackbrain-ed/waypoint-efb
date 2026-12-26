@@ -73,7 +73,7 @@ function cloudOf(w: AirportWeather, r: WeatherReport): Told {
   if (!one) return { ...cell, text: isClear(w) ? 'clear' : r.noClouds ? 'none significant' : null };
   const cover = covers.get(one.cover)!, word = cover === 'hidden' ? 'sky obscured' : cover, storm = r.clouds.some((c) => c.kind === 'CB') && !codesOf(r).some((c) => c.how === 'TS');
   const base = one.baseFt === null ? null : `${formatNumber(one.baseFt)} ft`;
-  return { ...cell, text: base === null ? word : cover === 'broken' || cover === 'overcast' ? base : `${word}, ${base}`, ...(storm && { muted: 'storm cloud' }) };
+  return { ...cell, text: base === null ? word : cover === 'broken' || cover === 'overcast' ? base : `${word}, ${base}`, ...(storm && { muted: 'CB' }) };
 }
 
 /** A row of cells. One that is left out closes the row up, and so nothing is kept for one that is only missing. */

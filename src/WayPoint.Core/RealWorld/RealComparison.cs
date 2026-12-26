@@ -54,5 +54,5 @@ public static class RealComparison
 
     private static string Minutes(double m) => $"{Math.Round(m).ToString(CultureInfo.InvariantCulture)} min";
 
-    private static string Nm(double d) => $"{Math.Round(d).ToString(CultureInfo.InvariantCulture)} nm";
+    private static string Nm(double d) => $"{Math.Round(d).ToString(CultureInfo.InvariantCulture)} NM";
 }

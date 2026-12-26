@@ -930,7 +930,7 @@ public sealed partial class PlanFlow
                 ? new("atOrigin", "cantTell", $"Can't tell: the plan has no position for {at}")
             : Standing && FromOriginNm is { } nm
                 ? nm <= AtOriginNm ? new("atOrigin", "matches", $"at {at}")
-                    : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} nm from {at}", nm)
+                    : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} NM from {at}", nm)
                 : new("atOrigin", "waiting", "no flight loaded yet");
         return _airline && _pick is not null ? [tonights, origin, AircraftCheck()] : [tonights, origin];
     }

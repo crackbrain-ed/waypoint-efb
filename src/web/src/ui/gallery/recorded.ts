@@ -98,7 +98,7 @@ export const read = (at: number | null) => (at === null ? null : { at, height: f
 export const distance = {
   label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: 196 }, flown: way([0, 0], [40, 18000], [66, 25000], [128, 25000], [170, 7000], [194, 0]),
   plan: way([0, 0], [60, 25000], [122, 25000], [190, 0]), real: way([0, 0], [30, 17000], [52, 27000], [134, 27000], [176, 6000], [196, 0]),
-  from: 'XEXA', to: 'XEXB, 196 nm', lineWords: 'flown, the plan dotted, the real flight dashed',
+  from: 'XEXA', to: 'XEXB, 196 NM', lineWords: 'flown, the plan dotted, the real flight dashed',
 } satisfies ProfileChartProps;
 
 /** Under way: the plan, what has been flown, and what is expected now for the rest. */
@@ -128,7 +128,7 @@ const REASONS: Record<string, string> = { never: "The value never changed all fl
 const why = (reason: string | null) => REASONS[reason ?? ''] ?? 'This flight has no reading of it.';
 export const APPROACH_WORDS: ApproachWords = {
   label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.', lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
-  number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} nm`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
+  number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} NM`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
   flaps: (position) => `Flaps position ${position}`, trend: { steady: 'steady', notSteady: 'not steady', slowing: 'still slowing', speeding: 'speeding up' },
   path: (_, g) => (g.checks.find((c) => c.id === 'path')!.ok === null ? null : 'On the glide path'), noPath: (reason) => `Against the path: not judged. ${why(reason)}`,
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,
@@ -147,12 +147,12 @@ export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => (
 }));
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
 export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
-  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 nm.',
+  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 NM.',
   height: { name: 'Height against a 3 degree path', note: 'geometric, to your touchdown point', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }], why: 'Not drawn for last night: no height was recorded.' },
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
-  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'],
+  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 NM', 'runway'],
   config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
-  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} nm`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
   signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
 };
 /** The words at the 1,000 ft gate, as the page makes them. */

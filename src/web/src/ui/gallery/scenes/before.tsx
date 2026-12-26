@@ -123,7 +123,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
               {recent.says ? <p className="wl-page-before__line" data-align="note">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
             </section>
           ),
-          ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" event={{ from: eventAt('from'), to: eventAt('to') }} of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
+          ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Briefing', press: 'wx.side' }} wire="wx.brief" event={{ from: eventAt('from'), to: eventAt('to') }} of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />
     </div>

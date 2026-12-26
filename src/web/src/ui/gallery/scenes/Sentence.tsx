@@ -15,7 +15,7 @@ export default function Scene({ view }: { view?: string }) {
     const turn = view === 'long-turn';
     return (
       <Top side={<Button icon="external" press="example" onPress={() => {}}>Open the page</Button>}>
-        <ValueGrid lead={<LeadValue wire="x.togo" label="To go" figure="104" unit="nm" />}>
+        <ValueGrid lead={<LeadValue wire="x.togo" label="To go" figure="104" unit="NM" />}>
           <Value wire="x.level" label="Level" tag={{ text: 'STD' }} figure="FL250" under={{ text: 'plan FL250 here' }} />
           <Value wire="x.ias" label="IAS" figure="280" unit="kt, M .70" />
           <Value wire="x.gs" label="Ground speed" figure="442" unit="kt" />

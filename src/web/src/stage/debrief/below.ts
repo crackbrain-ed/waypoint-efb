@@ -15,7 +15,7 @@ import type { Below, Fact, NoteView, PathView, RealView, ScoreView } from './row
 
 /** The headings and the words around them. */
 export const headings = {
-  first: 'Your first flight', scores: 'How it went', notes: 'Notes', touch: 'Touchdown', approach: 'Approach, from 10 nm', path: 'The flight', real: 'The real flight', times: 'Times', fuel: 'Fuel by phase',
+  first: 'Your first flight', scores: 'How it went', notes: 'Notes', touch: 'Touchdown', approach: 'Approach, from 10 NM', path: 'The flight', real: 'The real flight', times: 'Times', fuel: 'Fuel by phase',
   evening: 'Your evening', summary: 'Flight summary', scored: 'How scored', scoreHead: ['Part', 'Points', 'Why'], mute: 'Mute', muteLabel: 'Mute this topic', forMonth: 'Mute for 30 days', forGood: 'Mute for good', next: 'Next',
   legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', approachHead: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'], gear: { down: 'down', up: 'up' }, reading: 'No time chosen', plan: 'plan', none: 'Not recorded',
 } as const;
@@ -76,7 +76,7 @@ function chart(d: Debrief): PathView {
   const mark = (id: string, name: string, at: string | null, side: 'start' | 'end'): PathView['marks'] => { const height = at === null || minute(at) < 0 || minute(at) > end ? undefined : heightAt(minute(at)); return at && height !== undefined ? [{ id, flown: minute(at), height, text: `${name} ${formatTime(at)}`, side }] : []; };
   const to = Math.max(end, 1, ...plan.map((p) => p.at)), every = Math.max(1, Math.ceil(to / 180)) * 30, ticks: PathView['ticks'] = [];
   for (let t = Math.ceil(start / (every * MINUTE)) * every * MINUTE; (t - start) / MINUTE <= to; t += every * MINUTE) ticks.push({ at: (t - start) / MINUTE, text: formatTime(new Date(t).toISOString()) });
-  const miles = f.distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(f.distanceNm))} nm`, highest = Math.max(0, ...told.map((p) => p.height), ...plan.map((p) => p.height));
+  const miles = f.distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(f.distanceNm))} NM`, highest = Math.max(0, ...told.map((p) => p.height), ...plan.map((p) => p.height));
   return {
     start, label: !told.length ? (planned ? 'The altitude that was planned. No track was recorded.' : 'No track was recorded') : planned ? 'The altitude that was flown, over the plan' : 'The altitude that was flown', scale: { from: 0, to }, flown: told.length ? flown : [], plan: planned ? plan : [],
     gaps: d.profile.gaps.map((g) => ({ from: Math.max(0, minute(g.from)), to: Math.min(to, minute(g.to)), words: `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.` })).filter((g) => g.to > g.from),
@@ -106,7 +106,7 @@ function real(d: Debrief): RealView | null {
     facts: summaryFacts(r.summary).map((f) => ({ id: f.name, label: f.name, text: f.value ?? NOT_IN_DATA, ...(f.value === null && { missing: true }) })),
     // A flight stored before 1.0.8 keeps its old words.
     lines: r.lines.map((l) => ({ id: l.topic, text: l.words.replace(/can't tell/g, 'not known') })), credit: r.attribution ?? null, compare: gone ? null : compareButton(r),
-    distance: p && total > 0 ? { label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: total }, flown: way(p.flown), plan: way(p.plan), real: way(p.real), from: d.start?.from ?? NOT_RECORDED, to: d.start?.to ?? NOT_RECORDED, lineWords: `flown, the plan dotted, the real flight dashed, up to ${formatNumber(Math.round(total))} nm` } : null,
+    distance: p && total > 0 ? { label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: total }, flown: way(p.flown), plan: way(p.plan), real: way(p.real), from: d.start?.from ?? NOT_RECORDED, to: d.start?.to ?? NOT_RECORDED, lineWords: `flown, the plan dotted, the real flight dashed, up to ${formatNumber(Math.round(total))} NM` } : null,
   };
 }
 
@@ -132,7 +132,7 @@ export function belowOf(d: Debrief, figures: boolean): Below {
     real: real(d),
     times: {
       facts: text.times.stops.map((s) => ({ id: s.name, label: s.name, text: s.at, ...(s.plan && { note: [`plan ${s.plan}`, s.delta].filter(Boolean).join(', ') }), ...(s.at === none && { missing: true }) })),
-      legs: text.times.legs.map((l) => ({ id: l.what, label: l.what.split(', plan ')[0], text: l.duration, ...(l.what.includes(', plan ') && { note: `plan ${l.what.split(', plan ')[1]}` }), ...(l.duration === none && { missing: true }) })).concat(d.figures.distanceNm === null ? [] : [{ id: 'flown', label: 'Flown', text: `${formatNumber(Math.round(d.figures.distanceNm))} nm` }]),
+      legs: text.times.legs.map((l) => ({ id: l.what, label: l.what.split(', plan ')[0], text: l.duration, ...(l.what.includes(', plan ') && { note: `plan ${l.what.split(', plan ')[1]}` }), ...(l.duration === none && { missing: true }) })).concat(d.figures.distanceNm === null ? [] : [{ id: 'flown', label: 'Flown', text: `${formatNumber(Math.round(d.figures.distanceNm))} NM` }]),
       how: { title: 'Times', measure: text.times.measure },
     },
     fuel: { reason: text.fuel.reason, facts: text.fuel.planned.map((p) => ({ id: p.name, label: p.name, text: p.value ?? 'Not on the plan', ...(p.value ? { note: headings.plan } : { missing: true }) })), how: { title: 'Fuel', measure: text.fuel.measure } },

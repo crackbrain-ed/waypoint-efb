@@ -333,7 +333,7 @@
           "warn": false
         }
       ],
-      "foot": "Plan 10:00Z \u00B7 real-world warnings 10:00Z"
+      "foot": "Plan 10:00Z \u00B7 real-world SIGMETs 10:00Z"
     },
     "flow": [
       "simbrief",

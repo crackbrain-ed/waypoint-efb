@@ -83,7 +83,7 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
     f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', lasted(f.takeOffAt, f.landedAt)) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
     ...planRow('more.airTime', 'Air time', takeOff && landing && lasted(takeOff, landing)),
     ...(f?.landedAt ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
-    ...planRow('more.fuel.trip', 'Trip fuel', planKilos(trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} nm`)] : []),
+    ...planRow('more.fuel.trip', 'Trip fuel', planKilos(trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
   ];
   return drawingOf(s, page, {
     says: [{ tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,

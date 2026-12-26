@@ -12,7 +12,7 @@ after(close);
 afterEach(() => { media.phone = false; });
 
 const checks = { tonights: { id: 'tonights', state: 'differs', note: 'plan to XEXD, you typed XEXB', distanceNm: null }, filing: { id: 'filing', state: 'differs', note: 'level filed FL240, plan FL250', distanceNm: null },
-  atOrigin: { id: 'atOrigin', state: 'differs', note: '148 nm from XEXA', distanceNm: 148 } } as const;
+  atOrigin: { id: 'atOrigin', state: 'differs', note: '148 NM from XEXA', distanceNm: 148 } } as const;
 const countdowns = { none: [], tracker: ['tracker'], client: ['client'], both: ['tracker', 'client'] } as const;
 /** The flight with this ask, this countdown and this difference at once. */
 function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof typeof checks | 'none'): Snapshot {
@@ -112,7 +112,7 @@ test('every ask with every countdown and every difference: each has its words, i
       if (one) {
         const its = now[tracker ? 'differs' : 'one'];
         assert.deepEqual([...own].sort(), tracker ? ['differs', 'tracker'] : ['one'], of);
-        assert.match(its.words, /Plan goes to|148 nm/, of);
+        assert.match(its.words, /Plan goes to|148 NM/, of);
         assert.deepEqual(its.presses, id === 'makePlan' ? ['Open SimBrief', 'Read plan again', 'Skip the plan', "Use the plan's airport"] : ['Not this time'], of);
         end();
         continue;
@@ -126,7 +126,7 @@ test('every ask with every countdown and every difference: each has its words, i
       assert.deepEqual(asToday, old.presses, `${of}: the ask`);
       assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
       if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, offered.tracker, `${of}: the countdown`); }
-      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
+      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 NM/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
       if (own.length > 1) {
         together++;
         // No press of the step stands outside a question.

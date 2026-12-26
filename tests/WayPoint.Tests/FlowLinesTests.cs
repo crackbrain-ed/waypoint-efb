@@ -61,7 +61,7 @@ public sealed class FlowLinesTests
     public void Filing_and_connecting_switched_off_leave_the_presses_to_the_pilot()
     {
         var off = Lines(Tools.SimBriefVatsim, On with { FileForMe = false, ConnectForMe = false });
-        Assert.Equal("wayPoint checks your filing; you press Submit", off.Single(l => l.Id == "vatsim").Does);
+        Assert.Equal("wayPoint checks your flight plan; you press Submit", off.Single(l => l.Id == "vatsim").Does);
         Assert.Equal("wayPoint starts it; you press Connect", off.Single(l => l.Id == "vpilot").Does);
         var started = Lines(Tools.SimBriefVatsim, On with { StartTools = false });
         Assert.Equal("You start it; wayPoint connects it after a countdown", started.Single(l => l.Id == "vpilot").Does);

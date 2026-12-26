@@ -37,7 +37,7 @@ const usual = (approaches: FlownApproach[], at: (a: FlownApproach) => number | n
   const told = approaches.map(at).filter((v): v is number => v !== null);
   return told.length < USUAL_FROM ? null : median(told);
 };
-export const nm = (distance: number) => `${+distance.toFixed(1)} nm`;
+export const nm = (distance: number) => `${+distance.toFixed(1)} NM`;
 
 /** Within 60 ft of the path at every point from 4 nm on. Null when the recording has no height there. */
 function settled(a: FlownApproach): boolean | null {
@@ -83,7 +83,7 @@ export function lanes(approaches: FlownApproach[], today: string): ApproachLanes
     const every = within === held.length;
     reads.push({
       icon: every ? 'check' : 'stage-approach', kind: every ? 'ok' : 'plain', strong: 'Path.',
-      text: `Within ${SETTLED_FT} ft from ${SETTLED_FROM_NM} nm on ${within} of ${held.length}.`,
+      text: `Within ${SETTLED_FT} ft from ${SETTLED_FROM_NM} NM on ${within} of ${held.length}.`,
     });
   }
   if (gear !== null || usualGear !== null) reads.push({ icon: 'arrow-down', kind: 'plain', strong: 'Gear down.', text: `${pair(gear, usualGear)}.` });
@@ -96,7 +96,7 @@ export function lanes(approaches: FlownApproach[], today: string): ApproachLanes
     now: pathLine(latest.points), old: before.map((a) => pathLine(a.points)).filter(Boolean),
     zone: { y: round(50 - (SETTLED_FT / LANE_FT) * 50), height: round((SETTLED_FT / LANE_FT) * 100) },
     missing: [...why('Flaps', latest.flapsReason), ...why('Gear', latest.gearReason)],
-    label: `Height against a geometric 3 degree path.${held.length ? ` ${within} of ${held.length} approaches stay within ${SETTLED_FT} ft of it from ${SETTLED_FROM_NM} nm.` : ''}${by === null ? '' : ` ${name} at 1,000 ft: ${offText}.`}`,
+    label: `Height against a geometric 3 degree path.${held.length ? ` ${within} of ${held.length} approaches stay within ${SETTLED_FT} ft of it from ${SETTLED_FROM_NM} NM.` : ''}${by === null ? '' : ` ${name} at 1,000 ft: ${offText}.`}`,
     configuration: `Configuration, ${name}: ${[...segments.map((s) => `flaps position ${s.position} from ${nm(FROM_NM - s.x / 10)}`),
       gear !== null && `gear down at ${nm(gear)}`].filter(Boolean).join(', ') || 'not recorded'}.`,
   };

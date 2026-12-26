@@ -87,7 +87,7 @@ export function sightWords(r: WeatherReport): string | null {
 const recentWords = (r: WeatherReport) => (r.recent.length ? `Recent ${list(r.recent.map((code) => codeWords(code)?.replace(/^a /, '') ?? code))}` : null);
 
 const COVER: Record<string, string> = { FEW: 'few clouds', SCT: 'scattered clouds', BKN: 'broken cloud', OVC: 'overcast', VV: 'sky obscured' };
-const KIND: Record<string, string> = { CB: 'storm cloud', TCU: 'towering cloud' };
+const KIND: Record<string, string> = { CB: 'cumulonimbus', TCU: 'towering cumulus' };
 
 /** "Broken cloud at 1,800 ft, overcast at 4,000". */
 export function cloudWords(r: WeatherReport): string | null {

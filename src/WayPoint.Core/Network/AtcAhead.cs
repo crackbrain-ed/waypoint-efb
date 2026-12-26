@@ -60,7 +60,7 @@ public sealed class AtcAhead
             (rest as CantTellPlace)?.CantTell switch
             {
                 PlanRoute.NoRoute => "The plan has no route to place you on.",
-                PlanRoute.OffRoute => "You are more than 50 nm from the planned route.",
+                PlanRoute.OffRoute => "You are more than 50 NM from the planned route.",
                 var why => why,
             },
             true, here, next, [.. lost.Where(s => s.ToldAt(y, x)).Select(s => s.Station.Callsign)], spans?.Spans ?? []);

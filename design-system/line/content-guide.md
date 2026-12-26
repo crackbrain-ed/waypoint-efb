@@ -19,7 +19,7 @@ Short, plain, second person. These are the rules for every sentence of the pages
 1. Sentence case, for titles, buttons and labels too. A word is not set in capitals to make it louder. Short forms of flying stay as they are: STD, QNH, QFE, IAS, ATC, FL250. So do days and months, wayPoint's own places, "in Settings", and the name of a button a sentence speaks of, "Press Dispatch"; one of another's page as it is written there, "File Plan".
 2. One typeface for everything, B612, for codes and figures as well. Weight and size make the difference.
 3. No exclamation marks, no emoji, no long dashes.
-4. Units stand after the figure, with a space: 104 nm, 5,900 kg, 420 kt. A frequency has no unit: 126.700. A flight level has no space: FL250. The level says STD, QNH or QFE.
+4. Units stand after the figure, with a space: 104 NM, 5,900 kg, 420 kt. A frequency has no unit: 126.700. A flight level has no space: FL250. The level says STD, QNH or QFE.
 5. Times are UTC, hours and minutes, with Z after the figure; a sentence says UTC. A local time says "local".
 6. Examples use invented data only: XAMPLE1, Example Air, XEXA to XEXF, XX-AAA, XTWN.
 

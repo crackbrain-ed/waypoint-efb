@@ -18,7 +18,7 @@ test('the head, the landing by its G, and the small figures with their flags', (
   assert.equal(last.head, 'Last flight, 10 Jan, XEXB to XEXA');
   assert.deepEqual(last.lead, { figure: '1.24', unit: 'G, a good landing' });
   assert.deepEqual(last.small.map((s) => [s.label, s.figure, s.unit, s.under?.text]), [
-    ['Landing rate', '150', 'ft/min', undefined], ['Stable', 'by 500 ft', undefined, 'not yet stable at 1,000 ft'], ['In the air', '0:35', 'h', 'as planned'], ['Flight score', '100', undefined, undefined],
+    ['Landing rate', '150', 'ft/min', undefined], ['Stable', 'by 500 ft', undefined, 'not yet stable at 1,000 ft'], ['Air time', '0:35', 'h', 'as planned'], ['Flight score', '100', undefined, undefined],
   ]);
   const of = (minutes: number) => small(latest((d) => { d.metrics['flight.airTime'].value = minutes; }), 'air')!.under!.text;
   assert.deepEqual([of(39.6), of(32)], ['5 min later', '3 min sooner']);
@@ -88,7 +88,7 @@ test('risk 6: a firm or hard landing has its word and no alarm', () => {
 test('the height from take-off to landing over the plan, with the level, the times and what was not recorded', () => {
   const p = lastFlight(latest())!.profile!;
   assert.deepEqual(p.marks.map((m) => [m.text, m.words]), [['FL250 10:19Z', 'as planned'], ['Down 10:29Z', 'as planned']]);
-  assert.deepEqual([p.from, p.to, p.lineWords, p.gaps], ['XEXB', 'XEXA', 'flown 198 nm, with the plan dotted', []]);
+  assert.deepEqual([p.from, p.to, p.lineWords, p.gaps], ['XEXB', 'XEXA', 'flown 198 NM, with the plan dotted', []]);
   assert.ok(p.flown.every((f) => f.at >= 0 && f.at <= p.scale.to) && p.plan.length > 2);
   const bare = lastFlight(latest((d) => { d.plan = null; d.flownLevelFt = null; d.figures.distanceNm = null; d.profile.gaps = [{ from: '2026-01-10T10:21:00+00:00', to: '2026-01-10T10:26:00+00:00' }]; }))!.profile!;
   assert.deepEqual([bare.plan, bare.lineWords, bare.marks[0].text, bare.gaps[0].words], [[], 'flown', 'Top of climb 10:19Z', 'Not recorded 10:21Z to 10:26Z.']);

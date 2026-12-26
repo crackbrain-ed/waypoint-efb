@@ -7,7 +7,7 @@
   "from {from}{to}",
   "to {to}",
   "Recorded by itself",
-  "{distanceNm} nm",
+  "{distanceNm} NM",
   "block time {block}",
   "block time not recorded",
   "plan {blockMin}",

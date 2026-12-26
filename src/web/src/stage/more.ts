@@ -115,7 +115,7 @@ const number = (v: Value | undefined): number | null => (v && v.state !== 'unava
 function unread(s: Snapshot, rate: boolean): StageRow[] {
   const gone: [label: string, there: boolean][] = [
     ['Level', number(live.pressureAltitude(s)) !== null || number(live.altitude(s)) !== null], ['IAS', number(live.indicatedSpeed(s)) !== null], ['Ground speed', number(live.groundSpeed(s)) !== null],
-    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['Outside air', number(live.outsideAir(s)) !== null], ...(rate ? [['Vertical speed', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
+    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['OAT', number(live.outsideAir(s)) !== null], ...(rate ? [['Vertical speed', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
   ];
   return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, whyNot(s, live.groundSpeed(s))));
 }
@@ -137,11 +137,11 @@ export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ i
 /** So many of them are told. */
 const POINTS = 3;
 const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
-  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} nm`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
 
 /** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
 export function airList(s: Snapshot, page: Page, title: string, { cruise = false, ahead = cruise, more = [] }: { cruise?: boolean; /** With what the sector ahead has: in the climb and the cruise. */ ahead?: boolean; more?: StageRow[] } = {}): StageList {
-  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} nm`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
+  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
     took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = nm != null;
   const planned = !!live.plan(s) || hasPlan(live.start(s)?.scenario);
   return {
@@ -151,8 +151,8 @@ export function airList(s: Snapshot, page: Page, title: string, { cruise = false
       ...(ahead ? sectorRows(s, page) : []), ...autopilot(s, page),
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
       ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
-      ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} nm`)]),
-      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'Outside air', temperatureWords(degrees), air), measured('The outside air the sim has at the aircraft.', 'How the outside air is read')]),
+      ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)]),
+      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'OAT', temperatureWords(degrees), air), measured('The outside air temperature the sim has at the aircraft.', 'How the outside air temperature is read')]),
       ...points(s), ...more, ...unread(s, !cruise),
     ],
   };

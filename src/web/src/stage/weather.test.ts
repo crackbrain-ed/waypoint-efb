@@ -61,7 +61,7 @@ test('what is drawn is also said', () => {
   assert.deepEqual(said({ weather: ['XX'] }), ['XX', 'cloud']);
   assert.deepEqual(said({ visibilityM: 3000 }), ['low visibility', 'weather-fog']);
   assert.deepEqual(said({ clouds: [{ cover: 'FEW', baseFt: 900, kind: null }, { cover: 'BKN', baseFt: 3000, kind: null }] }), ['broken cloud', 'cloud']);
-  assert.deepEqual(said({ clouds: [{ cover: 'SCT', baseFt: 900, kind: 'CB' }] }), ['storm cloud', 'weather-storm']);
+  assert.deepEqual(said({ clouds: [{ cover: 'SCT', baseFt: 900, kind: 'CB' }] }), ['cumulonimbus', 'weather-storm']);
   assert.deepEqual([said({ noClouds: true }), said({ noClouds: true }, true)], [['clear', 'weather-sun'], ['clear', 'moon']]);
 });
 
@@ -80,14 +80,14 @@ test('the cells say wind, visibility, cloud, runway and QNH, and leave out what 
   assert.deepEqual(words('to'), ['220° 12 kt, gusts 22, crosswind 10', 'over 10 km', '3,000 ft', '34, ILS', 'QNH 1012', 'ATIS K']);
   // The bolt in the picture stands in the words, once.
   const bolt = (r: Partial<WeatherReport>) => at(w({ clouds: [{ cover: 'SCT', baseFt: 1800, kind: 'CB' }], ...r })).cells.find((c) => c.key === 'arr.cloud')!.muted;
-  assert.deepEqual([bolt({}), bolt({ weather: ['TS'] })], ['storm cloud', undefined]);
+  assert.deepEqual([bolt({}), bolt({ weather: ['TS'] })], ['CB', undefined]);
   assert.deepEqual(at(w({})).cells.map((c) => c.key), ['arr.runway', 'arr.qnh', 'arr.atis'], 'the QNH that is not told keeps its column');
 });
 
 test('the arrow points where the wind blows to, has its gusts, and is not there under 4 kt or without a direction', () => {
   const wind = (r: Partial<WeatherReport>) => at(w(r)).cells[0];
   assert.deepEqual(wind({ windFromDeg: 220, windKt: 12, gustKt: 22 }).wind, { toDeg: 40, kt: 12, gustKt: 22 });
-  for (const [r, text] of [[{ windFromDeg: 220, windKt: 3 }, '220° 3 kt'], [{ windVariable: true, windKt: 5 }, 'variable 5 kt'], [{ windKt: 0, windFromDeg: 0 }, 'no wind'], [{ windKt: 8 }, '8 kt']] as const) {
+  for (const [r, text] of [[{ windFromDeg: 220, windKt: 3 }, '220° 3 kt'], [{ windVariable: true, windKt: 5 }, 'variable 5 kt'], [{ windKt: 0, windFromDeg: 0 }, 'calm'], [{ windKt: 8 }, '8 kt']] as const) {
     assert.deepEqual([wind(r).wind, wind(r).icon, wind(r).text], [undefined, 'wind', text]);
   }
 });

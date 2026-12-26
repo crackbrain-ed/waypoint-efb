@@ -28,7 +28,7 @@ function differ(s: Snapshot): Section | null {
   }
   const at = checks.find((c) => c.id === 'atOrigin');
   if (at?.state === 'differs' && at.distanceNm !== null) {
-    const away = `${formatNumber(at.distanceNm)} nm from ${plan.from}`;
+    const away = `${formatNumber(at.distanceNm)} NM from ${plan.from}`;
     return {
       title: `Your aircraft is ${away}. The plan starts there.`,
       sides: [side('Your aircraft, in the sim', 'sim', away), side('The plan in SimBrief', 'route', plan.from)],

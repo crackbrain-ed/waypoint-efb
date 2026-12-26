@@ -150,7 +150,7 @@
       "group": "networks",
       "icon": "cloud",
       "tint": "slate",
-      "benefit": "The forecast and the warnings, from aviationweather.gov.",
+      "benefit": "The forecast and the SIGMETs, from aviationweather.gov.",
       "state": "on",
       "reason": null,
       "version": "1.0.0"

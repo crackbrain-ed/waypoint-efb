@@ -19,15 +19,15 @@ const parts: Record<string, string> = {
 };
 /** A line of the core, whole. The name of its part stands before it once. */
 function briefLine(line: BriefLine): { wire: string; label: string; text: string } {
-  const label = parts[line.id] ?? 'Brief', text = `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
+  const label = parts[line.id] ?? 'Briefing', text = `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
   return { wire: 'wx.brief', label, text: text.startsWith(`${label}: `) ? text.slice(label.length + 2).replace(/^./, (c) => c.toUpperCase()) : text };
 }
 /** The brief of today, with every warning on the route and not only the first ones, as text or as figures, as the pilot has it in More. It stands with the airport it is about. */
 function briefRows(s: Snapshot, end: End): Rows {
   const box = briefBox(s, []);
-  if (!box || (box.title === 'Flight brief' ? 'from' : 'to') !== end) return [];
+  if (!box || (box.title === 'Flight briefing' ? 'from' : 'to') !== end) return [];
   const rows = box.lines ? box.lines.flatMap((l) => [briefLine(l), ...(l.more ?? []).map((text) => ({ wire: 'wx.brief', label: 'Also on the route', text }))]) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
-  return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Brief read from', text: box.foot }] : [])] : [];
+  return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Briefing read from', text: box.foot }] : [])] : [];
 }
 
 /** The first line of the brief, for a stage that has nothing to say. One that warns is a caution there too. */

@@ -36,7 +36,7 @@ type Role = 'delivery' | 'ground' | 'tower' | 'departure' | 'approach' | 'contro
 interface Station { wire: 'atc.here' | 'atc.next' | 'txi.freq'; name: string; frequency: string; kind?: StationKind; role?: Role; /** Beside its name, and in the list. */ note: string | null }
 /** Its signs are the same, but a Departure is not called on the way in. */
 const roleOf = (kind: StationKind | undefined, name: string): Role | undefined => (kind === 'approach' && /(_DEP| Departure)$/.test(name) ? 'departure' : kind);
-const minutes = (r: AtcRow) => (r.minutes !== null ? `likely in ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely in ${formatNumber(r.distanceNm)} nm` : 'likely next');
+const minutes = (r: AtcRow) => (r.minutes !== null ? `likely in ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely in ${formatNumber(r.distanceNm)} NM` : 'likely next');
 const placed = (wire: 'atc.here' | 'atc.next') => (r: AtcRow): Station => { const kind = stationKind(r.callsign); return { wire, name: r.name ?? r.callsign, frequency: r.frequency, kind, role: roleOf(kind, r.callsign), note: wire === 'atc.here' ? 'likely' : minutes(r) }; };
 
 const ends = { prepare: 'from', taxiOut: 'from', cruise: 'to', descent: 'to', approach: 'to', taxiIn: 'to' } as const;
@@ -142,6 +142,6 @@ export function callOf(s: Snapshot): StageCall | null {
   const frequency = all.find((m) => m.from === who && m.frequency)?.frequency ?? station?.frequency, more: StageList = { title: 'ATC', rows: [] };
   return {
     sentence: { tone: 'turn', icon: 'headset', tag: 'Your turn', text: `${station?.name ?? who} wants to talk to you.`, ...(second && { second }) }, rows: all.map(sent),
-    value: frequency ? { wire: 'atc.calls', label: 'Call on', figure: frequency, code: true, state: 'ok', more } : null,
+    value: frequency ? { wire: 'atc.calls', label: 'Contact on', figure: frequency, code: true, state: 'ok', more } : null,
   };
 }

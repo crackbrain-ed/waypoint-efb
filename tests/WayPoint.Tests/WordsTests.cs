@@ -48,7 +48,7 @@ public sealed partial class WordsTests
     public void No_sentence_says_only_cant_tell() =>
         Assert.Empty(Lines().Where(l => Bare().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
 
-    /// <summary>The words that went for the one of flying (1.0.15, T1): one thing has one name.</summary>
+    /// <summary>The words that went for the one of flying (1.0.15, T1): one thing has one name. An invented page of another site keeps the words of that site.</summary>
     [GeneratedRegex("\"[^\"]*\\b(plan route|sector heights|your arrival|left the blocks|flight time|touchdown rate|at the gate|refuel done|storms in|no storms?|(your|a|the) filing (that|is|on|at)|submit the filing|filings (on|couldn't))\\b", RegexOptions.IgnoreCase)]
     private static partial Regex Retired();
 
@@ -62,7 +62,7 @@ public sealed partial class WordsTests
 
     [Fact]
     public void No_sentence_has_a_word_of_flying_that_was_replaced() =>
-        Assert.Empty(Lines().Where(l => Retired().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
+        Assert.Empty(Lines().Where(l => !l.File.StartsWith("Fake") && Retired().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
 
     /// <summary>Every line of the core and the app that is not a comment.</summary>
     private static IEnumerable<(string File, string Text)> Lines()
