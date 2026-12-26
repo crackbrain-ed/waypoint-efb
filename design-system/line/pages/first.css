@@ -3,9 +3,6 @@
   .wl-page-first { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-16); width: 100%; max-width: calc(var(--wl-size-dialog) + var(--wl-size-menu)); margin: 0 auto; padding-top: var(--wl-space-3); }
   .wl-page-first__stops { position: relative; height: calc(var(--wl-size-hit) + var(--wl-space-10)); }
   .wl-page-first__stop { overflow: visible; }
-  /* The first and the last stop end at the edges of the page, with their ring or their words. */
-  .wl-page-first__stop:first-of-type text { text-anchor: start; }
-  .wl-page-first__stop:last-of-type text { text-anchor: end; }
   .wl-page-first__question { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-6); }
   .wl-page-first__title { font: var(--wl-type-word); overflow-wrap: break-word; }
   .wl-page-first__title:focus-visible { outline: none; }

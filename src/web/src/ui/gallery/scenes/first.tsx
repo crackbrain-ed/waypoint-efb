@@ -50,7 +50,7 @@ export default function Scene({ view = 'apps' }: { view?: string }) {
             <svg className="wl-line" role="img" aria-label={line} style={{ '--wl-line-in': '0%', '--wl-line-out': '0%' } as CSSProperties}>
               {at > 0 && <line className="wl-line__path wl-line__path--flown" x1="2%" x2={x(at)} y1={AT} y2={AT} />}
               {at < stops.length - 1 && <line className="wl-line__path wl-line__path--unknown" x1={x(at)} x2="98%" y1={AT} y2={AT} />}
-              {stops.map((s, i) => <svg className="wl-page-first__stop" key={s.id} x={x(i)}><LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={spot(i).by} y={AT} look="full" wordsX={i % (stops.length - 1) ? spot(i).by : 0} wordY={AT + 34} timeY={AT + 52} /></svg>)}
+              {stops.map((s, i) => <svg className="wl-page-first__stop" key={s.id} x={x(i)}><LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={spot(i).by} y={AT} look="full" wordsX={i % (stops.length - 1) ? spot(i).by : 0} words={i === 0 ? 'start' : i === stops.length - 1 ? 'end' : undefined} wordY={AT + 34} timeY={AT + 52} /></svg>)}
             </svg>
             {stops.map((s, i) => s.back && <button key={s.id} type="button" className="wl-line__press" data-press="first.stop" aria-label={s.back} style={{ left: `calc(${x(i)} + ${spot(i).by}px)`, top: AT }} />)}
           </div>

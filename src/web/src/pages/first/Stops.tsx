@@ -17,7 +17,7 @@ export function Stops({ stops, still, onBack }: { stops: readonly Stop[]; still:
         {at < stops.length - 1 && <line className="wl-line__path wl-line__path--unknown" x1={x(at)} x2="98%" y1={AT} y2={AT} />}
         {stops.map((s, i) => (
           <svg className="wl-page-first__stop" key={s.id} x={x(i)}>
-            <LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={place(i).by} y={AT} look="full" wordsX={i % (stops.length - 1) ? place(i).by : 0} wordY={AT + 34} timeY={AT + 52} />
+            <LineNode stop={{ id: s.id, at: i, icon: s.icon, label: s.name, state: s.state }} last={s.note ?? ''} x={place(i).by} y={AT} look="full" wordsX={i % (stops.length - 1) ? place(i).by : 0} words={i === 0 ? 'start' : i === stops.length - 1 ? 'end' : undefined} wordY={AT + 34} timeY={AT + 52} />
           </svg>
         ))}
       </svg>

@@ -18,6 +18,6 @@
   /* In a panel that scrolls the presses stay in sight at its end, over the rows. */
   .wl-more-list--acts { max-height: none; overflow: visible; }
   .wl-more-list--acts .wl-more-list__press { scroll-margin-bottom: calc(var(--wl-size-hit) + var(--wl-space-6)); }
-  .wl-more-list__actions { position: sticky; bottom: calc(var(--wl-panel-under) * -1); z-index: var(--wl-layer-page); background: var(--wl-color-raised); display: flex; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); }
+  .wl-more-list__actions { position: sticky; bottom: calc(var(--wl-popover-under, var(--wl-bottom-sheet-under)) * -1); z-index: var(--wl-layer-page); background: var(--wl-color-raised); display: flex; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); }
   .wl-more-list__wait { color: var(--wl-color-muted); font: var(--wl-type-body); }
 }

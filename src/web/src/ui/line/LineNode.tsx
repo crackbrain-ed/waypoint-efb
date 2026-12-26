@@ -2,16 +2,17 @@ import type { PlacedStop } from './geometry.ts';
 import { signAt } from './sign.ts';
 
 /** A stop or a gate, drawn into the line: its mark with the sign, its name and its last line. A point where its words have no room. */
-export function LineNode({ stop, last, x, y, look, wordsX, wordY, timeY, align }: PlacedStop & { /** The end of the line it stands at. */ align?: 'left' | 'right' }) {
+export function LineNode({ stop, last, x, y, look, wordsX, wordY, timeY, align, words }: PlacedStop & { /** The end of the line it stands at. */ align?: 'left' | 'right'; /** Its words begin or end at `wordsX`, for a stop on an edge. In the middle there without it. */ words?: 'start' | 'end' }) {
   if (look === 'dot') return <circle className="wl-line__start" data-done={stop.state === 'done'} cx={x} cy={y} r="5" data-align={align} />;
+  const style = words && { textAnchor: words };
   return (
     <g className="wl-line-node" data-align={align} data-state={stop.state} data-yours={stop.yours || undefined}>
       {look === 'full' && stop.state === 'working' && [19, 24].map((r) => <circle key={r} className="wl-line-node__ring" cx={x} cy={y} r={r} />)}
       {look === 'full' && <circle className="wl-line-node__mark" cx={x} cy={y} r="15" />}
       {look === 'full' && <g className="wl-line-node__sign">{signAt(stop.icon, x - 9, y - 9)}</g>}
       {look === 'full' && stop.state === 'skipped' && <line className="wl-line-node__strike" x1={x - 14} y1={y + 14} x2={x + 14} y2={y - 14} />}
-      <text className="wl-line-node__word" x={wordsX} y={wordY}>{stop.label}</text>
-      {last && <text className="wl-line-node__time" x={wordsX} y={timeY}>{last}</text>}
+      <text className="wl-line-node__word" x={wordsX} y={wordY} style={style}>{stop.label}</text>
+      {last && <text className="wl-line-node__time" x={wordsX} y={timeY} style={style}>{last}</text>}
     </g>
   );
 }
