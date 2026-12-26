@@ -105,8 +105,9 @@ function skyFaults(samples) {
     middles.push([s.sim, Math.max(...heightsOf(middle))]);
   }
   if (middles.length < 100) return [...wrong, `only ${middles.length} looks at the sky`];
-  const flown = samples.filter((x) => x.sky && x.off && !x.on).map((x) => heightsOf(x.sky[1])).filter((h) => h.length), [first, last] = [flown[0], flown.at(-1)];
-  if (!first || Math.max(...last) > Math.min(...first) - 5) wrong.push(`the sun went down by less than 5 degrees over the flight: ${first?.[0]} to ${last?.[0]}`);
+  // The middle is that of the part of the line in the picture, which goes on in steps and at off blocks is still the one before the flight: so it is taken from its highest.
+  const flown = samples.filter((x) => x.sky && x.off && !x.on).map((x) => heightsOf(x.sky[1])).filter((h) => h.length), highest = Math.max(...flown.map((h) => h[0])), last = Math.max(...(flown.at(-1) ?? []));
+  if (!(highest - last >= 5)) wrong.push(`the sun in the middle went down by less than 5 degrees over the flight: ${highest.toFixed(1)} to ${last.toFixed(1)}`);
   return wrong;
 }
 

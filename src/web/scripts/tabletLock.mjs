@@ -295,7 +295,7 @@ try {
       await sleep(1000);
       const kept = await p.evaluate(`(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookie: document.cookie, name: window.name, address: location.search + location.hash, bases: (await indexedDB.databases()).length }))()`);
       const { cookies } = await p.send('Network.getCookies', { urls: [program.url] });
-      say(JSON.stringify(kept) === '{"local":[],"session":[],"cookie":"","name":"","address":"' + search + '","bases":0}' && !cookies.length, 'unlocked, the page keeps nothing: no storage, no cookie', [JSON.stringify(kept), ...cookies.map((c) => c.name)]);
+      say(JSON.stringify(kept) === '{"local":[],"session":[],"cookie":"","name":"","address":"' + new URL(tablet).search + '","bases":0}' && !cookies.length, 'unlocked, the page keeps nothing: no storage, no cookie', [JSON.stringify(kept), ...cookies.map((c) => c.name)]);
       await p.go(tablet);
       await p.until(`${pin} || ${drawn}`, 'the page again');
       await sleep(500);
