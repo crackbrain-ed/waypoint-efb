@@ -129,6 +129,8 @@ public sealed class ReportKeptTests : IDisposable
         Assert.False(Snap().Flight!.Closed);
         Assert.Equal(before.Asks.Single(a => a.Id == "completePegasus"), Snap().Flight!.Asks.Single(a => a.Id == "completePegasus"));
         Assert.Null(Snap().UnsentReport);
+        // C1-R1: its report is still watched, so the end of wayPoint would cut it.
+        Assert.True(_session.FlightUnderWay);
 
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
         var callsign = before.Plan!.Callsign;
@@ -140,6 +142,8 @@ public sealed class ReportKeptTests : IDisposable
             // The flight itself does not come back: the pilot finished it.
             Assert.NotEqual(id, Snap().Flight?.Id);
             Assert.Equal((callsign, id), (Snap().UnsentReport, Snap().UnsentReportFlight));
+            // Only the reminder is left, with an aircraft that stands in the sim: it is kept over a restart.
+            Assert.False(_session.FlightUnderWay);
         }
         Assert.Equal(CommandResult.AskClosed, _session.ReportSent("other"));
         Assert.NotNull(Snap().UnsentReport);
@@ -186,6 +190,7 @@ public sealed class ReportKeptTests : IDisposable
         SimAgain();
         var flight = Snap().Flight!;
         Assert.Equal((id, FlightStatus.Completed, false), (flight.Id, flight.Status, flight.Closed));
+        Assert.True(_session.FlightUnderWay);
         Assert.Equal(new ReportView(false, true, true), flight.Report);
         Assert.Null(_session.NetworkRequest());
         for (var i = 0; i < 120; i++) Second();

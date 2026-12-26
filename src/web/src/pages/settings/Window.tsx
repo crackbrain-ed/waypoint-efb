@@ -8,7 +8,7 @@ export function Window(group: GroupProps) {
   const { held, page: { actions } } = group;
   if (!held.view) return null;
   const press = (key: string, id: string, _: unknown, value: unknown) => {
-    if (id === 'set.window.onTop' || id === 'set.window.keepAwake') void held.save(key, ({ view: { version } }) => actions.press(id, { version, on: value === true }));
+    if (id === 'set.window.onTop' || id === 'set.window.keepAwake' || id === 'set.window.closeToTray') void held.save(key, ({ view: { version } }) => actions.press(id, { version, on: value === true }));
   };
   return <div data-v="set.rows"><RowGroup title="Window"><SetRows group={group} rows={windowRows(group.page.told, held.view, whereOf(group))} onPress={press} /></RowGroup></div>;
 }

@@ -41,13 +41,30 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     {
         try
         {
-            foreach (var change in _rules.Look(snapshot, settings(), inFront(), locked()))
+            var allowed = settings();
+            foreach (var change in _rules.Look(snapshot, allowed, inFront(), locked()))
             {
-                if (change is ToastChange.Show show) Sender.Show(show.Toast);
+                if (change is ToastChange.Show show) Sender.Show(show.Toast with { Silent = !allowed.Sound });
                 else if (change is ToastChange.Hide hide) Sender.Hide(hide.Tag);
             }
         }
         catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
+    }
+
+    /// <summary>
+    /// The tray icon's own words. Windows' balloon has no silent form, so with "Sound" off they go the way of the other notifications.
+    /// Where that way is closed the balloon still comes: the words matter more than the sound.
+    /// </summary>
+    public async Task TellAsync(string text, Action<string> balloon)
+    {
+        var told = false;
+        try
+        {
+            // Not on the window's thread: Windows may take its time.
+            if (!settings().Sound) told = await Task.Run(() => Sender.Show(new("tray", ToastKind.Tray, "wayPoint", text, []) { Silent = true }));
+        }
+        catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
+        if (!told) balloon(text);
     }
 
     /// <summary>A press on a notification, with the arguments wayPoint wrote.</summary>
@@ -74,7 +91,7 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
 
     private sealed class NoToasts : IToastSender
     {
-        public void Show(Toast toast) { }
+        public bool Show(Toast toast) => false;
         public void Hide(string tag) { }
     }
 }

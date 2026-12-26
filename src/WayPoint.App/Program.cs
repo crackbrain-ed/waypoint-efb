@@ -221,7 +221,7 @@ internal static class Program
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments };
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments, ToTray = () => setup.Settings.CloseToTray, UnderWay = worker.UnderWayAsync, Exit = TrayIcon.End };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
@@ -251,6 +251,7 @@ internal static class Program
                     WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);
                     toasts.Sender = new WindowsToasts(toasts.Pressed, log.Write);
                 }
+                tray.Way = toasts.TellAsync;
                 toasts.Start();
                 shown.Open();
                 Application.Run();

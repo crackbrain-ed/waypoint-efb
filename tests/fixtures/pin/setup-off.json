@@ -22,7 +22,7 @@
   "starting": {"on":false,"tools":[{"id":"activeSky","start":true},{"id":"msfs2024","start":true},{"id":"vpilot","start":true},{"id":"pegasus","start":true}]},
   "pegasus": {"on":false,"submit":false,"asks":[]},
   "vPilot": {"on":false,"state":"ready"},
-  "window": {"onTop":false,"keepAwake":false},
+  "window": {"onTop":false,"keepAwake":false,"closeToTray":false},
   "callMe": null,
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
   "notifications": {
@@ -35,7 +35,8 @@
     "atcMessages": false,
     "offVatsim": false,
     "away": false,
-    "wrongAltimeter": true
+    "wrongAltimeter": true,
+    "sound": false
   },
   "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
   "flows": {

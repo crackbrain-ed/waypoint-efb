@@ -34,7 +34,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   learn(catalogue);
   const open = new Set(opens.map(([key]) => key)), page = { s, view, catalogue, stale: false, lost: false, place: device ? 'device' : 'pc', open } as const;
   const { callsign, free, meta, clock } = headOf(s);
-  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open), none = { phone: null, pin: null };
+  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open, where), none = { phone: null, pin: null };
   // No address of the net stands in the design system: the scene puts what it begins with before it.
   return JSON.parse(JSON.stringify({
     title: 'Settings', about: placeLine(s, 'settings'), places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },

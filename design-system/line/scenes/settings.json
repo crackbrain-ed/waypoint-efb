@@ -611,6 +611,18 @@
     }
    },
    {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "control": {
+     "kind": "switch",
+     "press": "set.window.closeToTray",
+     "args": {},
+     "name": "Close to the tray",
+     "on": true
+    }
+   },
+   {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
@@ -678,6 +690,18 @@
        "which": "updates"
       },
       "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify.sound",
+      "args": {},
+      "name": "Sound",
       "on": true
      }
     }
@@ -2260,6 +2284,13 @@
     "more": "Change this on the PC."
    },
    {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
@@ -2267,6 +2298,176 @@
     "more": "Change this on the PC."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
    {
     "key": "phone-on",
@@ -3667,6 +3868,13 @@
     "more": "Change this on the PC."
    },
    {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
@@ -3674,6 +3882,176 @@
     "more": "Change this on the PC."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
    {
     "key": "phone-on",
@@ -3888,6 +4266,18 @@
        "which": "updates"
       },
       "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify.sound",
+      "args": {},
+      "name": "Sound",
       "on": true
      }
     }
@@ -4595,7 +4985,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.0.15 is out. You have 1.0.13.",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.14.",
     "more": "Last checked 10:00Z",
     "control": {
      "kind": "button",
@@ -5236,6 +5626,13 @@
     "more": "Change this on the PC."
    },
    {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
@@ -5243,6 +5640,176 @@
     "more": "Change this on the PC."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
    {
     "key": "phone-on",
@@ -5892,6 +6459,13 @@
     "more": "Change this on the PC."
    },
    {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "more": "Change this on the PC."
+   },
+   {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
@@ -5899,6 +6473,176 @@
     "more": "Change this on the PC."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
    {
     "key": "phone-on",

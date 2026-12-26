@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -17,10 +19,10 @@ public sealed class DesktopRunTests : IDisposable
     [DllImport("user32.dll")]
     private static extern bool ShowWindowAsync(IntPtr window, int command);
 
-    private Process Start(int port)
+    private Process Start(int port, string? fixture = null)
     {
         var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "WayPoint.App.exe")) { UseShellExecute = false };
-        foreach (var arg in new[] { "--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path, "--port", port.ToString() })
+        foreach (var arg in new[] { "--sim", "fake", "--fixture", fixture ?? ExamplePath, "--data", _folder.Path, "--port", port.ToString() })
             start.ArgumentList.Add(arg);
         return Process.Start(start)!;
     }
@@ -46,6 +48,55 @@ public sealed class DesktopRunTests : IDisposable
             return handle != IntPtr.Zero && app.MainWindowTitle == "wayPoint" && !DesktopRig.IsIconic(handle);
         }, "the window");
         return handle;
+    }
+
+    /// <summary>C1-R1: the whole program with "Close to the tray" off: a flight keeps it running, and without one a close ends it as Exit does.</summary>
+    [RuntimeFact]
+    public async Task With_the_tray_off_a_close_keeps_a_flight_and_ends_wayPoint_without_one()
+    {
+        // A sim that says nothing, so the only flight is the one that is dispatched here.
+        var quiet = Path.Combine(_folder.Path, "quiet.jsonl");
+        File.WriteAllLines(quiet, File.ReadLines(ExamplePath).Take(2));
+        var port = FreePort();
+        using var app = Start(port, quiet);
+        try
+        {
+            var window = await Window(app);
+            using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+            async Task<JsonElement> Send(string path, object body)
+            {
+                using var answer = await http.PostAsJsonAsync(path, body);
+                Assert.True(answer.IsSuccessStatusCode, $"{path}: {await answer.Content.ReadAsStringAsync()}");
+                return await answer.Content.ReadFromJsonAsync<JsonElement>();
+            }
+            async Task<string?> Version() => (await http.GetFromJsonAsync<JsonElement>("api/setup")).GetProperty("version").GetString();
+            Assert.False((await Send("api/setup/window", new { closeToTray = false, version = await Version() })).GetProperty("window").GetProperty("closeToTray").GetBoolean());
+            await Send("api/setup/notifications/sound", new { on = false, version = await Version() });
+            var id = (await Send("api/flights", new { scenario = "justFly", from = "XEXA" })).GetProperty("flight").GetProperty("id").GetString();
+
+            Assert.True(app.CloseMainWindow());
+            await DesktopRig.Until(() => !DesktopRig.IsWindowVisible(window), "the window to hide");
+            // With the sound off the tray's words go the way of the notifications, which a test run writes to its log.
+            string Log()
+            {
+                using var file = new StreamReader(new FileStream(Path.Combine(_folder.Path, "replay", "logs", "waypoint.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                return file.ReadToEnd();
+            }
+            await DesktopRig.Until(() => Log().Contains("Notification (Tray): wayPoint | wayPoint is still at work, so it keeps running in the tray. Exit from its icon there."), "the sentence");
+            await Send($"api/flights/{id}/cancel", new { });
+            Assert.False(app.HasExited);
+
+            using (var second = Start(port, quiet)) await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            await DesktopRig.Until(() => DesktopRig.IsWindowVisible(window), "the window back");
+            Assert.True(app.CloseMainWindow());
+            await app.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(60));
+            Assert.Equal(0, app.ExitCode);
+        }
+        finally
+        {
+            if (!app.HasExited) app.Kill(entireProcessTree: true);
+            app.WaitForExit(10000);
+        }
     }
 
     [RuntimeFact]

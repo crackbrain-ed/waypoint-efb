@@ -25,10 +25,16 @@ internal sealed class DesktopRig : IDisposable
 
     public string Folder => _folder.Path;
 
+    /// <summary>"Close to the tray", what is asked when it is off, and how often wayPoint was to end. Set before the window is made.</summary>
+    public bool ToTray = true;
+    public Func<Task<bool>> UnderWay = () => Task.FromResult(false);
+    public int Exits;
+
     public DesktopWindow Make(Uri address, Func<string>? runtime = null)
     {
         var window = new DesktopWindow(address, _folder.Path, Ui.Post, Opener, localOnly: true,
-            line => { lock (Log) Log.Add(line); }, text => { lock (Told) Told.Add(text); }, () => Interlocked.Increment(ref Browser), runtime);
+            line => { lock (Log) Log.Add(line); }, text => { lock (Told) Told.Add(text); }, () => Interlocked.Increment(ref Browser), runtime)
+            { ToTray = () => ToTray, UnderWay = () => UnderWay(), Exit = () => Interlocked.Increment(ref Exits) };
         _windows.Add(window);
         return window;
     }
@@ -129,6 +135,57 @@ public sealed class DesktopWindowTests : IDisposable
         Assert.Equal(0, _rig.Browser);
     }
 
+    /// <summary>C1-R1: with "Close to the tray" off a close hides the window while something is under way, and ends wayPoint only without it.</summary>
+    [RuntimeFact]
+    public async Task With_the_tray_off_a_close_ends_wayPoint_only_when_nothing_is_under_way()
+    {
+        const string Works = "wayPoint is still at work, so it keeps running in the tray. Exit from its icon there.";
+        await using var pages = await LocalPages.Start();
+        var window = await _rig.Opened(pages.Origin);
+        async Task Again()
+        {
+            window.Open();
+            await DesktopRig.Until(() => window.OnScreen, "back");
+        }
+        // The switch and what is under way are asked at each close, never before.
+        _rig.ToTray = false;
+        _rig.UnderWay = () => Task.FromResult(true);
+        for (var i = 0; i < 2; i++)
+        {
+            await _rig.PressClose(window);
+            await DesktopRig.Until(() => _rig.Told.Count == 1, "the sentence");
+            await Again();
+        }
+        Assert.Equal((0, Works), (_rig.Exits, Assert.Single(_rig.Told)));
+
+        // An answer that does not come is no "nothing".
+        _rig.UnderWay = () => Task.FromCanceled<bool>(new(true));
+        await _rig.PressClose(window);
+        await DesktopRig.Until(() => _rig.Log.Count == 1, "the line");
+        Assert.Equal((0, "Closing the window: whether something is under way is not known (TaskCanceledException)."), (_rig.Exits, _rig.Log.Single()));
+        await Again();
+
+        // Opened again before the answer is there: the pilot wants it.
+        var answer = new TaskCompletionSource<bool>();
+        _rig.UnderWay = () => answer.Task;
+        await _rig.PressClose(window);
+        await Again();
+        answer.SetResult(false);
+        await Task.Delay(300);
+        Assert.Equal(0, _rig.Exits);
+
+        _rig.UnderWay = () => Task.FromResult(false);
+        await _rig.PressClose(window);
+        await DesktopRig.Until(() => _rig.Exits == 1, "the end");
+        Assert.Single(_rig.Told);
+        await Again();
+
+        // On again: as ever, and its own sentence once.
+        _rig.ToTray = true;
+        await _rig.PressClose(window);
+        Assert.Equal((1, "wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."), (_rig.Exits, _rig.Told[^1]));
+    }
+
     [RuntimeFact]
     public async Task Open_shows_the_same_window_again_after_minimise_and_close()
     {
@@ -180,7 +237,7 @@ public sealed class DesktopWindowTests : IDisposable
         // As another program closes it.
         DesktopRig.PostMessage(_rig.Handle(window), 0x0010, IntPtr.Zero, IntPtr.Zero);
         await DesktopRig.Until(() => !window.OnScreen, "hidden");
-        Assert.Equal(["wayPoint keeps running here and goes on tracking. Open it or exit from this icon."], _rig.Told);
+        Assert.Equal(["wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."], _rig.Told);
         _rig.On(window.Dispose);
 
         var second = await _rig.Opened(pages.Origin);

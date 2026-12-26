@@ -489,7 +489,7 @@ public static class WebServer
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
     internal sealed record WindowBody(bool? On, string? Version);
-    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, string? Version);
+    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, bool? CloseToTray, string? Version);
     private sealed record NameBody(string? Name, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
@@ -628,8 +628,8 @@ public static class WebServer
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
-            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake) is not null
-                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version)) : BadRequest()), "Window settings are changed on the PC.");
+            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray) is not null
+                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray)) : BadRequest()), "Window settings are changed on the PC.");
         const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
         {
@@ -667,6 +667,10 @@ public static class WebServer
                 ? Told(await setup.WallpaperAsync(body.Picture, body.Strength, body.Tint, body.PlainInFlight, body.ShowAircraft, body.Version, body.PanelOpacity, body.ShowTips, body.ReduceMotion)) : BadRequest());
         app.MapPost("/api/setup/notifications", async (HttpRequest request) =>
             await Body<NotificationsBody>(request) is { Empty: false } body ? Told(await body.SaveAsync(setup)) : BadRequest());
+        // The notifications are the PC's, so their sound is too.
+        PcOnlyRoute(app.MapPost("/api/setup/notifications/sound", async (HttpRequest request) =>
+            await Body<WindowBody>(request) is { On: { } on } body
+                ? Told(await setup.SoundAsync(on, body.Version)) : BadRequest()), "The sound of the notifications is changed on the PC.");
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();

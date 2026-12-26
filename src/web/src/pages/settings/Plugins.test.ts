@@ -165,8 +165,8 @@ test('risk 6: with settings that can\'t be read no switch is drawn and nothing i
   await allOpen(page);
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) :is([role="switch"], input)').length, 0);
   assert.match(text('plugin-gsx'), /Switch not read/);
-  for (const key of ['window-onTop', 'window-keepAwake', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
-  assert.equal(page.all('[data-press="set.notify"], [data-press^="set.window"]').length, 0);
+  for (const key of ['window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
+  assert.equal(page.all('[data-press="set.notify"], [data-press="set.notify.sound"], [data-press^="set.window"]').length, 0);
   assert.match(text('account-vatsim'), /^VATSIMAccount not read$/);
   assert.deepEqual(sent, []);
   end();

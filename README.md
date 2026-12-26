@@ -33,7 +33,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
 
-It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray.
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray. With **Close to the tray** off in Settings, closing exits it, except while a flight or a job of wayPoint is under way.
 
 ### Every feature
 
@@ -64,7 +64,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
 - **Reconnect.** If the connection to VATSIM ends by itself during a flight, also at the gate once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect to the network** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
-- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
+- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings, and so can their sound.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.

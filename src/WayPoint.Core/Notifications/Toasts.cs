@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -17,6 +17,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
 {
     /// <summary>What a press on the notification itself does.</summary>
     public string Launch => Buttons.LastOrDefault()?.Action ?? ToastPress.OpenAction;
+    /// <summary>Shown without Windows' sound.</summary>
+    public bool Silent { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }
@@ -24,7 +26,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
 /// <summary>Shows and takes away Windows notifications. Tests use a fake; the app's own draws them in Windows.</summary>
 public interface IToastSender
 {
-    void Show(Toast toast);
+    /// <returns>False when it could not be shown.</returns>
+    bool Show(Toast toast);
     void Hide(string tag);
 }
 
