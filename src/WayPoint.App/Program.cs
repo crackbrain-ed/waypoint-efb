@@ -70,9 +70,11 @@ internal static class Program
         CrashLine.Watch(log.Write, () => _splash?.End());
         // Before any window handle exists, or it fails.
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        var moments = StartMoments.OfThisProcess();
         // On a thread of its own from here on; nothing of the start waits for it.
-        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write);
-        return Start(args, options, fixture, log, url, reset, second, splash);
+        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write,
+            () => moments.Mark(StartMoment.FirstFrame));
+        return Start(args, options, fixture, log, url, reset, second, splash, moments);
     }
 
     /// <summary>
@@ -80,7 +82,7 @@ internal static class Program
     /// splash is on its way, not before Main begins.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash)
+    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash, StartMoments moments)
     {
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
@@ -94,6 +96,7 @@ internal static class Program
 
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
         var lastRun = LastRun.Parse(log.Tail());
+        moments.WriteTo(log.Write);
 
         // From the list wayPoint was built with, whether its plugins start or not: what is stored is cleared in any case.
         var kept = new RealAnswerRules([WayPoint.Plugins.BuiltIn.KeyedFlights, WayPoint.Plugins.BuiltIn.FreeFlights]);
@@ -202,6 +205,7 @@ internal static class Program
                 log.Write(e.Message);
                 return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
             }
+            moments.Mark(StartMoment.ServerListening);
             if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);
             phone.RestoreAsync().GetAwaiter().GetResult();
             worker.Start();
@@ -217,7 +221,7 @@ internal static class Program
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash };
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;

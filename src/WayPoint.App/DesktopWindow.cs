@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
@@ -97,6 +98,9 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>The start picture, while the program starts; the first window waits unseen until its page is drawn.</summary>
     internal ISplash? Splash { get; init; }
 
+    /// <summary>Hears the moments of the first window's start, for the log.</summary>
+    internal StartMoments? Moments { get; init; }
+
     /// <summary>Whether the window is on the screen: visible, not cloaked and not minimised. Any thread may ask.</summary>
     public bool OnScreen => _onScreen;
 
@@ -162,7 +166,12 @@ public sealed class DesktopWindow : IDisposable
             _runtime();
             form = Make();
             if (_cloaked) Wait(form);
-            else Bring(form);
+            else
+            {
+                Bring(form);
+                // Nobody else asks this page: a start without the picture, as beside a sim that fills the screen.
+                if (Moments is not null) KeepLate(form, keep: false);
+            }
             await Start(form);
         }
         catch (Exception e)
@@ -229,15 +238,18 @@ public sealed class DesktopWindow : IDisposable
         var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = arguments, IsCustomCrashReportingEnabled = true };
         var profile = Path.Combine(_dataFolder, ProfileName);
         Directory.CreateDirectory(profile);
-        if (await WebViewStart.ControllerAsync(profile, options, form.Handle, Gone, _log, o => o.DefaultBackgroundColor = form.Colours.Back)
+        if (await WebViewStart.ControllerAsync(profile, options, form.Handle, Gone, _log, o => o.DefaultBackgroundColor = form.Colours.Back, Moments)
             is not { } controller) return;
         _controller = controller;
+        Moments?.Mark(StartMoment.BrowserInWindow);
         form.Waits = false;
         var core = _core = controller.CoreWebView2;
         Wire(form, controller);
         Follow(form);
         // The server sends no cache header: after an update an old page could ask for files that are gone.
+        var clearing = Stopwatch.GetTimestamp();
         await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache);
+        Moments?.Took(StartStep.CacheCleared, clearing);
         if (Gone()) return;
         await core.AddScriptToExecuteOnDocumentCreatedAsync(PageScript);
         if (Gone()) return;
@@ -275,6 +287,7 @@ public sealed class DesktopWindow : IDisposable
             if (verdict == PageVerdict.Load)
             {
                 _first ??= e.NavigationId;
+                Moments?.Mark(StartMoment.NavigationBegun);
                 return;
             }
             e.Cancel = true;
@@ -295,7 +308,8 @@ public sealed class DesktopWindow : IDisposable
             // Only the first: a later navigation wayPoint cancels also ends as unsuccessful.
             if (form != _form || _firstDone || e.NavigationId != _first) return;
             _firstDone = true;
-            if (!e.IsSuccess) Fail(form, e.WebErrorStatus.ToString());
+            if (e.IsSuccess) Moments?.Mark(StartMoment.NavigationDone);
+            else Fail(form, e.WebErrorStatus.ToString());
         };
         core.DownloadStarting += (_, e) => e.Cancel = true;
         core.PermissionRequested += (_, e) => (e.State, e.Handled) = (CoreWebView2PermissionState.Deny, true);
@@ -358,6 +372,7 @@ public sealed class DesktopWindow : IDisposable
             }
             if (asked is { IsCompletedSuccessfully: true } && Read(asked.Result) is { } drawn && free is null)
             {
+                Moments?.Mark(StartMoment.PageDrawn);
                 Keep(form, drawn);
                 var hold = Splash!.Hold;
                 free = Environment.TickCount64 + (long)hold.TotalMilliseconds;
@@ -415,7 +430,8 @@ public sealed class DesktopWindow : IDisposable
     /// For a window that came before its page: the theme is kept once the page is drawn, so the next start has it also when
     /// the pilot never leaves this window. After half a minute to a minute only a pilot who leaves the window asks.
     /// </summary>
-    private async void KeepLate(AppForm form)
+    /// <param name="keep">False: only the moment is told, and nothing is kept.</param>
+    private async void KeepLate(AppForm form, bool keep = true)
     {
         for (var i = 0; i < 60; i++)
         {
@@ -424,7 +440,9 @@ public sealed class DesktopWindow : IDisposable
             var asked = DrawnAsync();
             // A question that a load has swallowed is never answered.
             if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is not { } drawn) continue;
-            if (form == _form && !form.IsDisposed) Keep(form, drawn);
+            if (form != _form || form.IsDisposed) return;
+            Moments?.Mark(StartMoment.PageDrawn);
+            if (keep) Keep(form, drawn);
             return;
         }
     }
@@ -441,6 +459,7 @@ public sealed class DesktopWindow : IDisposable
         if (form != _form || form.IsDisposed || form.Settling) return;
         var on = form.Visible && !IsIconic(form.Handle);
         _onScreen = on && !_cloaked;
+        if (_onScreen) Moments?.Mark(StartMoment.WindowShown);
         if (_controller is not { } controller) return;
         try
         {
@@ -465,6 +484,7 @@ public sealed class DesktopWindow : IDisposable
     {
         if (_disposed || form != _form) return;
         Splash?.End();
+        Moments?.End();
         var closed = _inTray;
         _inTray = false;
         if (form is not null)

@@ -76,7 +76,8 @@ public sealed class SplashStartTests : IDisposable
         }
     }
 
-    private string Data => Path.Combine(_folder.Path, "data");
+    private string? _data;
+    private string Data => _data ?? Path.Combine(_folder.Path, "data");
     /// <summary>Where a fake start keeps its files.</summary>
     private string Kept => Path.Combine(Data, "replay");
     private string Log => new FileLog(Kept).Tail();
@@ -158,6 +159,29 @@ public sealed class SplashStartTests : IDisposable
         await End(start);
         Assert.DoesNotContain("start picture", Log);
         Assert.NotNull(Theme());
+    });
+
+    /// <summary>D1-R1: what a start tells of its moments, and all else it writes, names no user and no address with a value.</summary>
+    [RuntimeFact]
+    public Task A_start_tells_its_moments_and_never_the_user_or_a_query() => WithLog(async () =>
+    {
+        const string user = "zorvakq";
+        _data = Path.Combine(_folder.Path, "Users", user, "data");
+        // The run before: its end is not mixed with this start's lines.
+        new FileLog(Kept).Write("Stopped.");
+        var start = Start(FreePort());
+        await AppSeen(start);
+        await DesktopRig.Until(() => Log.Contains("Start: page says it is drawn at ") && Log.Contains("Start: window shown at "), "the last moments");
+        await End(start);
+        var lines = Log.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.TrimEnd('\r')).ToList();
+        Assert.All(lines, l => Assert.DoesNotContain(user, l, StringComparison.OrdinalIgnoreCase));
+        Assert.All(lines, l => Assert.DoesNotContain('?', l));
+        var told = lines.Select(l => l[(l.IndexOf(' ') + 1)..]).Where(l => l.StartsWith("Start: ", StringComparison.Ordinal)).ToList();
+        Assert.All(told, l => Assert.Matches(@"^Start: [a-z ]+( [0-9]+)? at [0-9]+ ms(, took [0-9]+ ms)?\.\z", l));
+        foreach (var moment in Enum.GetValues<StartMoment>())
+            Assert.Single(told, l => l.StartsWith($"Start: {StartMoments.Name(moment)} at ", StringComparison.Ordinal));
+        Assert.Contains(told, l => l.StartsWith("Start: browser try 1 at ", StringComparison.Ordinal));
+        Assert.Single(told, l => l.StartsWith("Start: cache cleared at ", StringComparison.Ordinal));
     });
 
     [RuntimeFact]
