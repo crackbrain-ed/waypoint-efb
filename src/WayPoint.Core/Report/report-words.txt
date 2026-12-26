@@ -15,7 +15,6 @@ Crashed
 Create
 Delivery
 Description
-Details
 Digest
 Discarding
 Disconnecting
@@ -38,7 +37,6 @@ MSFS
 Microsoft
 Minimise
 Networks
-Notifications
 Operate
 Orchestrate
 PIN
@@ -49,8 +47,8 @@ Pressing
 Progman
 Radar
 Reconnect
-Refuelling
 Registrations
+Reported
 Restrictions
 Safety
 Saving
@@ -61,7 +59,6 @@ Splash
 Store
 Takeoff
 Telemetry
-They
 Tower
 Unlock
 Velopack
@@ -173,6 +170,7 @@ basis
 be
 becoming
 before
+begun
 being
 belongs
 below
@@ -212,6 +210,7 @@ but
 button
 buttons
 by
+cache
 called
 calling
 calls
@@ -244,6 +243,7 @@ chosen
 cid
 claims
 class
+clean
 cleanly
 cleared
 click
@@ -266,6 +266,7 @@ common
 companion
 compare
 compared
+comparing
 comparison
 completed
 completes
@@ -329,6 +330,7 @@ descent
 dest
 destination
 detail
+details
 device
 did
 didn't
@@ -371,6 +373,8 @@ engine
 engines
 enroute
 entries
+entry
+environment
 equally
 equipment
 erase
@@ -499,7 +503,6 @@ heading
 headset
 headwind
 heavy
-heights
 held
 hello
 help
@@ -608,6 +611,7 @@ list
 listed
 listen
 listener
+listening
 listens
 lists
 live
@@ -674,6 +678,7 @@ more
 move
 moved
 moves
+ms
 much
 must
 mute
@@ -682,6 +687,7 @@ myself
 name
 named
 names
+navigation
 navlog
 ndv
 near
@@ -693,8 +699,8 @@ network
 never
 new
 newer
+newest
 next
-nm
 no
 none
 normal
@@ -704,6 +710,7 @@ note
 nothing
 notice
 notification
+notifications
 now
 null
 number
@@ -847,6 +854,7 @@ recording
 refresh
 refreshes
 refuel
+refuelling
 refused
 refuses
 registered
@@ -929,6 +937,7 @@ sends
 sent
 seq
 served
+server
 service
 services
 session
@@ -972,6 +981,7 @@ someone
 something
 somewhere
 soon
+sound
 source
 source's
 sources
@@ -1003,7 +1013,6 @@ still
 stop
 stopped
 stored
-storm
 storms
 streak
 stuck
@@ -1042,10 +1051,12 @@ themselves
 then
 there
 these
+they
 this
 through
 thu
 thumb
+thunderstorm
 thunderstorms
 ticket
 time
@@ -1093,6 +1104,7 @@ turbulence
 turn
 turned
 twice
+twin
 two
 type
 typed
@@ -1184,6 +1196,7 @@ window
 window's
 windows
 with
+within
 without
 word
 wording

@@ -6,6 +6,7 @@ import type { StageButton } from '../../stage/buttons.ts';
 import { approachWords } from '../../approachWords.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
 import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
+import { freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
 import { measured } from '../../stage/insights/measured.ts';
 import { seenTimes } from '../../stage/debrief/path.ts';
 import { offlineAt } from '../../stage/offline.ts';
@@ -85,10 +86,17 @@ function useRefused(actions: Actions) {
   return useSyncExternalStore(actions.subscribe, () => PRESSED.map((id) => ({ id, refusal: actions.refusal(id) })).find(({ id, refusal }) => refusal && !(id === 'deb.done' && refusal.code === REPORT_OPEN))?.refusal ?? null);
 }
 
+/** The rows around a countdown, and for a moment after it: the page then draws them in the places they had. */
+function useSlots(rows: DebriefTop['rows']): Slot[] | null {
+  const was = useRef<Slot[] | null>(null), [, again] = useState(0), at = Date.now(), slots = was.current = slotsOf(was.current, rows.questions, at), free = freeAt(slots, at);
+  useEffect(() => { if (free === null) return; const timer = setTimeout(() => again((n) => n + 1), Math.max(0, free - Date.now())); return () => clearTimeout(timer); }, [free]);
+  return slots;
+}
+
 function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onAsk, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
   debrief: Recorded | null; top: DebriefTop; again: () => void; onAsk: () => void; onSent: () => void;
 }) {
-  const { values, buttons, picture, ways, asking, sentence, questions } = top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
+  const slots = useSlots(top.rows), { values, picture, ways, asking } = top, { sentence, questions, buttons } = slots ? { ...top.rows, sentence: null } : top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
   const send = actions.press as (id: SentId, args: unknown) => ReturnType<Actions['press']>, busy = (id: string) => running.some((r) => r.id === id);
   // A second press of a button would be refused after one that worked.
   const at = useRef(false), said = useRef<HTMLDivElement>(null), asks = useRef(false);
@@ -125,7 +133,11 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
   const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
-  const stand = questions?.map((q) => ({ key: q.key, name: q.sentence.text, sentence: <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, presses: q.presses.filter((b) => may(b.press as SentId, place)).map((b) => button(b, b.kind)) }));
+  const stand = (slots ?? questions?.map((q): Slot => ({ key: q.key, q, gone: null })))?.map(({ key, q, gone }) => {
+    const words = q && <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, mine = (gone?.q ?? q)?.presses.filter((b) => may(b.press as SentId, place)) ?? [];
+    return { key, name: q?.sentence.text ?? '', sentence: gone ? <div className="wl-page-around__held"><div className="wl-page-around__held-was" aria-hidden="true">{drawSentence(gone.q.sentence, true)}</div><div className="wl-page-around__held-now">{words}</div></div> : words,
+      presses: mine.map((b) => (gone ? <Button kind={b.kind} icon={b.icon ?? undefined} press={b.press} onPress={() => {}} gone key={b.press}>{b.label}</Button> : button(b, b.kind))) };
+  });
   const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
     : sentence && drawSentence(sentence, lost);
   // Without the core its own sentence says all that the line over the head would. Until it is drawn the line stands.

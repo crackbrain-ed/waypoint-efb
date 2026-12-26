@@ -140,6 +140,9 @@ test('EV3 and EV11: the link in its three wordings', () => {
   assert.equal(linkWords(eventsView({ network: [net(1, 'On', { airports: ['XEXD'], start: '2026-06-10T09:00:00Z' })] }), served, { ...CHOSEN, from: 'XEXB', to: 'XEXE' }), '3 events');
   assert.equal(linkWords(eventsView({ network: [], airline: { events: [own('e', 'One')] } }), served, CHOSEN), '1 event');
   for (const [v, f] of [[view, null], [null, CHOSEN], [eventsView({ network: [], airline: { events: [] } }), CHOSEN]] as const) assert.equal(linkWords(v, served, f), 'Events');
+  // What a line says already is not said again, and the way to the page stays.
+  const all = ['Event at XEXB, Example Morning, 10:00 to 13:00Z', 'Tour, Example Summer Tour, 1 Jun to 31 Jul'];
+  assert.deepEqual([all.slice(0, 1), all, ['Tour, Example Summer', 'Example Morning'], [...all, 'Event, Example Autumn Tour']].map((lines) => linkWords(view, served, CHOSEN, lines)), ['Events, 2 more', 'Events, 1 more', 'Event at XEXB, 2 more', 'Events, 1 more']);
 });
 
 test('what the page says of an event: its kind, points, what it asks for, its period and when it starts; a part not given is left out', () => {

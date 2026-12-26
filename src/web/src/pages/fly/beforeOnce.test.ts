@@ -70,7 +70,7 @@ async function through() {
     if (no && labels().some((x) => /^Read (vAMSYS )?again$/.test(x))) reads.push(name);
 
     const works = lists!.at === 'reading' || ['reading', 'noAnswer'].includes(jump ?? '');
-    if (!works && !b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button:not([data-press="evt.open"]), .wl-where-to__field, .wl-page-before__ask button').some((e) => !e.disabled)) stuck.push(name);
+    if (!works && !b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button:not([data-press="evt.open"]), .wl-where-to__field, .wl-page-before__ask button, .wl-select-box[data-press="fly.pick.way"][data-need="true"]').some((e) => !e.disabled)) stuck.push(name);
     b.end();
   }
   return { once, reads, stuck, named };
@@ -185,6 +185,7 @@ test('a jumpseat the pilot makes in the window has the way to it first, and read
 test('an open booking is told from another flight also where a case stands in front, and no other flight is picked beside it', async () => {
   const b = await openBefore(beforeViews.bookedSignedOut());
   assert.match(b.page.find('.wl-page-before__under').textContent!, /XEXA to XEXB is booked in vAMSYS already\./);
+  assert.doesNotMatch(b.said(), /My own route/, 'how it is flown waits until it stands in front');
   assert.deepEqual(b.page.all<HTMLElement>('.wl-select-box').map((e) => e.dataset.press), ['fly.pick.way']);
   assert.ok(labels().includes('Sign in') && labels().includes('Change it in vAMSYS'));
   b.end();

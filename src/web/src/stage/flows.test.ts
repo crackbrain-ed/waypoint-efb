@@ -144,13 +144,46 @@ test('V1e: an app closes when MSFS closes, and says so in the words of the rule 
   assert.doesNotMatch(JSON.stringify(f), /after the flight/i);
 });
 
+test('the rule for all of them says which apps close without it, true on and off, and only with an app it is true of', () => {
+  const at = (closes: boolean, own = true) => {
+    const view = flowsSetup();
+    view.closing.on = closes;
+    if (!own) for (const g of view.apps!.groups) for (const a of g.apps) if (!a.tool) a.on = false;
+    const f = flow({ view });
+    return { note: step(f, 'start').rows.find((r) => r.key === 'flow-closing')!.note, shown: step(f, 'start').apps!.filter((a) => a.rows.some((r) => r.key === `app-${a.id}-close`)).map((a) => a.id) };
+  };
+  for (const closes of [true, false]) assert.equal(at(closes).note, 'Switched off, apps from your own list still close by their own switch.');
+  assert.ok(['wx', 'load'].every((id) => at(true).shown.includes(id)));
+  // The core leaves its own tools open then: none of them shows its switch.
+  assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));
+  assert.equal(at(false, false).note, undefined);
+});
+
+test('V1f.18: the line of the apps says how many are on and how many were found, two figures and never one out of the other', () => {
+  const by = (f: Flow) => { const [on, found] = [true, false].map((only) => step(f, 'start').apps!.filter((a) => a.state?.text !== 'Not found' && (!only || a.on)).length); return [step(f, 'start').by, `${on} on, ${found} found`, on < found]; };
+  const [says, counted, some] = by(flow());
+  assert.deepEqual([says, some], [counted, true]);
+});
+
+test('V1f.18: an app that is missing is not counted as found while its plugin is off either', () => {
+  for (const id of ['track', 'load']) {
+    const own = { view: flowsSetup(), catalogue: flowsCatalogue() };
+    change(own.view, id, { pluginOut: true, byWayPoint: false, control: null });
+    const found = () => { const f = flow(own); assert.match(app(f, id).state!.text, /off$/, id); return Number(/(\d+) found$/.exec(step(f, 'start').by)![1]); }, there = found();
+    change(own.view, id, { state: 'missing' });
+    assert.equal(found(), there - 1, id);
+  }
+});
+
 test('N5: the file names no app of its own', () => {
   assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });
 
 test('the real flight has a row under the steps: no key, the end of the key, and it is no step', () => {
   const f = flow(), view = flowsSetup();
-  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('No key')], [1, 6, true]);
+  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('Add key')], [1, 6, true]);
+  // V1f.26: a key is added on the PC only.
+  for (const more of [{ place: 'device' }, { tablet: true }] as const) assert.ok(words(flow(more).after).includes('No key'));
   change(view, 'real', { state: 'account' });
   view.realWorld = { ...view.realWorld!, hasKey: true, last4: 'abcd' };
   assert.ok(words(flow({ view }).after).includes('Key, ending abcd'));

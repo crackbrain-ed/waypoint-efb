@@ -15,8 +15,7 @@
   .wl-net-state[data-state="away"]:not([data-old]) { color: var(--wl-color-text); }
   .wl-net-state[data-state="offline"] .wl-net-state__mark { height: 0; border-width: var(--wl-size-hair); border-radius: 0; }
   .wl-net-state[data-state="unknown"] .wl-net-state__mark { border-style: dotted; }
-  [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
-  [data-wl-motion="quiet"] .wl-net-state[data-work] .wl-net-state__mark, [data-wl-motion="plain"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
+  [data-wl-motion="still"] .wl-net-state[data-work] .wl-net-state__mark, [data-wl-motion="quiet"] .wl-net-state[data-work] .wl-net-state__mark, [data-wl-motion="plain"] .wl-net-state[data-work] .wl-net-state__mark { animation: none; }
   @media (max-width: 700px) { .wl-net-state__long { display: none; } .wl-net-state__short { display: inline; } }
   @keyframes wl-net-state { to { transform: rotate(360deg); } }
 }

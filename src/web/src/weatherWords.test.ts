@@ -41,7 +41,7 @@ test('the lowest visibility, its side, and along a runway', () => {
   assert.equal(said('visibility', { visibilityM: 800, weather: ['FG'], runwayVisibility: [
     { runway: '09L', metres: 2000, toMetres: null, bound: 'more', tendency: 'steady' }, { runway: '33', metres: 50, toMetres: null, bound: 'less', tendency: 'falling' },
     { runway: '15', metres: 400, toMetres: 900, bound: null, tendency: null }] }),
-  '800 m in fog. Runway 09L: more than 2,000 m along the runway, steady. Runway 33: less than 50 m along the runway, falling. Runway 15: 400 to 900 m along the runway');
+  '800 m in fog. Runway 09L: visual range more than 2,000 m, steady. Runway 33: visual range less than 50 m, falling. Runway 15: visual range 400 to 900 m');
   // NSW
   assert.equal(said('visibility', { visibilityM: 10000, visibilityOrMore: true, noWeather: true }), 'More than 10 km. No significant weather');
 });

@@ -33,9 +33,9 @@ Object.defineProperty(window.navigator, 'clipboard', {
 });
 
 /** How wide the window is said to be: a phone's width where a test asks for it, else no width rule holds. */
-export const media = { phone: false };
+export const media = { phone: false, low: false };
 Object.defineProperty(window, 'matchMedia', {
-  value: (query: string) => ({ get matches() { return media.phone && /max-width/.test(query); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
+  value: (query: string) => ({ get matches() { return (media.phone && /max-width/.test(query)) || (media.low && /max-height/.test(query)); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
   configurable: true,
 });
 
@@ -226,5 +226,5 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
   return page;
 }
 
-/** The name of the section that is shown. Under jsdom a row in a hidden one takes the focus too: whoever looks at the focus looks at this as well. */
+/** The name of the section that is shown. Nothing in a hidden one takes the focus, as in a browser. */
 export const shownSection = (page: Page) => page.all('.wl-sections__one:not([hidden]) .wl-sections__title').map((h) => h.textContent).join();

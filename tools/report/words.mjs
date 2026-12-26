@@ -19,7 +19,7 @@ const KEPT = new Set([...PRODUCTS, 'wayPoint', 'MSFS', 'Windows', 'GitHub', 'ATC
 /** Read out of the list by hand. Each goes in any case. */
 const DROP = [
   // First names and surnames.
-  'amber', 'august', 'cut', 'fear', 'mark', 'most', 'reg', 'said', 'sun', 'tod', 'violet',
+  'amber', 'august', 'cut', 'fear', 'frame', 'mark', 'most', 'reg', 'said', 'sun', 'tod', 'violet',
   // Parts of airlines' names.
   'blue', 'green', 'universal',
   // Companies a pilot's account may be with.
@@ -30,6 +30,8 @@ const DROP = [
   'azure', 'copper', 'cyan', 'indigo', 'olive', 'plum', 'rose', 'sand', 'slate', 'teal',
   // In the plugins' manifests these are parts of folders and names of settings and variables, and no sentence has them.
   'bin', 'boarded', 'cargo', 'dat', 'identity', 'keys', 'pro',
+  // The beginning of an address: only the plugins' own addresses have it.
+  'www',
 ];
 
 /** Stands where a value goes into a sentence: a word it touches is no word. */

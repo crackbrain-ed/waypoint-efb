@@ -1,8 +1,8 @@
 /* PictureChoice: One picture out of several, each with its name. */
 @layer wl-components {
   .wl-picture-choice { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--wl-space-4); }
-  .wl-picture-choice__place { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-picture-choice__option { display: block; width: 100%; min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-picture-choice__place, .wl-picture-choice__option { min-width: 0; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-picture-choice__option { display: block; width: 100%; }
   /* 16 by 10: half the height above and half below the middle, as shares of the width, less the border. */
   .wl-picture-choice__picture { position: relative; display: grid; place-items: center; align-content: center; height: 0; padding: calc(31.25% - var(--wl-size-hair)) 0; margin-bottom: var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-panel) center / cover no-repeat; }
   .wl-picture-choice__image { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--wl-radius-m); object-fit: cover; }

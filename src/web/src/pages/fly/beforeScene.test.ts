@@ -17,7 +17,7 @@ const { underStop, wordsOf } = await source('/src/pages/fly/steps.ts') as typeof
 const { StartContext } = await source('/src/startView.ts') as typeof import('../../startView.ts');
 const { draftOf } = await source('/src/startFields.ts') as typeof import('../../startFields.ts');
 const { aroundForm } = await source('/src/stage/formLine.ts') as typeof import('../../stage/formLine.ts');
-const { footEvents, linkWords } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
+const { eventTexts, footEvents, linkWords } = await source('/src/stage/events.ts') as typeof import('../../stage/events.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { endsOf } = await source('/src/stage/light.ts') as typeof import('../../stage/light.ts');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
@@ -47,7 +47,7 @@ async function dataOf(view: BeforeView) {
   end();
   return JSON.parse(JSON.stringify({
     places, place, open: view.open ?? null, header: { callsign: callsign ?? undefined, from: from ?? undefined, to: to ?? undefined, free: free ?? undefined, meta: meta || undefined, clock }, net: around.net, form, recent: held.recent, activity: around.activity, steps: around.steps && { wide: small(false), phone: small(true) },
-    line: around.picture.model, label: around.picture.label, list: around.picture.list, sky: around.heights && { dark: skyAcross('dark', around.heights), light: skyAcross('light', around.heights) }, between: around.between, link: linkWords(fly.events, fly.served, around.flight), events: footEvents(fly.events, around.flight, fly.identity?.name ?? null),
+    line: around.picture.model, label: around.picture.label, list: around.picture.list, sky: around.heights && { dark: skyAcross('dark', around.heights), light: skyAcross('light', around.heights) }, between: around.between, link: linkWords(fly.events, fly.served, around.flight, eventTexts(form.lines)), events: footEvents(fly.events, around.flight, fly.identity?.name ?? null),
     airports: around.foot.map((a) => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })),
   }).replace(/"(url|href)":"https:\/\//g, '"$1":"'));
 }

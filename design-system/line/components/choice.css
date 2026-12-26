@@ -1,7 +1,8 @@
 /* Choice: Two or three short words side by side, with one chosen. */
 @layer wl-components {
   .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); }
-  .wl-choice__option { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border-radius: var(--wl-radius-s); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
+  .wl-choice__option, .wl-choice__plate { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); border-radius: var(--wl-radius-s); }
+  .wl-choice__option { min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
   .wl-choice__option:hover { color: var(--wl-color-text); }
   .wl-choice__option[aria-checked="true"] { background: var(--wl-choice-on, var(--wl-color-picked)); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
   /* Being saved: a lighter ground, on which the ring is seen. */
@@ -11,7 +12,7 @@
   .wl-choice--box { display: grid; grid-template-columns: auto auto; align-content: start; padding: calc(var(--wl-space-2) + var(--wl-size-hair)) var(--wl-space-2) 0; }
   .wl-choice__label { grid-column: 1 / -1; padding: 0 var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-choice--box .wl-choice__option { align-items: flex-end; margin-top: calc(var(--wl-space-2) * -1); padding: 0 0 var(--wl-space-2); background: none; }
-  .wl-choice__plate { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-space-7); padding: 0 var(--wl-space-2); border-radius: var(--wl-radius-s); }
+  .wl-choice__plate { flex: 1; min-height: var(--wl-space-7); padding: 0 var(--wl-space-2); }
   .wl-choice__option[aria-checked="true"] .wl-choice__plate { background: var(--wl-choice-on, var(--wl-color-picked)); }
   .wl-choice--small { position: relative; }
   .wl-choice--small .wl-choice__option { position: relative; min-height: 0; padding: 0 var(--wl-space-2); font: var(--wl-type-label); }

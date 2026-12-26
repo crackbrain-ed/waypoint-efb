@@ -19,7 +19,7 @@ export const settings = {
   'set.sections': { on: 'The arrow beside the name of a section, where the list has no room beside it', does: 'go back to the list', who: 'all' },
 
   'set.notify.samples': { on: '"Show" at how they look in Windows', does: 'open the four samples, or close them', who: 'all' },
-  'set.pin.open': { on: '"Set", "Change", "Remove" at the PIN; "Set PIN" at the phone', does: 'open its fields under the row, or close them and forget what was typed', who: 'pc' },
+  'set.pin.open': { on: '"Set", "Change", "Remove" at the PIN; "Set PIN and turn on" at the phone', does: 'open its fields under the row, or close them and forget what was typed', who: 'pc' },
   'set.copy': { on: '"Copy" at the address and at the command', does: 'copy it', who: 'all' },
   'set.reset.open': { on: '"Reset", "Erase"', does: 'open the question', who: 'pc' },
   'set.reset.keep': { on: '"Keep everything"', does: 'close the question', who: 'pc' },

@@ -4,8 +4,8 @@ import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
-import { knownTool, roleOf, withRole } from '../tools.ts';
-import { knowsWay } from '../viewModel.ts';
+import { knownTool, roleOf, toolsOf, withRole } from '../tools.ts';
+import { knowsWay, scenarioFor } from '../viewModel.ts';
 import { calledOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
@@ -155,6 +155,12 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   };
 }
 
+/** How a booking that is there already is flown: wayPoint goes on only from one made after Dispatch, so the way is a route of the pilot's own, where wayPoint can make its plan. It starts no tracker there. */
+function howBooked(s: Snapshot, f: FormFly): string {
+  const plans = !live.needs(s)?.[scenarioFor('planned', false)]?.includes(withRole('planner')), tracker = toolsOf(f.scenario).find((id) => roleOf(id) === 'tracker');
+  return ["wayPoint can't go on from a booking yet.", plans && 'To fly it, choose My own route with the same airports.', tracker && `Start ${calledOf(tracker)} yourself.`].filter(Boolean).join(' ');
+}
+
 /** What is left of the last flight. While its report was not seen as sent, looking in its tracker is the button and Dispatch the quiet one beside it. It stands whatever is chosen for the next one. */
 function ofLast(s: Snapshot): BeforeCase[] {
   const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s), tracker = live.unsentReportTracker(s);
@@ -174,7 +180,8 @@ function ofLast(s: Snapshot): BeforeCase[] {
 /** Every case that stands now, the first in front. `act`: the row of the jumpseat in the map of the activities. Those that hold Dispatch back come before those that do not. */
 export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: ActivityMap): BeforeCase[] {
   if (!knowsWay(f.scenario)) {
-    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: { press: 'fly.otherWay', text: 'Choose another way' }, links: [] }, ...ofLast(s)];
+    // The box under the sentence is lit and holds the ways it knows: a button that opens it too would be the same press twice.
+    return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: null, links: [] }, ...ofLast(s)];
   }
   const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = ofJumpseat(s, f, act);
   add(account);
@@ -191,6 +198,8 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
         ...(from && to && { under: say(`${from} to ${to} is booked in {airline} already.`) }),
         sentence: { tone: 'plain', icon: 'ticket', text: say(from && to ? 'This flight is booked in {airline} already.' : 'A flight is booked in {airline} already.') },
       });
+      // Under a sign-in or a question it is only named: that comes first, and then this stands in front.
+      if (out.length === 1) out[0].sentence.second = howBooked(s, f);
     }
   }
   const plan = f.otherFlight && f.madePlan;

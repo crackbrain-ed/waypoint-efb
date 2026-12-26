@@ -25,14 +25,17 @@ const ROWS: Record<string, string> = {
   Logbook: 'backup-on backup-folder history',
   wayPoint: 'waypoint-version waypoint-report reset-settings reset-everything (reset-never) (waypoint-pages) (waypoint-legal)',
 };
-/** What a phone and a tablet have in their place. */
-const ON_DEVICE = { Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': 'phone-on pin' };
+/** What a phone and a tablet have in their place. Where several rows are changed on the PC only, the line that says so stands over them. */
+const OVER = '(over)', ON_DEVICE: Record<string, string> = {
+  Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': `${OVER} phone-on pin`,
+  ...Object.fromEntries(['Window', 'Plugins', 'wayPoint'].map((name) => [name, `${OVER} ${ROWS[name]}`])),
+};
 /** What a view has in their place. */
 const KEPT = { Accounts: `${ROWS.Accounts} kept-gone` }, IN_VIEW: Record<string, Record<string, string>> = {
-  keys: KEPT, keysOnDevice: KEPT, kept: KEPT,
+  keys: KEPT, keysOnDevice: { Accounts: `${OVER} ${KEPT.Accounts}` }, kept: KEPT,
   phone: { 'Phone and tablet': 'phone-on phone-address phone-pick phone-firewall phone-devices pin pin-after tablet-app' },
   pin: { 'Phone and tablet': 'phone-on pin pin-after tablet-app' },
-  phoneOnDevice: { 'Phone and tablet': 'phone-on phone-address pin pin-after' },
+  phoneOnDevice: { 'Phone and tablet': `${OVER} phone-on phone-address pin pin-after` },
   logbook: { Logbook: 'backup-on backup-notice backup-upgrade backup-folder history' },
 };
 /** The rows under the open ones, by the key each stands under. */
@@ -123,6 +126,28 @@ test('a phone opens on the list, a press opens the section, and the way back and
     assert.equal(open(), false);
     end();
   } finally { media.phone = false; }
+});
+
+test('after a press in the list the focus is on the name of the section, and after a dialog on the press that opened it', async () => {
+  const { snapshot, view, catalogue, others } = settingsViews.keys(), { page, section, press, control, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others } }), dialog = () => document.querySelector('.wl-dialog');
+  section('Accounts');
+  await press('account-real', 'acct.open');
+  for (const [name, key, id, text] of [
+    ['wayPoint', 'waypoint-report', 'report.open', 'Report a problem'], ['wayPoint', 'waypoint-report', 'report.open', 'Suggest an improvement'],
+    ['wayPoint', 'reset-settings', 'set.reset.open'], ['wayPoint', 'reset-everything', 'set.reset.open'], ['Accounts', 'account-real-key-saved', 'acct.key.remove'],
+  ] as const) {
+    section(name);
+    assert.ok(document.activeElement === page.find('.wl-sections__one:not([hidden]) .wl-sections__title'), name);
+    const opener = control(key, id, text as string | undefined)!;
+    opener.focus();
+    page.click(opener);
+    for (let i = 0; i < 50 && !dialog(); i++) await tick();
+    assert.ok(dialog()!.contains(document.activeElement), key);
+    page.key('Escape');
+    assert.ok(!dialog(), key);
+    assert.ok(document.activeElement === opener, `${key}: the focus goes back`);
+  }
+  end();
 });
 
 test('what was typed and not saved is still there after another section', async () => {

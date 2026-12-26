@@ -467,6 +467,8 @@ export function formOf(told: FormTold): Form {
   // A booking is about its own flight: no other one is picked beside it, also where another case stands in front.
   const boxed = !(off || lead?.bare || (alone && !lead?.holds) || booked), boxes = [wayBox(told, lead?.id === 'unknownWay'), jumpBox(told), ...(!boxed ? [] : f.airline ? [flightBox(told, read || readsUnder(s, f, read)), craftBox(told), depBox(told)] : f.kind === 'free' ? [fromBox(told), toBox(told)] : [fromBox(told), toBox(told), craftBox(told), typeBox(told), depBox(told), callBox(told), profBox(told)])]
     .flatMap((b) => (b ? [{ ...b, ...(b.id === missing && !f.busy && { need: true as const }), ...((f.busy || b.disabled) && { disabled: true as const }) }] : []));
+  // The large field asks where to: a box that asks the same is not lit beside it, until an airport was typed there that has several flights.
+  if (greets && !asked) for (const b of boxes) delete b.need;
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
   const waits = unknown?.why === 'looking' || unknown?.why === 'short', ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || !f.listed || f.from.length === 4);
   const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;

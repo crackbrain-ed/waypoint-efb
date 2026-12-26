@@ -26,7 +26,8 @@ test('how many apps start is said, and not when it is not known', () => {
 
 test('no weather is claimed before a flight, and an airport that is not whole is not drawn', () => {
   const foot = (more = {}) => aroundForm({ s: told(), fly, form: form(more), apps: null, ends: { from: null, to: null } as never, town: () => 'Town' }).foot;
-  assert.deepEqual(foot().map((a) => [a.icao, a.word, a.none, a.sent, a.city]), [['XEXA', 'Town', 'Weather comes after Dispatch', null, 'dim'], ['XEXB', 'Town', 'Weather comes after Dispatch', null, 'dim']]);
+  assert.deepEqual(foot().map((a) => [a.icao, a.word, a.none, a.sent, a.city]), [['XEXA', 'Town', 'Weather comes after Dispatch', null, 'dim'], ['XEXB', 'Town', null, null, 'dim']]);
+  assert.deepEqual(foot({ from: null }).map((a) => [a.icao, a.none]), [['XEXB', 'Weather comes after Dispatch']]);
   assert.deepEqual(foot({ from: 'XE', to: null }), []);
 });
 

@@ -3,12 +3,13 @@
   .wl-lead-value { display: block; min-width: max-content; white-space: nowrap; }
   /* The label floats over a figure, as in Value. */
   .wl-lead-value__label:not(:last-child) { float: left; }
-  .wl-lead-value__label { display: flex; align-items: center; gap: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-lead-value__label, .wl-lead-value__under { display: flex; align-items: center; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-lead-value__label { gap: var(--wl-space-2); }
   .wl-lead-value__figure { clear: left; display: flex; align-items: baseline; gap: var(--wl-space-3); font: var(--wl-type-figure); }
   .wl-lead-value--under { padding-bottom: var(--wl-space-2); }
-  .wl-lead-value--under .wl-lead-value__figure { float: none; }
-  .wl-lead-value__under { display: flex; align-items: center; gap: var(--wl-space-1); clear: left; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-lead-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-lead); }
+  .wl-lead-value__under { gap: var(--wl-space-1); clear: left; }
+  .wl-lead-value__sign, .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
+  .wl-lead-value__sign { display: block; clear: left; }
   .wl-lead-value__arrow { flex: none; align-self: center; }
   .wl-lead-value__tag, .wl-lead-value__opens { flex: none; }
   .wl-lead-value__tag { display: flex; margin-block: calc(var(--wl-size-stroke) * -1); }
@@ -21,7 +22,6 @@
   .wl-lead-value__before { display: block; font: var(--wl-type-label); }
   .wl-lead-value--under .wl-lead-value__was { top: 100%; }
   .wl-lead-value--was .wl-lead-value__under { visibility: hidden; }
-  .wl-lead-value__unit { color: var(--wl-color-muted); font: var(--wl-type-lead); }
   .wl-lead-value--word .wl-lead-value__figure { font: var(--wl-type-word); }
   .wl-lead-value[data-state="stale"] .wl-lead-value__figure { color: var(--wl-color-muted); }
   .wl-lead-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }

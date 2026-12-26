@@ -67,7 +67,7 @@ export const settingsViews: Record<string, () => SettingsView> = {
   plugins: () => make({ to: 'Networks' }),
   apps: () => make({ to: 'Apps on this PC', opens: [['plugin-wx', 'plg.details']] }),
   aircraft: () => make({ to: 'Aircraft' }),
-  device: () => make({ device: true, to: 'Networks' }),
+  device: () => make({ device: true, to: 'Plugins' }),
   top: () => make({ to: undefined }),
   samples: () => make({ to: 'In flight', opens: [['notify-samples', 'set.notify.samples']] }),
   phoneOff: () => make({ to: 'Phone and tablet', opens: [['phone-on', 'set.pin.open']], area: 'phone' }),

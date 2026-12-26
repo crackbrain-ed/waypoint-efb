@@ -74,9 +74,10 @@ export function key(name: string) {
   if (goes && name === 'Enter' && on.tagName === 'BUTTON') act(() => on.click());
 }
 
-/** The press in Settings that opens the report. */
+/** The press in Settings that opens the report, with its section opened from the list: in a hidden one no press can be reached and none holds the focus. */
 export async function reportPress(page: Page, name = 'Report a problem') {
   const button = () => page.all<HTMLButtonElement>('[data-press="report.open"]').find((b) => b.textContent === name);
   for (let i = 0; i < 1000 && !button(); i++) await tick();
+  page.click(page.all('.wl-sections__entry').find((e) => e.textContent === 'wayPoint')!);
   return button()!;
 }

@@ -29,7 +29,6 @@ export const fly = {
   'fly.checkPlan': { on: 'Link "Plan already made?"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan() },
   'fly.sessions': { on: 'The first screen, once a visit', does: 'look whether the pilot is signed in', who: 'all', snapshot: true, works: 'act.sessions', send: () => postCheckSessions() },
   'fly.signIn': { on: 'Button "Sign in"', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site) },
-  'fly.otherWay': { on: 'Button "Choose another way"', does: 'open "Fly with"', who: 'all' },
   'fly.lists.read': { on: 'Opening the flight list; "Read again"', does: "read the airline's lists", who: 'all', works: 'act.lists', send: ({ again }: { again: boolean }) => lists.read(again) },
   'fly.lists.aircraft': {
     on: 'Choosing a flight', does: 'read its aircraft', who: 'all', works: 'act.lists', newest: true,

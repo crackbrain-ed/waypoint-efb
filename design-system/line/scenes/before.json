@@ -456,7 +456,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -925,7 +925,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -1431,7 +1431,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -1930,7 +1930,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -2502,7 +2502,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -3531,7 +3531,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -5190,7 +5190,8 @@
    "sentence": {
     "tone": "plain",
     "icon": "ticket",
-    "text": "This flight is booked in vAMSYS already."
+    "text": "This flight is booked in vAMSYS already.",
+    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
    },
    "boxes": [
     {
@@ -5446,7 +5447,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -5933,7 +5934,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -6786,10 +6787,7 @@
    "title": null,
    "case": {
     "id": "unknownWay",
-    "press": {
-     "press": "fly.otherWay",
-     "text": "Choose another way"
-    }
+    "press": null
    },
    "steps": null,
    "greets": false,
@@ -7460,7 +7458,7 @@
     "word": "Exampleton",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -10284,7 +10282,8 @@
    "sentence": {
     "tone": "plain",
     "icon": "ticket",
-    "text": "This flight is booked in vAMSYS already."
+    "text": "This flight is booked in vAMSYS already.",
+    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
    },
    "boxes": [
     {
@@ -10542,7 +10541,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -10871,7 +10870,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -11981,7 +11980,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12424,7 +12423,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12875,7 +12874,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -12987,8 +12986,7 @@
      "again": {
       "press": "fly.lists.read",
       "name": "Read the flights again"
-     },
-     "need": true
+     }
     },
     {
      "id": "craft",
@@ -13704,7 +13702,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -13853,8 +13851,7 @@
       "name": "Read the flights again",
       "text": "Read 09:48Z.",
       "link": "Read again"
-     },
-     "need": true
+     }
     },
     {
      "id": "craft",
@@ -14603,7 +14600,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -15071,7 +15068,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -15261,8 +15258,7 @@
       "name": "Read the flights again",
       "text": "Read 09:48Z.",
       "link": "Read again"
-     },
-     "need": true
+     }
     },
     {
      "id": "craft",
@@ -16011,7 +16007,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -16979,7 +16975,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -17414,7 +17410,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -18228,7 +18224,7 @@
    "nm": "190 NM",
    "time": "about 0:40 h"
   },
-  "link": "Event at XEXB, 1 more",
+  "link": "Events, 1 more",
   "events": {
    "from": null,
    "to": {
@@ -18261,7 +18257,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -18568,7 +18564,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -19058,7 +19054,7 @@
     "word": "Sampleville",
     "icon": null,
     "age": null,
-    "none": "Weather comes after Dispatch",
+    "none": null,
     "sent": null,
     "sentAs": "METAR",
     "differs": null,
@@ -19207,8 +19203,7 @@
       "name": "Read the flights again",
       "text": "Read 09:48Z.",
       "link": "Read again"
-     },
-     "need": true
+     }
     },
     {
      "id": "craft",

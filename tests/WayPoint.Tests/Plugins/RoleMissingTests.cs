@@ -49,9 +49,12 @@ public sealed class RoleMissingTests
         await using var run = await PinnedRun.Start(settings, guests: new(more, ways, _ => null));
         foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         HashSet<string> asks = [];
+        // Without its planner the booking is wayPoint's until it stops at a page it doesn't know, and then the pilot's: only after that do they say it is booked.
+        var word = role == "planner" ? 100 : 10;
+        HashSet<string> said = [];
         await PinnedFlightTests.Fly(run, Way, Support.Example(), pilot: false, until: 130, each: async second =>
         {
-            if (second == 10)
+            if (second == word)
             {
                 run.Outside.Made = true;
                 Task Read() => run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
@@ -59,16 +62,21 @@ public sealed class RoleMissingTests
                 else
                 {
                     // No time is told that nobody knows: the page keeps its press.
-                    var said = (await Assert.ThrowsAnyAsync<Exception>(Read)).Message;
-                    Assert.Contains("\"code\":\"not-in-use\",\"message\":\"wayPoint did not ask this service: its plugin is not in use.\"", said);
-                    Assert.DoesNotContain("waitSeconds", said);
+                    var refused = (await Assert.ThrowsAnyAsync<Exception>(Read)).Message;
+                    Assert.Contains("\"code\":\"not-in-use\",\"message\":\"wayPoint did not ask this service: its plugin is not in use.\"", refused);
+                    Assert.DoesNotContain("waitSeconds", refused);
                 }
             }
             if ((await run.State())["flight"] is not { } flight) return;
-            asks.UnionWith(flight["asks"]!.AsArray().Where(a => a!["state"]!.GetValue<string>() == "current").Select(a => $"{a!["id"]} {a["title"]}"));
+            var current = flight["asks"]!.AsArray().Where(a => a!["state"]!.GetValue<string>() == "current").Select(a => a!).ToList();
+            (second < word || role != "planner" ? asks : said).UnionWith(current.Select(a => $"{a["id"]} {a["title"]}"));
+            // wayPoint pressed nothing, whoever's booking it is.
+            if (role == "planner") Assert.DoesNotContain(current, a => a["openPress"] is not null);
         });
 
         Assert.Contains(string.Format(System.Globalization.CultureInfo.InvariantCulture, asked, how == "missing" || role == "airline" && how == "refused" ? called : Name), asks);
+        // Once the pilot said that it is booked nothing asks for a booking again, though the plan can't be read.
+        if (role == "planner") Assert.Equal(["makePlan Check your booking in vAMSYS"], said);
         Assert.DoesNotContain(run.Log, l => l.Contains(never) || l.Contains(nor));
         Assert.DoesNotContain(run.Outside.Asked, a => a.Contains(never));
 

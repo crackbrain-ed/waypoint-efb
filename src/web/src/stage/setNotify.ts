@@ -3,7 +3,7 @@ import type { SetupView, Snapshot } from '../state.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { say } from '../wire/names.ts';
 import { setup } from '../wire/select.ts';
-import { orUnread, pcRow, switchRow, type SettingRow, type Where } from './settings.ts';
+import { orUnread, pcRow, saidOnce, switchRow, type SettingRow, type Where } from './settings.ts';
 
 type Kind = Exclude<keyof SetupView['notifications'], 'sound'>;
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
@@ -45,7 +45,7 @@ export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
 export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>, where: Where): Notices {
   const opens = open.has(SAMPLES);
   return {
-    rows: orUnread(s, [...noteSettings.map(({ key }) => row(view, key, first[key])), soundRow(view, where)]),
+    rows: saidOnce(orUnread(s, [...noteSettings.map(({ key }) => row(view, key, first[key])), soundRow(view, where)])),
     flight: [
       ...orUnread(s, [
         ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),

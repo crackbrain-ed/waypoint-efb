@@ -36,15 +36,25 @@ test('F14: "Stop Dispatch" stands beside the running step, asks what More asks, 
   }
 });
 
-test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands in a row of theirs', async () => {
+test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands under them in a row of its own', async () => {
   media.phone = true;
   const beside = () => { const row = stop()[0].closest('.wl-app-shell__pair, .wl-app-shell__presses'); return row && [...row.querySelectorAll('button')].map((b) => b.textContent); };
-  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', ['Not this time', 'Stop Dispatch']], ['count', ['Leave it to me', 'Stop Dispatch']]] as const) {
+  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', null], ['count', null], ['failedTalks', null]] as const) {
     const { end } = await openLine(dispatchViews[name]()[0]);
     assert.equal(stop().length, 1, name);
     assert.deepEqual(beside(), stands, name);
     end();
   }
+  // A low phone has no room for that row: it stands at the other end of the row with one press alone.
+  media.low = true;
+  for (const [name, stands] of [['three', ['Leave it to me', 'Stop Dispatch']], ['failedTalks', ['Clear', 'Stop Dispatch']], ['failed', null], ['fill', ['Skip filing', 'Stop Dispatch']]] as const) {
+    const { end } = await openLine(dispatchViews[name]()[0]), row = stop()[0].closest('.wl-app-shell__presses');
+    assert.equal(stop().length, 1, name);
+    assert.deepEqual(beside(), stands, name);
+    if (row) assert.equal(row.getAttribute('data-apart'), 'true', name);
+    end();
+  }
+  media.low = false;
   const held = await openLine(load('starting-held-skipped'));
   assert.match(document.querySelector('.wl-app-shell__side')!.textContent!, /Start the apps anywayStop Dispatch$/);
   assert.equal(beside(), null, 'the only button keeps its row');

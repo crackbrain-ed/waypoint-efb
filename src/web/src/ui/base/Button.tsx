@@ -21,10 +21,13 @@ export interface ButtonProps {
   name?: string;
   /** It opens something in the page: whether that is open. */
   opens?: boolean;
+  /** Its press is over: only its place is kept, empty. */
+  gone?: boolean;
 }
 
-export function Button({ kind = 'filled', icon, children, press, onPress, busy = false, disabled = false, wide = false, beside = false, start = false, name: said, opens }: ButtonProps) {
+export function Button({ kind = 'filled', icon, children, press, onPress, busy = false, disabled = false, wide = false, beside = false, start = false, name: said, opens, gone = false }: ButtonProps) {
   const name = ['wl-button', kind !== 'filled' && `wl-button--${kind}`, wide && 'wl-button--wide', beside && 'wl-button--beside', start && 'wl-button--start'].filter(Boolean).join(' ');
+  if (gone) return <span className={name} data-gone="true" aria-hidden="true">{icon && <Icon name={icon} size={18} />}{children}</span>;
   return (
     <button type="button" className={name} aria-label={said} aria-expanded={opens} data-press={press} disabled={disabled || busy} aria-busy={busy || undefined} onClick={() => onPress()}>
       {icon && <Icon name={icon} size={18} />}
