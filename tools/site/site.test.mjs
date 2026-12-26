@@ -11,7 +11,7 @@ const web = createRequire(new URL('../../src/web/package.json', import.meta.url)
 
 const root = new URL('../../', import.meta.url), docs = new URL('docs/', root);
 const read = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
-const page = read('docs/index.html'), film = read('docs/film.html'), readme = read('README.md');
+const page = read('docs/index.html'), film = read('docs/film.html'), PARTS = ['windows.js', 'sound.js', 'film.js'], filmParts = Object.fromEntries([...PARTS, 'windows.css'].map((name) => [name, read(`docs/film/${name}`)])), readme = read('README.md');
 const files = readdirSync(docs, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replace(/[\\/]+/g, '/').split('/docs/').at(-1));
 
 const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`;
@@ -84,9 +84,10 @@ function lostWords(html) {
 
 /** 3. What the page may do, and that all it loads lies in its own folder. */
 const POLICY = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'";
-/** The film's own page: it reads its voice from its own folder, and no picture. */
-const FILM_POLICY = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'";
-const FRAME = '<iframe class="film" src="film.html" title="Too many hats, a film about wayPoint, 1 min 44 s, starts without sound" allow="autoplay; fullscreen"></iframe>';
+/** The film's own page: its scripts, pictures, recording and sound come from its own folder, and it sends nothing. */
+const FILM_POLICY = "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'";
+const FILM_LOADS = ['<link rel="stylesheet" href="film/windows.css">', '<video id="wpv" src="film/waypoint.mp4" muted '];
+const FRAME = '<iframe class="film" src="film.html" title="Two Thursdays, a film about wayPoint, 1 min 34 s, starts without sound" allow="autoplay; fullscreen"></iframe>';
 function outside(whole, policy = POLICY) {
   // The film's frame is the one part that may load a page, and only this page.
   const html = whole.replace(FRAME, ''), wrong = [], policies = [...html.matchAll(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/gi)].map((m) => m[1]);
@@ -147,11 +148,28 @@ test('the note on the unsigned download stands beside the button under it, and t
   assert.match(readme, /Setup\.exe is not signed, so Windows SmartScreen may say "Windows protected your PC": press \*\*More info\*\*, then \*\*Run anyway\*\*\./);
 });
 
+/** The film in all its parts: the page, its styles and its scripts. */
+function filmOutside(html, parts) {
+  const wrong = [];
+  let rest = html;
+  for (const one of FILM_LOADS) { if (rest.split(one).length !== 2) wrong.push(`not there once: ${one}`); rest = rest.replace(one, ''); }
+  wrong.push(...outside(rest, FILM_POLICY));
+  if (/<script(?![^>]*\ssrc=)|\son[a-z]+\s*=/i.test(html)) wrong.push('a script inside the page, which the policy stops');
+  if (`${attributes(html, 'src').filter((s) => s.endsWith('.js'))}` !== `${PARTS.map((name) => `film/${name}`)}`) wrong.push('other scripts');
+  for (const [name, text] of Object.entries(parts)) {
+    for (const [call] of text.matchAll(/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|@import|\bimport\s*\(|localStorage|document\.cookie|\beval\b|\burl\(|(?:["'`(=]|https?:)\/\/[a-z]/gi)) wrong.push(`${name}: ${call}`);
+    for (const [at] of text.matchAll(/film\/[\w.-]+\.\w+/g)) if (!files.includes(at)) wrong.push(`${name}: not a file of this folder: ${at}`);
+    for (const [, to] of text.matchAll(/\.src=([^;,]*)/g)) if (!["'film/'+n+'.jpg'", 'src'].includes(to)) wrong.push(`${name}: loads ${to}`);
+    for (const [, to] of text.matchAll(/\bread\(('[^']*'|\w+)/g)) if (!["'film/voice.js'", "'film/music.js'"].includes(to)) wrong.push(`${name}: reads ${to}`);
+  }
+  return wrong;
+}
+
 test('the policy lets the page load only its own files, and it asks for no other', () => {
   assert.deepEqual(outside(page), []);
-  assert.deepEqual(outside(film, FILM_POLICY), []);
-  assert.deepEqual([...film.matchAll(/\.src=([^;]*);/g)].map((m) => m[1]), ["'film-voice.js'"]);
-  assert.deepEqual([...film.matchAll(/(?:https?:)?\/\/[a-z]/gi)], []);
+  assert.deepEqual(filmOutside(film, filmParts), []);
+  for (const [is, put] of [["script-src 'self'", "script-src 'self' 'unsafe-inline'"], ["media-src 'self'", 'media-src *'], ['src="film/waypoint.mp4"', 'src="https://example.test/a.mp4"'], ['src="film/wallpaper.jpg"', 'src="film/gone.jpg"'], ['</body>', '<iframe src="film.html"></iframe></body>'], ['</body>', '<script>1</script></body>']]) assert.ok(filmOutside(plant(film, is, put), filmParts).length, `${put} is not seen`);
+  for (const [name, is, put] of [['sound.js', "'film/voice.js'", "'//example.test/voice.js'"], ['film.js', "'film/'+n", "'http://example.test/'+n"], ['film.js', 'let T=0;', "let T=0;fetch('/a');"], ['sound.js', 'out=ac.createGain()', "localStorage.a=1;out=ac.createGain()"], ['windows.css', '{', '{background:url(//example.test/a.png);'], ['windows.js', 'film/loading.jpg', 'film/gone.jpg']]) assert.ok(filmOutside(film, { ...filmParts, [name]: plant(filmParts[name], is, put) }).length, `${put} is not seen`);
   for (const [is, put] of [
     ["default-src 'none'", "default-src 'self'"], ["font-src 'self'", "font-src 'self' https://example.test"], ["img-src 'self' data:", 'img-src *'], ['<meta http-equiv="Content-Security-Policy"', '<meta name="none"'],
     ['src="img/ready.png"', 'src="https://example.test/a.png"'], ['srcset="img/ready-phone.png"', 'srcset="img/ready-phone.png, //example.test/a.png 2x"'], ['url("fonts/B612-Bold.ttf")', 'url(https://example.test/f.ttf)'],
@@ -187,7 +205,7 @@ test('the script takes them from the example flight, and stops at a name in the 
 });
 
 test('nothing lies in the folder that the page does not use', () => {
-  const rest = files.filter((f) => !['index.html', 'fonts/OFL.txt', 'fonts/.gitattributes'].includes(f) && !page.includes(f) && !film.includes(f) && !readme.includes(`docs/${f}`));
+  const rest = files.filter((f) => !['index.html', 'fonts/OFL.txt', 'fonts/.gitattributes'].includes(f) && !page.includes(f) && !film.includes(f) && !Object.values(filmParts).some((text) => text.includes(f)) && !(/^film\/\w+\.jpg$/.test(f) && filmParts['film.js'].includes(`'${f.slice(5, -4)}'`)) && !readme.includes(`docs/${f}`));
   assert.deepEqual(rest, []);
 });
 
@@ -342,42 +360,74 @@ test('without a script every step and every picture stands on the page as a list
   for (const [, selector] of css.matchAll(/([^{}]*)\{[^{}]*(?:opacity: 0|visibility: hidden|display: none)/g)) assert.match(selector.trim(), /\.live |^(?:\[hidden\]|\.steps button span|\.apps li\.is-off)$|^\.(?:picks input|line, \.line__aircraft|sky|reads|why__line|run__go\.is-running svg|sky__stop\[aria-current="true"\]::before)$/, selector);
 });
 
-/** The film's page, with a clock, a canvas and a sound of ours. */
-function filmed(html, { less = false } = {}) {
-  const { window } = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true }), { document } = window, made = [], scripts = ownScripts(document);
-  let next = null, sees = null, clock = 1000;
-  const nothing = () => {}, pen = new Proxy({}, { get: (o, name) => (name === 'measureText' ? (s) => ({ width: s.length * 11 }) : /^create/.test(name) ? () => ({ addColorStop: nothing }) : name in o ? o[name] : nothing), set: (o, name, value) => { o[name] = value; return true; } });
-  window.HTMLCanvasElement.prototype.getContext = () => pen;
-  const part = () => new Proxy(nothing, { get: (_, name) => (name === 'state' ? 'running' : name === 'currentTime' || name === 'sampleRate' ? 1 : name === 'getChannelData' ? () => [] : name === 'then' ? undefined : part()), set: () => true, apply: () => part() });
-  Object.assign(window, { matchMedia: () => ({ matches: less }), requestAnimationFrame: (does) => { next = does; return 1; }, ResizeObserver: class { observe() {} }, Path2D: class {}, IntersectionObserver: class { constructor(does) { sees = does; } observe() {} }, AudioContext: class { constructor() { made.push('sound'); return part(); } } });
-  for (const [name, value] of [['clientWidth', 1200], ['clientHeight', 675]]) Object.defineProperty(document.getElementById('film'), name, { value });
-  window.eval(scripts[0]);
+/** Pictures of the film: no block that could hold words, a time or a place. */
+test('the pictures and the recording of the film hold nothing but themselves', () => {
+  const strange = (jpg) => { const wrong = []; let at = 2; for (; jpg[at] === 0xff && jpg[at + 1] !== 0xda; at += 2 + jpg.readUInt16BE(at + 2)) if ((jpg[at + 1] > 0xe0 && jpg[at + 1] < 0xf0) || jpg[at + 1] === 0xfe) wrong.push(jpg[at + 1].toString(16)); return jpg[at] === 0xff && jpg.subarray(-2).equals(Buffer.from([0xff, 0xd9])) ? wrong : [...wrong, 'its end']; };
+  const jpgs = files.filter((f) => f.endsWith('.jpg'));
+  assert.equal(jpgs.length, 6);
+  for (const name of jpgs) assert.deepEqual(strange(readFileSync(new URL(name, docs))), [], name);
+  const jpg = readFileSync(new URL(jpgs[0], docs));
+  assert.deepEqual(strange(Buffer.concat([jpg.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, 4, 65, 65]), jpg.subarray(2)])), ['e1']);
+  assert.deepEqual(strange(Buffer.concat([jpg, Buffer.from('C:\\example')])), ['its end']);
+  const mp4 = readFileSync(new URL('film/waypoint.mp4', docs)), boxes = [];
+  for (let at = 0; at < mp4.length; at += mp4.readUInt32BE(at)) { boxes.push(mp4.toString('latin1', at + 4, at + 8)); assert.ok(mp4.readUInt32BE(at) >= 8); }
+  assert.deepEqual(boxes, ['ftyp', 'moov', 'mdat']);
+  assert.doesNotMatch(mp4.subarray(0, 60000).toString('latin1'), /udta|meta/);
+});
+
+/** The film's page and its scripts, with a clock, a video and a sound of ours. */
+async function filmed(parts, { less = false, early = () => {}, broken = false } = {}) {
+  const { window } = new JSDOM(film, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.test/film.html' }), { document } = window, made = [], waits = [];
+  let sees = null, clock = 1000;
+  const part = () => new Proxy(() => {}, { get: (_, name) => (name === 'currentTime' || name === 'sampleRate' ? 1 : name === 'getChannelData' ? () => [] : name === 'then' ? undefined : part()), set: () => true, apply: () => part() });
+  Object.assign(window, { matchMedia: () => ({ matches: less }), requestAnimationFrame: (does) => { waits.push(does); return 1; }, setTimeout: (does, ms) => { if (ms < 1000 || broken) setImmediate(does); return 1; }, ResizeObserver: class { observe() {} }, IntersectionObserver: class { constructor(does) { sees = does; } observe() {} }, AudioContext: class { constructor() { made.push('sound'); return part(); } } });
+  Object.defineProperty(window.performance, 'now', { value: () => clock });
+  Object.defineProperty(document, 'fonts', { value: { load: async () => { if (broken) throw Error('no font'); } } });
+  Object.assign(window.HTMLImageElement.prototype, { decode: async () => {} });
+  Object.defineProperty(window.HTMLMediaElement.prototype, 'readyState', { value: broken ? 0 : 4 });
+  Object.assign(window.HTMLMediaElement.prototype, { play: async () => {}, pause: () => {} });
+  const step = (ms) => { clock += ms; for (const does of waits.splice(0)) does(clock); };
+  window.eval(PARTS.map((name) => parts[name]).join('\n'));
+  early(document);
+  for (let i = 0; i < 3000 && !document.body.classList.contains('ok'); i++) { step(0); await new Promise((r) => setImmediate(r)); }
+  await new Promise((r) => setImmediate(r));
   const id = (name) => document.getElementById(name);
-  return { id, made, see: (yes) => sees([{ intersectionRatio: yes ? 1 : 0 }]), run: (seconds) => { for (let i = 0; next && i < seconds * 20; i++) { const does = next; next = null; does(clock += 50); } }, at: () => +id('track').getAttribute('aria-valuenow'), playing: () => id('play').getAttribute('aria-label') === 'Pause', voice: () => document.querySelectorAll('script[src]').length };
+  return { id, made, at: () => window.film.t, see: (yes) => sees([{ intersectionRatio: yes ? 1 : 0 }]), run: (seconds) => { for (let i = 0; i < seconds * 20; i++) step(50); }, playing: () => id('play').textContent === 'Pause', read: () => [...document.head.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')) };
 }
-function filming(html) {
-  const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = filmed(html);
+async function filming(parts) {
+  const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = await filmed(parts);
+  is('it is not ready', a.id('play') && a.at() === 0);
   a.run(2); is('it plays though nobody sees it', !a.playing());
-  a.see(true); a.run(5); is('it does not start by itself', a.playing() && a.at() >= 4 && a.at() <= 5 && a.id('poster').hidden);
-  is('it is not muted at first, or its voice is read', !a.made.length && !a.voice() && a.id('snd').textContent === 'Unmute');
+  a.see(true); a.run(5); is('it does not start by itself', a.playing() && a.at() > 4 && a.at() < 5.1);
+  is('it is not muted at first, or its sound is read', !a.made.length && !a.read().length && a.id('mute').textContent === 'Unmute');
   a.see(false); const at = a.at(); a.run(5); is('it goes on unseen', !a.playing() && a.at() === at); a.see(true); a.run(1); is('it does not go on when it is seen again', a.playing());
-  a.id('snd').click(); is('there is no sound after the press', a.made.length === 1 && a.voice() === 1 && a.id('snd').textContent === 'Mute');
-  a.id('snd').click(); is('it cannot be muted again', a.id('snd').textContent === 'Unmute');
+  a.id('mute').click(); is('there is no sound after the press', a.made.length === 1 && `${a.read()}` === 'film/voice.js,film/music.js' && a.id('mute').textContent === 'Mute');
+  a.id('mute').click(); is('it cannot be muted again', a.id('mute').textContent === 'Unmute');
   a.id('play').click(); a.see(false); a.see(true); a.run(1); is('it starts again though it was stopped by hand', !a.playing());
-  a.id('play').click(); a.run(110); is('it does not end once', !a.playing() && !a.id('end').hidden); a.see(false); a.see(true); a.run(1); is('it plays again by itself', !a.playing());
-  const calm = filmed(html, { less: true }); calm.see(true); calm.run(3); is('it moves though less movement is wanted', !calm.playing() && !calm.id('poster').hidden); calm.id('go').click(); is('its button does not start it', calm.playing());
+  a.id('play').click(); a.run(15); is('the first evening has no five minutes', a.id('swn').textContent === '5:00'); a.run(50); is('the second evening has no one minute', a.id('swn').textContent === '1:00');
+  a.run(30); is('it does not end once', !a.playing() && a.id('play').textContent === 'Play again'); a.see(false); a.see(true); a.run(1); is('it plays again by itself', !a.playing());
+  a.id('rng').value = 40; a.id('rng').oninput(); is('the slider does not lead there', a.at() === 40);
+  const key = (name) => a.id('rng').dispatchEvent(new (a.id('rng').ownerDocument.defaultView.KeyboardEvent)('keydown', { key: name, cancelable: true })); key('ArrowRight'); key('ArrowRight'); key('ArrowLeft'); is('the arrow keys do not go by two seconds', a.at() === 42);
+  let threw = false;
+  const soon = await filmed(parts, { broken: true, early: (d) => { try { for (const b of ['mute', 'play']) d.getElementById(b).onclick(); d.getElementById('rng').value = 10; d.getElementById('rng').oninput(); } catch { threw = true; } } }); soon.see(true); soon.run(2); is('it is dead without its font and recording, or after a press before it is ready', !threw && soon.playing() && !soon.made.length && soon.at() < 3);
+  const calm = await filmed(parts, { less: true }); calm.see(true); calm.run(3); is('it moves though less movement is wanted', !calm.playing()); calm.id('play').click(); is('its button does not start it', calm.playing());
   return wrong;
 }
-test('the film starts by itself when it is seen, muted, with its voice only after a press, and ends once', () => {
-  assert.deepEqual(filming(film), []);
-  for (const [is, put] of [['muted=true', 'muted=false'], ['if(!on&&playing)play(false);else if', 'if'], ['let byHand=calm.matches', 'let byHand=false'], ["&&mode!=='end')play", ')play'], ['&&!byHand&&', '&&']])
-    assert.ok(filming(plant(film, is, put)).length, `${put} is not seen`);
+test('the film starts by itself when it is seen, muted, with its sound only after a press, and ends once', async () => {
+  assert.deepEqual(await filming(filmParts), []);
+  for (const [name, is, put] of [['film.js', '&&!byHand&&', '&&'], ['film.js', '&&T<LEN)play', ')play'], ['film.js', 'if(!on&&playing)pause();else if', 'if'], ['film.js', "let byHand=matchMedia('(prefers-reduced-motion: reduce)').matches||q!==null", 'let byHand=false'], ['sound.js', 'on=false', 'on=true'], ['film.js', '{if(isReady)seek(', '{if(1)seek('], ['film.js', 'setTimeout(r,8000)', '0'], ['sound.js', "read('film/music.js'", "0&&read('film/music.js'"]])
+    assert.ok((await filming({ ...filmParts, [name]: plant(filmParts[name], is, put) })).length, `${put} is not seen`);
 });
 
 test('the film tells its story in words, of an invented flight, and promises nothing', () => {
-  const { document } = new JSDOM(film).window, story = document.querySelector('.sr').textContent, words = [...document.querySelectorAll('h1, h2, p, button')].map((e) => e.textContent).join('\n');
-  for (const word of ['LBSF to EHAM', 'vAMSYS', 'SimBrief', 'VATSIM', 'vPilot', 'EHMA', 'Dispatch']) assert.ok(story.includes(word), word);
-  for (const [flight] of words.matchAll(/\b[A-Z]{3}\d{2,4}\b/g)) assert.equal(flight, 'XKW417');
+  const { document } = new JSDOM(film).window, story = document.querySelector('.sr').textContent, shown = [...filmParts['film.js'].matchAll(/^const (?:CAP_|SAY)=[\s\S]*?\]\];/gm)].map(([m]) => m.replaceAll("\\'", "'")), words = [...document.querySelectorAll('h1, h2, p, button')].map((e) => e.textContent).concat(shown).join('\n');
+  assert.equal(shown.length, 2);
+  for (const word of ['Vienna to Hamburg', 'vAMSYS', 'SimBrief', 'VATSIM', 'vPilot', 'Pegasus', 'Dispatch', 'redrawn']) assert.ok(story.includes(word), word);
+  assert.ok(words.includes("Other programs' windows are redrawn") && words.includes('“Beauty Flow” by Kevin MacLeod') && words.includes('CC BY 4.0'));
+  for (const [flight] of words.matchAll(/\b[A-Z]{3}\d{2,4}\b/g)) assert.equal(flight, 'WPT214');
+  const flights = [...filmParts['windows.js'].matchAll(/\b(?!UTC|ETA|FL)[A-Z]{3}\d{2,4}\b/g)].map(([f]) => f);
+  assert.ok(flights.length > 10);
+  for (const flight of flights) assert.match(flight, /^WPT\d{3}$/);
   assert.deepEqual(saidWrong(words), []);
   assert.doesNotMatch(words, /\b(?:minutes?|times) (?:saved|faster)|faster|\bsaves?\b/i);
 });
