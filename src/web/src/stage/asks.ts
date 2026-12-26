@@ -61,10 +61,12 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   ];
 }
 
+/** The core's own word for the one button that makes wayPoint book. */
+const BOOK = 'Book it for me';
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
-  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external'), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;

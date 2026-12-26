@@ -220,6 +220,12 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }
+  // Of the presses that open the airline's page only "Book it for me" says that it books, and it is the one filled button.
+  const all = (view: 'bookedSaid' | 'bookedNone' | 'bookedNotThere') => { const d = now(dispatchViews[view]()[0]), filled = d.buttons.filled; return { filled, open: [filled, ...d.step!.ways].filter((p) => p?.press === 'dis.open') }; };
+  assert.deepEqual(all('bookedNone').open.map((p) => [p!.label, p!.args]), [['Book it for me', { flight: 'example', book: true }]]);
+  assert.equal(all('bookedNone').filled!.press, 'dis.open');
+  assert.deepEqual(all('bookedSaid').open.map((p) => [p!.label, p!.args]), [['Look at vAMSYS', { flight: 'example' }]]);
+  assert.deepEqual(all('bookedNotThere').open.map((p) => [p!.label, p!.args]), [['Open vAMSYS', { flight: 'example' }]]);
   // With an open press the core's words are of that press.
   const [s] = dispatchViews.looked();
   current(s).stalled = true;

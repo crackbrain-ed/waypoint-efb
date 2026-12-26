@@ -532,6 +532,7 @@ public sealed class BookingRestartTests : IDisposable
         // Before that press the words are where the step stands.
         var before = Ask(6);
         Assert.Contains(at switch { null => "Press Book it for me", BookingAt.Yours => "Press Book it in vAMSYS", BookingAt.NoRuntime => "Press Create Booking there", _ => "Press Open vAMSYS again" }, before.Line);
+        _session.SaidBooked(id, () => { }, At(6));
 
         var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
         _session.PlanChecking(ticket);
@@ -562,6 +563,92 @@ public sealed class BookingRestartTests : IDisposable
                 foreach (var (ended, restart) in new[] { (false, false), (true, false), (true, true) }) all.Add(at, ended, restart);
             return all;
         }
+    }
+
+    /// <summary>The record as 1.0.14 reads it.</summary>
+    private sealed record OldBooking(DateTimeOffset? PressedAt, string? Number, DateTimeOffset? BookedAt, DateTimeOffset? RetryAt = null, bool Again = false);
+
+    /// <summary>B2-R2: "I've booked it" stands after a restart. Every job looks, until a look found none and "Book it for me" was pressed; that job looks first, and presses once.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void B2_R2_Ive_booked_it_holds_wayPoints_booking_back(bool restart)
+    {
+        var id = Start();
+        Assert.Equal((false, false), (Job(id)!.LookOnly, Job(id)!.CheckFirst));
+        _session.Booking(id, new(BookingAt.SignedOut), At(1));
+        var stops = 0;
+        _session.SaidBooked(id, () => stops++, At(2));
+        Assert.Equal((1, new BookingRecord(null, null, null, PilotBooked: true)), (stops, _store.Load(id)!.State.Booking));
+        // An older wayPoint sees a record without a press: it looks before it books.
+        Assert.Equal(new OldBooking(null, null, null), System.Text.Json.JsonSerializer.Deserialize<OldBooking>(System.Text.Json.JsonSerializer.Serialize(_store.Load(id)!.State.Booking)));
+        if (restart)
+        {
+            Reopen();
+            Assert.Equal(id, Flight(3)?.Id);
+        }
+        Holds("You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", "Look at vAMSYS");
+        foreach (var (step, line, open) in new (BookingStep, string, string?)[]
+        {
+            (new(BookingAt.Finding), "wayPoint looks for the booking in vAMSYS. Nothing to press.", null),
+            (new(BookingAt.SignedOut), "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.", "Sign in to vAMSYS"),
+            (new(BookingAt.ListUnread), "wayPoint can't read the flight list, so it can't tell if the booking is there. Press Look at vAMSYS to see.", "Look at vAMSYS"),
+            (new(BookingAt.NoAnswer), "vAMSYS has not answered in time. Press Look at vAMSYS to see why.", "Look at vAMSYS"),
+            (new(BookingAt.AlreadyBooked), "vAMSYS has a booking open, so wayPoint did not book again. Press Look at vAMSYS to see it.", "Look at vAMSYS"),
+            (new(BookingAt.OtherAirline), "vAMSYS was switched to another airline, so wayPoint can't look for the booking. Switch back there, then press Try again.", null),
+            (new(BookingAt.Limited, Shown: "Later."), "Later. Press Look at vAMSYS then: wayPoint only looks for the booking.", "Look at vAMSYS"),
+            (new(BookingAt.NoRuntime), "You pressed I've booked it. Press it again to go on.", null),
+            (new(BookingAt.Closed), "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", "Look at vAMSYS"),
+        })
+        {
+            _session.Booking(id, step, At(4));
+            Holds(line, open);
+        }
+        _session.Booking(id, Looked, At(8));
+        // Closing the page keeps what the look found.
+        _session.Booking(id, new(BookingAt.Closed), At(8));
+        Assert.Equal(("Book it for me", false), (Ask(9).Open, Ask(9).CanRetry));
+        Assert.False(Press(id, 9));
+        // The word again: what that look found is over.
+        _session.SaidBooked(id, () => { }, At(9));
+        Assert.Equal("Look at vAMSYS", Ask(9).Open);
+        _session.Booking(id, Looked, At(10));
+
+        Assert.Equal(CommandResult.Ok, _session.BookForMe(id, () => stops++, At(11)));
+        Assert.Equal(2, stops);
+        Assert.Equal((false, true, false), (Job(id)!.LookOnly, Job(id)!.CheckFirst, Job(id)!.ByHand));
+        Assert.True(Press(id, 12));
+        Assert.False(Press(id, 13));
+
+        void Holds(string line, string? open)
+        {
+            var ask = Ask(5);
+            Assert.Equal((line, open, true), (ask.Line, ask.Open, ask.MayBeBooked));
+            Assert.Null(ask.OpenPress);
+            Assert.Equal(CommandResult.Ok, _session.BookForMe(id, () => Assert.Fail("Nothing is ended before the look has."), At(6)));
+            Assert.True(Job(id)!.LookOnly);
+            Assert.False(Press(id, 7));
+            Assert.Null(_session.OpenPress);
+            if (_session.BookingStepOf(id)?.At == BookingAt.CantTell) _session.DropBooking();
+        }
+    }
+
+    /// <summary>With "Book for me" off the pilot books in the window as before; switched on again, "I've booked it" still stands.</summary>
+    [Fact]
+    public void B2_R2_With_the_switch_off_the_pilot_books_and_the_word_stands()
+    {
+        var id = Start();
+        _setup = _setup with { BookForMe = false };
+        _session.Booking(id, new(BookingAt.Yours), At(1));
+        _session.SaidBooked(id, () => { }, At(2));
+        Assert.Equal(BookingAt.Yours, _session.BookingStepOf(id)!.At);
+        Assert.True(Job(id)!.ByHand);
+        _setup = _setup with { BookForMe = true };
+        Assert.True(Job(id)!.LookOnly);
+        // "No booking there" is about a press, and there is none.
+        Assert.Equal(CommandResult.QuestionChanged, None(id, 3));
+        Assert.True(_session.Booked(id, "900001", At(4)));
+        Assert.Equal(new BookingRecord(null, "900001", At(4)), _store.Load(id)!.State.Booking);
     }
 
     /// <summary>With a press that is still open the words are of that press, whatever the read found, also after a restart.</summary>

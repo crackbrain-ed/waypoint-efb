@@ -66,10 +66,10 @@ public sealed class PinnedAskPressesTests
         BookingPress earlier = new("vamsys", "example.test", "XEXC", "XEXD", At(-9000));
         foreach (var step in steps)
             foreach (var mine in new[] { true, false })
-                foreach (var (pressed, before, note) in new[] { (false, null, PressNote.Read), (true, null, PressNote.Read), (true, earlier, PressNote.Read), (true, null, PressNote.CantOpen), (true, null, PressNote.CantRead) })
+                foreach (var (pressed, before, note, said) in new[] { (false, null, PressNote.Read, false), (false, null, PressNote.Read, true), (true, null, PressNote.Read, false), (true, earlier, PressNote.Read, false), (true, null, PressNote.CantOpen, false), (true, null, PressNote.CantRead, false) })
                     Reads(() => new("f1", new(Tools.VamsysOffline, "XEXA", "XEXB", At(0)), [], plugins: SimBriefPlugged.Quiet)
                     {
-                        BooksInWindow = mine, Booking = step, BookPressed = pressed, EarlierPress = before, PressNote = note,
+                        BooksInWindow = mine, Booking = step, BookPressed = pressed, EarlierPress = before, PressNote = note, PilotBooked = said,
                     });
     }
 

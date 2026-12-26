@@ -44,6 +44,9 @@ export const dispatchViews = {
   planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],
   // The same of a booking the pilot made in the browser: nothing tells how to book.
   bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.", { title: "The new plan isn't there yet", stalled: true }), false],
+  // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
+  bookedSaid: () => [rests('vamsys-window-working', 'closed', "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Look at vAMSYS' }), false],
+  bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],
   changed: () => [rests('plan-window-working', 'changed', 'This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.', { open: 'Fill in SimBrief' }), false],
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],

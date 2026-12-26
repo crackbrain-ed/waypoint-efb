@@ -47,7 +47,7 @@ public sealed partial class FlightSession
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking?.Number is not null);
             (p.EarlierPress, p.PressNote) = (EarlierPress, PressNote);
-            p.OwnPress = OwnPress;
+            (p.OwnPress, p.PilotBooked) = (OwnPress, PilotBooked);
             (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);

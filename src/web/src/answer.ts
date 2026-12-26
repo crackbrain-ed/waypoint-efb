@@ -230,7 +230,8 @@ export const postCheckPlan = () => post<Snapshot>('/api/plan/check');
 export const postSignIn = (site: SessionSite) => post<Snapshot>(`/api/sessions/${site}/sign-in`);
 
 export type PlanPost =
-  | { type: 'open' }
+  // `book`: the press was "Book it for me", and no other that opens the page.
+  | { type: 'open'; book?: true }
   // SimBrief's page in the pilot's own browser from now on.
   | { type: 'browser' }
   // "I've booked it", "I've generated it": the one read of the plan. Nothing reads it without a press.
@@ -267,7 +268,7 @@ export type PlanPost =
 /** Everything the pilot presses on a flight with a plan. */
 export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   const flight = `/api/flights/${flightId}`;
-  if (what.type === 'open') return post<Snapshot>(`${flight}/plan/open`);
+  if (what.type === 'open') return post<Snapshot>(`${flight}/plan/open`, what.book ? { book: true } : undefined);
   if (what.type === 'browser') return post<Snapshot>(`${flight}/plan/browser`);
   if (what.type === 'retry') return post<Snapshot>(`${flight}/booking/retry`);
   if (what.type === 'notBooked') return post<Snapshot>(`${flight}/booking/none`, { press: what.press });

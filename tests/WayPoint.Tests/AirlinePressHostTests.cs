@@ -47,6 +47,19 @@ public sealed class AirlinePressHostTests
 
         public static async Task<Booking> Open()
         {
+            var b = await Dispatched();
+            b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+            var running = Running(b.Of);
+            var job = Get<BookingJob>(running, "Job");
+            Set(running, "Job", job with { Told = new HeldBooking(job.Told, b.Yes) });
+            await b.Yes.Reached(b.Pages.Clock, b.Of.LookAsync);
+            Assert.Equal(0, b.Presses);
+            return b;
+        }
+
+        /// <summary>A flight whose window has just opened.</summary>
+        public static async Task<Booking> Dispatched()
+        {
             var b = new Booking();
             b.Pages.Says = address => b.Form(address);
             b.Host = await Host.Start(new PumpedSource(), pages: b.Pages, booksForMe: true, windows: b.Pages.Clock,
@@ -56,14 +69,13 @@ public sealed class AirlinePressHostTests
             await b.Pages.ForgetChecks(b.Host);
             await b.Dispatch();
             b.Window = Assert.Single(b.Pages.Windows);
-            b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
-            var running = Running(b.Of);
-            var job = Get<BookingJob>(running, "Job");
-            Set(running, "Job", job with { Told = new HeldBooking(job.Told, b.Yes) });
-            await b.Yes.Reached(b.Pages.Clock, b.Of.LookAsync);
-            Assert.Equal(0, b.Presses);
             return b;
         }
+
+        /// <summary>"I've booked it", whether or not the planner can be asked now.</summary>
+        public Task Made() => Host.Post($"/api/flights/{Id}/plan/read", new { reason = "made" });
+        public Task<JsonElement> BookForMe() => Host.Ok($"/api/flights/{Id}/plan/open", new { book = true });
+        public int Acts { get { return Pages.Windows.Sum(w => { lock (w.Commands) return w.Commands.Count(c => c.EndsWith('!')); }); } }
 
         /// <summary>What the page answers to an act or a press, whether its list can be read and shows an open booking, and whether it says the airline was switched.</summary>
         public bool Does = true, Lists, SignShown, Switched, Robot;
@@ -594,6 +606,107 @@ public sealed class AirlinePressHostTests
         Assert.Equal((Looked, (HttpStatusCode.OK, (string?)null)), (await b.Said(), await b.None()));
         var (status, body) = await b.Host.Post($"/api/flights/{b.Id}/booking/none");
         Assert.Equal((HttpStatusCode.BadRequest, "bad-request"), (status, body.Code()));
+    }
+
+    // ---- "I've booked it" (B2) ----
+
+    /// <summary>
+    /// B2-R2: after "I've booked it" no press but "Book it for me" books. Opening the airline only looks, with the sign of a booking, without it
+    /// and with one that comes late; only once that look shows none does "Book it for me" book, and it looks first.
+    /// </summary>
+    [Theory]
+    [InlineData("shown")]
+    [InlineData("none")]
+    [InlineData("late")]
+    public async Task B2_R2_After_Ive_booked_it_only_Book_it_for_me_books_and_it_looks_first(string sign)
+    {
+        await using var b = await Booking.Dispatched();
+        // The job that would have booked is still at it: it goes with the word.
+        await b.Looks(2);
+        var told = Get<BookingJob>(Running(b.Of), "Job").Told;
+        await b.Made();
+        Assert.True(b.Window.Closed);
+        Assert.Null(await told.MayPressAsync(BookingValues.None));
+        Assert.True((await b.Record())!.PilotBooked);
+        (b.Lists, b.SignShown) = (true, sign == "shown");
+        b.Pages.Clock.Advance(TimeSpan.FromHours(1));
+        // Before the look has ended "Book it for me" is not there, and one from an old page only looks too.
+        await b.BookForMe();
+        await b.LookAt();
+        Assert.Equal(2, b.Pages.Windows.Count);
+        Assert.Equal(("wayPoint looks for the booking in vAMSYS. Nothing to press.", true), await b.Ask());
+        await b.Looks(20);
+        if (sign == "late")
+        {
+            Assert.Equal(Looked, await b.Said());
+            b.SignShown = true;
+            // Also when it comes between the look and the press.
+            await b.BookForMe();
+            await b.Looks(20);
+        }
+        if (sign != "none")
+        {
+            Assert.Equal(BookingAt.AlreadyBooked, await b.At());
+            await b.LookAt();
+            await b.Again();
+            await b.Looks(20);
+            Assert.Equal((BookingAt.AlreadyBooked, 0, 0), (await b.At(), b.AllPresses, b.Acts));
+            await b.Made();
+            b.SignShown = false;
+            await b.Again();
+            await b.Looks(20);
+        }
+        Assert.Equal((Looked, 0, 0), (await b.Said(), b.AllPresses, b.Acts));
+        Assert.Equal("vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.", (await b.Ask()).Line);
+        // Not on the airline's form either.
+        await b.LookAt();
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((0, 0), (b.AllPresses, b.Acts));
+        await b.Again();
+        await b.Looks(20);
+        Assert.Equal(Looked, await b.Said());
+
+        await b.BookForMe();
+        Assert.False((await b.Record())!.PilotBooked);
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(20);
+        Assert.Equal((0, 0), (b.AllPresses, b.Acts));
+        b.Pages.Window.Load(b.Pages.Window.Request.Start);
+        await b.Looks(12);
+        Assert.Contains("dispatch!", b.Pages.Window.Commands);
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((BookingAt.Pressed, 1), (await b.At(), b.AllPresses));
+    }
+
+    /// <summary>B2-R2: the word comes after the press was allowed and before the page has it. It is not made, and the next job only looks.</summary>
+    [Fact]
+    public async Task B2_R2_A_press_allowed_just_before_Ive_booked_it_is_not_made()
+    {
+        await using var b = await Booking.Open();
+        await b.Made();
+        await b.Yes.GoOn();
+        await b.Looks(20);
+        Assert.Equal((0, null, true), (b.AllPresses, (await b.Record())!.PressedAt, (await b.Record())!.PilotBooked));
+        Assert.Equal("You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", (await b.Ask()).Line);
+        b.Lists = true;
+        await b.LookAt();
+        await b.Looks(20);
+        Assert.Equal((Looked, 0), (await b.Said(), b.AllPresses));
+    }
+
+    /// <summary>Without "I've booked it" the same press books, as before.</summary>
+    [Fact]
+    public async Task Without_Ive_booked_it_opening_the_airline_books()
+    {
+        await using var b = await Booking.Dispatched();
+        b.Window.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
+        await b.Host.Command((_, _) => true);
+        b.Lists = true;
+        await b.LookAt();
+        await b.Looks(12);
+        Assert.Contains("dispatch!", b.Pages.Window.Commands);
     }
 
     // ---- The jumpseat ----

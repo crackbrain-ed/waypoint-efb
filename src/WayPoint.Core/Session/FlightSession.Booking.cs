@@ -96,6 +96,9 @@ public sealed partial class FlightSession
     /// <summary>A press may have booked, or nobody can tell whether one did: every job only looks.</summary>
     private bool OnlyLooks => OpenPress is not null || PressNote != PressNote.Read;
 
+    /// <summary>"I've booked it" stands: until the pilot asks for wayPoint's booking after a look that found none, every job only looks.</summary>
+    private bool PilotBooked => _flight?.State.Booking is { PilotBooked: true, Number: null };
+
     /// <summary>
     /// The flight held is about to be let go, or was taken up from an earlier run. Its press is written down beside it, also one of a
     /// wayPoint that kept none, unless its own plan or number has answered it.
@@ -146,6 +149,8 @@ public sealed partial class FlightSession
         if (!BooksForMe) _presses.Again();
         // The booking may be there already: whatever the switches say, the job only looks for it.
         if (OnlyLooks) return new(id, BookingSite.For(site, AirlineId), ValuesToLookFor(), true, told);
+        // So it may once the pilot said that it is booked. With the switch off the job never presses anyway, and sees the pilot's own booking.
+        if (PilotBooked && BooksForMe && ValuesToBook() is { } said) return new(id, BookingSite.For(site, AirlineId), said, true, told);
         // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
         if (!BooksForMe || ValuesToBook() is not { } values)
             return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true };
@@ -174,7 +179,7 @@ public sealed partial class FlightSession
     public bool MayBook(string id, BookingSite site, BookingValues read, DateTimeOffset now)
     {
         if (!BookingWanted(id) || _flight is not { } flight) return false;
-        if (OnlyLooks) return Held(BookingAt.CantTell);
+        if (OnlyLooks || PilotBooked) return Held(BookingAt.CantTell);
         // Switched off since the window opened: the press is the pilot's.
         if (!BooksForMe) return Held(BookingAt.Yours);
         if (!string.Equals(AirlineAt!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase) || site.Airline is { } other && other != AirlineId) return Held(BookingAt.NotPressed);
@@ -202,7 +207,7 @@ public sealed partial class FlightSession
     /// The values are the Start's and the pick's, so nothing that is read later appears in them or goes missing.
     /// </summary>
     public BookingAt? BookingOff(string id, BookingValues read) => !BookingWanted(id) ? null
-        : _flight!.Active ? BookingAt.Moved : read != ValuesToBook() ? BookingAt.NotPressed : null;
+        : _flight!.Active ? BookingAt.Moved : PilotBooked ? BookingAt.CantTell : read != ValuesToBook() ? BookingAt.NotPressed : null;
 
     /// <summary>
     /// The press allowed just before was taken back in time, so it was never made: the flight has it again, after a look for a
@@ -251,6 +256,53 @@ public sealed partial class FlightSession
         if (_recorder.Flush(now)) return CommandResult.Ok;
         flight.State.Booking = null;
         return CommandResult.StoreUnavailable;
+    }
+
+    /// <summary>
+    /// "I've booked it" was pressed. Kept with the flight, also over a restart, so that no other press than "Book it for me" makes wayPoint
+    /// book. What an earlier look found is as old as that press, and a job that would book goes.
+    /// </summary>
+    /// <param name="stop">Ends the window's job, unless the pilot books in it: it says and does nothing after it.</param>
+    public void SaidBooked(string id, Action stop, DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || !On.Booked || flight.State.Booking?.Number is not null
+            || (!_rowsUnread && !BookingAskOpen(id))) return;
+        // With an open press the job looks for that one, or is still reading what became of it.
+        if (!OnlyLooks && _booking is not { Step.At: BookingAt.AlreadyBooked or BookingAt.Booked or BookingAt.NoPlanYet })
+        {
+            stop();
+            // Where the pilot books, or no window is open, the step stays: nothing of it is a job's.
+            if (_booking is not { Step.At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited }) DropBooking();
+        }
+        if (PilotBooked) return;
+        flight.State.Booking = (flight.State.Booking ?? new(null, null, null)) with { PilotBooked = true };
+        _recorder.Touch();
+        // It stands also when the file refuses it: the recorder tries again.
+        _recorder.Flush(now);
+    }
+
+    /// <summary>
+    /// "Book it for me". After "I've booked it" it counts only once a look has ended and shows no booking: then the flight may be booked,
+    /// after one more look. Before that the job only looks, and without that word it is as before.
+    /// </summary>
+    /// <param name="stop">Ends the look, whose window never books.</param>
+    public CommandResult BookForMe(string id, Action stop, DateTimeOffset now)
+    {
+        if (!PilotBooked || OnlyLooks || !BooksForMe || !BookingWanted(id) || _booking is not { Step: { At: BookingAt.CantTell, Looked: true } } looked
+            || looked.FlightId != id) return CommandResult.Ok;
+        _presses.Again();
+        if (OnlyLooks) return CommandResult.Ok;
+        var before = _flight!.State.Booking;
+        _flight.State.Booking = new(null, null, null, RetryAt: now);
+        _recorder.Touch();
+        if (!_recorder.Flush(now))
+        {
+            _flight.State.Booking = before;
+            return CommandResult.StoreUnavailable;
+        }
+        stop();
+        DropBooking();
+        return CommandResult.Ok;
     }
 
     /// <summary>The job in the window only looks. Until that is told, a step that waits may be of the job that pressed.</summary>
@@ -313,6 +365,11 @@ public sealed partial class FlightSession
             if (step.At == BookingAt.Closed && _booking is { } ended && ended.FlightId == id && PlanFlow.EndsLook(ended.Step)) return;
             if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited)
                 step = new(BookingAt.CantTell) { InBrowser = step.At == BookingAt.NoRuntime };
+        }
+        else if (PilotBooked)
+        {
+            // As above: the pilot closed the page of a look that found no booking.
+            if (step.At == BookingAt.Closed && _booking is { Step.Looked: true } ended && ended.FlightId == id) return;
         }
         else if (step.Looked)
         {
