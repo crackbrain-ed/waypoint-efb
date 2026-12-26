@@ -146,7 +146,9 @@ window.settle=async()=>{for(let i=0;i<60;i++){sync(T);await new Promise(r=>setTi
 /* ---------- the clock ---------- */
 const q=new URLSearchParams(location.search).get('t');
 let t0=0,base=0;const btn=$('#play'),mute=$('#mute'),rng=$('#rng'),tm=$('#tm');rng.max=LEN;
-const ui=()=>{btn.textContent=playing?'Pause':T>=LEN?'Play again':'Play';if(document.activeElement!==rng||!rng.matches(':active'))rng.value=T;tm.textContent=`${mmss(T)} / ${mmss(LEN)}`;rng.setAttribute('aria-valuetext',`${mmss(T)} of ${mmss(LEN)}`)};
+const box=$('#frame'),face=(b,w,d)=>{const[p,s]=[b.querySelector('path'),b.querySelector('span')];if(s.textContent!==w){s.textContent=w;b.title=w}if(p.getAttribute('d')!==d)p.setAttribute('d',d)};
+const PLAY='M8 5v14l11-7z',PAUSE='M6 5h4v14H6zM14 5h4v14h-4z',AGAIN='M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z',QUIET=mute.querySelector('path').getAttribute('d'),LOUD='M3 9v6h4l5 5V4L7 9zM14 8v8a4.500 4.500 0 0 0 0-8z';
+const ui=()=>{playing?face(btn,'Pause',PAUSE):T>=LEN?face(btn,'Play again',AGAIN):face(btn,'Play',PLAY);box.classList.toggle('still',!playing);if(document.activeElement!==rng||!rng.matches(':active'))rng.value=T;tm.textContent=`${mmss(T)} / ${mmss(LEN)}`;rng.setAttribute('aria-valuetext',`${mmss(T)} of ${mmss(LEN)}`)};
 let lastUi=0;function tick(now){if(!playing)return;const t=base+(now-t0)/1000;draw(Math.min(t,LEN));Sound.at(T);if(now-lastUi>200){lastUi=now;ui()}if(t>=LEN){playing=false;Sound.stop();ui();return}requestAnimationFrame(tick)}
 const play=()=>{if(playing)return;if(T>=LEN)T=0;base=T;playing=true;Sound.from(T);ui();requestAnimationFrame(n=>{t0=n;tick(n)})};
 const pause=()=>{playing=false;Sound.stop();draw(T);ui()};
@@ -155,12 +157,16 @@ const seek=t=>{draw(t);base=T;t0=performance.now();Sound.from(T);ui()};window.se
 let byHand=matchMedia('(prefers-reduced-motion: reduce)').matches||q!==null,seen=false,isReady=false;
 const look=()=>{if(!isReady)return;const on=seen&&!document.hidden;if(!on&&playing)pause();else if(on&&!playing&&!byHand&&T<LEN)play()};
 document.addEventListener('visibilitychange',look);new IntersectionObserver(a=>{seen=a.at(-1).intersectionRatio>.3;look()},{threshold:[0,.3,.31]}).observe($('#frame'));
-$('#full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
-btn.onclick=()=>{if(!isReady)return;byHand=playing;playing?pause():play()};mute.onclick=()=>{if(!isReady)return;const on=Sound.toggle();mute.textContent=on?'Mute':'Unmute';if(on)Sound.from(T);if(on&&!playing)Sound.stop()};rng.oninput=()=>{if(isReady)seek(+rng.value)};
+/* The controls come with the mouse, a touch or a key, and stay while it stands still. The first touch only brings them, also where a button comes up under the finger. */
+let hide=0,woke=false;const wake=()=>{box.classList.add('bar');clearTimeout(hide);hide=setTimeout(()=>$('#ctl').matches(':hover')&&matchMedia('(hover:hover)').matches?wake():box.classList.remove('bar'),2600)};
+box.onpointermove=wake;box.onpointercancel=()=>{woke=false};box.onpointerdown=e=>{woke=e.pointerType==='touch'&&!box.classList.contains('bar')&&!box.classList.contains('still');wake()};box.onpointerleave=e=>{if(e.pointerType==='mouse')box.classList.remove('bar')};addEventListener('keydown',wake);
+box.addEventListener('click',e=>{if(woke&&!e.target.closest('.off')){e.stopPropagation();e.preventDefault()}woke=false},true);
+$('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
+btn.onclick=()=>{if(!isReady)return;byHand=playing;playing?pause():play()};mute.onclick=()=>{if(!isReady)return;const on=Sound.toggle();face(mute,on?'Mute':'Unmute',on?LOUD:QUIET);mute.classList.toggle('off',!on);mute.querySelector('span').classList.toggle('sr',on);if(on)Sound.from(T);if(on&&!playing)Sound.stop()};rng.oninput=()=>{if(isReady)seek(+rng.value)};
 rng.onkeydown=e=>{const by={ArrowRight:2,ArrowUp:2,ArrowLeft:-2,ArrowDown:-2}[e.key];if(by&&isReady){e.preventDefault();seek(clamp(T+by,0,LEN));rng.value=T}};
 stage.onclick=()=>btn.click();addEventListener('keydown',e=>{if(e.target===rng||e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();btn.click()}});
 const fit=()=>stage.style.setProperty('--k',$('#frame').clientWidth/1920);new ResizeObserver(fit).observe($('#frame'));fit();
-// It goes on without a font or the recording after a while: some phones only load a video once it plays.
-window.ready=Promise.race([new Promise(r=>setTimeout(r,8000)),Promise.all([document.fonts.load('30px B612').catch(()=>{}),document.fonts.load('bold 30px B612').catch(()=>{}),new Promise(r=>video.readyState>1?r():(video.onloadeddata=r,video.onerror=r)),...[...document.images].map(i=>i.decode().catch(()=>{}))])]).then(async()=>{measure();
- if(q===null)for(let t=.3;t<LEN;t+=1.1){draw(t);await new Promise(r=>requestAnimationFrame(r))} // once through under the cover, so that nothing is drawn for the first time while playing
- draw(+q||0);await settle();document.body.classList.add('ok');ui();isReady=true;look();return true});
+// It starts as soon as the fonts and pictures are there, and without them after three seconds. The recording is not waited for: it is first seen half a minute in.
+window.ready=Promise.race([new Promise(r=>setTimeout(r,3000)),Promise.all([document.fonts.load('30px B612').catch(()=>{}),document.fonts.load('bold 30px B612').catch(()=>{}),...[...document.images].map(i=>i.decode().catch(()=>{}))])]).then(async()=>{measure();
+ const by=performance.now()+1500;if(q===null)for(let t=.3;t<LEN&&performance.now()<by;t+=1.1){draw(t);await new Promise(r=>requestAnimationFrame(r))} // once through under the cover, so that little is drawn for the first time while playing; a slow screen does not hold up the start
+ draw(+q||0);await settle();document.body.classList.add('ok');ui();isReady=true;wake();look();return true});

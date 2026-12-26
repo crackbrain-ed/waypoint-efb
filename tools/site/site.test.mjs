@@ -376,23 +376,24 @@ test('the pictures and the recording of the film hold nothing but themselves', (
 });
 
 /** The film's page and its scripts, with a clock, a video and a sound of ours. */
-async function filmed(parts, { less = false, early = () => {}, broken = false } = {}) {
+async function filmed(parts, { less = false, early = () => {}, broken = false, slow = false } = {}) {
   const { window } = new JSDOM(film, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.test/film.html' }), { document } = window, made = [], waits = [];
-  let sees = null, clock = 1000;
+  let sees = null, idle = null, frames = 0, clock = 1000;
   const part = () => new Proxy(() => {}, { get: (_, name) => (name === 'currentTime' || name === 'sampleRate' ? 1 : name === 'getChannelData' ? () => [] : name === 'then' ? undefined : part()), set: () => true, apply: () => part() });
-  Object.assign(window, { matchMedia: () => ({ matches: less }), requestAnimationFrame: (does) => { waits.push(does); return 1; }, setTimeout: (does, ms) => { if (ms < 1000 || broken) setImmediate(does); return 1; }, ResizeObserver: class { observe() {} }, IntersectionObserver: class { constructor(does) { sees = does; } observe() {} }, AudioContext: class { constructor() { made.push('sound'); return part(); } } });
+  Object.assign(window, { matchMedia: () => ({ matches: less }), requestAnimationFrame: (does) => { waits.push(does); return 1; }, setTimeout: (does, ms) => { if (ms === 2600) idle = does; else if (ms < 1000 || broken) setImmediate(does); return 1; }, clearTimeout: () => { idle = null; }, ResizeObserver: class { observe() {} }, IntersectionObserver: class { constructor(does) { sees = does; } observe() {} }, AudioContext: class { constructor() { made.push('sound'); return part(); } } });
   Object.defineProperty(window.performance, 'now', { value: () => clock });
-  Object.defineProperty(document, 'fonts', { value: { load: async () => { if (broken) throw Error('no font'); } } });
+  Object.defineProperty(document, 'fonts', { value: { load: () => (broken ? new Promise(() => {}) : Promise.resolve()) } });
   Object.assign(window.HTMLImageElement.prototype, { decode: async () => {} });
-  Object.defineProperty(window.HTMLMediaElement.prototype, 'readyState', { value: broken ? 0 : 4 });
+  Object.defineProperty(window.HTMLMediaElement.prototype, 'readyState', { value: broken || slow ? 0 : 4 });
   Object.assign(window.HTMLMediaElement.prototype, { play: async () => {}, pause: () => {} });
   const step = (ms) => { clock += ms; for (const does of waits.splice(0)) does(clock); };
   window.eval(PARTS.map((name) => parts[name]).join('\n'));
   early(document);
-  for (let i = 0; i < 3000 && !document.body.classList.contains('ok'); i++) { step(0); await new Promise((r) => setImmediate(r)); }
+  for (let i = 0; i < 3000 && !document.body.classList.contains('ok'); i++) { frames += waits.length ? 1 : 0; step(slow ? 500 : 0); await new Promise((r) => setImmediate(r)); }
   await new Promise((r) => setImmediate(r));
   const id = (name) => document.getElementById(name);
-  return { id, made, at: () => window.film.t, see: (yes) => sees([{ intersectionRatio: yes ? 1 : 0 }]), run: (seconds) => { for (let i = 0; i < seconds * 20; i++) step(50); }, playing: () => id('play').textContent === 'Pause', read: () => [...document.head.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')) };
+  const point = (type, pointerType) => id('stage').dispatchEvent(Object.assign(new window.Event(type, { bubbles: true }), { pointerType }));
+  return { id, made, frames, bar: () => id('frame').classList.contains('bar') || id('frame').classList.contains('still'), idle: () => idle?.(), press: (pointerType, on = 'stage') => { point('pointerdown', pointerType); id(on).dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true })); }, move: () => point('pointermove', 'mouse'), at: () => window.film.t, see: (yes) => sees([{ intersectionRatio: yes ? 1 : 0 }]), run: (seconds) => { for (let i = 0; i < seconds * 20; i++) step(50); }, playing: () => id('play').textContent === 'Pause', read: () => [...document.head.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')) };
 }
 async function filming(parts) {
   const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = await filmed(parts);
@@ -400,6 +401,10 @@ async function filming(parts) {
   a.run(2); is('it plays though nobody sees it', !a.playing());
   a.see(true); a.run(5); is('it does not start by itself', a.playing() && a.at() > 4 && a.at() < 5.1);
   is('it is not muted at first, or its sound is read', !a.made.length && !a.read().length && a.id('mute').textContent === 'Unmute');
+  is('the controls are not on the picture', ['play', 'rng', 'mute', 'full'].every((name) => a.id('frame').contains(a.id(name)) && !a.id('stage').contains(a.id(name))));
+  is('the controls are not there at first', a.bar()); a.idle(); is('the controls stay while it plays', !a.bar()); is('Unmute goes with the others', a.id('mute').classList.contains('off'));
+  a.press('touch'); is('the first touch stops it, or does not bring the controls', a.playing() && a.bar()); a.press('touch'); is('the second touch does not stop it', !a.playing()); a.idle(); is('the controls go while it stands still', a.bar());
+  a.press('mouse'); a.idle(); a.press('touch', 'play'); is('the first touch presses a button that was not there', a.playing() && a.bar()); a.press('touch', 'play'); is('a button does not hear a touch', !a.playing()); a.press('mouse'); a.idle(); a.press('touch', 'mute'); is('Unmute does not hear the first touch', a.id('mute').textContent === 'Mute'); a.id('mute').click(); a.idle(); a.move(); is('the mouse does not bring the controls', a.playing() && a.bar()); a.idle(); a.press('mouse'); is('a click does not stop it', !a.playing()); a.press('mouse');
   a.see(false); const at = a.at(); a.run(5); is('it goes on unseen', !a.playing() && a.at() === at); a.see(true); a.run(1); is('it does not go on when it is seen again', a.playing());
   a.id('mute').click(); is('there is no sound after the press', a.made.length === 1 && `${a.read()}` === 'film/voice.js,film/music.js' && a.id('mute').textContent === 'Mute');
   a.id('mute').click(); is('it cannot be muted again', a.id('mute').textContent === 'Unmute');
@@ -410,12 +415,13 @@ async function filming(parts) {
   const key = (name) => a.id('rng').dispatchEvent(new (a.id('rng').ownerDocument.defaultView.KeyboardEvent)('keydown', { key: name, cancelable: true })); key('ArrowRight'); key('ArrowRight'); key('ArrowLeft'); is('the arrow keys do not go by two seconds', a.at() === 42);
   let threw = false;
   const soon = await filmed(parts, { broken: true, early: (d) => { try { for (const b of ['mute', 'play']) d.getElementById(b).onclick(); d.getElementById('rng').value = 10; d.getElementById('rng').oninput(); } catch { threw = true; } } }); soon.see(true); soon.run(2); is('it is dead without its font and recording, or after a press before it is ready', !threw && soon.playing() && !soon.made.length && soon.at() < 3);
+  const late = await filmed(parts, { slow: true }); late.see(true); late.run(1); is('it waits for its recording, or a slow screen holds it up', late.playing() && late.frames < 12);
   const calm = await filmed(parts, { less: true }); calm.see(true); calm.run(3); is('it moves though less movement is wanted', !calm.playing()); calm.id('play').click(); is('its button does not start it', calm.playing());
   return wrong;
 }
 test('the film starts by itself when it is seen, muted, with its sound only after a press, and ends once', async () => {
   assert.deepEqual(await filming(filmParts), []);
-  for (const [name, is, put] of [['film.js', '&&!byHand&&', '&&'], ['film.js', '&&T<LEN)play', ')play'], ['film.js', 'if(!on&&playing)pause();else if', 'if'], ['film.js', "let byHand=matchMedia('(prefers-reduced-motion: reduce)').matches||q!==null", 'let byHand=false'], ['sound.js', 'on=false', 'on=true'], ['film.js', '{if(isReady)seek(', '{if(1)seek('], ['film.js', 'setTimeout(r,8000)', '0'], ['sound.js', "read('film/music.js'", "0&&read('film/music.js'"]])
+  for (const [name, is, put] of [['film.js', '&&!byHand&&', '&&'], ['film.js', '&&T<LEN)play', ')play'], ['film.js', 'if(!on&&playing)pause();else if', 'if'], ['film.js', "let byHand=matchMedia('(prefers-reduced-motion: reduce)').matches||q!==null", 'let byHand=false'], ['sound.js', 'on=false', 'on=true'], ['film.js', '{if(isReady)seek(', '{if(1)seek('], ['film.js', 'setTimeout(r,3000)', '0'], ['film.js', '&&performance.now()<by', ''], ['film.js', '...[...document.images]', 'new Promise(r=>video.readyState>1&&r()),...[...document.images]'], ['film.js', "e.pointerType==='touch'&&", '0&&'], ['film.js', 'if(woke&&', 'if(0&&'], ['film.js', "&&!e.target.closest('.off')", ''], ['film.js', 'box.onpointermove=wake;', ''], ['film.js', "box.classList.toggle('still',!playing);", ''], ['sound.js', "read('film/music.js'", "0&&read('film/music.js'"]])
     assert.ok((await filming({ ...filmParts, [name]: plant(filmParts[name], is, put) })).length, `${put} is not seen`);
 });
 
