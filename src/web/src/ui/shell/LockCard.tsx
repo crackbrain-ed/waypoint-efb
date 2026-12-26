@@ -29,6 +29,8 @@ export interface LockCardProps {
   /** The time, and whether it is an old one. */
   clock?: string;
   old?: boolean;
+  /** What to do without the PIN. */
+  help?: string;
   /** How much waits for the pilot, and nothing of what it is. */
   notes?: readonly string[];
   /** Its id, for the wiring. */
@@ -36,7 +38,7 @@ export interface LockCardProps {
 }
 
 /** The lock over the whole page. The rest of the page can't be reached while it is there. The PIN stands in the field only: not in the state, not in an attribute. */
-export function LockCard({ title, label, unlock, onUnlock, press, pinPress, onType, keys, tablet, message, waiting = false, busy = false, nav, clock, old, notes = [], wire }: LockCardProps) {
+export function LockCard({ title, label, unlock, onUnlock, press, pinPress, onType, keys, tablet, message, waiting = false, busy = false, nav, clock, old, help, notes = [], wire }: LockCardProps) {
   const card = useRef<HTMLDivElement>(null), field = useRef<PinHandle>(null), id = useId();
   useLayoutEffect(() => coverRest(card.current!), []);
   return (
@@ -50,6 +52,7 @@ export function LockCard({ title, label, unlock, onUnlock, press, pinPress, onTy
         </div>
         <PinField ref={field} label={label} digits={8} press={pinPress} onDone={onUnlock} onType={onType} error={message} waiting={waiting} busy={busy} focus keys={keys} tablet={tablet} />
         <Button press={press} onPress={() => field.current!.done()} busy={busy} disabled={waiting}>{unlock}</Button>
+        {help && <p className="wl-lock-card__note">{help}</p>}
         {notes.map((note) => <p className="wl-lock-card__note" key={note}>{note}</p>)}
       </div>
     </div>

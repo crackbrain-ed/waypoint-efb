@@ -65,16 +65,16 @@ function closing(s: Snapshot, lost: boolean): AroundLine | null {
   return { ...at, actions, icon: c.state === 'closing' ? 'power' : 'info', title: said.title, ...(c.state === 'closing' && { work: true }), ...(apps.length && { apps }) };
 }
 
-/** A program that has changed is started by the pilot at the PC only. */
+/** A program is started by the pilot at the PC only. */
 function app(s: Snapshot, { lost, place }: AroundPage): AroundLine | null {
   let args: object | undefined;
   const said = appBanner(s, lost, (key, start) => { args = { key, start }; });
   if (!said) return null;
   // The banner's own presses only say here what they send.
   const press = (p: BannerText['action']): LinePress[] => { args = undefined; p?.run(); return p && args ? [{ label: p.label, press: 'app.answer', args }] : []; };
-  const asks = !!said.second, here = place === 'pc';
+  const here = place === 'pc';
   return {
-    id: 'app', wire: 'app.notice', ...caution, title: said.title, body: here || !asks ? said.body : `An update does that too. ${ON_THE_PC}`,
+    id: 'app', wire: 'app.notice', ...caution, title: said.title, body: said.offer ? `${said.body} ${here ? said.offer : ON_THE_PC}` : said.body,
     actions: here ? [...press(said.action), ...press(said.second)] : [],
   };
 }

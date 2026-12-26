@@ -109,6 +109,8 @@ export interface BannerText {
   count?: string;
   action?: { label: string; run: () => void; primary?: true };
   second?: { label: string; run: () => void };
+  /** What its presses answer, after the body: where they are not there, neither is this. */
+  offer?: string;
 }
 
 const needsYou = (title: string, body: string): BannerText => ({ tone: 'needs-you', icon: 'needs-you', title, body });
@@ -230,7 +232,7 @@ export function countdownBanner(
 }
 
 const appWhy = {
-  needsAdmin: "It asks for administrator rights and Windows' prompt was not accepted. Start it yourself, or let wayPoint try again.",
+  needsAdmin: "It asks for administrator rights and Windows' prompt was not accepted.",
   missing: "wayPoint can't find its file.",
   refused: "Windows didn't start it.",
   cantTell: "wayPoint couldn't check it safely, so it didn't start it.",
@@ -245,10 +247,15 @@ export function appBanner(
   if (!n || socketLost) return null;
   const said = refused?.key === n.key ? refused.words : null;
   const base: BannerText = { ...needsYou(`${n.name} didn't start`, said ?? appWhy[n.why ?? 'cantTell']), id: 'app' };
+  // The core takes a second try of this one alone.
+  if (n.kind === 'failed' && n.why === 'needsAdmin') return {
+    ...base, ...(!said && { offer: 'Start it yourself, or let wayPoint try again.' }),
+    action: { label: 'Try again', run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
+  };
   if (n.kind === 'failed') return { ...base, action: { label: 'OK', run: () => answer(n.key, false) } };
   return {
     ...base,
-    title: `${n.name} has changed since you added it`, body: said ?? 'An update does that too. Start it?',
+    title: `${n.name} has changed since you added it`, body: said ?? 'An update does that too.', ...(!said && { offer: 'Start it?' }),
     action: { label: 'Start', run: () => answer(n.key, true) }, second: { label: "Don't start", run: () => answer(n.key, false) },
   };
 }

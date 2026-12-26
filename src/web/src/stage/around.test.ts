@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, start, working } from '../testing/standing.ts';
+import { crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -10,7 +10,7 @@ import { learn } from '../tools.ts';
 import { closingBanner } from '../viewModel.ts';
 import { close } from '../testing/dom.ts';
 import { after } from 'node:test';
-import { lineText, linesOf, type AroundPage } from './around.ts';
+import { lineText, linesOf, type AroundPage, type LinePress } from './around.ts';
 
 after(close);
 afterEach(() => learn(wholeCatalogue()));
@@ -66,6 +66,8 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
 test('the update: newer, by hand, not gone through, on its way and ready', () => {
   const [line] = told(notThrough);
   assert.deepEqual([line.tone, /It could not be put in from here\./.test(lineText(line))], ['caution', true]);
+  // The core takes no second try of it (Updater.Fail): the download page is the way on.
+  assert.deepEqual(line.actions.map((a) => a.label), ['Open the download page', 'Later']);
   const [work] = told(installing);
   assert.deepEqual([work.act, work.work, work.actions], ['act.update', true, []]);
   assert.deepEqual(presses(ready), [['update.press', { press: 'install' }]]);
@@ -115,4 +117,64 @@ test('risk 4: names come from the catalogue, else a plain word stands there, and
     assert.doesNotMatch(title(), /pegasus|activeSky|undefined|null/i);
     assert.match(linesOf(left, pc)[0].apps![0].label, /^\p{Lu}/u);
   }
+});
+
+// ---- V1b.3: what a line offers, it has; and what it has, the core takes
+
+/** What a sentence promises, and the press that keeps it. */
+const OFFERS: [says: RegExp, label: string][] = [
+  [/\btry again\b/i, 'Try again'], [/Start it\?/, 'Start'], [/Restart to update\./, 'Restart'], [/from the download page\./, 'Open the download page'], [/The newest good backup is from/, 'Use it'],
+];
+/** Whether the core takes this press in this state: AppStarts.Answer, ToolClosing.Keep, Updater.Install and Later, and the backup's own states. */
+function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
+  const a = args as { key?: string; start?: boolean; round?: number; press?: string; at?: string }, app = s.appNotices?.[0], u = s.update, b = s.backup;
+  switch (press) {
+    case 'app.answer': return a.key === app?.key && (!a.start || app?.kind === 'changed' || app?.why === 'needsAdmin');
+    case 'close.keep': return ['countdown', 'held'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
+    case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
+    case 'update.page': return u?.state === 'newer' && !!href;
+    case 'set.backup.again': return b?.state === 'failed';
+    case 'set.backup.use': return b?.state === 'damaged' && a.at === b.at;
+    case 'set.backup.leave': return ['failed', 'damaged', 'beside'].includes(b?.state ?? '');
+    case 'report.crash': case 'report.crashSeen': return !!s.crashedLastTime;
+    default: return false;
+  }
+}
+const faultsOf = (s: Snapshot, at: AroundPage): string[] => linesOf(s, at).flatMap((line) => {
+  const text = lineText(line), labels = line.actions.map((a) => a.label), sent = line.actions.map((a) => JSON.stringify([a.press, a.args ?? null, a.href ?? null])), sentences = text.split(/(?<=[.?]) /);
+  return [
+    // What an app on the PC asks is answered there: a phone says so in place of the offer.
+    ...OFFERS.filter(([says, label]) => says.test(text) && !labels.includes(label) && !/Answer on the PC\.$/.test(text)).map(([, label]) => `"${text}" has no ${label}`),
+    ...(/Answer on the PC\.$/.test(text) && labels.length ? [`"${text}" has a press`] : []),
+    ...line.actions.filter((a) => !takes(s, a)).map((a) => `"${text}": the core refuses ${a.label}`),
+    ...(new Set(sent).size < sent.length || new Set(labels).size < labels.length ? [`"${text}" has a press twice`] : []),
+    ...(new Set(sentences).size < sentences.length ? [`"${text}" says a sentence twice`] : []),
+  ];
+});
+const whys = ['needsAdmin', 'missing', 'refused', 'cantTell', 'badOptions'] as const;
+const notice = (why: typeof whys[number]): Partial<Snapshot> => ({ appNotices: [{ ...failed.appNotices![0], why }] });
+
+test('V1b.3: in every scene of the lines what is offered in words has its press, the core takes each press, and nothing stands there twice', () => {
+  const cases: [string, Snapshot][] = [
+    ...Object.entries(standing).map(([name, { told: s }]): [string, Snapshot] => [name, s]),
+    ...whys.map((why): [string, Snapshot] => [why, start(notice(why))]),
+    ...(['countdown', 'held', 'closing', 'left', 'flightCantTell'] as const).map((state): [string, Snapshot] => [state, start(closing(state, leftOpen, 8))]),
+  ];
+  assert.ok(cases.length > 20);
+  let seen = 0;
+  for (const [name, s] of cases) for (const page of ['start', 'flight', 'settings', 'flows', 'logbook', 'debrief', 'events'] as const) for (const place of ['pc', 'device'] as const) {
+    assert.deepEqual(faultsOf(s, { lost: false, place, page }), [], `${name}, ${page}, ${place}`);
+    seen += linesOf(s, { lost: false, place, page }).length;
+  }
+  assert.ok(seen > 100, `${seen} lines`);
+  // The rules find what they are for: the update as the core never tells it, and a press for a file that is not there.
+  const line = linesOf(start(notice('missing')), pc)[0];
+  assert.equal(takes(start(notice('missing')), { ...line.actions[0], args: { key: 'n2', start: true } }), false);
+  assert.equal(takes(start(notThrough), { label: 'Update and restart', press: 'update.press', args: { press: 'install' } }), false);
+});
+
+test('V1-R1: every failed start has a way on at the PC, and a second try only where the core makes one', () => {
+  for (const why of whys) assert.deepEqual(told(notice(why))[0].actions.map((a) => [a.label, a.args]), why === 'needsAdmin'
+    ? [['Try again', { key: 'n2', start: true }], ['Not now', { key: 'n2', start: false }]] : [['OK', { key: 'n2', start: false }]], why);
+  assert.equal(lineText(told(failed, { place: 'device' })[0]), "Example Tracker didn't start. It asks for administrator rights and Windows' prompt was not accepted. Answer on the PC.");
 });

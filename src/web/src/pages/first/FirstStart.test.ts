@@ -458,8 +458,8 @@ test('"Where do I find it?" stands at a new PIN on the PC, as it does today, and
   const { page, press, end } = await openView(firstViews.pin);
   assert.ok(!page.text('.wl-page-first').includes('asked only by phones'));
   await press(page.find('[data-press="acct.where"]'));
-  assert.match(page.text('.wl-page-first'), /It is asked only by phones and tablets on your Wi-Fi, never on this PC\./);
-  assert.match(page.text('.wl-page-first'), /Forgot it\?/);
+  assert.match(page.text('.wl-page-first'), /It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks\./);
+  assert.match(page.text('.wl-page-first'), /Forgot it\? Choose Remove PIN at wayPoint's icon in the Windows tray\./);
   end();
   const on = await openView(() => ({ ...firstViews.pin(), at: 'apps', pinSet: true }));
   await on.to('The PIN is on');
