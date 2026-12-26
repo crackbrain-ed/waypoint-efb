@@ -136,27 +136,31 @@ test('B1: on every page a lost core that could not save the flight says so once'
 
 test('B1: a debrief from the Logbook says once that the core is lost and the flight was not saved: drawn, loading and unread', async () => {
   const view = Object.values(debriefViews).map((of) => of()).find((v) => !v.own)!;
-  const states = { drawn: () => Promise.resolve(structuredClone(view.debrief)), loading: () => new Promise<never>(() => {}), unread: () => Promise.reject(new Error('The file is in use.')) };
+  const states = { drawn: () => Promise.resolve(structuredClone(view.debrief)), loading: () => new Promise<never>(() => {}), unread: () => Promise.reject(new Error("wayPoint isn't answering")), 'in use': () => Promise.reject(new Error('The file is in use.')) };
   for (const [state, debrief] of Object.entries(states)) for (const failed of [true, false]) {
     const told = failed ? unsaved(structuredClone(view.told)) : view.told, at = `${state}, ${failed ? 'not saved' : 'saved'}`;
     const { page, end } = await openLogbook({ told, insights: twenty({}), history: historyAt() }, null, { debrief });
     page.click(page.all('[data-press="log.open"]')[0]);
-    const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
-    for (const until = Date.now() + 20_000; Date.now() < until && !page.all(own).length;) await settle();
-    await settle();
-    assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read." }[state]!) > 0, true, at);
-    // What is about wayPoint itself stands over it as long as the core is there.
-    assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
-    page.update(told, true);
-    await settle();
-    assert.equal(count("wayPoint isn't answering"), 1, `${at}: ${document.body.textContent}`);
-    assert.equal(count("wayPoint can't use the flight file. Nothing is being saved."), failed ? 1 : 0, `${at}: ${document.body.textContent}`);
-    assert.equal(page.all('.wl-banner').length, state === 'drawn' ? 0 : 1, at);
-    page.update(told, false);
-    await settle();
-    assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
-    page.click(page.button('Fly'));
-    end();
+    try {
+      const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
+      for (const until = Date.now() + 20_000; Date.now() < until && !page.all(own).length;) await settle();
+      await settle();
+      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read.", 'in use': "The debrief can't be read." }[state]!) > 0, true, at);
+      // What is about wayPoint itself stands over it as long as the core is there.
+      assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
+      // Why it can't be read is said while the core answers.
+      const why = () => count('The file is in use.');
+      assert.equal(why(), state === 'in use' ? 1 : 0, at);
+      page.update(told, true);
+      await settle();
+      assert.equal(count("wayPoint isn't answering"), 1, `${at}: ${document.body.textContent}`);
+      assert.equal(count("wayPoint can't use the flight file. Nothing is being saved."), failed ? 1 : 0, `${at}: ${document.body.textContent}`);
+      assert.equal(page.all('.wl-banner').length, state === 'drawn' ? 0 : 1, at);
+      page.update(told, false);
+      await settle();
+      assert.equal(why(), state === 'in use' ? 1 : 0, at);
+      assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
+    } finally { page.click(page.button('Fly')); end(); }
   }
 });
 

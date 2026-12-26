@@ -69,11 +69,12 @@ export function Debrief({ from, flight, own, ...page }: DebriefProps) {
   return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onAsk={() => { setSent(false); setAsked(true); }} onSent={() => setSent(true)} />;
 }
 
+/** Without the core the line over the head says why it can't be read. */
 function Unread({ told, lost, place, nav, error, from }: PageProps & { error: string | null; from: OpenDebrief }) {
   return (
     <div className="wl-root">
       <AppShell title="Debrief" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
-        <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={error ?? undefined}>{error ? "The debrief can't be read." : 'Reading the flight.'}</Sentence>
+        <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={lost ? undefined : error ?? undefined}>{error ? "The debrief can't be read." : 'Reading the flight.'}</Sentence>
         <Button kind="link" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>
       </AppShell>
     </div>
