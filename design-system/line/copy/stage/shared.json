@@ -335,5 +335,6 @@
   "can't tell the warnings",
   "Also on the route",
   "Flight time",
-  "Passengers"
+  "Passengers",
+  "was {value}"
 ]

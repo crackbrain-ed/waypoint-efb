@@ -1,14 +1,34 @@
+import { LeadValue } from '../../base/LeadValue.tsx';
+import { MoreList } from '../../base/MoreList.tsx';
 import { Value } from '../../base/Value.tsx';
+import { ValueGrid } from '../../base/ValueGrid.tsx';
+import { Block, RAIN } from '../weather.tsx';
 import { State } from '../State.tsx';
 
 const more = { press: 'example.more', open: false, onPress: () => {} };
 const LONG = 'Example Approach North and Example Control, likely';
 
-export const views = ['states', 'lines', 'focus', 'long'];
+export const views = ['states', 'lines', 'focus', 'long', 'was'];
 export const keys = { focus: ['Tab'] };
 
 export default function Scene({ view }: { view?: string }) {
   if (view === 'focus') return <div className="g-states"><State name="reached by the keyboard"><Value wire="x.ias" label="IAS" figure="280" unit="kt" more={more} /></State></div>;
+  if (view === 'was') {
+    const told = (cell: RegExp, was: string) => RAIN.block.cells.map((c) => (cell.test(c.key) ? { ...c, was } : c));
+    return (
+      <div className="g-states g-states--one">
+        <State name="what it was, under a value for a moment">
+          <ValueGrid lead={<LeadValue wire="x.run" label="Runway 14 in" figure="34" unit="nm" under={{ text: 'plan 16' }} was="was 27" more={more} />}>
+            <Value wire="x.rwy" label="Runway" figure="09" unit="wind 8 kt from the left" was="was 27" more={more} /><Value wire="x.gs" label="Ground speed" figure="12" unit="kt" more={more} /><Value wire="x.alt" label="Altimeter" tag={{ text: 'QNH' }} figure="1009" more={more} />
+            <Value wire="x.sq" label="Squawk" figure="1200" under={{ text: 'sent 4321' }} was="was 4321" more={more} /><Value wire="x.ias" label="IAS" figure="280" unit="kt" more={more} />
+          </ValueGrid>
+        </State>
+        <State name="in a list"><MoreList rows={[{ label: 'Flaps', text: '2', was: 'was 1' }, { label: 'Autopilot', text: 'On' }]} /></State>
+        <State name="under the weather"><Block of={RAIN} columns={2} cells={told(/qnh/, 'was 1013')} /></State>
+        <State name="in one column, with a line under it"><Block of={RAIN} cells={told(/qnh|runway/, 'was 1013')} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
+      </div>
+    );
+  }
   if (view === 'long') {
     return (
       <div className="g-states">
@@ -48,8 +68,24 @@ export default function Scene({ view }: { view?: string }) {
   );
 }
 
+/** What it was comes and goes, and nothing moves for it; it lies over no other word. */
+function wasMoves(): string[] {
+  const all = [...document.querySelectorAll<HTMLElement>('[class$="__was"]')], rest = () => [...document.querySelectorAll<HTMLElement>('.g-states *')].filter((e) => !e.closest('[class$="__was"], svg') && !e.closest('.wl-more-list')), where = () => rest().map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(' '); });
+  const over = all.flatMap((w) => {
+    const at = w.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top + at.height / 2, hit = document.elementsFromPoint(x, y).find((e) => !w.contains(e) && e.childElementCount === 0 && e.textContent && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.wl-said'));
+    return hit ? [`"${w.textContent}" lies over "${hit.textContent}"`] : [];
+  });
+  const held = where();
+  for (const w of all) w.style.display = 'none';
+  const without = where();
+  for (const w of all) w.style.display = '';
+  const moved = held.filter((one, i) => one !== without[i]).length;
+  return moved ? [...over, `${moved} parts move as it goes`] : over;
+}
+
 /** A list does not change the height; what is long stays in its place; the last visible part is the last child. */
 export function check(view?: string): string[] {
+  if (view === 'was') return wasMoves();
   const wrong: string[] = [], all = [...document.querySelectorAll<HTMLElement>('.wl-value')];
   if (view === 'lines') {
     const heights = all.filter((v) => v.dataset.v === 'x.pax').map((v) => v.getBoundingClientRect().height);

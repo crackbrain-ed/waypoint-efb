@@ -33,6 +33,10 @@
   .wl-weather-block__cells .wl-weather-block__cell:last-child { margin-right: 0; }
   .wl-weather-block--two .wl-weather-block__clocks { display: block; white-space: normal; }
   .wl-weather-block--two .wl-weather-block__time, .wl-weather-block--two .wl-weather-block__word { display: inline-block; margin-right: var(--wl-space-2); }
+  /* What it was, under the row for a moment. What stands there gives it its place, so nothing moves. */
+  .wl-weather-block__more { position: relative; align-self: start; }
+  .wl-weather-block__was { position: absolute; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); font: var(--wl-type-small); }
+  .wl-weather-block--was .wl-weather-block__differs, .wl-weather-block--was .wl-weather-block__source { visibility: hidden; }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
   .wl-weather-block__caution { grid-column: 1 / -1; color: var(--wl-color-caution); }
