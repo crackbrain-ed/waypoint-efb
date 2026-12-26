@@ -96,8 +96,8 @@ function skyFaults(samples) {
     const [left, middle, right] = s.sky, here = sunAt(s.now, s), said = `${new Date(s.sim).toISOString().slice(11, 16)}Z in the sim, sun at ${here.toFixed(1)}`;
     if (![left, middle, right].every((c) => heightsOf(c).length)) { wrong.push(`${said}: a colour no sky has`); continue; }
     if (s.over) {
-      // The first screen again: the light of now where the last flight began.
-      if (!fits(left, sun(track[0][1], s.sim))) wrong.push(`${said}: the sky of the first screen is not the one of now, ${left}`);
+      // The first screen again: the light of now where the aircraft stands.
+      if (!fits(left, here)) wrong.push(`${said}: the sky of the first screen is not the one of now, ${left}`);
     } else if (s.off && s.now >= s.off && !s.on) {
       if (Math.max(...heightsOf(left)) < here - NEAR) wrong.push(`${said}: the sky behind is later than now, ${left}`);
       if (Math.min(...heightsOf(right)) > here + NEAR) wrong.push(`${said}: the sky ahead is earlier than now, ${right}`);
