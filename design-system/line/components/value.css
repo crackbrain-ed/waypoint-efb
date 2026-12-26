@@ -22,6 +22,11 @@
   /* The sign has air of its own at both sides. */
   .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  /* What it was stands under it for a moment, in the air between the rows, or in the place of its second line: nothing moves. */
+  .wl-value__was { position: absolute; left: 0; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); }
+  .wl-value__before { display: block; font: var(--wl-type-small); }
+  .wl-value--under .wl-value__was { top: auto; bottom: 0; }
+  .wl-value--was .wl-value__under, .wl-value--was .wl-value__low { visibility: hidden; }
   .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
   /* It stands as high as a figure, so its label stays in line with the others. */
   .wl-value:not(.wl-value--call) > .wl-value__sign::before { content: ""; font: var(--wl-type-value); }

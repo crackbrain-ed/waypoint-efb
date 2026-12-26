@@ -17,6 +17,8 @@ export interface WeatherCell {
   then?: string;
   /** One bold word after it: "new". */
   mark?: string;
+  /** What it was before, for a moment after it changed. It stands under the cell and takes no room. */
+  was?: string;
   /** What a screen reader hears before it, as "Visibility". */
   label?: string;
 }
@@ -72,6 +74,7 @@ const Cell = ({ cell, then }: { cell: WeatherCell; then?: string }) => (
       {cell.icon && <span className="wl-weather-block__sign">{typeof cell.icon === 'string' ? <Icon name={cell.icon} size={18} /> : cell.icon}</span>}
       {cell.label && <span className="wl-said">{cell.label} </span>}
       <span className="wl-weather-block__words">{cell.text}{cell.muted && <span className="wl-weather-block__then">, {cell.muted}</span>}{cell.then && <span className="wl-weather-block__then" data-v={then}>, {cell.then}</span>}{cell.mark && <> <b>{cell.mark}</b></>}</span>
+      {cell.was && <> <span className="wl-weather-block__was">{cell.was}</span></>}
     </>}
   </p>
 );
@@ -85,7 +88,7 @@ export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, 
   const first = cells.filter((c) => FIRST.includes(kindOf(c))), rest = cells.filter((c) => c !== wind && !first.includes(c)), long = name.length > CODE;
   const title = <><span className="wl-weather-block__name" data-long={long || undefined}>{name}</span>{word && `${long ? ' ' : ', '}${word}`}</>;
   return (
-    <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} data-room={room || undefined} aria-label={name}>
+    <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}${!raw && rest.some((c) => c.was) ? ' wl-weather-block--was' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} data-room={room || undefined} aria-label={name}>
       {event && <div className="wl-weather-block__event">{event}</div>}
       {caution && <p className="wl-weather-block__caution" data-v={wires?.caution}><Icon name="wind" size={18} />{caution}</p>}
       <div className="wl-weather-block__head">
