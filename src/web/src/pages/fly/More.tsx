@@ -90,7 +90,6 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
 /** The button of the head, the entry of the bar, and what they open. Null where there is no "More". */
 export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps): { button: ReactNode; bar: NavRailProps['more']; panel: ReactNode } | null {
   const names = useTools(), more = useMemo(() => told && moreOf(told, lost, { front: front.ask, later: front.later }), [told, lost, names, front.ask, front.later]);
-  // The page of today has its own list, and brings an ask forward itself.
   const brings = useMemo(() => !!told && !lost && stageModel(told, { lost }).built, [told, lost, names]);
   const [view, setView] = useState<View | null>(null), opener = useRef<HTMLElement>(null), close = () => setView(null);
   // A countdown that begins is seen first: the panel, which may be scrolled, makes room for the page. Opened again, it has the button too.

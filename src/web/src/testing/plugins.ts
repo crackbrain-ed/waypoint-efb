@@ -7,7 +7,7 @@ const pinned = readFileSync(new URL('../../../../tests/fixtures/pin/catalogue-on
 /** The pinned catalogue as it is: every setting a plugin has, with the routes and what may be changed on the PC. */
 export const catalogue = (): PluginCatalogue => JSON.parse(pinned);
 
-/** What the core answers today's page with beside it. Its own test (CataloguePageTests) holds the core to this file. */
+/** What the core answers the page with beside it. Its own test (CataloguePageTests) holds the core to this file. */
 const pageFile = readFileSync(new URL('../../../../tests/fixtures/page/catalogue-page.json', import.meta.url), 'utf8');
 export const cataloguePage = (): CataloguePage => JSON.parse(pageFile);
 /** Both, as the page reads them. */

@@ -1,4 +1,4 @@
-// The one place that reads the core's answers: a reader for each source of the maps (wire/values). The rest of the new page asks
+// The one place that reads the core's answers: a reader for each source of the maps (wire/values). The rest of the page asks
 // here by the reader's name. A reader reads one path and works nothing out: with a second path in it, a field that is gone would
 // not show. The names go by the role; a field that still has an older name is read as a property, and is in stateWords.json.
 import type { BackupView, LockState, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';

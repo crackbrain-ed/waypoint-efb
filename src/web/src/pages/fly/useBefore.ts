@@ -79,7 +79,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   useEffect(() => {
     if (!flownOn?.current) return;
     flownOn.current = false;
-    document.querySelector<HTMLElement>('.wl-where-to__field, #fly-to')?.focus();
+    document.querySelector<HTMLElement>('.wl-where-to__field')?.focus();
   });
 
   // "Flights to" an airport was pressed on the page of the events: the airline's flights with it, and their list opens once they are there; else it is where to.
@@ -156,7 +156,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     const put = (at: Typed['at']): Typed => { const now: Typed = { text: code, at, kind: fly.kind }; setKept(now); return now; };
     const rows = fly.airline ? flightsTo(fly, code) : [], flown = fly.airline ? null : fly.offer?.flown?.find((r) => r.from === fly.from && r.to === code);
     if (!rows.length && !offered) {
-      // As on the page of today, only an airport the directory holds.
+      // Only an airport the directory holds.
       // The page may be drawn anew before the answer, and the letters may be others by then.
       const mine = put('looking'), answer = (at: 'known' | 'none' | 'noAnswer') => {
         const now = newest.current;

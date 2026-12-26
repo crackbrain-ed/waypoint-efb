@@ -1,4 +1,4 @@
-// What is known of an interrupted flight and what Resume does, in words: for the page of today and the new one.
+// What is known of an interrupted flight and what Resume does, in words.
 import type { Interruption, Snapshot } from './state.ts';
 import { formatTime, positionText, stageName } from './viewModel.ts';
 

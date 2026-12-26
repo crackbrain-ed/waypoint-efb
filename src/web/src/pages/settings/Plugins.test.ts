@@ -4,7 +4,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
-import { accountOf } from '../../testing/flows.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';

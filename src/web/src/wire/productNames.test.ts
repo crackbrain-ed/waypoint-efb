@@ -107,18 +107,11 @@ test('risk 12: the way for the fields of the state is no wider than that', () =>
   assert.ok(list((l) => [...l, 'now']).some((w) => w.endsWith(`${LONGEST} is the most`)));
 });
 
-/** The old files, and how often each has a product's word outside its comments. One that is not here has none. */
+/** The files beside the four folders, and how often each has a product's word outside its comments. One that is not here has none. */
 const old: Record<string, number> = {
-  'App.tsx': 4, 'answer.ts': 21, 'asks.ts': 1, 'away.ts': 21, 'components/AboutCard.tsx': 10, 'components/AirlinePicker.tsx': 1,
-  'components/AppControls.tsx': 16, 'components/BoardingPass.tsx': 2, 'components/CancelDialog.tsx': 2, 'components/DebriefScreen.tsx': 8,
-  'components/EventsPanel.tsx': 13, 'components/FirstRun.tsx': 64, 'components/FlightScreen.tsx': 1, 'components/FlowsPage.tsx': 9,
-  'components/HeaderMenus.tsx': 1, 'components/HistoryPanel.tsx': 20, 'components/HistoryQuestion.tsx': 2,
-  'components/InsightsAirports.tsx': 1, 'components/InsightsYou.tsx': 6, 'components/NotificationsCard.tsx': 3,
-  'components/ProfileChart.tsx': 1, 'components/ResetCard.tsx': 4, 'components/StartScreen.tsx': 87, 'components/StartingRun.tsx': 2,
-  'components/SwitchRow.tsx': 2, 'components/WallpaperCard.tsx': 2, 'dispatchRun.ts': 3, 'events.ts': 18, 'flyModel.ts': 16, 'insights.ts': 1,
-  'jumpseat.ts': 29, 'oldNames.ts': 25, 'onThePc.ts': 1, 'openLeg.ts': 5, 'planScreen.ts': 7, 'pluginNotes.ts': 13, 'reading.ts': 10,
-  'setup.ts': 12, 'startFields.ts': 1, 'state.ts': 31, 'ticket.ts': 11, 'tips.ts': 13, 'twin.ts': 8, 'useFly.ts': 33, 'useLiveState.ts': 4,
-  'usePlanAsk.ts': 18, 'vatsimId.ts': 3, 'viewModel.ts': 18,
+  'answer.ts': 21, 'asks.ts': 1, 'away.ts': 21, 'dispatchRun.ts': 3, 'events.ts': 17, 'flyModel.ts': 16, 'insights.ts': 1, 'jumpseat.ts': 29,
+  'oldNames.ts': 25, 'onThePc.ts': 1, 'openLeg.ts': 5, 'planScreen.ts': 7, 'pluginNotes.ts': 13, 'reading.ts': 10, 'setup.ts': 12,
+  'startFields.ts': 1, 'state.ts': 31, 'ticket.ts': 11, 'tips.ts': 13, 'twin.ts': 8, 'useFly.ts': 28, 'vatsimId.ts': 3, 'viewModel.ts': 18,
 };
 const counted = (text: string) => hits(withoutComments(text)).length;
 const risen = (files: Files) => files.map(([path, text]) => ({ path, now: counted(text), was: old[path] ?? 0 })).filter(({ now, was }) => now > was)
@@ -126,9 +119,9 @@ const risen = (files: Files) => files.map(([path, text]) => ({ path, now: counte
 const oldFiles = (): Files => under('src/web/src/', /\.tsx?$/).map((f) => f.slice('src/web/src/'.length)).filter((f) => !/^(ui|wire|stage|pages|testing)\/|\.test\.ts$/.test(f))
   .map((f) => [f, file(`src/web/src/${f}`)]);
 
-test('no old file gets more of them', () => {
+test('no file beside the four folders gets more of them', () => {
   const files = oldFiles();
-  assert.ok(files.length > 80);
+  assert.ok(files.length > 60);
   assert.deepEqual(risen(files), []);
   assert.deepEqual(risen([['tips.ts', `${file('src/web/src/tips.ts')}\nexport const more = '${one}';\n`]]).length, 1);
   assert.deepEqual(risen([['newOne.ts', `export const more = '${one}';\n`]]).length, 1);

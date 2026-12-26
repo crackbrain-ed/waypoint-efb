@@ -46,7 +46,7 @@ test("E13.5: every state of the network's reading has today's sentence and press
   for (const at of states) for (const readAt of [null, READ]) for (const reading of [false, true]) for (const refused of [null, 'It said no.']) for (const waits of [null, 'Read again at 09:58Z.']) {
     const view = eventsView({ networkAt: at, networkReadAt: readAt }), { state, again, beside, none } = eventsPage(told(view, { networkReading: reading, refused: { airline: null, network: refused }, waits: { airline: null, network: waits } })).network, say = JSON.stringify({ at, readAt, reading, refused, waits });
     if (at === 'notInUse') { assert.deepEqual([state!.text, state!.links.map((l) => l.text), again], ['Plugin off.', ['Go to Plugins'], null], say); continue; }
-    // As components/EventsPanel.tsx says it.
+    // As the page before said it.
     const today = readAt && (reading || waits) ? null : reading ? "Reading VATSIM's events" : waits ?? refused ?? (at === 'noAnswer' ? "VATSIM's events could not be read." : at === 'none' ? 'Not read yet.' : null);
     assert.equal(state?.text ?? null, today, say);
     assert.deepEqual(state?.links.map((l) => l.text) ?? [], today === null || reading || waits ? [] : [at === 'none' && !refused ? 'Read now' : 'Read again'], say);

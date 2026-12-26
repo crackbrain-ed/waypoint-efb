@@ -1,4 +1,4 @@
-// The new pages and the parts that stand around every page. Each registers itself with one line in a file of its own: pages/<name>/page.ts,
+// The pages and the parts that stand around every page. Each registers itself with one line in a file of its own: pages/<name>/page.ts,
 // and pages/around/<name>.ts.
 import type { ComponentType, ReactNode, RefObject } from 'react';
 import type { PageId } from '../page.ts';

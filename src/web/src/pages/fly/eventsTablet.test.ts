@@ -23,7 +23,7 @@ test("the tablet: each event's name opens the page that today's panel opens, on 
     await press(['Example Summer Tour', 'Example Morning']);
     await p.press('evt.open', 'Event at');
     await press(['Example Bonus Field', 'Example Summer Tour', 'Example Morning']);
-    // By its name, as components/EventsPanel.tsx has the PC open it (onThePc.test.ts): never by an address.
+    // By its name, as the PC opens it: never by an address.
     const page = (name: string, id: string) => ['/api/pc/open', { name, id }], tour = page('airline-event', 'e2'), morning = page('vatsim-event', '7');
     assert.deepEqual(sent(), [tour, morning, page('airline-event', 'e1'), tour, morning]);
   } finally { p.end(); }

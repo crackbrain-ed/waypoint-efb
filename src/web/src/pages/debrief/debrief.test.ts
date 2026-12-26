@@ -18,7 +18,7 @@ const refuse = (message: string, code: string) => ({ error: { message, code } })
 test('risk 7: every value of the debrief stands on the page', async () => {
   const { page, end } = await openDebrief(debriefViews.done());
   for (const id of ['land', 'stable', 'air', 'block', 'report', 'say', 'scores', 'touch', 'approach', 'path', 'table', 'real', 'times', 'fuel', 'evening']) assert.ok(page.all(`[data-v="deb.${id}"]`).length > 0, id);
-  assert.equal(page.all('.wl-page-around__today, .wl-debrief-bar').length, 0);
+  assert.equal(page.all('.wl-debrief-bar').length, 0);
   assert.equal(page.all('.wl-button[data-kind="filled"]').length <= 1, true);
   end();
   const first = await openDebrief(debriefViews.first());

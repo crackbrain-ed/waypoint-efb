@@ -1,5 +1,5 @@
-// The short message about what wayPoint saw for itself: an ask that closed, or the sim that is there now. The page of today and the new one
-// share its words and its rule: one at a time, and in a critical phase the newest waits for the first quiet-free snapshot.
+// The short message about what wayPoint saw for itself: an ask that closed, or the sim that is there now. It has
+// its words and its rule: one at a time, and in a critical phase the newest waits for the first quiet-free snapshot.
 import type { ToastText } from './useToast.ts';
 import type { PlanAsk, Snapshot } from './state.ts';
 

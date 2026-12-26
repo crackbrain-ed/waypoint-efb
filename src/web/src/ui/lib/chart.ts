@@ -5,7 +5,7 @@ export interface Point { x: number; y: number }
 /** The room of a drawing, and in it the plot: what is left beside the words of the axes. A new chart has it in pixels. */
 export interface Box { width: number; height: number; left: number; right: number; top: number; bottom: number }
 
-/** In percent: today's pages draw in it. */
+/** In percent. */
 const PERCENT: Box = { width: 100, height: 100, left: 6, right: 96, top: 8, bottom: 84 };
 /** Under this width a chart may take its short form, with the last ten of its flights. */
 export const NARROW = 560, FEW = 10;

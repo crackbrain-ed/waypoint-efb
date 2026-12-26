@@ -26,7 +26,7 @@ export function pathLine(points: ApproachPoint[]): string {
   return runs.filter((run) => run.length > 1).map((run) => `M${run.join('L')}`).join('');
 }
 
-/** How the lanes are measured, on today's page and the new one. */
+/** How the lanes are measured. */
 export const APPROACH_METHOD = 'A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway\'s own glide path. Flaps are the handle\'s position number. Settled is within 60 ft of the path.';
 
 export const median = (values: number[]) => {

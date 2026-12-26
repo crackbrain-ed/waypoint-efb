@@ -1,5 +1,5 @@
 // Fly without its looks: which scenario is chosen, what each one holds, what is missing and what Dispatch posts.
-// StartScreen.tsx draws it; another layout can be put in its place without touching this file.
+// The pages draw it (pages/fly/useBefore.ts); another layout can be put in its place without touching this file.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { matching, ordered, sameRow } from './airlineRows.ts';
 import { airportNames } from './airports.ts';

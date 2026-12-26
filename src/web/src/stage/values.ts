@@ -97,7 +97,7 @@ export function level(s: Snapshot, page: Page, down = false): StageValue | null 
   };
 }
 
-/** The Mach number stands beside the airspeed from this level up, as on today's page. */
+/** The Mach number stands beside the airspeed from this level up. */
 const MACH_FROM = 25000;
 export function airspeed(s: Snapshot, page: Page): StageValue | null {
   const ias = reading(live.indicatedSpeed(s), page), pressure = reading(live.pressureAltitude(s), page), mach = reading(live.mach(s), page);

@@ -264,12 +264,12 @@ test('risk 2: with something asked, what failed stands in front and both keep th
   assert.ok(d.step && d.sentence && d.sentence.text !== 'Sim not connected.', d.sentence?.text);
 });
 
-test('E2.10: where today\'s page or the interruption is what stands there, the line says it, and beside a sentence of its own it does not', () => {
-  const said = (s: Snapshot, today = false, lost = false) => linesOf(settingsGone(s), { lost, place: 'pc', page: 'flight', today }).filter((l) => l.id === 'settings').length;
+test('E2.10: while the page is on its way, or with the interruption, the line says it, and beside a sentence of its own it does not', () => {
+  const said = (s: Snapshot, waits = false, lost = false) => linesOf(settingsGone(s), { lost, place: 'pc', page: 'flight', waits }).filter((l) => l.id === 'settings').length;
   for (const name of ['vatsim-away', 'vatsim-on-stand', 'vamsys-complete', 'dispatch-booking-ask']) assert.equal(said(load(name), true), 1, name);
   for (const name of ['interrupted-restart', 'resume-waiting']) assert.deepEqual([said(load(name)), said(load(name), true)], [1, 1], name);
   assert.equal(said(flight()), 0);
-  assert.equal(linesOf(load('vatsim-away'), { lost: false, place: 'pc', page: 'flight', today: true }).filter((l) => l.id === 'settings').length, 0, 'read again it is gone');
+  assert.equal(linesOf(load('vatsim-away'), { lost: false, place: 'pc', page: 'flight', waits: true }).filter((l) => l.id === 'settings').length, 0, 'read again it is gone');
 });
 
 test('without the core a flight that was not being saved still says so, under the sentence, and on the interruption too', () => {

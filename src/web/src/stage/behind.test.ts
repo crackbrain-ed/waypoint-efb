@@ -11,7 +11,9 @@ import { SOFT } from '../ui/lib/soft.ts';
 
 const TINT = Number(/TINT = ([\d.]+)/.exec(readFileSync(new URL('../ui/shell/SkyGround.tsx', import.meta.url), 'utf8'))![1]);
 const themes = ['dark', 'light'] as const, tints = ['theme', ...Object.keys(TINTS)] as WallpaperTint[];
-const css = readFileSync(new URL('../../../../design-system/line/tokens.css', import.meta.url), 'utf8'), app = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../../../design-system/line/tokens.css', import.meta.url), 'utf8');
+/** The accents the pilot chose from since 1.0.9, light and dark. */
+const CHOSEN: Record<string, [string, string]> = { blue: ['#d6e4f7', '#12315c'], green: ['#d3ebe4', '#123f3a'], amber: ['#f6e3cd', '#4a2a12'], violet: ['#e7d9f1', '#3b1f4d'] };
 const hex = (text: string): Colour => [1, 3, 5].map((i) => parseInt(text.slice(i, i + 2), 16)) as unknown as Colour;
 const mix = (a: Colour, b: Colour, share: number): Colour => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * share) as unknown as Colour;
 const points = (...colours: Colour[]) => Uint8ClampedArray.from({ length: 64 * 40 * 4 }, (_, i) => (i % 4 === 3 ? 255 : colours[(i >> 2) % colours.length][i % 4]));
@@ -20,7 +22,7 @@ let seed = 7;
 const chance = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const any = (): Colour => [0, 1, 2].map(() => Math.floor(chance() * 256)) as unknown as Colour;
 
-test('the colours are those of the tokens, the accents those of today, and the accent takes the share SkyGround gives it', () => {
+test('the colours are those of the tokens, the accents those the pilots have, and the accent takes the share SkyGround gives it', () => {
   for (const theme of themes) {
     const block = css.slice(css.indexOf(theme === 'dark' ? ':root {' : '[data-wl-theme="light"] {')), raw = Object.fromEntries([...css.matchAll(/(--wl-raw-[\w-]+): (#\w{6})/g)].map(([, name, to]) => [name, to]));
     const token = (name: string) => { const to = new RegExp(`--wl-color-${name}: (?:var\\((--wl-raw-[\\w-]+)\\)|(#\\w{6}))`).exec(block)!; return hex(to[2] ?? raw[to[1]]); };
@@ -28,9 +30,9 @@ test('the colours are those of the tokens, the accents those of today, and the a
     assert.deepEqual(EDGE[theme], token('edge'));
     for (const [name, colour] of Object.entries(WORDS[theme])) assert.deepEqual(colour, token(name), `${theme} ${name}`);
   }
+  assert.deepEqual(Object.keys(TINTS), Object.keys(CHOSEN));
   for (const [tint, { dark, light }] of Object.entries(TINTS)) {
-    const [, first, second] = new RegExp(`__tint\\[data-tint='${tint}'\\] \\{\\s*background: light-dark\\((#\\w{6}), (#\\w{6})\\)`).exec(app)!;
-    assert.deepEqual([light, dark], [hex(first), hex(second)], tint);
+    assert.deepEqual([light, dark], CHOSEN[tint].map(hex), tint);
   }
   assert.equal(TINT_SHARE, TINT);
   assert.equal(tintOf('theme', 'dark'), null);

@@ -1,4 +1,4 @@
-// What a row of the maps holds. The maps say of every value, press and activity of the new pages where it comes from and where it
+// What a row of the maps holds. The maps say of every value, press and activity of the pages where it comes from and where it
 // goes; the tests beside them hold them to the core (contract.test.ts) and to what is drawn (coverage.test.ts).
 import type { PcPage } from '../onThePc.ts';
 import type { Session } from '../session.ts';

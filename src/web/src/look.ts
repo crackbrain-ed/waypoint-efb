@@ -1,4 +1,4 @@
-// The Look values the page applies to the whole document: tips, movement and panel solidity.
+// The Look values that hold for the whole page: without movement by the pilot's own setting, or by the address of a run in the browser.
 import type { Snapshot } from './state.ts';
 
 export interface Look { panelOpacity: number; showTips: boolean; reduceMotion: boolean }
@@ -9,22 +9,13 @@ export function lookOf(snapshot: Snapshot | null): Look {
   return { ...defaultLook, ...(snapshot?.look ?? {}) };
 }
 
-export interface RootAttributes { 'data-tips'?: 'off'; 'data-motion'?: 'reduced'; '--panel-opacity'?: string }
+/** ?motion=still, once and with these exact words. Nothing in the page leads there, and nothing is kept. */
+export const stillFrom = (search: string): boolean => {
+  const said = search.replace(/^\?/, '').split('&').filter((part) => part.split('=')[0] === 'motion');
+  return said.length === 1 && said[0] === 'motion=still';
+};
 
-/** What goes on the root element. Panels are solid unless a wallpaper is drawn. */
-export function rootAttributes(look: Look, wallpaperShown: boolean): RootAttributes {
-  const out: RootAttributes = {};
-  if (!look.showTips) out['data-tips'] = 'off';
-  if (look.reduceMotion) out['data-motion'] = 'reduced';
-  if (wallpaperShown) out['--panel-opacity'] = `${look.panelOpacity}%`;
-  return out;
-}
-
-/** Puts the attributes on the root, and takes off the ones that no longer apply. */
-export function applyRoot(root: HTMLElement, attributes: RootAttributes): void {
-  for (const name of ['data-tips', 'data-motion'] as const) {
-    if (attributes[name]) root.setAttribute(name, attributes[name]); else root.removeAttribute(name);
-  }
-  if (attributes['--panel-opacity']) root.style.setProperty('--panel-opacity', attributes['--panel-opacity']);
-  else root.style.removeProperty('--panel-opacity');
+/** The root says it, for the picture at the start (startPicture.ts). */
+export function applyMotion(root: HTMLElement, { reduceMotion }: Look): void {
+  if (reduceMotion) root.setAttribute('data-motion', 'reduced'); else root.removeAttribute('data-motion');
 }

@@ -1,4 +1,4 @@
-// The Settings page of the new look under jsdom, with a core of the test's that answers what is read. What is saved waits in `sent`.
+// The Settings page under jsdom, with a core of the test's that answers what is read. What is saved waits in `sent`.
 import type { LockState } from '../answer.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
 import { document, type Options, type Page } from './dom.ts';

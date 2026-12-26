@@ -1,4 +1,4 @@
-// Every sentence of the reading sign (components/Reading.tsx), by the id a place names it with. `of` is what it is about.
+// Every sentence of a read, by the id a place names it with. `of` is what it is about.
 const sentences = {
   flights: () => 'Reading your flights in vAMSYS…',
   aircraft: () => 'Reading the aircraft vAMSYS allows on this flight…',

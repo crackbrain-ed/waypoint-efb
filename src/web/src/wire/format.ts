@@ -1,4 +1,4 @@
-// Dates, times and numbers in words: the one file of the new pages that does it. Times are UTC with a Z, numbers have a comma.
+// Dates, times and numbers in words: the one file that does it. Times are UTC with a Z, numbers have a comma.
 // A page's own forms stand beside it, in a file of their own.
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

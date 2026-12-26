@@ -42,3 +42,10 @@ test('an interrupted flight and a flight on stand raise no Prepare ask', () => {
   assert.equal(askQueue(load('interrupted-restart'), null).current, null);
   assert.equal(askQueue(load('vatsim-debrief'), null).current, null);
 });
+
+test('a countdown beats an ask that was brought forward', () => {
+  const s = load('plan-make'), asks = s.flight!.asks!;
+  assert.equal(askQueue(s, null, asks[0].id).current!.id, asks[0].id);
+  asks[1].countdown = { round: 1, secondsLeft: 9 };
+  assert.equal(askQueue(s, null, asks[0].id).current!.id, asks[1].id);
+});

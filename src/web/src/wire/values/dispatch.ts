@@ -7,7 +7,7 @@ export const dispatch = {
   'dis.dep': { shows: 'Off blocks', reads: ['live.planOffBlocks', 'live.departureTime'], shape: ['flightBand.offBlockMinutes'], missing: 'plan', pace: 'once' },
   'dis.type': { shows: 'Aircraft', reads: ['live.aircraftType', 'live.aircraft'], shape: ['flightPage.headerMeta'], missing: 'hide', pace: 'once' },
   'dis.net': { shows: 'Network', reads: ['live.flownOn'], shape: ['viewModel.isOnline'], missing: { says: 'Offline' }, pace: 'once' },
-  'dis.filing': { shows: 'The plan was sent, and how long it is looked for', reads: ['live.filing', 'live.filingState'], shape: ['usePlanAsk.usePlanAsk'], missing: 'hide', pace: '30 s' },
+  'dis.filing': { shows: 'The plan was sent, and how long it is looked for', reads: ['live.filing', 'live.filingState'], shape: ['stage/dispatch.ts'], missing: 'hide', pace: '30 s' },
   'dis.facts': { shows: 'The facts of a finished stop', reads: ['live.plan', 'live.planRead', 'live.filing', 'live.checks', 'live.from', 'live.to', 'live.offPlugins'], shape: ['ticket.ticketView', 'planScreen.fixItems'], missing: 'hide', pace: 'step' },
   'dis.apps': { shows: 'How many apps run, of how many', reads: ['live.startingUp', 'live.startingOf'], shape: ['startRun.runShort'], missing: 'hide', pace: 'step' },
   'dis.apps.row': { shows: 'Each app: icon, name, state', reads: ['live.startingTools', 'live.tools'], shape: ['startRun.rowSays', 'startRun.alreadyWords'], missing: { says: 'a plain sign for an unknown icon' }, pace: 'step' },
@@ -21,6 +21,6 @@ export const dispatch = {
   'more.flightTime': { shows: "The plan's time from the take-off to the landing: between the airports at the stand, and in the list of the plan", reads: ['live.planTakeOff', 'live.planLanding'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.pax': { shows: "The plan's passengers, also where nothing counts them on board", reads: ['live.planPassengers'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.planStatus': { shows: 'What is known of the plan the aircraft gets, while it is not this one, and that the last read failed', reads: ['live.planRead'], shape: ['text'], missing: 'hide', pace: 'step' },
-  'dis.conn': { shows: 'The callsign the client connects as, and the countdown', reads: ['live.askCountdown', 'live.connect'], shape: ['usePlanAsk.usePlanAsk'], missing: 'never', pace: 'snap' },
-  'dis.trackerIdle': { shows: 'The tracker has not started tracking', reads: ['live.trackerIdle'], shape: ['usePlanAsk.usePlanAsk'], missing: 'never', pace: 'step' },
+  'dis.conn': { shows: 'The callsign the client connects as, and the countdown', reads: ['live.askCountdown', 'live.connect'], shape: ['stage/step.ts'], missing: 'never', pace: 'snap' },
+  'dis.trackerIdle': { shows: 'The tracker has not started tracking', reads: ['live.trackerIdle'], shape: ['stage/step.ts'], missing: 'never', pace: 'step' },
 } as const satisfies Record<string, ValueRow>;

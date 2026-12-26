@@ -97,7 +97,7 @@ function crash(s: Snapshot): AroundLine | null {
   return { id: 'crash', wire: 'crash.ask', tone: 'plain', icon: 'info', title: 'wayPoint stopped unexpectedly last time.', actions: [{ label: 'Report it', press: 'report.crash' }, { label: 'Not now', press: 'report.crashSeen' }] };
 }
 
-/** Everywhere else a newer wayPoint is only named, as in today's head. Never while a flight is open. */
+/** Everywhere else a newer wayPoint is only named. Never while a flight is open. */
 function named(s: Snapshot): AroundLine | null {
   const title = live.flightId(s) ? null : updateLine(live.update(s) ?? undefined);
   return title ? { id: 'update', wire: 'update.line', tone: 'plain', icon: 'info', title, actions: [] } : null;

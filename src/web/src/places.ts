@@ -14,6 +14,6 @@ export interface OpenOnArrival {
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
 
-/** What the page that opens is to open on arrival, and that it has done so. The new pages take it from here. `arrived` counts the presses that
+/** What the page that opens is to open on arrival, and that it has done so. The pages take it from here. `arrived` counts the presses that
     went to a place, also to the one that is shown. */
 export const ArrivalContext = createContext<{ opening: OpenOnArrival | null; arrived: number; onOpened: () => void }>({ opening: null, arrived: 0, onOpened: () => {} });

@@ -1,4 +1,4 @@
-// Risk 2 of the turn: every page of the new look, drawn as on a phone. No press that is for the PC alone stands on any of them, and no address of today's old page.
+// Risk 2 of the turn: every page, drawn as on a phone. No press that is for the PC alone stands on any of them, and no address of the PC's own page.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { answerTo } from '../../scripts/held.mjs';
@@ -42,8 +42,10 @@ async function drawn(here: 'device' | 'pc', only: (scene: string) => boolean = (
     window.history.replaceState(null, '', `/?${(held.at ?? '').slice(1)}`);
     const { page, end } = await openLine(held.told, { lock: { ...held.lock, here }, gets: answered(here === 'pc' ? held.answers : unnamed(held.answers), new Map()) });
     await go(held.presses);
+    // What stands there while a page is on its way has no page's own part.
+    for (const end = Date.now() + 15000; page.all('.wl-page-around').length && Date.now() < end;) await tick();
     for (let i = 0; i < 6; i++) await tick();
-    assert.equal(page.all('.wp-app, .wp-wizard').length, 0, `${scene}/${view}: an old page`);
+    assert.equal(page.all('.wl-page-around').length, 0, `${scene}/${view}: the page is there`);
     all.set(`${scene}/${view}`, page.all('[data-press]').map((e) => e.getAttribute('data-press')!));
     end();
   }

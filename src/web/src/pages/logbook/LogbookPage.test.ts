@@ -421,7 +421,7 @@ async function namesIn(catalogue: PluginCatalogue | null) {
   let all = '';
   const presses: string[][] = [];
   for (const [view, history] of views) {
-    const told = at(view, history), first = openLogbook(told, null, { plugins: () => new Promise(() => {}) });
+    const told = at(view, history), first = openLogbook(told);
     const { page, end } = await first;
     act(() => pageTools.learn(catalogue));
     page.update(structuredClone(told.told));

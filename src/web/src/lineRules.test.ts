@@ -1,4 +1,4 @@
-// The design system Line (design-system/line) keeps its own rules, shares no name with the styles of today's pages,
+// The design system Line (design-system/line) keeps its own rules, is the only one the page has,
 // and its tools run with what is in the repository.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -12,7 +12,7 @@ import postcss from 'postcss';
 
 const design = fileURLToPath(new URL('../../../design-system/', import.meta.url)), line = join(design, 'line');
 const read = (path: string) => readFileSync(join(line, path), 'utf8');
-const css = (folder: string) => (readdirSync(folder, { recursive: true }) as string[]).filter((f) => f.endsWith('.css')).map((f) => f.replaceAll('\\', '/')).sort();
+const css = (folder: string) => (readdirSync(folder, { recursive: true }) as string[]).filter((f) => f.endsWith('.css') && !f.startsWith('src/ui/gallery/')).sort().map((f) => f.replaceAll('\\', '/')).sort();
 
 const temp = mkdtempSync(join(tmpdir(), 'wp-line-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
@@ -122,7 +122,7 @@ function reaches(file: string, text: string) {
   return [...new Set(out)];
 }
 
-test('nothing of Line reaches a page of today: every name has the prefix, every rule starts with a class of Line', () => {
+test('every name has the prefix, every rule starts with a class of Line', () => {
   for (const file of css(line)) assert.deepEqual(reaches(file, read(file)), [], file);
   assert.match(read('line.css').replace(/\/\*[\s\S]*?\*\//g, '').trim(), /^@layer wl-tokens, wl-base, wl-components, wl-pages;/, 'the order of the layers comes first');
   for (const [file, text, found] of [
@@ -151,19 +151,10 @@ test('nothing of Line reaches a page of today: every name has the prefix, every 
   ]) assert.deepEqual(reaches(file, text), [], text);
 });
 
-test('no class, movement, layer or property of Line has a name of today\'s styles', () => {
-  const old = [
-    ...readdirSync(design).filter((f) => f.endsWith('.css')).map((f) => join(design, f)),
-    ...readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.css')).map((f) => fileURLToPath(new URL(f, import.meta.url))),
-    fileURLToPath(new URL('../tablet/tablet.css', import.meta.url)),
-  ];
-  assert.ok(old.length >= 8, 'the styles of today are read');
-  const today = new Set(old.flatMap((file) => [...names(readFileSync(file, 'utf8'))]));
-  for (const name of ['.wp-button', '@layer components', '--space-1']) assert.ok(today.has(name), name);
-  const shared = (text: string) => [...names(text)].filter((name) => today.has(name));
-  // Line gives today's city drawings its own colours by their names, inside its own parts (held above).
-  assert.deepEqual(css(line).flatMap((file) => shared(read(file))).filter((name) => !name.startsWith('--color-skyline-')), []);
-  assert.deepEqual(shared('@layer components { .wp-button { --space-1: 0; } }'), ['.wp-button', '@layer components', '--space-1']);
+test('there are no styles beside the design system: no style file in the page\'s folder, and only the tablet\'s own', () => {
+  const web = fileURLToPath(new URL('../', import.meta.url)), all = ['src', 'tablet', 'public'].flatMap((folder) => (readdirSync(join(web, folder), { recursive: true }) as string[]).map((f) => `${folder}/${f.replaceAll('\\', '/')}`));
+  assert.ok(all.length > 600, `${all.length} files are looked at`);
+  assert.deepEqual(all.filter((f) => f.endsWith('.css') && !f.startsWith('src/ui/gallery/')).sort(), ['tablet/tablet.css', 'public/start.css'].sort());
 });
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c, i) => (i ? '-' : '') + c.toLowerCase());

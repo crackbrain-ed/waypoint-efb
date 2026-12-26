@@ -12,7 +12,6 @@ const heads = (page: Page) => page.all('.wl-page-logbook__part h2').map((h) => h
 
 test('H9.1: the tab has every part, each with how it is measured, and nothing of the page before', async () => {
   const { page, end } = await openEvenings(eveningsViews.full());
-  assert.equal(page.all('.wp-app, .wl-page-logbook__before').length, 0);
   assert.deepEqual(heads(page), ['30 min from Dispatch to pushback', 'Last evening', 'Your last 20 evenings', 'What the checks caught']);
   assert.equal(page.all('.wl-page-logbook__part [data-press="log.measured"]').length, 3);
   assert.match(window.location.search, /p=logbook&tab=Evenings$/);

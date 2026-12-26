@@ -1,5 +1,5 @@
 // Only in the tablet's version: what opens on the PC's screen. A window there can cover the sim, so the page asks before
-// the press goes out (answer.ts), and a link of today's page is a press that names its page to the program.
+// the press goes out (answer.ts), and a link is a press that names its page to the program.
 
 /** The routes that make wayPoint open a window on the PC, or bring one forward. The program marks the same ones (`OpensWindow`); a test compares them. */
 export const WINDOW_ROUTES = [
@@ -37,7 +37,7 @@ export const opensWindow = (url: string, body: unknown) =>
   WINDOW_ROUTES.some((route) => new RegExp(`^${route.replace(/\{[^}]+\}/g, '[^/]+')}$`).test(url)) && !opensNothing(url, body);
 
 let question: (() => Promise<boolean>) | null = null;
-/** The page's question (components/OnThePc.tsx), while it is there to be asked. Gives what takes it away. */
+/** The page's question (pages/around/Dialogs.tsx), while it is there to be asked. Gives what takes it away. */
 export function askWith(show: () => Promise<boolean>): () => void {
   question = show;
   return () => { if (question === show) question = null; };

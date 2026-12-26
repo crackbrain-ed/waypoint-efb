@@ -15,7 +15,6 @@ const heads = (page: Page) => page.all('.wl-page-logbook__part h2').map((h) => h
 
 test('H7.1: the tab has every section, and nothing of the page before', async () => {
   const { page, end } = await openAircraft(aircraftViews.full());
-  assert.equal(page.all('.wp-app, .wp-type-card').length, 0);
   assert.deepEqual(heads(page).slice(1), ['How you land each type', 'Your types', 'What the words mean', 'Airframes', 'Fuel burn against plan']);
   assert.equal(page.all('[data-press="ac.open"]').length, 3);
   end();

@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import { pageFor } from './page.ts';
 import type { Snapshot } from './state.ts';
-import { close, render } from './testing/dom.ts';
 import { load, names, startNames } from './testing/snapshots.ts';
-
-after(close);
 
 /** The on-stand snapshot with its flight changed. */
 const flight = (more: Partial<NonNullable<Snapshot['flight']>>): Snapshot => {
@@ -46,20 +43,6 @@ test('first run comes before Start, and the pilot\'s own places are reachable fr
   assert.equal(pageFor(fresh, 'a'), 'firstRun');
   for (const own of ['flows', 'logbook', 'settings'] as const) {
     for (const snapshot of [null, fresh, load('cruise'), load('start-empty')]) assert.equal(pageFor(snapshot, null, own), own);
-  }
-});
-
-test('the rail opens four places in every state', () => {
-  for (const name of ['start-empty', 'prepare', 'cruise', 'on-stand'] as const) {
-    const page = render(load(name));
-    const places = () => page.all('.wp-nav-rail__item').map((a) => a.textContent);
-    assert.deepEqual(places(), ['Fly', 'Flows', 'Logbook', 'Settings'], name);
-    for (const [place, heading] of [['Flows', 'Flows'], ['Logbook', 'Logbook'], ['Settings', 'Settings']] as const) {
-      page.click(page.all('.wp-nav-rail__item').find((a) => a.textContent === place)!);
-      assert.equal(page.text('main h1'), heading, name);
-      assert.deepEqual(places(), ['Fly', 'Flows', 'Logbook', 'Settings'], name);
-    }
-    page.unmount();
   }
 });
 

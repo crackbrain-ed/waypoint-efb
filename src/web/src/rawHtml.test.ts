@@ -9,32 +9,28 @@ const root = new URL('../../../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
 const RAW = /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|DOMParser|document\.write|srcdoc|setHTML|\beval\(|new Function|setAttribute\(\s*['"]style/i;
 
-// The page's own source, the tablet's two scripts, and the scripts of the design system the page loads. Line's sprite is
-// held from now on, before a page loads it.
+// The page's own source, the tablet's two scripts, and the scripts of the design system the page loads.
 const files = [...new Set([
   ...(readdirSync(new URL('src/web/src/', root), { recursive: true }) as string[]).map((f) => `src/web/src/${f.replaceAll('\\', '/')}`)
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|\/testing\//.test(f)),
   'src/web/tablet/filler.js', 'src/web/tablet/helper.js',
   ...[...read('src/web/src/main.tsx').matchAll(/'(?:\.\.\/)+(design-system\/[^']+\.js)'/g)].map((m) => m[1]),
-  'design-system/line/icons.js',
 ])];
 
-test('raw HTML is put in at five places only, each fed by drawings that ship with wayPoint', () => {
+test('raw HTML is put in at three places only, each fed by drawings that ship with wayPoint', () => {
   assert.ok(files.length > 100);
+  assert.ok(files.includes('design-system/line/icons.js'));
   const found = files.flatMap((file) => read(file).split(/\r?\n/).filter((line) => RAW.test(line)).map((line) => `${file}: ${line.trim()}`));
   assert.deepEqual(found.sort(), [
-    'design-system/icons.js: document.body.insertAdjacentHTML("afterbegin", svg);',
     'design-system/line/icons.js: function put() { if (!document.querySelector("svg[data-wl-icons]")) document.body.insertAdjacentHTML("afterbegin", s); }',
     'design-system/skylines.js: document.body.insertAdjacentHTML("afterbegin", svg);',
-    'src/web/src/components/AppIcon.tsx: if (own !== undefined) return <svg className="wp-icon" viewBox="0 0 24 24" aria-hidden="true" data-app={id} dangerouslySetInnerHTML={{ __html: own }} />;',
     "src/web/tablet/helper.js: box.innerHTML = '<i></i><i></i>';",
   ]);
-  assert.match(read('src/web/src/components/AppIcon.tsx'), /const own = drawings\.get\(id\);/);
 });
 
 test('the drawings put in as HTML have no script and no inline style; the skylines get theirs by script', () => {
   for (const file of readdirSync(new URL('design-system/app-icons/', root))) assert.doesNotMatch(read(`design-system/app-icons/${file}`), /<script|<style|\s(?:style|on\w+)=/i, file);
-  for (const name of ['icons', 'skylines', 'line/icons']) {
+  for (const name of ['skylines', 'line/icons']) {
     const { window } = new JSDOM('<!doctype html><body><div id="root"></div></body>', { runScripts: 'outside-only' });
     const put = window.Element.prototype.insertAdjacentHTML;
     let markup = '';

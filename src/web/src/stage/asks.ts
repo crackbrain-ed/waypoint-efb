@@ -1,5 +1,5 @@
 // Every ask of a flight, and the sim's: its stop on the line, the action wayPoint does for it, what it says, and its presses. The table is
-// typed on every id, so a new ask fails the type check until it has a row. The presses go to the routes the page of today uses.
+// typed on every id, so a new ask fails the type check until it has a row.
 import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';

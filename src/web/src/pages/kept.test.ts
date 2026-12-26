@@ -226,7 +226,7 @@ test('R8: coming back to the window sends nothing and reads no plan, in any kind
     for (const type of ['blur', 'focus', 'blur', 'focus']) act(() => { window.dispatchEvent(new window.Event(type)); });
     act(() => { document.dispatchEvent(new window.Event('visibilitychange')); });
     await tick();
-    assert.deepEqual([sent.map((s) => s.url), reads, page.planned, page.planChecks], [[], [], [], 0], name);
+    assert.deepEqual([sent.map((s) => s.url), reads], [[], []], name);
     end();
   }
 });

@@ -112,7 +112,7 @@ const told: [what: string, steps: [() => Snapshot, string | null][]][] = [
   ['of another flight nothing waits', [[() => asked('vatsim-climb', ['connect'], true), null], [() => asked('vatsim-climb', [], true), null], [() => other(load('vatsim-climb')), null]]],
   ['the sim', [[() => load('started-sim-off'), null], [() => load('connected-no-sample'), RUNS]]],
 ];
-const message = () => all('.wp-toast__content, .wl-toast').map((e) => [...e.querySelectorAll('.wp-toast__title, .wp-toast__body, .wl-toast__text')].map((p) => p.textContent).join(' '))[0] ?? null;
+const message = () => all('.wl-toast').map((e) => [...e.querySelectorAll('.wl-toast__text')].map((p) => p.textContent).join(' '))[0] ?? null;
 
 for (const [what, steps] of told) test(`risk 6: what wayPoint saw for itself is told once: ${what}`, async () => {
   const run = async (page: Page) => { const heard = [message()]; for (const [next] of steps.slice(1)) { page.update(next()); await tick(); heard.push(message()); } return heard; };
@@ -163,19 +163,19 @@ test('risk 6: what the sentence of the page says is no message over it', async (
   }
 });
 
-test('risk 6: a page of today that stands there tells it by itself, and a change of page loses none', async () => {
+test('risk 6: what was seen is told once whatever stands there, and a change of page loses none', async () => {
   const { default: FlyPage } = await source('/src/pages/fly/FlyPage.tsx'), { ToastContext } = await source('/src/useToast.ts');
-  // Not started and nothing moves: the new page has no drawing for it, so today's stands there.
+  // Not started and nothing moves: no page is made for it, so that is said there.
   const old = (s: Snapshot) => { Object.assign(s.flight!, { start: null, active: false }); return s; }, before = () => asked('vatsim-connected', ['connect']), after = () => load('vatsim-connected');
-  for (const [what, first, then, count] of [['today, still today', old(before()), old(after()), 0], ['today, then new', old(before()), after(), 1], ['new, then today', before(), old(after()), 1], ['new, still new', before(), after(), 1]] as const) {
+  for (const [what, first, then] of [['none, still none', old(before()), old(after())], ['none, then one', old(before()), after()], ['one, then none', before(), old(after())], ['one, still one', before(), after()]] as const) {
     const told: unknown[] = [], { page, actions, end } = await openLine(first);
     page.unmount();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place), last = { current: null }, front = { ask: null, later: null, bring: () => {}, putAway: () => {} };
-    const draw = (s: Snapshot) => act(() => root.render(createElement(ToastContext.Provider, { value: (t: unknown) => told.push(t) }, createElement(FlyPage, { told: s, lost: false, place: 'pc', actions, still: true, nav: null, last, front, today: createElement('p', { id: 'old' }) }))));
+    const draw = (s: Snapshot) => act(() => root.render(createElement(ToastContext.Provider, { value: (t: unknown) => told.push(t) }, createElement(FlyPage, { told: s, lost: false, place: 'pc', actions, still: true, nav: null, last, front, instead: createElement('p', { id: 'old' }) }))));
     draw(first);
-    assert.equal(!!document.querySelector('#old'), what.startsWith('today'), what);
+    assert.equal(!!document.querySelector('#old'), what.startsWith('none'), what);
     draw(then);
-    assert.equal(told.length, count, what);
+    assert.equal(told.length, 1, what);
     act(() => root.unmount());
     place.remove();
     end();

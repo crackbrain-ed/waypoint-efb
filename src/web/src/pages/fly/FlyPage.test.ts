@@ -14,16 +14,8 @@ const { stageModel } = await source('/src/stage/model.ts') as typeof import('../
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const pause = (s: Snapshot) => { s.sim.state = 'paused'; for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') v.state = 'stale'; return s; };
 
-test('risk 1: without the address the page is as it was, and nothing of the new one is in it', () => {
-  const page = render(load('vatsim-cruise'));
-  assert.equal(page.all('.wp-app').length, 1);
-  assert.equal(page.all('[class*="wl-"]').length, 0);
-  page.unmount();
-});
-
 test('cruise: the sentence, the values, the line and the button', async () => {
   const { page, end } = await openLine(load('vatsim-cruise'));
-  assert.equal(page.all('.wp-app, .wp-wallpaper').length, 0);
   assert.equal(page.find('.wl-lead-value').dataset.v, 'air.togo');
   assert.equal(page.text('.wl-lead-value__name'), 'To go');
   assert.deepEqual(page.all('.wl-value .wl-value__label .wl-value__name').map((e) => e.textContent), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel, plan', 'Landing', 'Montevideo, likely']);

@@ -33,22 +33,21 @@ const mutedNote = () => { const view = latest(); view.coaching = { ...view.coach
 
 test("the page is whole: every section in its place, and nothing of today's page", async () => {
   const { page, end } = await open(latest());
-  assert.equal(page.all('.wp-app, .wl-page-logbook__rest').length, 0);
   assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'last-20', 'form', 'focus', 'next', 'passport', 'rhythm']);
   assert.equal(page.all('.wl-page-logbook__part > [data-v="ins.how"]:last-child').length, 1);
   end();
 });
 
-test("a muted note stands on You, and nothing of today's page comes back for it", async () => {
+test("a muted note stands on You, and not on the first page of Insights", async () => {
   const { page, go, end } = await open(mutedNote());
-  assert.equal(page.all('.wl-page-logbook__rest, .wp-app, [data-v="you.muted"]').length, 0);
+  assert.equal(page.all('[data-v="you.muted"]').length, 0);
   await go('You');
   assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Turn on$/);
   end();
 });
 
 for (const [name, view] of [['the new page', latest], ['a muted note', mutedNote]] as const) test(`a lost connection stands over everything, once: ${name}`, async () => {
-  const { page, end } = await open(view(), { lost: true }), lines = page.all('.wl-banner, .wp-app__banner'), last = page.find('.wl-page-insights__last');
+  const { page, end } = await open(view(), { lost: true }), lines = page.all('.wl-banner'), last = page.find('.wl-page-insights__last');
   assert.equal(lines.length, 1);
   assert.ok(lines[0].compareDocumentPosition(last) & window.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.ok(lines[0].compareDocumentPosition(page.find('[role="tablist"]')) & window.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -100,7 +99,7 @@ test('risk 5: imported flights alone show their hours, the panel and the start b
   assert.match(text(page, 'ins.imported'), /hours? online before your first flight with wayPoint\. Imported history fills the calendar/);
   assert.equal(page.all('[data-v="hist.in"]').length, 1);
   assert.equal(page.all('[data-v="log.imported"] li').length, 4);
-  assert.equal(page.all('[data-v="ins.g"], [data-v="ins.first"], .wl-page-insights__last, .wp-app').length, 0);
+  assert.equal(page.all('[data-v="ins.g"], [data-v="ins.first"], .wl-page-insights__last').length, 0);
   page.click(page.button('No flights yet. Start one.'));
   await settle();
   assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Fly');
@@ -120,6 +119,6 @@ test('the first page: the sentence, one filled button, what comes when, and the 
   assert.match(text(page, 'ins.first'), /Nothing here yet, and that is fine.*No flights yet\. Start one\.$/);
   assert.deepEqual(page.all('.wl-page-insights__coming').map((e) => e.lastChild!.textContent), ['After your first flight', 'After 5 flights', 'After 20 flights']);
   assert.equal(page.all('[data-v="hist.offer"]').length, 1);
-  assert.equal(page.all('.wp-app, .wl-page-insights__last').length, 0);
+  assert.equal(page.all('.wl-page-insights__last').length, 0);
   end();
 });

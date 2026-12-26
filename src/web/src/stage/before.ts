@@ -72,7 +72,7 @@ export const sourceOf = (v: FlightValue | null | undefined): string | null => (v
 /** The same as rows of its list. */
 export const passedOn = (source: string | null): StageRow[] => (source ? [from(source.replace(/^./, (c) => c.toUpperCase()), null), measured('As Dispatch passes it on.', 'How it is used')] : []);
 export const typeOf = (s: Snapshot): string | null => text(live.aircraftType(s)) ?? live.planType(s) ?? null;
-/** The aircraft's profile at the planner, as the page of today shows it before the plan is there. */
+/** The aircraft's profile at the planner, as it stands before the plan is there. */
 const profileOf = (s: Snapshot) => ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'profile')?.value?.[0].text;
 const some = (wire: string, label: string, said: string | null | undefined): StageRow[] => (said ? [row(wire, label, said)] : []);
 
@@ -111,7 +111,7 @@ function factsOf(s: Snapshot, id: StopId, lost: boolean): StageRow[] {
 const again = (s: Snapshot, page: Page): StageButton[] => (live.planReadAt(s) === 'checking' || !live.plan(s) ? [] : [readPress({ flight: live.flightId(s)!, lost: page.lost })]);
 
 /**
- * The same where the Plan stop is out of the picture: at the stand, and while it connects. As on the page of today it is there until the
+ * The same where the Plan stop is out of the picture: at the stand, and while it connects. It is there until the
  * aircraft leaves the stand, and stays, not to be pressed, while the plan is being read.
  */
 export const readAgain = (s: Snapshot, page: Page): Partial<StageList> => {

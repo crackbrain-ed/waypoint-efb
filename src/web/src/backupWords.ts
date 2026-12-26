@@ -1,4 +1,4 @@
-// What a notice about a backup says, for the page of today and the new one.
+// What a notice about a backup says.
 import type { BackupNotice } from './state.ts';
 import { formatTime, shortDate } from './viewModel.ts';
 

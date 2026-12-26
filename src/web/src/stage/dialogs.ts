@@ -1,5 +1,5 @@
 // What the pilot opens or is asked around a flight: the entries of "More" with their lists, the words of its two dialogs, and the countdown
-// that goes on under one. Pure, like the stages. The sentences are those of the page of today; a product's name comes from the catalogue.
+// that goes on under one. Pure, like the stages. A product's name comes from the catalogue.
 import { askQueue, onStandAsks, type AskItem } from '../asks.ts';
 import { awayBar } from '../away.ts';
 import { screenStage, simAsk } from '../flightScreen.ts';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { awayOthers, awayViews } from '../../testing/awayViews.ts';
-import { act, close, document, media, render, type Page } from '../../testing/dom.ts';
+import { act, close, document, media, type Page } from '../../testing/dom.ts';
 import { openLine, tick, type Sent } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -101,13 +101,6 @@ test('E5.3: the offline part and the place to be back by are on the line, the st
   assert.equal(back.page.app.parentElement!.querySelector('[data-act]')!.getAttribute('data-act'), 'act.back');
   assert.match(back.page.text(), /Look who is online.*Connect.*Flight plan found/);
   back.end();
-});
-
-test('without the look of the line the page of today has the time away', () => {
-  const page = render(awayViews.taken()[0] as Snapshot);
-  assert.equal(page.all('[class*="wl-"]').length, 0);
-  assert.equal(page.all('#away').length, 1);
-  page.unmount();
 });
 
 test('E5.6: a stop the core refuses sends no second press', async () => {

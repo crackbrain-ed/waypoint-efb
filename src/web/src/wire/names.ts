@@ -1,4 +1,4 @@
-// The one place of the new pages that gives a product's name. It asks nothing: it reads the catalogue the page holds (tools.ts). Until
+// The one place that gives a product's name. It asks nothing: it reads the catalogue the page holds (tools.ts). Until
 // that is there, and for a role nobody fills, a sentence has the plain word for the job, never an id and never an empty place.
 import { calledOf as called, knownTool, roleOf, withRole, type Role } from '../tools.ts';
 

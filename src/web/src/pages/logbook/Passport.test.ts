@@ -86,7 +86,6 @@ test("they are there once on Flights and while the flights are read, and nothing
   assert.equal(page.all('.wl-banner').length, 1);
   await go('Flights');
   assert.equal(page.all('.wl-banner').length, 1);
-  assert.equal(page.all('.wp-banner').length, 0);
   end();
   const reading = await openLogbook({ told: load('start-recent'), insights: 'reading', history: historyAt() }, null, { lost: true });
   assert.equal(reading.page.all('.wl-banner').length, 1);

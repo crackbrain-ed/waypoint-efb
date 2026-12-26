@@ -21,7 +21,6 @@ const turnOn = (page: Page) => page.all<HTMLButtonElement>('[data-press="ins.unm
 test('every section stands in its place, the muted notes last, and none of today\'s page', async () => {
   const { page, end } = await open(youViews.full());
   assert.deepEqual(heads(page), ['you', 'landings', 'scores', 'calendar', 'hours', 'months', 'milestones', 'muted']);
-  assert.equal(page.all('.wp-app').length, 0);
   assert.equal(page.all('[data-press="log.measured"]').length, 7);
   assert.match(main(page), /Your band is 100 to 300 ft\/min\. Anywhere in it is fine; softer is not better\./);
   end();

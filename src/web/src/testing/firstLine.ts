@@ -1,4 +1,4 @@
-// The first start of the new look under jsdom, with a core of the test's: it keeps a version, saves what is sent and answers with the setup.
+// The first start under jsdom, with a core of the test's: it keeps a version, saves what is sent and answers with the setup.
 import type { LockState } from '../answer.ts';
 import type { HistoryState, SetupView } from '../state.ts';
 import { type } from './flows.ts';

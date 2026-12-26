@@ -14,7 +14,7 @@ test('risk 7: without a snapshot and without the core there is the frame and one
   assert.equal(page.all('.wl-sentence').length, 1);
   assert.equal(page.text('.wl-sentence__words'), "wayPoint isn't answering.");
   assert.equal(page.find('.wl-sentence').dataset.tone, 'caution');
-  assert.equal(document.querySelectorAll('[data-press], [data-v], .wl-line, .wl-header, .wp-app').length, 0);
+  assert.equal(document.querySelectorAll('[data-press], [data-v], .wl-line, .wl-header').length, 0);
   assert.ok(page.all('button').every((b) => (b as HTMLButtonElement).disabled), 'no place can be opened');
   assert.equal(document.querySelectorAll('.wl-sky-ground__picture').length, 0, 'no picture is behind it');
   const drawn = page.find('.wl-app-shell').outerHTML;
