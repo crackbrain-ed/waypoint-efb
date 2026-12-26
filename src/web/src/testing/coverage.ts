@@ -20,16 +20,16 @@ const onTheLine: Record<string, RegExp> = {
   'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
   'out.charts.show': /data-press="out\.charts"/, 'out.ofp.show': /data-press="out\.ofp"/, 'out.radar.show': /data-press="net\.track"/,
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
-  'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i, 'air.wrongalt': /class="wl-sentence"[^]*(Set standard|Set QNH [\d.]+)\. You are/,
+  'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
-  // A step of a time away is its sentence with its own presses.
-  'away.step': /class="wl-sentence"[^]*data-press="away\.(now|back|connect|cancel|end)"/, 'away.taken': /class="wl-sentence"[^]*data-press="away\.back"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,
+  // A callsign that is taken is its sentence with its own press.
+  'away.taken': /class="wl-sentence"[^]*data-press="away\.back"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,
   // What is behind every page.
   wall: /class="wl-sky-ground__picture"/,
   // The light, and the weather behind the words of an airport: what is drawn there is the row.
   // The page of a flight, or of before and after one, has a stage; every other page has none.
   'sky.other': /class="wl-sky-ground" style=[^]*<main class="wl-app-shell__page"/,
-  'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/, 'sky.mark': /class="wl-sun-mark"/,
+  'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/,
   'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
   'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,
 };
