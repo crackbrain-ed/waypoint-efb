@@ -306,9 +306,11 @@ function callBox({ s, fly: f }: FormTold): FormBox {
   return { ...base, value, options, search: '2 to 7 letters or digits', free: 'call', empty: 'Type the callsign.', explain: tip(s, say(f.online ? 'Filled into {planner} and handed over for {client}. Remembered.' : 'Optional. Filled into {planner}. Remembered.')) };
 }
 
+/** Why the profiles can't be read. Then the planner's own default is sent. */
+const noProfiles = ({ profiles: { view, problem } }: FormFly): string | undefined => problem ?? (view?.state === 'cantRead' ? view.limit || say("{planner}'s profiles can't be read now.") : undefined);
+
 function profBox({ s, fly: f }: FormTold): FormBox {
-  const { view, reading, rereading, problem, again } = f.profiles, label = say('{planner} profile'), wait = f.waits.profiles, cant = view?.state === 'cantRead';
-  const said = problem ?? wait ?? (cant ? view.limit || say("{planner}'s profiles can't be read now.") : undefined);
+  const { view, reading, rereading, again } = f.profiles, label = say('{planner} profile'), wait = f.waits.profiles, said = f.profiles.problem ?? wait ?? noProfiles(f);
   return {
     id: 'prof', label, press: 'fly.pick.profile', wire: 'pre.prof', value: { id: f.profileId, text: f.profileName }, placeholder: 'Default',
     options: [
@@ -362,6 +364,8 @@ function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
       if (away) lines.push({ key: 'plan-away', text: away, tone: 'caution', links: [] });
     } else lines.push({ key: 'plan', text: look?.state === 'failed' ? look.message ?? say('{planner} gave no plan.') : '', links: again });
     if (f.waits.plan) lines.push({ key: 'plan-wait', text: f.waits.plan, links: [] });
+    const none = f.plan || f.waits.profiles ? undefined : noProfiles(f);
+    if (none) lines.push({ key: 'profiles', text: none, links: [] });
     if (f.otherAirline) lines.push({ key: 'livery', text: f.otherAirline.replaceAll('’', "'"), tone: 'caution', links: [] });
   }
   if (!f.airline && !f.plan) {

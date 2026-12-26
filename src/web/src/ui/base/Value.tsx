@@ -23,6 +23,8 @@ export interface ValueProps {
   old?: string | true;
   /** A second line, such as the plan's level under the one flown. `whole`: it goes on in another line and never ends in dots. */
   under?: { wire?: string; text: string; whole?: true };
+  /** What it was before, for a moment after it changed. It takes no room: nothing moves as it comes and goes. */
+  was?: string;
   /** Turns the wind's arrow; 0 points up. */
   toDeg?: number;
   /** Makes it a button that opens its list, with a small arrow down. The list itself is drawn outside the value, beside the button that is given. */
@@ -43,7 +45,7 @@ export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' 
 const BESIDE = 8;
 
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
-export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, under, toDeg, more, next }: ValueProps & {
+export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
   const phone = usePhone();
@@ -73,6 +75,8 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
           {unit && <> <span className={`${block}__unit`}>{unit}</span></>}
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}
           {!label && !tag && opens}
+          {/* The large figure stands a little to the left, for its letter; this does not. */}
+          {was && !stale && <> <span className={`${block}__was`} style={block === 'wl-lead-value' ? { left: `calc(${atEdge(shown).left} * -1)` } : undefined}><span className={`${block}__before`}>{was}</span></span></>}
         </span>
       ) : sign && <span className={`${block}__sign`}>{sign}</span>}
       {low && <span className={`${block}__low`}>{mark}</span>}
@@ -89,7 +93,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       )}
     </>
   );
-  const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, more && `${block}--more`].filter(Boolean).join(' ');
+  const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, was && shown && !stale && `${block}--was`, more && `${block}--more`].filter(Boolean).join(' ');
   const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
   return more
     ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{inside}</button>

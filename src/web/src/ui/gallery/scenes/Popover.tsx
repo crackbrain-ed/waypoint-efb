@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MoreList } from '../../base/MoreList.tsx';
 import { Value } from '../../base/Value.tsx';
 import { Popover } from '../../overlay/Popover.tsx';
+import { afterPictures } from '../look.ts';
 import { inWindow, Opens } from '../Opens.tsx';
 
 const FEW = [{ label: 'Planned', text: '5,900 kg', tag: 'plan' }, { label: 'On board', text: '3,180 kg' }, { label: 'Read from', text: 'the sim, 4 s ago' }];
@@ -20,8 +22,24 @@ export default function Scene({ view = 'closed' }: { view?: string }) {
   );
 }
 
+/** After Escape nothing is left where it was: a press there reaches the page, and the focus is back on what opened it. */
+function closes(): string[] {
+  const box = document.querySelector('.wl-popover, .wl-bottom-sheet'), opener = document.querySelector('.g-opens button');
+  if (!box) return ['it is not open'];
+  const { left, top, right, bottom } = box.getBoundingClientRect(), wrong: string[] = [];
+  flushSync(() => { document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); });
+  if (document.querySelector('.wl-popover, .wl-bottom-sheet, .wl-scrim')) wrong.push('Escape leaves something of it');
+  for (const [x, y] of [[(left + right) / 2, (top + bottom) / 2], [left + 12, top + 12], [right - 12, top + 12], [left + 12, bottom - 12], [right - 12, bottom - 12]]) {
+    const at = document.elementFromPoint(x, y);
+    if (at && box.contains(at)) wrong.push('a press where it was does not reach the page');
+  }
+  if (document.activeElement !== opener) wrong.push('the focus is not back on what opened it');
+  return wrong;
+}
+
 export function check(view?: string): string[] {
   if (view === 'closed') return [];
+  afterPictures(closes);
   const phone = innerWidth <= 700, selector = phone ? '.wl-bottom-sheet' : '.wl-popover', wrong = inWindow(selector), box = document.querySelector(selector), opener = document.querySelector('.g-opens button')!.getBoundingClientRect();
   if (!box) return wrong;
   const at = box.getBoundingClientRect();
