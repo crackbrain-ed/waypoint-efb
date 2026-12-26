@@ -138,9 +138,9 @@ export function alignment(steps) {
     const least = phone && e.matches('.wl-button') ? 48 : 44;
     if (Math.min(broad, tall) < 43.4 || tall < least - 0.6) wrong.push(`the press "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" is ${off(broad)} by ${off(tall)} px, and has to be ${least} high`);
   }
-  // The flight's line and the main button are in the first screen.
+  // The flight's line and the main button are in the first screen. A flight that is over is a page that scrolls.
   const stage = document.querySelector('.wl-app-shell__stage');
-  if (stage && stage.scrollTop === 0) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
+  if (stage && stage.scrollTop === 0 && !stage.matches('[data-below]:not([data-before])')) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
     if (e && shown(e) && (box(e).bottom > box(stage).bottom || box(e).top < 0)) wrong.push(`${what} is off the first screen by ${off(box(e).bottom - box(stage).bottom)} px`);
   }
 
