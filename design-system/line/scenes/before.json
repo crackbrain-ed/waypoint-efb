@@ -113,7 +113,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -121,7 +121,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -129,7 +129,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -137,7 +137,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -370,7 +370,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -424,7 +424,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -582,7 +582,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -590,7 +590,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -598,7 +598,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -606,7 +606,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -839,7 +839,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -893,7 +893,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -1052,7 +1052,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -1060,7 +1060,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -1068,7 +1068,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -1076,7 +1076,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -1345,7 +1345,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -1399,7 +1399,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -1552,7 +1552,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -1560,7 +1560,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -1568,7 +1568,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -1576,7 +1576,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -1844,7 +1844,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -1898,7 +1898,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -2093,14 +2093,14 @@
        "id": "XEXB",
        "text": "XEXB",
        "second": "Sampleville Airport, flown 7 times, last 3 Jun",
-       "note": "190 nm, 0 h 40",
+       "note": "190 NM, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
        "second": "Lakowo Airport, flown 4 times, last 20 May",
-       "note": "240 nm, 0 h 48",
+       "note": "240 NM, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport"
       }
      ]
@@ -2416,7 +2416,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -2470,7 +2470,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -2621,7 +2621,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -2862,7 +2862,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3203,7 +3203,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3445,7 +3445,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3499,7 +3499,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": null
   },
   "link": "Events",
@@ -3655,7 +3655,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -3865,7 +3865,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -4189,7 +4189,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -4388,7 +4388,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -4657,7 +4657,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -4850,7 +4850,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -5060,7 +5060,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -5358,7 +5358,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -5414,7 +5414,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": null
   },
   "link": "Events",
@@ -5563,7 +5563,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -5571,7 +5571,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -5579,7 +5579,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -5587,7 +5587,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -5847,7 +5847,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -5901,7 +5901,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -6185,7 +6185,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -6433,7 +6433,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -6671,7 +6671,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -6917,7 +6917,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -7072,14 +7072,14 @@
        "id": "XEXB",
        "text": "XEXB",
        "second": "Sampleville Airport, flown 7 times, last 3 Jun",
-       "note": "190 nm, 0 h 40",
+       "note": "190 NM, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
        "second": "Lakowo Airport, flown 4 times, last 20 May",
-       "note": "240 nm, 0 h 48",
+       "note": "240 NM, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport"
       }
      ],
@@ -7377,7 +7377,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -7583,7 +7583,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -7792,7 +7792,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -7981,7 +7981,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -8190,7 +8190,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -8379,7 +8379,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -8588,7 +8588,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -8777,7 +8777,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -8994,7 +8994,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9364,7 +9364,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9757,7 +9757,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9945,7 +9945,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 nm, 0:50 h"
+       "note": "10:40Z, 399 NM, 0:50 h"
       }
      ],
      "search": "Airport or callsign",
@@ -10154,7 +10154,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -10454,7 +10454,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -10510,7 +10510,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": null
   },
   "link": "Events",
@@ -10785,7 +10785,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -10839,7 +10839,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": null
   },
   "link": "Events",
@@ -11178,7 +11178,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11487,7 +11487,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11606,7 +11606,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -11614,7 +11614,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -11622,7 +11622,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -11630,7 +11630,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -11895,7 +11895,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11949,7 +11949,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -12108,7 +12108,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -12116,7 +12116,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -12124,7 +12124,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -12132,7 +12132,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -12338,7 +12338,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -12392,7 +12392,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -12540,7 +12540,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -12548,7 +12548,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -12556,7 +12556,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -12564,7 +12564,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -12789,7 +12789,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -12843,7 +12843,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -13185,7 +13185,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -13304,7 +13304,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -13312,7 +13312,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -13320,7 +13320,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -13328,7 +13328,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -13618,7 +13618,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -13672,7 +13672,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -13818,7 +13818,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -13826,7 +13826,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -13834,7 +13834,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -13842,7 +13842,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -14051,7 +14051,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14233,7 +14233,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -14241,7 +14241,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -14249,7 +14249,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -14257,7 +14257,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -14517,7 +14517,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14571,7 +14571,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -14719,7 +14719,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -14727,7 +14727,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -14735,7 +14735,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -14743,7 +14743,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -14985,7 +14985,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15039,7 +15039,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -15214,7 +15214,7 @@
        "group": "Events now",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h",
+       "note": "11:20Z, 240 NM, 0:48 h",
        "marks": [
         "VATSIM event, Example Evening, 09:00 to 12:00Z"
        ]
@@ -15225,7 +15225,7 @@
        "group": "Your other flights",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h",
+       "note": "10:03Z, 190 NM, 0:40 h",
        "marks": [
         "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
        ]
@@ -15236,7 +15236,7 @@
        "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h",
+       "note": "12:05Z, 310 NM, 0:57 h",
        "marks": [
         "Tour, Example Summer Tour, 8 Jun to 31 Jul"
        ]
@@ -15247,7 +15247,7 @@
        "group": "Your other flights",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h",
+       "note": "18:30Z, 310 NM, 0:57 h",
        "marks": [
         "Tour, Example Summer Tour, 8 Jun to 31 Jul"
        ]
@@ -15459,7 +15459,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15641,7 +15641,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -15649,7 +15649,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -15657,7 +15657,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -15665,7 +15665,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -15925,7 +15925,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15979,7 +15979,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -16125,7 +16125,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -16133,7 +16133,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -16141,7 +16141,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -16149,7 +16149,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -16361,7 +16361,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -16579,14 +16579,14 @@
        "id": "XEXB",
        "text": "XEXB",
        "second": "Sampleville Airport, flown 7 times, last 3 Jun",
-       "note": "190 nm, 0 h 40",
+       "note": "190 NM, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
        "second": "Lakowo Airport, flown 4 times, last 20 May",
-       "note": "240 nm, 0 h 48",
+       "note": "240 NM, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport"
       }
      ]
@@ -16893,7 +16893,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -16947,7 +16947,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -17328,7 +17328,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -17382,7 +17382,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:41 h"
   },
   "link": "Events",
@@ -17554,14 +17554,14 @@
        "id": "XEXB",
        "text": "XEXB",
        "second": "Sampleville Airport, flown 7 times, last 3 Jun",
-       "note": "190 nm, 0 h 40",
+       "note": "190 NM, 0 h 40",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport"
       },
       {
        "id": "XEXC",
        "text": "XEXC",
        "second": "Lakowo Airport, flown 4 times, last 20 May",
-       "note": "240 nm, 0 h 48",
+       "note": "240 NM, 0 h 48",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport"
       }
      ]
@@ -17669,7 +17669,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -17868,7 +17868,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h",
+       "note": "10:03Z, 190 NM, 0:40 h",
        "marks": [
         "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
        ]
@@ -17879,7 +17879,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h",
+       "note": "11:20Z, 240 NM, 0:48 h",
        "marks": [
         "VATSIM event, Example Evening, 09:00 to 12:00Z"
        ]
@@ -17890,7 +17890,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -17898,7 +17898,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -18171,7 +18171,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -18225,7 +18225,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Event at XEXB, 1 more",
@@ -18482,7 +18482,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -18536,7 +18536,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -18684,7 +18684,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -18692,7 +18692,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -18700,7 +18700,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -18708,7 +18708,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -18972,7 +18972,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -19026,7 +19026,7 @@
    }
   },
   "between": {
-   "nm": "190 nm",
+   "nm": "190 NM",
    "time": "about 0:40 h"
   },
   "link": "Events",
@@ -19172,7 +19172,7 @@
        "group": "Today",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 nm, 0:40 h"
+       "note": "10:03Z, 190 NM, 0:40 h"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -19180,7 +19180,7 @@
        "group": "Today",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXA to XEXC, Lakowo, XTWN",
-       "note": "11:20Z, 240 nm, 0:48 h"
+       "note": "11:20Z, 240 NM, 0:48 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
@@ -19188,7 +19188,7 @@
        "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
-       "note": "12:05Z, 310 nm, 0:57 h"
+       "note": "12:05Z, 310 NM, 0:57 h"
       },
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
@@ -19196,7 +19196,7 @@
        "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
-       "note": "18:30Z, 310 nm, 0:57 h"
+       "note": "18:30Z, 310 NM, 0:57 h"
       }
      ],
      "search": "Airport or callsign",
@@ -19405,7 +19405,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }

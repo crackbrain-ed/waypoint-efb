@@ -22,7 +22,7 @@
    "G at touchdown"
   ],
   "also": {
-   "name": "Touchdown rate",
+   "name": "Landing rate",
    "none": "Not recorded"
   },
   "gates": [
@@ -1981,7 +1981,7 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, touchdown rate not recorded, stable by 1,000 ft, score 91."
+     "said": "2 Jan: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",

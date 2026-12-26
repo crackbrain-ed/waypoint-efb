@@ -514,7 +514,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -609,7 +609,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -643,7 +643,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -1047,7 +1047,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -1132,7 +1132,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -1166,7 +1166,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -1571,7 +1571,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -1656,7 +1656,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -1690,7 +1690,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -2083,7 +2083,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -2476,7 +2476,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -2600,7 +2600,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -2700,8 +2700,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -2730,7 +2730,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -2743,7 +2743,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -2757,13 +2757,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -2783,7 +2783,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -2852,7 +2852,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -2866,7 +2866,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -2878,7 +2878,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -3254,7 +3254,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -3647,7 +3647,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3771,7 +3771,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -3871,8 +3871,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -3901,7 +3901,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -3914,7 +3914,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -3928,13 +3928,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -3954,7 +3954,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -4023,7 +4023,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -4037,7 +4037,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -4049,7 +4049,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -4447,7 +4447,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -4845,7 +4845,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -4969,7 +4969,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -5069,8 +5069,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -5099,7 +5099,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -5112,7 +5112,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -5126,13 +5126,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -5152,7 +5152,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -5221,7 +5221,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -5235,7 +5235,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -5247,7 +5247,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -5319,7 +5319,7 @@
    "work": true
   },
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -5458,7 +5458,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -5468,7 +5468,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -5615,7 +5615,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "8 kt from the right"
      },
      {
@@ -5698,7 +5698,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -5713,7 +5713,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -5728,7 +5728,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -5773,7 +5773,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -6171,12 +6171,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -6340,8 +6340,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -6370,7 +6370,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -6383,7 +6383,7 @@
       },
       "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:01, 10:01 Zulu, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -6397,13 +6397,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -6423,7 +6423,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -6492,7 +6492,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -6506,7 +6506,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -6518,7 +6518,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -6570,7 +6570,7 @@
   },
   "moves": null,
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -6723,7 +6723,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -6733,7 +6733,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -6880,7 +6880,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "10 kt from the right"
      },
      {
@@ -6964,7 +6964,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -6979,7 +6979,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -6994,7 +6994,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -7039,7 +7039,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -7437,12 +7437,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -7585,8 +7585,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -7613,7 +7613,7 @@
       },
       "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:01, 10:01 Zulu, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -7659,7 +7659,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -8060,7 +8060,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -8147,7 +8147,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -8181,7 +8181,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -8572,7 +8572,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -8657,7 +8657,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -8691,7 +8691,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -9082,7 +9082,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9169,7 +9169,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -9203,7 +9203,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -9708,7 +9708,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9803,7 +9803,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -9837,7 +9837,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -10342,7 +10342,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -10437,7 +10437,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -10471,7 +10471,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -10952,7 +10952,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11047,7 +11047,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -11081,7 +11081,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -11471,7 +11471,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11556,7 +11556,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -11590,7 +11590,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -12072,7 +12072,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -12167,7 +12167,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -12201,7 +12201,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -12227,7 +12227,7 @@
   },
   "moves": null,
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -12382,7 +12382,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -12392,7 +12392,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -12539,7 +12539,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "8 kt from the right"
      },
      {
@@ -12622,7 +12622,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -12637,7 +12637,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -12652,7 +12652,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -12697,7 +12697,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -13100,12 +13100,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -13269,8 +13269,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -13299,7 +13299,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -13312,7 +13312,7 @@
       },
       "zulu": "10:02Z",
       "note": "now",
-      "said": "Local 08:02, 10:02 Zulu, now"
+      "said": "Local 08:02, 10:02 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -13326,13 +13326,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -13352,7 +13352,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -13421,7 +13421,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -13435,7 +13435,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -13447,7 +13447,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -13932,7 +13932,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14027,7 +14027,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -14061,7 +14061,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -14549,7 +14549,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14644,7 +14644,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -14678,7 +14678,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -15166,7 +15166,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15261,7 +15261,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -15295,7 +15295,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -15783,7 +15783,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15878,7 +15878,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -15912,7 +15912,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -16400,7 +16400,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -16495,7 +16495,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -16529,7 +16529,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -17040,7 +17040,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -17137,7 +17137,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -17171,7 +17171,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -17652,7 +17652,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -17747,7 +17747,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -17781,7 +17781,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -18269,7 +18269,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -18364,7 +18364,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -18398,7 +18398,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -18886,7 +18886,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -18981,7 +18981,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -19015,7 +19015,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -19503,7 +19503,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -19598,7 +19598,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -19632,7 +19632,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -20113,7 +20113,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -20208,7 +20208,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -20242,7 +20242,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -20730,7 +20730,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -20825,7 +20825,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -20859,7 +20859,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -21210,7 +21210,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -21608,7 +21608,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -21732,7 +21732,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -21832,8 +21832,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -21862,7 +21862,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -21875,7 +21875,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -21889,13 +21889,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -21915,7 +21915,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -21984,7 +21984,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -21998,7 +21998,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -22010,7 +22010,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -22519,7 +22519,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -22614,7 +22614,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -22648,7 +22648,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -23053,7 +23053,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -23390,7 +23390,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -23542,8 +23542,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -23555,7 +23555,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -23601,7 +23601,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -23649,7 +23649,7 @@
   },
   "moves": null,
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -23795,7 +23795,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -23805,7 +23805,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -23947,7 +23947,7 @@
     "rows": [
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "9 kt from the right"
      },
      {
@@ -24011,7 +24011,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -24026,7 +24026,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -24041,7 +24041,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -24112,7 +24112,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -24449,12 +24449,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Start and Off blocks"
   ],
@@ -24597,8 +24597,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -24625,7 +24625,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -24671,7 +24671,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -25203,7 +25203,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -25298,7 +25298,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -25332,7 +25332,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -25736,7 +25736,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -26073,7 +26073,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -26225,8 +26225,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -26238,7 +26238,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -26284,7 +26284,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -26486,7 +26486,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      }
     ]
@@ -26654,7 +26654,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      },
      {
@@ -26665,7 +26665,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -26987,7 +26987,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -27124,7 +27124,7 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief",
+        "label": "Briefing",
         "text": "There is no forecast for XEXD."
        },
        {
@@ -27134,8 +27134,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world SIGMETs 10:00Z"
        }
       ]
      },
@@ -27146,7 +27146,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -27189,7 +27189,7 @@
       "local": null,
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "10:43 Zulu, landing, day"
+      "said": "10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -27427,7 +27427,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      }
     ]
@@ -27595,7 +27595,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      },
      {
@@ -27611,7 +27611,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -27933,7 +27933,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -28070,7 +28070,7 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief",
+        "label": "Briefing",
         "text": "There is no forecast for XEXD."
        },
        {
@@ -28080,8 +28080,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world SIGMETs 10:00Z"
        }
       ]
      },
@@ -28092,7 +28092,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -28135,7 +28135,7 @@
       "local": null,
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "10:43 Zulu, landing, day"
+      "said": "10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -28396,7 +28396,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      }
     ]
@@ -28585,7 +28585,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      },
      {
@@ -28596,7 +28596,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -29002,7 +29002,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -29122,7 +29122,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -29156,7 +29156,7 @@
       "local": null,
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "10:43 Zulu, landing, day"
+      "said": "10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -29424,7 +29424,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      }
     ]
@@ -29613,7 +29613,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "You typed at Start, 10:00Z",
+      "label": "You typed at Dispatch, 10:00Z",
       "text": "XEXB"
      },
      {
@@ -29624,7 +29624,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -30030,7 +30030,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -30150,7 +30150,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -30184,7 +30184,7 @@
       "local": null,
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "10:43 Zulu, landing, day"
+      "said": "10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -30314,7 +30314,7 @@
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "Submit the filing.",
+     "words": "Submit the flight plan.",
      "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
      "tag": "Your turn",
      "work": true
@@ -30602,7 +30602,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -30995,7 +30995,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -31119,7 +31119,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -31219,8 +31219,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -31249,7 +31249,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -31262,7 +31262,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -31276,13 +31276,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -31302,7 +31302,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -31371,7 +31371,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -31385,7 +31385,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -31397,7 +31397,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -31461,7 +31461,7 @@
    "work": true
   },
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -31629,7 +31629,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -31639,7 +31639,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -31786,7 +31786,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "8 kt from the right"
      },
      {
@@ -31869,7 +31869,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -31884,7 +31884,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -31899,7 +31899,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -31944,7 +31944,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -32347,12 +32347,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -32516,8 +32516,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -32546,7 +32546,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -32559,7 +32559,7 @@
       },
       "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:01, 10:01 Zulu, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -32573,13 +32573,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -32599,7 +32599,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -32668,7 +32668,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -32682,7 +32682,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -32694,7 +32694,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -32722,7 +32722,7 @@
     "under": "file",
     "steps": [
      {
-      "name": "Check the filing",
+      "name": "Check the flight plan",
       "state": "turn",
       "asks": true
      }
@@ -32734,7 +32734,7 @@
     "under": "file",
     "steps": [
      {
-      "name": "Check the filing",
+      "name": "Check the flight plan",
       "state": "turn",
       "asks": true
      }
@@ -33117,7 +33117,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -33530,7 +33530,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -33654,7 +33654,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -33754,8 +33754,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -33784,7 +33784,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -33797,7 +33797,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -33811,13 +33811,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -33837,7 +33837,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -33906,7 +33906,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -33920,7 +33920,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -33932,7 +33932,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -34020,7 +34020,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "mismatch",
-   "words": "Your aircraft is 148 nm from XEXA. The plan starts there.",
+   "words": "Your aircraft is 148 NM from XEXA. The plan starts there.",
    "second": "Load the XTWN at XEXA in the World Map. wayPoint sees it as soon as the flight loads.",
    "tag": "Your turn",
    "work": true
@@ -34249,7 +34249,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "51 nm"
+      "text": "51 NM"
      }
     ]
    },
@@ -34289,7 +34289,7 @@
      {
       "wire": "dis.over",
       "label": "Your aircraft, in the sim",
-      "text": "148 nm from XEXA"
+      "text": "148 NM from XEXA"
      },
      {
       "wire": "dis.over",
@@ -34304,7 +34304,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -34353,7 +34353,7 @@
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 2 match. 148 nm from XEXA",
+      "text": "1 of 2 match. 148 NM from XEXA",
       "tag": "plan"
      }
     ],
@@ -34622,12 +34622,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 51 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 51 NM to go",
   "list": [
    "The aircraft is between Start and Off blocks"
   ],
@@ -34774,8 +34774,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -34787,7 +34787,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -34833,7 +34833,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -35271,7 +35271,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -35684,7 +35684,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -35808,7 +35808,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -35908,8 +35908,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -35938,7 +35938,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -35951,7 +35951,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -35965,13 +35965,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -35991,7 +35991,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -36060,7 +36060,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -36074,7 +36074,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -36086,7 +36086,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -36136,7 +36136,7 @@
   },
   "moves": null,
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -36232,7 +36232,7 @@
   ],
   "lead": {
    "wire": "atc.calls",
-   "label": "Call on",
+   "label": "Contact on",
    "figure": "120.500",
    "more": {
     "press": "more.value",
@@ -36319,7 +36319,7 @@
   ],
   "lists": {
    "atc.calls": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "atc.calls",
@@ -36349,7 +36349,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -36501,7 +36501,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "10 kt from the right"
      },
      {
@@ -36565,7 +36565,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -36580,7 +36580,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -36595,7 +36595,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -36640,7 +36640,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -37043,12 +37043,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -37191,8 +37191,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -37219,7 +37219,7 @@
       },
       "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:01, 10:01 Zulu, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -37265,7 +37265,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -37390,7 +37390,7 @@
   ],
   "lead": {
    "wire": "atc.calls",
-   "label": "Call on",
+   "label": "Contact on",
    "figure": "120.500",
    "more": {
     "press": "more.value",
@@ -37681,7 +37681,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -38079,7 +38079,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -38203,7 +38203,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -38303,8 +38303,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -38333,7 +38333,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -38346,7 +38346,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -38360,13 +38360,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -38386,7 +38386,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -38455,7 +38455,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -38469,7 +38469,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -38481,7 +38481,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -38531,7 +38531,7 @@
   },
   "moves": null,
   "route": 1,
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -38671,7 +38671,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "atc.lost",
@@ -38706,7 +38706,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -38853,7 +38853,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "10 kt from the right"
      },
      {
@@ -38917,7 +38917,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -38932,7 +38932,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -38947,7 +38947,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -38992,7 +38992,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -39395,12 +39395,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks"
   ],
@@ -39543,8 +39543,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -39571,7 +39571,7 @@
       },
       "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:01, 10:01 Zulu, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -39617,7 +39617,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -40014,7 +40014,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -40407,7 +40407,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -40586,8 +40586,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -40616,7 +40616,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -40629,7 +40629,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -40643,13 +40643,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -40669,7 +40669,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -40738,7 +40738,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -40752,7 +40752,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -40764,7 +40764,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -41163,7 +41163,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -41556,7 +41556,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -41680,7 +41680,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -41789,8 +41789,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -41819,7 +41819,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -41832,7 +41832,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -41846,13 +41846,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -41872,7 +41872,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -41941,7 +41941,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -41955,7 +41955,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -41967,7 +41967,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -42476,7 +42476,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -42573,7 +42573,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -42607,7 +42607,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -43053,7 +43053,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -43140,7 +43140,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -43174,7 +43174,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -43568,7 +43568,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -43961,7 +43961,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -44085,7 +44085,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -44164,8 +44164,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -44194,7 +44194,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -44207,7 +44207,7 @@
       },
       "zulu": "10:00Z",
       "note": null,
-      "said": "Local 08:00, 10:00 Zulu"
+      "said": "Local 08:00, 10:00 UTC"
      },
      "first": true,
      "city": "bright",
@@ -44227,7 +44227,7 @@
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -44247,7 +44247,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud"
+       "muted": "CB"
       },
       {
        "key": "arr.runway",
@@ -44293,7 +44293,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -44307,7 +44307,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -44319,7 +44319,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",

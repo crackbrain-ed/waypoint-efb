@@ -2,7 +2,7 @@
  "words": {
   "last": "Last evening",
   "caught": "What the checks caught",
-  "none": "No flight with a Start and a pushback yet."
+  "none": "No flight from Dispatch to off blocks yet."
  },
  "lineWords": {
   "head": [
@@ -20,7 +20,7 @@
  "barWords": {
   "head": [
    "Evening",
-   "Dispatch to pushback"
+   "Dispatch to off blocks"
   ],
   "bar": "An evening",
   "line": "Your usual: the rolling median, last 5",
@@ -42,17 +42,17 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "30 min from Dispatch to pushback",
+     "title": "30 min from Dispatch to off blocks",
      "say": "Your first ten evenings took about 34.",
      "note": "Your median over your last 20 evenings. 1 flight without a value."
     },
     "last": {
      "says": [
-      "Last night, from Start at 18:08Z to pushback at 18:32Z.",
+      "Last night, from Dispatch at 18:08Z to off blocks at 18:32Z.",
       "24 min: 11 min waiting for a tool, 6 min of your own time, 6 min of wayPoint's own steps, 1 min not told apart."
      ],
      "line": {
-      "label": "Timeline from Start at 18:08Z to pushback at 18:32Z: 11 min waiting for a tool, 6 min of your own time, 6 min of wayPoint's own steps, 1 min not told apart.",
+      "label": "Timeline from Dispatch at 18:08Z to off blocks at 18:32Z: 11 min waiting for a tool, 6 min of your own time, 6 min of wayPoint's own steps, 1 min not told apart.",
       "pieces": [
        {
         "word": "Book",
@@ -104,16 +104,16 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
     },
     "bars": {
      "title": "Your last 20 evenings",
-     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "sub": "Minutes to off blocks, your usual as the line. A fact about your evenings, not part of any score.",
      "chart": {
-      "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 24 min.",
+      "label": "Minutes from Dispatch to off blocks for 20 evenings, as bars, with the rolling median. The rolling median is now 24 min.",
       "columns": [
        {
         "id": "e0",
@@ -330,7 +330,7 @@
       ]
      },
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -357,13 +357,13 @@
       {
        "title": "The aircraft was not at the departure airport",
        "detail": "",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "2 Jan"
       },
       {
        "title": "The aircraft differed from the plan",
        "detail": "XTWN in the plan, XPRP in the sim",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "20 Dec 2025"
       }
      ],
@@ -372,7 +372,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -383,17 +383,17 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "1 h 04 min from Dispatch to pushback",
+     "title": "1 h 04 min from Dispatch to off blocks",
      "say": null,
      "note": "Your median over your last 10 evenings. 1 flight without a value."
     },
     "last": {
      "says": [
-      "Last night, from Start at 18:08Z to pushback at 19:33Z.",
+      "Last night, from Dispatch at 18:08Z to off blocks at 19:33Z.",
       "1 h 25 min: 40 min waiting for a tool, 32 min of your own time, 9 min of wayPoint's own steps, 4 min not told apart."
      ],
      "line": {
-      "label": "Timeline from Start at 18:08Z to pushback at 19:33Z: 40 min waiting for a tool, 32 min of your own time, 9 min of wayPoint's own steps, 4 min not told apart.",
+      "label": "Timeline from Dispatch at 18:08Z to off blocks at 19:33Z: 40 min waiting for a tool, 32 min of your own time, 9 min of wayPoint's own steps, 4 min not told apart.",
       "pieces": [
        {
         "word": "Not told apart",
@@ -456,16 +456,16 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
     },
     "bars": {
      "title": "Your last 10 evenings",
-     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "sub": "Minutes to off blocks, your usual as the line. A fact about your evenings, not part of any score.",
      "chart": {
-      "label": "Minutes from Dispatch to pushback for 10 evenings, as bars, with the rolling median. The rolling median is now 1 h 14 min.",
+      "label": "Minutes from Dispatch to off blocks for 10 evenings, as bars, with the rolling median. The rolling median is now 1 h 14 min.",
       "columns": [
        {
         "id": "e0",
@@ -590,7 +590,7 @@
       ]
      },
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -617,13 +617,13 @@
       {
        "title": "The aircraft was not at the departure airport",
        "detail": "",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "2 Jan"
       },
       {
        "title": "The aircraft differed from the plan",
        "detail": "XTWN in the plan, XPRP in the sim",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "20 Dec 2025"
       }
      ],
@@ -632,7 +632,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -643,17 +643,17 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "38 min from Dispatch to pushback",
+     "title": "38 min from Dispatch to off blocks",
      "say": "Your first ten evenings took about 36.",
      "note": "Your median over your last 20 evenings. 1 flight without a value."
     },
     "last": {
      "says": [
-      "Last night, from Start at 20:25Z to pushback at 21:03Z.",
+      "Last night, from Dispatch at 20:25Z to off blocks at 21:03Z.",
       "38 min: 25 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
      ],
      "line": {
-      "label": "Timeline from Start at 20:25Z to pushback at 21:03Z: 25 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "label": "Timeline from Dispatch at 20:25Z to off blocks at 21:03Z: 25 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
       "pieces": [
        {
         "word": "Not told apart",
@@ -705,16 +705,16 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
     },
     "bars": {
      "title": "Your last 20 evenings",
-     "sub": "Minutes to pushback, your usual as the line. A fact about your evenings, not part of any score.",
+     "sub": "Minutes to off blocks, your usual as the line. A fact about your evenings, not part of any score.",
      "chart": {
-      "label": "Minutes from Dispatch to pushback for 20 evenings, as bars, with the rolling median. The rolling median is now 38 min.",
+      "label": "Minutes from Dispatch to off blocks for 20 evenings, as bars, with the rolling median. The rolling median is now 38 min.",
       "columns": [
        {
         "id": "e0",
@@ -947,7 +947,7 @@
       ]
      },
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -962,13 +962,13 @@
       {
        "title": "The callsign differed",
        "detail": "Example: the callsign differs",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "7 Jan"
       },
       {
-       "title": "The filing differed from the plan",
+       "title": "The filed plan differed from yours",
        "detail": "Example: the filing differs",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "2 Jan"
       },
       {
@@ -980,13 +980,13 @@
       {
        "title": "The callsign differed",
        "detail": "Example: the callsign differs",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "28 Dec 2025"
       },
       {
        "title": "The callsign differed",
        "detail": "Example: the callsign differs",
-       "badge": "Still so at pushback",
+       "badge": "Still so at off blocks",
        "when": "14 Dec 2025"
       }
      ],
@@ -995,7 +995,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1006,17 +1006,17 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "From Dispatch to pushback",
+     "title": "From Dispatch to off blocks",
      "say": null,
      "note": null
     },
     "last": {
      "says": [
-      "10 Jun 2025, from Start at 16:11Z to pushback at 17:03Z.",
+      "10 Jun 2025, from Dispatch at 16:11Z to off blocks at 17:03Z.",
       "52 min: 39 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
      ],
      "line": {
-      "label": "Timeline from Start at 16:11Z to pushback at 17:03Z: 39 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "label": "Timeline from Dispatch at 16:11Z to off blocks at 17:03Z: 39 min waiting for a tool, 6 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
       "pieces": [
        {
         "word": "Not told apart",
@@ -1068,7 +1068,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1078,7 +1078,7 @@
      "chart": null,
      "sub": "A trend starts with your fifth flight and two evenings that can be told.",
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
@@ -1095,7 +1095,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1106,17 +1106,17 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "From Dispatch to pushback",
+     "title": "From Dispatch to off blocks",
      "say": null,
      "note": null
     },
     "last": {
      "says": [
-      "Last night, from Start at 17:29Z to pushback at 18:03Z.",
+      "Last night, from Dispatch at 17:29Z to off blocks at 18:03Z.",
       "34 min: 22 min waiting for a tool, 5 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart."
      ],
      "line": {
-      "label": "Timeline from Start at 17:29Z to pushback at 18:03Z: 22 min waiting for a tool, 5 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
+      "label": "Timeline from Dispatch at 17:29Z to off blocks at 18:03Z: 22 min waiting for a tool, 5 min of your own time, 3 min of wayPoint's own steps, 4 min not told apart.",
       "pieces": [
        {
         "word": "Not told apart",
@@ -1180,7 +1180,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1190,7 +1190,7 @@
      "chart": null,
      "sub": "A trend starts with your fifth flight and two evenings that can be told.",
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -1207,7 +1207,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1218,13 +1218,13 @@
    "left": null,
    "tab": {
     "top": {
-     "title": "From Dispatch to pushback",
+     "title": "From Dispatch to off blocks",
      "say": null,
      "note": null
     },
     "last": {
      "says": [
-      "No flight with a Start and a pushback yet."
+      "No flight from Dispatch to off blocks yet."
      ],
      "line": null,
      "how": {
@@ -1232,7 +1232,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Start to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -1242,7 +1242,7 @@
      "chart": null,
      "sub": "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
      "how": {
-      "title": "Dispatch to pushback",
+      "title": "Dispatch to off blocks",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -1259,7 +1259,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before pushback, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
        "stale": false
       }
      }

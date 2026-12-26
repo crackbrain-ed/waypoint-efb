@@ -423,7 +423,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -902,7 +902,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1380,7 +1380,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1865,7 +1865,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2345,7 +2345,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2834,7 +2834,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -3796,7 +3796,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint can't find Example Client on this PC."
      ],
@@ -4460,7 +4460,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
