@@ -230,7 +230,7 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore({ ...before('vamsysVatsim'), lists: airlineLists({ at, open }) });
-    assert.match(text(b, '.wl-page-before__under'), /This flight is booked in vAMSYS already\..*Change it in vAMSYS/, at);
+    assert.match(text(b, '.wl-page-before__under'), /XEXA to XEXB is booked in vAMSYS already\..*Change it in vAMSYS/, at);
     assert.ok(!dispatch(b), at);
     b.end();
   }

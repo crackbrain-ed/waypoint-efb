@@ -174,19 +174,27 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
 
     private void PilotClosed(Running running)
     {
-        lock (_gate)
-        {
-            if (_left == running)
-            {
-                _left = null;
-                running.Window?.Close();
-            }
-        }
+        NotLeft(running);
         EndsWith(running, pressed => new(pressed ? JumpseatAt.NoAnswer : JumpseatAt.Working, pressed));
     }
 
-    private void WindowEnded(Running running, PageEnd end) => EndsWith(running, pressed => pressed ? new(JumpseatAt.NoAnswer, true)
-        : new(end switch { PageEnd.NotAvailable => JumpseatAt.NoWindow, PageEnd.Limited => JumpseatAt.Limited, _ => JumpseatAt.NotLoaded }, false));
+    /// <summary>The window left open for the pilot is gone, by them or with its browser: there is nothing to show any more.</summary>
+    private void NotLeft(Running running)
+    {
+        lock (_gate)
+        {
+            if (_left != running) return;
+            _left = null;
+            running.Window?.Close();
+        }
+    }
+
+    private void WindowEnded(Running running, PageEnd end)
+    {
+        NotLeft(running);
+        EndsWith(running, pressed => pressed ? new(JumpseatAt.NoAnswer, true)
+            : new(end switch { PageEnd.NotAvailable => JumpseatAt.NoWindow, PageEnd.Limited => JumpseatAt.Limited, _ => JumpseatAt.NotLoaded }, false));
+    }
 
     private void Finish(Running running, JumpseatOver over, bool show = false) => EndsWith(running, _ => over, show);
 

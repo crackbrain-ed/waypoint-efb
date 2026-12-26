@@ -399,7 +399,9 @@ test('a reading that brought nothing is said beside the older flights, with "Rea
     assert.equal(b.page.all('.wl-where-to__idea').length, 3, 'the older flights stay');
     b.page.click(b.boxOf('fly.lists.aircraft'));
     await tick();
-    if (says) assert.ok(document.body.textContent!.split(says).length > 2, `${at}: also in the open list`);
+    // The list stands beside that line, so it says only when it was read, and has the press where the line has none.
+    assert.equal(document.body.textContent!.split(says ?? 'Read 09:48Z.').length, 2, at);
+    assert.equal(document.querySelectorAll('.wl-select-box__state [data-press="fly.lists.read"]').length, at === 'ready' || at === 'noWindow' ? 1 : 0, at);
     b.end();
   }
 });

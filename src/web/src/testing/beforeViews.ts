@@ -2,6 +2,7 @@
 // typed or chose. All of it is invented. A flight that was cancelled fills the form again, so it stands for one that was filled in.
 import type { EventFilter, EventsView } from '../events.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
+import { wholeCatalogue } from './plugins.ts';
 import { loadSetup } from './snapshots.ts';
 import { entry, planned } from './start.ts';
 
@@ -52,7 +53,18 @@ export interface BeforeView {
   first?: EventFilter;
   /** A press that was made. */
   press?: string;
+  /** What a sentence and a press call the airline's plugin, where it is not the usual one. */
+  called?: string;
 }
+/** The catalogue with that name; undefined: the usual one stands. */
+export const calledNames = ({ called }: BeforeView) => {
+  const all = wholeCatalogue();
+  if (!called) return undefined;
+  for (const one of all.page!.about) if (one.role === 'airline') one.called = called;
+  return all;
+};
+/** As long as a plugin's name may be (ManifestCheck.LongestName), with a long word in it. */
+export const LONGEST = 'Exampletonianairline Crew Booking Centre';
 type Way = 'vamsysVatsim' | 'vamsysOffline' | 'simbriefVatsim' | 'simbriefOffline' | 'justFly';
 const routes = [{ from: 'XEXA', to: 'XEXB', times: 7, last: '2026-06-03', blockMinutes: 40 }, { from: 'XEXA', to: 'XEXC', times: 4, last: '2026-05-20', blockMinutes: 48 }, { from: 'XEXD', to: 'XEXA', times: 1, last: '2025-11-02', blockMinutes: 57 }];
 
@@ -83,6 +95,9 @@ const signedOut = (view: BeforeView): BeforeView => told(view, { sessions: { ...
 const one = (id: string, status: 'completed' | 'incomplete', from: string | null, to: string | null, startedAt: string) => ({ id, status, from, to, aircraft: 'XTWN', startedAt, onBlocksAt: null, endedAt: null, lastStage: null, ...(from && { scenario: 'vamsysVatsim' }) });
 export const recent = [one('r1', 'completed', 'XEXB', 'XEXA', '2026-06-09T18:20:00Z'), one('r2', 'incomplete', 'XEXC', 'XEXB', '2026-06-07T16:05:00Z'), one('r3', 'completed', null, null, '2026-06-02T19:40:00Z'), one('r4', 'completed', 'XEXD', 'XEXC', '2026-05-30T19:40:00Z')] as unknown as NonNullable<Snapshot['recent']>;
 export const jumpsTo = (at: JumpseatAt, more: Partial<JumpseatView> = {}, lists?: Partial<AirlineLists>): BeforeView => told(away(lists), { jumpseat: { at, icao: 'XEXA', ...more } });
+const none: Partial<AirlineLists> = { readAt: null, flights: [], fleet: null, from: null };
+/** wayPoint's own limit at the airline's site, as the core says it. */
+export const limited: Partial<AirlineLists> = { at: 'limited', limit: 'wayPoint has read your flights often enough for now. Ask again at 10:05Z.', limitSeconds: 600 };
 const wideOpen = { from: 'XEXA', to: 'XEXB', listName: 'Sampleville Airport', listCode: 'XEXB' };
 
 /** The cases before Dispatch: the seven of the mock, and those that follow the nearest of them. */
@@ -104,6 +119,21 @@ export const caseViews = {
   connected: () => told(before('vamsysVatsim', flown), { stillConnected: 'XAMPLE1' }),
   byHand: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
   account: () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
+  accountPlan: () => before('simbriefVatsim', null, {}, { simbrief: 'none' as never }),
+  jumpSeveral: () => jumpsTo('several'),
+  jumpPage: () => jumpsTo('unknownPage'),
+  jumpNoWindow: () => jumpsTo('noWindow'),
+  jumpLimit: () => jumpsTo('noWindow', {}, limited),
+  noFlights: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ flights: [], fleet: null }) }),
+  jumpNoFlights: () => away({ flights: [] }),
+  bookedLimit: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...limited, open: wideOpen, from: 'XEXB', fleet: null }) }),
+  bookedSignedOut: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ at: 'signedOut', open: wideOpen, from: 'XEXB', fleet: null }) }),
+  signedOutFlights: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ ...none, at: 'signedOut' }), open: 'fly.lists.aircraft' }),
+  asksFlights: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...none, at: 'robotCheck' }), open: 'fly.lists.aircraft' }),
+  limitFlights: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists(limited), open: 'fly.lists.aircraft' }),
+  signedOutCraft: () => ({ ...signedOut(before('vamsysVatsim', booked)), lists: airlineLists({ fleet: null }), open: 'fly.pick.craft' }),
+  limitCraft: () => ({ ...before('vamsysVatsim', booked), lists: airlineLists({ ...limited, fleet: null }), open: 'fly.pick.craft' }),
+  reading: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...none, at: 'reading' }), open: 'fly.lists.aircraft' }),
   unknownWay: () => before('vamsysVatsim', null, {}, { featured: 'sampleWay' }),
   same: () => before('simbriefVatsim', { ...own, from: 'XEXA', to: 'XEXA' }),
   recent: () => told(before('vamsysVatsim', flown), { recent }),
@@ -111,6 +141,7 @@ export const caseViews = {
 
 export const beforeViews = {
   ...caseViews,
+  jumpLongName: () => ({ ...jumpsTo('several'), called: LONGEST }),
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),
   craft: () => ({ ...before('vamsysVatsim', booked), open: 'fly.pick.craft' }),
@@ -123,6 +154,7 @@ export const beforeViews = {
   plan: () => before('simbriefVatsim', { to: 'XEXB', planId: 'p1' }, { plan: { id: 'p1', from: 'XEXA', to: 'XEXB', madeAt: '2026-06-10T09:12:00Z', callsign: 'XAMPLE1', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T10:15:00Z', blockMinutes: 41 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }),
   free: () => before('justFly'),
   events: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), events: events() }),
+  offAirline: () => off(before('vamsysVatsim', flown), ['vamsys']),
   off: () => off(before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), ['vatsim']),
   device: () => ({ ...before('vamsysVatsim'), device: true as const }),
 } satisfies Record<string, () => BeforeView>;

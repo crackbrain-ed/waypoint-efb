@@ -3,7 +3,7 @@
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
-import type { ListsAt, Snapshot } from '../state.ts';
+import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
 import { calledOf, say } from '../wire/names.ts';
@@ -30,6 +30,8 @@ export interface BeforeCase {
   line?: true;
   /** The route it is about, in place of the one that was chosen. */
   route?: { from: string | null; to: string | null };
+  /** What it says under another case, where that needs more words. */
+  under?: string;
 }
 
 /** The airport for a jumpseat, while the pilot chooses another one than wayPoint offers. */
@@ -41,7 +43,21 @@ const caution = (text: string, second?: string): StageSentence => ({ tone: 'caut
 const airlineOf = (f: FormFly): string => f.identity?.name ?? 'Your airline';
 /** What the airline's site asks before its flights can be read. */
 export const ASKS: Partial<Record<ListsAt, string>> = { chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
-const icons: Partial<Record<string, string>> = { 'fly.airline.open': 'external', 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
+/** What the airline's site asks now, for the flights or for the aircraft of one. */
+export const asksOf = (f: FormFly): string | null => ASKS[f.at] ?? (f.fleet && ASKS[f.fleet.at]) ?? null;
+export const signedOutOf = (f: FormFly): boolean => f.airlineOut || f.at === 'signedOut' || f.fleet?.at === 'signedOut';
+/** The airline can't be read at all before that time. A press on the flights alone can come too early where the aircraft and a jumpseat may still be read. */
+export const atLimit = (f: FormFly): boolean => !!f.waits.flights && (f.at === 'limited' || f.fleet?.at === 'limited');
+/** While a jumpseat has the airline's window the core refuses every reading. */
+const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck'];
+/** Reading the airline again can bring something: the pilot has nothing to do first, and the core would not refuse it. */
+export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
+/** The same for the flights, which also keep some of the turns for a booking. One reading under way serves. */
+export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights && f.at !== 'reading';
+/** One of the cases has this press, so nothing else offers it. */
+export const offers = (cases: readonly (BeforeCase | null)[], press: string): boolean => cases.some((c) => !!c && [c.press, ...c.links].some((l) => l?.press === press));
+// Opening the airline's site has none: beside the large field for where to a tablet has no room for it.
+const icons: Partial<Record<string, string>> = { 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
 
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
 const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? f.lists.view?.from ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;
@@ -80,8 +96,9 @@ function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | nul
     notThrough: { press: 'fly.jumpseat', args: { icao: view.icao, notThrough: true } },
   };
   // With a booking open, signed out, or without the airport of a list that was read, nothing here starts a jumpseat.
-  const all = said.presses.filter((p) => !(unsure && starts(p.does))).map((p): FormLink => ({ ...press[p.does], text: words(p.words) }));
-  if (unsure && f.listed && !f.airlineOut && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
+  // Its words name the press that reads again, so it stays in sight while the airline can't be read.
+  const may = readable(s, f), all = said.presses.filter((p) => !(unsure && starts(p.does)) && !(f.openBooking && p.does === 'look')).map((p): FormLink => ({ ...press[p.does], text: words(p.words), ...(p.does === 'read' && !may && { disabled: true as const }) }));
+  if (may && unsure && f.listed && !f.airlineOut && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
   const turn = step.look === 'turn', holds = step.work || turn, [first, ...rest] = all, filled = first && !(step.work && first.press === 'fly.lists.show') ? first : null;
   return {
     id: 'jumpseat', holds, ...(!f.listed && { bare: true as const }), ...(over && { line: true as const }), press: filled && { ...filled, icon: icons[filled.press] }, links: filled ? rest : all,
@@ -100,8 +117,8 @@ function ofElsewhere(s: Snapshot, f: FormFly, pick: JumpseatPick): BeforeCase | 
       sentence: there ? caution(say('{airline} has you there already.')) : { tone: 'plain', icon: null, text: to ? `${airlineOf(f)} has you at ${here}.` : 'Jumpseat to which airport?', ...(!to && row.cantTell && { second: row.cantTell }) },
     };
   }
-  // Only a whole list says that no flight is there.
-  const view = f.lists.view, at = f.simElsewhere(here), none = f.at === 'ready' && !!view && !view.cut && !view.flights.some((r) => (r.from ?? view.from) === at);
+  // Only a whole list says that no flight is there. An empty one says it by itself, under the boxes.
+  const view = f.lists.view, at = f.simElsewhere(here), none = f.at === 'ready' && !!view && !view.cut && view.flights.length > 0 && !view.flights.some((r) => (r.from ?? view.from) === at);
   if (!by || f.openBooking || !jumpseatOver(live.jumpseat(s))) return null;
   return {
     id: 'jump', wire: 'pre.case.jump', holds: false, sentence: { tone: 'caution', icon: 'pin', text: by, ...(none && { second: say(`No flight from ${at} in {airline}.`) }) }, press: offer && { press: 'fly.jumpseat', text: 'Jumpseat', icon: 'swap', args: { icao: offer.icao } }, links: offer ? [other] : [],
@@ -125,16 +142,16 @@ function ofAccount(f: FormFly): BeforeCase | null {
 }
 
 /** wayPoint can't choose for the pilot, or is not to: they book in the airline's window, and wayPoint goes on from their booking. */
-function ofByHand(s: Snapshot, f: FormFly): BeforeCase | null {
+function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | null {
   if (!f.airline || f.listed) return null;
   const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint can't read this page of {airline}.");
   // It is so only where the airline's page opens in wayPoint's own window and its plugin reads it.
-  const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner'));
+  const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner')), opens = !offers(others, 'fly.airline.open');
   const how = [say('Press Dispatch, then pick your flight in {airline} and book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),
-    seen && !f.airport && say('Open {airline} shows wayPoint which airport you are at.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights;
+    seen && opens && !f.airport && say('Open {airline} shows wayPoint which airport you are at.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
   return {
     id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You pick the flight in {airline}.'), second: how },
-    links: [...(again ? [{ press: 'fly.lists.read', text: 'Read again' }] : []), { press: 'fly.airline.open', text: say('Open {airline}') }],
+    links: [...(again ? [{ press: 'fly.lists.read', text: 'Read again' }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
   };
 }
 
@@ -163,14 +180,15 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   add(account);
   if (jumpseat?.holds) add(jumpseat);
   if (!account && f.airline) {
-    const asks = ASKS[f.at] ?? (f.fleet && ASKS[f.fleet.at]), signedOut = f.airlineOut || f.at === 'signedOut' || f.fleet?.at === 'signedOut', { openBooking: open } = f, from = open?.from ?? null, to = open?.to ?? null;
+    const asks = asksOf(f), signedOut = signedOutOf(f), { openBooking: open } = f, from = open?.from ?? null, to = open?.to ?? null;
     // A jumpseat that waits for the same answer has said so already, with its press.
     const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
     if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
     if (open) {
       add({
-        id: 'booked', wire: 'pre.case.booked', holds: true, bare: true, route: { from: from && to ? from : f.leaves, to: from && to }, press: { press: 'fly.airline.open', text: say('Change it in {airline}') }, links: [{ press: 'fly.lists.read', text: 'Read again' }],
+        id: 'booked', wire: 'pre.case.booked', holds: true, bare: true, route: { from: from && to ? from : f.leaves, to: from && to }, press: { press: 'fly.airline.open', text: say('Change it in {airline}') }, links: flightsReadable(s, f) && !offers([jumpseat], 'fly.lists.read') ? [{ press: 'fly.lists.read', text: 'Read again' }] : [],
+        ...(from && to && { under: say(`${from} to ${to} is booked in {airline} already.`) }),
         sentence: { tone: 'plain', icon: 'ticket', text: say(from && to ? 'This flight is booked in {airline} already.' : 'A flight is booked in {airline} already.') },
       });
     }
@@ -188,6 +206,6 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   if (!jumpseat?.holds) add(jumpseat);
   if (!account && !f.airlineOut) add(ofElsewhere(s, f, pick));
   // It says to press Dispatch, which is not there while a case holds.
-  if (!out.some((c) => c.holds)) add(ofByHand(s, f));
+  if (!out.some((c) => c.holds)) add(ofByHand(s, f, out));
   return [...out.filter((c) => c.holds), ...out.filter((c) => !c.holds)];
 }

@@ -87,6 +87,43 @@ public sealed class BookingWindowHostTests
         Assert.NotEqual(System.Net.HttpStatusCode.OK, status);
     }
 
+    /// <summary>No press that does nothing: the limit is on wayPoint's own windows, so the page opens in the pilot's browser, and nothing is read or stopped.</summary>
+    [Fact]
+    public async Task At_the_limit_Open_vAMSYS_opens_the_browser_or_shows_the_window_that_is_open()
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        await host.SetUp();
+        await host.Setup("airline", new { value = "airline.example" });
+        await pages.ForgetChecks(host);
+        pages.Limit = Core.Outside.OutsideHold.Refused("vAMSYS", DateTimeOffset.UtcNow.AddMinutes(10), DateTimeOffset.UtcNow);
+        await host.Ok("/api/airline/open");
+        Assert.Empty(pages.Windows);
+        Assert.Equal("airline.example", Assert.Single(host.Opener.Opened).Host);
+        // The limit is over, and comes back while the window stands open: that one is shown.
+        pages.Limit = null;
+        await host.Ok("/api/airline/open");
+        var window = Assert.Single(pages.Windows);
+        var fronts = window.Fronts;
+        pages.Limit = Core.Outside.OutsideHold.Refused("vAMSYS", DateTimeOffset.UtcNow.AddMinutes(10), DateTimeOffset.UtcNow);
+        await host.Ok("/api/airline/open");
+        Assert.Equal((false, fronts + 1, 1, 1), (window.Closed, window.Fronts, pages.Windows.Count, host.Opener.Opened.Count));
+    }
+
+    /// <summary>The last turn goes between the look at the limit and the page.</summary>
+    [Fact]
+    public async Task A_window_the_limit_stops_as_it_opens_leads_to_the_browser_too()
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        await host.SetUp();
+        await host.Setup("airline", new { value = "airline.example" });
+        await pages.ForgetChecks(host);
+        await host.Ok("/api/airline/open");
+        pages.Window.Ended(PageEnd.Limited);
+        await Until(() => host.Opener.Opened.Count == 1);
+    }
+
     [Fact]
     public async Task The_airport_read_is_kept_for_its_airline_only()
     {

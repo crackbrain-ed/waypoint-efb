@@ -47,24 +47,31 @@ public sealed partial class SessionWorker
 
     /// <summary>
     /// Opening the airline's site from Fly: the same window without a flight. wayPoint looks at the page the pilot has open, for where the
-    /// airline has them, and does nothing on it.
+    /// airline has them, and does nothing on it. A window a jumpseat left open for the pilot is the one they mean: it stays as they left it.
     /// </summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>
+    /// <param name="early">A page was opened in the PC's browser a moment ago: no other one is.</param>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync(Func<bool>? early = null) => Command((s, _) =>
     {
         if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline || KeptOut(PilotsAirline)) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
-        if (plans.Booking is not { } window)
+        // Before anything is stopped: that closes it.
+        if (plans.Jumpseat is { Left: true } left && left.Show()) return CommandResult.Ok;
+        var site = BookingSite.For(airline, PilotsAirline);
+        // With a booking open the window opens on it, not on the list of additional flights.
+        var open = ReadsAirline && plans.Lists?.View.Open is not null;
+        // The limit is on the pages wayPoint opens in its own windows. In the pilot's browser the page is theirs, and wayPoint reads nothing there.
+        var limited = plans.Booking?.Until(site, open) is not null;
+        if (limited && plans.Booking!.FrontByHand()) return CommandResult.Ok;
+        if (plans.Booking is not { } window || limited)
         {
+            if (early?.Invoke() == true) return CommandResult.OpenedJustNow;
             plans.Opener.Open(airline.Uri);
             return CommandResult.Ok;
         }
         StopReading();
         StopSignIn(PilotsAirline);
-        var site = BookingSite.For(airline, PilotsAirline);
         _bookingYes = null;
-        // With a booking open the window opens on it, not on the list of additional flights.
-        var open = ReadsAirline && plans.Lists?.View.Open is not null;
         var told = new BookingTold(this, "", airline.Uri) { Site = site };
         _bookingJob = ("", PilotsAirline, told.Site.Start.Host, true, false);
         window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true, OnBooking = open });
@@ -190,6 +197,12 @@ public sealed partial class SessionWorker
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
+            // The last turn went between the look at the limit and the page: the press still opens it.
+            if (id == "" && step.At == BookingAt.Limited)
+            {
+                worker._plans?.Opener.Open(fallback);
+                return;
+            }
             if (step is { NotMade: { } recorded, NoPart: true }) worker.NoTurn(recorded);
             if (Over) return;
             s.Booking(id, step, now);
