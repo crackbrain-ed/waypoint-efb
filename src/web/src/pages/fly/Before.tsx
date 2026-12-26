@@ -102,7 +102,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             {beside && atc}
           </>,
           line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }} />, tight: !!small,
-          below: (
+          below: (recent.says || recent.rows.length > 0) && (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
               {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={held.open} /><div><Button kind="link" press="fly.recent.all" onPress={() => held.press({ press: 'fly.recent.all', text: '' })}>All flights</Button></div></>}

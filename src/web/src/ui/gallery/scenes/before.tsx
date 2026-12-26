@@ -112,7 +112,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             {beside && atc}
           </>,
           line: <Line model={line} label={label} list={list} drawing={AIRLINER} activity={activity} steps={small} />, tight: !!small,
-          below: (
+          below: (recent.says || recent.rows.length > 0) && (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
               {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
@@ -136,7 +136,9 @@ export function check(): string[] {
   wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
-  const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;
+  const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below ? below.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top : stage!.clientHeight;
+  // Without flights under it a page in a window of a PC or a tablet has nothing to scroll to.
+  if (!below && innerWidth >= 1000 && innerHeight >= 760 && stage!.scrollHeight > stage!.clientHeight) wrong.push(`the page scrolls by ${stage!.scrollHeight - stage!.clientHeight} px with nothing under it`);
   if (starts < stage!.clientHeight - 0.5 || (!phone && starts > stage!.clientHeight + 0.5)) wrong.push(`the last flights begin at ${starts}, and the first screen ends at ${stage!.clientHeight}`);
   if (word && word.scrollWidth > word.clientWidth + 1) wrong.push('the route is cut');
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');

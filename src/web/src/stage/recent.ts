@@ -4,7 +4,7 @@ import { kindNameOf, shortDate } from '../viewModel.ts';
 import { live } from '../wire/select.ts';
 
 export interface RecentRow { id: string; route: string; names?: string; date: string; aircraft: string; figure: string; recorded: false; opens: boolean }
-/** `says`: why there is no row. An empty list would claim that there are no flights where the file can't be read. */
+/** `says`: why there is no row where the file can't be read. Without rows and words there is nothing under the page, so it does not scroll. */
 export interface Recent { rows: RecentRow[]; says: string | null }
 
 const SHOWN = 3;
@@ -12,7 +12,7 @@ export function recentOf(s: Snapshot, town: (code: string) => string | null): Re
   const all = live.recent(s);
   if (!all) return { rows: [], says: "wayPoint can't read the flight file." };
   return {
-    says: all.length ? null : 'No flights yet.',
+    says: null,
     rows: all.slice(0, SHOWN).map((r): RecentRow => {
       const names = [r.from, r.to].map((code) => (code ? town(code) : null)), opens = r.status === 'completed';
       return {
