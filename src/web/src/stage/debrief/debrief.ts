@@ -36,7 +36,7 @@ export interface Asked {
   unread: string | null;
   maps: Maps;
 }
-export interface DebriefQuestion { key: 'trouble' | 'report' | 'disconnect' | 'question' | 'rest' | 'unread'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
+export interface DebriefQuestion { key: 'trouble' | 'report' | 'disconnect' | 'question' | 'rest' | 'unread' | 'said'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
   told: Snapshot;
@@ -61,6 +61,8 @@ export interface DebriefTop {
   moves: { kind: 'run' | 'ask'; from: number; to: number; work: boolean; doneAt: null } | null;
   /** Where more than one stands at once: each with its own presses beside it. The more urgent first. */
   questions: DebriefQuestion[] | null;
+  /** The same rows also where only one stands, and the buttons beside them: for the moment after a countdown. */
+  rows: { questions: DebriefQuestion[]; buttons: StageButtons };
   /** What the pilot can still say of the asks that are open. */
   open: NonNullable<Left['ask']>[];
 }
@@ -150,7 +152,8 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   if (!lost && also) several.push({ key: 'rest', sentence: also, presses: toTracker ? [{ ...openTracker, kind: 'filled' }] : [] });
   if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [] });
   // A countdown has little time: its press stands beside its sentence, also where it is the only one.
-  const questions = several.length > (counts ? 0 : 1) ? several.map((q, i) => (i === several.length - 1 ? { ...q, sentence: under(q.sentence) } : q)) : null;
+  const each = several.map((q, i) => (i === several.length - 1 ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts ? 0 : 1) ? each : null;
+  const besideRows: StageButtons = each.length ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : questions ? null : wrong ? under(wrong) : now && under(now);
 
   const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
@@ -168,7 +171,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));
   const drawn = left.flatMap((x) => x.steps);
   return {
-    told, sentence, buttons: questions ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture: pictureOf(line, headOf(told), null), list, questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    told, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture: pictureOf(line, headOf(told), null), list, questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,
