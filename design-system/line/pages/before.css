@@ -14,6 +14,8 @@
   /* As high as a finger needs, and no more room than its line. A link that could stand right under another one has its whole height. */
   .wl-page-before__links { display: flex; flex: none; gap: var(--wl-space-3); margin-block: calc(var(--wl-space-3) * -1); white-space: nowrap; }
   .wl-page-before__set + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="after"] + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: var(--wl-space-6); }
+  /* With a link alone between them the two still need a little more. */
+  .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-1); }
   @media (max-width: 1160px) {
     .wl-page-before__under[data-beside], .wl-page-before__under + .wl-page-before__line { grid-column: 1 / -1; margin-top: 0; }
     .wl-page-before__under + .wl-page-before__line { margin-top: calc(var(--wl-space-3) * -1); }

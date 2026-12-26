@@ -126,6 +126,13 @@ test('one or two columns, an event over the name', () => {
   assert.equal(block({ event: 'Example Morning' }).find('section').firstElementChild!.textContent, 'Example Morning');
 });
 
+test('many words have the whole row in half a block of a narrow window, and nothing is left out for them', () => {
+  const few = block({ columns: 2 }), many = block({ columns: 2, word: 'thunderstorm with heavy rain' });
+  assert.deepEqual([few, many].map((b) => b.find('section').classList.contains('wl-weather-block--many')), [false, true]);
+  assert.equal(many.place.textContent, few.place.textContent!.replace('light rain', 'thunderstorm with heavy rain'));
+  assert.match(css, /\.wl-weather-block--many \.wl-weather-block__head \{ grid-column: 1 \/ -1; \}/);
+});
+
 test('what is forecast for the landing stands once, right under its time; not beside the report as it was sent', () => {
   const forecast = 'storms at times at landing', { place, find } = block({ forecast });
   assert.equal(find('.wl-weather-block__later').textContent, forecast);

@@ -74,3 +74,14 @@ test("the tablet: with the core gone an event's page can't be pressed", async ()
     assert.equal(presses.every((b) => b.disabled), true);
   } finally { p.end(); }
 });
+
+test("the tablet: on the page of the events, too, no event can be pressed while the core is gone", async () => {
+  for (const lost of [false, true]) {
+    const p = await openEvents(eventsViews.flight(), { lock: { here: 'device' }, lost });
+    try {
+      const names = p.page.all('.wl-page-events [data-press="evt.site"]') as unknown as HTMLButtonElement[];
+      assert.ok(names.length > 0);
+      assert.deepEqual([...new Set(names.map((b) => b.disabled))], [lost]);
+    } finally { p.end(); }
+  }
+});
