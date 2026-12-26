@@ -29,6 +29,7 @@
   { "says": "You are signed out of {airline}.", "reads": "You are signed out of vAMSYS." },
   { "says": "Change it in {airline}", "reads": "Change it in vAMSYS" },
   { "says": "This flight is booked in {airline} already.", "reads": "This flight is booked in vAMSYS already." },
+  { "says": "{from} to {to} is booked in {airline} already.", "reads": "{from} to {to} is booked in vAMSYS already." },
   { "says": "A flight is booked in {airline} already.", "reads": "A flight is booked in vAMSYS already." },
   { "says": "{planner}'s latest plan is {from} to {to}.", "reads": "SimBrief's latest plan is {from} to {to}." },
   "Make a new plan",
