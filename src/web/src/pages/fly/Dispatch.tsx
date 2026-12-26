@@ -11,7 +11,7 @@ import type { SmallStep } from '../../stage/step.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
-import { usePhone } from '../../ui/lib/phone.ts';
+import { useLowPhone, usePhone } from '../../ui/lib/phone.ts';
 import { Menu, type MenuItem } from '../../ui/overlay/Menu.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
 import { ReportContext } from '../../useReport.ts';
@@ -54,7 +54,7 @@ export interface Asks {
 }
 
 export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -106,8 +106,10 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const beside = phone && !many && halt.length > 0 && drawn[drawn.length - 1]?.key === 'link';
   const filledIn = asked.findIndex((q) => q.filled);
   const pressRows = step?.questions?.map((_, i) => drawnOf(asked[i], i === filledIn)) ?? [];
-  // With several questions it has a row of its own under them all, away from the press that clears one.
-  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost, phone), presses: pressRows[i] }));
+  // With several questions it has a row of its own under them all, away from the press that clears one. A low phone has no room for that row: there it
+  // stands at the other end of the first row that has one press alone, which is not the filled one.
+  const shared = low && halt.length > 0 ? pressRows.findIndex((r) => r.length === 1 && r[0].key !== 'filled') : -1;
+  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost, phone), presses: i === shared ? [...pressRows[i], ...halt] : pressRows[i], apart: i === shared }));
   const copy = async (name: string, text: string) => {
     // A clipboard that refuses, as on a phone in the home network, says nothing: "Copied" would be untrue.
     try { await navigator.clipboard.writeText(text); } catch { return; }
@@ -134,7 +136,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...halt], questions, press, steps, waits: !!under?.steps.some((s) => s.asks), activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(shared < 0 ? halt : [])], questions, press, steps, waits: !!under?.steps.some((s) => s.asks), activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

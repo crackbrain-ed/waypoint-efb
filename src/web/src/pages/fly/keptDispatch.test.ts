@@ -45,6 +45,16 @@ test('F14: on a phone it shares the row of a link, never that of a button, and w
     assert.deepEqual(beside(), stands, name);
     end();
   }
+  // A low phone has no room for that row: it stands at the other end of the row with one press alone.
+  media.low = true;
+  for (const [name, stands] of [['three', ['Leave it to me', 'Stop Dispatch']], ['failedTalks', ['Clear', 'Stop Dispatch']], ['failed', null], ['fill', ['Skip filing', 'Stop Dispatch']]] as const) {
+    const { end } = await openLine(dispatchViews[name]()[0]), row = stop()[0].closest('.wl-app-shell__presses');
+    assert.equal(stop().length, 1, name);
+    assert.deepEqual(beside(), stands, name);
+    if (row) assert.equal(row.getAttribute('data-apart'), 'true', name);
+    end();
+  }
+  media.low = false;
   const held = await openLine(load('starting-held-skipped'));
   assert.match(document.querySelector('.wl-app-shell__side')!.textContent!, /Start the apps anywayStop Dispatch$/);
   assert.equal(beside(), null, 'the only button keeps its row');
