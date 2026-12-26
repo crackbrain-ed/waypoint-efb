@@ -29,5 +29,16 @@
     .wl-value-grid:not(.wl-value-grid--two) .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(3n + 2):last-child { grid-column: 1 / -1; }
   }
   /* The steps give way before a value does. */
-  .wl-value-grid[data-close="true"] { --wl-value-grid-step: auto; --wl-value-grid-lead: auto; }
+  .wl-value-grid[data-close] { --wl-value-grid-step: auto; --wl-value-grid-lead: auto; }
+  /* Then the air between them, and then a column: no figure and no unit is cut beside a wide large value. */
+  @media not (max-width: 900px) {
+    .wl-value-grid:is([data-close="less"], [data-close="two"]) { column-gap: var(--wl-space-3); }
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) { grid-template-columns: auto repeat(2, auto); grid-auto-flow: row; }
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__item:nth-child(even):not(.wl-value-grid__under) { grid-column: 2; }
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__item:nth-child(odd):not(.wl-value-grid__lead, .wl-value-grid__under) { grid-column: 3; }
+  }
+  @media not (max-width: 1160px) {
+    .wl-value-grid:is([data-close="less"], [data-close="two"]) { column-gap: var(--wl-space-4); }
+  }
 }

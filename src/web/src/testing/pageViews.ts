@@ -10,7 +10,7 @@ import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
 import { beforeGets, beforeViews, FIRST, type BeforeView } from './beforeViews.ts';
-import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
+import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
@@ -127,7 +127,11 @@ const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>)
 const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
   ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d, 'airports/names': namesOf(airports) } }
   : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
-const debriefs = each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make()));
+const debriefs = {
+  ...each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make())),
+  // The program refuses the reading, and its words are the reason.
+  ...each(unreadViews, (make): Held => { const { told, unread } = make(); return { told, until: '.wl-sentence[data-tone="failed"]', answers: { 'flights/': { refuse: { error: { code: 'x', message: unread } }, status: 500 }, 'airports/names': namesOf(airports) } }; }),
+};
 
 /** The questions before the one of the view are gone through without an answer. */
 const first = ({ snapshot, view, catalogue, device, at, app }: FirstView): Held => {

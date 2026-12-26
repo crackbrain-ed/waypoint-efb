@@ -193,16 +193,18 @@ test('risk 5: a step has one filled button at most, and what waits for the pilot
   }
 });
 
-test('risk 6: the plan is found only once the core says that the pilot is back with it', () => {
-  const plan = (m: Built) => m.step?.steps.find((x) => x.name === 'Flight plan found')?.state;
+test('risk 6: the plan is checked only once the core says that the pilot is back with it', () => {
+  const plan = (m: Built) => m.step?.steps.find((x) => x.name === 'Check the flight plan')?.state;
   for (const [name, s] of [...views, ...steps.map((n): [string, Snapshot] => [n, at(n)])]) {
     const a = s.flight!.away;
     if (!a) continue;
     if (plan(built(s)) === 'done') assert.ok(a.step === 'back' && a.attached, name);
   }
-  assert.equal(plan(step('planWaits')), 'turn');
+  assert.equal(plan(step('planWaits')), 'work', 'wayPoint keeps looking, the pilot has nothing to do');
+  assert.equal(plan(step('planUnread')), 'unknown');
   assert.equal(plan(step('planChanged', { mine: 'a', theirs: 'b' })), 'turn');
-  assert.equal(plan(step('planGone', { theirs: 'b' })), 'failed');
+  assert.equal(plan(step('planGone', { theirs: 'b' })), 'turn');
+  assert.equal(step('cantTellAtc').step!.steps[0].state, 'unknown', 'nothing failed: it is not known');
   assert.equal(plan(step('back', { attached: true })), 'done');
   // Carried on without it: neither the sentence nor a step says that it is there.
   const without = step('back');
@@ -213,16 +215,16 @@ test('risk 6: the plan is found only once the core says that the pilot is back w
 test('the small steps are those of leaving and of coming back, and filing is one only where the core files', () => {
   const read = (m: Built) => m.step!.steps.map((x) => `${x.name}: ${x.state}`);
   assert.deepEqual(read(step('leaving')), ['Disconnect: work', 'Off VATSIM: toCome']);
-  assert.deepEqual(read(step('connecting')), ['Look who is online: done', 'Connect: work', 'Flight plan found: toCome']);
-  assert.deepEqual(read(step('filing')), ['Look who is online: done', 'Connect: done', 'File it again: work', 'Flight plan found: toCome']);
+  assert.deepEqual(read(step('connecting')), ['Look who is online: done', 'Connect: work', 'Check the flight plan: toCome']);
+  assert.deepEqual(read(step('filing')), ['Look who is online: done', 'Connect: done', 'File it again: work', 'Check the flight plan: toCome']);
   for (const n of steps) assert.equal(read(step(n)).some((x) => x.startsWith('File it again')), n === 'filing' || n === 'filingUnknown', n);
 });
 
-test('E5.13: connected as another flight, and what the client says, are a failed connect', () => {
+test('E5.13: connected as another flight is a failed connect, and what the client says is said once, over the pilot\'s turn', () => {
   const connect = (m: Built) => m.step!.steps.find((x) => x.name === 'Connect')!;
   assert.equal(connect(step('connectedAs', { observer: 'XAMPLE9' })).state, 'failed');
   const said = step('connectByHand', { line: 'Example line of the core.' });
-  assert.deepEqual([connect(said).state, connect(said).words, said.sentence!.second], ['failed', 'Example line of the core.', 'Example line of the core.']);
+  assert.deepEqual([connect(said).state, connect(said).words, said.sentence!.second], ['turn', undefined, 'Example line of the core.']);
   assert.equal(connect(step('connectByHand')).state, 'turn');
 });
 

@@ -20,7 +20,7 @@
   "Disconnect",
   "Look who is online",
   "Connect",
-  "Flight plan found",
+  "Check the flight plan",
   { "says": "{network} asks for their permission first.", "reads": "VATSIM asks for their permission first." },
   "wayPoint can't save this, so it did not disconnect.",
   "Tell {what} before you leave.",

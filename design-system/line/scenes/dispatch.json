@@ -1274,6 +1274,7 @@
    "tone": "working",
    "icon": "route-plane",
    "words": "Waiting for SimBrief.",
+   "second": "If no plan comes, wayPoint says so here.",
    "time": "0:13",
    "work": true
   },
@@ -2908,16 +2909,7 @@
      {
       "name": "Show that you are human",
       "state": "turn",
-      "words": "VATSIM asks for a security check. wayPoint goes on by itself after that.",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Do the security check",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -2929,15 +2921,7 @@
      {
       "name": "Show that you are human",
       "state": "turn",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Do the security check",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -4186,6 +4170,7 @@
    "tone": "working",
    "icon": "globe",
    "words": "Sent. wayPoint checks that VATSIM has it.",
+   "second": "If it does not show, wayPoint says so here.",
    "time": "0:12",
    "work": true
   },
@@ -6564,16 +6549,7 @@
      {
       "name": "Connect to the network",
       "state": "turn",
-      "words": "XAMPLE1 is already online, flown by someone else.",
-      "press": {
-       "press": "dis.connectAnyway",
-       "label": "Connect anyway",
-       "icon": "headset",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -6585,15 +6561,7 @@
      {
       "name": "Connect to the network",
       "state": "turn",
-      "press": {
-       "press": "dis.connectAnyway",
-       "label": "Connect anyway",
-       "icon": "headset",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -7722,16 +7690,7 @@
      {
       "name": "Generate in your browser",
       "state": "turn",
-      "words": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -7743,15 +7702,7 @@
      {
       "name": "Generate in your browser",
       "state": "turn",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -8255,17 +8206,9 @@
     "under": "plan",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "stopped",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -8275,17 +8218,9 @@
     "under": "plan",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "stopped",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -8781,17 +8716,9 @@
     "under": "plan",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "turn",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -8801,17 +8728,9 @@
     "under": "plan",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "turn",
-      "press": {
-       "press": "dis.read",
-       "label": "I've generated it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -9309,17 +9228,9 @@
     "under": "book",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "stopped",
-      "press": {
-       "press": "dis.read",
-       "label": "I've booked it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -9329,17 +9240,9 @@
     "under": "book",
     "steps": [
      {
-      "name": "The new plan isn't there yet",
+      "name": "Read the plan",
       "state": "stopped",
-      "press": {
-       "press": "dis.read",
-       "label": "I've booked it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -9961,16 +9864,7 @@
      {
       "name": "Book the flight",
       "state": "stopped",
-      "words": "You pressed I've booked it. wayPoint only looks for the booking.",
-      "press": {
-       "press": "dis.open",
-       "label": "Look at vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -9982,15 +9876,7 @@
      {
       "name": "Book the flight",
       "state": "stopped",
-      "press": {
-       "press": "dis.open",
-       "label": "Look at vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -11222,16 +11108,7 @@
      {
       "name": "Make the plan",
       "state": "stopped",
-      "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. wayPoint fills in its form with this flight.",
-      "press": {
-       "press": "dis.open",
-       "label": "Fill in SimBrief",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -11243,15 +11120,7 @@
      {
       "name": "Make the plan",
       "state": "stopped",
-      "press": {
-       "press": "dis.open",
-       "label": "Fill in SimBrief",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -16687,16 +16556,7 @@
      {
       "name": "Show that you are human",
       "state": "turn",
-      "words": "vAMSYS asks for a security check. wayPoint looks for the booking after that.",
-      "press": {
-       "press": "dis.open",
-       "label": "Do the security check",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -16708,15 +16568,7 @@
      {
       "name": "Show that you are human",
       "state": "turn",
-      "press": {
-       "press": "dis.open",
-       "label": "Do the security check",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -22189,16 +22041,7 @@
      {
       "name": "Book the flight",
       "state": "stopped",
-      "words": "vAMSYS's page is closed. Press Open vAMSYS again to go on.",
-      "press": {
-       "press": "dis.open",
-       "label": "Open vAMSYS again",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -22210,15 +22053,7 @@
      {
       "name": "Book the flight",
       "state": "stopped",
-      "press": {
-       "press": "dis.open",
-       "label": "Open vAMSYS again",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -22831,6 +22666,2690 @@
    "modes": {}
   }
  },
+ "refresh": {
+  "act": "act.tracker",
+  "steps": {
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "route": 1,
+  "title": "Starting",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "Refresh Pegasus, your booking is ready.",
+   "second": "In Pegasus press refresh, so your booking shows. wayPoint can't see it: press Done.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Starting",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "check",
+    "label": "Done",
+    "press": "dis.done",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
+  "lists": {
+   "dis.step": {
+    "title": "Starting",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Book",
+      "text": "done"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "done"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "your turn"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The flight opens, at the stand."
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     }
+    ]
+   },
+   "book": {
+    "title": "Book",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XAMPLE1"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "10:03Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "2 of 3 match",
+      "tag": "plan"
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "charts": true,
+    "ofp": "#"
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Running",
+      "app": {
+       "icon": "pegasus",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "Plan read",
+      "app": {
+       "icon": "simbrief",
+       "state": "lit"
+      }
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:08Z",
+     "state": "ahead"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:20Z",
+     "state": "ahead"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:47Z",
+     "state": "ahead"
+    }
+   ],
+   "start": -11.4,
+   "own": "start",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": -4,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -4,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -4,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -9,
+    "to": 1.4,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Start and Off blocks"
+  ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ]
+  },
+  "around": {
+   "time": "35 min",
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "16",
+       "muted": "plan"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Cruise",
+        "text": "Tailwind, 18 kt on average."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "On the route",
+        "text": "Severe turbulence near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Arrival",
+        "text": "XEXB: thunderstorms at times 10 to 12Z, rain and gusts. Landing 10:43Z."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Fuel",
+        "text": "Landing fuel 3,400 kg. Alternate XEXC."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Brief read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+       }
+      ],
+      "ofp": "#"
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34",
+       "muted": "plan"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:43",
+       "word": "local"
+      },
+      "zulu": "10:43Z",
+      "note": "landing, day",
+      "said": "Local 08:43, 10:43 Zulu, landing, day"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "startThere": {
+  "act": "act.tracker",
+  "steps": {
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "route": 1,
+  "title": "At the stand",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "Start the flight in Pegasus.",
+   "second": "In Pegasus press Next, then Start Flight. wayPoint will see it.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "wire": "std.off",
+   "label": "Off blocks in",
+   "figure": "2",
+   "unit": "min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "std.pax",
+    "label": "On board",
+    "icon": "passengers",
+    "figure": "Called",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.fuel",
+    "label": "Fuel",
+    "icon": "fuel-truck",
+    "figure": "Called",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.cargo",
+    "label": "Cargo",
+    "icon": "briefcase",
+    "figure": "Called",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.rwy",
+    "label": "Runway",
+    "tag": {
+     "wire": "std.rwy",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "16",
+    "unit": "wind 9 kt from the right",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "check",
+    "label": "Done",
+    "press": "dis.done",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
+  "lists": {
+   "std.off": {
+    "title": "At the stand",
+    "rows": [
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "3 of 3 match",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
+   },
+   "std.pax": {
+    "title": "On board",
+    "rows": [
+     {
+      "wire": "std.pax",
+      "label": "State",
+      "text": "Called"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "GSX"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "As the ground handling counts it."
+     }
+    ]
+   },
+   "std.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "std.fuel",
+      "label": "State",
+      "text": "Called"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "GSX"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "As the ground handling counts it."
+     }
+    ]
+   },
+   "std.cargo": {
+    "title": "Cargo",
+    "rows": [
+     {
+      "wire": "std.cargo",
+      "label": "State",
+      "text": "Called"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "GSX"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "A percentage: nothing gives the weight."
+     }
+    ]
+   },
+   "std.rwy": {
+    "title": "Runway",
+    "rows": [
+     {
+      "wire": "more.wind.nose",
+      "label": "Wind against the runway",
+      "text": "9 kt from the right"
+     },
+     {
+      "wire": "more.source",
+      "label": "Runway read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the runway is read",
+      "text": "The plan's runway: no ATIS says which is in use."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "air.toc",
+      "label": "Distance",
+      "text": "63 nm"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "air.tod",
+      "label": "Distance",
+      "text": "121 nm"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Distance",
+      "text": "198 nm"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     }
+    ]
+   },
+   "book": {
+    "title": "Book",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Callsign",
+      "text": "XMP123"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "10:03Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "done"
+     },
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "3 of 3 match",
+      "tag": "plan"
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "charts": true,
+    "ofp": "#"
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "MSFS 2024",
+      "text": "Running",
+      "app": {
+       "icon": "msfs2024",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Running",
+      "app": {
+       "icon": "pegasus",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "Plan read",
+      "app": {
+       "icon": "simbrief",
+       "state": "lit"
+      }
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:08Z",
+     "state": "ahead"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:20Z",
+     "state": "ahead"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:47Z",
+     "state": "ahead"
+    }
+   ],
+   "start": -11.4,
+   "own": "start",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": -0.7,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -0.7,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -0.7,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -5.2,
+    "to": 1.7999999999999998,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "list": [
+   "The aircraft is between Start and Off blocks"
+  ],
+  "around": {
+   "time": "35 min",
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": null,
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "250° 9 kt",
+       "wind": {
+        "toDeg": 70,
+        "kt": 9,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": null
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "the sim, at your aircraft"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Read",
+        "text": "10:00Z, just now"
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Departure",
+        "text": "Light wind, good visibility."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Cruise",
+        "text": "Tailwind, 18 kt on average."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "On the route",
+        "text": "Severe turbulence near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Arrival",
+        "text": "XEXB: thunderstorms at times 10 to 12Z, rain and gusts. Landing 10:43Z."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Fuel",
+        "text": "Landing fuel 3,400 kg. Alternate XEXC."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Brief read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 250°, 9 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "6 °C"
+       }
+      ],
+      "ofp": "#"
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34",
+       "muted": "plan"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:43",
+       "word": "local"
+      },
+      "zulu": "10:43Z",
+      "note": "landing, day",
+      "said": "Local 08:43, 10:43 Zulu, landing, day"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "bookSent": {
+  "act": "act.book",
+  "steps": {
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Open vAMSYS",
+      "state": "done"
+     },
+     {
+      "name": "Find the flight",
+      "state": "done"
+     },
+     {
+      "name": "Open the form",
+      "state": "done"
+     },
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "done"
+     },
+     {
+      "name": "Network and time",
+      "state": "done"
+     },
+     {
+      "name": "Check the form",
+      "state": "done"
+     },
+     {
+      "name": "Booked in vAMSYS",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "all": true
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "done"
+     },
+     {
+      "name": "Network and time",
+      "state": "done"
+     },
+     {
+      "name": "Check the form",
+      "state": "done"
+     },
+     {
+      "name": "Booked in vAMSYS",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "before": "3 done",
+    "all": true
+   }
+  },
+  "moves": {
+   "kind": "run",
+   "from": -11.4,
+   "to": -10,
+   "doneAt": null,
+   "work": true
+  },
+  "title": "Booking",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "unknown",
+   "text": "VATSIM?",
+   "work": true
+  },
+  "sentence": {
+   "tone": "working",
+   "icon": "ticket",
+   "words": "wayPoint books XEXA to XEXB in vAMSYS.",
+   "second": "If no booking shows within a minute, wayPoint says so here. Pegasus flies your oldest open booking first.",
+   "time": "0:09",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Booking",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip booking",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Booking",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Book",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "File",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Connect",
+      "text": "to come"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "book": {
+    "title": "Book",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "at work"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
+     }
+    ]
+   },
+   "file": {
+    "title": "File",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "vPilot",
+      "text": "Running",
+      "app": {
+       "icon": "vpilot",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Running",
+      "app": {
+       "icon": "pegasus",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     }
+    ]
+   },
+   "connect": {
+    "title": "Connect",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "working",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "own": "book",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": -11.4,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
  "otherFlight": {
   "act": "act.tracker",
   "steps": {
@@ -22840,18 +25359,7 @@
      {
       "name": "Prepare the tracker",
       "state": "stopped",
-      "words": "Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.",
-      "press": {
-       "press": "dis.done",
-       "label": "Done",
-       "icon": "check",
-       "args": {
-        "flight": "example",
-        "ask": "refreshPegasus"
-       },
-       "disabled": false,
-       "again": true
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -22863,17 +25371,7 @@
      {
       "name": "Prepare the tracker",
       "state": "stopped",
-      "press": {
-       "press": "dis.done",
-       "label": "Done",
-       "icon": "check",
-       "args": {
-        "flight": "example",
-        "ask": "refreshPegasus"
-       },
-       "disabled": false,
-       "again": true
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -22972,6 +25470,13 @@
   "buttons": [
    {
     "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
     "icon": "check",
     "label": "Done",
     "press": "dis.done",
@@ -23793,6 +26298,914 @@
      "when": "until 31 Jan"
     },
     "to": null
+   },
+   "modes": {}
+  }
+ },
+ "planDiffers": {
+  "steps": {
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
+  },
+  "moves": null,
+  "route": 1,
+  "title": "Planning",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXD",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "mismatch",
+   "words": "Plan goes to XEXD. You typed XEXB.",
+   "second": "Use the plan's airport makes this flight XEXA to XEXD. Open SimBrief takes you back to plan XEXA to XEXB.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Planning",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "tag": {
+     "wire": "dis.dep",
+     "text": "plan",
+     "muted": false
+    },
+    "figure": "10:03",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "Offline",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "route-plane",
+    "label": "Use the plan's airport",
+    "press": "dis.useAirports",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#"
+   }
+  ],
+  "menu": [
+   {
+    "text": "Route in Navigraph Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   }
+  ],
+  "lists": {
+   "dis.step": {
+    "title": "Planning",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.over",
+      "label": "The plan in SimBrief, made 10:00Z",
+      "text": "XEXD"
+     },
+     {
+      "wire": "dis.over",
+      "label": "You typed at Start, 10:00Z",
+      "text": "XEXB"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the plan from SimBrief, read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Before the plan",
+      "text": "11:00Z, your choice on Fly"
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "Nothing is filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to runway 16"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     }
+    ]
+   },
+   "tod": {
+    "title": "Top of descent",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:28Z"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Way",
+      "text": "to the stand"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "your turn"
+     },
+     {
+      "wire": "dis.over",
+      "label": "The plan in SimBrief, made 10:00Z",
+      "text": "XEXD"
+     },
+     {
+      "wire": "dis.over",
+      "label": "You typed at Start, 10:00Z",
+      "text": "XEXB"
+     },
+     {
+      "wire": "more.planRead",
+      "label": "From your flight plan",
+      "text": "read 10:00Z",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Flight time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.pax",
+      "label": "Passengers",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "0 of 2 match. plan to XEXD, you typed XEXB",
+      "tag": "plan"
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "charts": true
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "Plan read",
+      "app": {
+       "icon": "simbrief",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "Your apps start."
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": null,
+     "time": null,
+     "state": "turn",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiOut",
+     "at": 0.5,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": "to runway 16",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "to",
+     "at": 1,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:08Z",
+     "state": "ahead"
+    },
+    {
+     "id": "toc",
+     "at": 4.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:20Z",
+     "state": "ahead"
+    },
+    {
+     "id": "tod",
+     "at": 8.2,
+     "icon": "stage-descent",
+     "label": "Top of descent",
+     "above": true,
+     "note": null,
+     "time": "10:28Z",
+     "state": "ahead"
+    },
+    {
+     "id": "ld",
+     "at": 11.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": null,
+     "time": "10:43Z",
+     "state": "ahead"
+    },
+    {
+     "id": "taxiIn",
+     "at": 12.05,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": "to the stand",
+     "time": null,
+     "state": "ahead"
+    },
+    {
+     "id": "on",
+     "at": 12.6,
+     "icon": "stand",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:47Z",
+     "state": "ahead"
+    }
+   ],
+   "start": -10,
+   "own": "plan",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2.3877551020408165,
+     0.3469387755102041
+    ],
+    [
+     4.4,
+     1
+    ],
+    [
+     6.511111111111111,
+     1
+    ],
+    [
+     7.739393939393938,
+     1
+    ],
+    [
+     8.2,
+     1
+    ],
+    [
+     9.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     10.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.6,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -10,
+     "to": -8,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -8,
+     "to": 12.6,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -8,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -10.35,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXD as one line",
+  "list": [
+   "The aircraft is between Plan and Start"
+  ],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Counts for Example Summer Tour only on VATSIM",
+     "against": true,
+     "links": []
+    }
+   ]
+  },
+  "around": {
+   "time": "35 min",
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "16",
+       "muted": "plan"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "On the route",
+        "text": "Severe turbulence near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Brief",
+        "text": "There is no forecast for XEXD."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Fuel",
+        "text": "Landing fuel 3,400 kg. Alternate XEXC."
+       },
+       {
+        "wire": "wx.brief",
+        "label": "Brief read from",
+        "text": "Plan 10:00Z · real-world warnings 10:00Z"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXD",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [
+      {
+       "key": "arr.runway",
+       "wire": "foot.rwy",
+       "icon": "runway",
+       "label": "Runway",
+       "text": "34",
+       "muted": "plan"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXD",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:43Z",
+      "note": "landing, day",
+      "said": "10:43 Zulu, landing, day"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    }
    },
    "modes": {}
   }
@@ -26316,15 +29729,7 @@
      {
       "name": "Check the filing",
       "state": "turn",
-      "press": {
-       "press": "dis.filingRead",
-       "label": "Check again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -26336,15 +29741,7 @@
      {
       "name": "Check the filing",
       "state": "turn",
-      "press": {
-       "press": "dis.filingRead",
-       "label": "Check again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -27568,7 +30965,7 @@
     "under": "start",
     "steps": [
      {
-      "name": "Load the XTWN at XEXA",
+      "name": "Load the aircraft",
       "state": "turn"
      }
     ],
@@ -27579,7 +30976,7 @@
     "under": "start",
     "steps": [
      {
-      "name": "Load the XTWN at XEXA",
+      "name": "Load the aircraft",
       "state": "turn"
      }
     ],
@@ -27627,46 +31024,12 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
-   "words": "Load the XTWN at XEXA.",
-   "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
+   "icon": "mismatch",
+   "words": "Your aircraft is 148 nm from XEXA. The plan starts there.",
+   "second": "Load the XTWN at XEXA in the World Map. wayPoint sees it as soon as the flight loads.",
    "tag": "Your turn",
    "work": true
   },
-  "questions": [
-   {
-    "key": "loadAtOrigin",
-    "sentence": {
-     "tone": "turn",
-     "icon": "hand",
-     "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick XEXA, a gate and the XTWN, then Fly. wayPoint will see it.",
-     "tag": "Your turn",
-     "work": true
-    },
-    "presses": [
-     {
-      "kind": "link",
-      "icon": "skipped",
-      "label": "Not this time",
-      "press": "dis.skip",
-      "disabled": false
-     }
-    ]
-   },
-   {
-    "key": "differs",
-    "sentence": {
-     "tone": "turn",
-     "icon": "mismatch",
-     "words": "Your aircraft is 148 nm from XEXA. The plan starts there.",
-     "second": "Load the XTWN at XEXA in the World Map. wayPoint sees it as soon as the flight loads.",
-     "tag": "Your turn",
-     "work": true
-    },
-    "presses": []
-   }
-  ],
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -27711,7 +31074,15 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
    "kind": "link",
    "icon": "x",
@@ -32210,47 +35581,6 @@
    "ends": true,
    "work": true
   },
-  "questions": [
-   {
-    "key": "connect",
-    "sentence": {
-     "tone": "turn",
-     "icon": "hand",
-     "words": "Paste the callsign and the type in vPilot, then press Connect.",
-     "second": "wayPoint will see it.",
-     "tag": "Your turn",
-     "ends": true,
-     "work": true
-    },
-    "presses": [
-     {
-      "kind": "quiet",
-      "opens": false,
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy"
-     },
-     {
-      "kind": "link",
-      "icon": "skipped",
-      "label": "Not this time",
-      "press": "dis.skip",
-      "disabled": false
-     }
-    ]
-   },
-   {
-    "key": "stage",
-    "sentence": {
-     "tone": "caution",
-     "icon": "headset",
-     "words": "VATSIM connection lost.",
-     "second": "Check vPilot and connect again.",
-     "work": true
-    },
-    "presses": []
-   }
-  ],
   "lead": {
    "wire": "std.off",
    "label": "Off blocks in",
@@ -32308,7 +35638,22 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "atc": null,
   "next": null,
   "calls": false,
@@ -35658,16 +39003,7 @@
      {
       "name": "Sign in",
       "state": "turn",
-      "words": "You are not signed in to vAMSYS. wayPoint goes on by itself after that.",
-      "press": {
-       "press": "dis.open",
-       "label": "Sign in to vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -35679,15 +39015,7 @@
      {
       "name": "Sign in",
       "state": "turn",
-      "press": {
-       "press": "dis.open",
-       "label": "Sign in to vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -36309,17 +39637,9 @@
     "under": "book",
     "steps": [
      {
-      "name": "Book your flight in vAMSYS",
+      "name": "Book the flight",
       "state": "turn",
-      "press": {
-       "press": "dis.read",
-       "label": "I've booked it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,
@@ -36329,17 +39649,9 @@
     "under": "book",
     "steps": [
      {
-      "name": "Book your flight in vAMSYS",
+      "name": "Book the flight",
       "state": "turn",
-      "press": {
-       "press": "dis.read",
-       "label": "I've booked it",
-       "icon": "check",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
+      "asks": true
      }
     ],
     "work": false,

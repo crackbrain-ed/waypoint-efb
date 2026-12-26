@@ -63,15 +63,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -848,15 +840,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -3874,11 +3858,11 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "turn"
+      "name": "Check the flight plan",
+      "state": "work"
      }
     ],
-    "work": false,
+    "work": true,
     "all": true
    },
    "phone": {
@@ -3893,15 +3877,21 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "turn"
+      "name": "Check the flight plan",
+      "state": "work"
      }
     ],
-    "work": false,
+    "work": true,
     "all": true
    }
   },
-  "moves": null,
+  "moves": {
+   "kind": "ask",
+   "from": 6.310402129717301,
+   "to": 6.310402129717301,
+   "doneAt": null,
+   "work": true
+  },
   "title": "Cruise",
   "places": [
    {

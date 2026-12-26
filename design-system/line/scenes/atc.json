@@ -126,13 +126,6 @@
   ],
   "buttons": [
    {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   },
-   {
     "kind": "link",
     "label": "Clear",
     "press": "atc.clear",

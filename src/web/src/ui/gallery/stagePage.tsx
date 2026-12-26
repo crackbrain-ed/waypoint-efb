@@ -77,18 +77,18 @@ export interface Drawn {
 }
 
 type StepOf = StepsUnderProps['steps'][number];
-type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: (Omit<StepOf, 'press'> & { press?: { press: string; label: string; icon?: string | null; disabled: boolean } })[] };
+type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: (Omit<StepOf, 'press'> & { /** Its press stands over the line. */ asks?: true })[] };
 const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 const appWords: typeof stepWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
 const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
 function hung(under: UnderStop | null | undefined, act?: string): LineProps['steps'] {
   if (!under) return null;
   const { all, steps, ...rest } = under;
-  return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ press, ...s }) => ({ ...s, ...(press && { press: { id: press.press, label: press.label, icon: press.icon ?? undefined, disabled: press.disabled, run: () => {} } }) })), ...(all && { onAll: () => {} }) };
+  return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ asks: _, ...s }) => s), ...(all && { onAll: () => {} }) };
 }
 
-/** The word after a look for a booking: on a phone it shares the row of the filled button. */
-const isAnswer = (b: { press: string } | undefined): boolean => b?.press === 'dis.notBooked';
+/** The word after a look for a booking, and that it is done at the tracker: on a phone it shares the row of the filled button. */
+const isAnswer = (b: { press: string } | undefined): boolean => b?.press === 'dis.notBooked' || b?.press === 'dis.done';
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
 function paired<B extends { press: string }>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
   const two = all.filter(opens), at = all.findIndex(opens);
@@ -145,7 +145,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           next: next && <Value wire="atc.next" next={next} />,
           actions: (buttons.length > 0 || (stop && within < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && within < 0 ? pressed(stop) : undefined, phone && !questions),
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.press)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
+          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.asks)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
@@ -199,6 +199,22 @@ function stepsMove(): string[] {
   return [];
 }
 
+/** No figure and no unit of the values at the top is cut, however long it is, and none reaches into the next. */
+export function valuesCut(grid = document.querySelector('.wl-value-grid')): string[] {
+  const right = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; };
+  return [...grid?.querySelectorAll<HTMLElement>('.wl-value, .wl-lead-value:not(:has(.wl-lead-value__word))') ?? []].flatMap((value) => {
+    const last = value.querySelector('[class$="__figure"]')?.lastElementChild, place = value.closest('li')!.getBoundingClientRect().right;
+    const ends = [...value.querySelectorAll<HTMLElement>('[class$="__unit"], [class$="__word"], [class$="__sign"]')].some((e) => getComputedStyle(e).overflow !== 'visible' && right(e) > e.getBoundingClientRect().right + 0.5);
+    return ends || (last && last.getBoundingClientRect().right > place + 1) ? [`the value "${value.textContent!.trim()}" is cut`] : [];
+  });
+}
+/** What can be pressed for the stage stands once, and one button at most is filled. What opens a list is its own. */
+function pressedOnce(): string[] {
+  const all = [...document.querySelectorAll<HTMLElement>('.wl-app-shell__top [data-press], .wl-app-shell__said [data-press], .wl-app-shell__ask [data-press], .wl-line__steps [data-press]')].filter((b) => !/^(more|steps|net)\.|^dis\.(ways|values)$/.test(b.dataset.press!) || b.dataset.press === 'more.cancel').filter((b) => b.checkVisibility());
+  const names = all.map((b) => `${b.dataset.press} "${b.textContent!.trim()}"`), filled = all.filter((b) => b.matches('.wl-button--filled'));
+  return [...new Set(names.filter((n, i) => names.indexOf(n) !== i))].map((n) => `${n} stands twice`).concat(filled.length > 1 ? [`${filled.length} filled buttons`] : []);
+}
+
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
@@ -212,7 +228,7 @@ export function checkStage(): string[] {
   const values = tops('.wl-app-shell__values')[0], said = tops('.wl-app-shell__said')[0], figure = tops('.wl-lead-value')[0];
   if (values && said && figure && said.top - Math.max(values.bottom, figure.bottom) < 12) wrong.push('the sentence stands tight under the values');
   if (document.querySelector('.wl-app-shell__foot') && !document.querySelector('.wl-weather-block')) wrong.push('a foot without content takes room');
-  wrong.push(...footApart(), ...readable(), ...arrowsSeen());
+  wrong.push(...valuesCut(), ...pressedOnce(), ...footApart(), ...readable(), ...arrowsSeen());
   for (const word of document.querySelectorAll('.wl-digits__word')) if (parseFloat(getComputedStyle(word).fontSize) > 14) wrong.push('"about" is as large as the time');
   return wrong;
 }

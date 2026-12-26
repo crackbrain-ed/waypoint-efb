@@ -32,8 +32,8 @@ interface Open { panel: Panel | 'steps'; of: string }
 /** A question with its presses: the only one, or one of several that stand at once. */
 type Asked = Omit<StageQuestion, 'sentence'> & { text: string; link: StageButton | null };
 const ONE = 'one';
-/** On a phone the word after a look shares the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
-const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && q.quiet?.press === 'dis.notBooked';
+/** On a phone the word after a look, and Done beside the way to the tracker, share the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
+const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && (q.quiet?.press === 'dis.notBooked' || q.quiet?.press === 'dis.done');
 
 export interface Asks {
   /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */
@@ -45,6 +45,8 @@ export interface Asks {
   questions: Bands['asks'];
   press: (kind: Kind, button: StageButton) => ReactNode;
   steps: LineProps['steps'];
+  /** A step waits for a press of the pilot. */
+  waits: boolean;
   activity: LineProps['activity'];
   /** Under the list of a stop. */
   underList: (list: StageList) => ReactNode;
@@ -113,7 +115,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     toast({ title: `${name} copied`, body: text });
   };
 
-  const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, app: _, said: __, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
+  const rows = (steps: readonly SmallStep[]) => steps.map(({ asks: _, app: __, said: ___, ...s }) => s);
   const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
     ...under, words: wordsOf(step!.act), steps: rows(under.steps),
@@ -133,7 +135,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, waits: !!under?.steps.some((s) => s.asks), activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

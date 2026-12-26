@@ -4541,7 +4541,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -4560,7 +4560,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -5739,7 +5739,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -5758,7 +5758,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -6897,7 +6897,7 @@
       "state": "failed"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -6916,7 +6916,7 @@
       "state": "failed"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -8049,7 +8049,7 @@
       "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -8068,7 +8068,7 @@
       "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -9192,14 +9192,14 @@
     "steps": [
      {
       "name": "Look who is online",
-      "state": "failed"
+      "state": "unknown"
      },
      {
       "name": "Connect",
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -9211,14 +9211,14 @@
     "steps": [
      {
       "name": "Look who is online",
-      "state": "failed"
+      "state": "unknown"
      },
      {
       "name": "Connect",
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -10351,7 +10351,7 @@
       "state": "work"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -10370,7 +10370,7 @@
       "state": "work"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -11546,11 +11546,10 @@
      },
      {
       "name": "Connect",
-      "state": "failed",
-      "words": "vPilot says it is already connected: look in vPilot."
+      "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -11566,10 +11565,10 @@
      },
      {
       "name": "Connect",
-      "state": "failed"
+      "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -12703,7 +12702,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "work"
      }
     ],
@@ -12722,7 +12721,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "work"
      }
     ],
@@ -13894,7 +13893,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "turn"
      }
     ],
@@ -13913,7 +13912,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "turn"
      }
     ],
@@ -15096,8 +15095,8 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "failed"
+      "name": "Check the flight plan",
+      "state": "turn"
      }
     ],
     "work": false,
@@ -15115,8 +15114,8 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "failed"
+      "name": "Check the flight plan",
+      "state": "turn"
      }
     ],
     "work": false,
@@ -16308,7 +16307,7 @@
       "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -16331,7 +16330,7 @@
       "state": "turn"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -17517,7 +17516,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "done"
      }
     ],
@@ -17540,7 +17539,7 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "done"
      }
     ],
@@ -18706,11 +18705,11 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "turn"
+      "name": "Check the flight plan",
+      "state": "work"
      }
     ],
-    "work": false,
+    "work": true,
     "all": true
    },
    "phone": {
@@ -18725,15 +18724,21 @@
       "state": "done"
      },
      {
-      "name": "Flight plan found",
-      "state": "turn"
+      "name": "Check the flight plan",
+      "state": "work"
      }
     ],
-    "work": false,
+    "work": true,
     "all": true
    }
   },
-  "moves": null,
+  "moves": {
+   "kind": "ask",
+   "from": 6.310402129717301,
+   "to": 6.310402129717301,
+   "doneAt": null,
+   "work": true
+  },
   "title": "Cruise",
   "places": [
    {
@@ -20873,7 +20878,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -20892,7 +20897,7 @@
       "state": "toCome"
      },
      {
-      "name": "Flight plan found",
+      "name": "Check the flight plan",
       "state": "toCome"
      }
     ],
@@ -22827,11 +22832,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
-   "away": {
-    "at": 8.2,
-    "label": "be back here",
-    "soon": false
-   },
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -22901,7 +22902,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",
@@ -23989,11 +23989,7 @@
      "label": "Wind at the top of descent, plan: 18 kt from behind"
     }
    ],
-   "away": {
-    "at": 8.2,
-    "label": "be back here",
-    "soon": false
-   },
+   "away": null,
    "stretches": [
     {
      "from": 0,
@@ -24063,7 +24059,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
-   "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next point XAAAC, 2 nm",
    "Wind at the aircraft: 30 kt from behind",

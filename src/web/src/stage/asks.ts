@@ -118,10 +118,10 @@ const own = (c: AskCase, leave?: string): AskPresses => {
   const { s, ask } = c, says = ask.canDone || unseen(ask) ? done(c) : null, rest = ask.inRest && live.starting(s)?.canRest ? press(c, 'dis.startRest', 'Start the rest', 'refresh') : null;
   return c.works ? { ways: [skip(c, leave)] } : { filled: says ?? rest, ways: [says && rest, skip(c, leave)] };
 };
-/** At the tracker: its window may be hidden, and only the pilot opens it. */
+/** At the tracker: its window may be hidden, and only the pilot opens it. The way there comes first, the pilot's word that it is done beside it. */
 const atTracker = (c: AskCase): AskPresses => {
-  const { ask } = c, open = ask.open || ask.amber ? press(c, 'fly.openTracker', ask.open ?? say('Open {tracker}'), 'external') : null, says = ask.canDone || unseen(ask) ? done(c) : null;
-  return c.works ? { ways: [skip(c)] } : { filled: open ?? says, ways: [open && says, skip(c)] };
+  const { ask } = c, open = press(c, 'fly.openTracker', ask.open ?? say('Open {tracker}'), 'external'), says = ask.canDone || unseen(ask) ? done(c) : null;
+  return c.works ? { ways: [skip(c)] } : { filled: open, ways: [says, skip(c)] };
 };
 const startRest = (c: AskCase): AskPresses => {
   const run = live.starting(c.s), many = (run?.missing.length ?? 0) > 1, runs = done(c, many ? 'They run already' : 'It runs already');

@@ -4,6 +4,7 @@ import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
 import { Value } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
+import { valuesCut } from '../stagePage.tsx';
 import { Top } from '../Top.tsx';
 
 const press = { press: 'example', onPress: () => {} }, more = { press: 'example.more', open: false, onPress: () => {} };
@@ -57,6 +58,28 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
   wait: { grid: <ValueGrid lead={<LeadValue wire="x.step" word figure="Planning" />}>{before}</ValueGrid>, say: <Sentence tone="working" icon="route-plane" time="14 s">The plan is being made.</Sentence> },
   // The widest cruise: a wrong setting beside the level, the Mach number, a landing that is an estimate, and each opens its list.
   wide: { grid: <ValueGrid lead={toGo}><Value wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="FL250" under={{ text: 'plan FL250 here' }} more={more} />{listed.slice(1)}{landingListed}</ValueGrid>, say: turbulence, side: away },
+  // The longest that stand together: a frequency to call as the large one, with what the way back needs, and the climb with its rate.
+  call: {
+    grid: (
+      <ValueGrid lead={<LeadValue wire="x.call" label="Call on" figure="126.705" more={more} />}>
+        <Value wire="x.tod" label="Top of descent" figure="about 10:28" unit="Z" /><Value wire="x.next" label="Next ATC in" figure="about 129" unit="min" more={more} />
+        <Value wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="FL250" under={{ text: 'plan FL250 here' }} more={more} />
+        <Value wire="x.ias" label="IAS" figure="280" unit="kt, M .74" more={more} /><Value wire="x.away" label="Away for" figure="10:03" /><Value wire="x.wind" label="Wind" figure="130" unit="kt" toDeg={0} more={more} />
+      </ValueGrid>
+    ),
+    say: <Sentence tone="turn" icon="headset" tag="Your turn">Agree your return with Example Control first.</Sentence>, side: away,
+  },
+  rate: {
+    grid: (
+      <ValueGrid lead={<LeadValue wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="14,833" unit="ft" under={{ text: 'plan 12,795 ft here' }} more={more} />}>
+        <Value wire="x.ias" label="IAS" figure="288" unit="kt, M .70" more={more} /><Value wire="x.gs" label="Ground speed" figure="1,360" unit="kt" more={more} /><Value wire="x.wind" label="Wind" figure="128" unit="kt" toDeg={0} more={more} />
+        <Value wire="x.vs" label="Climbing" figure="12,000" unit="ft/min" more={more} /><Value wire="x.fuel" label="Fuel, plan" figure="115,900" unit="kg" more={more} />{landingListed}
+      </ValueGrid>
+    ),
+    say: <Sentence tone="caution" icon="gauge">Set standard. You passed 10,000 ft on QNH.</Sentence>, side: away,
+  },
+  // Few, beside a large one with a long unit.
+  few: { grid: <ValueGrid lead={<LeadValue wire="x.land" label="Landing" tag={{ text: 'good' }} figure="1.21" unit="G, 150 ft/min" more={more} />}><Value wire="x.air" label="In the air" figure="0:36" unit="h" under={{ text: '1 min over plan', whole: true }} more={more} /><Value wire="x.block" label="Block time" figure="0:44" unit="h" under={{ text: '12 min under plan', whole: true }} more={more} /><Value wire="x.report" label="Report" figure="Marked as sent" more={more} /></ValueGrid>, say: <Sentence>One finding.</Sentence>, side: away },
   ready: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB" />}>{before[0]}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
   longword: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB by way of XEXC and XEXD" />}>{before}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
   plain: { grid: <ValueGrid>{[level, ias, gs, wind, fuel, landing]}</ValueGrid>, say: <Sentence>No large value.</Sentence> },
@@ -83,9 +106,9 @@ function lineOf(item: Element): number {
 
 /** Values side by side stand on one line, beside two rows the large one begins with the first; nothing covers anything. */
 export function check(view = 'cruise'): string[] {
-  const wrong: string[] = [], grid = document.querySelector('.wl-value-grid')!, items = [...grid.children].filter((c) => !c.matches('.wl-value-grid__under'));
+  const wrong: string[] = valuesCut(), grid = document.querySelector('.wl-value-grid')!, items = [...grid.children].filter((c) => !c.matches('.wl-value-grid__under'));
   const lead = grid.querySelector('.wl-value-grid__lead'), small = items.filter((i) => i !== lead).map(lineOf), narrow = innerWidth <= 900;
-  const perRow = lead || narrow ? 3 : 4, rows = Array.from({ length: Math.ceil(small.length / perRow) }, (_, i) => small.slice(i * perRow, (i + 1) * perRow));
+  const perRow = (grid as HTMLElement).dataset.close === 'two' && !narrow ? 2 : lead || narrow ? 3 : 4, rows = Array.from({ length: Math.ceil(small.length / perRow) }, (_, i) => small.slice(i * perRow, (i + 1) * perRow));
   if (lead && !narrow && rows.length < 2) rows[0]?.push(lineOf(lead));
   const [large, first] = [lead, items.find((i) => i !== lead)].map((i) => i?.querySelector('[class$="__name"]')?.getBoundingClientRect().top);
   if (!narrow && rows.length > 1 && large !== undefined && first !== undefined && Math.abs(large - first) > 1) wrong.push(`the large value begins ${large - first} px off the first row`);

@@ -22,8 +22,8 @@ import { ofOne, ofRest, ofRun, throughSays } from './starting.ts';
 import type { Page } from './values.ts';
 import { isSlow, LONGER, workedFor } from './working.ts';
 
-/** `words` and `press`: why it failed, or what the pilot has to do, and the press for it. */
-export interface SmallStep { name: string; state: StepState; words?: string; press?: AskPress; /** Of an app: its sign, and its state in its own words. */ app?: AppSign; said?: string }
+/** `words`: why an app didn't start. What the pilot has to do, and the press for it, stand once: over the line. `asks`: such a press is there. */
+export interface SmallStep { name: string; state: StepState; words?: string; asks?: true; /** Of an app: its sign, and its state in its own words. */ app?: AppSign; said?: string }
 export interface StageStep {
   /** What it is about: the id of an ask, or its own name. */
   key: string;
@@ -56,6 +56,12 @@ function namesOf(s: Snapshot, act: ActivityId | null): string[] {
 }
 /** The one step that waits, failed or stopped. The core does not say at which of its own it was, so it has the action's name. */
 const turnNames: Partial<Record<string, string>> = { robotCheck: 'Show that you are human', signedOut: 'Sign in', chooseAirline: 'Choose the airline', inBrowser: 'Generate in your browser' };
+
+/** What the core promises for a press that gets no answer. It says it only where it keeps it. */
+const promise = (at: string | null, line: string): string | null => (at === 'pressed' ? /If [^.]*, wayPoint says so here\./.exec(line)?.[0] ?? null : null);
+/** Of an ask without an action of wayPoint, in the words of its step. */
+const ownNames: Partial<Record<PlanAsk['id'], string>> = { loadAtOrigin: 'Load the aircraft' };
+const same = (a: string, b: string) => a.replace(/\.$/, '') === b.replace(/\.$/, '');
 
 /** What is said while wayPoint is at it. A state that is none of the steps has the core's own line: it works on, and says at what. */
 function working(s: Snapshot, row: ActivityMap | undefined, act: ActivityId | null, at: string | null, line: string): string {
@@ -92,7 +98,8 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const said = askSays(c, row, filled?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
   const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
-  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c));
+  const ahead = promise(at, ask.line);
+  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older) : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c));
   // Where it stopped and only the pilot goes on, it is their turn.
   const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
   const sentence: StageSentence = {
@@ -104,11 +111,13 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const activity = act && works ? activityOf(map(act) ?? NO_STEPS, act === 'act.read' ? 'checking' : at, act === 'act.file' ? { 'live.filingState': seen } : {}) : null;
   const names = namesOf(s, act), all = activity?.steps.length ? [...activity.steps.map((x, i): SmallStep => ({ name: names[i] ?? x.name, state: x.state })), ...names.slice(activity.steps.length).map((name): SmallStep => ({ name, state: 'toCome' }))] : [];
   const state = stands as 'turn' | 'failed' | 'stopped', does = missing ? null : act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
-  // A countdown is stopped with a button, and at the amber brake Done stands beside the way there. So does the word after a look for a booking.
-  const quiet = ask.countdown ? rest[0] : rest.find((w) => w.press === (ask.amber ? 'dis.done' : 'dis.notBooked')) ?? null;
+  // The sentence over the line is not said again: then the step has the name of what is done there.
+  const title = ask.title.replace(/\.$/, ''), name = missing ? 'Read the plan' : does && !same(does, text) ? does : same(title, text) ? map(row.act)?.does ?? ownNames[ask.id] ?? title : title;
+  // A countdown is stopped with a button, and beside the way to the tracker stands Done. So does the word after a look for a booking.
+  const quiet = ask.countdown ? rest[0] : rest.find((w) => w.press === (filled?.press === 'fly.openTracker' ? 'dis.done' : 'dis.notBooked')) ?? null;
   return {
     key: ask.id, stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
-    steps: works ? all : [{ name: does ?? ask.title.replace(/\.$/, ''), state, ...(does && does !== text && { words: text }), ...(filled && { press: filled }) }],
+    steps: works ? all : [{ name, state, ...(filled && { asks: true as const }) }],
     filled, quiet, ways: [...rest.filter((w) => w !== quiet), ...offPress(s, row.stop, page.lost)], copies,
   };
 }
@@ -131,7 +140,7 @@ function ofDifference(s: Snapshot, page: Page, flight: string): StageStep | null
   return {
     key: 'differs', stop, act: null, look: 'turn', activity: null, quiet: null, filled, ways: others, copies: [],
     sentence: { tone: 'turn', icon: 'mismatch', text, tag: TURN, ...(over.line && { second: renamed(over.line) }) },
-    steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the filing' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { press: filled }) }],
+    steps: [{ name: { plan: 'Check the plan', start: 'Load the aircraft', file: 'Check the filing' }[stop as 'plan' | 'start' | 'file'], state: 'turn', ...(filled && { asks: true as const }) }],
   };
 }
 
@@ -172,14 +181,14 @@ const reads = (s: Snapshot, acts: Activities | undefined, step: StageStep): Stag
 };
 const notRead = (s: Snapshot, page: Page, flight: string, step: StageStep): StageStep => {
   const filled = readPress({ flight, lost: page.lost }), text = live.planRead(s)?.message ?? 'The plan could not be read.';
-  return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', words: text, press: filled }], filled, sentence: { tone: 'failed', icon: 'failed', text, ...(kept(s) && { second: kept(s)! }) } };
+  return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [{ name: 'Read the plan', state: 'failed', asks: true }], filled, sentence: { tone: 'failed', icon: 'failed', text, ...(kept(s) && { second: kept(s)! }) } };
 };
 
 /** The page's own ask, while no sim runs. */
 const ofSim = (item: AskItem, flight: string): StageStep => {
   const { stop, icon, second, later } = simAskRow;
   return {
-    key: item.id, stop, act: null, look: 'turn', activity: null, steps: [{ name: item.title, state: 'turn' }], filled: null, quiet: null, copies: [], sentence: { tone: 'turn', icon, text: `${item.title}.`, second, tag: TURN },
+    key: item.id, stop, act: null, look: 'turn', activity: null, steps: [{ name: 'Start the sim', state: 'turn' }], filled: null, quiet: null, copies: [], sentence: { tone: 'turn', icon, text: `${item.title}.`, second, tag: TURN },
     ways: [{ press: 'dis.later', label: later, icon: 'skipped', args: { flight }, disabled: false }],
   };
 };
@@ -198,6 +207,18 @@ function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
   return idle ? { ...none, key: 'idle', stop: null, look: 'turn', sentence: { tone: 'turn', icon: 'record', text: idle, tag: TURN } } : null;
 }
 
+const has = (all: readonly (AskPress | null)[], b: AskPress): boolean => all.some((x) => x?.press === b.press && JSON.stringify(x.args) === JSON.stringify(b.args));
+/** The difference and the ask in one: its sentence, and every press of both once. */
+const merged = (differs: StageStep, ask: StageStep): StageStep => {
+  const filled = differs.filled ?? ask.filled, own = [filled, ...differs.ways];
+  return { ...differs, filled, quiet: ask.quiet, ways: [...differs.ways, ...[ask.filled, ...ask.ways].filter((w): w is AskPress => !!w && !has(own, w))], copies: ask.copies, steps: differs.steps.map((x) => ({ ...x, ...(filled && { asks: true as const }) })) };
+};
+/** Why an app didn't start stands under it only where the sentence doesn't say it. */
+const once = (step: StageStep): StageStep => {
+  const said = [step.sentence?.text, step.sentence?.second].join(' ');
+  return step.steps.some((x) => x.words && said.includes(x.words)) ? { ...step, steps: step.steps.map(({ words, ...x }) => (words && !said.includes(words) ? { ...x, words } : x)) } : step;
+};
+
 /**
  * What is in front, and what stands beside it: the countdown in the tracker, the ask that counts down, the ask the pilot brought forward,
  * what differs, and the ask that is due. None takes the place of another: each keeps its sentence and its own presses.
@@ -210,14 +231,18 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.
+  // The ask that wants the same as the difference: to load the aircraft there, or to open the plan that the difference opens too. It is said and pressed once.
+  const wants = differs && asked && (item?.ask?.id === 'loadAtOrigin' ? differs.stop === 'start' : asked.look !== 'work' && !!asked.filled && has(differs.ways, asked.filled)), one = wants ? merged(differs, asked) : null;
+  // Else each has its own presses, and one that both have stands with the ask.
+  const apart = differs && asked ? { ...differs, ways: differs.ways.filter((w) => !has([asked.filled, asked.quiet, ...asked.ways], w)) } : differs;
   const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);
   // A run that waits for the pilot's word comes before the ask, as its press is the way on; one that goes on stands after it.
   const held = run?.look === 'turn' && !item?.ask?.countdown;
-  const all = [tracker, held ? run : null, ...(last ? [asked, differs] : [differs, asked]), held ? null : run].filter((x) => x !== null);
+  const all = [tracker, held ? run : null, ...(one ? [one] : last ? [asked, apart] : [apart, asked]), held ? null : run].filter((x) => x !== null);
   // Nothing is asked, so only a read that failed or runs is said beside another.
   if (plain && (all.length === 0 || plain.act === 'act.read')) all.push(plain);
   const [first, ...also] = all;
-  return first ? { ...first, ...(also.length > 0 && { also }) } : null;
+  return first ? { ...once(first), ...(also.length > 0 && { also: also.map(once) }) } : null;
 }
 
 /** The step's word, large. */

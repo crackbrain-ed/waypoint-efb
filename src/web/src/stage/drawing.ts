@@ -17,6 +17,7 @@ import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
 import { mostUrgent, notAnswering, unheard, warningSentence, withPause, type StageSentence } from './sentence.ts';
 import { byItself, selfRows, silentRows } from './self.ts';
+import { stepOf } from './step.ts';
 import { stopsOf } from './stops.ts';
 import { trouble } from './trouble.ts';
 import { ageOf, inOrder, type Page, type StageValue } from './values.ts';
@@ -49,7 +50,9 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
   // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
   const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(...cautions, away.sentence) : away?.sentence;
-  const rest = aside ?? mostUrgent(droppedSentence(s), gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
+  // Before the flight moves the ask to connect says what to do about a lost connection: that it is lost is in the head and in the list.
+  const connects = gone && !live.away(s) ? stepOf(s, page) : null, cut = connects && [connects, ...(connects.also ?? [])].some((x) => x.key === 'connect') ? null : droppedSentence(s);
+  const rest = aside ?? mostUrgent(cut, gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
   // Where nothing else speaks the first line of the brief does. All of it is in the list of its airport.
   // What is wrong with wayPoint itself comes first. What needs the pilot, and every step off the network, stands beside it with its presses.
   const both = !!wrong && !!rest && (off || rest.tone === 'turn');
@@ -57,7 +60,8 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   return {
     sentence: page.lost ? notAnswering(s, page) : withPause(s, page, both ? rest : wrong ?? rest, !!away),
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
-    buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
+    // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
+    buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
     list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
     atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };

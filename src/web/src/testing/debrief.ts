@@ -1,14 +1,14 @@
 // A debrief under jsdom: the flight that has just ended on Fly, or a stored one as the pilot opens it, from the Logbook.
 import type { Options } from './dom.ts';
-import type { DebriefView } from './debriefViews.ts';
+import type { DebriefView, UnreadView } from './debriefViews.ts';
 import { openLine } from './line.ts';
 import { historyAt, twenty } from './logbookViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 
 type More = NonNullable<Parameters<typeof openLine>[1]> & Partial<Options>;
 
-export async function openDebrief({ told, debrief, own }: DebriefView, options: More = {}) {
-  const read = { debrief: () => Promise.resolve(structuredClone(debrief)), ...options };
+export async function openDebrief({ told, debrief, own, ...of }: DebriefView | UnreadView, options: More = {}) {
+  const read = { debrief: () => (debrief ? Promise.resolve(structuredClone(debrief)) : Promise.reject(new Error((of as UnreadView).unread))), ...options };
   if (own) {
     const line = await openLine(told, read);
     // The page opens where the one before it was left.
