@@ -167,7 +167,7 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Null(rig.Now.Flight);
     }
 
-    /// <summary>What the page says before it: "and so no score".</summary>
+    /// <summary>What the page says before it: "and so no debrief and no score".</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

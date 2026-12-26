@@ -97,7 +97,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
       text: `The flight is kept as incomplete, with what was recorded from ${started} to ${at}. You can't resume it afterwards.`,
       limits: [
         { icon: 'record', head: 'Kept:', text: `track, times and stages${before ? ` up to ${before}` : ''}.` },
-        { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight, and so no score.' : 'a landing, the rest of the flight, and so no score.' },
+        { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight, and so no debrief and no score.' : 'a landing, the rest of the flight, and so no debrief and no score.' },
         ...asked.consequences.map((text) => ({ icon: 'info', text })),
       ],
     },

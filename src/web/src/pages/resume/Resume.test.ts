@@ -70,11 +70,11 @@ test('End asks first: what is kept is said, Keep the flight sends nothing, and a
   end();
 });
 
-test('what is not there names the score, and a landing only where there was none', () => {
+test('what is not there names the debrief and the score, and a landing only where there was none', () => {
   const s = load('interrupted-sim-closed'), gone = () => interruptedOf(s, now)!.end.limits.find((l) => l.head === 'Not there:')!.text;
-  assert.equal(gone(), 'a landing, the rest of the flight, and so no score.');
+  assert.equal(gone(), 'a landing, the rest of the flight, and so no debrief and no score.');
   s.flight!.interruption!.landedAt = '2026-01-10T10:20:00Z';
-  assert.equal(gone(), 'the rest of the flight, and so no score.');
+  assert.equal(gone(), 'the rest of the flight, and so no debrief and no score.');
 });
 
 test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {

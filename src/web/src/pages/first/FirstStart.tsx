@@ -31,7 +31,7 @@ type Send = Parameters<Held['save']>[1];
 /** What was typed or picked, over what was saved then. Another page's change of that takes it away; a refusal does not. */
 interface Draft<What> { now: What; over: string; kept?: boolean }
 /** Said under the refusal of an entry that Finish later can't save. */
-const STAYS = "That entry can't be saved. Correct it or clear the field, then press Later.";
+const STAYS = "That entry can't be saved. Correct it or clear the field, then press Finish later.";
 const DONE = 'first-done', BOOK = 'first-book', PIN = 'first-pin', DIGITS = 8;
 const keys = { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' };
 const fieldOf = (q: Question): FieldId | null => (q === 'name' || q === 'airline' || q === 'planner' || q === 'network' ? q : null);

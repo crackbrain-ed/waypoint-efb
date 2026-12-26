@@ -307,7 +307,7 @@ test('Finish later keeps what stands there and sends no PIN', async () => {
 });
 
 test('B6-R1: Finish later stays at a wrong entry and says so; cleared or corrected, it leaves', async () => {
-  const STAYS = "Digits only: the number you sign in to ExNet with. That entry can't be saved. Correct it or clear the field, then press Later.";
+  const STAYS = "Digits only: the number you sign in to ExNet with. That entry can't be saved. Correct it or clear the field, then press Finish later.";
   for (const [to, posts] of [['', [['done', true]]], ['100', [['vatsim', '100'], ['done', true]]]] as const) {
     const { page, core, write, press, title, end } = await openView(firstViews.network), error = () => page.text('.wl-text-field__error');
     write('12ab');

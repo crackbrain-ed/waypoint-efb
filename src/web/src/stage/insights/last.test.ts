@@ -57,7 +57,7 @@ test('risk 3: a score that was not worked out is words, never a number', () => {
     const { score, small: all } = lastFlight(unscored(state))!;
     assert.equal(score!.number, undefined, state);
     assert.equal(score!.none, 'No landing score yet');
-    assert.deepEqual([all.at(-1)!.figure, all.at(-1)!.sign], [null, state === 'none' ? 'No score' : 'Parts only']);
+    assert.deepEqual([all.at(-1)!.figure, all.at(-1)!.sign], [null, state === 'none' ? 'No score' : 'No total yet']);
   }
   // Several in a row that were left out for the same reason say it once.
   const same = lastFlight(unscored('none'))!.score!.parts.map((p) => p.why);
