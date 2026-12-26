@@ -1,14 +1,44 @@
 # wayPoint EFB
 
-An electronic flight bag for **Microsoft Flight Simulator 2024** that does the dispatch work for you. You choose the flight and press **Dispatch**; wayPoint books it on vAMSYS, makes the plan in SimBrief, files it on VATSIM, starts your tools in your order, connects vPilot and handles Pegasus. Then it follows the flight from the gate to on blocks and writes it into your own logbook.
+**One button gets your sim flight ready.** wayPoint is a free Windows program for Microsoft Flight Simulator 2024. You pick a flight and press **Dispatch**. It books the flight on vAMSYS, plans it in SimBrief and files it on VATSIM, starts your apps in the right order and connects vPilot. Then it follows the flight with you until you park, and writes it into your logbook.
 
-It runs on Windows as a tray program with its own window. The same page opens on a phone or tablet on your home network, and in the tablet inside MSFS 2024.
+Fly offline? It works too. You need no airline and no VATSIM.
 
-Feature page: https://crackbrain-ed.github.io/waypoint-efb/
+**[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work, with a short film](https://crackbrain-ed.github.io/waypoint-efb/)**
+
+> New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys) and [Tried so far](#tried-so-far).
 
 ![Fly in cruise: the distance to go, the values, the controllers likely online, and the flight as one line with the aircraft on it. Example data.](docs/img/cruise.png)
 
-## Features
+## What you do for one flight
+
+| How you fly | By hand | With wayPoint |
+| --- | --- | --- |
+| **For an airline** | Book it on vAMSYS, plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, start Pegasus and the flight, look up who is online ahead, **fly**, send the report, disconnect vPilot, close your apps | Pick the flight, press Dispatch, **fly** |
+| **On VATSIM** | Plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, look up who is online ahead, **fly**, disconnect vPilot, close your apps | Pick the flight, press Dispatch, **fly** |
+| **Offline** | Plan it in SimBrief, start Active Sky, start the sim and wait, start your other apps, **fly**, close your apps | Pick the flight, press Dispatch, **fly** |
+
+If a site needs you, for a sign-in or a security check, wayPoint asks. You can also fly without a SimBrief plan.
+
+## What you get
+
+- **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join, and you set when it starts and whether it closes after the flight. wayPoint asks them to close after MSFS closes, unless you press **Keep them open**.
+- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. Both are on at first; switch them off in **Flows**.
+- **Shows the ATC ahead.** Who is likely online where you are and next on your route, with the frequency.
+- **Warns about weather.** Storms and turbulence on your route, and the forecast for your destination.
+- **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
+- **Tells you how it went.** The landing, your times against the plan, one thing to try, and the real flight beside yours.
+- **Keeps your logbook.** Every flight, your landings over time and your last approaches. All on your PC.
+- **Runs on your phone too.** And on a tablet, or in the sim's own tablet.
+
+What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
+
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray.
+
+### Every feature
+
+<details>
+<summary><b>Dispatch</b></summary>
 
 - **Dispatch, step by step.** wayPoint works on vAMSYS's, SimBrief's and VATSIM's own pages, in a browser window of its own. The window stays hidden and opens only when you are needed: a sign-in, an airline choice, a security check or a problem. Your tools, vPilot (through a plugin) and Pegasus follow. Each step shows who does it and what happened, and nothing starts before the booking, the plan and the filing are confirmed.
 - **Five ways to fly.** vAMSYS on VATSIM, vAMSYS offline, SimBrief on VATSIM, SimBrief offline, or Free flight.
@@ -16,31 +46,51 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
 - **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off at the foot of **Flows**.
+- **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
+- **Events.** At the top of Fly: your airline's events from vAMSYS, and the VATSIM events at your airports. Your airline's events need **Book for me in vAMSYS** on.
+- **Jumpseat.** When vAMSYS has you at another airport than your aircraft, Fly offers a jumpseat there, or to another airport. wayPoint presses it in vAMSYS only after your press, and needs **Book for me in vAMSYS** on.
+- **Airport search.** By ICAO, IATA, name or city, with the airport's name under every code.
+
+</details>
+
+<details>
+<summary><b>In flight</b></summary>
+
 - **Follows the flight** from the sim. The whole flight is one line from off blocks to on blocks, with the aircraft on it, its values above and what comes next ahead.
 - **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
 - **Briefs.** A flight brief at the stand, an arrival brief from top of descent, a summary once you are parked. They hold the forecast for your destination and the storm and turbulence warnings on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
 - **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect vPilot for me** in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
-- **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
 - **Reconnect.** If the connection to VATSIM ends by itself during a flight, also at the gate once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect vPilot for me** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan for me** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
-- **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
-- **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
-- **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
-- **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
-- **Plugins.** **Settings › Plugins** lists the networks, the apps on your PC and the aircraft wayPoint knows, each with its state, and holds your accounts, sign-ins and the Flightradar24 key. All are built in. If the part for one service or app stops working, only that part goes off; wayPoint says why and asks you to do that step.
-- **Your own aircraft.** A small file adds the flap names and readings of an aircraft wayPoint doesn't know. It counts only once you switch it on, on the PC. How to write one: [src/README.md](src/README.md#your-own-aircraft-profile).
-- **Phone and tablet.** The same page on your home network, behind a PIN.
-- **In the sim's tablet.** wayPoint's own page as an app in the tablet of MSFS 2024, and as a panel behind an icon in the sim's toolbar. Off until you press **Add to the tablet** in **Settings › Phone and tablet**; **Remove** takes both out. wayPoint writes only its own two folders in the sim's Community folder, and only while MSFS is closed. It shows wayPoint on this PC only, so wayPoint must be running. With a PIN set, it asks for the PIN. A link opens on the PC's screen, after a question.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
-- **Events.** At the top of Fly: your airline's events from vAMSYS, and the VATSIM events at your airports. Your airline's events need **Book for me in vAMSYS** on.
-- **Jumpseat.** When vAMSYS has you at another airport than your aircraft, Fly offers a jumpseat there, or to another airport. wayPoint presses it in vAMSYS only after your press, and needs **Book for me in vAMSYS** on.
-- **Report a problem.** In **Settings › About**: you write what happened, wayPoint adds a few facts and shows each one, and you can remove any. **Open on GitHub** opens the filled-in form in your browser, with your text in the link; nothing is posted until you press Submit there. You need a GitHub account, and reports are public.
-- **Airport search.** By ICAO, IATA, name or city, with the airport's name under every code.
-- **Wallpapers.** Scenes with the aircraft you booked.
+- **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
+- **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
 - **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
+
+</details>
+
+<details>
+<summary><b>After the flight</b></summary>
+
+- **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
+- **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
+
+</details>
+
+<details>
+<summary><b>Phone, tablet and set-up</b></summary>
+
+- **Phone and tablet.** The same page on your home network, behind a PIN.
+- **In the sim's tablet.** wayPoint's own page as an app in the tablet of MSFS 2024, and as a panel behind an icon in the sim's toolbar. Off until you press **Add to the tablet** in **Settings › Phone and tablet**; **Remove** takes both out. wayPoint writes only its own two folders in the sim's Community folder, and only while MSFS is closed. It shows wayPoint on this PC only, so wayPoint must be running. With a PIN set, it asks for the PIN. A link opens on the PC's screen, after a question.
+- **Plugins.** **Settings › Plugins** lists the networks, the apps on your PC and the aircraft wayPoint knows, each with its state, and holds your accounts, sign-ins and the Flightradar24 key. All are built in. If the part for one service or app stops working, only that part goes off; wayPoint says why and asks you to do that step.
+- **Your own aircraft.** A small file adds the flap names and readings of an aircraft wayPoint doesn't know. It counts only once you switch it on, on the PC. How to write one: [src/README.md](src/README.md#your-own-aircraft-profile).
+- **Wallpapers.** Scenes with the aircraft you booked.
+- **Report a problem.** In **Settings › About**: you write what happened, wayPoint adds a few facts and shows each one, and you can remove any. **Open on GitHub** opens the filled-in form in your browser, with your text in the link; nothing is posted until you press Submit there. You need a GitHub account, and reports are public.
+
+</details>
 
 ## Before you use it with vAMSYS
 
@@ -52,21 +102,14 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 
 No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
-**The features new in 1.0.6 have not been tried on a real flight yet.** Most of all that means **Step away**, which leaves and joins VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
+Not tried for real yet:
 
-**The fixes in 1.0.7 have not been confirmed with the real MSFS, vPilot or Pegasus yet.** **New in 1.0.8 and not tried for real either:** **Reconnect** through vPilot in the air, the jumpseat and the events on the real vAMSYS page, the new handling of Pegasus's beta page, and the filled-in form on GitHub.
-
-**New in 1.0.9 and not tried on a real flight yet:** the new flight page, the briefs with the forecast and the warnings, the weather from Active Sky, and the approach view with a real landing. All were tried with the example flight.
-
-**New in 1.0.10 and not tried for real yet:** closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the Pegasus fixes on a real flight; and switching the vAMSYS airline with several real airlines.
-
-**New in 1.0.11 and not tried for real yet:** the question about an unsent Pegasus report after a restart, with the real Pegasus.
-
-**New in 1.0.12 and not tried for real yet:** the loading numbers with the real GSX; the flap lever, the autopilot, the Mach number and the weather of the route ahead on a real flight.
-
-**New in build 2 of 1.0.12:** a trial version of the app in the sim's tablet and of the toolbar's panel worked in MSFS 2024. The version in this release was tried only outside the sim.
-
-**New in 1.0.13 and not tried on a real flight yet:** the services and apps as plugins, and the Synaptic A220-300's profile. A data folder of 1.0.12 was opened with it, and nothing was lost.
+- **vPilot and VATSIM:** most of all **Step away**, which leaves and joins VATSIM in the air, then **Reconnect**, whether a controller's message reaches wayPoint, the ATC ahead, the callsign check, and the fixes of 1.0.7. Keep an eye on vPilot itself.
+- **vAMSYS:** the jumpseat, the events, and switching between several real airlines.
+- **Pegasus:** its beta page, the fixes since 1.0.7, and the question about an unsent report after a restart.
+- **The flight page:** the new page itself, the briefs with the forecast and the warnings, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefs, the weather and the approach view were tried with the example flight.
+- **Your PC:** keeping the PC awake, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
+- **The sim's tablet:** a trial version of the app and of the toolbar's panel worked in MSFS 2024. The version in the release was tried only outside the sim.
 
 ## Requirements
 
