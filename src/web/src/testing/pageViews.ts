@@ -207,7 +207,7 @@ export const pageViews: Record<string, Views> = {
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
   events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),
   debrief: debriefs,
-  'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
+  'debrief-whole': each(some(debriefs, ['done', 'cleared', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {
     const view = make();
     return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });

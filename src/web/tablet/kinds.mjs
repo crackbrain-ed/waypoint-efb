@@ -1,6 +1,7 @@
 // Small pages for the look check (scripts/tabletLook.mjs), each drawn by Edge with the styles as written and as converted, and
 // what the helper does when the page changes and when a finger drags.
 import { readFileSync } from 'node:fs';
+import { scriptText } from '../scripts/scriptText.mjs';
 import { convert } from './convert.mjs';
 
 /** Takes the gaps in flex boxes away from Edge: a box gets its gaps by a variable, times 0 in a flex box. */
@@ -26,7 +27,7 @@ export const noFlexGap = `(() => {
   }).observe(document, { childList: true, subtree: true });
 })();`;
 
-const helperOf = (page) => readFileSync(new URL('helper.js', import.meta.url), 'utf8').replace(/\/\*PAGE\*\/.*;/, () => `${JSON.stringify(page)};`);
+const helperOf = (page) => readFileSync(new URL('helper.js', import.meta.url), 'utf8').replace(/\/\*PAGE\*\/.*;/, () => `${scriptText(page)};`);
 
 const row = (n, more = '') => `<div class="row"${more}>${Array.from({ length: n }, (_, i) => `<i class="${'abcdefgh'[i]}">${'word '.repeat(1 + (i % 3))}</i>`).join('')}</div>`;
 const flex = 'body{width:600px;margin:0} .row{display:flex} i{font-style:normal;flex:none;background:silver}';
@@ -68,7 +69,7 @@ const seen = String.raw`[...document.body.querySelectorAll('*')].map((e) => {
   return e.tagName + '.' + e.className + ' ' + [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 4) / 4).join(' ') + ' ' + of() + ' ' + of('::after');
 })`;
 const blank = 'data:text/html,<!doctype html><body></body>';
-const show = (css, html) => `(() => { document.head.appendChild(document.createElement('style')).textContent = ${JSON.stringify(css)}; document.body.innerHTML = ${JSON.stringify(html)}; })()`;
+const show = (css, html) => `(() => { document.head.appendChild(document.createElement('style')).textContent = ${scriptText(css)}; document.body.innerHTML = ${scriptText(html)}; })()`;
 const frames = (n) => `new Promise((ok) => { let n = ${n}; (function next() { if (n--) requestAnimationFrame(next); else ok(); }()); })`;
 
 /** The page with the converted styles and the helper, without Edge's gaps in flex boxes. */

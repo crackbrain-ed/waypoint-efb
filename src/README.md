@@ -252,7 +252,7 @@ On the fake source nothing is asked of VATSIM: `--vatsim-history <name>` picks a
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight-approach.jsonl --vatsim-history normal --data <empty folder>
 ```
 
-Save any VATSIM ID on Connections, open Insights and press **See what VATSIM has**. The names: `normal` (the default: four sessions, one of them a flight of `--logbook full`), `empty` (no sessions), `refused` (VATSIM refuses part of the way), `slow` (to watch the progress and press **Stop**), `wrong-shape` (an answer wayPoint can't read), `very-long` (to the page limit). After a read wayPoint waits about 30 s before the next.
+Save any VATSIM ID in Settings, Plugins, open Insights and press **See what VATSIM has**. The names: `normal` (the default: four sessions, one of them a flight of `--logbook full`), `empty` (no sessions), `refused` (VATSIM refuses part of the way), `slow` (to watch the progress and press **Stop**), `wrong-shape` (an answer wayPoint can't read), `very-long` (to the page limit). After a read wayPoint waits about 30 s before the next.
 
 ## The four places
 
