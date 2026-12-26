@@ -438,6 +438,20 @@ public sealed class JumpseatRoutesTests
         Assert.Equal((1, false), (a.Windows[0].Fronts, a.Windows[0].Closed));
     }
 
+    [Fact]
+    public async Task Looking_at_the_airline_opens_it_anew_once_the_browser_of_the_window_left_has_ended()
+    {
+        await using var a = await Airline.Open();
+        a.Matches = 2;
+        await a.Begin();
+        await a.Until("several");
+        var left = Assert.Single(a.Windows);
+        var (all, fronts) = (a.Pages.Windows.Count, left.Fronts);
+        left.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
+        await a.Host.Ok("/api/airline/open");
+        Assert.Equal((true, fronts, all + 1), (left.Closed, left.Fronts, a.Pages.Windows.Count));
+    }
+
     /// <summary>"Look at vAMSYS" after a jumpseat (jumpseat.ts), with the window it left for the pilot still open, then closed by them, also at wayPoint's own limit.</summary>
     [Theory]
     [InlineData("several", false)]

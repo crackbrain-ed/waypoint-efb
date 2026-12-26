@@ -13,7 +13,30 @@ namespace WayPoint.App;
 /// </summary>
 internal sealed class OpensWindow;
 
-public sealed record PcOpening(IUrlOpener Opener, Action<string> Log, TimeProvider Clock);
+public sealed record PcOpening(IUrlOpener Opener, Action<string> Log, TimeProvider Clock)
+{
+    private readonly PcHold _hold = new();
+
+    /// <summary>A page was opened on the PC a moment ago, so this one is not. Else it counts as the last.</summary>
+    public bool Early() => _hold.Early(Clock);
+}
+
+/// <summary>The time between two pages in the PC's browser, for every route whose press opens one at once.</summary>
+internal sealed class PcHold
+{
+    private readonly Lock _gate = new();
+    private long? _last;
+
+    public bool Early(TimeProvider clock)
+    {
+        lock (_gate)
+        {
+            if (_last is { } then && clock.GetElapsedTime(then) < OpenRoutes.Every) return true;
+            _last = clock.GetTimestamp();
+            return false;
+        }
+    }
+}
 
 /// <summary>
 /// A link pressed in the tablet's version: its page opens in the PC's browser. The body names it and never holds an address;
@@ -30,17 +53,6 @@ internal static class OpenRoutes
     public static void Map(WebApplication app, PcOpening opening, SnapshotHub hub, SetupService? setup, EventsService? events, PluginRegistry? plugins)
     {
         var pages = PcLinks.Pages(plugins);
-        var gate = new Lock();
-        long? last = null;
-        bool Early()
-        {
-            lock (gate)
-            {
-                if (last is { } then && opening.Clock.GetElapsedTime(then) < Every) return true;
-                last = opening.Clock.GetTimestamp();
-                return false;
-            }
-        }
 
         async Task<string?> Held(string name, string id)
         {
@@ -71,10 +83,10 @@ internal static class OpenRoutes
                 return address is null ? WebServer.Refused(404, "no-page", "That page is no longer there. Nothing was opened.")
                     : WebServer.Refused(409, "page-refused", "That link leads somewhere wayPoint doesn't know. Nothing was opened.");
             }
-            if (Early())
+            if (opening.Early())
             {
                 opening.Log($"Open on the PC: {name}, refused, too soon after the last.");
-                return WebServer.Refused(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again.");
+                return CommandAnswers.Refusal(CommandResult.OpenedJustNow);
             }
             var opened = opening.Opener.OpenClicked(checkedAddress);
             opening.Log($"Open on the PC: {name}, {(opened ? "opened" : "not opened")}.");

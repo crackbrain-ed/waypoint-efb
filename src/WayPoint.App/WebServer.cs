@@ -355,7 +355,7 @@ public static class WebServer
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
         app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker)).WithMetadata(new OpensWindow());
-        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync(parts.Opening is { } pc ? pc.Early : null))).WithMetadata(new OpensWindow());
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>

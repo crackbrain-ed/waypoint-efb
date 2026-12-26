@@ -177,6 +177,18 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         Assert.True(_closed);
     }
 
+    [Fact]
+    public async Task A_window_left_for_the_pilot_whose_browser_ends_is_left_no_more()
+    {
+        _look = _look with { Known = false };
+        await Look(15);
+        var over = _over;
+        _ended!(PageEnd.Crashed);
+        Assert.Equal((false, true, false), (_window.Left, _closed, _window.Show()));
+        // It was over already: nothing more is told.
+        Assert.Same(over, _over);
+    }
+
     [Theory]
     [InlineData("""{"done":false,"same":false,"at":"XEXC"}""", JumpseatAt.OtherAirline, null)]
     [InlineData("""{"done":false,"same":true,"at":"XEXC"}""", JumpseatAt.Elsewhere, "XEXC")]

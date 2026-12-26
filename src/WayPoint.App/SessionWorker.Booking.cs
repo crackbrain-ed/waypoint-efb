@@ -49,7 +49,8 @@ public sealed partial class SessionWorker
     /// Opening the airline's site from Fly: the same window without a flight. wayPoint looks at the page the pilot has open, for where the
     /// airline has them, and does nothing on it. A window a jumpseat left open for the pilot is the one they mean: it stays as they left it.
     /// </summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>
+    /// <param name="early">A page was opened in the PC's browser a moment ago: no other one is.</param>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync(Func<bool>? early = null) => Command((s, _) =>
     {
         if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline || KeptOut(PilotsAirline)) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
@@ -64,6 +65,7 @@ public sealed partial class SessionWorker
         if (limited && plans.Booking!.FrontByHand()) return CommandResult.Ok;
         if (plans.Booking is not { } window || limited)
         {
+            if (early?.Invoke() == true) return CommandResult.OpenedJustNow;
             plans.Opener.Open(airline.Uri);
             return CommandResult.Ok;
         }
