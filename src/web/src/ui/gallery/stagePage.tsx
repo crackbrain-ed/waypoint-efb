@@ -179,10 +179,10 @@ function notesMove(): string[] {
   return first(held) === first(without) ? [] : [`the lines of the events move the page: ${held}, without them ${without}`];
 }
 
-/** The small steps come and go, and the line stands still, in a window however low. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. */
+/** The small steps come and go, and the line stands still, in a window however low. It is lifted only as far as they need where they have no room under it. On a phone the rows over it move together for them. The debrief draws its page itself and has none that go. */
 function stepsMove(): string[] {
   const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect(), steps = box('.wl-line__steps');
-  if (!steps || innerWidth <= 700) return [];
+  if (!steps || !bare || innerWidth <= 700) return [];
   const stops = () => new Map([...document.querySelectorAll('.wl-line-node')].map((n) => [n.querySelector('text')?.textContent ?? '', n.querySelector('circle')?.getBoundingClientRect().top ?? 0]));
   const held = stops(), room = box('.wl-line__room')!;
   flushSync(() => bare!(true));
