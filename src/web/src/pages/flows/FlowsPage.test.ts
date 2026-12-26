@@ -127,6 +127,24 @@ test('risk 1: drawing, opening and shutting everything posts nothing, and nothin
   }
 });
 
+test('risk S0.2-R1: a phone has no way to choose a program on the PC, with the step of the apps shut and open, in every flow', async () => {
+  for (const make of Object.values(flowsViews)) {
+    const told = make();
+    Object.assign(told, { device: true, step: undefined, app: undefined, found: undefined });
+    // Also where the core's word is missing: the place alone keeps it away.
+    for (const canChange of [false, true]) {
+      told.view.apps!.canChange = canChange;
+      const { page, press, end } = await openFlowsPage(told);
+      for (const open of ['false', 'true']) {
+        assert.equal(page.find('[data-step="start"] > [aria-expanded]').getAttribute('aria-expanded'), open);
+        assert.equal(page.all('[data-press^="flows.add"], [data-press="flows.scan"]').length, 0);
+        if (open === 'false') await press('[data-step="start"] > [aria-expanded]');
+      }
+      end();
+    }
+  }
+});
+
 test('risk 3: on a device no app of the pilot can be changed, moved, added or forgotten, and the list says where', async () => {
   const told = await openFlowsPage(flowsViews.device()), { page, press } = told;
   for (const id of page.all('[data-opens]').map((a) => a.dataset.opens!)) {
@@ -178,6 +196,67 @@ test('risk 5: from every list "Add an app" sends the id the core gave and nothin
     assert.equal(page.find(`[data-opens="${id}"]`).getAttribute('aria-expanded'), 'true');
     told.end();
   }
+});
+
+test('"Add an app" stands once at the step of the apps, shut and open, and "Look again" only in the opened step', async () => {
+  for (const [name, make] of Object.entries(flowsViews)) {
+    const view = make();
+    if (view.device) continue;
+    const told = await openFlowsPage({ ...view, step: undefined, app: undefined, found: undefined }), { page, press } = told, line = '[data-step="start"] > [aria-expanded]';
+    const now = () => [page.all('[data-press="flows.add.open"]:not([aria-label])').map((b) => [b.textContent, b.closest('.wl-step-list__step')!.getAttribute('data-step')]), page.all('[data-press="flows.scan"]').length];
+    assert.deepEqual(now(), [[['Add an app', 'start']], 0], name);
+    await press(line);
+    assert.deepEqual(now(), [[['Add an app', 'start']], 1], name);
+    // After the list, before what is said of the order.
+    const add = page.find('[data-press="flows.add.open"]:not([aria-label])');
+    assert.ok(page.find('[data-v="flows.apps"]').compareDocumentPosition(add) & 4, name);
+    await press('[data-step="plan"] > [aria-expanded], [data-step="start"] > [aria-expanded]');
+    assert.deepEqual(now(), [[['Add an app', 'start']], 0], name);
+    assert.deepEqual(told.sent, []);
+    told.end();
+  }
+});
+
+test('with the step shut "Add an app" opens the same dialog: Cancel leaves the step shut with the focus at the button, and an added app is opened', async () => {
+  const told = await openFlowsPage(flowsViews.line(), { gets: choices }), { page, press } = told, opened = () => page.find('[data-step="start"] > [aria-expanded]').getAttribute('aria-expanded');
+  page.find('[data-press="flows.add.open"]').focus();
+  await press('[data-press="flows.add.open"]');
+  assert.deepEqual([...dialog()!.querySelectorAll('[role="tab"]')].map((t) => t.textContent), ['Installed', 'Running now', 'Browse']);
+  page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.add.close"]')!);
+  await tick();
+  assert.deepEqual([dialog(), opened(), told.sent.length], [null, 'false', 0]);
+  assert.ok(document.activeElement === page.find('[data-press="flows.add.open"]'));
+  await press('[data-press="flows.add.open"]');
+  page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.app.on"]')!);
+  await tick();
+  assert.deepEqual([dialog(), opened(), said(told)], [null, 'true', ['apps/app', { id: 'inst-1', on: true }]]);
+  await saved(told, (v) => { v.apps!.groups.at(-1)!.apps.push({ id: 'inst-1', name: 'Example Radar', tool: false, on: true, moment: 'beforeSim', close: false, state: 'running' }); v.flows!.vamsysVatsim!.push({ ...v.flows!.vamsysVatsim!.find((l) => l.id === 'x-1')!, id: 'inst-1', name: 'Example Radar' }); });
+  assert.equal(page.find('[data-opens="inst-1"]').getAttribute('aria-expanded'), 'true');
+  assert.ok(document.activeElement === page.find('[data-opens="inst-1"]'), 'the button went with the shut step: the focus is at the app');
+  told.end();
+});
+
+test('an app that could not be added is told beside the button, with the step open and shut; a look that failed stays in the step', async () => {
+  const told = await openFlowsPage(flowsViews.line(), { gets: choices }), { page, press } = told, name = '[data-step="start"] > [aria-expanded]', beside = () => [...page.all('.wl-page-flows__adds > button, .wl-page-flows__adds .wl-sentence__words')].map((e) => e.textContent).join(' ');
+  await press('[data-press="flows.add.open"]');
+  page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.app.on"]')!);
+  await tick();
+  await told.sent[0].answer(refuse('It was not saved.'), 409);
+  await tick();
+  assert.match(beside(), /It was not saved\./);
+  assert.ok(document.activeElement === page.find('[data-press="flows.add.open"]'));
+  await press(name);
+  assert.equal(beside(), 'Add an app It was not saved.');
+  await press(name);
+  await press('[data-press="flows.scan"]');
+  await press(name);
+  assert.equal(beside(), 'Add an app');
+  await told.sent[1].answer(refuse('It could not look.'), 409);
+  await tick();
+  assert.equal(beside(), 'Add an app');
+  await press(name);
+  assert.match(beside(), /It could not look\./);
+  told.end();
 });
 
 test('risk 6: a step or an app whose plugin is off keeps its place, is dotted, says so, leads to Plugins and is not counted', async () => {

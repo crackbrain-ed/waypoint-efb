@@ -31,6 +31,8 @@ export interface ListedStep {
   word?: string;
   /** Its rows, seen while it is open. */
   children?: ReactNode;
+  /** What stands under its line while it is shut, in the place of its rows. */
+  shut?: ReactNode;
 }
 export interface StepListProps {
   steps: readonly ListedStep[];
@@ -75,6 +77,7 @@ export function StepList({ steps, onOpen, onSwitch, press, controlName, readOnly
             : s.link ? <Button kind="link" press={s.link.press} name={s.link.name} onPress={s.link.onPress}>{s.link.text}</Button>
             : <StepControl on={s.on} name={controlName(s.name)} press={press.on} busy={s.busy} still={s.still} onPress={(on) => onSwitch(s.id, on)} />}
           {s.open && s.children && <div className="wl-step-list__open" id={id + s.id}>{s.children}</div>}
+          {!s.open && s.shut && <div className="wl-step-list__shut">{s.shut}</div>}
         </li>
       ))}
     </ol>

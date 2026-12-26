@@ -74,7 +74,7 @@ export default function FlowsPage(props: PageProps) {
               onStep={(does, on) => void save(stepKey(does), ({ view: { version } }) => send('flows.switch', { version, on, does }))}
               onApp={apps.turn}
               onMove={(id, up) => void save(appKey(id), ({ view: { version } }) => send('flows.move', { version, scenario, id, up }))}
-              adds={apps.under} />
+              adds={apps.under} shut={apps.shut} />
           )}
         </div>
       </AppShell>
