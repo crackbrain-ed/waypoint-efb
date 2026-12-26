@@ -5,10 +5,11 @@
   .wl-where-to__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
   .wl-where-to__field:placeholder-shown { font: var(--wl-type-ask); }
   .wl-where-to__field::placeholder { color: var(--wl-color-muted); opacity: 1; }
-  .wl-where-to__ideas { display: grid; }
+  /* Its words in two lines, beside a wide button, reach into the room above the route: the form keeps its place. */
+  .wl-where-to__ideas { display: grid; margin-top: calc(var(--wl-space-3) * -1); }
   .wl-where-to__label { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-where-to__codes { display: flex; gap: var(--wl-space-5); }
   .wl-where-to__idea { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); color: var(--wl-color-accent); font: var(--wl-type-lead-strong); text-align: left; }
   .wl-where-to__idea:hover { color: var(--wl-color-text); }
-  @media (max-width: 900px) { .wl-where-to { grid-auto-flow: row; } }
+  @media (max-width: 900px) { .wl-where-to { grid-auto-flow: row; } .wl-where-to__ideas { margin-top: 0; } }
 }

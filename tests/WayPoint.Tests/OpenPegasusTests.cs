@@ -1,6 +1,11 @@
 using System.Net;
+using System.Text.Json;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Starting;
+using WayPoint.Plugins.Pegasus;
 
 namespace WayPoint.Tests;
 
@@ -38,5 +43,124 @@ public sealed class OpenPegasusTests
         var (status, body) = await run.Host.Post("/api/flights/not-this-one/pegasus/open");
         Assert.Equal((HttpStatusCode.NotFound, "no-flight"), (status, body.Code()));
         Assert.Empty(run.Host.Front.Asked);
+    }
+
+    private const string Left = "example-9";
+
+    /// <summary>A start with the reminder of a flight of an earlier run in this tracker's file.</summary>
+    private static async Task<Host> Reminded(TempFolder folder, string file = "pegasus-report.json", PluginRegistry? plugins = null)
+    {
+        // An example run keeps its files in a folder of their own.
+        var kept = Directory.CreateDirectory(Path.Combine(folder.Path, "replay")).FullName;
+        File.WriteAllText(Path.Combine(kept, file), $$"""{"flightId":"{{Left}}","callsign":"XAMPLE9","left":true}""");
+        var host = await Host.Start(new QuietSource(), folder: folder, plugins: plugins);
+        await VamsysRunTests.SetUp(host);
+        return host;
+    }
+
+    private static string? Opens(JsonElement state) => state.TryGetProperty("unsentReportTracker", out var its) ? its.GetString() : null;
+
+    /// <summary>C3-R1 and C3-R3: the tracker of the reminder comes forward once, and no other id opens anything.</summary>
+    [Fact]
+    public async Task The_reminder_opens_its_tracker_and_no_other_id_does()
+    {
+        using var folder = new TempFolder();
+        await using var host = await Reminded(folder);
+        Assert.Equal(ProgramId.Pegasus, Opens(await host.State()));
+        foreach (var id in new[] { "made-up", "example-8" })
+        {
+            var (status, body) = await host.Post($"/api/flights/{id}/pegasus/open");
+            Assert.Equal((HttpStatusCode.NotFound, "no-flight"), (status, body.Code()));
+        }
+        Assert.Empty(host.Front.Asked);
+        Assert.Equal(HttpStatusCode.OK, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
+        Assert.Equal([ProgramId.Pegasus], host.Front.Asked);
+        // Looking answers nothing: the reminder stands until the pilot says so.
+        Assert.Equal(ProgramId.Pegasus, Opens(await host.State()));
+    }
+
+    /// <summary>C3-R2: after a switch of tracker the one that has the report comes forward, not today's.</summary>
+    [Fact]
+    public async Task The_reminder_opens_the_tracker_that_had_its_report()
+    {
+        const string Another = Tools.ActiveSky;
+        var its = new PegasusPlugin().Manifest;
+        IPlugin other = Plugins.Whatever.Make(its with
+        {
+            Id = Another, Name = "Other Tracker", Routes = [], Settings = [], ReportFile = "other-report.json",
+            Program = its.Program! with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
+        }, _ => null);
+        using var folder = new TempFolder();
+        await using var host = await Reminded(folder, "other-report.json",
+            Registries.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make().Manifest.Id is not Another), () => other], _ => { }));
+        Assert.Equal(Another, Opens(await host.State()));
+        Assert.Equal(HttpStatusCode.OK, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
+        Assert.Equal([Another], host.Front.Asked);
+        // Today's switched off, the one that has the report still comes, and a refusal names that one.
+        await host.Setup("tools", new { ticked = new[] { ProgramId.Msfs2024, Another } });
+        Assert.Equal(Another, Opens(await host.State()));
+        Assert.Equal(HttpStatusCode.OK, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
+        Assert.Equal([Another, Another], host.Front.Asked);
+        host.Front.Result = FrontResult.Hidden;
+        Assert.Contains("Other's window is hidden", (await host.Post($"/api/flights/{Left}/pegasus/open")).Body.ToString());
+        // Another flight's id gets no further than before.
+        Assert.Equal("not-in-use", (await host.Post("/api/flights/example-8/pegasus/open")).Body.Code());
+        Assert.Equal(3, host.Front.Asked.Count);
+        // Switched off, there is nothing to open, and today's is not taken for it.
+        await host.Setup("tools", new { ticked = new[] { ProgramId.Msfs2024, ProgramId.Pegasus } });
+        Assert.Null(Opens(await host.State()));
+        Assert.Equal(CommandResult.ToolNotFound, (await host.Worker.OpenTrackerAsync(Left)).Result);
+        Assert.Equal(3, host.Front.Asked.Count);
+    }
+
+    [Fact]
+    public async Task With_its_plugin_off_the_reminder_stands_and_opens_nothing()
+    {
+        using var folder = new TempFolder();
+        await using var host = await Reminded(folder);
+        await host.Setup("tools", new { ticked = new[] { ProgramId.Msfs2024 } });
+        var state = await host.State();
+        Assert.Equal((Left, null), (state.GetProperty("unsentReportFlight").GetString(), Opens(state)));
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Post($"/api/flights/{Left}/pegasus/open")).Status);
+        Assert.Empty(host.Front.Asked);
+    }
+
+    /// <summary>C3-R4: what comes between the two looks at the flight ends the press before anything is brought.</summary>
+    [Theory]
+    [InlineData("sent")]
+    [InlineData("start")]
+    public async Task A_reminder_that_ends_while_the_press_is_on_its_way_opens_nothing(string how)
+    {
+        using var folder = new TempFolder();
+        await using var host = await Reminded(folder);
+        using var gate = new ManualResetEventSlim();
+        // The session is held, so the three wait in this order: the first look, what ends the reminder, and then the second look.
+        var held = host.Command((_, _) => gate.Wait(TimeSpan.FromSeconds(20)));
+        var open = host.Worker.OpenTrackerAsync(Left);
+        var ends = host.Command((s, now) => how == "sent" ? s.ReportSent(Left) : s.Start(Plans.Start(Tools.SimBriefOffline), now));
+        gate.Set();
+        Assert.True(await held);
+        Assert.Equal(CommandResult.Ok, await ends);
+        Assert.Equal(CommandResult.NoFlight, (await open).Result);
+        Assert.Empty(host.Front.Asked);
+    }
+
+    /// <summary>C3-R3: in the run that flew it, with everything of the handling on: brought once, and nothing pressed before or after.</summary>
+    [Fact]
+    public async Task Opening_the_tracker_from_the_reminder_presses_nothing_in_it()
+    {
+        await using var run = await HandledRun.Start("flight-end", page: false);
+        var flown = await run.Fly(() => run.Host.Latest.Flight?.Report is not null);
+        await run.Host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
+        run.OpenAPage();
+        Assert.Equal(HttpStatusCode.OK, (await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open")).Status);
+        await run.Run(60);
+        Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
+        Assert.Empty(run.Script.Presses);
+        Assert.Empty(run.Window.Prepared);
+        // After "It's sent" the same flight, still held, opens nothing any more.
+        await run.Host.Ok($"/api/flights/{flown.Id}/report/sent");
+        Assert.Equal(HttpStatusCode.NotFound, (await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open")).Status);
+        Assert.Single(run.Host.Front.Asked);
     }
 }

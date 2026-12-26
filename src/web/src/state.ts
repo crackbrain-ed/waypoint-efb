@@ -1008,6 +1008,8 @@ export interface Snapshot {
   unsentReport?: string;
   /** That flight, for "It's sent". */
   unsentReportFlight?: string;
+  /** The tracker of that flight, by its id, while it can be opened; absent when it is unknown or not in use. */
+  unsentReportTracker?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */

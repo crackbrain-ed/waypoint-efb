@@ -80,6 +80,9 @@ public sealed record Snapshot(
     /// <summary>That flight, for "It's sent".</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReportFlight { get; init; }
+    /// <summary>That flight's tracker, by its id, while it can be opened; null when it is unknown or not in use.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnsentReportTracker { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }

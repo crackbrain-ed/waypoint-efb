@@ -204,12 +204,15 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>
-    /// Brings the tracker's window forward, or starts it. Only for the flight held; a flight that is not held changes nothing.
+    /// Brings the tracker's window forward, or starts it. Only for the flight held and the one of the reminder, each with its own tracker;
+    /// any other flight changes nothing. Nothing is pressed in it.
     /// </summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> OpenTrackerAsync(string id)
     {
-        var (held, tracker, called) = await Command((s, _) => (s.HoldsFlight(id), s.TrackerId, s.TrackerName));
-        if (!held) return await Command((_, _) => CommandResult.NoFlight);
+        if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
+        // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between.
+        var ((known, tracker, called), held) = await Command((s, _) => (s.TrackerToOpen(id), s.HoldsFlight(id)));
+        if (!known) return await Command((_, _) => CommandResult.NoFlight);
         if (_plans?.Front is not { } front || tracker is null) return await Command((_, _) => CommandResult.ToolNotFound);
         FrontResult result;
         try { result = await front.BringAsync(tracker, _stop.Token); }
@@ -220,8 +223,8 @@ public sealed partial class SessionWorker
             result = FrontResult.Failed;
         }
         if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
-        // A cancel committed during the action answers as no flight, not as a success.
-        return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        // A cancel committed during the action answers as no flight, not as a success. A reminder answered meanwhile is no fault.
+        return await Command((s, _) => held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
         {
             FrontResult.NotFound => CommandResult.ToolNotFound,
             FrontResult.Failed => CommandResult.ToolNotStarted,
@@ -263,7 +266,12 @@ internal static class TrackerRoutes
         yield return new(plugin, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.LeaveTrackerAsync(id, round)) : Refusal(CommandResult.TrackerOver, called));
-        yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
+        yield return new(plugin, "open", RouteMethod.Post, async (string id) =>
+        {
+            // The reminder's tracker may be another one than this: the answer names the one that was to come.
+            var its = await worker.Command((s, _) => s.TrackerToOpen(id));
+            return Told(await worker.OpenTrackerAsync(id), its.Tracker is null ? called : its.Called);
+        }, OpensWindow: true) { AnotherDoes = id => worker.Command((s, _) => s.ReminderOpens(id)) };
         yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
         if (parts.Setup is not { } setup) yield break;
         yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Handle, on, shown))) { Field = "on" };
