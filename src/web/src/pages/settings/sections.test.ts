@@ -128,6 +128,28 @@ test('a phone opens on the list, a press opens the section, and the way back and
   } finally { media.phone = false; }
 });
 
+test('after a press in the list the focus is on the name of the section, and after a dialog on the press that opened it', async () => {
+  const { snapshot, view, catalogue, others } = settingsViews.keys(), { page, section, press, control, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others } }), dialog = () => document.querySelector('.wl-dialog');
+  section('Accounts');
+  await press('account-real', 'acct.open');
+  for (const [name, key, id, text] of [
+    ['wayPoint', 'waypoint-report', 'report.open', 'Report a problem'], ['wayPoint', 'waypoint-report', 'report.open', 'Suggest an improvement'],
+    ['wayPoint', 'reset-settings', 'set.reset.open'], ['wayPoint', 'reset-everything', 'set.reset.open'], ['Accounts', 'account-real-key-saved', 'acct.key.remove'],
+  ] as const) {
+    section(name);
+    assert.ok(document.activeElement === page.find('.wl-sections__one:not([hidden]) .wl-sections__title'), name);
+    const opener = control(key, id, text as string | undefined)!;
+    opener.focus();
+    page.click(opener);
+    for (let i = 0; i < 50 && !dialog(); i++) await tick();
+    assert.ok(dialog()!.contains(document.activeElement), key);
+    page.key('Escape');
+    assert.ok(!dialog(), key);
+    assert.ok(document.activeElement === opener, `${key}: the focus goes back`);
+  }
+  end();
+});
+
 test('what was typed and not saved is still there after another section', async () => {
   const { page, section, type, press, row, sent, end } = await openSettings({ snapshot: load('start-empty'), holds: core(loadSetup('vamsys-done'), invented()) });
   section('Accounts');
