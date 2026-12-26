@@ -14,6 +14,15 @@ internal interface ISplash
     /// <summary>What is missing to the shortest time it stands.</summary>
     TimeSpan Hold { get; }
 
+    /// <summary>
+    /// Makes it ready to fade: wayPoint's window can come right under it, and presses go through it. Its window, or zero when it has
+    /// no fade or can't now: then it only ends. Waits 50 ms at the most, and about 5 as a rule.
+    /// </summary>
+    IntPtr Rise();
+
+    /// <summary>It fades away over the window that now stands under it. Never waits.</summary>
+    void Fade();
+
     /// <summary>Takes it off the screen now. Never waits. Any thread may ask, more than once.</summary>
     void End();
 }
@@ -34,12 +43,19 @@ internal sealed class Splash : ISplash, IDisposable
     /// <summary>A window that is there for less reads as a fault of the screen.</summary>
     public static readonly TimeSpan Shortest = TimeSpan.FromMilliseconds(700);
     public static readonly TimeSpan Longest = TimeSpan.FromSeconds(6);
+    public static readonly TimeSpan FadesIn = TimeSpan.FromMilliseconds(200);
+    public static readonly TimeSpan FadesOut = TimeSpan.FromMilliseconds(300);
+    /// <summary>From the beginning of its fade on; then it is taken off the screen without its own thread.</summary>
+    internal static readonly TimeSpan FadeLimit = FadesOut + TimeSpan.FromMilliseconds(150);
+    /// <summary>It takes about 5 ms; only a busy PC needs more, and there the fade is given up rather than the window held back.</summary>
+    private static readonly TimeSpan RiseWait = TimeSpan.FromMilliseconds(50);
 
     private readonly Action<string> _log;
     private readonly Look _look;
     private readonly long _began = Stopwatch.GetTimestamp();
     private readonly object _gate = new();
-    private long _painted;
+    private long _painted, _fades;
+    private System.Threading.Timer? _limit;
     private Window? _window;
     private volatile bool _over;
 
@@ -55,6 +71,8 @@ internal sealed class Splash : ISplash, IDisposable
     {
         /// <summary>Runs on the splash's thread once its window is on the screen.</summary>
         public Action? Shown { get; init; }
+        /// <summary>Runs on the splash's thread at each step of its fade out; for a test.</summary>
+        public Action? Fading { get; init; }
     }
 
     private Splash(Look look, Action<string> log) => (_look, _log) = (look, log);
@@ -76,7 +94,10 @@ internal sealed class Splash : ISplash, IDisposable
         return splash;
     }
 
-    public bool Standing => !_over && Since < Longest;
+    public bool Standing => !_over && Volatile.Read(ref _fades) == 0 && Since < Longest;
+
+    /// <summary>It is off the screen, or on its way there without a fade.</summary>
+    internal bool Over => _over;
 
     public TimeSpan Hold
     {
@@ -92,6 +113,44 @@ internal sealed class Splash : ISplash, IDisposable
     /// <summary>The time since the first painted frame; before it, since the start.</summary>
     private TimeSpan Since => Stopwatch.GetElapsedTime(Volatile.Read(ref _painted) is var painted and not 0 ? painted : _began);
 
+    public IntPtr Rise()
+    {
+        Window? window;
+        lock (_gate) window = _over ? null : _window;
+        if (window is null or { Still: true }) return IntPtr.Zero;
+        var risen = new TaskCompletionSource<bool>();
+        return Asked(window, () => risen.TrySetResult(!_over && window.Rise())) && risen.Task.Wait(RiseWait) && risen.Task.Result ? window.Place : IntPtr.Zero;
+    }
+
+    public void Fade()
+    {
+        Window window;
+        lock (_gate)
+        {
+            if (_over || _fades != 0 || _window is null) return;
+            Volatile.Write(ref _fades, Stopwatch.GetTimestamp());
+            window = _window;
+            // Its own thread may be busy, or fail.
+            _limit = new(_ => End(), null, FadeLimit, Timeout.InfiniteTimeSpan);
+        }
+        Asked(window, window.Begin);
+    }
+
+    /// <summary>Has the splash's thread do something. False when its window is closed already.</summary>
+    private bool Asked(Window window, Action what)
+    {
+        try { window.BeginInvoke(() => Guarded(what)); }
+        catch (InvalidOperationException) { return false; }
+        return true;
+    }
+
+    /// <summary>Whatever goes wrong ends the picture and nothing else: Windows Forms would ask the pilot.</summary>
+    private void Guarded(Action what)
+    {
+        try { what(); }
+        catch (Exception e) { Failed(e); }
+    }
+
     public void End()
     {
         Window? window;
@@ -100,6 +159,7 @@ internal sealed class Splash : ISplash, IDisposable
             if (_over) return;
             _over = true;
             window = _window;
+            _limit?.Dispose();
             // Off the screen without its thread's help, which may be busy.
             if (window is not null) UnseenWindows.Cloak(window.Place, true);
         }
@@ -205,12 +265,15 @@ internal sealed class Splash : ISplash, IDisposable
     /// </summary>
     private sealed class Window : Form
     {
-        private const int ToolWindow = 0x80, NoActivate = 0x08000000, MouseActivate = 0x21, ScaleChanged = 0x02E0, NoActivateAnswer = 3;
+        private const int ToolWindow = 0x80, NoActivate = 0x08000000, Layered = 0x80000, PressesGoThrough = 0x20, MouseActivate = 0x21, ScaleChanged = 0x02E0, NoActivateAnswer = 3;
         private readonly Splash _splash;
         private readonly SplashFont _font;
         private readonly bool _still;
         private readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
         private SplashDrawing.Colours _colours;
+
+        /// <summary>The finished picture at once, without a fade.</summary>
+        public bool Still => _still;
 
         /// <summary>Its handle, for any thread.</summary>
         public IntPtr Place;
@@ -227,7 +290,7 @@ internal sealed class Splash : ISplash, IDisposable
             BackColor = _colours.Ground;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.Opaque, true);
             Bounds = seen.Place;
-            _timer.Tick += (_, _) => Step();
+            _timer.Tick += (_, _) => _splash.Guarded(Step);
         }
 
         protected override bool ShowWithoutActivation => true;
@@ -237,26 +300,50 @@ internal sealed class Splash : ISplash, IDisposable
             get
             {
                 var with = base.CreateParams;
-                with.ExStyle |= ToolWindow | NoActivate;
+                with.ExStyle |= ToolWindow | NoActivate | (_still ? 0 : Layered);
                 return with;
             }
         }
 
         public void Begin() => Step();
 
-        /// <summary>Every 16 ms while the picture is drawn; once more when the longest time is over.</summary>
+        /// <summary>Not under another program's window: wayPoint's own comes over that one, not under it.</summary>
+        public bool Rise()
+        {
+            if (!UnseenWindows.On)
+            {
+                _ = GetWindowThreadProcessId(WindowFromPoint(new(Left + Width / 2, Top + Height / 2)), out var process);
+                if (process != (uint)Environment.ProcessId) return false;
+            }
+            _ = SetWindowLong(Handle, -20, GetWindowLong(Handle, -20) | PressesGoThrough);
+            // Over the others; its place, its size and the focus stay.
+            _ = SetWindowPos(Handle, 0, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+            return true;
+        }
+
+        /// <summary>How much of it is seen, 0 to 1.</summary>
+        private void SetOpacity(double part)
+        {
+            if (!_still) _ = SetLayeredWindowAttributes(Handle, 0, (byte)(255 * part), 2);
+        }
+
+        /// <summary>Every 16 ms while the picture is drawn or fades; once more when the longest time is over.</summary>
         private void Step()
         {
             _timer.Stop();
             var since = _splash.Since;
-            if (_splash._over || since >= Longest)
+            var fades = Volatile.Read(ref _splash._fades);
+            var gone = fades == 0 ? 0 : Stopwatch.GetElapsedTime(fades) / FadesOut;
+            if (fades != 0) _splash._look.Fading?.Invoke();
+            if (_splash._over || since >= Longest || gone >= 1)
             {
                 _splash.End();
                 return;
             }
             var drawn = _still || since.TotalMilliseconds >= SplashDrawing.End;
-            Invalidate();
-            _timer.Interval = drawn ? Math.Max(1, (int)(Longest - since).TotalMilliseconds) : 16;
+            SetOpacity(Math.Min(1, since / FadesIn) * (1 - gone));
+            if (!drawn || fades == 0) Invalidate();
+            _timer.Interval = drawn && fades == 0 ? Math.Max(1, (int)(Longest - since).TotalMilliseconds) : 16;
             _timer.Start();
         }
 
@@ -264,6 +351,7 @@ internal sealed class Splash : ISplash, IDisposable
         {
             base.OnHandleCreated(e);
             UnseenWindows.Cloak(Handle, true);
+            SetOpacity(0);
             // Windows 11 rounds the corners and draws the line around them itself; before it the line is painted.
             var (round, line) = (2, ColorTranslator.ToWin32(_colours.Edge ?? _colours.Ground));
             if (DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int)) == 0 && DwmSetWindowAttribute(Handle, 34, ref line, sizeof(int)) == 0)
@@ -315,6 +403,10 @@ internal sealed class Splash : ISplash, IDisposable
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out Edges area);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(IntPtr window, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongW")] private static extern int SetWindowLong(IntPtr window, int index, int value);
+    [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr window, int key, byte alpha, uint which);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint how);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point at);
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int most);
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")] private static extern bool SystemParametersInfo(uint action, uint with, out int value, uint how);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

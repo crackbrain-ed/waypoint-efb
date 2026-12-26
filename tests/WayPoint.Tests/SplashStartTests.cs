@@ -25,7 +25,9 @@ public sealed class SplashStartTests : IDisposable
     }
 
     /// <summary>What stood on the desktop at a moment.</summary>
-    private sealed record Moment(double At, bool Splash, bool App, bool AppMade, string[] Listed);
+    /// <param name="Opacity">The splash's, 0 to 255; null without it.</param>
+    /// <param name="Over">The splash stands over wayPoint's window and lets presses through to it.</param>
+    private sealed record Moment(double At, bool Splash, bool App, bool AppMade, string[] Listed, int? Opacity, bool Over);
 
     private sealed class Started : IDisposable
     {
@@ -43,12 +45,18 @@ public sealed class SplashStartTests : IDisposable
             _desktop = $"wayPoint-test-{Launcher.Id}";
             _watch = new Thread(() =>
             {
+                var there = false;
                 for (; !_stop; Thread.Sleep(4))
                 {
+                    there = there || Win.Enter(_desktop);
                     var all = Win.On(_desktop);
+                    // Asked first: it only falls once the window is there, so what is seen of the window below is never older.
+                    var splash = all.FindIndex(w => w.Title == Splash.Title && w.Seen);
+                    int? opacity = splash < 0 ? null : Win.Opacity(all[splash].Handle);
                     var app = all.Where(w => w.Title == "wayPoint" && w.Listed).ToList();
                     lock (_moments)
-                        _moments.Add(new(_clock.Elapsed.TotalMilliseconds, all.Any(w => w.Title == Splash.Title && w.Seen), app.Any(w => w.Seen), app.Count > 0, [.. all.Where(w => w.Listed).Select(w => $"{w.Title}")]));
+                        _moments.Add(new(_clock.Elapsed.TotalMilliseconds, splash >= 0, app.Any(w => w.Seen), app.Count > 0, [.. all.Where(w => w.Listed).Select(w => $"{w.Title}")],
+                            opacity, splash >= 0 && all[splash].LetsPressesThrough && app.All(w => all.IndexOf(w) > splash)));
                 }
             }) { IsBackground = true };
             _watch.Start();
@@ -141,8 +149,8 @@ public sealed class SplashStartTests : IDisposable
         var moments = start.Moments;
         var (first, last, app) = (moments.First(m => m.Splash).At, moments.Last(m => m.Splash).At, moments.First(m => m.App).At);
         Assert.True(first < app);
-        // The window comes, then the splash goes, at once and for good.
-        Assert.True(last - app <= 400, $"the splash stood {last - app:0} ms beside the window");
+        // The window comes, then the splash goes, with its fade and for good.
+        Assert.True(last - app <= 400 + Splash.FadesOut.TotalMilliseconds, $"the splash stood {last - app:0} ms beside the window");
         // Between the two the screen is never empty. The watcher asks window after window, so one look may miss the change-over
         // itself; two looks after each other with neither are a gap. Counted in looks: how long one takes is the PC's load.
         var change = moments.Where(m => m.At >= first && m.At <= app).ToList();
@@ -159,6 +167,32 @@ public sealed class SplashStartTests : IDisposable
         await End(start);
         Assert.DoesNotContain("start picture", Log);
         Assert.NotNull(Theme());
+    });
+
+    [RuntimeFact]
+    public Task The_splash_fades_in_and_out_over_the_window_that_already_stands_under_it() => WithLog(async () =>
+    {
+        // A PC with Windows' "Animation effects" off has no fade: SplashTests holds that.
+        if (Splash.Ask(_folder.Path, 0).Still) return;
+        var start = Start(FreePort());
+        await AppSeen(start);
+        await DesktopRig.Until(() => !start.Moments[^1].Splash, "the splash to go");
+        await End(start);
+        var seen = start.Moments.Where(m => m.Splash).ToList();
+        var before = seen.TakeWhile(m => !m.App).ToList();
+        var under = seen.Skip(before.Count).Where(m => m.Opacity is not null).ToList();
+        Assert.Equal(before.Select(m => m.Opacity).Order(), before.Select(m => m.Opacity));
+        Assert.Contains(before, m => m.Opacity is > 0 and < 255);
+        Assert.Contains(before, m => m.Opacity == 255);
+        Assert.Contains(under, m => m.Opacity is > 0 and < 255);
+        Assert.All(under, m => Assert.True(m.Over, $"{m}"));
+        // S1-R2: the moments come in their order, and the window does not wait for the fade.
+        var told = System.Text.RegularExpressions.Regex.Matches(Log, @"Start: ([a-z ]+) at ([0-9]+) ms\.")
+            .Select(l => (Name: l.Groups[1].Value, At: int.Parse(l.Groups[2].Value))).ToList();
+        StartMoment[] page = [StartMoment.FirstFrame, StartMoment.BrowserReady, StartMoment.BrowserInWindow, StartMoment.NavigationBegun, StartMoment.NavigationDone, StartMoment.PageDrawn, StartMoment.WindowShown];
+        var names = page.Select(StartMoments.Name).ToList();
+        Assert.Equal(names, told.Select(l => l.Name).Where(names.Contains));
+        Assert.InRange(told.Single(l => l.Name == names[^1]).At - told.Single(l => l.Name == names[^2]).At, 0, Splash.FadesOut.TotalMilliseconds - 100);
     });
 
     /// <summary>D1-R1: what a start tells of its moments, and all else it writes, names no user and no address with a value.</summary>

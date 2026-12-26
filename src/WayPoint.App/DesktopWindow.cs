@@ -82,6 +82,8 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>What the page is told once it is drawn. On the UI thread only.</summary>
     private string? _toTell;
     private volatile bool _disposed, _onScreen, _onTop;
+    /// <summary>The splash fades over the window. On the UI thread only.</summary>
+    private bool _under;
 
     /// <param name="post">Runs an action on the UI thread without blocking.</param>
     /// <param name="localOnly">Nothing but the page's own host can be reached from the window.</param>
@@ -151,7 +153,13 @@ public sealed class DesktopWindow : IDisposable
     public void KeepOnTop(bool on)
     {
         _onTop = on;
-        _post(() => { if (_form is { } form && form.TopMost != _onTop) form.TopMost = _onTop; });
+        _post(() => { if (_form is { } form) KeepOnTop(form); });
+    }
+
+    /// <summary>Not before the splash has gone: a window on top would come over it.</summary>
+    private void KeepOnTop(AppForm form)
+    {
+        if (!_cloaked && !_under && form.TopMost != _onTop) form.TopMost = _onTop;
     }
 
     public void Dispose()
@@ -403,7 +411,7 @@ public sealed class DesktopWindow : IDisposable
         form.Settle();
         if (!form.Visible) form.Show();
         // On the shown window: Windows may drop it on one that was never shown.
-        if (form.TopMost != _onTop) form.TopMost = _onTop;
+        KeepOnTop(form);
         // Back to what it was before it was minimised: normal, maximised or full screen.
         if (IsIconic(form.Handle)) ShowWindow(form.Handle, Restore);
         form.Reach();
@@ -443,7 +451,7 @@ public sealed class DesktopWindow : IDisposable
             {
                 timer.Dispose();
                 if (free is null) _log(_core is null ? "The window is shown before its browser is there." : "The window is shown before its page is drawn.");
-                Reveal(form);
+                Reveal(form, fade: free is not null);
                 if (free is null) KeepLate(form);
             }
             // One question at a time: a page that is busy answers late. One that a load has swallowed is asked anew.
@@ -460,16 +468,30 @@ public sealed class DesktopWindow : IDisposable
     }
 
     /// <summary>The window takes the splash's place: seen first, then in front, then the splash goes. False when it was not waiting.</summary>
-    private bool Reveal(AppForm form)
+    /// <param name="fade">The page is drawn: the window comes under the splash, which fades. Else the splash goes at once.</param>
+    private bool Reveal(AppForm form, bool fade = false)
     {
         if (!_cloaked) return false;
         form.Settle();
+        var splash = fade ? Splash?.Rise() ?? IntPtr.Zero : IntPtr.Zero;
+        _under = splash != IntPtr.Zero;
+        if (_under) form.ComeUnder(splash);
         Uncloak(form);
         Bring(form);
         // One that is maximised was given the focus a moment before it could be seen.
         if (Form.ActiveForm == form) FocusPage(form);
-        Splash?.End();
+        if (_under) Uncover(form);
+        else Splash?.End();
         return true;
+    }
+
+    private async void Uncover(AppForm form)
+    {
+        Splash?.Fade();
+        await Task.Delay(App.Splash.FadeLimit);
+        _under = false;
+        form.ComeUnder(IntPtr.Zero);
+        if (form == _form && !form.IsDisposed) KeepOnTop(form);
     }
 
     private void Uncloak(AppForm form)
@@ -520,6 +542,8 @@ public sealed class DesktopWindow : IDisposable
         if (form != _form || form.IsDisposed || form.Settling) return;
         var on = form.Visible && !IsIconic(form.Handle);
         _onScreen = on && !_cloaked;
+        // Closed or minimised under the splash's fade: nothing is left for it to uncover.
+        if (_under && !on) Splash?.End();
         if (_onScreen) Moments?.Mark(StartMoment.WindowShown);
         if (_controller is not { } controller) return;
         try
@@ -659,7 +683,7 @@ public sealed class DesktopWindow : IDisposable
     private sealed class AppForm : Form
     {
         private const int BarUnits = 36, ButtonUnits = 46;
-        private const int NcCalcSize = 0x83, NcHitTest = 0x84, SettingChange = 0x1A, DisplayChange = 0x7E;
+        private const int NcCalcSize = 0x83, NcHitTest = 0x84, PlaceChanging = 0x46, SettingChange = 0x1A, DisplayChange = 0x7E;
         private const int HitClient = 1, HitCaption = 2, HitTop = 12, HitTopLeft = 13, HitTopRight = 14;
 
         private readonly BarButton _minimise, _full, _close;
@@ -669,6 +693,7 @@ public sealed class DesktopWindow : IDisposable
         private BarColours.Set _colours;
         private Font _title = null!;
         private Rectangle _normal;
+        private IntPtr _above;
         private bool _maximised, _beforeFull, _changing, _quiet, _waits = true;
 
         public event Action PlaceChanged = () => { };
@@ -716,6 +741,14 @@ public sealed class DesktopWindow : IDisposable
         public bool Settling { get; private set; }
 
         protected override bool ShowWithoutActivation => _quiet;
+
+        /// <summary>However the window is raised from now on, it stays right under this one. Zero: no more.</summary>
+        public void ComeUnder(IntPtr window)
+        {
+            _above = window;
+            // No move, no size, no focus.
+            if (window != IntPtr.Zero) SetWindowPos(Handle, window, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+        }
 
         /// <summary>
         /// Shown without the focus. Windows gives it to every window it maximises, so a maximised one is shown as a normal one
@@ -1015,6 +1048,11 @@ public sealed class DesktopWindow : IDisposable
                     base.WndProc(ref m);
                     if (m.Result == HitClient) m.Result = Hit(m.LParam);
                     return;
+                case PlaceChanging when _above != IntPtr.Zero && IsWindow(_above):
+                    base.WndProc(ref m);
+                    // The second field: behind which window it goes.
+                    Marshal.WriteIntPtr(m.LParam, IntPtr.Size, _above);
+                    return;
                 case SettingChange:
                     base.WndProc(ref m);
                     ThemeChanged();
@@ -1049,6 +1087,9 @@ public sealed class DesktopWindow : IDisposable
 
         [DllImport("user32.dll")]
         private static extern bool IsZoomed(IntPtr window);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern int GetSystemMetricsForDpi(int index, uint dpi);
