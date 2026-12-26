@@ -40,7 +40,8 @@ const waits = (p: Plugin) => p.state === 'off' && !!p.reason?.startsWith(NEEDS);
 /** Where the state leads: to the account that is missing, or to the plugin this one needs. */
 function leadOf(p: Plugin, told: Told): RowPress | null {
   const account = (text: string) => (hasAccount(p) ? to('plg.toAccount', p.id, text, `${text}: ${p.name}`) : null);
-  if (p.state === 'notSetUp') return account(missing(p) === 'key' ? 'No key' : 'Not set up');
+  // The same word as in Accounts. A key is added on the PC only, so elsewhere it is how things stand.
+  if (p.state === 'notSetUp') return account(missing(p) !== 'key' ? 'Not set up' : told.place === 'pc' ? 'Add key' : 'No key');
   if (p.state === 'signInNeeded') return account('Sign-in needed');
   if (!waits(p)) return null;
   const names = p.reason!.slice(NEEDS.length).split(' or '), other = read.rows(told.catalogue).find((q) => names.includes(q.name));

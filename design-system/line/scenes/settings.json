@@ -215,8 +215,8 @@
         "args": {
          "plugin": "real"
         },
-        "text": "No key",
-        "name": "No key: Example Flights"
+        "text": "Add key",
+        "name": "Add key: Example Flights"
        }
       ]
      },
@@ -3167,8 +3167,8 @@
         "args": {
          "plugin": "real"
         },
-        "text": "No key",
-        "name": "No key: Example Flights"
+        "text": "Add key",
+        "name": "Add key: Example Flights"
        }
       ]
      },

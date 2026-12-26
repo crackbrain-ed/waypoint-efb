@@ -329,7 +329,7 @@ function startOf(told: FlowTold, lines: readonly FlowLine[]): FlowStep {
 function realFlight(told: FlowTold, lines: readonly FlowLine[]): SettingRow[] {
   const line = lines.find((l) => roleOf(l.id) === 'realFlights');
   if (!line) return [];
-  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? 'No key' : key ? `Key, ending ${key}` : 'Key saved';
+  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? (told.place === 'pc' && !told.tablet ? 'Add key' : 'No key') : key ? `Key, ending ${key}` : 'Key saved';
   return [{ key: 'flow-real', label: 'The real flight on your route', state: line.pluginOut ? `${nameOf(line.id)}, ${outOf(line.id, told)}` : nameOf(line.id), note: ended(line.does),
     control: { kind: 'button', ...(line.pluginOut ? toPlugins(line.id, 'Plugins', nameOf(line.id)) : toAccount(line.id, text)) } }];
 }

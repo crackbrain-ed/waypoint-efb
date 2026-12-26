@@ -171,7 +171,9 @@ test('N5: the file names no app of its own', () => {
 
 test('the real flight has a row under the steps: no key, the end of the key, and it is no step', () => {
   const f = flow(), view = flowsSetup();
-  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('No key')], [1, 6, true]);
+  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('Add key')], [1, 6, true]);
+  // V1f.26: a key is added on the PC only.
+  for (const more of [{ place: 'device' }, { tablet: true }] as const) assert.ok(words(flow(more).after).includes('No key'));
   change(view, 'real', { state: 'account' });
   view.realWorld = { ...view.realWorld!, hasKey: true, last4: 'abcd' };
   assert.ok(words(flow({ view }).after).includes('Key, ending abcd'));

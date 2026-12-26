@@ -66,7 +66,7 @@ test('PL5: one that needs another keeps its own tick, says which one, and the wo
 test('F7.5: not set up, a sign-in and a missing key lead to the account, which opens with the focus on its name', async () => {
   const holds = core(full({ identifier: null, simbrief: 'none', proof: null }), undefined, { ...load('start-empty'), sessions: { vatsim: 'signedOut' } });
   const { page, press, row, end } = await openSettings({ holds });
-  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'No key']]) {
+  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'Add key']]) {
     assert.equal(row(`plugin-${id}`).querySelector('[data-press="plg.toAccount"]')!.textContent, words);
     await press(`plugin-${id}`, 'plg.toAccount');
     assert.deepEqual([document.activeElement!.id, shownSection(page)], [`account-${id}`, 'Accounts']);
@@ -244,6 +244,18 @@ test('risk 4: every route has one control, and every control a name of its own',
   const names = page.all('.wl-page-settings [data-press]').filter((c) => c.tagName !== 'INPUT').map((c) => c.getAttribute('aria-label') ?? c.querySelector('.wl-said')?.textContent ?? c.textContent);
   assert.deepEqual(names.filter((n, i) => !n || names.indexOf(n) !== i), []);
   end();
+});
+
+test('V1f.26: a missing key is called the same in Plugins and in Accounts; on a device, where none can be added, the word says how it stands', async () => {
+  const holds = core(full({ identifier: null, simbrief: 'none', proof: null })), word = (at: Awaited<ReturnType<typeof openSettings>>) => at.row('plugin-fr24').querySelector('[data-press="plg.toAccount"]')!.textContent;
+  const pc = await openSettings({ holds });
+  assert.deepEqual([word(pc), pc.row('account-fr24').querySelector('[data-press="acct.open"]')!.textContent], ['Add key', 'Add key']);
+  pc.end();
+  const phone = await openSettings({ holds, lock: { here: 'device' } });
+  assert.equal(word(phone), 'No key');
+  await phone.press('plugin-fr24', 'plg.toAccount');
+  assert.match(phone.text('account-fr24'), /No key/);
+  phone.end();
 });
 
 test('risk 5: on a device no service, profile or key can be switched, and it says where; an app\'s tick can', async () => {
