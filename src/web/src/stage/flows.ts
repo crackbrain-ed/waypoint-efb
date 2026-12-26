@@ -322,7 +322,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
 
 function startOf(told: FlowTold, lines: readonly FlowLine[]): FlowStep {
   const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), found = apps.filter((a) => a.state?.text !== NOT_FOUND.text), on = savedOf(view, 'start');
-  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} of ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
+  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} on, ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
 }
 
 /** The key for the real flights has its place in Accounts; here it is said what it does. */

@@ -159,6 +159,12 @@ test('the rule for all of them says which apps close without it, true on and off
   assert.equal(at(false, false).note, undefined);
 });
 
+test('V1f.18: the line of the apps says how many are on and how many were found, two figures and never one out of the other', () => {
+  const by = (f: Flow) => { const [on, found] = [true, false].map((only) => step(f, 'start').apps!.filter((a) => a.state?.text !== 'Not found' && (!only || a.on)).length); return [step(f, 'start').by, `${on} on, ${found} found`, on < found]; };
+  const [says, counted, some] = by(flow());
+  assert.deepEqual([says, some], [counted, true]);
+});
+
 test('N5: the file names no app of its own', () => {
   assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });

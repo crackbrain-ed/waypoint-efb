@@ -102,7 +102,7 @@
   "This is the order wayPoint suggests",
   "It is the same in every flow.",
   "Use the suggested order",
-  "{on} of {found} found",
+  "{on} on, {found} found",
   "No key",
   "Key, ending {name}",
   "Key saved",
