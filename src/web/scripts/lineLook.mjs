@@ -1,7 +1,7 @@
 // The new pages in the real program, in headless Edge: every page scene of the gallery is held against its kept pictures, at the sizes that are kept,
 // Dark and Light, fed with the data the scene was made from (src/testing/pageViews.ts, where a new page gets its line). The program loads the styles
-// of today too, the gallery does not: a rule of today that reaches a new page shows here. It also looks that the pages of today keep the browser's
-// own parts in the theme of Windows, with the new look and without it. It only reads: scripts/held.mjs lets no request out and nothing be sent.
+// of today too, the gallery does not: a rule of today that reaches a new page shows here. It also looks that the old pages keep the browser's
+// own parts in the theme of Windows. It only reads: scripts/held.mjs lets no request out and nothing be sent.
 //
 //   npm run test:line                                 every page, on the built program with the example flight
 //   npm run test:line -- --only flows [settings ...]  only these scenes, or one view as flows/line
@@ -15,13 +15,12 @@ import { startEdge } from './edge.mjs';
 import { atSize, boxesOf, guard, hasRead, openHeld, within } from './held.mjs';
 import { decode, difference, encode, PIXELS, STAND } from './pictures.mjs';
 import { fed, startProgram } from './views.mjs';
+import { addressOf } from './whichLook.mjs';
 
 /** The gallery's own, in its order. */
 const SIZES = [[1280, 800], [1024, 768], [1392, 814], [800, 1280], [390, 844]];
 /** So many pixels may be the edges of a line that has just drawn itself. */
 const EDGES = 100;
-/** Where the page of today still stands, alone and in the new frame. A flight with the countdown to its report has no page of its own yet. Another example goes here; once there is none, the half in the new frame goes. */
-const TODAY = { told: 'vatsim-cruise.json', with: (s) => ({ ...s, pegasus: { flightId: s.flight.id, step: 'complete', round: 1, secondsLeft: 8 } }) };
 const args = process.argv.slice(2), outAt = args.indexOf('--out'), keep = outAt >= 0;
 const only = args.includes('--only') ? args.slice(args.indexOf('--only') + 1, keep && outAt > args.indexOf('--only') ? outAt : undefined).flatMap((a) => a.split(',')).filter((a) => !a.startsWith('--')) : [];
 const shots = fileURLToPath(new URL('../gallery-shots/', import.meta.url));
@@ -123,15 +122,15 @@ try {
 
   // The pages of today, with the other theme chosen for the new ones.
   if (!only.length) {
-    at = 'the pages of today';
+    at = 'the old pages';
     Object.assign(now, { answers: {} });
     await page.size(1280, 800, false);
-    for (const theme of ['dark', 'light']) for (const look of ['', '?look=line']) {
+    for (const theme of ['dark', 'light']) {
       await windows(theme);
       await page.evaluate(`localStorage.setItem('wl-theme', '${theme === 'dark' ? 'light' : 'dark'}')`);
-      page.url = `${program.url}${look}`;
-      await fed(TODAY.told, '.wp-app', TODAY.with)(page);
-      const scheme = await page.evaluate(`getComputedStyle(document.querySelector('.wp-app')).colorScheme`), name = `today-${look ? 'in-the-new-frame' : 'alone'}-${theme}`;
+      page.url = addressOf(program.url, 'today');
+      await fed('vatsim-cruise.json', '.wp-app')(page);
+      const scheme = await page.evaluate(`getComputedStyle(document.querySelector('.wp-app')).colorScheme`), name = `today-${theme}`;
       if (keep) save(`${name}.png`, await page.shot());
       if (scheme === theme) console.log(`ok   ${name}`); else fail(`${name}: the browser's own parts are ${scheme}`);
     }

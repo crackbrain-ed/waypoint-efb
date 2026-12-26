@@ -2,6 +2,8 @@
 // no line of text may stand on a picture in the four places it is drawn: the stand (and parked), the ticket, both ends of
 // the debrief graph, and the Insights hero and stamps.
 //
+// It walks the old pages (?look=old) and goes with them.
+//
 //   npm run test:skylines                              starts the built program on the example flight
 //   npm run test:skylines -- --shots <folder>          also saves a picture of every place with its city
 //
@@ -13,6 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
 import { startProgram, views } from './views.mjs';
+import { addressOf } from './whichLook.mjs';
 import { AIRFIELD, SKYLINES } from '../src/ui/lib/skyline.ts';
 
 const args = process.argv.slice(2);
@@ -83,10 +86,10 @@ try {
         if (!reach) throw new Error(`no view ${name}`);
         await page.size(1280, 800, false);
         await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-        await page.go(program.url);
+        await page.go(addressOf(program.url, 'today'));
         await page.until(`!!document.querySelector('main h1')`, 'the page');
         await sleep(500);
-        page.url = program.url;
+        page.url = addressOf(program.url, 'today');
         try { await reach(page); } catch (e) { console.log(`FAIL ${run} ${name}: ${e.message}`); failed++; continue; }
         for (const [w, h] of sizes) {
           await page.size(w, h, w < 768);

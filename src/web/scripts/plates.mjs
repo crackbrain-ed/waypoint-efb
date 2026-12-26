@@ -3,12 +3,15 @@
 // empty logbook and a full one. What the panel setting makes see-through is found by asking the page twice: a background
 // whose alpha changes with --panel-opacity takes part, whatever its name is.
 //
+// It walks the old pages (?look=old) and goes with them.
+//
 //   npm run test:plates
 //   npm run test:plates -- --only logbook --logbook empty --schemes dark --widths 1280 --shots <folder>
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
 import { chosen, startProgram } from './views.mjs';
+import { addressOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -92,10 +95,10 @@ try {
           const walk = async () => {
             await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
             await page.size(1280, 800, false);
-            await page.go(program.url);
+            await page.go(addressOf(program.url, 'today'));
             await page.until(`!!document.querySelector('main h1')`, 'the page');
             await sleep(400);
-            page.url = program.url;
+            page.url = addressOf(program.url, 'today');
             await reach(page);
             const seen = [];
             for (const w of widths) {

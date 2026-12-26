@@ -5,16 +5,17 @@
 // check opens no browser. It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-hosts                        every place
-//   npm run test:tablet-hosts -- --only stage,fly    these places (the names of scripts/views.mjs)
-//   npm run test:tablet-hosts -- --look line         the new pages: every place (the names of scripts/linePlaces.mjs). A press that was a link is
-//                                                    one the map of the presses (src/wire/presses) has with `leads`.
+//   npm run test:tablet-hosts -- --only cruise,flows these places (the names of scripts/linePlaces.mjs)
+//   npm run test:tablet-hosts -- --look today        the old pages (the names of scripts/views.mjs)
+//
+// On the new pages a press that was a link is one the map of the presses (src/wire/presses) has with `leads`.
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
-import { linePlaces, SEARCH } from './linePlaces.mjs';
+import { linePlaces } from './linePlaces.mjs';
 import { airlineWith, both, chosen, events, fed, flyAs, invented, listed, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
 
@@ -27,7 +28,7 @@ const drawn = line ? `!!document.querySelector('.wl-nav-rail__place:enabled')` :
 const wallpaper = { id: 'dusk-city', own: false, strength: 40, tint: 'theme', showAircraft: true };
 const program = await startProgram({ exe: opt('exe'), dress: (s) => ({ ...s, wallpaper }) });
 const { page, stop } = await startEdge();
-const tablet = `${program.url}tablet/${line ? SEARCH : ''}`;
+const tablet = addressOf(`${program.url}tablet/`, look);
 let failed = 0;
 const say = (ok, name, problems = []) => {
   if (!ok) failed++;

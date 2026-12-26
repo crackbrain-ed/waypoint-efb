@@ -69,23 +69,23 @@ test('risk 5: each tab opens with no flight, with imported ones alone and with a
 });
 
 test('the address holds the tab and the code, and a reload stays there', async () => {
-  window.history.replaceState({ kept: 1 }, '', '/?look=line');
+  window.history.replaceState({ kept: 1 }, '', '/?motion=still');
   const steps = window.history.length, view = loadInsights('full'), { page, go, end } = await openLogbook(at(view));
-  assert.equal(window.location.search, '?look=line&p=logbook&tab=Flights');
+  assert.equal(window.location.search, '?motion=still&p=logbook&tab=Flights');
   await go('You');
-  assert.equal(window.location.search, '?look=line&p=logbook&tab=You');
+  assert.equal(window.location.search, '?motion=still&p=logbook&tab=You');
   await go('Aircraft');
   if (!built.includes('aircraft')) {
     page.click(page.all('.wp-type-card[href]')[0]);
     await settle();
-    assert.equal(window.location.search, `?look=line&p=logbook&tab=Aircraft&key=${view.types[0].key}`);
+    assert.equal(window.location.search, `?motion=still&p=logbook&tab=Aircraft&key=${view.types[0].key}`);
     assert.equal(place(page), 'Aircraft', 'a type marks Aircraft');
   }
   assert.equal(window.history.length, steps, 'no step of the browser is added');
   assert.deepEqual(window.history.state, { kept: 1 });
   page.click(page.button('Settings'));
   await settle();
-  assert.equal(window.location.search, '?look=line');
+  assert.equal(window.location.search, '?motion=still');
   end();
 });
 
@@ -97,7 +97,7 @@ test('the address opens its tab, and a code that is not there opens its list', a
     return line;
   };
   for (const [key, search] of [[code, `&key=${code}`], ['XNON', '']]) {
-    const { page, end } = await open(`/?look=line&p=logbook&tab=Airports&key=${key}`);
+    const { page, end } = await open(`/?motion=still&p=logbook&tab=Airports&key=${key}`);
     assert.equal(place(page), 'Airports');
     if (!search) assert.doesNotMatch(page.text('[role="tabpanel"]'), /XNON/);
     end();

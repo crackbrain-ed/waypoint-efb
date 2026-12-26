@@ -98,7 +98,7 @@ const HOP = 'waypoint-plugin';
 export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls, line: wanted = null, actions }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; line?: Look | null; actions?: Actions }) {
   useTools();
-  // The new pages, where the address asks for them. The lock comes first there too, as it is today.
+  // The new pages, unless the address asks for the old ones. The lock comes first there too, as it is today.
   const line = wanted && actions && !lock.locked ? { ...wanted, actions } : null;
   // Its lock has no picture behind it: nothing of today's look is drawn with it.
   const newLock = !!wanted && !!actions && lock.locked;
@@ -440,7 +440,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   );
 }
 
-/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. `line`: the new pages. */
+/** `onDrawn` is called once, when the page has drawn what the core told first: a snapshot, or that it is locked. `line`: the new pages, null the old ones. */
 export function App({ onDrawn, line }: { onDrawn?: () => void; line?: Look | null }) {
   const live = useLiveState();
   const drawn = live.snapshot !== null || live.lock.locked;

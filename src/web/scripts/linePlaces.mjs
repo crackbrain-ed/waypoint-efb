@@ -4,8 +4,6 @@ import { pageViews } from '../src/testing/pageViews.ts';
 import { doAll, guard, hasRead, openHeld } from './held.mjs';
 import { sleep } from './edge.mjs';
 
-/** The search of the address that shows the new pages. */
-export const SEARCH = '?look=line';
 /** Something of the page is drawn: a page, the lock, or that nothing answers. */
 export const DRAWN = `!!document.querySelector('.wl-app-shell main, .wl-lock-card, .wl-page-first, .wl-sentence')`;
 /** What lies over a page. */
@@ -69,7 +67,7 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
   };
   const reachLive = (name) => async () => {
     Object.assign(now, { through: true, held: null, asking: new Map() });
-    await page.go(page.url.includes('/tablet/') ? `${program.url}tablet/${SEARCH}` : `${program.url}${SEARCH}`);
+    await page.go(page.url.includes('/tablet/') ? `${program.url}tablet/` : program.url);
     await page.until(`!!document.querySelector('.wl-nav-rail__place:enabled')`, 'the places');
     await page.until(pressPlace(name), name);
     await page.until(`!!document.querySelector(${JSON.stringify(SECTIONS[name])})`, name);

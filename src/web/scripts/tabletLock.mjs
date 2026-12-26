@@ -3,25 +3,25 @@
 // keys in a frame of another address without cookies, and keeps nothing behind. The lock is tried in today's look and in the new one.
 //
 //   npm run test:tablet-lock                             every place, then the lock
-//   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/views.mjs), then the lock
+//   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/linePlaces.mjs), then the lock
 //   npm run test:tablet-lock -- --only none              the lock alone
-//   npm run test:tablet-lock -- --look line              the new pages: every place (the names of scripts/linePlaces.mjs), then the lock
+//   npm run test:tablet-lock -- --look today             the old pages (the names of scripts/views.mjs), then the lock
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
-import { linePlaces, PC_ONLY, SEARCH } from './linePlaces.mjs';
+import { linePlaces, PC_ONLY } from './linePlaces.mjs';
 import { chosen, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { change } from '../src/testing/flowsViews.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(','), line = lookOf(args) === 'line';
+const only = opt('only')?.split(','), mode = lookOf(args), line = mode === 'line';
 
 // What belongs to the PC: what it is, the elements it can be, and what they say.
 const PC = [
@@ -109,8 +109,8 @@ const program = await startProgram({ exe: opt('exe') });
 const base = `${program.url}tablet/`;
 /** The two looks of the lock, and where each has the field, its keys and its word. */
 const LOOKS = [
-  { look: "today's look", search: '', field: '#unlock-pin', keys: '.tablet-keys button', error: '#unlock-error', heading: 'main h1' },
-  { look: 'the new look', search: '?look=line', field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' },
+  { look: 'today', says: "today's look", field: '#unlock-pin', keys: '.tablet-keys button', error: '#unlock-error', heading: 'main h1' },
+  { look: 'line', says: 'the new look', field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' },
 ];
 /** What no place of the new pages has open: two weather apps to choose from, and the third way to an app. */
 const MORE = {
@@ -179,7 +179,7 @@ try {
     const unlocks = (name) => name === 'lock' || name.startsWith('lock/');
     for (const [name, reach] of inTablet) {
       try {
-        const there = (await walk(base, reach)).filter((w) => !(line && unlocks(name) && w === 'a field for a new PIN'));
+        const there = (await walk(addressOf(base, mode), reach)).filter((w) => !(line && unlocks(name) && w === 'a field for a new PIN'));
         say(!there.length, `${name}: nothing that belongs to the PC`, there);
         for (const { path, text } of (await all()).splice(0)) {
           if (text === null) unread++;
@@ -198,7 +198,7 @@ try {
     }
     const every = line ? pages?.places ?? [] : chosen(only), holds = every.filter(([n]) => HOLDS.test(n)), what = line ? LINE : PC;
     for (const [name, reach] of holds) {
-      try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
+      try { (await walk(addressOf(program.url, mode), reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
     }
     if (pages) for (const [name, make] of Object.entries(MORE)) try { (await walk(program.url, pages.held(make))).forEach((w) => today.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
     const missing = what.map(([n]) => n).filter((n) => !today.has(n));
@@ -214,9 +214,9 @@ try {
   const values = Object.values(flight.values).map((v) => v.value).filter((v) => typeof v === 'string' && v.length > 3 && !['vatsim', 'offline'].includes(v));
   const secrets = [...new Set([flight.start?.from, flight.start?.to, ...values.map((v) => /T(\d\d:\d\d):/.exec(v)?.[1] ?? v)].filter(Boolean))];
 
-  for (const { look, search, field, keys, error, heading } of LOOKS) {
-    const tablet = `${base}${search}`, drawn = `!!document.querySelector('${heading}')`, pin = `!!document.querySelector('${field}')`, opened = `${drawn} && !${pin}`;
-    console.log(`the lock in ${look}:`);
+  for (const { look, says, field, keys, error, heading } of LOOKS) {
+    const tablet = addressOf(base, look), drawn = `!!document.querySelector('${heading}')`, pin = `!!document.querySelector('${field}')`, opened = `${drawn} && !${pin}`;
+    console.log(`the lock in ${says}:`);
 
     // Another address, with the tablet's version in a frame, as the sim's toolbar has it.
     const parent = createServer((_, answer) => answer.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>frame</title>
