@@ -635,13 +635,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     /// <summary>The copies of the flight file, set before Start. They are made and put in place off this channel.</summary>
     public IBackupJobs? Backups { get; set; }
+    /// <summary>The backups were told of the newest flight in the logbook: once per run.</summary>
+    private bool _newestTold;
 
     /// <summary>After each work item: a flight that was completed, and whether a copy may be made now.</summary>
     private void BackupJobs()
     {
         if (Backups is not { } jobs) return;
         if (_session.TakeCompleted() is { } flight) jobs.Completed(flight);
-        jobs.Turn(_session.NothingRecorded, _session.StoreDamaged, _session.StoreStartedBeside);
+        var mayCopy = _session.NothingRecorded;
+        if (mayCopy && !_newestTold)
+        {
+            _newestTold = true;
+            if (_session.NewestCompleted(_source.Clock.GetUtcNow()) is { } newest) jobs.Newest(newest.Name, newest.EndedAt);
+        }
+        jobs.Turn(mayCopy, _session.StoreDamaged, _session.StoreStartedBeside);
     }
 
     /// <summary>After each work item: reads of an earlier state are given up, and wanted ones started.</summary>
