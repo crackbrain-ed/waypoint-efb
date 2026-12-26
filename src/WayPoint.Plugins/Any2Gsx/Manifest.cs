@@ -11,7 +11,7 @@ public sealed class Any2GsxPlugin : IPlugin, ILoadingStatus
 
     private IPluginHost? _host;
 
-    public PluginManifest Manifest { get; } = new("any2gsx", "Any2GSX", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "fuel", "copper",
+    public PluginManifest Manifest { get; } = new("any2gsx", "Any2GSX", PluginKind.App, "1.0.14", PluginManifest.CurrentContract, "fuel", "copper",
         "The loading phase, and which plan it holds.")
     {
         WhenOff = "Not read and not started. Its values say so.",

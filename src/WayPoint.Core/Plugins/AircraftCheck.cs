@@ -89,7 +89,7 @@ public static class AircraftCheck
         if (p is { Own: not null, Variables.IsEmpty: false })
             says.Add(new("counts", SettingKind.Info, "Once switched on")
                 { Words = $"{(p.FlapNames.IsEmpty ? "it counts" : "the flap names count at once, the rest")} from the next start of the sim. No automatic step goes by it." });
-        return new(p.Id, p.Name, PluginKind.Aircraft, "1.0.13", p.Contract, "plane", "slate", $"Types: {string.Join(", ", p.Match.IcaoTypes)}")
+        return new(p.Id, p.Name, PluginKind.Aircraft, "1.0.14", p.Contract, "plane", "slate", $"Types: {string.Join(", ", p.Match.IcaoTypes)}")
         {
             Variables = p.Variables, Profile = p,
             Settings = [.. says],

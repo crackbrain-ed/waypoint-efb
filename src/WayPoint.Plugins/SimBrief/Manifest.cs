@@ -10,7 +10,7 @@ public sealed partial class SimBriefPlugin : IPlugin
     /// <summary>Where the pilot finds the id SimBrief knows them by.</summary>
     private const string AccountHost = "dispatch.simbrief.com";
 
-    public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "route", "olive",
+    public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.14", PluginManifest.CurrentContract, "route", "olive",
         "The plan and its waypoints, and the prefilled planning page.")
     {
         WhenOff = "No plan is made or read, and it is not offered under \"Fly with\". On an airline's flight the Plan step is yours.",

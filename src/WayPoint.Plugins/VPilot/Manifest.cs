@@ -7,7 +7,7 @@ public sealed partial class VPilotPlugin : IPlugin
     // UTF-8 takes four bytes a character at most; a message's line is ASCII.
     private const int FirstLine = VPilotProtocol.Longest * 4;
 
-    public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "headset", "indigo",
+    public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.14", PluginManifest.CurrentContract, "headset", "indigo",
         "Started for you after MSFS is ready.")
     {
         WhenOff = "Not started for you. Connecting has its own switch.",
