@@ -178,6 +178,7 @@ Everything stays on your PC: settings, logbook and logs are in `%LOCALAPPDATA%\w
 - Airport names and search: [OurAirports](https://ourairports.com/data/), public domain.
 - Real flights in the debrief, when no Flightradar24 key is set: contains information from [adsb.lol](https://www.adsb.lol/), which is made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 - ATC sector outlines: the [VATSpy Data Project](https://github.com/vatsimnetwork/vatspy-data-project) and the [SimAware TRACON Project](https://github.com/vatsimnetwork/simaware-tracon-project), by their contributors, both [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: trimmed and merged into one file.
+- Music in the film on the website: "Beauty Flow" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened and levelled.
 - QR codes: `qrcode-generator`, MIT.
 - Everything else wayPoint ships, with the licence texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
