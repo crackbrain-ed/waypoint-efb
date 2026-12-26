@@ -131,11 +131,12 @@ export function alignment(steps) {
   const blocks = [...document.querySelectorAll('.wl-weather-block')].filter(shown), one = blocks.length === 1 && !phone && blocks[0].matches('.wl-weather-block--two') ? blocks[0].querySelector('.wl-weather-block__times') : null, starts = right - 2 * (px('--wl-size-axis') - pad);
   if (one && box(blocks[0]).left > left + 1 && Math.abs(box(one).left - starts) > 1) wrong.push(`the times begin at ${off(box(one).left)}, the arrival's block at ${off(starts)}`);
 
-  // Every press has the room of a finger. What reaches over its words, as at a small choice, counts.
+  // Every press has the room of a finger, 44 px, and a button on a phone is 48 high. What reaches over its words, as at a small choice, counts.
   for (const e of document.querySelectorAll('.wl-app-shell__main :is(button, a[href], [role="radio"])')) {
     if (!shown(e) || !box(e).width || e.closest('.wl-app-shell__below')) continue;
     const over = getComputedStyle(e, '::after'), more = over.position === 'absolute' && over.content !== 'none', tall = Math.max(box(e).height, more ? parseFloat(over.height) || 0 : 0), broad = Math.max(box(e).width, more ? parseFloat(over.width) || 0 : 0);
-    if (Math.min(tall, broad) < steps.hit - 0.6) wrong.push(`the press "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" is ${off(broad)} by ${off(tall)} px, less than ${steps.hit}`);
+    const least = phone && e.matches('.wl-button') ? 48 : 44;
+    if (Math.min(broad, tall) < 43.4 || tall < least - 0.6) wrong.push(`the press "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" is ${off(broad)} by ${off(tall)} px, and has to be ${least} high`);
   }
   // The flight's line and the main button are in the first screen.
   const stage = document.querySelector('.wl-app-shell__stage');
