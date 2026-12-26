@@ -31,7 +31,7 @@ export interface AroundLine {
   actions: LinePress[];
   apps?: LineApp[];
 }
-export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The page of today is what stands there, and it does not say that the settings can't be read. */ today?: boolean }
+export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The page is on its way, so nothing of it says that the settings can't be read. */ waits?: boolean }
 
 /** The words of a line. */
 export const lineText = ({ title, body }: Pick<AroundLine, 'title' | 'body'>): string => both(title, body);
@@ -124,8 +124,8 @@ function recorder(s: Snapshot, { page }: AroundPage): AroundLine[] {
 }
 
 const plain = (id: 'lost' | 'recorder') => (b: BannerText): AroundLine => ({ id, ...(id === 'recorder' && { wire: 'rec.line' }), ...caution, title: b.title, body: b.body, actions: [] });
-/** Where no sentence of a flight says it: on Start, on the first questions, which are asked again while nobody can read the answers, on every flight that is drawn by the page of today, and on one that was interrupted. */
-const saysNot = (s: Snapshot, { page, today }: AroundPage): boolean => page === 'start' || page === 'firstRun' || (page === 'flight' && (!!today || interrupted(s)));
+/** Where no sentence of a flight says it: on Start, on the first questions, which are asked again while nobody can read the answers, while the page of a flight is on its way, and on one that was interrupted. */
+const saysNot = (s: Snapshot, { page, waits }: AroundPage): boolean => page === 'start' || page === 'firstRun' || (page === 'flight' && (!!waits || interrupted(s)));
 const unread = (s: Snapshot, at: AroundPage): AroundLine[] => (saysNot(s, at) && settingsUnread(s) ? [{ id: 'settings', wire: 'set.unread', tone: 'caution', icon: 'failed', ...UNREAD, actions: [] }] : []);
 const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 /**

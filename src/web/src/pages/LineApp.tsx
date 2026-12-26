@@ -1,5 +1,4 @@
-// The new look: the frame with its places, the page registered for where the pilot is, and the parts around every page. The old page stands
-// in the new frame only where the code of a page did not come.
+// The page: the frame with its places, the page registered for where the pilot is, and the parts around every page.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
 import type { OwnPage, PageId } from '../page.ts';
@@ -20,7 +19,7 @@ import { Lines, SettingsLine } from './around/Lines.tsx';
 import { NoAnswer } from './around/NoAnswer.tsx';
 import { NoPage } from './around/NoPage.tsx';
 import { Behind, type Pictures } from './Behind.tsx';
-import { Head, HeadLines, HeadMore, Lost, Sim, Today } from './Frame.tsx';
+import { Head, HeadLines, HeadMore, Lost, Sim, Waits } from './Frame.tsx';
 import { PageSky } from './PageSky.tsx';
 import { around, entryFor, placeFor, places, type Over, type PageEntry, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
 
@@ -43,7 +42,7 @@ function Loaded<Props extends object>({ load, props, waiting = null, instead, on
   return Draw ? <Draw {...props} /> : why ? instead?.(why) ?? null : waiting;
 }
 
-/** A flight that was interrupted has this page until the pilot has answered and it goes on. It shows no page of today by itself, so no file registers it. */
+/** A flight that was interrupted has this page until the pilot has answered and it goes on. No address shows it, so no file registers it. */
 const resume: PageEntry = { id: 'resume', shows: [], rail: 'fly', load: () => import('./resume/Resume.tsx') };
 
 /** Windows' own setting. */
@@ -72,11 +71,9 @@ export interface LineAppProps {
   setupVersion: () => Promise<string>;
   /** The page itself is drawn, and no longer the frame alone. */
   onPage?: () => void;
-  /** The old page for this place. */
-  children: ReactNode;
 }
 
-export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, onPage, children }: LineAppProps) {
+export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, onPage }: LineAppProps) {
   // The debrief of the flight that has just ended, opened by wayPoint after a restart or from a notification, is the one on Fly: with its report and the ways on.
   const opened = useContext(DebriefContext)?.id, page: PageId = at === 'debrief' && !fromLogbook && told && opened && ownEnded(told) === opened ? 'flight' : at;
   const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill(), step = useStep(), moves = still ? 'still' : mark(step);
@@ -112,13 +109,14 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   // Before the core has told anything, and in the first steps, there is no other place to go to.
   const pick = told && page !== 'firstRun' ? (id: string) => go(id === 'fly' ? null : id as Exclude<PlaceId, 'fly'>) : undefined;
   const nav = <NavRail places={places} value={placeFor(page, fromLogbook, entry)} onPick={pick} press="nav.place" label="Places" mark="wayPoint" more={more?.bar} />;
-  const inFrame = (what: ReactNode) => <Today nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />}>{what}</Today>;
-  if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : inFrame(null);
+  const waits = <Waits nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />} />;
+  if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : waits;
   const common = { told, lost, place: placeOf(lock), actions, still };
-  const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
+  const without = (why: 'failed' | 'late') => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />;
+  const props: PageProps = { ...common, nav, last, front, onEnding, instead: without('failed') };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
-      {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={(why) => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />} onDrawn={onPage} /> : props.today}
+      <Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} />
       {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>

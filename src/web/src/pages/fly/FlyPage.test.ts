@@ -1,12 +1,12 @@
-// The page of a flight in the new look: what the stage gives is drawn, an old reading with its age, and every other stage is today's page.
+// The page of a flight in the new look: what the stage gives is drawn, an old reading with its age.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';
 import { act, close, document, media, pageTools, render, source, window, type Page } from '../../testing/dom.ts';
-import { openLine, tick } from '../../testing/line.ts';
+import { openLine, openWaiting, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
-import { load, ofToday } from '../../testing/snapshots.ts';
+import { load } from '../../testing/snapshots.ts';
 import { calling, stageViews } from '../../testing/stageViews.ts';
 
 after(close);
@@ -167,12 +167,12 @@ test('while the core\'s refusal stands in the sentence, each old value has its a
   end();
 });
 
-test('the sim\'s state stands beside every page of today in the new frame', async () => {
+test('the sim\'s state stands under the places while the page is on its way', async () => {
   for (const [state, says] of [['paused', 'Paused'], ['running', 'Running'], ['off', 'connected']] as const) {
     // In a flight a sim that is off is "Not connected".
-    const s = ofToday();
+    const s = load('vatsim-cruise');
     s.sim.state = state;
-    const { page, end } = await openLine(s);
+    const { page, end } = await openWaiting(s, 'flight');
     assert.equal(page.text('.wl-page-around__nav [data-v="sim.state"]').replace(/.* /, ''), says);
     end();
   }
@@ -218,7 +218,6 @@ test('Step away goes through the presses to the core once, and its ask is shown'
   await sent[0].answer(asks);
   page.update(asks);
   await tick();
-  assert.equal(page.all('.wl-page-around__today .wp-app').length, 0);
   assert.equal(page.text('.wl-sentence .wl-tag'), 'Your turn');
   assert.match(page.text('.wl-sentence__words'), /then press Connect\. wayPoint will see it\.$/);
   end();
@@ -340,13 +339,6 @@ test('risk 4: the lost connection stands in the sentence and beside the callsign
   await tick();
   assert.equal(sent.length, 1);
   assert.match(sent[0].url, /\/away\//);
-  end();
-});
-
-test('what is not built here yet is the page of today in the new frame', async () => {
-  const { page, end } = await openLine(ofToday());
-  assert.equal(page.all('.wl-page-around__today .wp-app').length, 1);
-  assert.equal(page.all('.wl-nav-rail').length, 1);
   end();
 });
 

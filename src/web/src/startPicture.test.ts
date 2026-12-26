@@ -84,6 +84,12 @@ test('start.js reads four things, calls nothing, and is small and plain', () => 
   assert.deepEqual(newer, []);
 });
 
+test('risk 2: the body has the ground, the margin and the focus ring of the design system', () => {
+  assert.match(html, /<body class="wl-root">/);
+  const base = read('design-system/line/base.css');
+  for (const rule of [/\.wl-root \{[^}]*margin: 0;/, /\.wl-root \{[^}]*background: /, /\.wl-root[^{]*\[hidden\][^{]*\{ display: none/, /\.wl-root[^{]*:focus-visible/]) assert.match(base, rule);
+});
+
 test('index.html has no inline script, no inline style and no outside address', () => {
   assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|https?:|(?:src|href)="\/\//i);
   // A preload needs crossorigin, or the browser fetches the font a second time for the page's own faces.

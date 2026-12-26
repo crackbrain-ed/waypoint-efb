@@ -76,7 +76,7 @@ function Board({ drawing, told, lost, place, actions, still, nav }: PageProps & 
 }
 
 export default function Resume(props: PageProps) {
-  const { told, lost, last, today } = props, names = useTools();
+  const { told, lost, last, instead } = props, names = useTools();
   const drawing = useMemo(() => interruptedOf(told, { lost, last: last.current }), [told, lost, last, names]);
-  return drawing ? <Board key={drawing.key} {...props} drawing={drawing} /> : today;
+  return drawing ? <Board key={drawing.key} {...props} drawing={drawing} /> : instead;
 }

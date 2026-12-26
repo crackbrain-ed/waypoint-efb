@@ -7,10 +7,10 @@ import { activityWrong, coverageWrong, waiting, type Maps, type Scene } from '..
 import { airportViews } from '../testing/airportViews.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { close, document, media } from '../testing/dom.ts';
-import { openLine } from '../testing/line.ts';
+import { openLine, openWaiting } from '../testing/line.ts';
 import { allOpen, openSettings, tick } from '../testing/settings.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
-import { ofToday } from '../testing/snapshots.ts';
+import { load } from '../testing/snapshots.ts';
 import type { Snapshot } from '../state.ts';
 import { answers, file, sentByAll, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
@@ -71,10 +71,10 @@ for (const [name, answer] of flights) for (const place of ['pc', 'device'] as co
   }
   end();
 }
-// The frame around a page of today.
+// The places and the sim, while a page is on its way.
 for (const place of ['pc', 'device'] as const) {
-  const { page, end } = await openLine(ofToday(), { lock: { here: place } });
-  scenes.push({ name: `a page of today on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
+  const { page, end } = await openWaiting(load('vatsim-cruise'), 'flight', { lock: { here: place } });
+  scenes.push({ name: `a page on its way on ${place}`, place, markup: page.find('.wl-page-around__nav').outerHTML });
   end();
 }
 // What lies over the page: the data of its gallery scenes, which their tests hold to the page (pages/around/Dialogs.test.ts, aroundTablet.test.ts).

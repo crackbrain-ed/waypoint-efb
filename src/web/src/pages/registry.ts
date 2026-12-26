@@ -1,5 +1,5 @@
 // The new pages and the parts that stand around every page. Each registers itself with one line in a file of its own: pages/<name>/page.ts,
-// and pages/around/<name>.ts. What no page here shows is drawn by the page of today, in the new frame.
+// and pages/around/<name>.ts.
 import type { ComponentType, ReactNode, RefObject } from 'react';
 import type { PageId } from '../page.ts';
 import type { ReportKind } from '../report.ts';
@@ -30,8 +30,8 @@ export interface PageProps {
   front: Front;
   /** Asks before the flight is dropped or ended, as "More" does. */
   onEnding: (next: Ending) => void;
-  /** The page of today for the same place, for what is not built here yet. */
-  today: ReactNode;
+  /** What a page shows where the core tells something no page is made for: that it can't be loaded, and the press that loads it anew. */
+  instead: ReactNode;
 }
 export type PlaceId = 'fly' | 'flows' | 'logbook' | 'settings';
 /** The four places of the rail. */
@@ -40,9 +40,9 @@ export const places: (Rail & { id: PlaceId })[] = [
 ];
 
 export interface Part<Props> { id: string; load: () => Promise<{ default: ComponentType<Props> }> }
-/** `shows`: the pages of today it stands for. `rail`: the place that is marked with it. */
+/** `shows`: the addresses it stands for. `rail`: the place that is marked with it. */
 export interface PageEntry extends Part<PageProps> { shows: readonly PageId[]; rail: PlaceId }
-/** What a press of any page can open over all of them. App.tsx holds it, also for the page of today, and over a lock. */
+/** What a press of any page can open over all of them. App.tsx holds it, also over a lock. */
 export interface Over {
   message: { title: string; body: string; icon?: string } | null;
   onMessageGone: () => void;
@@ -55,7 +55,7 @@ export interface Over {
   ending: Ending | null;
   onEnding: (next: Ending | null) => void;
 }
-export type AroundProps = Omit<PageProps, 'nav' | 'today' | 'last' | 'front' | 'onEnding'> & { over: Over };
+export type AroundProps = Omit<PageProps, 'nav' | 'instead' | 'last' | 'front' | 'onEnding'> & { over: Over };
 export type AroundEntry = Part<AroundProps>;
 
 /** What the files register, by id. Two with one id, or two for one page, are a fault of the build. */
@@ -68,7 +68,7 @@ export function gathered<Entry extends { id: string; shows?: readonly string[] }
 export const pages: readonly PageEntry[] = gathered(import.meta.glob<{ default: PageEntry }>('./*/page.ts', { eager: true }));
 export const around: readonly AroundEntry[] = gathered(import.meta.glob<{ default: AroundEntry }>(['./around/*.ts', '!./around/*.test.ts'], { eager: true }));
 
-export const entryFor = (page: PageId, all: readonly PageEntry[] = pages): PageEntry | null => all.find((e) => e.shows.includes(page)) ?? null;
+export const entryFor = (page: PageId, all: readonly PageEntry[] = pages): PageEntry => all.find((e) => e.shows.includes(page))!;
 /** The place that is marked. A debrief stands in the Logbook where it was opened there, else in Fly. */
-export const placeFor = (page: PageId, fromLogbook: boolean, entry: PageEntry | null = entryFor(page)): PlaceId =>
+export const placeFor = (page: PageId, fromLogbook: boolean, entry: PageEntry | undefined = entryFor(page)): PlaceId =>
   (page === 'debrief' && fromLogbook ? 'logbook' : entry?.rail ?? places.find(({ id }) => id === page)?.id ?? 'fly');

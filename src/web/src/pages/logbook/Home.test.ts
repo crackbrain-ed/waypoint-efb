@@ -10,7 +10,7 @@ import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
 
 after(close);
 afterEach(() => window.history.replaceState(null, '', '/'));
-const { homeOrder, leftOfToday } = await source('/src/pages/logbook/homePart.ts') as typeof import('./homePart.ts');
+const { homeOrder } = await source('/src/pages/logbook/homePart.ts') as typeof import('./homePart.ts');
 const text = (page: Page, of: string) => page.all(`[data-v="${of}"]`).map((e) => e.textContent!.replace(/\s+/g, ' ').trim()).join(' ');
 const open = (view: ReturnType<typeof latest>, options = {}) => openLogbook({ told: load('start-recent'), insights: view, history: historyAt() }, 'Insights', options);
 
@@ -65,17 +65,8 @@ test('a flight on a network says so in its head, and one offline does not', asyn
   }
 });
 
-test('the places of the sections: their order, and today\'s part goes when all have come', () => {
+test('the places of the sections: their order', () => {
   assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'next', 'passport', 'rhythm']);
-  const view = latest(), muted = latest();
-  muted.coaching = { ...muted.coaching, muted: [{ topic: 'slowEarlier', until: null }] };
-  view.coaching = { ...view.coaching, muted: [] };
-  assert.deepEqual(leftOfToday(view, () => false, () => false), ['last']);
-  assert.deepEqual(leftOfToday(view, () => false, (id) => id === 'form'), ['last', 'form']);
-  assert.equal(leftOfToday(view, () => false, () => true), null);
-  assert.equal(leftOfToday(muted, () => false, () => true)!.includes('muted'), false, 'without You the muted notes stay');
-  assert.equal(leftOfToday(muted, (tab) => tab === 'you', () => true), null);
-  assert.equal(leftOfToday(loadInsights('none'), () => false, () => false), null);
 });
 
 test('risk 1: no run and no record that is not there', async () => {

@@ -314,7 +314,6 @@ test('the page of today stands in for no case any more: each has its sentence an
   for (const [name, view] of Object.entries(views)) {
     const b = await openLine(view().snapshot, { gets: { '/api/airline/lists': () => view().lists }, lists: { view: async () => view().lists! } });
     for (let i = 0; i < 6; i++) await tick();
-    assert.equal(b.page.all('.wl-page-around__today').length, 0, name);
     assert.ok(b.page.all('.wl-app-shell__side button').length > 0 && b.page.text('.wl-sentence__words').length > 5, name);
     b.end();
   }
@@ -480,7 +479,7 @@ test('risk 3: letters in where to stay in the field, and hold Dispatch back, whe
   write(field(b), 'RO');
   await tick();
   for (const on of [true, false]) { b.page.update(unsent(view, on)); await tick(); await tick(); }
-  assert.equal(todays(b), 0);
+  assert.equal(forms(b), 1);
   assert.equal(shownTo(b), 'RO');
   holds(b, 'back');
   assert.match(b.said(), /Type all four letters, or leave it empty\./);
@@ -570,17 +569,17 @@ test('while a typed airport is looked up Dispatch waits and the page says so; a 
 
 /** The page with a report that was not seen as sent, or without. */
 const unsent = (view: BeforeView, on: boolean) => Object.assign(structuredClone(view.snapshot), { lists: { version: 'v1', at: 'ready' }, unsentReport: on ? 'XAMPLE1' : undefined });
-const todays = (b: Open) => b.page.all('.wl-page-around__today .wp-app').length;
+const forms = (b: Open) => b.page.all('.wl-app-shell').length;
 
 test('a case comes and goes on one form: one look at the sign-in, one reading, the same draft', async () => {
   Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true });
   const view = whole('vamsysVatsim'), b = await openBefore({ ...view, snapshot: unsent(view, true) });
-  assert.equal(todays(b), 0);
+  assert.equal(forms(b), 1);
   assert.match(b.said(), /The report for XAMPLE1 was not seen as sent\./);
   assert.deepEqual([urls(b, '/api/sessions/check'), urls(b, '/api/airline/read')], [1, 1]);
   b.page.update(unsent(view, false));
   await tick(); await tick();
-  assert.equal(todays(b), 0);
+  assert.equal(forms(b), 1);
   assert.deepEqual([net(b), b.value('fly.lists.aircraft'), b.value('fly.pick.craft').slice(0, 6)], [['VATSIM'], 'XAMPLE1', 'XX-AAA']);
   await b.take('fly.pick.way', 'My own route');
   assert.deepEqual(net(b), ['VATSIM'], 'as on the page of today, which has the network of who has one');
@@ -601,7 +600,7 @@ test('while a Dispatch runs the page does not change, and a second one can not b
     b.page.update(unsent(view, !first));
     await tick(); await tick();
     // The words of the case may come and go; what is sent does not change.
-    assert.equal(todays(b), 0);
+    assert.equal(forms(b), 1);
     for (const again of go()) b.page.click(again);
     await tick();
     assert.equal(b.starts().length, 1);

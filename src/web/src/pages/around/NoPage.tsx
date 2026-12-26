@@ -10,11 +10,17 @@ import type { Place } from '../../wire/place.ts';
 /** A test gives its own: there is nothing to load there. */
 export const again = { load: () => window.location.reload() };
 
-export function NoPage({ why, place, nav, head }: { why: 'failed' | 'late'; place: Place; nav: ReactNode; head: ReactNode }) {
+/** The sentence, and the press that loads the page anew. A part of a page that did not come has the same. */
+export function missing(why: 'failed' | 'late') {
   const { tone, text, press } = noPage(why);
+  return { sentence: <Sentence tone={tone} icon={tone === 'failed' ? 'failed' : null}>{text}</Sentence>, press: <Button icon="refresh" press={press.press} onPress={() => again.load()}>{press.label}</Button> };
+}
+
+export function NoPage({ why, place, nav, head }: { why: 'failed' | 'late'; place: Place; nav: ReactNode; head: ReactNode }) {
+  const { sentence, press } = missing(why);
   return (
     <div className="wl-root">
-      <AppShell title="wayPoint" place={place} nav={nav} header={head} stage={{ sentence: <Sentence tone={tone} icon={tone === 'failed' ? 'failed' : null}>{text}</Sentence>, actions: <Button icon="refresh" press={press.press} onPress={() => again.load()}>{press.label}</Button>, line: null }} />
+      <AppShell title="wayPoint" place={place} nav={nav} header={head} stage={{ sentence, actions: press, line: null }} />
     </div>
   );
 }
