@@ -77,7 +77,7 @@ const kindsOf = ({ kinds = [] }: Data) => new Map(kinds.map((k) => [k.code, k.ki
 const signsOf = (words: GlobeProps['signs'] = {}) => (data: Data): Signs => {
   const kinds = kindsOf(data), placed = data.places.filter(isPlaced), used = new Set(placed.map((p) => kinds.get(p.code) ?? 'airport')), codes = new Set(placed.map((p) => p.code));
   return [
-    ...(['airport', 'focus', 'event', 'tour', 'network'] as const).flatMap((kind) => { const text = words[kind]; return text && used.has(kind) ? [{ kind: { drawn: <Mark x={12} y={8} kind={kind} size={4} /> }, text }] : []; }),
+    ...(['airport', 'focus', 'event', 'tour', 'network'] as const).flatMap((kind) => { const text = words[kind]; return text && used.has(kind) ? [{ kind: { drawn: <Mark x={12} y={8} kind={kind} size={4} />, air: 6 }, text }] : []; }),
     ...(words.dash && data.lines?.some((l) => l.dash && codes.has(l.a) && codes.has(l.b)) ? [{ kind: { drawn: <path className="wl-globe__route" data-dash d="M1 8H23" /> }, text: words.dash }] : []),
   ];
 };

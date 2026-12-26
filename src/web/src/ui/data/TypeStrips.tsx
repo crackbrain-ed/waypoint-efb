@@ -79,7 +79,7 @@ function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
 
 const signsOf = (signs: TypeStripsProps['signs']) => ({ types }: Data): Signs => [
   ...(types.some((t) => t.landings.some((l) => l.inBand)) ? [{ kind: 'in' as const, text: signs.in }] : []), ...(types.some((t) => t.landings.some((l) => !l.inBand)) ? [{ kind: 'out' as const, text: signs.out }] : []),
-  ...(types.some((t) => t.median) ? [{ kind: { drawn: <path className="wl-type-strips__median" d="M12 1V15" /> }, text: signs.median }] : []),
+  ...(types.some((t) => t.median) ? [{ kind: { drawn: <path className="wl-type-strips__median" d="M12 1V15" />, air: 10 }, text: signs.median }] : []),
 ];
 
 /** A strip for each type with a point for every landing on it, and a mark at the middle one. */

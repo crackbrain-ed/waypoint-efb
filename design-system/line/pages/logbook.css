@@ -5,7 +5,7 @@
   .wl-page-logbook__group { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--wl-space-4); }
   .wl-page-logbook__wide-row { justify-self: stretch; }
   /* The sentence stands beside the figure, on its line. */
-  .wl-page-logbook__lead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--wl-space-3) var(--wl-space-12); justify-self: stretch; }
+  .wl-page-logbook__lead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--wl-space-3) var(--wl-space-12); justify-self: stretch; }
   .wl-page-logbook__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); justify-self: stretch; color: var(--wl-color-muted); }
   .wl-page-logbook__title { color: var(--wl-color-text); font: var(--wl-type-lead-strong); }
   .wl-page-logbook__text { max-width: var(--wl-size-row); }
