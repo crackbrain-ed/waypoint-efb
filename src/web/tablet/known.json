@@ -40,7 +40,7 @@
     "dropped": [
       {
         "source": "likely not known: newer than that browser; no layout depends on it, so the conversion leaves it out",
-        "names": "accent-color -moz-text-size-adjust overscroll-behavior text-decoration-thickness text-underline-offset text-wrap"
+        "names": "accent-color -moz-text-size-adjust overscroll-behavior scroll-margin-bottom text-decoration-thickness text-underline-offset text-wrap"
       }
     ],
     "functions": [

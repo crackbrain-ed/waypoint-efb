@@ -9,7 +9,7 @@
   .wl-page-insights-airports__pick, .wl-page-insights-airports__route { display: grid; grid-template-columns: minmax(0, 1fr) var(--wl-size-cell-first) var(--wl-size-cell-second); align-items: start; gap: 0 var(--wl-space-2); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; font: var(--wl-type-control); text-align: left; overflow-wrap: break-word; }
   .wl-page-insights-airports__route { border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-page-insights-airports__pick:hover, .wl-page-insights-airports__open:hover { background: var(--wl-color-raised); }
-  .wl-page-insights-airports__open { display: grid; place-items: center; min-height: var(--wl-size-hit); }
+  .wl-page-insights-airports__open { display: grid; place-items: center end; min-height: var(--wl-size-hit); }
   .wl-page-insights-airports__code, .wl-page-insights-airports__figure { font: var(--wl-type-control-strong); }
   .wl-page-insights-airports__pick[aria-pressed="true"] .wl-page-insights-airports__code { border-bottom: var(--wl-size-stroke) solid var(--wl-color-text); }
   .wl-page-insights-airports__cell { text-align: right; }

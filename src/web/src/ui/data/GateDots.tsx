@@ -39,7 +39,7 @@ export const GATE_ROW = 26;
 export function GateMarks({ box, y, name, values, newest }: { box: Box; y: number; name: string; values: readonly Gate[]; newest?: boolean }) {
   return (
     <>
-      <text className="wl-gate-dots__name" x={box.left - 8} y={y + 5} textAnchor="end">{name}</text>
+      <text className="wl-gate-dots__name" x="0" y={y + 5} data-row="">{name}</text>
       {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} newest={newest && i === values.length - 1} key={i} />)}
     </>
   );
