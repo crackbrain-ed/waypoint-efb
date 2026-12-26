@@ -121,7 +121,13 @@ test('F7.12: a key whose plugin is out has one row and one Remove, which asks to
   pc.end();
   const phone = await openSettings({ holds: core(full(), kept(false)), lock: { here: 'device' } });
   assert.ok(onlyOnPc(phone.row('kept-gone')));
-  assert.match(phone.text('kept-gone'), /Change this on the PC\.$/, 'the only one of its group says it by itself');
+  // An account that is shut has another such row: the line stands over all of them, and stays there when that account opens.
+  const over = () => { const [first, ...rest] = phone.page.all('.wl-sections__one:not([hidden]) .wl-row-group > ul > li').map((li) => li.textContent!); return [first, rest.filter((t) => /on the PC/.test(t)).length]; };
+  phone.section('Accounts');
+  assert.deepEqual(over(), ['Changed on the PC only.', 0]);
+  await phone.press('account-fr24', 'acct.open');
+  assert.deepEqual(over(), ['Changed on the PC only.', 0]);
+  assert.equal(phone.page.all('.wl-sections__one:not([hidden]) .wl-setting-rows__sign').length, 3, 'the line, the key and the kept key');
   assert.equal(phone.row('kept-gone').querySelectorAll('button').length, 0);
   phone.end();
 });

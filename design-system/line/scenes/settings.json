@@ -1771,6 +1771,12 @@
   "place": "device",
   "accounts": [
    {
+    "key": "account-real-key-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "account-site",
     "label": "Example Airlines",
     "sign": {
@@ -1850,8 +1856,7 @@
       "key": "account-real-key",
       "label": "Key",
       "state": "Saved, ends in 1234",
-      "elsewhere": "Changed on the PC only.",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "account-real-ceiling",

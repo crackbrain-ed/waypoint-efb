@@ -168,9 +168,9 @@ function account(p: Plugin, told: Told): SettingRow {
 
 /** The accounts in the order of the catalogue, and under them the keys that are saved while their plugin can't be used, each with its one press. */
 export function accountRows(told: Told): SettingRow[] {
-  const kept = told.stale ? [] : read.keptKeys(told.catalogue) ?? [];
-  return saidOnce([
-    ...read.rows(told.catalogue).filter(hasAccount).map((p) => account(p, told)),
+  const catalogue = read.rows(told.catalogue).filter(hasAccount), kept = told.stale ? [] : read.keptKeys(told.catalogue) ?? [];
+  const rows = (open: Told['open']): SettingRow[] => [
+    ...catalogue.map((p) => account(p, { ...told, open })),
     ...kept.map((one): SettingRow => {
       const may = one.canChange && told.place === 'pc' && isRoute(one.remove);
       return {
@@ -178,7 +178,8 @@ export function accountRows(told: Told): SettingRow[] {
         control: may ? { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: one.name }, text: 'Remove', name: `Remove: ${one.name}, ${one.label}` } : undefined,
       };
     }),
-  ]);
+  ];
+  return saidOnce(rows(told.open), rows(new Set(catalogue.map((p) => accountKey(p.id)))));
 }
 
 /** The plugin's row opens with what costs nothing and saves nothing: the source's own count of what was used. */

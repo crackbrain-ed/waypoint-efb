@@ -15,8 +15,11 @@ test('V1f.25: several rows of the PC have one line over them, one says it by its
   assert.deepEqual(saidOnce([free]), [free]);
 });
 
-test('V1f.25: of rows that are open under others the first says it, and the line over the group does not come and go with them', () => {
-  const rows = saidOnce([opened('one'), opened('two')]);
-  assert.deepEqual(rows.map((r) => r.under![0].more), [ON_THE_PC, undefined]);
-  assert.ok(rows.every((r) => r.under![0].elsewhere === PC_ONLY));
+test('V1f.25: a row that is open under another counts too, and the line does not come and go with the second one', () => {
+  const texts = (rows: SettingRow[]) => rows.map((r) => r.text ?? r.under?.[0].more), shut = (key: string): SettingRow => ({ key, label: key }), both = [opened('one'), opened('two')];
+  assert.deepEqual(texts(saidOnce(both)), [PC_ONLY, undefined, undefined]);
+  assert.deepEqual(texts(saidOnce([opened('one'), shut('two')], both)), [PC_ONLY, undefined, undefined], 'the second is still shut');
+  assert.deepEqual(texts(saidOnce([opened('one'), pcRow('kept', 'Kept')])), [PC_ONLY, undefined, undefined]);
+  assert.deepEqual(saidOnce([shut('one'), shut('two')], both), [shut('one'), shut('two')], 'no sign, nothing to tell');
+  assert.deepEqual(texts(saidOnce([opened('one'), shut('two')])), [ON_THE_PC, undefined], 'the only one says it itself');
 });

@@ -91,14 +91,18 @@ export const switchRow = ({ key, label, note, on, press, args = {}, mayPress = t
 /** A row whose setting is not told here: the PC alone reads and changes it. */
 export const pcRow = (key: string, label: string): SettingRow => ({ key, label, elsewhere: PC_ONLY });
 
-/** The line over a group's rows that tells once what their sign is, where several have it. */
-export function overRows(rows: readonly SettingRow[]): SettingRow[] {
-  const [first, second] = rows.filter((row) => row.elsewhere);
-  return second ? [{ key: `${first.key}-over`, label: '', text: PC_ONLY, elsewhere: PC_ONLY }] : [];
+const signs = (rows: readonly SettingRow[]): SettingRow[] => rows.flatMap((row) => [...(row.elsewhere ? [row] : []), ...signs(row.under ?? [])]);
+/**
+ * The line over a group's rows that tells once what their sign is, where several have it. `could`: the same rows with all of them open,
+ * so that the line doesn't come and go with the second sign. While no sign shows there is nothing to tell.
+ */
+export function overRows(rows: readonly SettingRow[], could = rows): SettingRow[] {
+  const [first, second] = signs(could);
+  return second && signs(rows).length ? [{ key: `${first.key}-over`, label: '', text: PC_ONLY, elsewhere: PC_ONLY }] : [];
 }
 /** The rows of a group with that line. Without it the first row with the sign says in words where it is changed, also when it is one that was opened. */
-export function saidOnce(rows: readonly SettingRow[]): SettingRow[] {
-  const over = overRows(rows);
+export function saidOnce(rows: readonly SettingRow[], could = rows): SettingRow[] {
+  const over = overRows(rows, could);
   if (over.length) return [...over, ...rows];
   let said = false;
   const say = (row: SettingRow): SettingRow => {

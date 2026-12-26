@@ -32,7 +32,7 @@ const OVER = '(over)', ON_DEVICE: Record<string, string> = {
 };
 /** What a view has in their place. */
 const KEPT = { Accounts: `${ROWS.Accounts} kept-gone` }, IN_VIEW: Record<string, Record<string, string>> = {
-  keys: KEPT, keysOnDevice: KEPT, kept: KEPT,
+  keys: KEPT, keysOnDevice: { Accounts: `${OVER} ${KEPT.Accounts}` }, kept: KEPT,
   phone: { 'Phone and tablet': 'phone-on phone-address phone-pick phone-firewall phone-devices pin pin-after tablet-app' },
   pin: { 'Phone and tablet': 'phone-on pin pin-after tablet-app' },
   phoneOnDevice: { 'Phone and tablet': `${OVER} phone-on phone-address pin pin-after` },
