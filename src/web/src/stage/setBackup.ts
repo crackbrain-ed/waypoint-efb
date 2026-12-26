@@ -3,7 +3,7 @@ import { backupWhen, backupWords } from '../backupWords.ts';
 import type { BackupNotice, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { backup, live } from '../wire/select.ts';
-import { pcRow, switchRow, unreadRow, type RowPress, type SettingRow, type Where } from './settings.ts';
+import { pcRow, saidOnce, switchRow, unreadRow, type RowPress, type SettingRow, type Where } from './settings.ts';
 
 export type BackupView = Parameters<typeof backup.on>[0];
 const LABEL = 'Back up after every completed flight', KEY = 'backup-on';
@@ -27,7 +27,7 @@ function noticeRow(n: BackupNotice, pc: boolean): SettingRow {
 
 export function backupRows({ view, why, where, back }: BackupTold): SettingRow[] {
   const history: SettingRow = { key: 'history', label: say('Bring in my {network} history'), note: 'This is done in the Logbook, under Flights.', control: { kind: 'button', press: 'set.toLogbook', args: {}, text: 'Open the Logbook' } };
-  if (where === 'tablet') return [pcRow(KEY, 'Backups of your logbook'), history];
+  if (where === 'tablet') return saidOnce([pcRow(KEY, 'Backups of your logbook'), history]);
   if (!view) return [unreadRow(KEY, LABEL, why, 'set.backup.read'), history];
   const pc = where === 'pc', { state, notice } = view, rows = [switchRow({ key: KEY, label: LABEL, note: stands(view), on: backup.on(view), press: 'set.backup.on', mayPress: pc })];
   if (state !== 'idle') rows.push({ key: 'backup-work', label: state === 'making' ? 'wayPoint is making a copy now.' : 'wayPoint makes the next copy once your flight has ended.' });
@@ -35,7 +35,7 @@ export function backupRows({ view, why, where, back }: BackupTold): SettingRow[]
   if (back !== null) rows.push({ key: 'backup-back', label: 'Your flights are back', note: `${back} from the backup. The damaged file is kept.` });
   if (view.upgrade) rows.push({ key: 'backup-upgrade', label: 'Copy from before an upgrade', state: 'Kept' });
   rows.push({ key: 'backup-folder', label: 'A backup holds the same as your logbook', note: 'It stays on this PC and is never sent.', ...(pc && { control: { kind: 'button', press: 'set.backup.folder', args: {}, text: 'Open the folder', name: 'Open the folder of the backups' } }) });
-  return [...rows, history];
+  return saidOnce([...rows, history]);
 }
 
 /** Changes when the core says something new of the backups. */

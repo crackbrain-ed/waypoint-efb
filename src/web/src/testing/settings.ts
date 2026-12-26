@@ -61,3 +61,9 @@ export async function allOpen(page: Page) {
   await tick();
 }
 export { tick };
+/** Whether a row says that only the PC changes it: its sign stands there with its word and no control beside it, and its group tells once, in words, what that is. */
+export function onlyOnPc(row: Element): boolean {
+  const own = (what: string) => [...row.querySelectorAll(what)].filter((e) => e.closest('.wl-row') === row), group = row.closest('.wl-row-group')!.textContent!;
+  return own('.wl-setting-rows__sign svg[role="img"][aria-label="Changed on the PC only."]').length === 1 && own('[role="switch"], [role="radiogroup"], input').length === 0
+    && group.split(/Changed on the PC only\.|Change this on the PC\./).length === 2;
+}

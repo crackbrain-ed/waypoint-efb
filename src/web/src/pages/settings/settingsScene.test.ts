@@ -11,7 +11,7 @@ import { sectionOf, settingsViews as told, type SettingsView } from '../../testi
 after(() => { window.close(); return close(); });
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { accountRows } = await source('/src/stage/accounts.ts') as typeof import('../../stage/accounts.ts');
-const { pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
+const { overPlugins, pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const { lookRows } = await source('/src/stage/setLook.ts') as typeof import('../../stage/setLook.ts');
 const { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../../wallpapers.ts');
 const { windowRows } = await source('/src/stage/setWindow.ts') as typeof import('../../stage/setWindow.ts');
@@ -38,7 +38,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   // No address of the net stands in the design system: the scene puts what it begins with before it.
   return JSON.parse(JSON.stringify({
     title: 'Settings', at: groups.flat().find((g) => g.name === (sectionOf(to) ?? 'Look'))!.id, open: to !== undefined, places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
-    accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
+    accounts: accountRows(page), over: overPlugins(pluginGroups(page)), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
     look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
     logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),

@@ -321,15 +321,17 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
 }
 
 function startOf(told: FlowTold, lines: readonly FlowLine[]): FlowStep {
-  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), found = apps.filter((a) => a.state?.text !== NOT_FOUND.text), on = savedOf(view, 'start');
-  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} of ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
+  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), missing = new Set(lines.filter((l) => l.state === 'missing').map((l) => l.id)),
+    // One that is missing while its plugin is off says that it is off, and is not found all the same.
+    found = apps.filter((a) => a.state?.text !== NOT_FOUND.text && !missing.has(a.id)), on = savedOf(view, 'start');
+  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} on, ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
 }
 
 /** The key for the real flights has its place in Accounts; here it is said what it does. */
 function realFlight(told: FlowTold, lines: readonly FlowLine[]): SettingRow[] {
   const line = lines.find((l) => roleOf(l.id) === 'realFlights');
   if (!line) return [];
-  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? 'No key' : key ? `Key, ending ${key}` : 'Key saved';
+  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? (told.place === 'pc' && !told.tablet ? 'Add key' : 'No key') : key ? `Key, ending ${key}` : 'Key saved';
   return [{ key: 'flow-real', label: 'The real flight on your route', state: line.pluginOut ? `${nameOf(line.id)}, ${outOf(line.id, told)}` : nameOf(line.id), note: ended(line.does),
     control: { kind: 'button', ...(line.pluginOut ? toPlugins(line.id, 'Plugins', nameOf(line.id)) : toAccount(line.id, text)) } }];
 }

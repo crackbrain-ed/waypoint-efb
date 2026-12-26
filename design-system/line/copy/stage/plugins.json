@@ -6,6 +6,7 @@
   { "says": "See Flows", "names": ["Flows"] },
   { "says": "{name}, {label}: see Flows", "names": ["Flows"] },
   "No key",
+  "Add key",
   "Not set up",
   "Sign-in needed",
   "Use {name}",

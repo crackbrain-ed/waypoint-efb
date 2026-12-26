@@ -5,7 +5,7 @@ import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
 import { act, close, document, shownSection, source, window } from '../../testing/dom.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
-import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
+import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
@@ -66,7 +66,7 @@ test('PL5: one that needs another keeps its own tick, says which one, and the wo
 test('F7.5: not set up, a sign-in and a missing key lead to the account, which opens with the focus on its name', async () => {
   const holds = core(full({ identifier: null, simbrief: 'none', proof: null }), undefined, { ...load('start-empty'), sessions: { vatsim: 'signedOut' } });
   const { page, press, row, end } = await openSettings({ holds });
-  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'No key']]) {
+  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'Add key']]) {
     assert.equal(row(`plugin-${id}`).querySelector('[data-press="plg.toAccount"]')!.textContent, words);
     await press(`plugin-${id}`, 'plg.toAccount');
     assert.deepEqual([document.activeElement!.id, shownSection(page)], [`account-${id}`, 'Accounts']);
@@ -246,19 +246,31 @@ test('risk 4: every route has one control, and every control a name of its own',
   end();
 });
 
+test('V1f.26: a missing key is called the same in Plugins and in Accounts; on a device, where none can be added, the word says how it stands', async () => {
+  const holds = core(full({ identifier: null, simbrief: 'none', proof: null })), word = (at: Awaited<ReturnType<typeof openSettings>>) => at.row('plugin-fr24').querySelector('[data-press="plg.toAccount"]')!.textContent;
+  const pc = await openSettings({ holds });
+  assert.deepEqual([word(pc), pc.row('account-fr24').querySelector('[data-press="acct.open"]')!.textContent], ['Add key', 'Add key']);
+  pc.end();
+  const phone = await openSettings({ holds, lock: { here: 'device' } });
+  assert.equal(word(phone), 'No key');
+  await phone.press('plugin-fr24', 'plg.toAccount');
+  assert.match(phone.text('account-fr24'), /No key/);
+  phone.end();
+});
+
 test('risk 5: on a device no service, profile or key can be switched, and it says where; an app\'s tick can', async () => {
   const view = full(), catalogue = switches(view, true);
   catalogue.plugins.push(...ownProfiles(true));
-  const { page, row, text, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
+  const { page, row, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
   await allOpen(page);
   for (const p of catalogue.plugins) {
     if (p.ticked !== undefined) assert.ok(toggle(row(`plugin-${p.id}`)), p.id);
     else {
       assert.equal(toggle(row(`plugin-${p.id}`)), null, p.id);
-      if (p.state !== 'notUsed') assert.match(text(`plugin-${p.id}`), /Change this on the PC\./, p.id);
+      if (p.state !== 'notUsed') assert.ok(onlyOnPc(row(`plugin-${p.id}`)), p.id);
     }
   }
-  assert.match(text('own-profiles'), /Change this on the PC\.$/);
+  assert.ok(onlyOnPc(row('own-profiles')));
   assert.equal(page.all('[data-press="plg.folder"], [data-press="plg.use.plugin"]').length, 0);
   await press('plugin-gsx', 'plg.use.app');
   assert.equal(sent.at(-1)!.url, '/api/setup/tools');

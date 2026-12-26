@@ -7,7 +7,7 @@ import type { Scene } from '../testing/coverage.ts';
 import { close, document } from '../testing/dom.ts';
 import { flowsViews } from '../testing/flowsViews.ts';
 import { pressesIn, sameTwice, viewFaults } from '../testing/onceInAView.ts';
-import { openSettings, tick } from '../testing/settings.ts';
+import { onlyOnPc, openSettings, tick } from '../testing/settings.ts';
 import { resetNow } from '../testing/settingsOthers.ts';
 import { settingsViews } from '../testing/settingsViews.ts';
 
@@ -28,8 +28,8 @@ test('V1b.3: Events, Flows, the first start, the Logbook and Insights have no pr
 });
 
 test('V1b.3: neither has a group of Settings', async () => {
-  // Settings on a device say the first at each row: the design draws it so, and the owner is asked about it. The second is what each of two plugins does.
-  const known = ['Change this on the PC.', 'Started for you after MSFS is ready.'], groups = (root: Element) => [...root.querySelectorAll('.wl-row-group')];
+  // What each of two plugins does.
+  const known = ['Started for you after MSFS is ready.'], groups = (root: Element) => [...root.querySelectorAll('.wl-row-group')];
   let looked = 0;
   const look = (root: Element, name: string) => { for (const group of groups(root)) { assert.deepEqual(viewFaults(group, known), [], `${name}: ${group.textContent!.slice(0, 40)}`); looked++; } };
   // One reason for all that could not be read is the test's own answer.
@@ -39,6 +39,10 @@ test('V1b.3: neither has a group of Settings', async () => {
     for (const [key, id, text] of opens) if (id !== 'acct.where') await press(key, id, text);
     await tick();
     look(page.app, name);
+    // V1f.25: on a device the sign stands at each row that only the PC changes and at no other, and a group with one tells once what it is.
+    const own = (row: Element, what: string) => [...row.querySelectorAll(what)].some((e) => e.closest('.wl-row') === row);
+    for (const row of page.app.querySelectorAll('.wl-row')) if (own(row, '.wl-setting-rows__sign')) assert.ok(device && onlyOnPc(row), `${name}: ${row.textContent}`);
+    for (const group of groups(page.app)) if (/on the PC only\.|Change this on the PC\./.test(group.textContent!)) assert.ok(group.querySelector('.wl-row .wl-setting-rows__sign'), `${name}: ${group.textContent!.slice(0, 40)}`);
     end();
   }
   assert.ok(looked > 200, `${looked} groups`);

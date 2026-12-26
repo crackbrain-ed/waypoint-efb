@@ -161,7 +161,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -471,8 +471,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -641,7 +641,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -951,8 +951,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -1120,7 +1120,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -1430,8 +1430,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -1600,7 +1600,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -1916,8 +1916,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -2087,7 +2087,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -2397,8 +2397,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -2577,7 +2577,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -2887,8 +2887,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3050,7 +3050,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "3 of 8 found",
+     "by": "3 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -3380,8 +3380,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3530,7 +3530,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "2 of 5 found",
+     "by": "2 on, 5 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -3828,8 +3828,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3903,7 +3903,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "3 of 6 found",
+     "by": "3 on, 6 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -4126,8 +4126,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -4295,7 +4295,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [

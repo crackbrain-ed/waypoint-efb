@@ -7,7 +7,7 @@ import type { TabletView } from '../../answer.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
-import { board, openSettings, tick } from '../../testing/settings.ts';
+import { board, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
 import { settingsViews } from '../../testing/settingsViews.ts';
 
@@ -92,13 +92,28 @@ test('a switch of the window or of a notification goes through its route with th
 });
 
 test('risk 3 and 9: a phone changes only the notifications and the look, reads no reset and no tablet, and says where the rest is changed', async () => {
-  const { page, holds, has, on, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
+  const { page, holds, has, on, row, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
-  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
-  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
+  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
+  // V1f.12: the phone has wayPoint open already. The address stays for another one; the code for a camera is on the PC.
+  assert.match(text('phone-address'), /^Open this on another phone or tablethttp:\/\/192\.168\.0\.20:48800/);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
   assert.match(text('pin-after'), /15 minutes/);
+  end();
+});
+
+test('V1f.7: while the first PIN is typed at the phone, the row PIN offers it no second time; closed there, it does', async () => {
+  const { page, press, control, end } = await open();
+  const ways = () => page.all('[data-press="set.pin.open"]').map((e) => e.textContent);
+  assert.deepEqual(ways(), ['Set PIN and turn on', 'Set']);
+  await press('phone-on', 'set.pin.open');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Close'], 1]);
+  await press('phone-on', 'set.pin.open', 'Close');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Set PIN and turn on', 'Set'], 0]);
+  await press('pin', 'set.pin.open', 'Set');
+  assert.ok(control('phone-on', 'set.pin.open', 'Set PIN and turn on'), 'from its own row the other way stays');
   end();
 });
 
@@ -339,7 +354,12 @@ test('the version: a check that comes too early waits, an update is put in on th
   const flying = await open({}, { update: { state: 'newer', version: '1.0.15', build: 1 }, flying: true });
   assert.match(flying.text('waypoint-version'), /It can wait until after the flight\./);
   assert.equal(!!flying.control('waypoint-version', 'update.press', 'Update and restart'), false);
+  // V1f.19: what can wait is not looked for again in flight; where no newer one is known, it can be. After the flight both are back.
+  assert.equal(!!flying.control('waypoint-version', 'update.press', 'Check now'), false);
   flying.end();
+  const latest = await open({}, { update: { state: 'latest' }, flying: true });
+  assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
+  latest.end();
 });
 
 test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {

@@ -27,6 +27,8 @@ interface Drawn {
   place: 'pc' | 'device';
   header: HeaderProps;
   accounts: Setting[];
+  /** The line over the plugins. */
+  over: Setting[];
   parts: { title: string; note?: string; end?: { press: string; text: string; name?: string }; rows: Setting[] }[];
   look: Setting[];
   window: Setting[];
@@ -43,7 +45,7 @@ const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE).rep
 export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'topOnDevice', 'phoneOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
-  const { title, at: section, open, places, place, header, accounts, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
+  const { title, at: section, open, places, place, header, accounts, over, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
   const draw = (rows: Setting[], wires?: { control: string; version: string }) => <SettingRows rows={rows} words={words} onPress={() => {}} wires={wires} link={(l) => <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} />;
   useLayoutEffect(() => {
     const at = [...document.querySelectorAll('h2, h3')].find((h) => h.textContent === to), page = at?.closest('.wl-sections__rows');
@@ -61,7 +63,7 @@ export default function Scene({ view = 'accounts' }: { view?: string }) {
           <div data-v="set.rows"><RowGroup title="Window">{draw(own)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Notifications" parts={[{ title: 'In flight', rows: draw(notify.flight) }]}>{draw(notify.rows)}</RowGroup></div>
           <div data-v="acct.rows"><RowGroup title="Accounts">{draw(accounts)}</RowGroup></div>
-          <div data-v="plg.rows"><RowGroup title="Plugins" parts={parts.map(({ end, rows, ...part }) => ({ ...part, rows: draw(rows, { control: 'plg.use', version: 'plg.version' }), end: end && <Button kind="link" press={end.press} name={end.name} onPress={() => {}}>{end.text}</Button> }))} /></div>
+          <div data-v="plg.rows"><RowGroup title="Plugins" parts={parts.map(({ end, rows, ...part }) => ({ ...part, rows: draw(rows, { control: 'plg.use', version: 'plg.version' }), end: end && <Button kind="link" press={end.press} name={end.name} onPress={() => {}}>{end.text}</Button> }))}>{over.length > 0 && draw(over)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Phone and tablet">{draw(phone)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="Logbook">{draw(logbook)}</RowGroup></div>
           <div data-v="set.rows"><RowGroup title="wayPoint">{draw(waypoint)}</RowGroup></div>

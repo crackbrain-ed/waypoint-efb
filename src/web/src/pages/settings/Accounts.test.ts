@@ -6,7 +6,7 @@ import type { Plugin, PluginCatalogue, PluginSetting, SessionState } from '../..
 import { openMore, refusedKey } from '../../testing/aroundViews.ts';
 import { act, close, document, window } from '../../testing/dom.ts';
 import { catalogueFor } from '../../testing/plugins.ts';
-import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
+import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
@@ -120,7 +120,14 @@ test('F7.12: a key whose plugin is out has one row and one Remove, which asks to
   assert.deepEqual(pc.sent.map((s) => [s.url, s.body]), [['/api/plugins/gone/settings', { key: 'key', version: pc.holds.view.version }]]);
   pc.end();
   const phone = await openSettings({ holds: core(full(), kept(false)), lock: { here: 'device' } });
-  assert.match(phone.text('kept-gone'), /Change this on the PC\.$/);
+  assert.ok(onlyOnPc(phone.row('kept-gone')));
+  // An account that is shut has another such row: the line stands over all of them, and stays there when that account opens.
+  const over = () => { const [first, ...rest] = phone.page.all('.wl-sections__one:not([hidden]) .wl-row-group > ul > li').map((li) => li.textContent!); return [first, rest.filter((t) => /on the PC/.test(t)).length]; };
+  phone.section('Accounts');
+  assert.deepEqual(over(), ['Changed on the PC only.', 0]);
+  await phone.press('account-fr24', 'acct.open');
+  assert.deepEqual(over(), ['Changed on the PC only.', 0]);
+  assert.equal(phone.page.all('.wl-sections__one:not([hidden]) .wl-setting-rows__sign').length, 3, 'the line, the key and the kept key');
   assert.equal(phone.row('kept-gone').querySelectorAll('button').length, 0);
   phone.end();
 });
@@ -259,7 +266,8 @@ test('risk 10: on a device a key is neither added nor removed and says where; th
   for (const s of sent.splice(0)) await s.answer(holds.view);
   await tick();
   assert.deepEqual(page.all('[data-press="acct.key.save"], [data-press="acct.key.remove"], input[type="password"]'), []);
-  assert.match(row('account-fr24-key').textContent!, /Saved, ends in 9876Change this on the PC\.$/);
+  assert.match(row('account-fr24-key').textContent!, /Saved, ends in 9876/);
+  assert.ok(onlyOnPc(row('account-fr24-key')));
   const went = async () => { const { url, answer } = sent.pop()!; await answer(holds.view); await tick(); return url; };
   type('account-fr24-ceiling', '3000');
   await press('account-fr24-ceiling', 'acct.key.limit');
