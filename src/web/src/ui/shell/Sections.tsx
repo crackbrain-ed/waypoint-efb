@@ -1,6 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../base/Icon.tsx';
-import { TitleOver } from '../form/RowGroup.tsx';
 import { along } from '../lib/arrows.ts';
 import { usePhone } from '../lib/phone.ts';
 
@@ -58,7 +57,7 @@ export function Sections({ groups, value, open, onPick, press, label, back, over
           <div className="wl-sections__rows">
             <div className="wl-sections__inner">
               {one.id === value && over}
-              <TitleOver.Provider value>{one.rows}</TitleOver.Provider>
+              {one.rows}
             </div>
           </div>
         </section>

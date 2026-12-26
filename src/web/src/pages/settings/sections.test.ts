@@ -11,37 +11,55 @@ import { load, loadSetup } from '../../testing/snapshots.ts';
 after(() => { window.close(); return close(); });
 const { groups, LIST, sectionFor } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
 const NAMES = groups.flat().map((g) => g.name), entries = (page: { all: (s: string) => HTMLElement[] }) => page.all('.wl-sections__entry');
-/** What the key of a row begins with, and the section the row belongs to. */
-const BELONGS: [RegExp, string][] = [[/^account-|^kept-/, 'Accounts'], [/^plugin-|^own-/, 'Plugins'], [/^look-/, 'Look'], [/^window-/, 'Window'], [/^notify-/, 'Notifications'], [/^(phone|pin|tablet)(-|$)/, 'Phone and tablet'], [/^backup-/, 'Logbook'], [/^(waypoint|reset)(-|$)/, 'wayPoint']];
+/**
+ * The rows of each section, as Settings had them when it was one page. It is written down here on purpose: a row that is dropped, moved
+ * or new fails until this list says so. In brackets what is no row with a name: pictures, links and paragraphs.
+ */
+const ROWS: Record<string, string> = {
+  Look: 'look-name look-theme look-behind (look-pictures) look-motion look-tips look-charts',
+  Window: 'window-startWithWindows window-onTop window-closeToTray window-keepAwake',
+  Notifications: 'notify-needsYou notify-countdown notify-flightDone notify-updates notify-sound notify-atcAhead notify-atcOnline notify-atcMessages notify-offVatsim notify-away notify-wrongAltimeter notify-samples (notify-foot)',
+  Accounts: 'account-site account-plans account-live account-real',
+  Plugins: 'plugin-site plugin-plans plugin-live plugin-real plugin-sky plugin-load plugin-track plugin-wx plugin-chat plugin-xtwn plugin-own-xjet plugin-yours.2 own-profiles',
+  'Phone and tablet': 'phone-on pin tablet-app',
+  Logbook: 'backup-on backup-folder history',
+  wayPoint: 'waypoint-version waypoint-report reset-settings reset-everything (reset-never) (waypoint-pages) (waypoint-legal)',
+};
+/** What a phone and a tablet have in their place. */
+const ON_DEVICE = { Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': 'phone-on pin' };
+/** What a view has in their place. */
+const KEPT = { Accounts: `${ROWS.Accounts} kept-gone` }, IN_VIEW: Record<string, Record<string, string>> = {
+  keys: KEPT, keysOnDevice: KEPT, kept: KEPT,
+  phone: { 'Phone and tablet': 'phone-on phone-address phone-pick phone-firewall phone-devices pin pin-after tablet-app' },
+  pin: { 'Phone and tablet': 'phone-on pin pin-after tablet-app' },
+  phoneOnDevice: { 'Phone and tablet': 'phone-on phone-address pin pin-after' },
+  logbook: { Logbook: 'backup-on backup-notice backup-upgrade backup-folder history' },
+};
+/** The rows under the open ones, by the key each stands under. */
+const UNDER = 'account-site-site account-site-signIn account-plans-identity account-plans-signIn account-plans-browser account-live-id account-live-signIn account-real-key account-real-ceiling plugin-site-bookForMe plugin-site-tracker plugin-wx-startClose plugin-xtwn-reads';
 
-test('risk 1: every row of every view is in exactly one section, on the PC, on a tablet and on a phone', async () => {
-  const strays = new Set<string>();
-  for (const [name, make] of Object.entries(settingsViews)) for (const [device, phone] of [[false, false], [true, false], [true, true]] as const) {
-    const { snapshot, view, catalogue, others } = make(), here = `${name} ${device} ${phone}`;
-    media.phone = phone;
-    const { page, section, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc' } });
-    await allOpen(page);
-    const rows = page.all('.wl-page-settings .wl-row'), seen = new Map<Element, string[]>();
-    assert.ok(rows.length > 40, `${here}: ${rows.length} rows`);
-    assert.deepEqual(entries(page).map((e) => e.textContent), ['Look', 'Window', 'Notifications', 'Accounts', 'Plugins', 'Phone and tablet', 'Logbook', 'wayPoint'], here);
-    for (const one of NAMES) {
-      section(one);
-      assert.equal(shownSection(page), one, here);
-      const there = page.all('.wl-sections__one:not([hidden]) .wl-row');
-      assert.ok(there.length > 0, `${here}: nothing in ${one}`);
-      for (const row of there) seen.set(row, [...(seen.get(row) ?? []), one]);
+test('risk 1: every row Settings had is in its section and nowhere else, in its order, on the PC, on a tablet and on a phone', async () => {
+  const expected = (rows: string) => rows.split(' ').map((key) => (key.startsWith('(') ? '' : key));
+  try {
+    for (const [name, make] of Object.entries(settingsViews)) for (const phone of make().device ? [false, true] : [false]) {
+      const { snapshot, view, catalogue, others, device } = make(), here = `${name} ${device ? 'device' : 'pc'} ${phone}`;
+      media.phone = phone;
+      const { page, section, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });
+      await allOpen(page);
+      assert.deepEqual(entries(page).map((e) => e.textContent), Object.keys(ROWS), here);
+      const all = page.all('.wl-page-settings li').filter((li) => !li.closest('.wl-sections__list')), seen = new Set<Element>();
+      for (const [one, rows] of Object.entries({ ...ROWS, ...(device && ON_DEVICE), ...IN_VIEW[name] })) {
+        section(one);
+        assert.equal(shownSection(page), one, here);
+        const top = page.all('.wl-sections__one:not([hidden]) .wl-row-group > ul > li, .wl-sections__one:not([hidden]) .wl-row-group > div > ul > li');
+        assert.deepEqual(top.map((li) => (li.matches('.wl-row') ? li.querySelector('.wl-row__name')!.id : '')), expected(rows), `${here}: ${one}`);
+        for (const li of page.all('.wl-sections__one:not([hidden]) li')) { assert.ok(!seen.has(li), `${here}: twice`); seen.add(li); }
+      }
+      assert.equal(seen.size, all.length, `${here}: a row is in no section`);
+      if (name === 'accounts') assert.equal(page.all('.wl-row__under .wl-row__name').map((e) => e.id).join(' '), UNDER, here);
+      end();
     }
-    for (const row of page.all('.wl-page-settings .wl-row')) {
-      const key = row.querySelector('.wl-row__name')!.id, label = `${here}: ${key} ${row.textContent!.slice(0, 40)}`, at = seen.get(row);
-      assert.equal(at?.length, 1, label);
-      const belongs = BELONGS.find(([start]) => start.test(key));
-      if (belongs) assert.equal(at![0], belongs[1], label); else if (!row.closest('.wl-row__under')) strays.add(`${at![0]}: ${row.querySelector('.wl-row__name')!.textContent}`);
-    }
-    end();
-  }
-  media.phone = false;
-  // The one row whose key does not say where it belongs.
-  assert.deepEqual([...strays], ['Logbook: Bring in my Example Network history']);
+  } finally { media.phone = false; }
 });
 
 /** Every way into Settings, by its file and its words in the code; with it what it opens and where. A new one is added here. */

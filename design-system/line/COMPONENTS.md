@@ -198,9 +198,9 @@ States: plain, with a note, with sign and version, with a caution, refused, lead
 
 ### RowGroup
 
-A word and the rows that belong to it. Use it to split a long page of settings by subject. Not for a single row.
+The rows of one section, some under a word of their own. Use it for the rows in a section of Settings; the section says its name. Not for a single row.
 
-States: beside the rows, above them on a narrow page. Where: Settings.
+States: rows alone, rows under a word, with a press at the end of the word. Where: Settings.
 
 ### TextField
 

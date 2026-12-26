@@ -15,17 +15,14 @@
   .wl-row__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-row__note[data-tone="caution"] { color: var(--wl-color-caution); }
   .wl-row__version { color: var(--wl-color-muted); font: var(--wl-type-label); white-space: nowrap; }
-  /* Beside a list on an upright tablet it is as narrow as on a phone. */
   @media (max-width: 900px) {
+    .wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; }
+    .wl-row--sign .wl-row__version { grid-column: 2; grid-row: 2; }
     .wl-row--narrow.wl-row--stack { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); padding: var(--wl-space-2) 0; }
     .wl-row--narrow.wl-row--stack > :not(.wl-row__text) { justify-self: start; max-width: 100%; }
-    .wl-row--narrow.wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; }
-    .wl-row--narrow > .wl-row__version { grid-column: 2; grid-row: 2; }
   }
   @media (max-width: 700px) {
     .wl-row--narrow.wl-row--stack > :not(.wl-row__text) { justify-self: auto; }
-    .wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; }
-    .wl-row--sign .wl-row__version { grid-column: 2; grid-row: 2; }
     .wl-row--stack { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); padding: var(--wl-space-2) 0; }
   }
 }

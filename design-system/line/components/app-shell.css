@@ -7,8 +7,8 @@
   .wl-app-shell__main { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .wl-app-shell__head { min-width: 0; }
   .wl-app-shell__page { min-height: 0; padding: var(--wl-space-6) var(--wl-space-page) var(--wl-space-10); overflow-y: auto; }
-  /* What scrolls is inside: the page gives it the whole room, to the window's edges. */
-  .wl-app-shell__page[data-fixed="true"] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding-right: 0; padding-bottom: 0; padding-left: 0; overflow: hidden; }
+  /* What scrolls is inside. */
+  .wl-app-shell__page[data-fixed="true"] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: var(--wl-space-6) 0 0; overflow: hidden; }
   .wl-app-shell__about { padding-bottom: var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* The line is as high as the small steps under it, and the foot as its words, however many: then the stage scrolls.
      It reaches under the places, so that what it cuts off begins at the window's edge; the bands themselves do not. */

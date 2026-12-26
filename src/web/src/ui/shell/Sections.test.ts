@@ -53,8 +53,8 @@ test('where the two have no room beside each other the list alone marks nothing'
 });
 
 test('the entry shown has a ground, a stroke and bold words, and only the rows scroll', () => {
-  assert.match(css, /__entry\[aria-current="true"\] \{[^}]*background: [^}]*--wl-type-control-strong/);
-  assert.match(css, /__entry\[aria-current="true"\]::before \{[^}]*width: var\(--wl-size-line\)[^}]*background: currentColor/);
+  assert.match(css, /__entry\[aria-current\] \{[^}]*background: [^}]*--wl-type-control-strong/);
+  assert.match(css, /__entry\[aria-current\]::before \{[^}]*width: var\(--wl-size-line\)[^}]*background: currentColor/);
   assert.match(css, /__rows \{[^}]*overflow-y: auto/);
   assert.doesNotMatch(css, /sticky/);
 });

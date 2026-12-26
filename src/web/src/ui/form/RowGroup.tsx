@@ -1,6 +1,8 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { BesideList } from './Row.tsx';
 
 export interface RowGroupProps {
+  /** What a screen reader calls the list of the rows. The eye reads it in the heading of the section. */
   title: string;
   /** The rows. */
   children?: ReactNode;
@@ -8,17 +10,12 @@ export interface RowGroupProps {
   parts?: readonly { title: string; note?: string; end?: ReactNode; rows: ReactNode }[];
 }
 
-/** The word stands over the rows already, as the heading of their section: only the rows are drawn. */
-export const TitleOver = createContext(false);
-
-/** A word and the rows that belong to it. */
+/** The rows of one section. */
 export function RowGroup({ title, children, parts = [] }: RowGroupProps) {
-  const over = useContext(TitleOver);
   return (
-    <section className={over ? 'wl-row-group wl-row-group--rows' : 'wl-row-group'}>
-      {!over && <h2 className="wl-row-group__title">{title}</h2>}
-      <div className="wl-row-group__rows">
-        {children && <ul className={over ? 'wl-row-group__top' : undefined}>{children}</ul>}
+    <BesideList.Provider value>
+      <div className="wl-row-group">
+        {children && <ul className="wl-row-group__top" aria-label={title}>{children}</ul>}
         {parts.map((part) => (
           <div key={part.title}>
             <div className="wl-row-group__part"><h3>{part.title}</h3>{part.end}</div>
@@ -27,6 +24,6 @@ export function RowGroup({ title, children, parts = [] }: RowGroupProps) {
           </div>
         ))}
       </div>
-    </section>
+    </BesideList.Provider>
   );
 }

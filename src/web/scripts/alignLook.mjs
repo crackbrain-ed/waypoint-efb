@@ -139,8 +139,8 @@ export function alignment(steps) {
   if (page) {
     // What has places of its own: rows that slide, drawings, and what lies over the page.
     const OWN = '.wl-tabs, .wl-said, .wl-digits, .wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-toast, .wl-chart, .wl-line';
-    const COLUMNS = '.wl-page-logbook > *, .wl-page-insights__last > *, .wl-page-insights__beside > *, .wl-page-insights__notes > *, .wl-page-events__lists, .wl-page-events__globe, .wl-row-group__rows, .wl-sections__list, .wl-sections__one, .wl-page-first__apps > *';
-    // Words with a place at the right end of their row.
+    const COLUMNS = '.wl-page-logbook > *, .wl-page-insights__last > *, .wl-page-insights__beside > *, .wl-page-insights__notes > *, .wl-page-events__lists, .wl-page-events__globe, .wl-row-group, .wl-sections__list, .wl-sections__one, .wl-page-first__apps > *';
+    // Words with a place at the right end of their row. The name under a picture begins with it, and ends where its words do.
     const ENDS = 'button, a, .wl-event-list__time, .wl-row__version, .wl-step-list__by';
     const asked = page.querySelector('.wl-page-first'), lists = page.querySelector('.wl-page-flows');
     const edges = (e) => { const c = e.closest(COLUMNS) ?? asked; return c ? box(c) : { left, right: lists ? Math.min(right, left + px('--wl-size-read')) : right }; };
@@ -162,7 +162,7 @@ export function alignment(steps) {
       range.selectNodeContents(n);
       const rows = [...range.getClientRects()].filter((r) => r.width > 1), at = edges(e);
       // Words that stand at the right end there; a line that breaks ends where it breaks.
-      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS))));
+      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS)) && !e.closest('.wl-picture-choice__name')));
     }
     for (const e of page.querySelectorAll('.wl-icon, input, [role="switch"], .wl-step-list__mark')) if (!e.closest(`${OWN}, .wl-event-list__open`) && shown(e) && box(e).width > 1) whole(drawn(e) ?? e);
 
