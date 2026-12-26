@@ -5,7 +5,7 @@
   .wl-value-grid__item:empty { display: none; }
   /* The large value stands beside both rows and begins with the first. */
   .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-right: var(--wl-space-2); min-width: auto; }
-  /* The seventh small value begins a row under the small ones, not under the large one. */
+  /* The seventh begins a row under the small ones. */
   .wl-value-grid__lead ~ .wl-value-grid__item:nth-child(8):not(.wl-value-grid__under) { grid-column: 2; }
   .wl-value-grid--row { grid-template-columns: var(--wl-value-grid-lead, min-content); grid-auto-flow: column; grid-auto-columns: var(--wl-value-grid-step); }
   .wl-value-grid--row .wl-value-grid__lead { grid-column: auto; grid-row: auto; align-self: auto; min-width: 0; }
@@ -30,11 +30,13 @@
   }
   /* The steps give way before a value does. */
   .wl-value-grid[data-close] { --wl-value-grid-step: auto; --wl-value-grid-lead: auto; }
-  /* Then the air between them, and then a column: no figure and no unit is cut beside a wide large value. */
+  /* Then the air between them, and then a column. */
   @media not (max-width: 900px) {
     .wl-value-grid:is([data-close="less"], [data-close="two"]) { column-gap: var(--wl-space-3); }
     .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) { grid-template-columns: auto repeat(2, auto); grid-auto-flow: row; }
-    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__lead { grid-column: 1; grid-row: 1 / span 2; }
+    /* A word stands on the line of the first row, a figure begins with it. */
+    .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain, .wl-value-grid--word) .wl-value-grid__lead { align-self: start; }
     .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__item:nth-child(even):not(.wl-value-grid__under) { grid-column: 2; }
     .wl-value-grid[data-close="two"]:not(.wl-value-grid--plain) .wl-value-grid__item:nth-child(odd):not(.wl-value-grid__lead, .wl-value-grid__under) { grid-column: 3; }
   }

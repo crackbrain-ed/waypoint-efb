@@ -216,6 +216,9 @@ function pressedOnce(): string[] {
   return [...new Set(names.filter((n, i) => names.indexOf(n) !== i))].map((n) => `${n} stands twice`).concat(filled.length > 1 ? [`${filled.length} filled buttons`] : []);
 }
 
+/** Beside its presses a question keeps room to be read: no column of single words. */
+const roomless = (): string[] => (innerWidth <= 700 ? [] : [...document.querySelectorAll('.wl-app-shell__ask .wl-sentence__words')].filter((e) => e.getBoundingClientRect().width < 180 && e.getClientRects()[0].height > 60).map((e) => `"${e.textContent!.slice(0, 30)}" has no room beside its presses`));
+
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
@@ -229,7 +232,7 @@ export function checkStage(): string[] {
   const values = tops('.wl-app-shell__values')[0], said = tops('.wl-app-shell__said')[0], figure = tops('.wl-lead-value')[0];
   if (values && said && figure && said.top - Math.max(values.bottom, figure.bottom) < 12) wrong.push('the sentence stands tight under the values');
   if (document.querySelector('.wl-app-shell__foot') && !document.querySelector('.wl-weather-block')) wrong.push('a foot without content takes room');
-  wrong.push(...valuesCut(), ...pressedOnce(), ...footApart(), ...readable(), ...arrowsSeen());
+  wrong.push(...valuesCut(), ...pressedOnce(), ...roomless(), ...footApart(), ...readable(), ...arrowsSeen());
   for (const word of document.querySelectorAll('.wl-digits__word')) if (parseFloat(getComputedStyle(word).fontSize) > 14) wrong.push('"about" is as large as the time');
   return wrong;
 }

@@ -68,6 +68,11 @@ test('steps that need more than the place has give way, so no value is cut, and 
   } finally { window.HTMLElement.prototype.getBoundingClientRect = own; }
 });
 
+test('a large word is told apart, so that the first row stands on its line also in two columns', () => {
+  const name = (word: boolean) => draw(h(ValueGrid, { lead: h(LeadValue, { wire: 'x.0', figure: 'Planning', word }) }, ...values(3))).find('ul').className;
+  assert.deepEqual([name(true), name(false)], ['wl-value-grid wl-value-grid--row wl-value-grid--word', 'wl-value-grid wl-value-grid--row']);
+});
+
 test('where a unit is still cut the air between them goes, then a column, and two columns stay while only the digits change', () => {
   // The unit reaches past its own place until the grid stands so close.
   let enough = 'less';
