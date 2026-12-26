@@ -183,7 +183,7 @@ function keeps(was: Layout, now: Layout, width: number): boolean {
   if (covers(now) > covers(was)) return false;
   // A point can be pressed too.
   if (was.stops.some((s) => s.stop.state !== 'done' && !now.stops.some((n) => n.stop.id === s.stop.id))) return false;
-  const words = (l: Layout) => [...l.sectors.map((s) => `${s.mark.at} ${s.mark.label} ${s.frequency} ${s.likely}`), ...[...l.stretches.keys()].map(String), ...l.points.map((p) => `${p.mark.at} ${p.words !== null}`), `away ${l.away !== null}`], all = words(now);
+  const words = (l: Layout) => [...l.sectors.map((s) => `${s.mark.at} ${s.mark.label} ${s.frequency} ${s.likely}`), ...[...l.stretches.keys()].map(String), ...l.points.map((p) => `${p.mark.at} ${p.words !== null}`), `away:${l.away !== null}`], all = words(now);
   return words(was).every((w) => all.includes(w)) && (now.steps?.width ?? 0) >= Math.min(was.steps?.width ?? 0, width);
 }
 

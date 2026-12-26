@@ -92,7 +92,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.
-  const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" icon="x" press={ends} onPress={() => onEnding(stop)}>Stop Dispatch</Button>] : [];
+  const ends = stop && (stop.kind === 'cancel' ? 'more.cancel' : 'more.end'), halt = ends && may(ends, place) ? [<Button key="stop" kind="link" start icon="x" press={ends} onPress={() => onEnding(stop)}>Stop Dispatch</Button>] : [];
   // On a phone it shares the row of a link. A button keeps its width, so that its words stay on one line.
   const beside = phone && !many && halt.length > 0 && drawn[drawn.length - 1]?.key === 'link';
   const filledIn = asked.findIndex((q) => q.filled);

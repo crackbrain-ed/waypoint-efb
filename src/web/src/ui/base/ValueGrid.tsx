@@ -27,8 +27,13 @@ function fit(grid: HTMLElement) {
  */
 export function ValueGrid({ lead, children, under }: { lead?: ReactNode; children?: ReactNode; under?: ReactNode }) {
   const [large] = drawn(lead), small = drawn(children), below = drawn(under), rows = small.length >= ROWS_FROM, two = small.filter(long).length > 1;
-  const grid = useRef<HTMLUListElement>(null);
-  useLayoutEffect(() => { fit(grid.current!); });
+  const grid = useRef<HTMLUListElement>(null), held = useRef('');
+  // A reading that says the same in the same place writes nothing.
+  useLayoutEffect(() => {
+    const now = `${grid.current!.parentElement!.clientWidth} ${[...grid.current!.children].map((e) => e.textContent).join('|')}`;
+    if (now !== held.current) fit(grid.current!);
+    held.current = now;
+  });
   useLayoutEffect(() => {
     const again = () => { if (grid.current) fit(grid.current); };
     window.addEventListener('resize', again);
