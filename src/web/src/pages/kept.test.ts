@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import type { LockState } from '../answer.ts';
+import { changes, watched } from '../stage/was.ts';
 import type { FlightAlert, HistoryState, Snapshot } from '../state.ts';
 import { before } from '../testing/beforeViews.ts';
+import { openMore, pressThere } from '../testing/aroundViews.ts';
 import { act, close, document, media, window, type Page } from '../testing/dom.ts';
 import * as line from '../testing/line.ts';
 import * as logbook from '../testing/logbook.ts';
@@ -379,11 +381,36 @@ test('R7: F6 goes to the question and back, and it never takes the focus by itse
   assert.ok(document.activeElement === answers(page).find((b) => !b.disabled), document.activeElement?.outerHTML.slice(0, 160));
   f6();
   assert.ok(document.activeElement === rail, document.activeElement?.outerHTML.slice(0, 160));
-  // Under a dialog nothing of the page can be reached.
-  const root = page.all<HTMLElement>('.wl-app-shell')[0];
-  root.setAttribute('inert', '');
+  end();
+});
+
+test('R7: of two questions F6 goes to the first, and from either of them back', async () => {
+  const s = asking(), flight = s.flight!, model = flight.asks!.find((a) => a.state === 'current')!;
+  flight.asks = [{ ...model, id: 'connect', state: 'current', title: 'Connect', line: 'Connect.', said: true, countdown: { round: 4, secondsLeft: 6 } }];
+  s.pegasus = { flightId: flight.id, step: 'refresh', round: 3, secondsLeft: 8 } as Snapshot['pegasus'];
+  const { page, end } = await openLine(s), rail = page.all<HTMLElement>('.wl-nav-rail__place')[1];
+  const all = answers(page).filter((b) => !b.disabled);
+  assert.ok(all.length > 1, page.text('.wl-app-shell__stage'));
+  for (const from of [all[0], all.at(-1)!]) {
+    rail.focus();
+    f6();
+    assert.ok(document.activeElement === all[0], document.activeElement?.outerHTML.slice(0, 160));
+    act(() => from.focus());
+    f6();
+    assert.ok(document.activeElement === rail, document.activeElement?.outerHTML.slice(0, 160));
+  }
+  end();
+});
+
+test('R7: under an open dialog F6 leaves the focus where it is', async () => {
+  const { page, end } = await openLine(asking());
+  openMore(page);
+  pressThere('more.cancel');
+  const dialog = document.querySelector('.wl-dialog')!, inside = document.activeElement;
+  assert.ok(dialog.contains(inside), inside?.outerHTML.slice(0, 160));
+  assert.ok(answers(page).length > 0, 'the question is still behind it');
   f6();
-  assert.ok(document.activeElement === rail, document.activeElement?.outerHTML.slice(0, 160));
+  assert.ok(document.activeElement === inside, document.activeElement?.outerHTML.slice(0, 160));
   end();
 });
 
@@ -441,6 +468,23 @@ test('Q3: a runway, a code and a pressure that change say for 2.6 s what they we
   page.update(taxi('09', '7000', 1009));
   assert.deepEqual(was(), []);
   t.mock.timers.reset();
+  end();
+});
+
+test('Q3: what changed while the sim was away is no news on its return', async () => {
+  const flies = (state: 'ok' | 'stale', on: boolean, fpm: number): Snapshot => {
+    const s = structuredClone(load('climb')), v = s.values as unknown as Record<string, { value: unknown; state: string }>;
+    Object.assign(v.autopilot, { value: on, state });
+    Object.assign(v.verticalSpeed, { value: fpm, state });
+    return s;
+  };
+  const news = (...all: Snapshot[]) => all.slice(1).map((s, i) => [...changes(watched(all[i]), watched(s)).values()]);
+  assert.deepEqual(news(flies('ok', false, 1800), flies('ok', true, 0)).flat().length, 2, 'without a gap they are told');
+  assert.deepEqual(news(flies('ok', false, 1800), flies('stale', false, 1800), flies('ok', true, 0)), [[], []]);
+  const { page, end } = await openLine(flies('ok', false, 1800));
+  page.update(flies('stale', false, 1800));
+  page.update(flies('ok', true, 0));
+  assert.deepEqual(was(), []);
   end();
 });
 

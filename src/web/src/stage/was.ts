@@ -16,9 +16,9 @@ export type Was = ReadonlyMap<string, string>;
 /** `of`: whose value it is; that of another flight or airport is no change. `words`: it is told as it changes to this. */
 interface Known { of: string; text: string; words: boolean }
 
-/** The values that are watched, as they are known now. */
+/** The values that are watched, as they are known now. An old reading is none: what it was before the sim went away is no news on its return. */
 export function watched(s: Snapshot): Map<string, Known> {
-  const out = new Map<string, Known>(), flight = live.flightId(s) ?? '', read = (v: Value | undefined) => (v && v.state !== 'unavailable' ? v.value : undefined);
+  const out = new Map<string, Known>(), flight = live.flightId(s) ?? '', read = (v: Value | undefined) => (v?.state === 'ok' ? v.value : undefined);
   const add = (id: string, text: string | null | undefined, whose: unknown = '', words = true) => { if (text) out.set(id, { of: `${flight} ${whose}`, text, words }); };
   for (const end of ['from', 'to'] as const) {
     const place = (end === 'from' ? live.from(s) : live.to(s))?.value;
