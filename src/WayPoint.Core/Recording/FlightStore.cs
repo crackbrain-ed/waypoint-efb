@@ -144,8 +144,8 @@ public sealed class FlightStore : IFlightStore
     /// Stands in the file's header once nothing dropped can be in its free space: from the start in a new file, after
     /// <see cref="RebuildOnce"/> in an older one. SQLite carries it along into copies.
     /// </summary>
-    private const int Clean = 0x57504546;
-    private static readonly string MarkClean = $"PRAGMA application_id = {Clean};";
+    internal const int Clean = 0x57504546;
+    internal static readonly string MarkClean = $"PRAGMA application_id = {Clean};";
 
     private const string NetworkTables = """
         CREATE TABLE external_records (

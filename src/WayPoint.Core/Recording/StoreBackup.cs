@@ -21,9 +21,13 @@ public enum BackupResult { Made, Stopped, NoRoom, NotWhole, Failed }
 /// </summary>
 public enum RestoreResult { Restored, NotThere, NoRoom, NotWhole, Failed, PutBack, Stuck }
 
+/// <param name="Cleared">Copies that were written once more without a source's answers.</param>
+/// <param name="Failed">Copies that are as they were, and are to be tried again.</param>
+public sealed record ClearedCopies(int Cleared, int Failed, bool Stopped);
+
 /// <summary>
 /// The copies of the flight file, in <c>backups</c> beside it: the newest ten, and nothing else. The copy made before a
-/// format upgrade stands beside the flight file itself and is no business of this class.
+/// format upgrade stands beside the flight file itself; all this class does to it is to clear it once of what no copy may keep.
 /// </summary>
 /// <param name="free">The free bytes of the disk a path is on, or null when that can't be told.</param>
 /// <param name="temp">Where SQLite builds a file anew.</param>
@@ -61,6 +65,9 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
 
     [GeneratedRegex(@"\Awaypoint-([0-9]{8}T[0-9]{6}Z)-v([0-9]{1,4})\.sqlite\z", RegexOptions.CultureInvariant)]
     private static partial Regex Name();
+
+    /// <summary>Held while a backup is made or an old copy is written once more: a backup made meanwhile would remove the other's file.</summary>
+    private readonly object _writing = new();
 
     public string Folder => Path.Combine(Path.GetDirectoryName(_store)!, FolderName);
 
@@ -122,6 +129,11 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     /// <param name="stop">True as soon as a flight is being recorded, or wayPoint closes.</param>
     public BackupResult Make(Func<bool> stop)
     {
+        lock (_writing) return MakeHeld(stop);
+    }
+
+    private BackupResult MakeHeld(Func<bool> stop)
+    {
         try
         {
             if (stop()) return BackupResult.Stopped;
@@ -153,6 +165,74 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
             return why;
         }
     }
+
+    /// <summary>
+    /// Copies from before the rule that no copy holds a source's answers: the ones from before a format upgrade, and backups.
+    /// Each is written once more without them, and takes the old one's place in one step of Windows' own, once it has passed
+    /// its check and holds all the old one does. Until then, and if anything goes wrong, the old one is not touched: it may
+    /// be the pilot's only way back. A copy done bears the mark, and is only read from then on. A damaged file is left alone.
+    /// </summary>
+    /// <param name="stop">True as soon as a flight is being recorded, or wayPoint closes.</param>
+    public ClearedCopies ClearOld(Func<bool> stop)
+    {
+        var (cleared, failed) = (0, 0);
+        void Failed(Exception e)
+        {
+            failed++;
+            log?.Invoke($"Backup: an old copy could not be looked at or cleared ({e.GetType().Name}); it is as it was.");
+        }
+        List<(string Path, int Version)> Due(Func<IEnumerable<(string Path, int Version)>> all)
+        {
+            List<(string, int)> due = [];
+            try
+            {
+                // One of a newer wayPoint may hold what this one doesn't know.
+                foreach (var copy in all().Where(c => c.Version <= FlightStore.NewestVersion).ToList())
+                    try
+                    {
+                        using var db = StoreCopy.OpenReadOnly(copy.Path);
+                        if (!StoreCopy.IsClean(db)) due.Add(copy);
+                    }
+                    catch (Exception e) { Failed(e); }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Failed(e); }
+            return due;
+        }
+        var upgrades = Due(UpgradeCopies);
+        var backups = Due(() => Listed().Select(b => (Path.Combine(Folder, b.Name), b.Version)));
+        if (backups.Count > 0) log?.Invoke($"Backup: {backups.Count} not yet checked for real-world details.");
+        foreach (var (path, version) in upgrades.Concat(backups))
+            try
+            {
+                if (stop()) return new(cleared, failed, true);
+                lock (_writing)
+                    if (File.Exists(path) && ClearOne(path, version, stop)) cleared++;
+            }
+            catch (OperationCanceledException) { return new(cleared, failed, true); }
+            // Whatever it was, the old one stays.
+            catch (Exception e) { Failed(e); }
+        return new(cleared, failed, false);
+    }
+
+    /// <summary>False when it held nothing that had to go; it bears the mark now too.</summary>
+    private bool ClearOne(string path, int version, Func<bool> stop)
+    {
+        // A copy with a damaged page is left alone: built anew, it might pass its check with less in it.
+        if (StoreCopy.Check(path).Version != version) throw new BadCopyException("The copy is of another version than its name.");
+        using var old = StoreCopy.OpenReadOnly(path);
+        var rebuilt = StoreCopy.NeedsRebuild(old);
+        if (!Room(path, rebuilt)) throw new IOException("Too little free space.");
+        StoreCopy.Make(old, path, overwrite: true, StoreCopy.PagesAtOnce, stop, withoutRaw: rules ?? RealAnswerRules.None, replaces: true);
+        return rebuilt;
+    }
+
+    /// <summary>The copies from before a format upgrade, beside the flight file.</summary>
+    private IEnumerable<(string Path, int Version)> UpgradeCopies() =>
+        from file in new DirectoryInfo(Path.GetDirectoryName(_store)!).EnumerateFiles($"{Path.GetFileNameWithoutExtension(_store)}.version-*{Path.GetExtension(_store)}")
+        where !file.Attributes.HasFlag(FileAttributes.ReparsePoint)
+        let number = file.Name[(Path.GetFileNameWithoutExtension(_store).Length + ".version-".Length)..^Path.GetExtension(_store).Length]
+        where int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out _)
+        select (file.FullName, int.Parse(number, NumberStyles.None, CultureInfo.InvariantCulture));
 
     // 13 = the disk is full, 11 = corrupt, 26 = not a database. 0x70 and 0x27 are Windows' words for a full disk.
     private static BackupResult Why(Exception e) => e switch

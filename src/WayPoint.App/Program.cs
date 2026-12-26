@@ -166,14 +166,16 @@ internal static class Program
             setup.Keys = keys.For;
             var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
                 () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
+            // One object for both: a backup is not made while an old one is cleared.
+            var copies = new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,
-                realKey, TimeProvider.System, log.Write);
+                realKey, copies, TimeProvider.System, log.Write);
             setup.RealWorld = realWorld.View;
             worker.RealWorld = realWorld;
             // Explorer opens on the PC's own data only: an example run or a test names no folder of its own.
             Action<string> openFolder = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
-            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept), worker, hub, setup, openFolder, log.Write);
+            var backups = new BackupService(copies, worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
             var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
