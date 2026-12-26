@@ -165,6 +165,16 @@ test('V1f.18: the line of the apps says how many are on and how many were found,
   assert.deepEqual([says, some], [counted, true]);
 });
 
+test('V1f.18: an app that is missing is not counted as found while its plugin is off either', () => {
+  for (const id of ['track', 'load']) {
+    const own = { view: flowsSetup(), catalogue: flowsCatalogue() };
+    change(own.view, id, { pluginOut: true, byWayPoint: false, control: null });
+    const found = () => { const f = flow(own); assert.match(app(f, id).state!.text, /off$/, id); return Number(/(\d+) found$/.exec(step(f, 'start').by)![1]); }, there = found();
+    change(own.view, id, { state: 'missing' });
+    assert.equal(found(), there - 1, id);
+  }
+});
+
 test('N5: the file names no app of its own', () => {
   assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });

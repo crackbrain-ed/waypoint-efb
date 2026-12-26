@@ -321,7 +321,9 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
 }
 
 function startOf(told: FlowTold, lines: readonly FlowLine[]): FlowStep {
-  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), found = apps.filter((a) => a.state?.text !== NOT_FOUND.text), on = savedOf(view, 'start');
+  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), missing = new Set(lines.filter((l) => l.state === 'missing').map((l) => l.id)),
+    // One that is missing while its plugin is off says that it is off, and is not found all the same.
+    found = apps.filter((a) => a.state?.text !== NOT_FOUND.text && !missing.has(a.id)), on = savedOf(view, 'start');
   return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} on, ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
 }
 
