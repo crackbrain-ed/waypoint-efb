@@ -1793,7 +1793,7 @@
       "flapName": {"value":null,"state":"unavailable","at":"2026-01-10T10:59:50+00:00","reason":"noNames"},
       "autopilot": {"value":false,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
       "pitchDeg": {"value":0,"state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null},
-      "simTime": {"value":"2026-01-10T10:47:10+00:00","state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
+      "simTime": {"value":"2026-01-10T10:58:50+00:00","state":"ok","at":"2026-01-10T10:59:50+00:00","reason":null}
     },
     "recorder": {"state":"idle","lastSavedAt":"2026-01-10T10:59:03+00:00","problem":null},
     "recent": [
