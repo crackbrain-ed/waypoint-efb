@@ -104,7 +104,7 @@ export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | u
 }
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const dayWords = (date: string) => {
+export const dayWords = (date: string) => {
   const [, m, d] = date.split('-').map(Number);
   return `${d} ${months[m - 1] ?? ''}`.trim();
 };

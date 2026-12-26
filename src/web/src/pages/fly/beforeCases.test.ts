@@ -87,7 +87,7 @@ test('risk 1: with a booking open nothing starts a jumpseat, in no state of it a
 
 test('the jumpseat goes to the exact airport, by the request of today, once; "It did not go through" says so and no more', async () => {
   const b = await openBefore(caseViews.jump());
-  assert.equal(words(b), 'Example Air has you at XEXD, your aircraft is at XEXA.');
+  assert.equal(words(b), 'Example Air has you at XEXD, your aircraft is at XEXA. No flight from XEXA in vAMSYS.');
   const [button] = side(b);
   b.page.click(button);
   await tick();

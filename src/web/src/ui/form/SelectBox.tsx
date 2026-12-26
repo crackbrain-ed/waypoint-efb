@@ -26,7 +26,7 @@ export interface SelectOption extends Sign {
 
 export interface SelectBoxProps extends Sign {
   label: string;
-  value?: { id?: string; text: string; second?: string; unit?: string };
+  value?: { id?: string; text: string; second?: string; unit?: string; /** The second word is shown at every width, under the first. */ keep?: boolean };
   placeholder: string;
   /** One line that says what the choice changes, over the list. */
   explain?: string;
@@ -231,7 +231,7 @@ export function SelectBox(props: SelectBoxProps) {
           <span className="wl-select-box__value" id={id} data-v={wire?.value}>
             {value?.text ?? (reads ? words.reading : placeholder)}
             {value?.unit && <span className="wl-select-box__unit">{value.unit}</span>}
-            {value?.second && <> <span className="wl-select-box__second">{value.second}</span></>}
+            {value?.second && <> <span className="wl-select-box__second" data-keep={value.keep || undefined}>{value.second}</span></>}
           </span>
         </span>
         <span className="wl-select-box__arrow"><Icon name="chevron-down" /></span>
