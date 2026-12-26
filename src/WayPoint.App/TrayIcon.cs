@@ -34,7 +34,16 @@ public sealed class TrayIcon : IDisposable
         _icon.DoubleClick += (_, _) => open();
     }
 
-    public void Tell(string text) => _icon.ShowBalloonTip(5000, "wayPoint", text, ToolTipIcon.Info);
+    /// <summary>Takes the words and the balloon, and says which way they go; none: the balloon.</summary>
+    internal Func<string, Action<string>, Task>? Way { get; set; }
+
+    public void Tell(string text)
+    {
+        if (Way is { } way) _ = way(text, Balloon);
+        else Balloon(text);
+    }
+
+    private void Balloon(string text) => _icon.ShowBalloonTip(5000, "wayPoint", text, ToolTipIcon.Info);
 
     /// <summary>The page in the browser, for when wayPoint's own window can't be used.</summary>
     public static void OpenPage(string url, Action<string> log)

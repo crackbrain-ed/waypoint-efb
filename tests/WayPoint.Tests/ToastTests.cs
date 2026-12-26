@@ -14,7 +14,12 @@ public class ToastTests
     {
         public List<Toast> Shown { get; } = [];
         public List<string> Hidden { get; } = [];
-        public void Show(Toast toast) => Shown.Add(toast);
+        public bool Works = true;
+        public bool Show(Toast toast)
+        {
+            if (Works) Shown.Add(toast);
+            return Works;
+        }
         public void Hide(string tag) => Hidden.Add(tag);
     }
 
@@ -261,13 +266,14 @@ public class ToastTests
             sent.Add(t.Tag);
             return 1;
         });
-        foreach (var tag in new[] { "bad", "good" }) toasts.Show(Named(tag));
+        Assert.False(toasts.Show(Named("bad")));
+        Assert.True(toasts.Show(Named("good")));
         Assert.Equal(["good"], sent);
         Assert.Single(log);
         var asked = 0;
         var none = new WindowsToasts(_ => { }, log.Add, () => { asked++; throw new System.Runtime.InteropServices.COMException(); }, (_, _) => 1);
-        none.Show(Named("a"));
-        none.Show(Named("b"));
+        Assert.False(none.Show(Named("a")));
+        Assert.False(none.Show(Named("b")));
         Assert.Equal((1, 2), (asked, log.Count));
     }
 
@@ -341,6 +347,29 @@ public class ToastTests
         sound = true;
         service.Look(Done());
         Assert.Equal([(ToastKind.Countdown, true), (ToastKind.FlightDone, false)], sent.Shown.Select(t => (t.Kind, t.Silent)));
+    }
+
+    /// <summary>C1.4: the tray icon's words come silent with the sound off, and as the balloon where Windows takes no notification.</summary>
+    [Theory]
+    [InlineData(true, "windows", "balloon")]
+    [InlineData(false, "windows", "silent")]
+    [InlineData(false, "refused", "balloon")]
+    [InlineData(false, "none", "balloon")]
+    public async Task The_trays_words_are_always_told_once_and_silent_with_the_sound_off(bool sound, string sender, string way)
+    {
+        var (sent, balloons, opened) = (new FakeToasts { Works = sender != "refused" }, new List<string>(), new List<WindowOpen>());
+        await using var service = new ToastService(new SnapshotHub(), () => AllOn with { Sound = sound }, () => true, () => true, _ => { }, (_, _) => Task.CompletedTask, opened.Add);
+        if (sender != "none") service.Sender = sent;
+        await service.TellAsync("The PIN is removed.", balloons.Add);
+        Assert.Equal(way == "balloon" ? ["The PIN is removed."] : [], balloons);
+        if (way == "balloon") Assert.Empty(sent.Shown);
+        else
+        {
+            var toast = Assert.Single(sent.Shown);
+            Assert.Equal(("wayPoint", "The PIN is removed.", true, 0), (toast.Title, toast.Body, toast.Silent, toast.Buttons.Count));
+            service.Pressed(toast.Launch);
+            Assert.Equal([new WindowOpen("flight")], opened);
+        }
     }
 
     /// <summary>The start's own case: wayPoint's window waits behind the splash, unseen, and has even been given the focus.</summary>

@@ -33,7 +33,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
 
-It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray.
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray. With **Close to the tray** off in Settings, closing exits it, except while a flight or a job of wayPoint is under way.
 
 ### Every feature
 

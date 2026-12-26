@@ -251,6 +251,7 @@ internal static class Program
                     WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);
                     toasts.Sender = new WindowsToasts(toasts.Pressed, log.Write);
                 }
+                tray.Way = toasts.TellAsync;
                 toasts.Start();
                 shown.Open();
                 Application.Run();

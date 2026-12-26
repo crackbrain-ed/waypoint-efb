@@ -69,12 +69,20 @@ public sealed class DesktopRunTests : IDisposable
                 Assert.True(answer.IsSuccessStatusCode, $"{path}: {await answer.Content.ReadAsStringAsync()}");
                 return await answer.Content.ReadFromJsonAsync<JsonElement>();
             }
-            var version = (await http.GetFromJsonAsync<JsonElement>("api/setup")).GetProperty("version").GetString();
-            Assert.False((await Send("api/setup/window", new { closeToTray = false, version })).GetProperty("window").GetProperty("closeToTray").GetBoolean());
+            async Task<string?> Version() => (await http.GetFromJsonAsync<JsonElement>("api/setup")).GetProperty("version").GetString();
+            Assert.False((await Send("api/setup/window", new { closeToTray = false, version = await Version() })).GetProperty("window").GetProperty("closeToTray").GetBoolean());
+            await Send("api/setup/notifications/sound", new { on = false, version = await Version() });
             var id = (await Send("api/flights", new { scenario = "justFly", from = "XEXA" })).GetProperty("flight").GetProperty("id").GetString();
 
             Assert.True(app.CloseMainWindow());
             await DesktopRig.Until(() => !DesktopRig.IsWindowVisible(window), "the window to hide");
+            // With the sound off the tray's words go the way of the notifications, which a test run writes to its log.
+            string Log()
+            {
+                using var file = new StreamReader(new FileStream(Path.Combine(_folder.Path, "replay", "logs", "waypoint.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                return file.ReadToEnd();
+            }
+            await DesktopRig.Until(() => Log().Contains("Notification (Tray): wayPoint | wayPoint is still at work, so it keeps running here. Exit from this icon."), "the sentence");
             await Send($"api/flights/{id}/cancel", new { });
             Assert.False(app.HasExited);
 

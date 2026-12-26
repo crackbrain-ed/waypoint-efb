@@ -1,5 +1,6 @@
 using System.Net;
 using WayPoint.Core.Network;
+using WayPoint.Core.Updates;
 using static WayPoint.Tests.WindowPressTakenBackTests;
 
 namespace WayPoint.Tests;
@@ -28,6 +29,18 @@ public sealed class UnderWayTests
         Assert.True(await Asked(host));
         await host.Ok($"/api/flights/{id}/cancel", new { });
         Assert.False(await Asked(host));
+    }
+
+    /// <summary>"Update and restart" was pressed: a close would throw the download away.</summary>
+    [Fact]
+    public async Task An_update_only_while_it_is_fetched()
+    {
+        await using var host = await Host.Start(new PumpedSource());
+        foreach (var state in Enum.GetValues<UpdateState>())
+        {
+            host.Hub.Update = new(state, "9.9.9", InApp: true);
+            Assert.Equal(state == UpdateState.Installing, await Asked(host));
+        }
     }
 
     [Fact]

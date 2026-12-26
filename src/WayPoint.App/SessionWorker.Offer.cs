@@ -33,9 +33,9 @@ public sealed partial class SessionWorker
 
     /// <summary>
     /// Whether the end of wayPoint would cut something: a flight or what still belongs to it, or a job at the airline or the network, at
-    /// work or waiting. The airline's window without a flight is one, and so is the reading that says what a jumpseat did.
+    /// work or waiting, or an update that is being fetched. The airline's window without a flight is one, and so is the reading that says what a jumpseat did.
     /// </summary>
-    public Task<bool> UnderWayAsync() => Command((s, _) => s.FlightUnderWay || Jumpseating || (_plans is { } plans
+    public Task<bool> UnderWayAsync() => Command((s, _) => s.FlightUnderWay || Jumpseating || _hub.Update?.State == Core.Updates.UpdateState.Installing || (_plans is { } plans
         && (plans.Booking?.Busy == true || plans.Filing?.Busy == true
             || (plans.Lists is { } lists && (lists.Switching || (_pressed is not null && lists.Busy))))));
 
