@@ -882,8 +882,8 @@ public sealed partial class PlanFlow
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
             AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
-            AskId.MakePlan when NotThere && !BooksInWindow && NoPlanWindow => NotThereWords(),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
                 $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),

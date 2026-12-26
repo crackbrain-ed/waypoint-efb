@@ -506,6 +506,85 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain(_log, l => l.Contains("example") || l.Contains("XEX"));
     }
 
+    private const string NotYet = "Press I've booked it again in a moment.";
+
+    /// <summary>
+    /// The pilot booked and says so: the ask reads the plan or says that it is not there, at every step no job of wayPoint's is at. It
+    /// never tells how to book, also after "No booking there" and after a restart.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(PilotBooked))]
+    public void After_Ive_booked_it_nothing_tells_how_to_book(BookingAt? at, bool ended, bool restart)
+    {
+        var id = Start();
+        if (ended)
+        {
+            Assert.True(Press(id));
+            _session.Booking(id, Looked, At(2));
+            Assert.Equal(CommandResult.Ok, None(id, 3));
+        }
+        if (restart)
+        {
+            Reopen();
+            Assert.Equal(id, Flight(4)?.Id);
+        }
+        if (at is { } step) _session.Booking(id, new(step, Shown: "The site was opened too often."), At(5));
+        // Before that press the words are where the step stands.
+        var before = Ask(6);
+        Assert.Contains(at switch { null => "Press Book it for me", BookingAt.Yours => "Press Book it in vAMSYS", BookingAt.NoRuntime => "Press Create Booking there", _ => "Press Open vAMSYS again" }, before.Line);
+
+        var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
+        _session.PlanChecking(ticket);
+        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Ask(7).Title, Ask(7).Line));
+        _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(8));
+        Says("The new plan isn't there yet", 9);
+        ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
+        _session.PlanArrived(ticket, new PlanAnswer.NotFound(), At(10));
+        Says("wayPoint couldn't read the plan", 11);
+
+        void Says(string title, int t)
+        {
+            var ask = Ask(t);
+            Assert.Equal((title, null, false, true), (ask.Title, ask.Open, ask.CanRetry, ask.Stalled));
+            Assert.EndsWith(NotYet, ask.Line);
+            Assert.DoesNotContain("Create Booking", ask.Line);
+            Assert.DoesNotContain("Book it", ask.Line);
+        }
+    }
+
+    public static TheoryData<BookingAt?, bool, bool> PilotBooked
+    {
+        get
+        {
+            var all = new TheoryData<BookingAt?, bool, bool>();
+            foreach (var at in new BookingAt?[] { null, BookingAt.Yours, BookingAt.Closed, BookingAt.NoRuntime, BookingAt.Limited })
+                // A flight on its stand that no press was ever made for is not taken up after a restart.
+                foreach (var (ended, restart) in new[] { (false, false), (true, false), (true, true) }) all.Add(at, ended, restart);
+            return all;
+        }
+    }
+
+    /// <summary>With a press that is still open the words are of that press, whatever the read found, also after a restart.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_an_open_press_the_words_stay_after_Ive_booked_it(bool restart)
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        if (restart) Reopen();
+        foreach (var step in new BookingStep?[] { null, new(BookingAt.Closed), new(BookingAt.NoRuntime), new(BookingAt.Limited), Looked, new(BookingAt.Refused, Shown: "No.") })
+        {
+            if (step is not null) _session.Booking(id, step, At(5));
+            var before = (Ask(6).Title, Ask(6).Line, Ask(6).Open, Ask(6).CanRetry);
+            var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
+            _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(8));
+            var after = Ask(9);
+            Assert.True(after.MayBeBooked);
+            Assert.Equal(before, (after.Title, after.Line, after.Open, after.CanRetry));
+        }
+    }
+
     /// <summary>A2b.11: the note can't be opened, for good. The word ends the press in the flight, so Cancel and End go through, and nothing is pressed.</summary>
     [Theory]
     [InlineData("cancel", false)]

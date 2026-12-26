@@ -92,7 +92,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const said = askSays(c, row, filled?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
   const text = counts ?? (works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
-  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(said.second, older, closes(c));
+  const second = counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') || undefined : works ? joined(slow ? LONGER : ask.anyway === false && said.second, older) : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c));
   // Where it stopped and only the pilot goes on, it is their turn.
   const waits = stands === 'turn' || (stands === 'stopped' && !!filled), icon = stands === 'work' ? row.icon : ask.anyway ? 'users' : marks[stands as keyof typeof marks];
   const sentence: StageSentence = {

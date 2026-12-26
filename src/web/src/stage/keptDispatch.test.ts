@@ -209,3 +209,19 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   const closed = asks('plan-window-working', { window: 'stopped', stalled: true, title: 'Generate the plan', line: "SimBrief's page is closed.", activity: { at: 'closed', since: '2026-01-10T10:00:00+00:00' } });
   assert.equal(now(closed).sentence!.text, "SimBrief's page is closed.");
 });
+
+test('a booking the pilot made, with the plan not there yet: that is said, and nothing on the page tells how to book', () => {
+  for (const at of ['yours', 'closed', 'noRuntime', 'limited']) {
+    const [s] = dispatchViews.bookedNotThere();
+    current(s).activity!.at = at;
+    const d = now(s);
+    assert.equal(d.sentence!.text, "The new plan isn't there yet.", at);
+    assert.match(d.sentence!.second!, /before you pressed Dispatch\. Press I've booked it again in a moment\./, at);
+    assert.equal(d.buttons.filled!.press, 'dis.read', at);
+    assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
+  }
+  // With an open press the core's words are of that press.
+  const [s] = dispatchViews.looked();
+  current(s).stalled = true;
+  assert.match(now(s).sentence!.text, /^vAMSYS shows no booking yet\./);
+});

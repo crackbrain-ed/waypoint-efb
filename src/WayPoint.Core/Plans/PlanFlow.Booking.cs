@@ -81,7 +81,7 @@ public sealed partial class PlanFlow
         && (BookedAlready || step.At is BookingAt.Booked or BookingAt.NoPlanYet or BookingAt.Pressed or BookingAt.CantTell or BookingAt.AlreadyBooked));
 
     /// <summary>A stop the pilot may answer with "Try again".</summary>
-    private bool MayRetry => BooksInWindow && !BookedAlready && Booking is { Works: false, Waits: false, At: not BookingAt.Yours, InBrowser: false } step
+    private bool MayRetry => BooksInWindow && !BookedAlready && !BookedByPilot && Booking is { Works: false, Waits: false, At: not BookingAt.Yours, InBrowser: false } step
         && step.At is not (BookingAt.NoRuntime or BookingAt.NoPlanYet or BookingAt.Limited);
 
     private const string BookWords = "Book it for me", AirlineWords = "Choose the airline", FlightWords = "Choose the flight", AircraftWords = "Choose the aircraft";
@@ -99,15 +99,19 @@ public sealed partial class PlanFlow
     /// <summary>Booked, and the plan did not come by itself, or can't: its planner is switched off.</summary>
     private bool BookedNoPlan => Booking is { At: BookingAt.NoPlanYet } || (PlannerOff && Booking is { At: BookingAt.Booked });
 
-    /// <summary>The pilot said it is booked, and the plan wasn't there: that is said over where the window stands.</summary>
-    private bool BookedNotThere => NotThere && Booking is { At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime };
+    /// <summary>
+    /// The pilot said it is booked, and no job of wayPoint's is at it: that the plan is read, or wasn't there, is said over where the window
+    /// stands, and nothing tells how to book. An open press keeps its own words.
+    /// </summary>
+    private bool BookedByPilot => (NotThere || (_read == "checking" && !PlannerOff))
+        && (Booking is null || (!PressMayHaveBooked && Booking is { At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited }));
 
     /// <summary>
     /// The one filled button, by what it does; null while wayPoint works, and where "Try again" or reading the plan is the
     /// thing to do. With the press used it only ever looks: nothing invites a second booking.
     /// </summary>
-    private string? BookingOpenWords => Booking is not { } step ? BookingIdle ? BookWords : null
-        : step.Works || BookedNotThere ? null
+    private string? BookingOpenWords => BookedByPilot ? null : Booking is not { } step ? BookingIdle ? BookWords : null
+        : step.Works ? null
         : OnlyLooked ? LookOpenWords(step)
         : step.At switch
         {
@@ -146,11 +150,11 @@ public sealed partial class PlanFlow
 
     private (string Title, string Line) BookingWords(bool open, string title, string line)
     {
+        if (open && BookedByPilot) return (title, line);
         if (Booking is not { } step)
             return (title, open && BookingIdle
                 ? $"Press {BookWords}: wayPoint fills in {_site.Name}'s form and presses {BookButton} once."
                 : line);
-        if (open && BookedNotThere) return (title, line);
         if (open && OnlyLooked) return LookWords(step);
         if (open && (step.At is BookingAt.Booked or BookingAt.NoPlanYet || BookedAlready)) 
             title = (step.At == BookingAt.Booked ? step.Flight : null) is { } route ? $"Booked {route}" : _start.To is null ? $"Booked in {_site.Name}" : $"Booked {_start.From} to {_start.To} in {_site.Name}";

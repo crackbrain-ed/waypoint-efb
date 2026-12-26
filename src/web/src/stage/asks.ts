@@ -57,7 +57,7 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   return [
     ...copy('From', live.from(s)?.value), ...copy('To', live.to(s)?.value), ...copy('Reg', live.registration(s)?.value), ...copy('Type', live.aircraftType(s)?.value),
     ...(off ? copy('Departure', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
-    ...(ask.window === 'stopped' && !ask.mayBeBooked && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
+    ...(ask.window === 'stopped' && !ask.mayBeBooked && !notThere({ s, ask }) && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
   ];
 }
 
@@ -182,9 +182,11 @@ export function unpressed(line: string, label: string | undefined): string {
   return names.some((n) => small.startsWith(n)) ? small : said;
 }
 
-/** The plan was looked for and is not there, and it is made in the pilot's own browser: the title says so, and the line why. In wayPoint's window the line says how that stands. */
+/** The states at which the core says of a plan that is not there, over where its window stands: made in the pilot's own browser, or booked by the pilot. */
+const PILOTS = { plan: ['inBrowser', 'noRuntime'], book: ['yours', 'closed', 'noRuntime', 'limited'] };
+/** The plan was looked for and is not there: the title says so, and the line why. At any other state the line says how that stands, and with an open press what became of it. */
 export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
-  ask.id === 'makePlan' && !!ask.stalled && !isAirline(scenario(s)) && (!ask.activity || ask.activity.at === 'inBrowser' || ask.activity.at === 'noRuntime');
+  ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && PILOTS[isAirline(scenario(s)) ? 'book' : 'plan'].includes(ask.activity.at)));
 
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
