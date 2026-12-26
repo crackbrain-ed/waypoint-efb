@@ -213,6 +213,11 @@ const merged = (differs: StageStep, ask: StageStep): StageStep => {
   const filled = differs.filled ?? ask.filled, own = [filled, ...differs.ways];
   return { ...differs, filled, quiet: ask.quiet, ways: [...differs.ways, ...[ask.filled, ...ask.ways].filter((w): w is AskPress => !!w && !has(own, w))], copies: ask.copies, steps: differs.steps.map((x) => ({ ...x, ...(filled && { asks: true as const }) })) };
 };
+/** The difference without the presses that stand with the ask, and without the sentence of one that is gone: there it has another name. */
+const without = (differs: StageStep, taken: readonly (AskPress | null)[]): StageStep => {
+  const { sentence, ways } = differs, gone = ways.filter((w) => has(taken, w)), second = sentence?.second?.split(/(?<=\.) /).filter((t) => !gone.some((w) => t.startsWith(`${w.label} `))).join(' ');
+  return { ...differs, ways: ways.filter((w) => !gone.includes(w)), sentence: sentence && { ...sentence, second: second || undefined } };
+};
 /** Why an app didn't start stands under it only where the sentence doesn't say it. */
 const once = (step: StageStep): StageStep => {
   const said = [step.sentence?.text, step.sentence?.second].join(' ');
@@ -232,9 +237,11 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.
   // The ask that wants the same as the difference: to load the aircraft there, or to open the plan that the difference opens too. It is said and pressed once.
-  const wants = differs && asked && (item?.ask?.id === 'loadAtOrigin' ? differs.stop === 'start' : asked.look !== 'work' && !!asked.filled && has(differs.ways, asked.filled)), one = wants ? merged(differs, asked) : null;
+  // An ask that has more to say, of a read that failed, a plan that isn't there or how its window stands, keeps its sentence and its own words on the button.
+  const ask = item?.ask, bare = !!ask && !ask.window && !ask.activity && !ask.stalled && live.planReadAt(s) !== 'failed';
+  const wants = differs && asked && (ask?.id === 'loadAtOrigin' ? differs.stop === 'start' : bare && asked.look === 'turn' && !!asked.filled && has(differs.ways, asked.filled)), one = wants ? merged(differs, asked) : null;
   // Else each has its own presses, and one that both have stands with the ask.
-  const apart = differs && asked ? { ...differs, ways: differs.ways.filter((w) => !has([asked.filled, asked.quiet, ...asked.ways], w)) } : differs;
+  const apart = differs && asked ? without(differs, [asked.filled, asked.quiet, ...asked.ways]) : differs;
   const last = !differs?.filled || !!item?.ask?.countdown || (!!item && item.id === page.front);
   // A run that waits for the pilot's word comes before the ask, as its press is the way on; one that goes on stands after it.
   const held = run?.look === 'turn' && !item?.ask?.countdown;

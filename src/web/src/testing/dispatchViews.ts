@@ -24,6 +24,8 @@ const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = 
 const NOT_THERE = "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made.";
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
 const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.', { open: 'Do the security check' });
+/** The plan that is there goes to another airport than the flight. */
+const otherPlan = (s: Snapshot): Snapshot => { const { plan, checks, planRead } = load('plan-differs').flight!; Object.assign(s.flight!, { plan, checks, planRead }); return s; };
 /** The countdown to a press in the tracker. */
 const counting = (s: Snapshot): Snapshot => { s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; };
 /** A controller who wants to talk while something is asked. */
@@ -75,6 +77,10 @@ export const dispatchViews = {
   otherFlight: () => [rests('vamsys-refresh', 'stopped', 'Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.', { window: undefined }), false],
   // The plan is not the flight that was typed, while the plan is asked for.
   planDiffers: () => [load('plan-differs'), false],
+  // The same where the ask has more to say: that the plan couldn't be read, that the pilot is not signed in, and beside the press that books.
+  planDiffersUnread: () => { const s = load('plan-differs'); Object.assign(s.flight!.planRead!, { state: 'failed', message: 'SimBrief has not answered. Your flight goes on without its plan.' }); return [s, false]; },
+  bookDiffersSignedOut: () => [otherPlan(rests('vamsys-window-working', 'signedOut', 'You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.', { title: 'Looking for your booking', mayBeBooked: true, open: 'Sign in to vAMSYS' })), false],
+  bookDiffers: () => [otherPlan(after('vamsys-window-working', 0, (_, ask) => { delete ask.window; delete ask.activity; Object.assign(ask, { title: 'Book your flight in vAMSYS', open: 'Book it for me', line: "Press Book it for me: wayPoint fills in vAMSYS's form and presses Create Booking once." }); })), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
   count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
   three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],

@@ -63,8 +63,8 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
 
 /**
  * "I've booked it" was pressed, and wayPoint looks for that booking: only then do these titles stand without an open press. It is not offered
- * a second time where another look, or the booking after one, is the way on. Where the line asks for it once more it stays, and where a
- * booking is open there: then only the plan is missing.
+ * a second time where another look, or the booking after one, is the way on: the plan can be read again there, as a look at a site wayPoint
+ * can't read never does it. Where the line asks for it once more it stays, and where a booking is open there: then only the plan is missing.
  */
 const saidBooked = (ask: PlanAsk): boolean =>
   !!ask.mayBeBooked && !ask.openPress && /^(Check|Looking for) your booking\b/.test(ask.title) && ask.activity?.at !== 'alreadyBooked' && !!(ask.open || ask.canRetry) && !/\bpress (I've booked|it again)\b/i.test(ask.line);
@@ -81,7 +81,7 @@ const makePlan = (c: AskCase): AskPresses => {
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
-      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, airline && saidBooked(ask) ? null : read].filter((p) => p !== filled),
+      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, airline && saidBooked(ask) && !pluginOff(s, 'plan') ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
     ],
   };

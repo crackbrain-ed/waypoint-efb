@@ -1,14 +1,14 @@
 // The check of every scene of the dispatch stage, the flight, a time away and the debrief: one way to press, one time to say.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Snapshot } from '../state.ts';
+import type { PlanAsk, Snapshot } from '../state.ts';
 import { awayOthers } from '../testing/awayViews.ts';
 import { debriefViews, unreadViews } from '../testing/debriefViews.ts';
 import { faults, type Seen } from '../testing/onceOnly.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { names as core, load, pegasusNames, planNames, startingNames, vamsysNames, vatsimNames } from '../testing/snapshots.ts';
 import { stageViews } from '../testing/stageViews.ts';
-import { learn } from '../tools.ts';
+import { learn, withRole } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import type { StageButton } from './buttons.ts';
 import { debriefTop } from './debrief/debrief.ts';
@@ -120,8 +120,8 @@ test('V1-R1: the tracker\'s turn has the way there and the pilot\'s own word', (
   }
 });
 
-test('V1-R1: after "I\'ve booked it" it is not offered again, and another look or the booking after one stands; where the line asks for it, it stays', () => {
-  const BOOKED = "I've booked it", all = (s: Snapshot) => { const m = model(s) as Built; return { filled: m.buttons.filled, labels: seenOf(m).presses.map((b) => b.label) }; };
+test('V1-R1: after "I\'ve booked it" it is not offered again, another look or the booking after one stands, and the plan can be read again; where the line asks for it, it stays', () => {
+  const BOOKED = "I've booked it", all = (s: Snapshot) => { const m = model(s) as Built; return { filled: m.buttons.filled, labels: seenOf(m).presses.map((b) => b.label), reads: seenOf(m).presses.filter((b) => b.press === 'dis.read').map((b) => b.label) }; };
   // What the core says after that press (PlanFlow.Booking.cs, SaidWords and LookWords): its state, its line, its button, and whether "Try again" is taken.
   const LOOK = 'Look at vAMSYS';
   for (const [at, line, open, canRetry = false] of [
@@ -140,7 +140,9 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, and another look o
     const [s] = stageViews.dispatch.bookedSaid(), ask = s.flight!.asks!.find((a) => a.state === 'current')!, waits = at === 'signedOut' || at === 'chooseAirline' || at === 'robotCheck';
     Object.assign(ask, { line, canRetry, title: waits ? 'Looking for your booking' : 'Check your booking in vAMSYS', activity: { ...ask.activity!, at } });
     if (open) ask.open = open; else delete ask.open;
-    const { filled, labels } = all(s);
+    const { filled, labels, reads } = all(s);
+    // Without a look that sees the booking this alone reads the planner: the plan may be there already.
+    assert.deepEqual(reads, ['Read plan again'], at);
     assert.ok(!labels.includes(BOOKED), `${at}: ${labels.join(', ')}`);
     assert.equal(filled?.label, open ?? 'Try again', at);
     assert.ok(!filled!.disabled && labels.includes('Skip booking'), at);
@@ -151,8 +153,35 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, and another look o
   Object.assign(its, { line: `You pressed ${BOOKED}. Press it again to go on.` }); delete its.open;
   assert.equal(all(without).filled?.label, BOOKED);
   assert.equal(all(stageViews.dispatch.bookedNotThere()[0]).filled?.label, BOOKED);
+  // With the planner off nothing is read, and the pilot's own word goes on without the plan.
+  const [off] = stageViews.dispatch.bookedSaid(); off.plugins = off.plugins!.map((p) => (p.id === withRole('planner') ? { ...p, on: false } : p));
+  assert.deepEqual(all(off).reads, [BOOKED]);
   // Before that press it is offered as it was, and with a press of wayPoint's nobody can tell the end of.
   for (const view of ['notPressed', 'looked'] as const) assert.ok(all(stageViews.dispatch[view]()[0]).labels.includes(BOOKED), view);
+});
+
+test('a plan that differs is joined with the ask that opens it too, and with none that has more to say', () => {
+  const seen = (view: 'planDiffers' | 'planDiffersUnread' | 'bookDiffersSignedOut' | 'bookDiffers', change: (ask: PlanAsk) => void = () => {}) => {
+    const [s] = stageViews.dispatch[view](); change(s.flight!.asks!.find((a) => a.state === 'current')!);
+    const m = model(s) as Built, qs = m.step?.questions ?? [];
+    assert.deepEqual(faults(s, seenOf(m)), [], view);
+    return qs.map((q) => ({ said: [q.sentence.text, q.sentence.second].join(' '), presses: there([q.filled, q.quiet, ...q.ways]).map((b) => b.label) }));
+  };
+  assert.deepEqual(seen('planDiffers'), [], 'one question');
+  const unread = seen('planDiffersUnread');
+  assert.equal(unread.length, 2);
+  assert.match(unread[1].said, /SimBrief has not answered/);
+  assert.doesNotMatch(unread[0].said, /Open SimBrief/, 'its sentence goes with the button');
+  const out = seen('bookDiffersSignedOut');
+  assert.equal(out.length, 2);
+  assert.match(out[1].said, /^You are not signed in to vAMSYS\. Press Sign in to vAMSYS:/);
+  assert.ok(out[1].presses.includes('Sign in to vAMSYS') && !out.flatMap((q) => q.presses).includes('Open vAMSYS'));
+  assert.match(seen('bookDiffersSignedOut', (ask) => Object.assign(ask, { open: 'Do the security check', line: 'vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', activity: { ...ask.activity!, at: 'robotCheck' } }))[1].said, /security check/);
+  assert.equal(seen('planDiffers', (ask) => Object.assign(ask, { stalled: true, title: "The new plan isn't there yet" })).length, 2, 'a plan that is not there says so');
+  // Beside the press that books, what both have stands with the ask only, and the way to the site stays with the difference.
+  const [differs, books] = seen('bookDiffers');
+  assert.ok(differs.presses.includes("Use the plan's airport") && differs.presses.includes('Open vAMSYS') && !differs.presses.includes('Read plan again'), differs.presses.join(', '));
+  assert.ok(books.presses.includes('Book it for me') && books.presses.includes("I've booked it"), books.presses.join(', '));
 });
 
 test('what is waited for after a press says what comes if nothing does, where the core says so', () => {

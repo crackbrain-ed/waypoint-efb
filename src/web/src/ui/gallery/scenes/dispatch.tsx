@@ -4,7 +4,7 @@ import { checkStage, StagePage, type Drawn } from '../stagePage.tsx';
 
 /** The stops before the flight: at work, the pilot's turn, failed and stopped, and the values to copy. */
 const all = dispatch as unknown as Record<string, Drawn>;
-export const views = ['book', 'plan', 'wait', 'fill', 'file', 'sent', 'conn', 'taken', 'inBrowser', 'planNotThere', 'planNotThereOwn', 'bookedNotThere', 'bookedSaid', 'bookedNone', 'changed', 'notPressed', 'alreadyConnected', 'unsure', 'looked', 'lookedAt', 'pageUnknown', 'refused', 'lookHeld', 'earlier', 'earlierLooked', 'earlierLookedAt', 'inOwnBrowser', 'locked', 'unread', 'failed', 'stopped', 'refresh', 'startThere', 'bookSent', 'otherFlight', 'planDiffers', 'count', 'counts', 'filed', 'place', 'three', 'talks', 'failedTalks', 'off', 'longAtis', 'shear', 'asks', 'byHand', 'lost'];
+export const views = ['book', 'plan', 'wait', 'fill', 'file', 'sent', 'conn', 'taken', 'inBrowser', 'planNotThere', 'planNotThereOwn', 'bookedNotThere', 'bookedSaid', 'bookedNone', 'changed', 'notPressed', 'alreadyConnected', 'unsure', 'looked', 'lookedAt', 'pageUnknown', 'refused', 'lookHeld', 'earlier', 'earlierLooked', 'earlierLookedAt', 'inOwnBrowser', 'locked', 'unread', 'failed', 'stopped', 'refresh', 'startThere', 'bookSent', 'otherFlight', 'planDiffers', 'planDiffersUnread', 'bookDiffersSignedOut', 'bookDiffers', 'count', 'counts', 'filed', 'place', 'three', 'talks', 'failedTalks', 'off', 'longAtis', 'shear', 'asks', 'byHand', 'lost'];
 export const kept = keptSizes.dispatch;
 
 export default function Scene({ view = 'book' }: { view?: string }) {
