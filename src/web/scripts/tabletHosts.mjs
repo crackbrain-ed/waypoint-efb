@@ -97,8 +97,8 @@ async function pressAll() {
   }
   return problems;
 }
-/** The frame shows the tablet's version; a new page has its place and its tab behind the look. */
-const stands = (at) => (line ? at.split(/[&#]/)[0] === tablet : at === tablet);
+/** The frame shows the tablet's version; a new page writes its place and its tab behind the address. */
+const stands = (at) => (line ? at.split(/[?#]/)[0] === tablet && !/[?&]look=/.test(at) : at === tablet);
 /** One place, looked at. `check` gives problems of its own. */
 async function walk(name, reach, check = async () => []) {
   try {

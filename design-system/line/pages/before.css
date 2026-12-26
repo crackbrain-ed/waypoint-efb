@@ -26,6 +26,8 @@
     .wl-page-before__under { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--wl-space-3); }
     .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]) { grid-column: 1 / -1; }
     .wl-page-before__line { font: var(--wl-type-label); }
+    /* The controls above and below stand closer here: a link reaches as far as the gap, and no further. */
+    .wl-page-before__links { margin-block: calc(var(--wl-space-2) * -1); }
     .wl-page-before__line[data-links="2"] { display: grid; gap: 0; }
     .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: 0; }
     .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-6); }

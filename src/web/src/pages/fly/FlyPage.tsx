@@ -30,7 +30,7 @@ import { useWas } from './useWas.ts';
 function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing: plain }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
-  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, drawing.stage, actions, phone && !!asks.steps?.steps.some((s) => s.press)), around = useAround({ told, lost, still, actions }, drawing, events.foot, was), { nodes } = picture.model;
+  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && !!asks.steps?.steps.some((s) => s.press)), around = useAround({ told, lost, still, actions }, drawing, events.foot, was), { nodes } = picture.model;
   const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (

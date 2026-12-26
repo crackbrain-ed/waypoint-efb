@@ -47,7 +47,8 @@
   /* In a low window the small steps and several questions leave no sky free of words, and the airport's own words say the weather. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
-  .wl-app-shell__notes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 5), max-content)); gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
+  /* A note ends in a press as high as a finger, which reaches past its line above and below: the room between is for that. */
+  .wl-app-shell__notes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 5), max-content)); gap: var(--wl-space-6) var(--wl-space-8); padding-bottom: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
   /* Between the airports there is room for them, so the foot is no higher for them. */
   @media (min-width: 1000px) {
     .wl-app-shell__notes, .wl-app-shell__airports { grid-area: 1 / 1; }
