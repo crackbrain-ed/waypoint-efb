@@ -66,7 +66,7 @@ public sealed class AirlinePressHostTests
         }
 
         /// <summary>What the page answers to an act or a press, whether its list can be read and shows an open booking, and whether it says the airline was switched.</summary>
-        public bool Does = true, Lists, SignShown, Switched;
+        public bool Does = true, Lists, SignShown, Switched, Robot;
         public int AllPresses => Pages.Windows.Sum(w => { lock (w.Commands) return w.Commands.Count(c => c == "press!"); });
 
         /// <summary>The step told last, once the session has it.</summary>
@@ -84,6 +84,14 @@ public sealed class AirlinePressHostTests
             scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         })).GetProperty("flight").GetProperty("id").GetString()!;
 
+        /// <summary>"No booking there", with the press as the ask has it.</summary>
+        public async Task<(HttpStatusCode Status, string? Code)> None()
+        {
+            var ask = (await Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
+            var (status, body) = await Host.Post($"/api/flights/{Id}/booking/none", new { press = ask.TryGetProperty("openPress", out var open) ? open.GetProperty("at").GetString() : null });
+            return (status, status == HttpStatusCode.OK ? null : body.Code());
+        }
+
         public Task<JsonElement> Cancel() => Host.Ok($"/api/flights/{Id}/cancel");
 
         private object Form(Uri at)
@@ -96,7 +104,7 @@ public sealed class AirlinePressHostTests
                 ready = true, origin = 1, path = at.AbsolutePath, signIn = false, additionalBooking = SignShown, changed = Switched, listRead = list, departures = list ? new[] { "XEXA" } : [], matches = list ? 1 : 0, more = false,
                 from = codes ? "XEXA" : null, to = codes ? "XEXB" : null, aircraft = form ? "X-EXMP" : null, aircraftOptions = 0, callsign = (string?)null, time = form ? "11:00" : null,
                 timeKind = form ? "time" : null, zones = form ? new[] { "UTC" } : [], network = form ? "Offline" : null, networkOffered = form, readyToDispatch = form, buttons = form ? 1 : 0,
-                messages = Array.Empty<string>(), robot = false, pageSizeOffered = false, pageMark = "", done = Does, rows = Array.Empty<object>(),
+                messages = Array.Empty<string>(), robot = Robot, pageSizeOffered = false, pageMark = "", done = Does, rows = Array.Empty<object>(),
             };
         }
 
@@ -477,13 +485,13 @@ public sealed class AirlinePressHostTests
         Assert.Equal((2, false), (b.Pages.Windows.Count, look.Closed));
         await b.Looks(20);
         Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
-        Assert.EndsWith("then press Look at vAMSYS in a few minutes: wayPoint only looks.", (await b.Ask()).Line);
+        Assert.EndsWith("then press Look at vAMSYS in a few minutes: wayPoint only looks. Press No booking there only if none comes.", (await b.Ask()).Line);
         await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
         await b.Host.Command((_, _) => true);
         Assert.True(look.Closed);
         await b.LookAt();
         Assert.Equal((2, 1), (b.Pages.Windows.Count, b.Host.Opener.Opened.Count));
-        Assert.EndsWith("Look in vAMSYS in your browser.", (await b.Ask()).Line);
+        Assert.EndsWith("Look in vAMSYS in your browser. Press No booking there only if it shows none.", (await b.Ask()).Line);
         Assert.NotNull((await b.Record())!.PressedAt);
     }
 
@@ -499,8 +507,93 @@ public sealed class AirlinePressHostTests
         await b.Host.Command((_, _) => true);
         Assert.Equal((1, 1), (b.Host.Opener.Opened.Count, b.AllPresses));
         var (line, may) = await b.Ask();
-        Assert.EndsWith("can't tell if it was booked. Look in vAMSYS in your browser.", line);
+        Assert.EndsWith("can't tell if it was booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.", line);
         Assert.True(may);
+    }
+
+    // ---- "No booking there" (A2b) ----
+
+    /// <summary>A2b-R1: while the job that pressed waits for the answer, or for the robot check after it, the word is refused and nothing goes.</summary>
+    [Fact]
+    public async Task The_word_is_refused_while_the_press_is_in_flight()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(4);
+        var pressed = await b.Record();
+        Assert.Equal((BookingAt.Pressed, (HttpStatusCode.Conflict, "booking-busy")), (await b.At(), await b.None()));
+        b.Robot = true;
+        await b.Looks(20);
+        Assert.Equal((BookingAt.RobotCheck, (HttpStatusCode.Conflict, "booking-busy")), (await b.At(), await b.None()));
+        Assert.Equal((pressed, false, 1), (await b.Record(), b.Window.Closed, b.AllPresses));
+    }
+
+    /// <summary>
+    /// A2b-R3 and R4: the look that waits is stopped, and what it still says is not heard. The next job looks first. While the airline shows a
+    /// booking it presses nothing; once none shows it presses once.
+    /// </summary>
+    [Fact]
+    public async Task After_the_word_the_old_job_is_over_and_the_next_one_looks_before_its_one_press()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        b.Robot = true;
+        await b.Again();
+        await b.Looks(20);
+        Assert.Equal(BookingAt.RobotCheck, await b.At());
+        var look = b.Pages.Window;
+        var told = Get<BookingJob>(Running(b.Of), "Job").Told;
+        Assert.Equal((HttpStatusCode.OK, null), await b.None());
+        Assert.True(look.Closed);
+        told.Step(new(BookingAt.AlreadyBooked));
+        told.Step(new(BookingAt.SignedOut));
+        told.NoWindow();
+        Assert.Null(await told.MayPressAsync(BookingValues.None));
+        Assert.Equal((null, null), (await b.Said(), (await b.Record())!.PressedAt));
+        Assert.Empty(b.Host.Opener.Opened);
+        Assert.Equal((HttpStatusCode.Conflict, "question-changed"), await b.None());
+        (b.Robot, b.SignShown) = (false, true);
+        b.Pages.Clock.Advance(TimeSpan.FromHours(1));
+        await b.LookAt();
+        await b.Looks(20);
+        Assert.Equal((BookingAt.AlreadyBooked, 1), (await b.At(), b.AllPresses));
+        b.SignShown = false;
+        await b.Again();
+        await b.Looks(12);
+        Assert.Contains("dispatch!", b.Pages.Window.Commands);
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((BookingAt.Pressed, 2), (await b.At(), b.AllPresses));
+        await b.Looks(130);
+        await b.Again();
+        await b.Looks(40);
+        Assert.Equal((Looked, 2), (await b.Said(), b.AllPresses));
+    }
+
+    /// <summary>A2b-R4: at the sign of a booking there is no such word. Closing the page after a look keeps it.</summary>
+    [Fact]
+    public async Task The_word_is_not_there_at_the_sign_of_a_booking_and_stays_when_the_page_is_closed()
+    {
+        await using var b = await Booking.Open();
+        (b.Lists, b.SignShown) = (true, true);
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        await b.Again();
+        await b.Looks(20);
+        Assert.Equal((BookingAt.AlreadyBooked, (HttpStatusCode.Conflict, "question-changed")), (await b.At(), await b.None()));
+        Assert.NotNull((await b.Record())!.PressedAt);
+        b.SignShown = false;
+        await b.LookAt();
+        await b.Again();
+        await b.LookAt();
+        await b.Looks(20);
+        b.Pages.Window.Request.Hidden!();
+        Assert.Equal((Looked, (HttpStatusCode.OK, (string?)null)), (await b.Said(), await b.None()));
+        var (status, body) = await b.Host.Post($"/api/flights/{b.Id}/booking/none");
+        Assert.Equal((HttpStatusCode.BadRequest, "bad-request"), (status, body.Code()));
     }
 
     // ---- The jumpseat ----

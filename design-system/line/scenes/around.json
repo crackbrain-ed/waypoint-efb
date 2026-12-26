@@ -3084,6 +3084,233 @@
    }
   ]
  },
+ "cancelPressed": {
+  "kind": "dialog",
+  "title": "Cancel this flight?",
+  "inside": [
+   [
+    "p",
+    {},
+    [
+     "wayPoint discards this flight and what it recorded. It won't be in Recent flights."
+    ]
+   ],
+   [
+    "ul",
+    {
+     "class": "wl-page-around__limits"
+    },
+    [
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-record",
+           "xlink:href": "#wl-i-record"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Kept:"
+          ]
+         ],
+         " ",
+         "what you picked and typed on Fly."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-stopped",
+           "xlink:href": "#wl-i-stopped"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Starting stops:"
+          ]
+         ],
+         " ",
+         "no app that still waits is started. What already runs is left alone."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-info",
+           "xlink:href": "#wl-i-info"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         [
+          "b",
+          {
+           "class": "wl-page-around__name"
+          },
+          [
+           "Stays as it is:"
+          ]
+         ],
+         " ",
+         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-ticket",
+           "xlink:href": "#wl-i-ticket"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "wayPoint pressed Create Booking for this flight. If vAMSYS booked it, the booking stays there: wayPoint never cancels one."
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {
+       "class": "wl-page-around__limit"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon wl-icon--s",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-route",
+           "xlink:href": "#wl-i-route"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "wayPoint won't use that plan or booking for another flight."
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  ],
+  "answers": [
+   {
+    "text": "Cancel this flight",
+    "press": "more.cancel"
+   },
+   {
+    "text": "Keep the flight",
+    "press": "more.keep",
+    "main": true
+   }
+  ]
+ },
  "refused": {
   "kind": "dialog",
   "title": "Cancel this flight?",

@@ -104,8 +104,8 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const activity = act && works ? activityOf(map(act) ?? NO_STEPS, act === 'act.read' ? 'checking' : at, act === 'act.file' ? { 'live.filingState': seen } : {}) : null;
   const names = namesOf(s, act), all = activity?.steps.length ? [...activity.steps.map((x, i): SmallStep => ({ name: names[i] ?? x.name, state: x.state })), ...names.slice(activity.steps.length).map((name): SmallStep => ({ name, state: 'toCome' }))] : [];
   const state = stands as 'turn' | 'failed' | 'stopped', does = act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
-  // A countdown is stopped with a button, and at the amber brake Done stands beside the way there.
-  const quiet = ask.countdown ? rest[0] : ask.amber ? rest.find((w) => w.press === 'dis.done') ?? null : null;
+  // A countdown is stopped with a button, and at the amber brake Done stands beside the way there. So does the word after a look for a booking.
+  const quiet = ask.countdown ? rest[0] : rest.find((w) => w.press === (ask.amber ? 'dis.done' : 'dis.notBooked')) ?? null;
   return {
     key: ask.id, stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
     steps: works ? all : [{ name: does ?? ask.title.replace(/\.$/, ''), state, ...(does && does !== text && { words: text }), ...(filled && { press: filled }) }],

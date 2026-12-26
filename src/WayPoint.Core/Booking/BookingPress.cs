@@ -44,6 +44,8 @@ public sealed class BookingPressFile(string? folder, Action<string> log)
     private readonly List<DateTimeOffset> _ended = [];
 
     private string Path_ => Path.Combine(folder!, FileName);
+    /// <summary>What could not be read, once the pilot has said that no booking is there. Nothing reads it.</summary>
+    private string Aside => Path.Combine(folder!, "booking-presses.unreadable.json");
 
     public PressNote Note
     {
@@ -169,5 +171,41 @@ public sealed class BookingPressFile(string? folder, Action<string> log)
         _toKeep.RemoveAll(p => p.At.EqualsExact(at));
         if (Note == PressNote.CantOpen && !_ended.Any(at.EqualsExact)) _ended.Add(at);
         if (Held().RemoveAll(p => p.At.EqualsExact(at)) > 0) Write(_presses!);
+    }
+
+    /// <summary>
+    /// The pilot looked and says that no booking of this press is there. What can't be opened keeps what it holds: that is only the
+    /// pilot's word for a flight they have, and the file may know better once it opens.
+    /// </summary>
+    /// <returns>False: the file still has it, so the site stays held back.</returns>
+    public bool Forget(DateTimeOffset at)
+    {
+        _toKeep.RemoveAll(p => p.At.EqualsExact(at));
+        if (Note != PressNote.Read || Made(at) is null) return true;
+        var left = _presses!.Where(p => !p.At.EqualsExact(at)).ToList();
+        var before = _unsaved;
+        if (!Write(left))
+        {
+            _unsaved = before;
+            return false;
+        }
+        _presses = left;
+        return true;
+    }
+
+    /// <summary>The same for a file that says nothing: it is kept under another name, and a new one begins empty.</summary>
+    /// <returns>False: it is where it was, and still holds every site back.</returns>
+    public bool SetAside()
+    {
+        if (Note != PressNote.CantRead) return false;
+        try { File.Move(Path_, Aside, true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log($"The note of earlier bookings could not be set aside: {e.GetType().Name}");
+            return false;
+        }
+        Read();
+        if (_note == PressNote.Read) Write(_presses!);
+        return _note == PressNote.Read;
     }
 }

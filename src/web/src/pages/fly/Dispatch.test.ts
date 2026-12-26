@@ -40,6 +40,20 @@ test('risk 1, 4: a press goes to today\'s route once, and none is offered twice 
   end();
 });
 
+test('"No booking there" goes out once with the press the ask shows, and the page says nothing before the core does', async () => {
+  for (const [view, at] of [['looked', '2026-09-28T10:00:00+00:00'], ['unread', null]] as const) {
+    const [s] = dispatchViews[view](), { page, sent, end } = await openLine(s), words = page.text('.wl-sentence__words');
+    page.click(page.button('No booking there'));
+    await tick();
+    assert.deepEqual(sent.map(({ url, body }) => [url, body]), [[`/api/flights/${s.flight!.id}/booking/none`, { press: at }]]);
+    assert.equal(there('dis.notBooked').disabled, true);
+    assert.equal(page.text('.wl-sentence__words'), words);
+    await sent[0].answer({ error: { message: 'What this answer does has changed. Nothing was done: read it again.', code: 'question-changed' } }, 409);
+    assert.equal(there('dis.notBooked').disabled, false);
+    end();
+  }
+});
+
 test('what the core refuses keeps its words, and the press is there again', async () => {
   const { page, sent, end } = await openLine(dispatchViews.notPressed()[0]);
   page.click(page.button('Try again'));

@@ -65,11 +65,13 @@ const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external'), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+  // The pilot has looked: the word that ends a press nobody can tell the end of.
+  const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
-      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), ...[open, retry, read].filter((p) => p !== filled),
+      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
     ],
   };
@@ -192,9 +194,9 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
-/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. */
+/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked. */
 export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
-  (ask.id === 'makePlan' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+  (ask.id === 'makePlan' && !ask.openPress && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];

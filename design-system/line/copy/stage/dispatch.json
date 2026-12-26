@@ -6,6 +6,7 @@
   { "says": "Start {sim}", "from": "flightScreen.ts" },
   "Read plan again",
   "Not this time",
+  "No booking there",
   "{ask} myself",
   "From",
   "To",

@@ -216,6 +216,10 @@ public static class WebServer
         return $"Route failed: {method} {pattern}: {type} in {MethodOf(e)}.";
     }
 
+    /// <summary>The page gave the request up, or its connection went: nothing of wayPoint's failed. A cancel while the request still stands is a fault.</summary>
+    private static bool GivenUp(HttpContext context, Exception e) =>
+        context.RequestAborted.IsCancellationRequested && e is (OperationCanceledException or BadHttpRequestException or Microsoft.AspNetCore.Connections.ConnectionResetException);
+
     /// <summary>Where it was thrown. An async method and a lambda are named by the method they were written in.</summary>
     private static string MethodOf(Exception e)
     {
@@ -241,7 +245,7 @@ public static class WebServer
                 if (e is BadHttpRequestException) context.Response.Headers.Connection = "close";
                 context.Response.ContentLength = 0;
                 SayWhoMayFrame(context, where);
-                parts.Log?.Invoke(FailedLine(context, e));
+                if (!GivenUp(context, e)) parts.Log?.Invoke(FailedLine(context, e));
             }
         });
 
@@ -361,6 +365,9 @@ public static class WebServer
             await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
                 : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id))).WithMetadata(new OpensWindow());
+        // The time of the press as the page was given it. Nothing is opened: the next press on the ask looks first.
+        app.MapPost("/api/flights/{id}/booking/none", async (string id, HttpRequest request) =>
+            await Body<NoBookingBody>(request) is { } said ? Answer(await worker.NoBookingThereAsync(id, said.Press)) : BadRequest());
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
@@ -469,6 +476,7 @@ public static class WebServer
 
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);
+    private sealed record NoBookingBody(DateTimeOffset? Press);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record ReadListsBody(bool? Again);
     private sealed record JumpseatBody(string? Icao, bool? NotThrough);

@@ -32,6 +32,8 @@ interface Open { panel: Panel | 'steps'; of: string }
 /** A question with its presses: the only one, or one of several that stand at once. */
 type Asked = Omit<StageQuestion, 'sentence'> & { text: string; link: StageButton | null };
 const ONE = 'one';
+/** On a phone the word after a look shares the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
+const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && q.quiet?.press === 'dis.notBooked';
 
 export interface Asks {
   /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */
@@ -87,7 +89,8 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key));
     const all = [
       // One filled button on the page: that of the first.
-      ...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : []),
+      ...(besideFilled(q, phone && !many) ? [<div className="wl-app-shell__pair" key="answers">{press(first ? 'filled' : 'quiet', q.filled!, 'filled')}{press('quiet', q.quiet!)}</div>]
+        : [...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : [])]),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
     // Of the apps the way on without one stands under the two.
@@ -130,7 +133,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

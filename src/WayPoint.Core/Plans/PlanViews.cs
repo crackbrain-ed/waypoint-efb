@@ -60,6 +60,9 @@ public sealed record AskView(
     /// <summary>On the booking ask: a booking is there, or may be on its way, so nothing asks for a press.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MayBeBooked { get; init; }
+    /// <summary>On the booking ask: a press may have booked and has no answer, so wayPoint only looks.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OpenPressView? OpenPress { get; init; }
     /// <summary>On the filing ask: the plan may be filed already, so nothing offers to file it again. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MayBeFiled { get; init; }
@@ -97,6 +100,12 @@ public sealed record AskView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskActivity? Activity { get; init; }
 }
+
+/// <param name="Of">flight: this flight's own. earlier: an earlier flight's at the same site. note: wayPoint can't read whether there is one.</param>
+/// <param name="Button">What the airline calls the button that was pressed.</param>
+/// <param name="At">Its time, which "No booking there" gives back: the word is about this press alone. Null where wayPoint can't tell it.</param>
+/// <param name="MayEnd">"No booking there" may be said now.</param>
+public sealed record OpenPressView(string Of, string Button, DateTimeOffset? At, bool MayEnd);
 
 /// <summary>Where an action of wayPoint's stands. A name of the core's own, a time and a number: never what a page or a window showed.</summary>
 /// <param name="At">The core's own state, by its name.</param>

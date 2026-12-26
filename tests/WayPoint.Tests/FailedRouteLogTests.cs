@@ -63,6 +63,48 @@ public sealed class FailedRouteLogTests
         Assert.All(log, line => Assert.DoesNotContain(Sent, line, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>A2b.9: the page gave its request up. Nothing failed, so nothing is written.</summary>
+    [Fact]
+    public async Task A_request_the_page_gave_up_leaves_no_line()
+    {
+        var log = new ConcurrentQueue<string>();
+        TaskCompletionSource came = new(TaskCreationOptions.RunContinuationsAsynchronously), over = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        WebServer.WebParts parts = null!;
+        await using var host = await Host.Start(new QuietSource(), parted: p => parts = p with { Log = log.Enqueue });
+        await using (var web = WebServer.Build(new AppOptions { Port = 0 }, parts))
+        {
+            web.MapGet("/api/example/{id}", async (HttpContext context) =>
+            {
+                context.Response.OnCompleted(() => { over.TrySetResult(); return Task.CompletedTask; });
+                came.SetResult();
+                await Task.Delay(Timeout.Infinite, context.RequestAborted);
+            });
+            await web.StartAsync();
+            using var http = new HttpClient { BaseAddress = new(web.Urls.Single()) };
+            using var gone = new CancellationTokenSource();
+            var asked = http.GetAsync($"/api/example/{Sent}", gone.Token);
+            await came.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await gone.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked);
+            await over.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        Assert.Empty(log);
+    }
+
+    /// <summary>A2b.9: a cancel of wayPoint's own, while the page still waits for its answer, is a fault.</summary>
+    [Fact]
+    public async Task A_cancel_while_the_page_still_waits_is_written_down()
+    {
+        var (answers, log) = await Asked(web => web.MapGet("/api/example/{id}", async Task<IResult> (string id) =>
+        {
+            await Task.Yield();
+            throw new OperationCanceledException(id);
+        }), Request("GET", $"/api/example/{Sent}"));
+
+        Assert.Equal([HttpStatusCode.InternalServerError], answers);
+        Assert.Matches("^Route failed: GET /api/example/{id}: OperationCanceledException in \\w+\\.$", Assert.Single(log));
+    }
+
     [Fact]
     public async Task B4_R1_what_was_sent_as_the_method_is_not_written_down()
     {

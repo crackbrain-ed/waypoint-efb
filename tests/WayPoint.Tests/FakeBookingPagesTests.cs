@@ -331,6 +331,27 @@ public sealed class BookingWholeWayTests
             Assert.Equal(0, host.FakeBooking.Created);
         }
 
+        /// <summary>A2b-R4 and R5 on the real pages: after "No booking there" wayPoint looks first, and presses once more and not twice.</summary>
+        [RuntimeFact]
+        public async Task After_No_booking_there_it_presses_once_more()
+        {
+            using var ui = new UiThread();
+            using var folder = new TempFolder(browser: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true);
+            var id = await Start(host, "vamsysOffline");
+            await host.Until(s => Line(s).Contains("can't tell if it was booked"), 100);
+            await host.Ok($"/api/flights/{id}/booking/retry");
+            var looked = await host.Until(s => Line(s).StartsWith("vAMSYS shows no booking yet."), 60);
+            var press = looked.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan").GetProperty("openPress").GetProperty("at").GetString();
+            await host.Ok($"/api/flights/{id}/booking/none", new { press });
+            Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
+            await host.Ok($"/api/flights/{id}/plan/open");
+            await host.Until(s => Line(s).Contains("can't tell if it was booked"), 100);
+            await host.Ok($"/api/flights/{id}/booking/retry");
+            await host.Until(s => Line(s).StartsWith("vAMSYS shows no booking yet."), 60);
+            Assert.Equal(2, host.FakeBooking.Presses.Count(p => p == "Create Booking"));
+        }
+
         /// <summary>A2a-R1 on the real pages: press, no answer, Cancel, and Dispatch again on the same route, on another, and after a restart.</summary>
         [RuntimeFact]
         public async Task Cancel_and_a_new_Dispatch_after_a_press_without_an_answer_press_once()

@@ -16,6 +16,10 @@ const rests = (name: Name, at: string, line: string, more: Partial<PlanAsk> = {}
   Object.assign(ask, { window: 'stopped', line, activity: { at, since: s.now }, ...more });
   if (!('open' in more)) delete ask.open;
 });
+/** The booking after a press without an answer: what the core says of the press, and with which button it looks. */
+const NONE_COMES = 'Press No booking there only if none comes.', LOOK = { open: 'Look at vAMSYS', canRetry: false };
+const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = {}, { at = 'cantTell', ...more }: { open?: string; canRetry?: boolean; at?: string } = {}): Snapshot =>
+  rests('vamsys-window-working', at, line, { title: 'Check your booking in vAMSYS', canRetry: true, mayBeBooked: true, openPress: { of: 'flight', button: 'Create Booking', at: '2026-09-28T10:00:00+00:00', mayEnd: true, ...press }, ...more });
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
 const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.', { open: 'Do the security check' });
 /** The countdown to a press in the tracker. */
@@ -37,11 +41,22 @@ export const dispatchViews = {
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],
   // After an unclear answer wayPoint only looks: it never presses again, and a look that finds no booking does not say that there is none.
-  unsure: () => [rests('vamsys-window-working', 'cantTell', "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", { canRetry: true, mayBeBooked: true }), false],
-  looked: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
+  // Once a look has ended the pilot may say that no booking is there. Without "Book for me" the button is the airline's page.
+  unsure: () => [open("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", { mayEnd: false }), false],
+  looked: () => [open(`vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks. ${NONE_COMES}`), false],
+  lookedAt: () => [open(`vAMSYS shows no booking yet. Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks. ${NONE_COMES}`, {}, LOOK), false],
+  pageUnknown: () => [open("wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press Look at vAMSYS to see. Press No booking there only if it shows none.", {}, { ...LOOK, canRetry: true, at: 'pageChanged' }), false],
+  refused: () => [open('vAMSYS says: This aircraft is in maintenance. wayPoint pressed Create Booking once and does not press again. Press Look at vAMSYS to see it there. Press No booking there only if vAMSYS shows no booking.', {}, { ...LOOK, canRetry: true, at: 'refused' }), false],
+  lookHeld: () => [open('vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', {}, { open: 'Do the security check', at: 'robotCheck' }), false],
   // The same for a press of an earlier flight, which is named by its route and time.
-  earlier: () => [rests('vamsys-window-working', 'cantTell', 'wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.', { canRetry: true, mayBeBooked: true }), false],
-  earlierLooked: () => [rests('vamsys-window-working', 'cantTell', 'Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Try again: wayPoint only looks.', { canRetry: true, mayBeBooked: true }), false],
+  earlier: () => [open('wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.', { of: 'earlier', mayEnd: false }), false],
+  earlierLooked: () => [open(`Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Try again: wayPoint only looks. ${NONE_COMES}`, { of: 'earlier' }), false],
+  earlierLookedAt: () => [open(`Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Look at vAMSYS: wayPoint only looks. ${NONE_COMES}`, { of: 'earlier' }, LOOK), false],
+  // The airline is switched off: no look can be made here.
+  inOwnBrowser: () => [open('wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Look in vAMSYS in your browser. Press No booking there only if it shows none.', { of: 'earlier' }, LOOK), false],
+  // The note of earlier presses is in use, or says nothing: wayPoint can't tell whether there is one.
+  locked: () => [open("wayPoint can't open its note of earlier presses right now, so it does not press. Press Try again.", { of: 'note', at: null, mayEnd: false }), false],
+  unread: () => [open("wayPoint can't read its note of earlier presses, so it does not press. Look in vAMSYS. Press No booking there only if it shows no booking.", { of: 'note', at: null }, { ...LOOK, canRetry: true }), false],
   failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
