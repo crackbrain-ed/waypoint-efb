@@ -18,3 +18,12 @@ test('off blocks that is late says so with a caution, and before that it has nei
   assert.deepEqual([early.label, early.figure, early.unit, early.tag], ['Off blocks in', '12', 'min', undefined]);
   assert.deepEqual([late.label, late.figure, late.unit, late.tag?.text, late.tag?.tone], ['Off blocks', '3', 'min', 'late', 'caution']);
 });
+
+test('a plan without its time off blocks: nothing is counted, and the list says why', () => {
+  const s = stageViews.stages.stand()[0];
+  s.flight!.plan!.times.offBlocks = null;
+  const m = stageModel(s, { lost: false });
+  assert.ok(m.built);
+  assert.deepEqual(m.values.filter((v) => v.wire === 'std.off' || v.label.startsWith('Off blocks')).map((v) => v.figure), []);
+  assert.deepEqual(m.list.rows.filter((r) => r.label === 'Off blocks').map((r) => r.text), ['No off-block time on the plan']);
+});

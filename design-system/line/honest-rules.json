@@ -23,7 +23,8 @@
     { "id": "HV6", "rule": "A failed step has its word, its sign and the reason, and never looks as if it were at work. A short list never hides it.", "by": [
       { "file": "src/stage/dispatch.test.ts", "test": "risk 2: a failed step has the danger tone, its icon, its word and the reason, and never looks like one at work" },
       { "file": "src/stage/activity.test.ts", "test": "a short list keeps every failed step, every one of the pilot and the one at work, and counts the rest" },
-      { "file": "src/ui/data/AppStrip.test.ts", "test": "risk 4: with eight apps and the eighth failed, the failed one is among the six that are shown" }
+      { "file": "src/ui/data/AppStrip.test.ts", "test": "risk 4: with eight apps and the eighth failed, the failed one is among the six that are shown" },
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 2: a booking the airline refuses has failed: the danger tone, and the airline's own words" }
     ] },
     { "id": "HV7", "rule": "No step is shown done before the core says so.", "by": [
       { "file": "src/stage/activity.test.ts", "test": "risk 4: for every action and every state of the core no step is done ahead of it" },
@@ -37,13 +38,17 @@
       { "file": "src/ui/overlay/Dialog.test.ts", "test": "a dangerous answer is never the filled button, and one is filled at most" },
       { "file": "src/pages/around/Dialogs.test.ts", "test": "risk 1: one press never ends or drops a flight, and the press in the dialog is never the filled one" }
     ] },
-    { "id": "HV10", "rule": "No press of wayPoint cancels a booking, and no line claims that it sees what it can't.", "by": [
+    { "id": "HV10", "rule": "No press of wayPoint cancels a booking, and no line claims that it sees what it can't. The report of a flight goes by itself only while its switch is on, after a countdown the pilot can stop; else the pilot files it, and wayPoint says so.", "by": [
       { "file": "src/stage/dispatch.test.ts", "test": "risk 4: no press of the maps cancels a booking" },
-      { "file": "src/stage/keptDispatch.test.ts", "test": "risk 1: no line says that wayPoint sees what it can't" }
+      { "file": "src/stage/keptDispatch.test.ts", "test": "risk 1: no line says that wayPoint sees what it can't" },
+      { "file": "src/stage/debrief.test.ts", "test": "risk 5: with the switch off the report is the pilot's: wayPoint says that it never files it, counts nothing down and has no press that sends it" },
+      { "file": "src/stage/debrief.test.ts", "test": "risk 5: the press that stops a countdown stands there while it counts, with its round, and also while the question is asked" },
+      { "file": "src/stage/debrief.test.ts", "test": "risk 1: \"Report sent\" is done, and \"Sent by\" said, only at the word of the core" }
     ] },
     { "id": "HV11", "rule": "What comes from the plan says \"plan\" and never stands for a reading.", "by": [
       { "file": "src/stage/stages.test.ts", "test": "risk 6: what comes from the plan is tagged so, in every list" },
-      { "file": "src/stage/dispatch.test.ts", "test": "risk 9: the facts of the plan are tagged, and without a plan there are none" }
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 9: the facts of the plan are tagged, and without a plan there are none" },
+      { "file": "src/stage/keptDispatch.test.ts", "test": "off blocks: the head has the one of the line, says that it is the plan's, and keeps the pilot's own in its list" }
     ] },
     { "id": "HV12", "rule": "An old reading keeps its figure, is muted, says its age and never looks as if it were of now.", "by": [
       { "file": "src/ui/base/Value.test.ts", "test": "${name}, risk 1: an old reading keeps its figure, is muted, does not roll and says its age with a sign" },
@@ -87,11 +92,13 @@
     ] },
     { "id": "HV21", "rule": "Off blocks that is late says \"late\" with the tone of a caution. Without its time, or without the core, nothing is counted.", "by": [
       { "file": "src/stage/minutes.test.ts", "test": "off blocks that is late says so with a caution, and before that it has neither" },
-      { "file": "src/stage/stages.test.ts", "test": "at the stand the plan's time stands while the core is lost" }
+      { "file": "src/stage/stages.test.ts", "test": "at the stand the plan's time stands while the core is lost" },
+      { "file": "src/stage/minutes.test.ts", "test": "a plan without its time off blocks: nothing is counted, and the list says why" }
     ] },
     { "id": "HV22", "rule": "A flight that is not saved says so until it is, and a press that is refused says why.", "by": [
       { "file": "src/stage/missing.test.ts", "test": "E2.7: a flight that is not saved says so until it is, with the words of today for each cause" },
-      { "file": "src/wire/actions.test.ts", "test": "risk 3: a refusal is told in the core's words, with its fix, and stays until the control is pressed again" }
+      { "file": "src/wire/actions.test.ts", "test": "risk 3: a refusal is told in the core's words, with its fix, and stays until the control is pressed again" },
+      { "file": "src/stage/dispatch.test.ts", "test": "risk 2: a booking the airline refuses has failed: the danger tone, and the airline's own words" }
     ] }
   ]
 }
