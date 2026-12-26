@@ -30,7 +30,8 @@ function versionRow({ s, where, early }: WaypointTold): SettingRow {
         : couldNotCheck ? null : state === 'latest' ? 'This is the latest version.' : state === 'ahead' ? 'This build is newer than the published one.' : null;
   const idle = state !== 'installing' && state !== 'ready', puts = !flying && (state === 'ready' || (state === 'newer' && update.inApp));
   const press = (what: 'check' | 'install', text: string): RowPress => ({ press: 'update.press', args: { press: what }, text });
-  const look = pc && idle && !early ? press('check', 'Check now') : null, install = pc && puts ? press('install', state === 'ready' ? 'Restart' : 'Update and restart') : null;
+  // A newer one that can wait is not looked for again during the flight.
+  const look = pc && idle && !early && !(flying && state === 'newer') ? press('check', 'Check now') : null, install = pc && puts ? press('install', state === 'ready' ? 'Restart' : 'Update and restart') : null;
   const note = [says, couldNotCheck && (early ? "Couldn't check." : "Couldn't check. Try again later."), early, puts && !pc && ON_THE_PC].filter(Boolean).join(' ');
   return {
     ...row, note: note || undefined, ...(idle && checkedAt && { more: `Last checked ${formatTime(checkedAt)}` }),

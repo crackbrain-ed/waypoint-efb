@@ -6878,16 +6878,7 @@
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
     "note": "wayPoint 1.0.15 is out. It can wait until after the flight.",
-    "more": "Last checked 10:00Z",
-    "control": {
-     "kind": "button",
-     "quiet": true,
-     "press": "update.press",
-     "args": {
-      "press": "check"
-     },
-     "text": "Check now"
-    }
+    "more": "Last checked 10:00Z"
    },
    {
     "key": "waypoint-report",

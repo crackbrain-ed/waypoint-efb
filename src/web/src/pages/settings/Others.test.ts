@@ -354,7 +354,12 @@ test('the version: a check that comes too early waits, an update is put in on th
   const flying = await open({}, { update: { state: 'newer', version: '1.0.15', build: 1 }, flying: true });
   assert.match(flying.text('waypoint-version'), /It can wait until after the flight\./);
   assert.equal(!!flying.control('waypoint-version', 'update.press', 'Update and restart'), false);
+  // V1f.19: what can wait is not looked for again in flight; where no newer one is known, it can be. After the flight both are back.
+  assert.equal(!!flying.control('waypoint-version', 'update.press', 'Check now'), false);
   flying.end();
+  const latest = await open({}, { update: { state: 'latest' }, flying: true });
+  assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
+  latest.end();
 });
 
 test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {
