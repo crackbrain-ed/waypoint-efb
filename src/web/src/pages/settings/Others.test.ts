@@ -96,7 +96,9 @@ test('risk 3 and 9: a phone changes only the notifications and the look, reads n
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
-  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
+  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
+  // V1f.12: the phone has wayPoint open already. The address stays for another one; the code for a camera is on the PC.
+  assert.match(text('phone-address'), /^Open this on another phone or tablethttp:\/\/192\.168\.0\.20:48800/);
   for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
   assert.match(text('pin-after'), /15 minutes/);
   end();

@@ -6704,7 +6704,7 @@
    },
    {
     "key": "phone-address",
-    "label": "Open this on the phone",
+    "label": "Open this on another phone or tablet",
     "note": "{phone}",
     "control": {
      "kind": "button",
@@ -6715,17 +6715,7 @@
      },
      "text": "Copy",
      "name": "Copy the address"
-    },
-    "under": [
-     {
-      "key": "phone-code",
-      "label": "",
-      "code": {
-       "text": "{phone}",
-       "label": "The address as a code for the phone's camera: {phone}"
-      }
-     }
-    ]
+    }
    },
    {
     "key": "pin",

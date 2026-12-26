@@ -73,8 +73,9 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   };
   if (!phone.url) return [first];
   const rows: SettingRow[] = [first, {
-    key: 'phone-address', label: 'Open this on the phone', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Pick another." }), ...copy('address', phone.url, 'Copy the address'),
-    under: [{ key: 'phone-code', label: '', code: { text: phone.url, label: `The address as a code for the phone's camera: ${phone.url}` } }],
+    // On a phone it is open already: its address is for another one, and its own camera can't read the code.
+    key: 'phone-address', label: pc ? 'Open this on the phone' : 'Open this on another phone or tablet', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Pick another." }), ...copy('address', phone.url, 'Copy the address'),
+    ...(pc && { under: [{ key: 'phone-code', label: '', code: { text: phone.url, label: `The address as a code for the phone's camera: ${phone.url}` } }] }),
   }];
   if (pc && (gone || phone.addresses.length > 1)) rows.push({
     key: 'phone-pick', label: 'Address', wide: true, control: {
