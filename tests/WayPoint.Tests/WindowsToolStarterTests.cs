@@ -130,12 +130,7 @@ public sealed class WindowsToolStarterTests
         return process;
     }
 
-    private static void End(Process process)
-    {
-        if (!process.HasExited) process.Kill();
-        process.WaitForExit(5000);
-        process.Dispose();
-    }
+    private static void End(Process process) => OwnTestWindow.End(process);
 
     [Fact]
     public async Task An_app_started_through_Windows_is_recorded_by_id_start_time_and_path()
@@ -334,7 +329,7 @@ public sealed class WindowsToolStarterTests
         }
         finally
         {
-            if (ours is not null) { ours.Kill(); ours.WaitForExit(5000); ours.Dispose(); }
+            if (ours is not null) OwnTestWindow.End(ours);
         }
     }
 }
