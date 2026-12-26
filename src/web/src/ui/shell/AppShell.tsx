@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
 import { SkyGround } from './SkyGround.tsx';
 
 /** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
@@ -48,6 +48,9 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
 
+/** Two links in a row of their own stand beside each other from the left edge. */
+const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every((p) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link'); };
+
 function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, between, tight, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
@@ -62,7 +65,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
               {asks.map((a) => (
                 <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
                 </div>
               ))}
             </div>

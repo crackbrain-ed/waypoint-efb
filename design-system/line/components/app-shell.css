@@ -74,7 +74,7 @@
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
-    .wl-app-shell__pair[data-links] { justify-content: start; gap: var(--wl-space-6); }
+    .wl-app-shell__pair[data-links], .wl-app-shell__presses[data-links] { grid-template-columns: auto auto; justify-content: start; gap: var(--wl-space-3); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     /* With small steps under the line: the next frequency beside the call. */

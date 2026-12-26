@@ -188,8 +188,11 @@ const chosen = new WeakMap<readonly LineStop[], { of: LinePicture; at: string; e
 function endsOf(p: LinePicture, size: Size, hanging: Hanging | null): Ends | null {
   const known = chosen.get(p.nodes) ?? [], at = [size.width, size.height, size.edge, hanging?.under, hanging?.width, hanging?.height].join(), found = known.find((k) => k.at === at && k.of.stretches === p.stretches && k.of.marks === p.marks && k.of.camera === p.camera && k.of.aircraft === p.aircraft && k.of.away === p.away && k.of.own === p.own);
   if (found) return found.ends;
-  const now = drawnOf(p), end = lastOf(p), was = layoutOf(p, now, placed(p, now, size, hanging, null), hanging);
+  const now = drawnOf(p), end = lastOf(p), before = placed(p, now, size, hanging, null), was = layoutOf(p, now, before, hanging), middle = size.width / 2;
+  // An end far from its edge stays: a flight without a plan has nothing ahead, and its aircraft does not go to the other side.
+  const far = { left: before.x(p.start) > middle, right: before.x(end) < middle };
   const ends = WAYS.find((way) => {
+    if ((way.left && far.left) || (way.right && far.right)) return false;
     const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), last = all.stops.find((s) => s.stop.at === end);
     return (!way.right || !last || (last.look === 'dot') === (way.right === 'ring')) && keeps(was, all, hanging);
   }) ?? null;

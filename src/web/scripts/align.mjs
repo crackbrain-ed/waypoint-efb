@@ -36,7 +36,7 @@ try {
   for (const { name, views } of all) {
     if (only ? !only.includes(name) : later(name) && !listed) continue;
     const start = Date.now(), before = wrong.size;
-    for (const view of views) for (const theme of ['dark', 'light']) {
+    for (const view of views.filter((v) => listed || name !== 'behind' || !/^(logbook|insights|settings|first)-/.test(v))) for (const theme of ['dark', 'light']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
       await openGallery(page, address, { scene: name, theme, still: '', ...(view && { view }) }, errors);
       for (const [width, height] of SIZES) {

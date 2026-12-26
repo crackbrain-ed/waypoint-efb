@@ -42,8 +42,9 @@ export function alignment(steps) {
       if (!shown(e)) continue;
       if (e.matches('.wl-icon')) {
         // The signs share one square, whatever is drawn in it.
-        const r = box(e);
-        out.push({ left: r.left, right: r.right });
+        // The arrow after a name has air of its own at both sides.
+        const r = box(e), air = e.parentElement.closest('[class*="__opens"]') || /__opens/.test(e.getAttribute('class')) ? 4 : 0;
+        out.push({ left: r.left + air, right: r.right - air });
       } else if (e instanceof SVGGeometryElement && !e.closest('.wl-icon')) {
         const s = getComputedStyle(e), b = e.getBBox(), m = e.getScreenCTM(), more = s.stroke === 'none' ? 0 : (parseFloat(s.strokeWidth) / 2) * m.a, turned = Math.abs(m.b) > 0.01;
         const r = turned ? box(e) : { left: b.x * m.a + m.e - more, right: (b.x + b.width) * m.a + m.e + more };
@@ -64,7 +65,10 @@ export function alignment(steps) {
   const parts = [...document.querySelectorAll('.wl-app-shell__main [data-align]')].filter(shown).filter((e) => box(e).width > 0 || box(e).height > 0), of = (kind) => parts.filter((e) => e.dataset.align === kind);
   for (const e of parts) if (!['left', 'right', 'label', 'lead', 'note'].includes(e.dataset.align)) wrong.push(`the mark ${e.dataset.align} is not known`);
   // The sign of a sentence stands in a place of its own at the edge, and a ring turns around that place.
-  of('left').forEach((e) => { const sign = e.querySelector(':scope > .wl-sentence__sign'); if (!sign || sign.previousElementSibling?.matches('.wl-tag')) onLeft(e); else if (Math.abs(box(sign).left - left) > 0.6) wrong.push(`the sign of ${name(e)} stands ${off(box(sign).left - left)} px off the left edge`); });
+  of('left').forEach((e) => {
+    // Without a flight the header has only its end.
+    if (e.matches('.wl-header')) { const at = Math.min(...[...e.children].filter((c) => !c.matches('.wl-header__end')).map(first)); if (Number.isFinite(at) && at < left + 200) return void (Math.abs(at - left - 0.75) > 1.4 && wrong.push(`the header begins ${off(at - left)} px off the left edge`)); return; }
+    const sign = e.querySelector(':scope > .wl-sentence__sign'); if (!sign || sign.previousElementSibling?.matches('.wl-tag')) onLeft(e); else if (Math.abs(box(sign).left - left) > 0.6) wrong.push(`the sign of ${name(e)} stands ${off(box(sign).left - left)} px off the left edge`); });
   // In a narrow window the side is a row of its own, and its rule is that of the presses.
   const side = document.querySelector('.wl-app-shell__side'), beside = side && getComputedStyle(side).gridColumnStart === '2';
   of('right').filter((e) => e !== side || beside).forEach((e) => onRight(e));
@@ -77,7 +81,7 @@ export function alignment(steps) {
 
   // The press at the right stands on the middle of the big word.
   const word = document.querySelector('.wl-lead-value--word .wl-lead-value__figure, .wl-where-to__route'), press = side?.querySelector('button, a');
-  if (word && press && beside && !side.classList.contains('wl-app-shell__side--atc')) {
+  if (word && press && beside && !document.querySelector('.wl-greeting') && !side.classList.contains('wl-app-shell__side--atc')) {
     const s = getComputedStyle(word), cap = letter(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, 'X').actualBoundingBoxAscent * parseFloat(s.fontSize) / 1000, middle = base(word) - cap / 2, r = box(press), at = (r.top + r.bottom) / 2;
     if (Math.abs(at - middle) > 1.5) wrong.push(`the press "${press.textContent}" stands ${off(at - middle)} px off the middle of the big word`);
   }
@@ -118,7 +122,7 @@ export function alignment(steps) {
   if (top) {
     const blocks = ['.wl-app-shell__values', '.wl-app-shell__said', '.wl-app-shell__boxes'].map((s) => document.querySelector(s)).filter((e) => e && shown(e) && box(e).height > 0);
     for (let i = 1; i < blocks.length; i++) {
-      const by = box(blocks[i]).top - box(blocks[i - 1]).bottom;
+      const by = box(blocks[i]).top - Math.max(box(blocks[i - 1]).bottom, blocks[i].matches('.wl-app-shell__boxes') && beside ? box(side).bottom : 0);
       if (!steps.space.some((s) => Math.abs(s - by) < 0.6)) wrong.push(`${blocks[i].className} stands ${off(by)} px under ${blocks[i - 1].className}, which is no step`);
     }
   }

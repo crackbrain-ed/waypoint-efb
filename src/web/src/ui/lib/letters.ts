@@ -2,7 +2,7 @@
 
 /** The empty side before a figure or a capital in the bold face, in thousandths of its size. */
 const SIDE: Record<string, number> = {
-  0: 19, 1: 69, 2: 56, 3: 75, 4: 20, 5: 71, 6: 42, 7: 70, 8: 41, 9: 35, A: 3, B: 44, C: 12, D: 49, E: 42, F: 42, G: 12, H: 40, I: 39, J: -30, K: 44, L: 43, M: 35, N: 49, O: 31, P: 41, Q: 31, R: 42, S: 15, T: 7, U: 39, V: -8, W: 2, X: -17, Y: -10, Z: -2,
+  0: 19, 1: 69, 2: 56, 3: 75, 4: 20, 5: 71, 6: 42, 7: 70, 8: 41, 9: 35, A: 3, B: 44, C: 12, D: 49, E: 42, F: 42, G: 12, H: 40, I: 39, J: -30, K: 44, L: 43, M: 35, N: 49, O: 31, P: 41, Q: 31, R: 42, S: 15, T: 7, U: 39, V: -8, W: 2, X: -17, u: 65, n: 65, Y: -10, Z: -2,
 };
 /** Takes it off, but for the pixel a small letter has as well: so a very large word begins where the small ones over and under it do. */
 export const atEdge = (text: string) => ({ position: 'relative' as const, left: `calc(var(--wl-size-hair) - ${(SIDE[text[0]] ?? 0) / 1000}em)` });
