@@ -10,8 +10,8 @@ export function write(field: HTMLInputElement, text: string) {
   });
 }
 const steady = async (times = 6) => { for (let i = 0; i < times; i++) await tick(); };
-export async function openBefore(view: BeforeView, more: { lost?: boolean; still?: boolean } = {}) {
-  const gets = beforeGets(view), opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: async () => gets['/api/simbrief/profiles?']() as never, events: async () => gets['/api/events']() as never }, ...more });
+export async function openBefore(view: BeforeView, { profiles, ...more }: { lost?: boolean; still?: boolean; /** What the core says of the planner's profiles; null: nothing. */ profiles?: object | null } = {}) {
+  const gets = beforeGets(view), asked = async () => { if (profiles === null) throw new Error('no answer'); return profiles ?? gets['/api/simbrief/profiles?'](); }, opened = await openLine(view.snapshot, { gets, lock: { here: view.device ? 'device' : 'pc' }, setup: () => view.setup, lists: { view: async () => structuredClone(view.lists!), profiles: asked as never, events: async () => gets['/api/events']() as never }, ...more });
   await steady();
   const { page, sent } = opened, of = (press: string) => page.find<HTMLElement>(`[data-press="${press}"]`), boxOf = (press: string) => page.find<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
   if (view.where) { write(of('fly.pick.where') as HTMLInputElement, view.where); await steady(3); }

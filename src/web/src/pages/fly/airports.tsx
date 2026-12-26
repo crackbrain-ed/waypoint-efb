@@ -5,6 +5,7 @@ import { placeLine } from '../../wire/placeName.ts';
 import { footOf } from '../../stage/foot.ts';
 import { endsOf } from '../../stage/light.ts';
 import type { StageDrawing } from '../../stage/model.ts';
+import { cellsWithWas, type Was } from '../../stage/was.ts';
 import { flightTime } from '../../stage/planFacts.ts';
 import { lightOf } from '../../stage/sky.ts';
 import type { ScreenStage } from '../../flightScreen.ts';
@@ -35,6 +36,8 @@ export interface AroundStage {
   said: string[];
 }
 
+const NONE: Was = new Map();
+
 /** The same as before while nothing in it has changed: what is drawn from it is not drawn again with every reading of the sim. */
 function useSame<T>(now: T): T {
   const kept = useRef(now), was = useRef(''), text = JSON.stringify(now);
@@ -42,11 +45,11 @@ function useSame<T>(now: T): T {
   return kept.current;
 }
 
-export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told' | 'lost' | 'still' | 'actions'>, drawing: StageDrawing & { stage: ScreenStage }, event?: Parameters<typeof Foot>[0]['event']): AroundStage {
+export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told' | 'lost' | 'still' | 'actions'>, drawing: StageDrawing & { stage: ScreenStage }, event?: Parameters<typeof Foot>[0]['event'], was: Was = NONE): AroundStage {
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
-  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
+  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, cells: cellsWithWas(a, was), drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);

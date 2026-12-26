@@ -347,3 +347,17 @@ test('the sentences each part names read as today under the shipped catalogue', 
     for (const sentence of today) assert.ok(says.includes(sentence), `${name}: ${sentence}`);
   }
 });
+
+// How often wayPoint looks, saves or asks is its own business (1.0.11, N3.3): a time stands only where the pilot acts on it.
+const NUMBER = String.raw`(?:\d+|\{\w*\})`;
+const noise = new RegExp(String.raw`\b(?:every|again in|check in|within|after) ${NUMBER} ?(?:s|secs?|seconds?|min|minutes?)\b|${NUMBER} ?(?:s|seconds?) ago\b|\b(?:once a|every) (?:second|minute)\b`, 'i');
+/** The pilot's own goals and their figures. */
+const OWN_TIME: string[] = [];
+
+test('R5: no sentence of the pages says how often wayPoint looks, saves or asks', () => {
+  for (const text of ['{network} read {time}, every 15 s', 'wayPoint asks again in {left} s.', 'next check in 12 s', 'saved 3 s ago', '{} s ago', 'Read from the sim once a second.', 'looks every 5 minutes', 'not ready within {limit} min']) assert.match(text, noise);
+  for (const text of ['Connecting {client} in {} s', 'Wait {} s, then try again.', 'starts in {} min', '40 min ago', 'just now', 'Every flight you flew, and what they show over time.']) assert.doesNotMatch(text, noise);
+  const all = inventory().flatMap((c) => c.entries.flatMap((e) => [e.says, e.reads ?? ''].map((text) => `${c.folder}/${c.name}: ${text}`)));
+  assert.ok(all.length > 1000, `${all.length} sentences`);
+  assert.deepEqual(all.filter((text) => noise.test(text) && !OWN_TIME.some((own) => text.endsWith(own))), []);
+});

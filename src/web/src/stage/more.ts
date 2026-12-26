@@ -16,7 +16,7 @@ import { offPlan, ON_PLAN, type Page } from './values.ts';
 import type { Ofp } from './ways.ts';
 
 /** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
-export interface StageRow { wire: string; label: string; text: string; tag?: 'plan'; /** A sign before the label, and its name for a screen reader. */ icon?: string; iconSaid?: string; /** The sign of the app it is about. */ app?: AppSign }
+export interface StageRow { wire: string; label: string; text: string; tag?: 'plan'; /** What it was, for a moment after it changed. */ was?: string; /** A sign before the label, and its name for a screen reader. */ icon?: string; iconSaid?: string; /** The sign of the app it is about. */ app?: AppSign }
 export interface AppSign { icon: string; state: 'dim' | 'lit' | 'failed' }
 /** `presses` stand under the rows; `charts` and `ofp`: the ways to the charts and to the printed plan too. */
 export interface StageList { title: string; rows: StageRow[]; presses?: StageButton[]; charts?: boolean; /** The address of the printed plan. */ ofp?: Ofp }

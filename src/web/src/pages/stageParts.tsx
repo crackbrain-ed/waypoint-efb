@@ -27,7 +27,7 @@ export function valueProps(v: StageValue, now: string, lost: boolean, said = tru
   switch (v.state) {
     case 'sign': return { ...all, state: 'sign', sign: v.sign };
     case 'stale': return { ...all, figure: v.figure, unit: v.unit, old: said && v.said ? true : oldText(v.at, now, lost) };
-    case 'ok': return { ...all, figure: v.figure, unit: v.unit };
+    case 'ok': return { ...all, figure: v.figure, unit: v.unit, was: v.was };
   }
 }
 

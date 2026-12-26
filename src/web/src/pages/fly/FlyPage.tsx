@@ -6,6 +6,7 @@ import { simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
+import { withWas } from '../../stage/was.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
@@ -24,10 +25,12 @@ import { useAround } from './airports.tsx';
 import { useDispatch } from './Dispatch.tsx';
 import { useFootEvents } from './footEvents.tsx';
 import { signWords } from './steps.ts';
+import { useWas } from './useWas.ts';
 
-function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
+function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing: plain }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
+  const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
-  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, drawing.stage, actions, phone && !!asks.steps?.steps.some((s) => s.press)), around = useAround({ told, lost, still, actions }, drawing, events.foot), { nodes } = picture.model;
+  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, drawing.stage, actions, phone && !!asks.steps?.steps.some((s) => s.press)), around = useAround({ told, lost, still, actions }, drawing, events.foot, was), { nodes } = picture.model;
   const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
