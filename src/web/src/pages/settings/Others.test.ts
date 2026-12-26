@@ -102,6 +102,19 @@ test('risk 3 and 9: a phone changes only the notifications and the look, reads n
   end();
 });
 
+test('V1f.7: while the first PIN is typed at the phone, the row PIN offers it no second time; closed there, it does', async () => {
+  const { page, press, control, end } = await open();
+  const ways = () => page.all('[data-press="set.pin.open"]').map((e) => e.textContent);
+  assert.deepEqual(ways(), ['Set PIN and turn on', 'Set']);
+  await press('phone-on', 'set.pin.open');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Close'], 1]);
+  await press('phone-on', 'set.pin.open', 'Close');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Set PIN and turn on', 'Set'], 0]);
+  await press('pin', 'set.pin.open', 'Set');
+  assert.ok(control('phone-on', 'set.pin.open', 'Set PIN and turn on'), 'from its own row the other way stays');
+  end();
+});
+
 test('risk 2: the first PIN is set and the phone turned on; the PIN goes out once and is never on the page', async () => {
   const { page, row, press, sent, fields, save, holds, all, end } = await open();
   assert.ok(row('phone-on').querySelector<HTMLButtonElement>('[role="switch"]')!.disabled, 'not without a PIN');

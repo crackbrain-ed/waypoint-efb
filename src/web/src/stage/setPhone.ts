@@ -67,7 +67,7 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   const first: SettingRow = {
     ...switchRow({ ...ON, note, on, press: 'set.phone.on', mayPress: pc }),
     ...(pc && noPin && !on && { still: true }),
-    ...(pc && noPin && { more: 'Set a PIN first: phones and tablets need it.', links: [opener('phone', 'Set PIN', 'Set PIN and turn on', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
+    ...(pc && noPin && { more: 'Set a PIN first: phones and tablets need it.', links: [opener('phone', 'Set PIN and turn on', 'Set PIN and turn on', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
     ...(on && !phone.url && !stopped && { more: 'wayPoint found no address for your phone. Is this PC on your network?' }),
     ...(stopped && { more: [phone.problem!.message, phone.problem!.fix].filter(Boolean).join(' ') }),
   };
@@ -97,9 +97,11 @@ function pinRows(told: PhoneTold): SettingRow[] {
   const { pin, why, where, area } = told;
   if (!pin) return [unreadRow(PIN_ROW.key, PIN_ROW.label, why.pin, 'set.pin.read')];
   const on = readPin.set(pin), after = readPin.lockAfter(pin), pc = where === 'pc', open = area === 'phone' ? null : area, words = times.find(([m]) => m === after)?.[1] ?? `${after} minutes`;
+  // While the PIN is typed in the row above, this row does not offer the same once more. Closed there, it is back.
+  const sets = !(area === 'phone' && !on);
   const row: SettingRow = {
     ...PIN_ROW, state: on ? 'On' : 'Off', note: told.tips ? tips.pin : undefined, ...(!pc && { more: ON_THE_PC }),
-    ...(pc && { control: { kind: 'button', ...(on ? opener('change', 'Change', 'Change: PIN', open) : opener('set', 'Set', 'Set: PIN', open)) } }), ...(pc && on && { links: [opener('remove', 'Remove', 'Remove: PIN', open)] }),
+    ...(pc && sets && { control: { kind: 'button', ...(on ? opener('change', 'Change', 'Change: PIN', open) : opener('set', 'Set', 'Set: PIN', open)) } }), ...(pc && on && { links: [opener('remove', 'Remove', 'Remove: PIN', open)] }),
     ...(pc && open && { under: fieldsOf(open, told) }),
   };
   if (!on) return [row];

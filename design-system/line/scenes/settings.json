@@ -843,7 +843,7 @@
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN",
+      "text": "Set PIN and turn on",
       "name": "Set PIN and turn on",
       "opens": false
      }
@@ -4530,17 +4530,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "control": {
-     "kind": "button",
-     "press": "set.pin.open",
-     "args": {
-      "area": "set"
-     },
-     "text": "Set",
-     "name": "Set: PIN",
-     "opens": false
-    }
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away."
    },
    {
     "key": "tablet-app",
@@ -4907,7 +4897,7 @@
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN",
+      "text": "Set PIN and turn on",
       "name": "Set PIN and turn on",
       "opens": false
      }
