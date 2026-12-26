@@ -16,7 +16,10 @@ public interface IJumpseatTold
     void Step(JumpseatAt at);
     /// <summary>True only after the press is written down. When it says no, it has said why and stopped the window.</summary>
     Task<bool> MayPressAsync();
-    /// <summary>The last word of this jumpseat; not told after <see cref="JumpseatWindow.Stop"/>. At is Working when the pilot closed the window before the press.</summary>
+    /// <summary>
+    /// The last word of this jumpseat; not told after <see cref="JumpseatWindow.Stop"/>. At is Working when the pilot closed the window before the press.
+    /// The window stays busy until whoever is told says <see cref="JumpseatWindow.Took"/>.
+    /// </summary>
     void Over(JumpseatOver over);
     /// <summary>The pilot's switch for the press is on. Asked once more right before it, on any thread.</summary>
     bool SwitchedOn => true;
@@ -56,11 +59,28 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     private Running? _running;
     /// <summary>Over, with its window left open for the pilot.</summary>
     private Running? _left;
+    /// <summary>Over, and its last word is on its way: nothing else at the site starts before it is taken.</summary>
+    private JumpseatAsk? _ending;
 
-    /// <summary>One is at work. A window left open for the pilot is not.</summary>
+    /// <summary>One is at work, or how it ended is not taken yet. A window left open for the pilot is no work.</summary>
     public bool Busy
     {
-        get { lock (_gate) return _running is not null; }
+        get { lock (_gate) return _running is not null || _ending is not null; }
+    }
+
+    /// <summary>It is over, and how it ended is not taken yet.</summary>
+    public bool Ending
+    {
+        get { lock (_gate) return _ending is not null; }
+    }
+
+    /// <summary>How the jumpseat of this ask ended is taken. The word of an earlier one frees no later one.</summary>
+    public void Took(JumpseatAsk ask)
+    {
+        lock (_gate)
+        {
+            if (ReferenceEquals(_ending, ask)) _ending = null;
+        }
     }
 
     /// <summary>Over, and its window left open for the pilot.</summary>
@@ -132,7 +152,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
                 _ = running?.Stop.CancelAsync();
                 running?.Window?.Close();
             }
-            (_running, _left) = (null, null);
+            (_running, _left, _ending) = (null, null, null);
         }
     }
 
@@ -186,9 +206,11 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
                 running.Window?.Front();
             }
             else running.Window?.Close();
+            // Last under the gate: from here on it is told for certain, so it can't stay.
+            _ending = running.Ask;
         }
-        log?.Invoke($"jumpseat: {over.At}{(over.Pressed ? ", pressed" : "")}");
         running.Told.Over(over);
+        log?.Invoke($"jumpseat: {over.At}{(over.Pressed ? ", pressed" : "")}");
     }
 
     private async Task Watch(Running running)
