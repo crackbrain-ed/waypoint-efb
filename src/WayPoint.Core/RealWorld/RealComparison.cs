@@ -21,7 +21,7 @@ public static class RealComparison
         double? realDistance = full?.DistanceKm is { } km ? km / 1.852 : null;
         return new RealComparisonRecord(
         [
-            new("airTime", Pair("In the air", flown.AirMinutes, realAir, Minutes)),
+            new("airTime", Pair("Air time", flown.AirMinutes, realAir, Minutes)),
             new("distance", Pair("Distance flown", flown.DistanceNm, realDistance, Nm)),
             new("runway", Runway(flown)),
             new("climb", Pair("Time to top of climb", flown.ClimbMinutes, climb, Minutes)),

@@ -109,7 +109,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         [
             "The sim, your apps and their files",
             .. named.Where(m => m.File is not null).Select(m => $"The {m.Name} plugin: remove it from the {m.Name} line in Flows if you want it gone"),
-            .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
+            .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings and flight plans on {at}: nothing is cancelled"),
         ];
         return kind == ResetKind.Settings
             ? new(kind, settings, [.. book, .. Line(LeftOfUnread(), files => $"Files of a plugin that can't be read now. One may be a saved key: {files}")], untouched)

@@ -51,7 +51,7 @@ public sealed class FilingStepsTests
     [InlineData("callsign", "XAMPLE2", "callsign")]
     [InlineData("type", "XONE", "aircraft type")]
     [InlineData("departure", "XEXD", "departure")]
-    [InlineData("destination", "XEXD", "arrival")]
+    [InlineData("destination", "XEXD", "destination")]
     [InlineData("alternate", "", "alternate")]
     [InlineData("level", "FL250", "level")]
     [InlineData("offBlock", "1004", "off block")]

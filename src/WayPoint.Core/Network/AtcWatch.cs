@@ -67,7 +67,7 @@ public sealed class AtcWatch(FlightAlerts alerts)
     /// <summary>Without the outline's name where it would push out that it is only likely.</summary>
     private static string AheadBody(AtcRow next)
     {
-        string Body(string name) => $"{next.Callsign}{name} · {next.Frequency}. Likely: sector heights aren't known.";
+        string Body(string name) => $"{next.Callsign}{name} · {next.Frequency}. Likely: sector levels aren't known.";
         var full = Body($" · {next.Name}");
         return full.Length <= ToastRules.BodyLength ? full : Body("");
     }

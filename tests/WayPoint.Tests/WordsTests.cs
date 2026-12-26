@@ -48,6 +48,22 @@ public sealed partial class WordsTests
     public void No_sentence_says_only_cant_tell() =>
         Assert.Empty(Lines().Where(l => Bare().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
 
+    /// <summary>The words that went for the one of flying (1.0.15, T1): one thing has one name.</summary>
+    [GeneratedRegex("\"[^\"]*\\b(plan route|sector heights|your arrival|left the blocks|flight time|touchdown rate|at the gate|refuel done|storms in|no storms?|(your|a|the) filing (that|is|on|at)|submit the filing|filings (on|couldn't))\\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Retired();
+
+    [Theory]
+    [InlineData("$\"No storm or turbulence warnings on the route{until}.\"", true)]
+    [InlineData("(\"Submit the filing\", FileYourself)", true)]
+    [InlineData("$\"wayPoint is filing your plan on {network}. Nothing to press.\"", false)]
+    [InlineData("\"No thunderstorms in the forecast.\"", false)]
+    [InlineData("new(\"storms\", Storms(report, Name))", false)]
+    public void The_search_finds_a_word_that_was_replaced(string line, bool found) => Assert.Equal(found, Retired().IsMatch(line));
+
+    [Fact]
+    public void No_sentence_has_a_word_of_flying_that_was_replaced() =>
+        Assert.Empty(Lines().Where(l => Retired().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
+
     /// <summary>Every line of the core and the app that is not a comment.</summary>
     private static IEnumerable<(string File, string Text)> Lines()
     {

@@ -75,7 +75,7 @@ public static class FlightBrief
         else
         {
             var also = RainAndGusts(told);
-            lines.Add(told.Storms == "none" ? new("arrival", also is null ? "No storms in the forecast." : $"{Capital(also)}.")
+            lines.Add(told.Storms == "none" ? new("arrival", also is null ? "No thunderstorms in the forecast." : $"{Capital(also)}.")
                 : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.", null, $"Thunderstorms {StormWord(told.Storms)}", true));
             rows.Add(new("arrival", "Thunderstorms", told.Storms == "none" ? "None in the forecast" : $"{Capital(StormWord(told.Storms))}, {Hours(told)}", false, told.Storms != "none"));
         }
@@ -168,7 +168,7 @@ public static class FlightBrief
             // Warnings are given for a few hours only: "none" counts as far as they reach.
             var reach = read.Warnings.Count == 0 ? (DateTimeOffset?)null : read.Warnings.Max(w => w.To);
             return reach <= plan.Times.EstOff ? new("unread", $"Warnings reach only until {Clock(reach.Value)}, before this flight.")
-                : new("warnings", $"No storm or turbulence warnings on the route{(reach < plan.Times.EstOn ? $" until {Clock(reach.Value)}" : "")}.");
+                : new("warnings", $"No thunderstorm or turbulence warnings on the route{(reach < plan.Times.EstOn ? $" until {Clock(reach.Value)}" : "")}.");
         }
         var said = found.Select((w, i) => (Strong: w.Kind == "storms" ? i == 0 ? "Thunderstorms" : "thunderstorms" : i == 0 ? "Severe turbulence" : "severe turbulence",
             Tail: $"{(w.Near is { } near ? $" near {near}" : "")}, about {Clock(Round(w.At))}{(w.TopFt is { } top ? $", up to {Level(top)}" : w.LevelTold ? "" : ", level not told")}")).ToList();
@@ -204,7 +204,7 @@ public static class FlightBrief
         if (forecast is null || plan.Times.EstOn is not { } landing || ForecastDocument.At(forecast, landing) is not { } told)
             return new("unread", Unread(read, icao, forecast is not null));
         var (also, lands) = (RainAndGusts(told), $" Landing {Clock(landing)}.");
-        return told.Storms == "none" ? new("arrival", $"{icao}: {also ?? "no storms in the forecast"}.{lands}")
+        return told.Storms == "none" ? new("arrival", $"{icao}: {also ?? "no thunderstorms in the forecast"}.{lands}")
             : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.{lands}", $"{icao}: ", $"thunderstorms {StormWord(told.Storms)}", true);
     }
 

@@ -41,7 +41,7 @@ public sealed partial class PlanFlow
         : step.At switch
         {
             FilingAt.Differs => Filed(label, "Your plan", $"The {_names.Network} form"),
-            FilingAt.TextDiffers => Filed(label, "Your plan", "The filing link"),
+            FilingAt.TextDiffers => Filed(Field(label), "Your plan", "The filing link"),
             FilingAt.ChecksDiffer => Filed(Field(label), "Your plan", "Your booking"),
             _ => null,
         };
@@ -81,7 +81,7 @@ public sealed partial class PlanFlow
         : _filesOn is not null ? $"Press {FileItMyselfWords}: {FilingSite} opens, filled in from your plan, and Submit there files it."
         : $"File your plan on {_names.Network} yourself.";
 
-    private static string Field(string field) => field switch { "from" => "departure", "to" => "destination", _ => field };
+    private static string Field(string field) => field switch { "from" => "departure", "to" or "arrival" => "destination", _ => field };
 
     /// <summary>The line and the button of a filing made again in flight, where no ask stands for it.</summary>
     public string FilingSays => FilingLine(true, $"wayPoint is filing your plan on {_names.Network}. Nothing to press.");
@@ -96,7 +96,7 @@ public sealed partial class PlanFlow
         {
             FilingAt.Checking => $"wayPoint is checking your plan and {network} before it files. Nothing to press.",
             FilingAt.Working => $"wayPoint is filing your plan on {network}. Nothing to press.",
-            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show the filing. Nothing to press. If it does not show, wayPoint says so here.",
+            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show your flight plan. Nothing to press. If it does not show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {FilingLookWords} to see the site.",
             _ when FilingPressed => cantTell,
@@ -110,8 +110,8 @@ public sealed partial class PlanFlow
             FilingAt.NoText => "wayPoint did not file: the plan has no filing text it can read.",
             // A difference with nothing shown is one that could not be compared.
             FilingAt.TextDiffers when step.Label?.StartsWith("?", StringComparison.Ordinal) == true =>
-                $"wayPoint did not file: it can't compare the {step.Label[1..]}, {step.Shown} in the link and {step.Sent} in the plan.",
-            FilingAt.TextDiffers => $"wayPoint did not file: the link has {step.Label} {step.Shown}, the plan {step.Sent}.",
+                $"wayPoint did not file: it can't compare the {Field(step.Label[1..])}, {step.Shown} in the link and {step.Sent} in the plan.",
+            FilingAt.TextDiffers => $"wayPoint did not file: the link has {Field(step.Label!)} {step.Shown}, the plan {step.Sent}.",
             FilingAt.Unread => $"wayPoint did not file: {network} can't be read right now.",
             FilingAt.Differs => $"wayPoint did not file: the form shows {step.Label} {step.Shown}, not {step.Sent}.",
             FilingAt.Missing => $"wayPoint did not file: it can't find the {step.Label} on the page.",

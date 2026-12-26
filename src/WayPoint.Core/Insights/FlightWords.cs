@@ -77,7 +77,7 @@ public static class FlightWords
         if (briefing is { Storms: not null, Report: { } report })
         {
             lines.Add(new("storms", Storms(report, Name)));
-            rows.Add(new("storms", report.Source == "atis" ? "Storms in the last ATIS" : $"Storms in {Name(report.Source) ?? AirportWeather.Unnamed}", report.Storms ? "Thunderstorms" : "None"));
+            rows.Add(new("storms", report.Source == "atis" ? "Thunderstorms in the last ATIS" : $"Thunderstorms in {Name(report.Source) ?? AirportWeather.Unnamed}", report.Storms ? "Reported" : "None"));
         }
         if (words.Times is { } times) lines.Add(new("times", times));
         if (lines.Count == 0) return null;

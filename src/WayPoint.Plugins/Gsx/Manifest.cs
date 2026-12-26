@@ -5,7 +5,7 @@ namespace WayPoint.Plugins.Gsx;
 public sealed class GsxPlugin : IPlugin, IGroundHandling
 {
     public PluginManifest Manifest { get; } = new("gsx", "GSX", PluginKind.App, "1.0.14", PluginManifest.CurrentContract, "truck", "sand",
-        "Boarding, refuel and pushback progress.")
+        "Boarding, refuelling and pushback progress.")
     {
         WhenOff = "Not read and not started. Its values say so.",
         Capabilities = [Capability.SimRead, Capability.InstallRead, Capability.ProgramClose],

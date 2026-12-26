@@ -138,7 +138,7 @@ public sealed class RealWeatherTests
     {
         string[] Said(Func<RealWeatherRead, RealWeatherRead> change) => Lines(FlightBrief.Flight(Plan, Now, null, Read(change)))[1..3];
         Assert.Equal(["Warnings not read.", "Forecast for XEXB not read."], Said(r => r with { Forecasts = null, Warnings = null, AllWarnings = false }));
-        Assert.Equal(["No storm or turbulence warnings on the route.", "There is no forecast for XEXB."], Said(r => r with { Forecasts = [], Warnings = [] }));
+        Assert.Equal(["No thunderstorm or turbulence warnings on the route.", "There is no forecast for XEXB."], Said(r => r with { Forecasts = [], Warnings = [] }));
         Assert.Equal("Warnings not read in full.", Said(r => r with { Warnings = [], AllWarnings = false })[0]);
         // Before the answer is in, nothing is said of it.
         Assert.Equal(2, FlightBrief.Flight(Plan, Now, null, null).Lines.Count);
@@ -156,7 +156,7 @@ public sealed class RealWeatherTests
         // The lists end before the flight, or on the way.
         string Until(DateTimeOffset to) => Lines(FlightBrief.Flight(Plan, Now, null, Read(r => r with { Warnings = [new("storms", null, 30000, Now.AddHours(-3), to, [(60, 60), (61, 60), (61, 61)])] })))[1];
         Assert.Equal("Warnings reach only until 10:01Z, before this flight.", Until(Now.AddMinutes(1)));
-        Assert.Equal("No storm or turbulence warnings on the route until 10:30Z.", Until(Now.AddMinutes(30)));
+        Assert.Equal("No thunderstorm or turbulence warnings on the route until 10:30Z.", Until(Now.AddMinutes(30)));
         // One entry that can't be placed, and "none" is not said.
         Assert.NotNull(StandIns.Warnings($$"""[{"hazard":"TS","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1}]}]""", Now, out var whole));
         Assert.False(whole);

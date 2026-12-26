@@ -894,7 +894,7 @@ public sealed partial class PlanFlow
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the filing", FileYourself),
+            AskId.SubmitFiling => ("Submit the flight plan", FileYourself),
             AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
@@ -973,7 +973,7 @@ public sealed partial class PlanFlow
             };
         }
         var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
-        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuel done");
+        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuelling done");
         return new(boarding, refuel,
             _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,

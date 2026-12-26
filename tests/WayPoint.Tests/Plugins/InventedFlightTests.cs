@@ -54,7 +54,7 @@ public sealed class InventedFlightTests
         });
 
         // What no plugin does is the pilot's, in the words of this flight's services.
-        Assert.Equal(["makePlan current: Book your flight with Example Air", "makePlan current: Reading your plan", "submitFiling current: Submit the filing",
+        Assert.Equal(["makePlan current: Book your flight with Example Air", "makePlan current: Reading your plan", "submitFiling current: Submit the flight plan",
             "connect current: Connect to Example Net in your client"], asks);
         var state = (await run.State())["flight"]!;
         Assert.Equal(("completed", "Filed on Example Net as WPT101, 10:01Z", "Connected as WPT101"), (state["status"]!.GetValue<string>(),

@@ -452,7 +452,7 @@
           },
           "loading": {
             "boarding": {"state":"done","words":"Boarding done in GSX"},
-            "refuel": {"state":"done","words":"Refuel done in GSX"},
+            "refuel": {"state":"done","words":"Refuelling done in GSX"},
             "boarded": 120,
             "fuelNowKg": 6494.285714285715,
             "cargoPercent": 100
@@ -815,7 +815,7 @@
               {"id":"storms","text":"No thunderstorms in Active Sky's last report. Light rain, gusts 25 kt.","before":null,"strong":null,"warn":false},
               {"id":"times","text":"Off blocks on time. Block time as planned.","before":null,"strong":null,"warn":false}
             ],
-            "rows": [{"id":"storms","name":"Storms in Active Sky","value":"None","plan":false,"warn":false}],
+            "rows": [{"id":"storms","name":"Thunderstorms in Active Sky","value":"None","plan":false,"warn":false}],
             "foot": "Recorded flight, plan, Active Sky"
           },
           "starting": "gone",

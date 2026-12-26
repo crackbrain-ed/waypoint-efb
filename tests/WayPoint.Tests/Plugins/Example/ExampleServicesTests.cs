@@ -88,7 +88,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         [
             "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
             "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment.",
-            "submitFiling: Submit the filing / File your plan on Example Net yourself.",
+            "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
             "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
             "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.",
         ], run.Asks.Where(a => !a.StartsWith("makePlan: Reading your plan / ")));

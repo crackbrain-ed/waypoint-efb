@@ -241,7 +241,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
 
     private static string Time(DateTimeOffset? at) => at is { } t ? $"{t.UtcDateTime:HH:mm}Z" : "";
 
-    private static string Named(string field) => field == "level" ? "level" : field == "aircraft" ? "aircraft" : field;
+    private static string Named(string field) => field == "arrival" ? "destination" : field;
 
     /// <summary>The filing check. Absent once the pilot passed over the filing, and before there is a plan.</summary>
     /// <param name="ownWord">The pilot said it is filed: nothing is told until the network shows a filing to compare.</param>
@@ -256,7 +256,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
             "matches" => new("filing", "matches", $"filed {Time(filed.FiledAt)}"),
             "differs" => new("filing", "differs", string.Join(", ",
                 verdict.Differences.Select(d => $"{Named(d.Field)} filed {d.Filed}, plan {d.Planned}"))),
-            _ => new("filing", "cantTell", $"Can't tell: the {string.Join(" and ", verdict.CantTell)} can't be compared"),
+            _ => new("filing", "cantTell", $"Can't tell: the {string.Join(" and ", verdict.CantTell.Select(Named))} can't be compared"),
         };
     }
 
