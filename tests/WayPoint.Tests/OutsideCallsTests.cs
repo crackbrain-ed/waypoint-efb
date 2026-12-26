@@ -236,7 +236,7 @@ public sealed class OutsideCallsTests : IDisposable
         var server = new Server(_ => Says(HttpStatusCode.TooManyRequests, after: TimeSpan.FromMinutes(40)));
         var source = SimBriefPlugged.Over(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "test");
         var id = WayPoint.Core.Setup.PlannerId.Parse("example-pilot")!;
-        Assert.Equal("No answer from SimBrief", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
+        Assert.Equal("No answer from SimBrief.", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         for (var i = 0; i < 3; i++)
             Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         Assert.Equal(1, server.Asked);

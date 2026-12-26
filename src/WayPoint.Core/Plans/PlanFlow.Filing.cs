@@ -96,7 +96,7 @@ public sealed partial class PlanFlow
         {
             FilingAt.Checking => $"wayPoint is checking your plan and {network} before it files. Nothing to press.",
             FilingAt.Working => $"wayPoint is filing your plan on {network}. Nothing to press.",
-            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show the filing. Nothing to press.",
+            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show the filing. Nothing to press. If it does not show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {FilingLookWords} to see the site.",
             _ when FilingPressed => cantTell,

@@ -312,7 +312,37 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Until(TrackerStep.Next, Pilot()));
     }
 
-    private const string Differs = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+    private const string Other = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+    private const string Load = Other + " Load this flight in Pegasus.";
+    private const string Differs = Other + " Load this flight in Pegasus: wayPoint goes on by itself.";
+
+    /// <summary>What the next step says is what happens: with "goes on by itself" wayPoint presses once this flight shows, without it the pilot does.</summary>
+    [Theory]
+    [InlineData("untouched", Differs)]
+    [InlineData("refreshed", Differs)]
+    [InlineData("next pressed", Load)]
+    [InlineData("booking page seen", Load)]
+    [InlineData("left to the pilot", Load)]
+    [InlineData("buttons not known", Load)]
+    [InlineData("start pressed", Other)]
+    public void B5_R1_Goes_on_by_itself_is_said_only_where_it_does(string before, string line)
+    {
+        var run = new Run(Prepare, before == "buttons not known" ? Unknown : null);
+        if (before is "refreshed" or "next pressed" or "start pressed") Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        if (before is "next pressed" or "start pressed") Assert.True(run.Until(TrackerStep.Next, Pilot()));
+        if (before == "start pressed") Assert.True(run.Until(TrackerStep.Start, Booking));
+        if (before == "left to the pilot")
+        {
+            run.Turns(Notice, 3);
+            Assert.True(run.Handling.Leave(run.Handling.View!.Round));
+        }
+        run.Turns(before == "booking page seen" ? Start(line: FlightMatch.Differs) : Pilot(FlightMatch.Differs), 3);
+        Assert.Equal(line, run.Line);
+        var pressed = run.Presses.Count;
+        run.Turns(Pilot(), 15);
+        Assert.Equal(line == Differs ? [TrackerStep.Next] : [], run.Presses.Skip(pressed));
+        if (line == Differs) Assert.True(run.Until(TrackerStep.Start, Booking));
+    }
 
     [Theory]
     [InlineData(false)]
@@ -344,7 +374,7 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(FlightMatch.Differs, Differs)]
+    [InlineData(FlightMatch.Differs, Load)]
     [InlineData(FlightMatch.Unknown, PressStart)]
     public void Booking_fields_that_differ_end_start_and_ones_that_cant_be_told_are_waited_for(FlightMatch fields, string line)
     {
@@ -651,7 +681,7 @@ public sealed class PegasusHandlingTests
         Assert.Equal("start", run.Handling.View?.Step);
         run.Turn(Start(line: FlightMatch.Differs));
         Assert.Null(run.Handling.View);
-        Assert.Equal(Differs, run.Line);
+        Assert.Equal(Load, run.Line);
         // Not a second sooner than a whole countdown.
         run.Turns(Booking, 10);
         Assert.DoesNotContain(TrackerStep.Start, run.Presses);
@@ -735,7 +765,7 @@ public sealed class PegasusHandlingTests
             run.Turns(Notice, 3);
             Assert.True(run.Handling.Leave(run.Handling.View!.Round));
             run.Turn(other);
-            var said = new TrackerOwnWords(null, Differs) { LookFirst = true };
+            var said = new TrackerOwnWords(null, Load) { LookFirst = true };
             Assert.Equal((other.UserLine == FlightMatch.Same ? null : said, said), (run.Handling.Words.Refresh, run.Handling.Words.Start));
             run.Turn(Empty);
             Assert.Equal(PressRefresh, run.Line);

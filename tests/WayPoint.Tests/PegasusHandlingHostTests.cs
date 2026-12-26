@@ -1046,7 +1046,7 @@ public sealed class PegasusPagesHostTests
     public async Task Other_booking_stops_after_refresh_with_differs_and_presses_nothing_while_it_shows()
     {
         await using var run = await HandledRun.Start("other-booking");
-        const string line = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+        const string line = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         Assert.Equal([TrackerStep.Refresh], run.Window.Prepared);

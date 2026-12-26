@@ -440,7 +440,7 @@ On a SimBrief scenario, once **Open SimBrief** (or wayPoint's window) has opened
 
 **Unproven:**
 
-- What SimBrief answers for an id it does not know. A 400 that is not "Unknown UserID" is taken as not found. If SimBrief uses another status, or a 200 that is no plan, the page says "No answer from SimBrief" and the latest plan is not read. If it says "Unknown UserID" for an unknown id, the page blames the pilot's name.
+- What SimBrief answers for an id it does not know. A 400 that is not "Unknown UserID" is taken as not found. If SimBrief uses another status, or a 200 that is no plan, the page says "No answer from SimBrief." and the latest plan is not read. If it says "Unknown UserID" for an unknown id, the page blames the pilot's name.
 - `static_id` together with `username`. Test 27 and the documentation cover `userid` only. If SimBrief ignores the id, the answer carries another `static_id` and the latest plan is read.
 
 **Known gaps:**
