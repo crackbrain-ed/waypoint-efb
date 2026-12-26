@@ -14,17 +14,18 @@ import { literals, sources } from '../../../../../tools/report/words.mjs';
 after(() => { window.close(); return close(); });
 
 /** "Settings, Accounts", "Settings › Phone and tablet", "the Logbook, on Flights", "see Flows". */
-const NAMED = /\b(Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][a-z]+)/;
+const NAMED = /\b(Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][a-z]+|(?:on|line) in Flows)/;
 /** By how each begins; a value in it is an underscore. What it is about, and the place that has it. */
 const about: [RegExp, string, string][] = [
   [/^wayPoint can't read what _ sent\. Check your _ ID/, 'Accounts', "the network's ID"], [/^Save your _ ID/, 'Accounts', "the network's ID"],
   [/^Add a _ key/, 'Accounts', 'the key'], [/^Finish setup for this scenario/, 'Accounts', 'every account'], [/^Add it in/, 'Accounts', 'every account'],
+  [/^Switch filing on in/, 'Flows', 'the switch of the filing'], [/^The _ plugin: remove it from/, 'Flows', "the client's plugin"],
   [/^Switch it on in/, 'Plugins', 'the switch of a plugin'],
   [/^Fly for several airlines\?/, 'Accounts', 'the airlines'], [/^--bind _ is refused/, 'Phone and tablet', 'the phone'],
   [/^Your _ ID is saved, but the imported history couldn't be removed/, 'Flights', 'the history'],
   [/^wayPoint's plugin isn't in _/, 'Flows', "the client's plugin"], [/^see Flows$/, 'Flows', 'the start of the apps'],
 ];
-const place = (sentence: string) => NAMED.exec(sentence)![1].replace(/^(Settings(,| ›)|Logbook, on|see) /, '').replace(/ (first|to compare.*)$/, '');
+const place = (sentence: string) => NAMED.exec(sentence)![1].replace(/^(Settings(,| ›)|Logbook, on|see|(on|line) in) /, '').replace(/ (first|to compare.*)$/, '');
 
 test('no sentence of the core names a place that does not hold the field it is about', async () => {
   const all = Object.values(sources() as Record<string, string[]>).flat().flatMap((text) => literals(text) as string[]).map((s) => s.replaceAll('\uFFFC', '_')).filter((s) => NAMED.test(s));
@@ -53,6 +54,7 @@ test('no sentence of the core names a place that does not hold the field it is a
 
   const flows = await openFlowsPage(flowsViews.line());
   await flows.press('[data-step="connect"] [data-press="flows.step.open"]');
+  assert.ok(flows.page.all(`[data-step="file"] [role="switch"]`).length, "the switch of the filing");
   assert.match(flows.page.text('[data-step="connect"]'), /plugin/, "the client's plugin");
   assert.ok(flows.page.all('[data-step="start"]').length, 'the start of the apps');
   flows.end();

@@ -199,7 +199,11 @@ try {
     'no steps': { seen: without(() => ({ steps: [] })) }, 'no done marks': { seen: without((x) => ({ away: false, stops: x.stops.map(([w]) => [w, 'ahead']), steps: x.steps.map(([w, s]) => [w, s === 'done' ? 'work' : s]) })) },
     'the sky of the PC clock': { samples: samples.map((s) => ({ ...s, sim: s.now })) }, 'a sun an hour late that goes down as it should': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim - 3600_000 })) }, 'a sun an hour early': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim + 3600_000 })) }, 'a sky that stands still': { samples: samples.map((s) => ({ ...s, sky: s.sky && samples.find((x) => x.sky).sky })) },
   };
-  for (const [name, change] of Object.entries(planted)) if (faultsOf({ ...run, ...change }).length <= wrong.length) wrong.push(`the check did not see the planted fault: ${name}`);
+  for (const [name, change] of Object.entries(planted)) {
+    const found = faultsOf({ ...run, ...change }).filter((w) => !wrong.includes(w));
+    // An hour beside the sun is found by the middle of the sky itself, whatever else sees it too.
+    if (!(/^a sun an hour/.test(name) ? found.some((w) => /the sky in the middle/.test(w)) : found.length)) wrong.push(`the check did not see the planted fault: ${name}`);
+  }
   for (const w of new Set(wrong)) console.log(`  ${w}`);
   console.log(`${Object.keys(ACTIONS).length} actions, ${STOPS.length} stops, ${samples.filter((s) => s.sky).length} looks at the sky, ${Object.keys(planted).length} planted faults: ${wrong.length ? `${wrong.length} wrong` : 'all right'}`);
   if (wrong.length) process.exitCode = 1;

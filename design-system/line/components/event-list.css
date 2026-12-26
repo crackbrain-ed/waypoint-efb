@@ -4,7 +4,8 @@
   .wl-event-list__name { min-width: 0; overflow-wrap: break-word; font: var(--wl-type-lead-strong); }
   .wl-event-list__note { grid-column: 2 / -1; color: var(--wl-color-muted); }
   .wl-event-list__open { display: flex; align-items: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); }
-  .wl-event-list__open:hover { color: var(--wl-color-accent); }
+  .wl-event-list__open:hover:not(:disabled) { color: var(--wl-color-accent); }
+  .wl-event-list__open:disabled { color: var(--wl-color-muted); }
   .wl-event-list__places { grid-column: 2 / -1; display: block; }
   .wl-event-list__code { display: inline-block; margin-right: var(--wl-space-4); }
   .wl-event-list__airport { font: var(--wl-type-label); }

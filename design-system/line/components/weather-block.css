@@ -56,12 +56,23 @@
   /* A window of 1024 by 768 has that place too, and does not scroll. */
   @media (max-width: 1160px) { .wl-weather-block[data-room="true"] { margin-bottom: calc(var(--wl-space-3) * -1); } .wl-weather-block__report, .wl-weather-block__more, .wl-weather-block__later { font: var(--wl-type-small); } }
   @media (max-width: 900px) { .wl-weather-block--two { grid-template-columns: minmax(0, 1fr) minmax(0, var(--wl-weather-block-side)); width: 100%; } }
+  /* Many words have the whole row there, and the clocks stand under them beside the report: no line more than the words would take in their half. */
+  @media (max-width: 900px) {
+    .wl-weather-block--many .wl-weather-block__head { grid-column: 1 / -1; }
+    .wl-weather-block--many .wl-weather-block__times { grid-row: 3; }
+    .wl-weather-block--many .wl-weather-block__report { grid-row: 3 / span 2; }
+    .wl-weather-block--many .wl-weather-block__later { grid-row: 4; }
+    .wl-weather-block--many .wl-weather-block__later + .wl-weather-block__report { grid-row: 3 / span 3; }
+    .wl-weather-block--many .wl-weather-block__more { grid-row: 4; }
+    .wl-weather-block--many .wl-weather-block__later ~ .wl-weather-block__more { grid-row: 5; }
+    .wl-weather-block--many[data-raw="true"] .wl-weather-block__report { grid-row: 4; }
+  }
   @media (max-width: 700px) {
     .wl-weather-block__cell { min-height: var(--wl-space-5); }
     .wl-weather-block--two .wl-weather-block__cells:not([data-closed]) .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-1); }
     .wl-weather-block--two { grid-template: none / minmax(0, 1fr); width: var(--wl-weather-block-side); }
     .wl-weather-block--two > :not(.wl-weather-block__event),
-    .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more { grid-column: 1; grid-row: auto; }
+    .wl-weather-block--two .wl-weather-block__later + .wl-weather-block__report, .wl-weather-block--two .wl-weather-block__later ~ .wl-weather-block__more, .wl-weather-block--many[data-raw="true"] .wl-weather-block__report { grid-column: 1; grid-row: auto; }
     .wl-weather-block--two .wl-weather-block__later { min-height: 0; }
   }
 }
