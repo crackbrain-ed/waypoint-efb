@@ -25,8 +25,8 @@ import { around, entryFor, placeFor, places, type Over, type PageEntry, type Pag
 type Load = Part<never>['load'];
 const loaded = new Map<Load, ComponentType<never>>();
 
-/** A part whose code comes when it is first shown. Until then `waiting`; `instead` where it did not come. */
-function Loaded<Props extends object>({ load, props, waiting = null, instead = null }: { load: Part<Props>['load']; props: Props; waiting?: ReactNode; instead?: ReactNode }) {
+/** A part whose code comes when it is first shown. Until then `waiting`; `instead` where it did not come. `onDrawn`: one of the two stands. */
+function Loaded<Props extends object>({ load, props, waiting = null, instead = null, onDrawn }: { load: Part<Props>['load']; props: Props; waiting?: ReactNode; instead?: ReactNode; onDrawn?: () => void }) {
   const [, seen] = useState(0), [failed, setFailed] = useState<Load | null>(null), key = load as Load;
   useEffect(() => {
     if (loaded.has(key)) return;
@@ -35,6 +35,8 @@ function Loaded<Props extends object>({ load, props, waiting = null, instead = n
     return () => { gone = true; };
   }, [load, key]);
   const Draw = loaded.get(key) as ComponentType<Props> | undefined;
+  const stands = !!Draw || failed === key;
+  useEffect(() => { if (stands) onDrawn?.(); }, [stands]);
   return Draw ? <Draw {...props} /> : failed === key ? instead : waiting;
 }
 
@@ -65,11 +67,13 @@ export interface LineAppProps {
   pictures: Pictures;
   /** The version of the setup now, for a press that changes it. */
   setupVersion: () => Promise<string>;
+  /** The page itself is drawn, and no longer the frame alone. */
+  onPage?: () => void;
   /** The old page for this place. */
   children: ReactNode;
 }
 
-export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, children }: LineAppProps) {
+export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, onPage, children }: LineAppProps) {
   // The debrief of the flight that has just ended, opened by wayPoint after a restart or from a notification, is the one on Fly: with its report and the ways on.
   const opened = useContext(DebriefContext)?.id, page: PageId = at === 'debrief' && !fromLogbook && told && opened && ownEnded(told) === opened ? 'flight' : at;
   const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill(), step = useStep(), moves = still ? 'still' : mark(step);
@@ -111,7 +115,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const props: PageProps = { ...common, nav, last, front, onEnding, today: inFrame(children) };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
-      {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} /> : props.today}
+      {entry ? <Loaded load={entry.load} props={props} waiting={inFrame(null)} instead={props.today} onDrawn={onPage} /> : props.today}
       {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>
