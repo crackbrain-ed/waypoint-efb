@@ -37,6 +37,23 @@ public sealed class BookingPressFileTests : IDisposable
         Assert.Empty(_log);
     }
 
+    /// <summary>A2a-R3: "www." makes no other site, whichever of the two the file has. Any other host does.</summary>
+    [Theory]
+    [InlineData("airline.example", "www.airline.example")]
+    [InlineData("WWW.airline.example", "airline.example")]
+    public void With_and_without_www_is_one_site(string kept, string typed)
+    {
+        Assert.True(New().Add(Press(1, kept)));
+        var file = New();
+        Assert.Equal(At(1), file.Of(typed)?.At);
+        Assert.False(file.Add(Press(2, typed)));
+        Assert.True(file.Keep(Press(2, typed)));
+        Assert.Equal(At(1), New().Of(typed)!.At);
+        foreach (var other in new[] { "crew.airline.example", "www2.airline.example", "wwwairline.example" }) Assert.Null(file.Of(other));
+        file.End(At(1));
+        Assert.Null(New().Of(kept));
+    }
+
     /// <summary>A2a-R6: what can't be written is not pressed, and nothing of it is held.</summary>
     [Fact]
     public void A_press_that_can_t_be_written_is_none()

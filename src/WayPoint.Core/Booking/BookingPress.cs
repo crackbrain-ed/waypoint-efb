@@ -119,7 +119,10 @@ public sealed class BookingPressFile(string? folder, Action<string> log)
     }
 
     /// <summary>The press that may have booked at this site; null when there is none, or when nobody can tell (<see cref="Note"/>).</summary>
-    public BookingPress? Of(string host) => Held().Find(p => p.Host.Equals(host, StringComparison.OrdinalIgnoreCase));
+    public BookingPress? Of(string host) => Held().Find(p => Site(p.Host).Equals(Site(host), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>An address typed with and without "www." is one site. Any other host is another one.</summary>
+    private static string Site(string host) => host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..] : host;
 
     /// <summary>The press written down with exactly this time.</summary>
     public BookingPress? Made(DateTimeOffset at) => Held().Find(p => p.At.EqualsExact(at));

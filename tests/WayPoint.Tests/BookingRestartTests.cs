@@ -468,6 +468,22 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(new BookingPress("vamsys", "airline.example", "XEXA", "XEXB", At(3600 * 15 + 1)), new BookingPressFile(_folder.Path, _ => { }).Of("airline.example"));
     }
 
+    /// <summary>The same for a flight that was under way when wayPoint stopped.</summary>
+    [Fact]
+    public void A_press_of_an_older_wayPoint_is_written_down_for_an_interrupted_flight()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Connect(2);
+        Run(3, 5, _ => Ground(engines: true));
+        Assert.True(Flight()!.Active);
+        _session.Shutdown(At(10));
+        File.Delete(Note);
+        Reopen();
+        Assert.Equal((id, FlightStatus.Interrupted), (Flight()!.Id, Flight()!.Status));
+        Assert.Equal(new BookingPress("vamsys", "airline.example", "XEXA", "XEXB", At(1)), new BookingPressFile(_folder.Path, _ => { }).Of("airline.example"));
+    }
+
     /// <summary>A2a-R3: a press at another site is another one, and neither overwrites the other.</summary>
     [Fact]
     public void Each_site_has_its_own_press()
@@ -478,7 +494,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.False(Job(second)!.LookOnly);
         Assert.True(Press(second, 11));
         Assert.Equal(CommandResult.Ok, _session.Cancel(second, At(12)));
-        foreach (var (host, at) in new[] { ("airline.example", 1), ("AIRLINE.EXAMPLE", 1), ("other.example", 11) })
+        foreach (var (host, at) in new[] { ("airline.example", 1), ("AIRLINE.EXAMPLE", 1), ("www.airline.example", 1), ("other.example", 11) })
         {
             _setup = _setup with { Airline = AirlineSite.Parse(host) };
             var next = Start(20);
