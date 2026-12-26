@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, start, working } from '../testing/standing.ts';
+import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import type { PluginCatalogue, Snapshot } from '../state.ts';
@@ -35,6 +36,22 @@ test('a lost core: only that is said, and at a flight its own sentence says it',
   assert.match(lineText(only), /^wayPoint isn't answering\./);
   assert.deepEqual([only.actions, rest], [[], []]);
   assert.deepEqual(ids(all, { lost: true, page: 'flight' }), []);
+});
+
+test('B1-R1: a lost core that could not save the flight says so once, after that what stands there may be old', () => {
+  const old = "wayPoint isn't answering. What you see may be old.";
+  for (const [problem, says] of [
+    ['', "wayPoint can't save the flight. It keeps trying."], ['store-unreadable', "wayPoint can't use the flight file. Nothing is being saved."],
+    ['backups-unavailable', "wayPoint can't read your backups. Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint."],
+  ] as const) for (const page of ['start', 'flows', 'logbook', 'settings', 'events'] as const) {
+    // Its backup has no line without the core, so it takes nothing away here.
+    const said = linesOf(unsaved(start({ ...all, ...damaged }), problem), { ...pc, page, lost: true }).map(lineText);
+    assert.deepEqual(said, [`${old} ${says}`], `${page}, ${problem}`);
+  }
+  for (const page of ['start', 'flows', 'logbook', 'settings', 'events', 'debrief'] as const) assert.deepEqual(told({}, { page, lost: true }).map(lineText), [old], page);
+  // The sentence of a flight and of a debrief says it there.
+  assert.deepEqual(linesOf(unsaved(start()), { ...pc, page: 'debrief', lost: true }).map(lineText), [old]);
+  assert.deepEqual(linesOf(unsaved(load('vatsim-cruise')), { ...pc, page: 'flight', lost: true }), []);
 });
 
 test('risk 2: on a phone and in the tablet an app, a backup and an update have no press', () => {

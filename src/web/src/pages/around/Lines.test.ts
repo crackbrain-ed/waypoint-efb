@@ -1,8 +1,11 @@
 // The lines over the head and the clock's list, as they are drawn and pressed.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
+import { openDebrief } from '../../testing/debrief.ts';
+import { debriefViews } from '../../testing/debriefViews.ts';
 import { close, document, media } from '../../testing/dom.ts';
 import { openLine, shown } from '../../testing/line.ts';
+import { unsaved } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { changed, closing, crashed, damaged, newer, noBackup, openStanding, standing, start, working } from '../../testing/standing.ts';
 
@@ -116,6 +119,26 @@ test('on every page a lost core is said once, the clock is old, and the sim is n
     assert.equal(page.all('[data-press="head.time"]').length, 1);
     end();
   }
+});
+
+test('B1: on every page a lost core that could not save the flight says so once', async () => {
+  const gone = (name: 'vatsim-cruise' | 'start-empty') => unsaved(load(name));
+  for (const [name, place] of [['vatsim-cruise', 'Fly'], ['vatsim-cruise', 'Settings'], ['vatsim-cruise', 'Logbook'], ['vatsim-cruise', 'Flows'], ['start-empty', 'Fly']] as const) {
+    const { page, end } = await openLine(gone(name));
+    if (place !== 'Fly') page.click(page.all('.wl-nav-rail__place').find((b) => b.textContent!.includes(place))!);
+    page.update(gone(name), true);
+    await shown(page);
+    for (const said of ["wayPoint isn't answering", "wayPoint can't use the flight file. Nothing is being saved."]) assert.equal(count(said), 1, `${name} ${place}: ${document.body.textContent}`);
+    end();
+  }
+});
+
+test('B1: a debrief opened in the Logbook says once that the flight was not being saved', async () => {
+  const view = Object.values(debriefViews).map((of) => of()).find((v) => !v.own)!, { page, end } = await openDebrief(view);
+  page.update(unsaved(structuredClone(view.told)), true);
+  await shown(page);
+  assert.equal(count("wayPoint can't use the flight file. Nothing is being saved."), 1, document.body.textContent!);
+  end();
 });
 
 test('the lines are on each new page and never twice where a page of today stands', async () => {
