@@ -537,7 +537,7 @@
            "class": "wl-more-list__name"
           },
           [
-           "Submit the filing"
+           "Submit the flight plan"
           ]
          ],
          [
@@ -3031,7 +3031,7 @@
           ]
          ],
          " ",
-         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+         "a booking or flight plan already made elsewhere. wayPoint cancels nothing in any other system."
         ]
        ]
       ]
@@ -3225,7 +3225,7 @@
           ]
          ],
          " ",
-         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+         "a booking or flight plan already made elsewhere. wayPoint cancels nothing in any other system."
         ]
        ]
       ]
@@ -3452,7 +3452,7 @@
           ]
          ],
          " ",
-         "a booking, plan or filing already made elsewhere. wayPoint cancels nothing in any other system."
+         "a booking or flight plan already made elsewhere. wayPoint cancels nothing in any other system."
         ]
        ]
       ]
@@ -3523,7 +3523,7 @@
          "aria-live": "assertive"
         },
         [
-         "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
         ]
        ],
        [
@@ -3558,7 +3558,7 @@
          "class": "wl-sentence__words"
         },
         [
-         "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
         ]
        ]
       ]

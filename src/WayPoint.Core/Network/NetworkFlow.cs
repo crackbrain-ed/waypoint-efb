@@ -300,7 +300,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 Pair("aircraft", filed?.Aircraft, plan.AircraftIcao, _seenAt), Pair("route", filed?.Route, plan.Route, _seenAt),
             ],
             "callsign" => [new("callsign", _connectedAs, on.Name, _feedAt, Expected(plan),
-                filed?.Callsign is null ? planner : $"{on.Name} filing", filed?.Callsign is null ? planReadAt : _seenAt)],
+                filed?.Callsign is null ? planner : $"{on.Name} flight plan", filed?.Callsign is null ? planReadAt : _seenAt)],
             _ => null,
         };
         return pairs is null ? null : JsonSerializer.Serialize(pairs, Json);

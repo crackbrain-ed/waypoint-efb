@@ -60,16 +60,19 @@ public sealed partial class WordsTests
     [InlineData("new(\"storms\", Storms(report, Name))", false)]
     public void The_search_finds_a_word_that_was_replaced(string line, bool found) => Assert.Equal(found, Retired().IsMatch(line));
 
+    /// <summary>The start of a line on the airline's own event page: it is looked for there and never shown.</summary>
+    private const string ReadFromThePage = "l.StartsWith(\"Flight time\"";
+
     [Fact]
     public void No_sentence_has_a_word_of_flying_that_was_replaced() =>
-        Assert.Empty(Lines().Where(l => !l.File.StartsWith("Fake") && Retired().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
+        Assert.Empty(Lines("WayPoint.Core", "WayPoint.App", "WayPoint.Plugins").Where(l => !l.File.StartsWith("Fake") && Retired().IsMatch(l.Text) && !l.Text.Contains(ReadFromThePage)).Select(l => $"{l.File}: {l.Text}"));
 
-    /// <summary>Every line of the core and the app that is not a comment.</summary>
-    private static IEnumerable<(string File, string Text)> Lines()
+    /// <summary>Every line of these projects that is not a comment: the core and the app when none is named.</summary>
+    private static IEnumerable<(string File, string Text)> Lines(params string[] projects)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
-        var files = new[] { "WayPoint.Core", "WayPoint.App" }
+        var files = (projects.Length > 0 ? projects : ["WayPoint.Core", "WayPoint.App"])
             .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root!.FullName, "src", p), "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .ToArray();
