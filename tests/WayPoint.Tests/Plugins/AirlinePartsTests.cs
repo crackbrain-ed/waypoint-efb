@@ -221,16 +221,16 @@ public sealed class AirlinePartsTests
     [Fact]
     public void What_is_said_when_the_plugin_can_t_book_or_press()
     {
-        string Said(BookingStep step, bool window = true, bool used = false, bool before = false)
+        string Said(BookingStep step, bool window = true, bool used = false)
         {
-            var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used, PressedBefore = before };
+            var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used };
             return flow.Asks().Single(a => a.Id == "makePlan").Line!;
         }
         Assert.Equal("wayPoint can't book in vAMSYS now, so your airline's site is in your browser. Press Create Booking there, then come back and press I've booked it.",
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
         Assert.Equal("wayPoint could not press Create Booking. Press Look at the form and press it there, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
-        // An earlier press may have booked: nothing invites another.
-        Assert.Equal("wayPoint could not press Create Booking. Press Look at vAMSYS to see whether the booking was made.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true, before: true));
+        // A press may have booked: nothing invites another.
+        Assert.Equal("wayPoint pressed Create Booking once and can't tell if vAMSYS booked it. It does not press again. Press Try again: wayPoint only looks for the booking.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
     }
 
     /// <summary>The same plans match as by the pattern of before, for every tag near it.</summary>

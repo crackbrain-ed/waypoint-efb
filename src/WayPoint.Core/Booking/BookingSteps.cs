@@ -25,6 +25,12 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
 {
     /// <summary>With NotPressed: nothing was handed to the page, by the airline's plugin's doing. With NoRuntime: it has no part to book with now.</summary>
     public bool NoPart { get; init; }
+    /// <summary>With CantTell: a look read the airline's list, and it shows no booking now. That is not "no booking".</summary>
+    public bool Looked { get; init; }
+    /// <summary>With CantTell: wayPoint has no window to look in, so the airline's site is in the pilot's browser.</summary>
+    public bool InBrowser { get; init; }
+    /// <summary>The press this job was allowed was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
+    public bool NotMade { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck;
@@ -63,8 +69,10 @@ public sealed class BookingSteps
     private readonly BookingValues _values;
     private readonly BookingLimits _limits;
     private readonly string? _pilot;
-    /// <summary>The flight's press is used: no act of any kind from then on.</summary>
+    /// <summary>This job's press is used: no act of any kind from then on.</summary>
     private bool _pressed;
+    /// <summary>A press that may have booked is there already: this job looks for its booking, with no act and no press at all.</summary>
+    private readonly bool _lookOnly;
     private DateTimeOffset? _pressedAt;
 
     private int _visit, _document;
@@ -93,13 +101,13 @@ public sealed class BookingSteps
     /// <summary>The flight's own day, which a replay has apart from the PC's clock that times the looks.</summary>
     private readonly Func<DateTimeOffset>? _today;
 
-    public BookingSteps(AirlinePaths paths, BookingValues values, bool pressed, BookingLimits? limits = null, Func<DateTimeOffset>? today = null,
+    public BookingSteps(AirlinePaths paths, BookingValues values, bool lookOnly, BookingLimits? limits = null, Func<DateTimeOffset>? today = null,
         bool checkFirst = false, string? pilot = null)
     {
         _pilot = pilot;
         (_today, _checkFirst) = (today, checkFirst);
-        (_paths, _values, _pressed, _limits) = (paths, values, pressed, limits ?? new BookingLimits());
-        Step = new(pressed ? BookingAt.CantTell : BookingAt.Opening);
+        (_paths, _values, _lookOnly, _limits) = (paths, values, lookOnly, limits ?? new BookingLimits());
+        Step = new(BookingAt.Opening);
     }
 
     public BookingStep Step { get; private set; }
@@ -117,7 +125,10 @@ public sealed class BookingSteps
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
-        Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell }) { NoPart = noPart };
+        Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell })
+        {
+            NoPart = noPart, NotMade = clicked == false,
+        };
     }
 
     /// <summary>The press could not be recorded, or is not wanted.</summary>
@@ -138,7 +149,7 @@ public sealed class BookingSteps
         {
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
-            if (!_pressed && now - _loadingSince >= _limits.Load) Say(new(unread ? BookingAt.PageChanged : BookingAt.NoAnswer));
+            if (!_pressed && !Seen && now - _loadingSince >= _limits.Load) Say(new(unread ? BookingAt.PageChanged : BookingAt.NoAnswer));
             return Wait;
         }
         _loadingSince = null;
@@ -156,6 +167,7 @@ public sealed class BookingSteps
         if (seen != _same) (_same, _sameSince) = (seen, now);
 
         var kind = _paths.Kind(address);
+        if (_lookOnly) return OnlyLook(look, kind, address, now);
         if (Step.At == BookingAt.AlreadyBooked) return Wait;
         if (_checkFirst && !look.SignIn && !look.Robot)
         {
@@ -290,6 +302,78 @@ public sealed class BookingSteps
             return new BookingNext.Reopen();
         }
         if (!_signedOut && !_chose && now - _sameSince >= _limits.Trouble) Say(new(BookingAt.PageChanged));
+        return Wait;
+    }
+
+    /// <summary>A look-only job has read the airline's list: from then on a page the pilot opens there takes nothing back.</summary>
+    private bool Seen => _lookOnly && Step is { At: BookingAt.AlreadyBooked } or { At: BookingAt.CantTell, Looked: true };
+
+    /// <summary>
+    /// The look of a job that never acts. It ends with the press's own booking alone: the sign of an open one does not say whose it is,
+    /// and a list without the sign does not say that there is none.
+    /// </summary>
+    private BookingNext OnlyLook(BookingLook look, BookingPageKind kind, Uri address, DateTimeOffset now)
+    {
+        // What another airline's pages show from here on is not about this press.
+        if (Step.At == BookingAt.OtherAirline) return Wait;
+        if (look.SignIn)
+        {
+            _signedOut = true;
+            if (Step.At != BookingAt.AlreadyBooked) Say(new(BookingAt.SignedOut));
+            return Wait;
+        }
+        if (look.Robot)
+        {
+            if (!Robot(now)) return Wait;
+            _chose = true;
+            if (Step.At != BookingAt.AlreadyBooked) Say(new(BookingAt.RobotCheck));
+            return Wait;
+        }
+        _robotSince = null;
+        if (look.Changed)
+        {
+            Say(new(BookingAt.OtherAirline));
+            return Wait;
+        }
+        if (kind == BookingPageKind.Booking && _paths.Number(address) is { } number
+            && look.From is { Length: > 0 } from && look.To is { Length: > 0 } to && from == _values.From && to == _values.To)
+        {
+            Step = new(BookingAt.Booked);
+            return new BookingNext.Finished(number);
+        }
+        // Said once, so the plan is read once for it.
+        if (Step.At == BookingAt.AlreadyBooked) return Wait;
+        if (kind == BookingPageKind.AirlineChoice)
+        {
+            _chose = true;
+            Say(new(BookingAt.ChooseAirline));
+            return Wait;
+        }
+        var still = now - _sameSince;
+        if (look.AdditionalBooking || kind == BookingPageKind.Booking)
+        {
+            // A page still filling may yet show that it is this flight's.
+            if (still >= _limits.Settled) Say(new(BookingAt.AlreadyBooked));
+            return Wait;
+        }
+        if (kind == BookingPageKind.Routes)
+        {
+            (_signedOut, _chose) = (false, false);
+            if (look.ListRead && still >= _limits.Settled) Say(new(BookingAt.CantTell) { Looked = true });
+            else if (Seen) return Wait;
+            else if (!look.ListRead && still >= _limits.Trouble) Say(new(BookingAt.ListUnread));
+            else if (Step.Works || Step.Waits) Say(new(BookingAt.Finding));
+            return Wait;
+        }
+        if (_signedOut || _chose)
+        {
+            // As a booking job: never away from a step of the sign-in itself.
+            if (SignInPages.Is(look.Path) || still < _limits.AfterSignIn) return Wait;
+            (_signedOut, _chose) = (false, false);
+            Say(new(BookingAt.Opening));
+            return new BookingNext.Reopen();
+        }
+        if (!Seen && still >= _limits.Trouble) Say(new(BookingAt.PageChanged));
         return Wait;
     }
 

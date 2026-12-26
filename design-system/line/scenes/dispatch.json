@@ -10680,7 +10680,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "Can't tell if the booking was made.",
+   "words": "wayPoint pressed Create Booking once and can't tell if vAMSYS booked it. It does not press again. wayPoint only looks for the booking.",
    "second": "Pegasus flies your oldest open booking first.",
    "work": true
   },
@@ -10726,9 +10726,620 @@
   "buttons": [
    {
     "kind": "filled",
-    "icon": "external",
-    "label": "Look at vAMSYS",
-    "press": "dis.open",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
+  "stop": {
+   "kind": "link",
+   "icon": "x",
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
+  },
+  "atc": null,
+  "next": null,
+  "waits": {
+   "n": 2,
+   "words": "more for you"
+  },
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "dis.step": {
+    "title": "Booking",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "Book",
+      "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Plan",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "File",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Start",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.state",
+      "label": "Connect",
+      "text": "to come"
+     }
+    ]
+   },
+   "dis.dep": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.type": {
+    "title": "Aircraft",
+    "rows": [
+     {
+      "wire": "more.registration",
+      "label": "Registration",
+      "text": "X-EXMP"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   },
+   "dis.net": {
+    "title": "Network",
+    "rows": [
+     {
+      "wire": "dis.facts",
+      "label": "Flight plan",
+      "text": "The plan will be filed"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "Your choice on Fly"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is used",
+      "text": "As Dispatch passes it on."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "book": {
+    "title": "Book",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "failed"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "From",
+      "text": "XEXA, where your airline has you"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "To",
+      "text": "XEXB, from the flight you picked"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     }
+    ]
+   },
+   "plan": {
+    "title": "Plan",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.dep",
+      "label": "Off blocks",
+      "text": "11:00Z"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Aircraft",
+      "text": "X-EXMP, XTWN"
+     },
+     {
+      "wire": "dis.facts",
+      "label": "Next",
+      "text": "The plan. It brings the cruise level, the fuel and the runway."
+     }
+    ]
+   },
+   "file": {
+    "title": "File",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     }
+    ]
+   },
+   "start": {
+    "title": "Start",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     },
+     {
+      "wire": "dis.apps.sim",
+      "label": "MSFS 2024",
+      "text": "Loading, not ready yet",
+      "app": {
+       "icon": "msfs2024",
+       "state": "dim"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "GSX",
+      "text": "Running",
+      "app": {
+       "icon": "gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Any2GSX",
+      "text": "Running",
+      "app": {
+       "icon": "any2gsx",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Active Sky",
+      "text": "Running",
+      "app": {
+       "icon": "activeSky",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "vPilot",
+      "text": "Running",
+      "app": {
+       "icon": "vpilot",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "Pegasus",
+      "text": "Running",
+      "app": {
+       "icon": "pegasus",
+       "state": "lit"
+      }
+     },
+     {
+      "wire": "dis.apps.row",
+      "label": "SimBrief",
+      "text": "No plan yet",
+      "app": {
+       "icon": "simbrief",
+       "state": "dim"
+      }
+     }
+    ]
+   },
+   "connect": {
+    "title": "Connect",
+    "rows": [
+     {
+      "wire": "dis.state",
+      "label": "State",
+      "text": "to come"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": null,
+     "time": null,
+     "state": "failed",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "own": "book",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": -11.4,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": -1,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "storms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "notes": {
+   "wide": [
+    {
+     "text": "Tour at XEXA, VATSIM required",
+     "when": "1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ],
+   "phone": [
+    {
+     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Summer Tour"
+      }
+     ]
+    },
+    {
+     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
+     "links": [
+      {
+       "press": "evt.site",
+       "text": "Open its page",
+       "name": "Open its page: Example Morning"
+      }
+     ]
+    }
+   ]
+  },
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:00",
+       "word": "local"
+      },
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "Local 08:00, 10:00 Zulu, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:00Z",
+      "note": "now",
+      "said": "10:00 Zulu, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": {
+     "name": "Example Summer Tour",
+     "when": "until 31 Jan"
+    },
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "looked": {
+  "act": "act.book",
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Booking",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:00Z",
+   "old": false
+  },
+  "net": {
+   "state": "unknown",
+   "text": "VATSIM?",
+   "work": true
+  },
+  "sentence": {
+   "tone": "failed",
+   "icon": "failed",
+   "words": "wayPoint looked: vAMSYS shows no booking now. It may still come, so wayPoint does not press again. Check that vAMSYS is at the airline you booked with. Press Try again in a few minutes: wayPoint only looks.",
+   "second": "Pegasus flies your oldest open booking first.",
+   "work": true
+  },
+  "lead": {
+   "word": true,
+   "wire": "dis.step",
+   "figure": "Booking",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "dis.dep",
+    "label": "Off blocks",
+    "figure": "11:00",
+    "unit": "Z",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.type",
+    "label": "Aircraft",
+    "figure": "XTWN",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "dis.net",
+    "label": "Network",
+    "figure": "VATSIM",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
     "disabled": false
    },
    {

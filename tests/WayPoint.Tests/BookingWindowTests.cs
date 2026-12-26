@@ -197,6 +197,8 @@ public sealed class BookingWindowTests
         _told.Held.SetResult(true);
         await looks;
         Assert.Equal((1, 0), (_told.Asked, _pages.Last.Clicks));
+        // The yes was given and nothing went to the page: that is told, or the flight would hold a press nobody made.
+        Assert.True(_told.Last!.NotMade);
     }
 
     [Fact]
@@ -273,6 +275,36 @@ public sealed class BookingWindowTests
         OnForm();
         await Look(30);
         Assert.Equal((0, 0), (_pages.Last.Commands.Count, _told.Asked));
+    }
+
+    /// <summary>A look has a window of its own: hidden after "Try again", and in front to its end where the pilot asked for the page.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_look_never_goes_on_in_the_window_that_pressed(bool show)
+    {
+        var look = Job() with { LookOnly = true, Show = show };
+        _window.Book(Job());
+        OnForm();
+        await Look(20);
+        var pressed = _pages.Last;
+        Assert.Equal(1, pressed.Clicks);
+        Assert.True(_window.Front("f1"));
+        Assert.False(_window.Front("f2"));
+        await Look(60);
+        Assert.Equal(BookingAt.CantTell, _told.Steps[^1]);
+        Assert.False(_window.Front("f1"));
+        _window.Book(look);
+        Assert.Equal((2, true), (_pages.Opened.Count, pressed.Closed));
+        // The job that ended is heard no more, and a look is not one that pressed.
+        Assert.False(_window.Front("f1"));
+        Routes(_pages.Last.Look with { Matches = 1 });
+        await Look(30);
+        Assert.Equal((true, 0, show ? 1 : 0, 0), (_told.Last!.Looked, _pages.Last.Acts, _pages.Last.Fronts, _pages.Last.Hides));
+        // Its answer is as old as its page: asked for once more it looks anew.
+        _window.Book(look);
+        Assert.Equal((3, BookingAt.Opening), (_pages.Opened.Count, _told.Steps[^1]));
+        _window.Stop();
     }
 
     // The pilot books.

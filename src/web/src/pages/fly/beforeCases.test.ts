@@ -119,14 +119,22 @@ test('an airport near the aircraft is not another one, and a position of an earl
   }
 });
 
-test('risk 2: after an unclear answer looking comes first, and only the pilot books again', async () => {
-  const { dispatchViews } = await import('../../testing/dispatchViews.ts'), { page, sent, end } = await openLine(dispatchViews.unsure()[0]);
-  assert.match(page.text('.wl-sentence__words'), /^Can't tell if the booking was made\./);
-  const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');
-  assert.match(first.textContent!, /^Look at vAMSYS/);
-  assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
-  assert.deepEqual(sent, []);
-  end();
+test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
+  const { dispatchViews } = await import('../../testing/dispatchViews.ts');
+  for (const view of ['unsure', 'looked'] as const) {
+    const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
+    assert.match(page.text('.wl-sentence__words'), /does not press again/);
+    const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');
+    assert.match(first.textContent!, /^Try again/);
+    assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
+    // The values stay to be copied, without the press that books.
+    page.click(page.all<HTMLButtonElement>('[data-press="dis.values"]')[0]);
+    const all = document.body.textContent!;
+    assert.match(all, /Off blocks|Departure/);
+    assert.doesNotMatch(all, /Then press|[Pp]ress Create Booking|Book it for me|Choose the flight|book there/);
+    assert.deepEqual(sent, []);
+    end();
+  }
 });
 
 test('risk 2: a flight that is booked already is not dispatched, and each press is one request of today', async () => {

@@ -74,6 +74,8 @@ test("the ask's line does not name the button that stands under it", () => {
     ['It stopped. Press Look at the form to see it.', 'Look at the form', 'It stopped.'],
     ["Press I've booked it.", "I've booked it", ''],
     ['Press Book now to go on, or I\'ve booked it if it is made.', 'Book now', 'Press Book now to go on, or I\'ve booked it if it is made.'],
+    ['It shows none. Press Try again in a few minutes: wayPoint only looks.', 'Try again', 'It shows none. Press Try again in a few minutes: wayPoint only looks.'],
+    ['It does not press again. Press Try again: wayPoint only looks for the booking.', 'Try again', 'It does not press again. wayPoint only looks for the booking.'],
     ['Nothing to press.', 'Anything', 'Nothing to press.'],
     ['A line.', null, 'A line.'],
   ] as const) assert.equal(withoutPress(line, words), said);

@@ -47,7 +47,7 @@ public sealed class AirlinePressHostTests
         public static async Task<Booking> Open()
         {
             var b = new Booking();
-            b.Pages.Says = address => Form(address);
+            b.Pages.Says = address => b.Form(address);
             b.Host = await Host.Start(new PumpedSource(), pages: b.Pages, booksForMe: true, windows: b.Pages.Clock,
                 outside: Limits(b.Pages.Clock));
             await b.Host.SetUp();
@@ -67,15 +67,31 @@ public sealed class AirlinePressHostTests
             return b;
         }
 
-        private static object Form(Uri at)
+        /// <summary>What the page answers to an act or a press, whether its list can be read and shows an open booking, and whether it says the airline was switched.</summary>
+        public bool Does = true, Lists, SignShown, Switched;
+        public int AllPresses => Pages.Windows.Sum(w => { lock (w.Commands) return w.Commands.Count(c => c == "press!"); });
+
+        /// <summary>The step told last, once the session has it.</summary>
+        public async Task<BookingStep?> Said() => await Host.Command((s, _) => s.BookingStepOf(Id));
+        public Task<JsonElement> Again() => Host.Ok($"/api/flights/{Id}/booking/retry");
+        public Task<JsonElement> LookAt() => Host.Ok($"/api/flights/{Id}/plan/open");
+        public async Task<(string Line, bool MayBeBooked)> Ask()
+        {
+            var ask = (await Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
+            return (ask.GetProperty("line").GetString()!, ask.TryGetProperty("mayBeBooked", out var may) && may.GetBoolean());
+        }
+
+        private object Form(Uri at)
         {
             var form = at.AbsolutePath.Contains("/dispatch/");
+            var codes = form || at.AbsolutePath.Contains("/booking/");
+            var list = Lists && at.AbsolutePath.EndsWith("/routes", StringComparison.Ordinal);
             return new
             {
-                ready = true, origin = 1, path = at.AbsolutePath, signIn = false, additionalBooking = false, listRead = false, departures = Array.Empty<string>(), matches = 0, more = false,
-                from = form ? "XEXA" : null, to = form ? "XEXB" : null, aircraft = form ? "X-EXMP" : null, aircraftOptions = 0, callsign = (string?)null, time = form ? "11:00" : null,
+                ready = true, origin = 1, path = at.AbsolutePath, signIn = false, additionalBooking = SignShown, changed = Switched, listRead = list, departures = list ? new[] { "XEXA" } : [], matches = list ? 1 : 0, more = false,
+                from = codes ? "XEXA" : null, to = codes ? "XEXB" : null, aircraft = form ? "X-EXMP" : null, aircraftOptions = 0, callsign = (string?)null, time = form ? "11:00" : null,
                 timeKind = form ? "time" : null, zones = form ? new[] { "UTC" } : [], network = form ? "Offline" : null, networkOffered = form, readyToDispatch = form, buttons = form ? 1 : 0,
-                messages = Array.Empty<string>(), robot = false, pageSizeOffered = false, pageMark = "", done = true, rows = Array.Empty<object>(),
+                messages = Array.Empty<string>(), robot = false, pageSizeOffered = false, pageMark = "", done = Does, rows = Array.Empty<object>(),
             };
         }
 
@@ -253,6 +269,163 @@ public sealed class AirlinePressHostTests
         var state = (await b.Host.State()).ToString();
         foreach (var said in b.Host.Log.Append(state).Concat(b.Host.Opener.Opened.Select(u => u.AbsoluteUri)).Concat(b.Pages.Windows.Select(w => w.Request.Start.AbsoluteUri)))
             Assert.DoesNotContain("778899", said);
+    }
+
+    // ---- The open press (A1) ----
+
+    private static BookingStep Looked => new(BookingAt.CantTell) { Looked = true };
+
+    /// <summary>A1-R1: the airline shows the first booking late, or never. However often "Try again" is pressed, wayPoint has pressed once.</summary>
+    [Fact]
+    public async Task Try_again_after_a_press_without_an_answer_only_looks()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        Assert.Equal((new BookingStep(BookingAt.CantTell), 1), (await b.Said(), b.AllPresses));
+        var pressed = (await b.Record())!;
+        for (var i = 0; i < 3; i++)
+        {
+            await b.Again();
+            await b.Looks(20);
+            Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
+            // Also where the pilot opens the form in that window.
+            b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+            await b.Looks(40);
+            Assert.Equal((pressed, 1), (await b.Record(), b.AllPresses));
+        }
+        Assert.Equal(4, b.Pages.Windows.Count);
+        Assert.All(b.Pages.Windows.Skip(1), w => Assert.Equal(["look"], w.Commands.Distinct()));
+        // The booking that shows late is found, and that alone ends it.
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/booking/778899"));
+        await b.Looks(4);
+        for (var i = 0; i < 200 && (await b.Record())?.Number is null; i++) await Task.Delay(20);
+        Assert.Equal(("778899", 1), ((await b.Record())!.Number, b.AllPresses));
+    }
+
+    /// <summary>A1-R2: a look that finds the site at another airline, a closed window and the limit say nothing of the press.</summary>
+    [Fact]
+    public async Task No_look_gives_the_press_back()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        var pressed = (await b.Record())!;
+        async Task Stands(BookingStep step)
+        {
+            Assert.Equal((step, pressed, true, 1), (await b.Said(), await b.Record(), (await b.Ask()).MayBeBooked, b.AllPresses));
+        }
+        b.Switched = true;
+        await b.Again();
+        await b.Looks(4);
+        await Stands(new(BookingAt.OtherAirline));
+        b.Switched = false;
+        await b.Again();
+        b.Pages.Window.Request.Hidden!();
+        await Stands(new(BookingAt.CantTell));
+        b.Pages.Limit = new(Core.Outside.OutsideWhy.Gap, Support.At(600), TimeSpan.FromMinutes(10), "Later.");
+        await b.Again();
+        await Stands(new(BookingAt.CantTell));
+        b.Pages.Limit = null;
+        await b.Again();
+        await b.Looks(20);
+        await Stands(Looked);
+    }
+
+    /// <summary>A1-R8: the page says that it did not click. The record goes back at that moment, and after a look there is exactly one press.</summary>
+    [Fact]
+    public async Task A_press_the_page_did_not_make_is_made_once_after_a_look()
+    {
+        await using var b = await Booking.Open();
+        (b.Lists, b.Does) = (true, false);
+        await b.Yes.GoOn();
+        Assert.Equal((BookingAt.NotPressed, null, 1), (await b.At(), (await b.Record())!.PressedAt, b.AllPresses));
+        Assert.False((await b.Ask()).MayBeBooked);
+        b.Does = true;
+        await b.Again();
+        await b.Looks(3);
+        Assert.Equal(["look"], b.Pages.Window.Commands.Distinct());
+        await b.Looks(12);
+        Assert.Contains("dispatch!", b.Pages.Window.Commands);
+        // The floor between two bookings holds for the second one too, and is no part of this.
+        b.Pages.Clock.Advance(TimeSpan.FromHours(1));
+        b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+        await b.Looks(30);
+        Assert.Equal((BookingAt.Pressed, 1), (await b.At(), b.Pages.Window.Commands.Count(c => c == "press!")));
+        await b.Looks(130);
+        await b.Again();
+        await b.Looks(40);
+        Assert.Equal((Looked, 2), (await b.Said(), b.AllPresses));
+    }
+
+    /// <summary>A1.9: only the job that pressed can say what became of it, so nothing takes its window until it has ended. A look has a window of its own.</summary>
+    [Fact]
+    public async Task A_look_waits_for_the_job_that_pressed_and_never_takes_over_its_window()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        // Allowed, and not handed to the page yet.
+        await ReadAgainTests.Refused(b.Host, "booking-busy");
+        await b.LookAt();
+        Assert.Equal((1, false), (b.Pages.Windows.Count, b.Window.Closed));
+        await b.Yes.GoOn();
+        await b.Looks(4);
+        Assert.Equal((1, BookingAt.Pressed), (b.AllPresses, await b.At()));
+        var (status, body) = await b.Host.Post($"/api/flights/{b.Id}/booking/retry");
+        Assert.Equal((HttpStatusCode.Conflict, "booking-busy"), (status, body.Code()));
+        var fronts = b.Window.Fronts;
+        await b.LookAt();
+        Assert.Equal((1, false, fronts + 1, BookingAt.Pressed), (b.Pages.Windows.Count, b.Window.Closed, b.Window.Fronts, await b.At()));
+        await b.Looks(130);
+        Assert.Equal(new BookingStep(BookingAt.CantTell), await b.Said());
+        await b.LookAt();
+        Assert.Equal((2, true, 1), (b.Pages.Windows.Count, b.Window.Closed, b.Pages.Window.Fronts));
+        await b.Looks(20);
+        Assert.Equal((Looked, 0, 1), (await b.Said(), b.Pages.Window.Hides, b.AllPresses));
+    }
+
+    /// <summary>A1.5: with "Book for me" off the look is made all the same; with the airline off the look ends and its site opens in the browser.</summary>
+    [Fact]
+    public async Task The_switches_leave_a_look_and_only_the_airline_ends_it()
+    {
+        await using var b = await Booking.Open();
+        b.Lists = true;
+        await b.Yes.GoOn();
+        await b.Looks(2);
+        await b.Host.Setup("airline/window", new { on = false });
+        Assert.True(b.Window.Closed);
+        await b.LookAt();
+        await b.Host.Command((_, _) => true);
+        var look = b.Pages.Window;
+        Assert.Equal((2, false), (b.Pages.Windows.Count, look.Closed));
+        await b.Looks(20);
+        Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
+        Assert.EndsWith("Press Look at vAMSYS in a few minutes: wayPoint only looks.", (await b.Ask()).Line);
+        await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
+        await b.Host.Command((_, _) => true);
+        Assert.True(look.Closed);
+        await b.LookAt();
+        Assert.Equal((2, 1), (b.Pages.Windows.Count, b.Host.Opener.Opened.Count));
+        Assert.EndsWith("Look in vAMSYS in your browser.", (await b.Ask()).Line);
+        Assert.NotNull((await b.Record())!.PressedAt);
+    }
+
+    /// <summary>Without wayPoint's own browser the site opens in the pilot's, and the words name what is there.</summary>
+    [Fact]
+    public async Task Without_a_runtime_an_open_press_is_looked_for_in_the_browser()
+    {
+        await using var b = await Booking.Open();
+        await b.Yes.GoOn();
+        await b.Looks(130);
+        b.Pages.Unavailable = true;
+        await b.Again();
+        await b.Host.Command((_, _) => true);
+        Assert.Equal((1, 1), (b.Host.Opener.Opened.Count, b.AllPresses));
+        var (line, may) = await b.Ask();
+        Assert.EndsWith("It does not press again. Look in vAMSYS in your browser.", line);
+        Assert.True(may);
     }
 
     // ---- The jumpseat ----

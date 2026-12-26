@@ -829,7 +829,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
     {
         var (result, address) = s.OpenPlanPage(id);
-        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow()))
+        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow(), show: true))
             _plans?.Opener.Open(address);
         return result;
     });

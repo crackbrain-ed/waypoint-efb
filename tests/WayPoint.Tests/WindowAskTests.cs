@@ -50,7 +50,10 @@ public sealed class WindowAskTests
     [InlineData(BookingAt.RobotCheck, "Do the security check")]
     [InlineData(BookingAt.ChooseAirline, "Choose the airline")]
     [InlineData(BookingAt.NoFlight, "Choose the flight")]
-    [InlineData(BookingAt.CantTell, "Look at vAMSYS")]
+    [InlineData(BookingAt.CantTell, null)]
+    [InlineData(BookingAt.OtherAirline, null, true)]
+    [InlineData(BookingAt.SignedOut, "Sign in to vAMSYS", true)]
+    [InlineData(BookingAt.Refused, "Look at vAMSYS", true)]
     [InlineData(BookingAt.Differs, "Look at the form")]
     [InlineData(BookingAt.SeveralAircraft, "Choose the aircraft")]
     [InlineData(BookingAt.NotPressed, null)]
@@ -59,7 +62,7 @@ public sealed class WindowAskTests
     [InlineData(BookingAt.NoPlanYet, null)]
     [InlineData(BookingAt.Closed, "Open vAMSYS again")]
     [InlineData(BookingAt.NoRuntime, null)]
-    public void The_booking_asks_button(BookingAt at, string? open) => Assert.Equal(open, Booking(at).Open);
+    public void The_booking_asks_button(BookingAt at, string? open, bool pressed = false) => Assert.Equal(open, Booking(at, pressed).Open);
 
     [Fact]
     public void The_words()
@@ -75,9 +78,9 @@ public sealed class WindowAskTests
         Assert.Equal("vAMSYS asks which airline. Press Choose the airline: wayPoint goes on by itself after that.", Booking(BookingAt.ChooseAirline).Line);
         Assert.Equal("Press Fill in SimBrief: wayPoint fills in its form with this flight.",
             Making(null).Line);
-        // The press of this flight was recorded and not made: another try is offered.
+        // The press of this flight was not made: another try is offered.
         Assert.Equal("vAMSYS is open at another airline than the one you picked this flight from, so wayPoint did not press. Press Look at vAMSYS, change the airline there, then press Try again.",
-            Booking(BookingAt.OtherAirline, true).Line);
+            Booking(BookingAt.OtherAirline).Line);
         Assert.Equal("vAMSYS's page is closed. Press Open vAMSYS again to go on.", Booking(BookingAt.Closed).Line);
         Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", Making(MakingAt.Closed).Line);
     }
@@ -98,7 +101,7 @@ public sealed class WindowAskTests
             if (works)
             {
                 Assert.Null(ask.Open);
-                Assert.EndsWith("Nothing to press.", ask.Line);
+                Assert.Contains("Nothing to press.", ask.Line);
             }
             else if (ask.Open is { } words) Assert.Contains(words, ask.Line);
         }
@@ -121,8 +124,8 @@ public sealed class WindowAskTests
     [Fact]
     public void After_the_press_the_button_only_looks()
     {
-        Assert.Equal("Look at vAMSYS", Booking(BookingAt.Differs, pressed: true).Open);
-        Assert.DoesNotContain("press Create Booking", Booking(BookingAt.Differs, pressed: true).Line);
+        Assert.Equal((null, true), (Booking(BookingAt.Differs, pressed: true).Open, Booking(BookingAt.Differs, pressed: true).CanRetry));
+        Assert.EndsWith("Press Try again: wayPoint only looks for the booking.", Booking(BookingAt.Differs, pressed: true).Line);
         Assert.True(Booking(BookingAt.NoPlanYet).Reads);
         Assert.False(Booking(BookingAt.Booked).Reads);
     }
@@ -132,7 +135,7 @@ public sealed class WindowAskTests
     {
         var ask = Booking(BookingAt.RobotCheck, pressed: true);
         Assert.True(ask.MayBeBooked);
-        Assert.EndsWith(" wayPoint's one press for this flight is used.", ask.Line);
+        Assert.EndsWith(": wayPoint looks for the booking after that.", ask.Line);
         Assert.False(Booking(BookingAt.RobotCheck).MayBeBooked);
     }
 }

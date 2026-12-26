@@ -4,13 +4,15 @@ using WayPoint.Core.Pages;
 
 namespace WayPoint.Core.Booking;
 
-/// <param name="Pressed">The one press of this flight is used already.</param>
+/// <param name="LookOnly">A press that may have booked is there: the job looks for its booking, and never acts or presses.</param>
 /// <param name="CheckFirst">A second try: look for a booking before anything is done.</param>
-public sealed record BookingJob(string FlightId, BookingSite Site, BookingValues Values, bool Pressed, IBookingJobTold Told,
+public sealed record BookingJob(string FlightId, BookingSite Site, BookingValues Values, bool LookOnly, IBookingJobTold Told,
     bool CheckFirst = false)
 {
     /// <summary>The pilot books: wayPoint only looks at the page they have open.</summary>
     public bool ByHand { get; init; }
+    /// <summary>The pilot asked to see the airline's page: the window is shown from the start, and stays while a look goes on.</summary>
+    public bool Show { get; init; }
     /// <summary>The window begins on the booking that is open, not on the list of flights.</summary>
     public bool OnBooking { get; init; }
     /// <summary>
@@ -44,6 +46,11 @@ public interface IBookingHandOver
     /// <summary>Nobody waits for the booking any more.</summary>
     void Stop();
     /// <summary>
+    /// Brings the window of the flight's own booking job to the front, while that still works or waits. False: there is none, or it has
+    /// ended and can tell nothing more of its press.
+    /// </summary>
+    bool Front(string flightId) => false;
+    /// <summary>
     /// Takes back a press that was asked for. True: it is certain never to be made, and the caller says why. False: there is none, or the page has it.
     /// </summary>
     bool TakeBack() => false;
@@ -70,7 +77,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         public readonly AirlinePaths Paths = source.Place!.Paths;
         public readonly Uri Start = start;
         public readonly BookingHand? Hand = job.ByHand ? new(source.Place!.Paths) : null;
-        public readonly BookingSteps Steps = new(source.Place!.Paths, job.Values, job.Pressed, today: today, checkFirst: job.CheckFirst, pilot: job.Pilot);
+        public readonly BookingSteps Steps = new(source.Place!.Paths, job.Values, job.LookOnly, today: today, checkFirst: job.CheckFirst, pilot: job.Pilot);
         public BookingStep Step => Hand?.Step ?? Steps.Step;
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
@@ -78,7 +85,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         public BookingStep? Told;
         /// <summary>The one press, from before the session is asked for it.</summary>
         public OnePress? Press;
-        public bool Shown = job.ByHand;
+        public bool Shown = job.ByHand || job.Show;
         public string? Page;
         public string? At;
         public SessionState? Session;
@@ -105,9 +112,13 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         lock (_gate)
         {
             // By the start address alone: page rules have no equality of their own.
-            if (_running is { } open && open.Job.FlightId == job.FlightId && open.Start == start && open.Job.ByHand == job.ByHand)
+            if (_running is { } open && open.Job.FlightId == job.FlightId && open.Start == start && open.Job.ByHand == job.ByHand
+                // A look never goes on in the window of the job that pressed, nor a booking in the window of a look.
+                && open.Job.LookOnly == job.LookOnly
+                // A look that has ended is made anew: its page is as old as its answer.
+                && !(job.LookOnly && open.Step.At == BookingAt.CantTell))
             {
-                open.Job = job;
+                open.Job = job with { Show = open.Job.Show };
                 // While wayPoint works there is nothing to look at.
                 if (open.Hand is not null || !open.Step.Works)
                 {
@@ -140,6 +151,17 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         }
         Tell(running);
         _ = Watch(running);
+    }
+
+    public bool Front(string flightId)
+    {
+        lock (_gate)
+        {
+            if (_running is not { Job: { LookOnly: false, ByHand: false } job } open || job.FlightId != flightId || open.Step is { Works: false, Waits: false }) return false;
+            open.Shown = true;
+            open.Window?.Front();
+            return true;
+        }
     }
 
     public void Stop()
@@ -307,7 +329,13 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             Refused();
             return;
         }
-        if (!Current(running)) return;
+        if (!Current(running))
+        {
+            // The window went right after the yes: nothing was handed to the page, and nothing will be.
+            form.Over();
+            NotMade();
+            return;
+        }
         // From here on the press is used, whatever comes of it.
         await running.Source.BookAsync(() => told.SwitchedOn, press.Values, press.Look, form, running.Stop.Token);
         switch (form.Over())
@@ -323,9 +351,16 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 break;
             // The plugin asked for no press, or too late: nothing was pressed, and that is certain.
             default:
-                Note(running, "no press was made");
-                running.Steps.PressMade(false, clock.GetUtcNow(), noPart: true);
+                NotMade();
                 break;
+        }
+
+        void NotMade()
+        {
+            Note(running, "no press was made");
+            running.Steps.PressMade(false, clock.GetUtcNow(), noPart: true);
+            // A job that is over tells no more steps, but this one alone knows that the press it was allowed is not made.
+            if (!Current(running)) told.Step(running.Steps.Step);
         }
 
         // The flight has said why, if there was something to say.
@@ -359,7 +394,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         {
             if (_running != running || step == running.Told) return;
             // Put away again once wayPoint goes on.
-            if (running is { Shown: true, Hand: null } && step.Works)
+            if (running is { Shown: true, Hand: null, Job.Show: false } && step.Works)
             {
                 running.Shown = false;
                 running.Window?.Hide();

@@ -10,27 +10,31 @@ namespace WayPoint.App;
 public sealed partial class SessionWorker
 {
     /// <summary>The flight being booked in the window, and the airline and its host it was started for.</summary>
-    private (string FlightId, string? Airline, string Host, bool ByHand)? _bookingJob;
+    private (string FlightId, string? Airline, string Host, bool ByHand, bool LookOnly)? _bookingJob;
     /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
     private (string FlightId, BookingValues Values, string Site)? _bookingYes;
 
     /// <summary>On the session's channel. False when the window is not to be used: the browser is, as before.</summary>
-    private bool Book(FlightSession session, string id, Uri fallback, DateTimeOffset now)
+    /// <param name="show">The pilot asked for the airline's page: a look is made in front of them.</param>
+    private bool Book(FlightSession session, string id, Uri fallback, DateTimeOffset now, bool show = false)
     {
         // An airline that wayPoint books at on no page is booked at in the pilot's browser.
         if (_plans is not { Booking: { } window } plans || session.Site.Books is null) return false;
         var told = new BookingTold(this, id, fallback);
         if (session.BookingJobFor(id, told) is not { } job) return false;
+        // Only the job that pressed can say what became of it: while it works or waits, nothing takes its window.
+        if (job.LookOnly && window.Front(id)) return true;
+        job = job with { Show = show && job.LookOnly };
         // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
-        if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
+        if (job is { ByHand: false, LookOnly: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
         _bookingYes = null;
-        _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand);
+        _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand, job.LookOnly);
         // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
         if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
         // An open window keeps what it said: another press on Open only brings it to the front.
         if (session.BookingStepOf(id) is null or { At: BookingAt.Closed or BookingAt.NoRuntime or BookingAt.CantTell or BookingAt.Limited })
-            session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
+            session.Booking(id, new(job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
         // One window per site: a reading of the lists, a check or a sign-in goes, and the step looks itself.
         StopReading();
         StopSignIn(job.Site.Airline);
@@ -59,7 +63,7 @@ public sealed partial class SessionWorker
         // With a booking open the window opens on it, not on the list of additional flights.
         var open = ReadsAirline && plans.Lists?.View.Open is not null;
         var told = new BookingTold(this, "", airline.Uri) { Site = site };
-        _bookingJob = ("", PilotsAirline, told.Site.Start.Host, true);
+        _bookingJob = ("", PilotsAirline, told.Site.Start.Host, true, false);
         window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true, OnBooking = open });
         return CommandResult.Ok;
     });
@@ -82,7 +86,7 @@ public sealed partial class SessionWorker
         plans.AirlineAirport?.Save(airline, airport);
     }
 
-    /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything.</summary>
+    /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything. With an open press it only looks.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => Command((s, now) =>
     {
         var result = Jumpseating ? CommandResult.Jumpseating : s.RetryBooking(id, now);
@@ -98,14 +102,15 @@ public sealed partial class SessionWorker
     private void BookingJobs()
     {
         if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
-        // Switched off: a press that went to the page is still read to its answer, and all else of the job ends.
-        var off = KeptOut(job.Airline) || (!job.ByHand && _session.BookingOut(job.FlightId));
+        // Switched off: a press that went to the page is still read to its answer, and all else of the job ends. A look goes with the
+        // airline alone: it books nothing, so no other switch is about it.
+        var off = KeptOut(job.Airline) || (!job.ByHand && !job.LookOnly && _session.BookingOut(job.FlightId));
         var back = off && _bookingYes is not null && window.TakeBack();
-        if (off && !back && _session.BookingSent(job.FlightId) && _session.BookingWanted(job.FlightId)
+        if (off && !back && !job.LookOnly && _session.BookingSent(job.FlightId) && _session.BookingWanted(job.FlightId)
             && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)) return;
         if (!off && (job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
             && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
-            && (job.ByHand || plans.Setup.Of(job.Airline).On(SettingUse.Book)))
+            && (job.ByHand || job.LookOnly || plans.Setup.Of(job.Airline).On(SettingUse.Book)))
         {
             // Allowed and not made yet, and it is not the flight's booking any more. A yes still to be asked for is judged when it is.
             if (_bookingYes is not { } yes || _session.BookingOff(yes.FlightId, yes.Values) is not { } why) return;
