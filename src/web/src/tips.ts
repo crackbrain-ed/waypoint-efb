@@ -1,4 +1,4 @@
-// The place lines, hints and tips and the settings of the notifications, word for word, apart from the example
+// The place lines and tips and the settings of the notifications, word for word, apart from the example
 // aircraft in "wayPoint needs you" (the guide names the frames' example, which sources never do). tips.test.ts checks them.
 
 import { OFF_NETWORK } from './oldNames.ts';
@@ -18,16 +18,6 @@ export const places: Record<PlaceId, { name: string; line: string }> = {
 export const flyLines: Record<FlightKind, string> = {
   airline: 'Choose how you fly, pick the flight, press Dispatch.', planned: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
 };
-
-/** One muted line on a step. Hidden while Show tips is off. */
-export const hints = {
-  routes: 'Press one to fill in From and To.',
-  to: 'Type the airport you fly to. Its name shows when wayPoint knows it.',
-  aircraft: 'Allowed on this flight. Your last one comes first.',
-  simAircraft: 'The liveries found in your sim.',
-  noflight: 'Pick a flight first. The aircraft allowed on it show here.',
-  busy: 'You can leave this screen. wayPoint keeps going and opens the flight when it is ready.',
-} as const;
 
 /** The "i" beside a control whose effect is not obvious. */
 export const tips = {

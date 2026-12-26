@@ -11,14 +11,14 @@ import {
   type Fields, type StartDraft,
 } from '../startFields.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
-import { flyLines, hints } from '../tips.ts';
+import { flyLines } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
 import { scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
 import { formatNumber } from '../wire/format.ts';
 import { calledFor, nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
-import { casesOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
+import { ASKS, casesOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
 import { plainly, siteOf } from './events.ts';
 import type { StageSentence } from './sentence.ts';
 
@@ -186,7 +186,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold): FormBox {
       note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`), ...marksOf(f.badgesOf(r)),
     };
   });
-  const again = { press: 'fly.lists.read', name: 'Read the flights again', text: [endedOf(f) ?? f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: f.waits.flights ? undefined : 'Read again' }, reading = f.at === 'reading', said = f.waits.flights ?? stateOf(f.at);
+  const again = { press: 'fly.lists.read', name: 'Read the flights again', text: [endedOf(f) ?? f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: f.waits.flights ? undefined : 'Read again' }, reading = f.at === 'reading', said = unreadOf(f);
   const ways = [...chips.map(([id, text]) => ({ id, text, on: id === lead?.[0], press: 'fly.events.first' })), ...(f.eventAirport ? [{ id: 'airport', text: `Only ${f.eventAirport}`, name: `To and from ${f.eventAirport}. Show all`, on: true, press: 'fly.lists.all' }] : [])];
   return {
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
@@ -213,6 +213,14 @@ const stateOf = (at: ListsAt): string => say(({ noAnswer: '{airline} did not ans
 function endedOf(f: FormFly): string | null {
   if (f.silent) return SILENT;
   return f.at === 'notInUse' ? f.off : ['noAnswer', 'noWindow', 'unreadable'].includes(f.at) ? stateOf(f.at) : f.at === 'limited' ? f.waits.flights ?? say('{airline} was not read again.') : null;
+}
+
+/** Why no flight is listed, while the list was not read. */
+function unreadOf(f: FormFly): string {
+  if (f.waits.flights) return f.waits.flights;
+  if (f.airlineOut || f.at === 'signedOut') return say('You are signed out of {airline}.');
+  const asks = ASKS[f.at];
+  return asks ? say(asks) : (f.silent || f.at === 'notInUse' ? endedOf(f) : null) ?? stateOf(f.at);
 }
 
 function craftBox({ s, fly: f }: FormTold): FormBox {
@@ -277,20 +285,19 @@ function fromBox({ s, fly: f, place }: FormTold): FormBox {
     ],
   };
 }
-const ROUTE = /^([A-Z]{4}) ([A-Z]{4})$/;
-export const routeIn = (id: string): { from: string; to: string } | null => { const m = ROUTE.exec(id); return m && { from: m[1], to: m[2] }; };
 function toBox({ s, fly: f, place, far }: FormTold): FormBox {
   const free = f.kind === 'free', base = { id: 'to', label: free ? 'To, may stay empty' : 'To', press: 'fly.pick.to', wire: 'pre.to', placeholder: free ? 'Anywhere' : 'Choose' } as const, value = f.to ? { id: f.to, text: f.to } : undefined;
   if (f.plan) return { ...base, value, options: [], disabled: true };
-  const flown = live.offerFlown(s) ?? [], here = flown.filter((r) => r.from === f.from), other = flown.filter((r) => r.from !== f.from), groups = here.length > 0 && other.length > 0;
+  const here = (live.offerFlown(s) ?? []).filter((r) => r.from === f.from);
   const marks = (r: FlownRoute) => marksOf(rowBadges(r.from, r.to, live.now(s), f.events, f.online, f.served));
   const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} nm`, hoursWords(blockMinutes)); };
   return {
-    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: tip(s, flown.length ? `Where you flew before, or any airport you type. ${hints.routes}` : 'Type the airport, by its code, name or city.'),
+    ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.',
+    // With nothing listed this is the reason, so it is no tip.
+    explain: here.length ? tip(s, `Where you flew before from ${f.from}, or any airport you type.`) : 'Type the airport, by its code, name or city.',
     options: [
       ...(free && f.to ? [{ id: '', text: 'Anywhere', second: 'no airport is set' }] : []),
-      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: place(r.to).find, group: groups ? `From ${f.from}` : undefined })),
-      ...other.map((r): FormOption => ({ id: `${r.from} ${r.to}`, text: `${r.from} to ${r.to}`, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: `${place(r.from).find} ${place(r.to).find}`, group: groups ? 'From other airports' : undefined })),
+      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: place(r.to).find })),
     ],
   };
 }

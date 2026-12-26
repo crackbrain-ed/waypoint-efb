@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { emptyDraft } from '../startFields.ts';
 import { loadSetup } from '../testing/snapshots.ts';
 import { planned } from '../testing/start.ts';
-import { neverByItself, routeIn } from './form.ts';
+import { neverByItself } from './form.ts';
 import { aroundForm, fromSetup } from './formLine.ts';
 
 const told = (now = '2026-06-10T09:50:00Z') => { const s = planned({}); s.now = now; if (s.values) Object.assign(s.values, { simTime: undefined }); return s; };
@@ -52,8 +52,4 @@ test('risk 2: before the first flight the network is Offline until it is chosen;
   // Chosen for one way, it is the choice for the other too.
   assert.deepEqual(nets({ nets: { planned: true } }, null), [true, true]);
   assert.deepEqual(nets({}, 'vamsysVatsim'), [undefined, undefined]);
-});
-
-test('a route flown before is told from an airport', () => {
-  assert.deepEqual([routeIn('XEXB XEXC'), routeIn('XEXB'), routeIn('')], [{ from: 'XEXB', to: 'XEXC' }, null, null]);
 });

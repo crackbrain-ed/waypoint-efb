@@ -18,7 +18,7 @@ export const before = {
   'pre.dep.options': { shows: 'As soon as possible, or with more time to prepare', reads: ['live.now'], shape: ['stage/form.ts', 'startFields.minutesFrom', 'startFields.inWords'], missing: 'never', pace: 'snap' },
   'pre.net': { shows: 'Network', reads: ['live.scenarios'], shape: ['viewModel.isOnline', 'viewModel.switchesOf'], missing: 'never', pace: 'press' },
   'pre.from': { shows: 'From', reads: ['live.offerFrom', 'live.offerNear', 'live.offerFlown'], shape: ['flyModel.simAirport', 'flyModel.airportSays'], missing: { says: 'Choose' }, pace: 'snap' },
-  'pre.to': { shows: 'To', reads: ['live.offerFlown'], page: 'the draft', shape: ['startFields.draftOf', 'flyModel.flownMatching'], missing: { says: 'Choose, or Anywhere for a free flight' }, pace: 'press' },
+  'pre.to': { shows: 'To', reads: ['live.offerFlown'], page: 'the draft', shape: ['startFields.draftOf', 'stage/form.ts'], missing: { says: 'Choose, or Anywhere for a free flight' }, pace: 'press' },
   'pre.call': { shows: 'Callsign', reads: ['live.offerCallsign'], page: 'the draft', shape: ['startFields.cleanCallsign', 'startFields.callsignOk'], missing: { says: 'Choose online, Not needed offline' }, pace: 'press' },
   'pre.prof': { shows: "The planner's profile of the aircraft", reads: ['profiles.listed', 'profiles.saved', 'profiles.remembered'], shape: ['useProfiles.useProfiles'], missing: { says: 'Default' }, pace: 'press' },
   'pre.set': { shows: 'What the airline has set: passengers, level, alternate', reads: ['lists.figures'], shape: ['stage/form.ts'], missing: 'hide', pace: 'press' },

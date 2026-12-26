@@ -39,7 +39,8 @@ export interface JumpseatStep { stop: 'book'; steps: SmallStep[]; work: boolean;
 const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', '').replace(/…$/, '.'));
 const caution = (text: string, second?: string): StageSentence => ({ tone: 'caution', icon: 'needs-you', text, ...(second && { second }) });
 const airlineOf = (f: FormFly): string => f.identity?.name ?? 'Your airline';
-const ASKS: Partial<Record<ListsAt, string>> = { chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
+/** What the airline's site asks before its flights can be read. */
+export const ASKS: Partial<Record<ListsAt, string>> = { chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 const icons: Partial<Record<string, string>> = { 'fly.airline.open': 'external', 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
 
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
