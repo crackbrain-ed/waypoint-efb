@@ -82,7 +82,7 @@ public sealed class DesktopRunTests : IDisposable
                 using var file = new StreamReader(new FileStream(Path.Combine(_folder.Path, "replay", "logs", "waypoint.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
                 return file.ReadToEnd();
             }
-            await DesktopRig.Until(() => Log().Contains("Notification (Tray): wayPoint | wayPoint is still at work, so it keeps running here. Exit from this icon."), "the sentence");
+            await DesktopRig.Until(() => Log().Contains("Notification (Tray): wayPoint | wayPoint is still at work, so it keeps running in the tray. Exit from its icon there."), "the sentence");
             await Send($"api/flights/{id}/cancel", new { });
             Assert.False(app.HasExited);
 

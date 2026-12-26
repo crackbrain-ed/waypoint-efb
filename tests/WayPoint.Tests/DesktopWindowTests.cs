@@ -139,7 +139,7 @@ public sealed class DesktopWindowTests : IDisposable
     [RuntimeFact]
     public async Task With_the_tray_off_a_close_ends_wayPoint_only_when_nothing_is_under_way()
     {
-        const string Works = "wayPoint is still at work, so it keeps running here. Exit from this icon.";
+        const string Works = "wayPoint is still at work, so it keeps running in the tray. Exit from its icon there.";
         await using var pages = await LocalPages.Start();
         var window = await _rig.Opened(pages.Origin);
         async Task Again()
@@ -183,7 +183,7 @@ public sealed class DesktopWindowTests : IDisposable
         // On again: as ever, and its own sentence once.
         _rig.ToTray = true;
         await _rig.PressClose(window);
-        Assert.Equal((1, "wayPoint keeps running here and goes on tracking. Open it or exit from this icon."), (_rig.Exits, _rig.Told[^1]));
+        Assert.Equal((1, "wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."), (_rig.Exits, _rig.Told[^1]));
     }
 
     [RuntimeFact]
@@ -237,7 +237,7 @@ public sealed class DesktopWindowTests : IDisposable
         // As another program closes it.
         DesktopRig.PostMessage(_rig.Handle(window), 0x0010, IntPtr.Zero, IntPtr.Zero);
         await DesktopRig.Until(() => !window.OnScreen, "hidden");
-        Assert.Equal(["wayPoint keeps running here and goes on tracking. Open it or exit from this icon."], _rig.Told);
+        Assert.Equal(["wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."], _rig.Told);
         _rig.On(window.Dispose);
 
         var second = await _rig.Opened(pages.Origin);

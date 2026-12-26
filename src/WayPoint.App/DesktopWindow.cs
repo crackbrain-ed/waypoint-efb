@@ -224,7 +224,7 @@ public sealed class DesktopWindow : IDisposable
             }
             if (_toldTray) return;
             _toldTray = true;
-            _tell("wayPoint keeps running here and goes on tracking. Open it or exit from this icon.");
+            _tell("wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there.");
             Save(form);
         };
         form.FormClosed += (_, _) => { if (form == _form) Release(Detach(), form); };
@@ -262,7 +262,7 @@ public sealed class DesktopWindow : IDisposable
         else if (!_toldWork)
         {
             _toldWork = true;
-            _tell("wayPoint is still at work, so it keeps running here. Exit from this icon.");
+            _tell("wayPoint is still at work, so it keeps running in the tray. Exit from its icon there.");
         }
     }
 
