@@ -20,6 +20,14 @@ test('a step says whether wayPoint does it, opens its rows by its name, and is s
   assert.equal(place.ownerDocument.getElementById(name.getAttribute('aria-controls')!)!.textContent, 'rows of Plan');
 });
 
+test('what stands under a shut step gives its place to the rows', () => {
+  const at = (open: boolean) => h(StepList, { ...words, steps: [step('Start', true, { open, shut: 'add one' }), step('File', false)] }), { place, again } = draw(at(false));
+  const told = () => [...place.querySelectorAll('li')].map((s) => [s.textContent!.includes('add one'), s.textContent!.includes('rows of')]);
+  assert.deepEqual(told(), [[true, false], [false, false]]);
+  again(at(true));
+  assert.deepEqual(told(), [[false, true], [false, false]]);
+});
+
 test('a link stands in place of the switch, and a device has a word and no switch', () => {
   let went = 0;
   const { place, find, again } = draw(h(StepList, { ...words, steps: [step('Connect', false, { link: { text: 'Plugins', press: 'go', onPress: () => went++ } })] }));

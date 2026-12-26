@@ -22,6 +22,8 @@ export interface StepsProps {
   onPress: (key: string, press: string, args: Record<string, unknown>, value?: string | number | boolean) => void;
   /** Under the list of the apps: add one, look again. */
   adds: ReactNode;
+  /** At the step of the apps while it is shut: add one. */
+  shut: ReactNode;
 }
 
 const texts = (all: readonly string[]) => all.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>);
@@ -62,7 +64,7 @@ export const Apps = ({ apps, held, open, onOpen, onApp, onMove, onPress }: AppsP
     })} />
 );
 
-export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress, adds }: StepsProps) {
+export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress, adds, shut }: StepsProps) {
   const rows = (all: readonly SettingRow[]) => <Rows rows={all} held={held} onPress={onPress} />;
   return (
     <>
@@ -71,7 +73,7 @@ export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress
           steps={flow.steps.map((s) => {
             const key = stepKey(s.id);
             return {
-              ...s, open: open.step === s.id, busy: held.busy.has(key), notes: notesOf(key, s.notes, held), link: s.link && linkOf(key, s.link, onPress),
+              ...s, open: open.step === s.id, busy: held.busy.has(key), notes: notesOf(key, s.notes, held), link: s.link && linkOf(key, s.link, onPress), shut: s.apps && shut,
               children: <div className="wl-page-flows__open" data-v="flows.options">{texts(s.id === 'start' ? [] : s.says)}{s.apps && <div data-v="flows.apps"><Apps apps={s.apps} held={held} open={open.app} onOpen={(id, to) => onOpen('app', id, to)} onApp={onApp} onMove={onMove} onPress={onPress} /></div>}{s.apps && adds}{s.id === 'start' && texts(s.says)}{rows(s.rows)}</div>,
             };
           })} />
