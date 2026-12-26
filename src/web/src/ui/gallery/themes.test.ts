@@ -86,15 +86,15 @@ const files: Files = Object.fromEntries(pageFiles('ui/gallery/').filter(([path])
 const pages = Object.keys(files).map((path) => /^ui\/gallery\/scenes\/(.+)\.tsx$/.exec(path)?.[1] ?? '').filter((name) => name && isPage(name));
 /** Samples the scenes of single parts stand on: a page scene takes nothing of them but what draws a sky, measures, or is held as said here. */
 const SAMPLES = /^ui\/gallery\/(?:recorded|flight|flown|weather|scenes\/[A-Z]\w*|scenes\/weather\/\w+)\.tsx?$/;
-const FROM_SAMPLES = ['Light', 'Sky', 'skyOf', 'eventsFree', 'footApart', 'said', 'check as shell', 'check as rows',
+const FROM_SAMPLES = ['Sky', 'skyOf', 'eventsFree', 'footApart', 'check as shell', 'check as rows',
   // The words and the points of the approaches: what is drawn of them is the page's, by approachScene.test.ts and debriefScene.test.ts.
   'LANES', 'APPROACH_WORDS'];
 /** What measures a scene, and draws nothing. */
 const TOOLS = /^ui\/gallery\/(?:page|line|look|readable|reached|apart|fadeStep|keptLimits|keptSizes|scene|over|plane|jobs|wide)\.tsx?$/;
 /** Values a page scene has of its own all the same. The head and the count beside it stand behind what the scene shows; the rest are measures. */
-const HEAD = ['callsign: WWW88WW', 'callsign: XAMPLE1', 'text: XEXA', 'text: XEXB', 'meta: Example flight, XTWN', 'clock: 10:24Z'];
+const HEAD = ['text: XEXA', 'text: XEXB', 'meta: Example flight, XTWN'];
 const OWN: Record<string, string[]> = {
-  around: [...HEAD, 'n: 2', 'text: 2'], look: HEAD, standing: HEAD,
+  around: [...HEAD, 'callsign: WWW88WW', 'clock: 10:24Z', 'n: 2', 'text: 2'], look: [...HEAD, 'callsign: XAMPLE1', 'clock: 10:24Z'], standing: [...HEAD, 'callsign: WWW88WW'],
   settings: ['PHONE: http://192.168.0.20:48800'],
   behind: ['MOST: 60', 'dark: 0.7', 'light: 0.8'], first: ['AT: 22', 'most: 20'],
   'carried-list': ['LEAD: [data-press="more.value"]:is([data-v="std.off"], [data-v="air.togo"])'],
@@ -139,7 +139,7 @@ test('risk 2: every scene of a page stands on data that a test holds to that pag
   for (const [scene, more] of [
     ['export default () => <Value wire="gs" label="Ground speed" figure="442" />;'], ['export default () => <Value {...cruise.values[0]} figure={442} />;'],
     ["export default () => <Value {...{ ...cruise.values[0], figure: '442' }} />;"], ["const now = '442';\nexport default () => <Value {...cruise.values[0]} figure={now} />;"],
-    ['export default () => <p>442 kt</p>;'], ['export default () => <p>Nobody says this.</p>;'], ["export default ({ view }: { view?: string }) => <p>{view === 'one' ? '442 kt' : cruise.title}</p>;"],
+    ['export default () => <Row label={cruise.title} state="Nobody says this" />;'], ['export default () => <p>442 kt</p>;'], ['export default () => <p>Nobody says this.</p>;'], ["export default ({ view }: { view?: string }) => <p>{view === 'one' ? '442 kt' : cruise.title}</p>;"],
     ["import { gs } from '../planted.ts';\nexport default () => <Value {...gs} />;", { 'ui/gallery/planted.ts': "export const gs = { label: 'Ground speed', figure: '442' };" }],
     ["import { flight } from '../recorded.ts';\nexport default () => <Value {...flight} />;"],
     ['export default () => <Value {...cruise.values[0]} figure={cruise.none ?? 0} />;'],

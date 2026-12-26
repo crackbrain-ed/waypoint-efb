@@ -6,7 +6,7 @@ import { bare, inventory } from './copy.ts';
 type Node = { type: string } & Record<string, unknown>;
 const isNode = (x: unknown): x is Node => typeof x === 'object' && x !== null && typeof (x as Node).type === 'string';
 /** How something is drawn or found, and not what it says. */
-const LAYOUT = /^(?:className|style|size|sizes|kept|rel|href|key|id|press|wire|icon|kind|state|tone|tabIndex|viewBox|width|height|[xy][12]?|wordsX|length|digits|pitch|grounded|seconds|heading|data-.*|aria-(?:labelledby|controls|hidden|pressed|expanded|live))$/;
+const LAYOUT = /^(?:className|style|size|sizes|kept|rel|href|key|id|press|wire|icon|kind|tone|tabIndex|viewBox|width|height|[xy][12]?|wordsX|length|digits|pitch|grounded|seconds|heading|data-.*|aria-(?:labelledby|controls|hidden|pressed|expanded|live))$/;
 const known = new Set(inventory().flatMap((c) => c.entries.map((e) => bare(e.says))));
 
 /** What a file has of its own, each as "name: value". A figure or a word is, unless it is a sentence of the copy inventory. The 0 a constant starts or falls back to is a count, and not one drawn. */
