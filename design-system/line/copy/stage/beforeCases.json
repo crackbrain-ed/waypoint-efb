@@ -36,6 +36,7 @@
   "The report for {callsign} was not seen as sent.",
   "The last report was not seen as sent.",
   { "says": "Look in {tracker} before you fly.", "reads": "Look in Pegasus before you fly." },
+  { "says": "Open {tracker}", "reads": "Open Pegasus" },
   "{callsign} is still connected.",
   { "says": "Disconnect it in {client}.", "reads": "Disconnect it in vPilot." }
 ]

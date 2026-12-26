@@ -463,7 +463,8 @@ export function formOf(told: FormTold): Form {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),
     },
     dispatch: needs || none || lead?.holds || (unknown && !waits) || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready, ...(lead?.press && !f.busy && { quiet: true as const }) },
-    way: lead?.holds || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null,
+    // Which app is off is said once the reminder is answered. Until then a way to it would stand there with no word about it.
+    way: lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? { press: 'fly.ownRoute', text: say('Fly it with {planner}') } : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null,
     more: leads && turn!.window && !f.busy ? [window] : lead && !f.busy ? lead.links : [],
     set: alone ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,

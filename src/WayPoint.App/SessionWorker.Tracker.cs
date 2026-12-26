@@ -204,12 +204,15 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>
-    /// Brings the tracker's window forward, or starts it. Only for the flight held; a flight that is not held changes nothing.
+    /// Brings the tracker's window forward, or starts it. Only for the flight held and the one of the reminder, each with its own tracker;
+    /// any other flight changes nothing. Nothing is pressed in it.
     /// </summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> OpenTrackerAsync(string id)
     {
-        var (held, tracker, called) = await Command((s, _) => (s.HoldsFlight(id), s.TrackerId, s.TrackerName));
-        if (!held) return await Command((_, _) => CommandResult.NoFlight);
+        if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
+        // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between.
+        var ((known, tracker, called), held) = await Command((s, _) => (s.TrackerToOpen(id), s.HoldsFlight(id)));
+        if (!known) return await Command((_, _) => CommandResult.NoFlight);
         if (_plans?.Front is not { } front || tracker is null) return await Command((_, _) => CommandResult.ToolNotFound);
         FrontResult result;
         try { result = await front.BringAsync(tracker, _stop.Token); }
@@ -220,8 +223,8 @@ public sealed partial class SessionWorker
             result = FrontResult.Failed;
         }
         if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
-        // A cancel committed during the action answers as no flight, not as a success.
-        return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        // A cancel committed during the action answers as no flight, not as a success. A reminder answered meanwhile is no fault.
+        return await Command((s, _) => held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
         {
             FrontResult.NotFound => CommandResult.ToolNotFound,
             FrontResult.Failed => CommandResult.ToolNotStarted,

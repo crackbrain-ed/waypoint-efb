@@ -26,7 +26,7 @@ export const before = {
   'pre.ideas': { shows: 'Three airports to go to from here', reads: ['lists.flights', 'live.offerFlown'], shape: ['pages/fly/Before.tsx'], missing: 'hide', pace: 'press' },
   'pre.case.signedOut': { shows: "Signed out of the airline's site", reads: ['live.sessions', 'lists.at'], shape: ['reading.readingWords'], missing: 'never', pace: 'press' },
   'pre.case.blocked': { shows: "The airline's site asks something before its flights can be read", reads: ['lists.at'], shape: ['flyModel.airlineSays'], missing: 'never', pace: 'press' },
-  'pre.case.unsent': { shows: "A flight's report was not seen as sent", reads: ['live.unsentReport', 'live.unsentReportFlight'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
+  'pre.case.unsent': { shows: "A flight's report was not seen as sent", reads: ['live.unsentReport', 'live.unsentReportFlight', 'live.unsentReportTracker'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.case.otherplan': { shows: "The planner's latest plan is for another route", reads: ['live.offerPlan', 'live.offerPlanLook'], shape: ['flyModel.planMeta', 'flyModel.planElsewhere'], missing: 'never', pace: 'press' },
   'pre.case.unsure': { shows: "Can't tell if the booking was made", reads: ['live.asks', 'live.askWindow'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.case.jump': { shows: 'The airline has the pilot at another airport than the aircraft', reads: ['live.airlineAirport', 'live.offerFrom', 'live.jumpseat', 'live.jumpseatAt'], shape: ['jumpseat.jumpseatSays', 'jumpseat.hereRow'], missing: 'never', pace: 'press' },

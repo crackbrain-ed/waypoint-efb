@@ -4,9 +4,9 @@ import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
 import type { ListsAt, Snapshot } from '../state.ts';
-import { withRole } from '../tools.ts';
+import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
-import { say } from '../wire/names.ts';
+import { calledOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
 import type { FormFly, FormLink } from './form.ts';
@@ -138,14 +138,16 @@ function ofByHand(s: Snapshot, f: FormFly): BeforeCase | null {
   };
 }
 
-/** What is left of the last flight. It stands whatever is chosen for the next one. */
+/** What is left of the last flight. While its report was not seen as sent, looking in its tracker is the button and Dispatch the quiet one beside it. It stands whatever is chosen for the next one. */
 function ofLast(s: Snapshot): BeforeCase[] {
-  const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s);
+  const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s), tracker = live.unsentReportTracker(s);
+  // The tracker of that flight, which may be another one than today's.
+  const its = (text: string) => (tracker && knownTool(tracker) && roleOf(tracker) === 'tracker' ? text.replace('{tracker}', () => calledOf(tracker)) : say(text));
   if (unsent != null) {
     out.push({
-      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', say('Look in {tracker} before you fly.')),
-      // Dispatch is the button. This one puts the reminder away, so it is the quieter of the two.
-      press: null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }] : [],
+      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', its('Look in {tracker} before you fly.')),
+      // Without a tracker that can be opened Dispatch is the button. "It's sent" puts the reminder away, so it is the quietest.
+      press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }] : [],
     });
   }
   if (still) out.push({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });
