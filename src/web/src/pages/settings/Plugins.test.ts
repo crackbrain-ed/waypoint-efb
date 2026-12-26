@@ -1,4 +1,4 @@
-// Plugins on the Settings page of the new look: what the rows say, what a switch does, and where a press leads. The page is whole; the core is the test's.
+// Plugins on the Settings page: what the rows say, what a switch does, and where a press leads. The page is whole; the core is the test's.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';

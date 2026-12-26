@@ -1,35 +1,23 @@
 // What the responsive check measures in the page. The function runs in the page, so it uses nothing from outside it.
-/** What the rules read by its class names, on the pages of today and on the new ones. */
+/** What the rules read by its class names. */
 export const NAMES = {
-  today: {
-    // Sideways scrollers the design draws on purpose: the profile strip, the wallpaper thumbnails, the tabs of the logbook and of Settings on a phone.
-    sideways: '.wp-profile, .wp-wall__thumbs, .wp-chart__scroll, .ix-tabs, .wp-settings__nav',
-    boxes: '.wp-card, .wp-sheet, .wp-dialog, .wp-panel, .wp-app__main, [role="dialog"], dialog[open]',
-    // Each lies over what is under it: the strip with Dispatch stands solid over what scrolls, and an open menu over the steps.
-    over: ['.fx-strip', '.ol-step__ask .wp-menu, .ol-ask .wp-menu'],
-    // A switch keeps its small track and a tick its small box; the ::before is the finger's target.
-    reach: ['.wp-switch, .wp-checkbox', '::before'],
-    ticks: '.ol-open__ticks', leg: '.ol-open',
-  },
-  line: {
-    // The tabs of the Logbook.
-    sideways: '.wl-tabs',
-    boxes: 'main, .wl-app-shell, .wl-app-shell__head, .wl-app-shell__top, .wl-app-shell__foot, .wl-app-shell__below, .wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-row-group, .wl-row, .wl-select-box__list, .wl-more-list, .wl-lock-card, [role="dialog"]',
-    // The buttons of a dialog stand solid over what scrolls under them; a list, a sheet and a dialog over the page.
-    over: ['.wl-popover', '.wl-bottom-sheet', '.wl-dialog', '.wl-dialog__actions'],
-    // Words for a screen reader alone, which nobody sees.
-    unread: '.wl-said',
-    // The clouds, the rain and the city: drawings without a press, which go on past the edge and are cut off there, as the line itself does. Its words do not.
-    drawings: '.wl-conditions, .wl-city-backdrop',
-    // Two stops of the line can be closer than a finger is wide: then one button makes room above the line, each keeps a third of its 44 by 44 px for itself,
-    // and the list each of them opens has a full press for the others. The list of the small steps under them lies under the stops, and keeps 44 by 44 px.
-    stops: '.wl-line__press', steps: '.wl-steps-under__all',
-    // Whose event it is, in the foot: it gives way whole to the event's name, and the page of the events says it.
-    gives: '.wl-event-line__word',
-    // A small choice beside a name, and a row of a list that is a press; the ::after is the finger's target.
-    reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press', '::after'],
-    line: '.wl-app-shell__line .wl-line',
-  },
+  // The tabs of the Logbook.
+  sideways: '.wl-tabs',
+  boxes: 'main, .wl-app-shell, .wl-app-shell__head, .wl-app-shell__top, .wl-app-shell__foot, .wl-app-shell__below, .wl-popover, .wl-bottom-sheet, .wl-dialog, .wl-row-group, .wl-row, .wl-select-box__list, .wl-more-list, .wl-lock-card, [role="dialog"]',
+  // The buttons of a dialog stand solid over what scrolls under them; a list, a sheet and a dialog over the page.
+  over: ['.wl-popover', '.wl-bottom-sheet', '.wl-dialog', '.wl-dialog__actions'],
+  // Words for a screen reader alone, which nobody sees.
+  unread: '.wl-said',
+  // The clouds, the rain and the city: drawings without a press, which go on past the edge and are cut off there, as the line itself does. Its words do not.
+  drawings: '.wl-conditions, .wl-city-backdrop',
+  // Two stops of the line can be closer than a finger is wide: then one button makes room above the line, each keeps a third of its 44 by 44 px for itself,
+  // and the list each of them opens has a full press for the others. The list of the small steps under them lies under the stops, and keeps 44 by 44 px.
+  stops: '.wl-line__press', steps: '.wl-steps-under__all',
+  // Whose event it is, in the foot: it gives way whole to the event's name, and the page of the events says it.
+  gives: '.wl-event-line__word',
+  // A small choice beside a name, and a row of a list that is a press; the ::after is the finger's target.
+  reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press', '::after'],
+  line: '.wl-app-shell__line .wl-line',
 };
 /** Measures the page as it is drawn now. */
 export function measure(phoneWidth, names) {
@@ -156,15 +144,11 @@ export function measure(phoneWidth, names) {
       if (el.tagName === 'BUTTON' && getComputedStyle(el).display.startsWith('inline')
         && [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
       if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest('label')) return;
-      // A dot on the events map whose airport has its own button in the list beside it is a second way to the same.
-      if (el.matches('.wp-events__spot') && [...document.querySelectorAll('.wp-event-airport')]
-        .some((b) => b.firstChild.textContent === el.querySelector('.wp-map__code').textContent)) return;
       if (el.matches(names.reach[0]) && parseFloat(getComputedStyle(el, names.reach[1]).height) >= 43.5) return;
       if (r.height < 43.5) out.push(`${label(el)} is ${Math.round(r.height)} px high, under 44 on a phone`);
     });
   }
-  // The minute ticks to off blocks (1.0.12): drawn at every width, and no words or values over them. They sit in a line
-  // hidden from screen readers, so `shown` does not see them; only what is drawn counts here.
+  // Drawn, also where a screen reader is told nothing of it, which `shown` leaves out.
   const drawn = (el) => {
     for (let e = el; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
@@ -172,23 +156,7 @@ export function measure(phoneWidth, names) {
     }
     return true;
   };
-  for (const ticks of names.ticks ? scope.querySelectorAll(names.ticks) : []) {
-    const t = ticks.getBoundingClientRect();
-    if (!drawn(ticks) || t.width < 2) { out.push('the minute ticks are not drawn'); continue; }
-    const leg = ticks.closest(names.leg) ?? scope;
-    const words = document.createTreeWalker(leg, NodeFilter.SHOW_TEXT);
-    for (let n = words.nextNode(); n; n = words.nextNode()) {
-      if (!n.textContent.trim() || !n.parentElement || !drawn(n.parentElement) || n.parentElement.closest('svg')) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      for (const r of range.getClientRects()) {
-        const x = Math.min(r.right, t.right) - Math.max(r.left, t.left);
-        const y = Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top);
-        if (x > 0.5 && y > 0.5) { out.push(`the minute ticks run over "${n.textContent.trim().slice(0, 32)}"`); break; }
-      }
-    }
-  }
-  // The new pages have no minute ticks. What they have in that place is the line of the flight: drawn at every width, and none of its words over another
+  // The line of the flight: drawn at every width, and none of its words over another
   // one, or over the words above and below the line.
   for (const line of names.line ? document.querySelectorAll(names.line) : []) {
     const at = line.getBoundingClientRect();
@@ -215,8 +183,8 @@ export function measure(phoneWidth, names) {
 /**
  * The page measured, with what floats over a page that scrolls: a control that comes clear of it at the end of the page is not covered. `main` is what scrolls.
  */
-export async function measured(page, phoneWidth, look, main) {
-  const now = () => page.evaluate(`(${measure})(${phoneWidth}, ${JSON.stringify(NAMES[look])})`), found = await now(), over = (p) => p.includes(' overlaps ');
+export async function measured(page, phoneWidth, main) {
+  const now = () => page.evaluate(`(${measure})(${phoneWidth}, ${JSON.stringify(NAMES)})`), found = await now(), over = (p) => p.includes(' overlaps ');
   if (!found.some(over)) return found;
   const at = await page.evaluate(`(() => { const m = document.querySelector('${main}'), was = m.scrollTop; m.scrollTop = m.scrollHeight; return was; })()`), end = await now();
   await page.evaluate(`document.querySelector('${main}').scrollTop = ${at}`);

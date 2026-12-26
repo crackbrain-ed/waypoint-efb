@@ -1,4 +1,4 @@
-// Accounts on the Settings page of the new look: what is saved, what comes back, and what a device may do. The page is whole; the core is the test's.
+// Accounts on the Settings page: what is saved, what comes back, and what a device may do. The page is whole; the core is the test's.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { SITE } from '../../oldNames.ts';

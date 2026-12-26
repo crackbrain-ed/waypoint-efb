@@ -1,6 +1,6 @@
 # The component library
 
-The parts the new pages are built from. A component gets everything by props and knows nothing of the app: no snapshot, no request, no address, no storage. It imports React, other files of `ui/` and `design-system/line/`; `boundary.test.ts` holds that. The looks are the styles in `design-system/line/components`: a component writes their classes and adds nothing to them.
+The parts the pages are built from. A component gets everything by props and knows nothing of the app: no snapshot, no request, no address, no storage. It imports React, other files of `ui/` and `design-system/line/`; `boundary.test.ts` holds that. The looks are the styles in `design-system/line/components`: a component writes their classes and adds nothing to them.
 
 ## Adding a component
 

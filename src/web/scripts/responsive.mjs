@@ -56,7 +56,7 @@ const { page, stop } = await startEdge();
 let failed = 0;
 try {
   const { places, wrongs = [], again = async () => {}, one } = await linePlaces(page, program, { only });
-  const all = async (dispatch) => [...await measured(page, phone, 'line', 'main'), ...await page.evaluate(`(${doneTwice})(document)`), ...dispatch ? await page.evaluate(dispatchSeen) : []];
+  const all = async (dispatch) => [...await measured(page, phone, 'main'), ...await page.evaluate(`(${doneTwice})(document)`), ...dispatch ? await page.evaluate(dispatchSeen) : []];
   for (const [name, reach] of places) {
     await page.size(1280, 800, false);
     if (opt('scheme')) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: opt('scheme') }] });
@@ -67,7 +67,7 @@ try {
       await page.until(settled, `the page at ${w}`);
       await again();
       const problems = [...await all(w <= 900 && onFly.test(name)), ...wrongs.splice(0)];
-      if (w <= phone) problems.push(...(await crowded(page, () => measured(page, phone, 'line', 'main'))).problems);
+      if (w <= phone) problems.push(...(await crowded(page, () => measured(page, phone, 'main'))).problems);
       if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
       if (problems.length) {
         failed++;

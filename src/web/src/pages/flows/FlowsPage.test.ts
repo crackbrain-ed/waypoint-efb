@@ -1,4 +1,4 @@
-// The Flows page of the new look, with the numbered risks of task F1. The second half goes through what flows, yourApps, startOrder and
+// The Flows page, with the numbered risks of task F1. The second half goes through what flows, yourApps, startOrder and
 // appRows hold for today's page, press by press.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

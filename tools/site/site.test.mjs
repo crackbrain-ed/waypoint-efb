@@ -177,7 +177,8 @@ const STOP = "wrongs.push(...saidWrong(await page.evaluate('document.body.innerT
 const stops = (text) => text.includes(STOP) && text.indexOf(STOP) < text.indexOf(END) && text.indexOf(END) < text.indexOf(WRITE) && text.split(WRITE).length === 2;
 test('the script takes them from the example flight, and stops at a name in the greeting or a path of the PC', () => {
   assert.match(script, /callMe: null/);
-  assert.match(read('src/web/scripts/views.mjs'), /'--sim', 'fake', '--fixture', join\(root, 'tests', 'fixtures', 'example-flight\.jsonl'\)/);
+  assert.match(read('src/web/scripts/views.mjs'), /fixture: flight = join\(root, 'tests', 'fixtures', 'example-flight\.jsonl'\)[\s\S]*'--sim', 'fake', '--fixture', flight,/);
+  assert.doesNotMatch(/startProgram\(\{[^)]*/.exec(script)[0], /fixture/);
   assert.ok(stops(script));
   for (const line of [STOP, END]) assert.ok(!stops(plant(script, line, '')), `${line} is not missed`);
   for (const name of ['Jan', 'Jan Smith', 'Captain', "Jan-Piet van 't Example", 'Łukasz']) assert.deepEqual(saidWrong(`Fly\nHi ${name}, where do you want to go today?\nDispatch`), ['a name in the greeting'], name);

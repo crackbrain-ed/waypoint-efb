@@ -1,4 +1,4 @@
-// The page of a flight in the new look: what the stage gives is drawn, an old reading with its age.
+// The page of a flight: what the stage gives is drawn, an old reading with its age.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot, Value } from '../../state.ts';

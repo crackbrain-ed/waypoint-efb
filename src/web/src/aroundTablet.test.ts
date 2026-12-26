@@ -1,4 +1,4 @@
-// The new look in the tablet's version: every press that opens a window asks first, in one dialog, and says how it went.
+// The page in the tablet's version: every press that opens a window asks first, in one dialog, and says how it went.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 

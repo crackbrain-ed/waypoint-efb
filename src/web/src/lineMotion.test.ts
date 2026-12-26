@@ -1,4 +1,4 @@
-// Less movement in the new look on the PC: Windows' own setting and the one of wayPoint both put the page in still mode,
+// Less movement on the PC: Windows' own setting and the one of wayPoint both put the page in still mode,
 // where the parts of src/ui stand still by their styles.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';

@@ -4,8 +4,6 @@ import { pageViews } from '../src/testing/pageViews.ts';
 import { doAll, guard, hasRead, openHeld } from './held.mjs';
 import { sleep } from './edge.mjs';
 
-/** Something of the page is drawn: a page, the lock, or that nothing answers. */
-export const DRAWN = `!!document.querySelector('.wl-app-shell main, .wl-lock-card, .wl-page-first, .wl-sentence')`;
 /** What lies over a page. */
 export const OVER = '.wl-popover, .wl-bottom-sheet, .wl-dialog';
 
@@ -47,7 +45,7 @@ export function namesOf(only, tablet = false) {
 }
 
 /**
- * The places of the new pages, as [name, how to get there]; the page goes to the tablet's version where `page.url` is one, and is a device there.
+ * The places of the page, as [name, how to get there]; the page goes to the tablet's version where `page.url` is one, and is a device there.
  * `wrongs` holds what no page may do, since it was last emptied. `leaves`: a link
  * leads where it leads, for a run that looks at that. `through`: the addresses the program itself answers. `device`: the page is told that it is on a phone.
  */

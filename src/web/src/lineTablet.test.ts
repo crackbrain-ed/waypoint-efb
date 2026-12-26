@@ -1,4 +1,4 @@
-// The new look in the tablet's version: it stands still, and nothing opens on the PC before the page has asked.
+// The page in the tablet's version: it stands still, and nothing opens on the PC before the page has asked.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { load } from './testing/snapshots.ts';

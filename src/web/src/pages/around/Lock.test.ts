@@ -1,4 +1,4 @@
-// The lock of the new look: nothing of the flight under it, the PIN goes to the core alone, and what it says to a try.
+// The lock: nothing of the flight under it, the PIN goes to the core alone, and what it says to a try.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';

@@ -1,4 +1,4 @@
-// Every page of the new look is held against the real program (npm run test:line): this names the one that is not, and holds what the run may do.
+// Every page is held against the real program (npm run test:line): this names the one that is not, and holds what the run may do.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';

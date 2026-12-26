@@ -31,8 +31,8 @@ test('risk 7: only the exact words hold the page still, once', () => {
 test('risk 7: there is one look: no address, link, press, script or class asks for the one before', () => {
   const root = fileURLToPath(new URL('../../..', import.meta.url));
   const files = ['src', 'tablet'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true, withFileTypes: true }))
-    .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|gallery-shots|scripts|testing|tablet|WayPoint\.\w+)([\\/]|$)/.test(f.parentPath) && /\.(tsx?|m?js|html|cs|css|json)$/.test(f.name) && !/\.test\.m?[jt]s$/.test(f.name)).map((f) => join(f.parentPath, f.name));
-  assert.ok(files.length > 500, `${files.length} files`);
+    .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|gallery-shots|WayPoint\.Core)([\\/]|$)/.test(f.parentPath) && /\.(tsx?|m?js|html|cs|css|json)$/.test(f.name) && !/\.test\.m?[jt]s$/.test(f.name)).map((f) => join(f.parentPath, f.name));
+  assert.ok(files.length > 800 && files.some((f) => /[\\/]scripts[\\/]tabletFinger\.mjs$/.test(f)), `${files.length} files`);
   const leads = (text: string) => /\?look=|&look=|\blookFrom\b|--look\b|(?<![\w-])\.(?:wp|fx|ol|ix)-[a-z]|className="(?:wp|fx|ol|ix)-/.test(text);
   assert.deepEqual(files.filter((f) => leads(readFileSync(f, 'utf8'))).map((f) => f.slice(root.length).replaceAll('\\', '/')).sort(), []);
   for (const planted of ['<a href="/?look=old">', "page.find('.wp-app')", '<p className="ix-note">', 'args --look today']) assert.ok(leads(planted), planted);

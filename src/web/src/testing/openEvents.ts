@@ -25,6 +25,4 @@ export async function openEvents(one: EventsCase, { opened = true, ...more }: Mo
   if (opened) for (const [id, text] of one.press ?? []) await press(id, text);
   return { ...line, of, press, main: () => page.text('.wl-app-shell__page'), posts: () => line.sent.map((x) => x.url), end: () => { line.end(); window.history.replaceState(null, '', '/'); } };
 }
-export type Opened = Awaited<ReturnType<typeof openEvents>> & { page: Page };
-/** A press by hand on a drawing: down and up at the same spot. */
 export const wait = (ms: number) => act(async () => { await new Promise((ok) => setTimeout(ok, ms)); });
