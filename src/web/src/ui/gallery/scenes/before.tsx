@@ -112,10 +112,10 @@ export default function Scene({ view = 'first' }: { view?: string }) {
             {beside && atc}
           </>,
           line: <Line model={line} label={label} list={list} drawing={AIRLINER} activity={activity} steps={small} />, tight: !!small,
-          below: (recent.says || recent.rows.length > 0) && (
+          [recent.says && !small && !phone ? 'free' : 'below']: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
-              {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
+              {recent.says ? <p className="wl-page-before__line" data-align="note">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
             </section>
           ),
           ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" event={{ from: eventAt('from'), to: eventAt('to') }} of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),

@@ -184,6 +184,18 @@ export function alignment(steps) {
     }
   }
   function onColumn(e, end, line, does) { const by = end(e) - line; if (Math.abs(by) > 2.1) wrong.push(`${name(e)} ${does} ${off(by)} px off the edge of its column`); }
+  // Every press has the room of a finger, 44 px, and a button on a phone is 48 high. What reaches over its words, as at a small choice, counts.
+  for (const e of document.querySelectorAll('.wl-app-shell__main :is(button, a[href], [role="radio"])')) {
+    if (!shown(e) || !box(e).width || e.closest('.wl-app-shell__below')) continue;
+    const over = getComputedStyle(e, '::after'), more = over.position === 'absolute' && over.content !== 'none', tall = Math.max(box(e).height, more ? parseFloat(over.height) || 0 : 0), broad = Math.max(box(e).width, more ? parseFloat(over.width) || 0 : 0);
+    const least = phone && e.matches('.wl-button') ? 48 : 44;
+    if (Math.min(broad, tall) < 43.4 || tall < least - 0.6) wrong.push(`the press "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" is ${off(broad)} by ${off(tall)} px, and has to be ${least} high`);
+  }
+  // The flight's line and the main button are in the first screen. A flight that is over is a page that scrolls.
+  const stage = document.querySelector('.wl-app-shell__stage');
+  if (stage && stage.scrollTop === 0 && !stage.matches('[data-below]:not([data-before])')) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
+    if (e && shown(e) && (box(e).bottom > box(stage).bottom || box(e).top < 0)) wrong.push(`${what} is off the first screen by ${off(box(e).bottom - box(stage).bottom)} px`);
+  }
 
   // A part that is meant to stand on a line carries its mark.
   for (const [what, inside] of [['.wl-header', ''], ['.wl-header__end', ''], ['.wl-sentence', ''], ['.wl-greeting', ''], ['.wl-lead-value', ' [data-align]'], ['.wl-app-shell__boxes', ''], ['.wl-set-by', ''], ['.wl-page-before__line', ''], ['.wl-select-box__label', '']]) {
