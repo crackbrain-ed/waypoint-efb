@@ -9,7 +9,7 @@
       { "file": "src/lineRules.test.ts", "test": "the colour check fails on a caution too faint to read, on two states that look alike, and on violet" }
     ] },
     { "id": "HV3", "rule": "A caution and a failure stand out more than what is plain, and lie over the drawing.", "by": [
-      { "file": "src/ui/base/Sentence.test.ts", "test": "risk 2: a caution and a failure are larger and stand out no less than on today's banner, on a PC and on a phone" },
+      { "file": "src/ui/base/Sentence.test.ts", "test": "risk 2: a caution and a failure are larger and stand out no less than on the banner of wayPoint 1.0.13, on a PC and on a phone" },
       { "file": "src/pages/fly/FlyPage.test.ts", "test": "risk 2: a caution lies over the wind arrows and the marks of the line" }
     ] },
     { "id": "HV4", "rule": "Of several things to say the most urgent is said, and none of them loses its press.", "by": [

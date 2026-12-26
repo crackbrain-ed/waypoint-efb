@@ -173,10 +173,12 @@ window.behind = {
   },
   /** The page has the fade it should have: one of this size, or none where every word can be read on all of the picture. */
   settled: () => { const canvas = fade(); return given?.limits ? canvas !== null && canvas.width === Math.ceil(innerWidth / CELL) && canvas.height === Math.ceil(innerHeight / CELL) : true; },
+  /** What comes in once has come. A part of the line that is new fades in, and does so anew after the pale parts were looked at. */
+  rests: () => !document.getAnimations().some((one) => one.playState === 'running' && Number.isFinite(one.effect?.getComputedTiming().endTime)),
   turned: () => turned.splice(0), words: () => groundsOf(), step: () => [stepsOf(), MOST_FADE_STEP],
 };
 declare global {
   interface Window {
-    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; parts: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; pale: (what: Parameters<typeof draw>[0], was: boolean) => ReturnType<typeof places>; turned: () => string[]; settled: () => boolean; moves: () => number };
+    behind: { accents: readonly (typeof accents)[number][]; pages: string[]; parts: string[]; shipped: [string, string][]; show: (page: string, src: string, theme: 'dark' | 'light', accent?: (typeof accents)[number]) => Promise<{ longest: number }>; words: typeof groundsOf; rests: () => boolean; step: () => number[]; changes: () => Promise<string[]>; cost: typeof cost; kept: typeof kept; further: () => boolean; pale: (what: Parameters<typeof draw>[0], was: boolean) => ReturnType<typeof places>; turned: () => string[]; settled: () => boolean; moves: () => number };
   }
 }

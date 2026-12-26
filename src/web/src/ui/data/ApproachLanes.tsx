@@ -98,7 +98,8 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
         <text className="wl-approach-lanes__name" x="0" y={top - HEAD + 16}>{lane.name}</text>
         {lane.note && <text className="wl-chart__word" x="0" y={top - 7}>{lane.note}</text>}
         <Band box={at} scale={lane.scale} from={lane.zone.from} to={lane.zone.to} />
-        {gates.map((g) => <path className="wl-approach-lanes__gate" d={`M${x(gateNm(g.feet))} ${top}V${top + plot}`} key={g.feet} />)}
+        {/* On whole pixels: between two of them so thin a line has half its colour. */}
+        {gates.map((g) => <path className="wl-approach-lanes__gate" shapeRendering="crispEdges" d={`M${x(gateNm(g.feet))} ${top}V${top + plot}`} key={g.feet} />)}
         {i === 0 && gates.map((g) => <text className="wl-chart__word" x={x(gateNm(g.feet))} y={top - 7} textAnchor="middle" key={g.feet}>{g.text}</text>)}
         <SideWords box={at} scale={lane.scale} words={lane.side} />
         {/* A drawing of its own: what runs out of the lane ends at its edge. */}
@@ -161,7 +162,7 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   const key: Signs = [
     ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),
     ...(lanes.some((l) => l.before.length) ? [{ kind: 'quiet' as const, text: signs.before }] : []),
-    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { kind: { drawn: <path className="wl-approach-lanes__gate" d="M12 0V16" />, air: 10 }, text: signs.gate }] : []),
+    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { kind: { drawn: <path className="wl-approach-lanes__gate" shapeRendering="crispEdges" d="M12 0V16" />, air: 10 }, text: signs.gate }] : []),
     ...(gear ? [{ kind: { drawn: <Dot x={12} y={8} kind="in" newest size={5} />, air: 6 }, text: signs.gear }] : []), ...(usual ? [{ kind: { drawn: <Mark x={12} y={8} />, air: 4 }, text: signs.usual }] : []),
   ];
   return (
