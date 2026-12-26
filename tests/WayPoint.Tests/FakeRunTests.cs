@@ -185,8 +185,10 @@ public class FakeRunTests
         await host.Ok("/api/flights", Calls.Offline);
         await host.Until(Calls.ReadIdle);
         source.Release();
-        // 180 s of replay at once, and then some.
-        await Task.Delay(TimeSpan.FromSeconds(6));
+        // 360 s of the flight, counted on its own clock: a wait on the PC's clock could end before the flight has begun.
+        await host.Until(_ => host.Latest.Sim.LastSampleAt >= At(360));
+        // The worker's rounds come on the PC's clock and may have been held up; these have been taken when they return.
+        for (var i = 0; i < 6; i++) await host.Rounds();
         Assert.Equal(["FirstRunProof"], host.Reasons());
         Assert.Equal(1, host.SimBrief.Requests);
     }

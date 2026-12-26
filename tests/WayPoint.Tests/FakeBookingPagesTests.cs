@@ -3,7 +3,10 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using WayPoint.App;
+using WayPoint.Core.Booking;
+using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
 
@@ -141,10 +144,14 @@ public sealed class BookingWholeWayTests
         }
     }
 
-    /// <summary>Every value of every table of the flight file.</summary>
+    /// <summary>
+    /// Every value of every table of the flight file. It is opened as the program opens it, though nothing is written: SQLite may take
+    /// the journal of a save that is just being given up for one a crash left behind. A connection that may write looks again and
+    /// goes on; a read-only one fails with "attempt to write a readonly database".
+    /// </summary>
     private static string Stored(Host host)
     {
-        using var db = new SqliteConnection($"Data Source={Path.Combine(host.DataFolder, "waypoint.sqlite")};Mode=ReadOnly;Pooling=False");
+        using var db = new SqliteConnection($"Data Source={Path.Combine(host.DataFolder, "waypoint.sqlite")};Mode=ReadWrite;Pooling=False");
         db.Open();
         List<string> tables = [];
         using (var names = db.CreateCommand())
@@ -255,6 +262,49 @@ public sealed class BookingWholeWayTests
         Assert.Equal(("XAMPLE", "101", "vamsys-778899"), (plan.Airline, plan.FlightNumber, plan.StaticId));
     }
 
+    /// <summary>The real windows, with a count of the looks at the airline's page that the page has answered.</summary>
+    private sealed class CountedPages : IPageWindowHost
+    {
+        public CountedPages(string folder, Action<Action> post) => _real = new(folder, post, Opener, localOnly: true);
+
+        /// <summary>What a click in a window would have opened in the pilot's browser.</summary>
+        public RecordingUrlOpener Opener { get; } = new();
+        private readonly WebViewPageHost _real;
+        private int _looks;
+
+        public Func<bool> MayShow { get => _real.MayShow; set => _real.MayShow = value; }
+        public IPageWindow Open(PageRequest request, Action<PageEnd> ended) => new Window(this, _real.Open(request, ended));
+        public void Dispose() => _real.Dispose();
+
+        /// <summary>
+        /// To show that nothing more happens: that many more looks were answered. Time alone may pass without one on a busy PC.
+        /// The window looks every 0.5 s of its own time, so the looks also take the time a wait would.
+        /// </summary>
+        public async Task Looks(int more)
+        {
+            var enough = Volatile.Read(ref _looks) + more;
+            await Waited(() => Volatile.Read(ref _looks) >= enough);
+        }
+
+        private sealed class Window(CountedPages pages, IPageWindow real) : IPageWindow
+        {
+            public async Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
+            {
+                var answer = await real.AskAsync(command, acts, document);
+                // Only a look of the booking's window: the other windows' looks have commands of their own.
+                if (answer?.Json is not null && (command == BookingCommand.LookOnly || command.StartsWith(Look, StringComparison.Ordinal))) Interlocked.Increment(ref pages._looks);
+                return answer;
+            }
+
+            public void Go(Uri address) => real.Go(address);
+            public void Front() => real.Front();
+            public void Hide() => real.Hide();
+            public void Close() => real.Close();
+        }
+
+        private const string Look = """{"do":"look","from":"XEXA","to":"XEXB",""";
+    }
+
     /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
     [Collection(WebView2Tests.Changes)]
     public sealed class InTheBrowser
@@ -264,7 +314,8 @@ public sealed class BookingWholeWayTests
         {
             using var ui = new UiThread();
             using var folder = new TempFolder(browser: true);
-            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true);
+            var pages = new CountedPages(folder.Path, ui.Post);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, pages: pages, quick: true);
             await host.SetUp();
             await host.Setup("airline", new { value = "airline.example" });
             var state = await host.Ok("/api/flights", new
@@ -274,8 +325,9 @@ public sealed class BookingWholeWayTests
             // Off is left out of what the page is sent.
             Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out var on) && on.GetBoolean());
             await Waited(() => host.Log.Any(l => l.StartsWith("vAMSYS window: page ", StringComparison.Ordinal)));
-            await QuickClock.Passes(5);
+            await pages.Looks(12);
             Assert.Empty(host.Opener.Opened);
+            Assert.Empty(pages.Opener.Opened);
             Assert.Empty(host.FakeBooking.Presses);
             Assert.Equal(0, host.FakeBooking.Created);
         }
@@ -295,7 +347,8 @@ public sealed class BookingWholeWayTests
                 Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
             }
 
-            await using var again = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, booksForMe: true);
+            var pages = new CountedPages(folder.Path, ui.Post);
+            await using var again = await Host.Start(new PumpedSource(), folder: folder, pages: pages, quick: true, booksForMe: true);
             var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
             Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
             Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Line(state));
@@ -308,7 +361,7 @@ public sealed class BookingWholeWayTests
             await again.Ok($"/api/flights/{id}/plan/open");
             // The second window did load: without this a window that never opens would pass.
             await Waited(() => again.Log.Contains("vAMSYS window: page /phoenix/flight-center/routes"));
-            await QuickClock.Passes(8);
+            await pages.Looks(16);
             Assert.Empty(again.FakeBooking.Presses);
             Assert.Equal(0, again.FakeBooking.Created);
         }
