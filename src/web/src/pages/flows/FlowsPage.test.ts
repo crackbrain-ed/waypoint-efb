@@ -330,10 +330,10 @@ test('a program whose plugin is out, or that is not found, keeps the ticks wayPo
     view.view.closing.tools.push({ id: 'track', close: true } as SetupView['closing']['tools'][number]);
     const told = await openFlowsPage(view), { page, press } = told;
     await press('[data-opens="track"]');
-    await press('[aria-label="Close Example Tracker after the flight"]');
+    await press('[aria-label="Close Example Tracker when MSFS closes"]');
     assert.deepEqual(said(told), ['closing/tool', { id: 'track', close: false }]);
     await saved(told, (v) => { v.closing.tools.at(-1)!.close = false; });
-    assert.equal(page.find('[aria-label="Close Example Tracker after the flight"]').getAttribute('aria-checked'), 'false');
+    assert.equal(page.find('[aria-label="Close Example Tracker when MSFS closes"]').getAttribute('aria-checked'), 'false');
     await press('[aria-label="Start Example Tracker"]');
     assert.deepEqual(said(told), ['starting/tool', { id: 'track', start: false }]);
     told.end();
@@ -415,7 +415,7 @@ test("each option of an app posts that app's one change", async () => {
   const next = async () => { sent.push(said(told)); await saved(told); };
   await pick(page, '.wl-app-rows__more', 'After MSFS is ready');
   await next();
-  await press('[aria-label="Close Example Moving Map after the flight"]');
+  await press('[aria-label="Close Example Moving Map when MSFS closes"]');
   await next();
   type(page.find<HTMLInputElement>('.wl-app-rows__more input'), ' -a <b> ');
   await press('[data-press="flows.app.options"]:not(input)');
@@ -425,7 +425,7 @@ test("each option of an app posts that app's one change", async () => {
   await press('[aria-label="Start Example Charts"]');
   await next();
   await press('[data-opens="chat"]');
-  await press('[aria-label="Close Example Client after the flight"]');
+  await press('[aria-label="Close Example Client when MSFS closes"]');
   await next();
   await press('[aria-label="Start Example Client"]');
   await next();

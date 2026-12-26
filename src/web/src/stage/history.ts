@@ -54,7 +54,7 @@ function readOf(now: HistoryState): ReadStep | null {
     lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
-  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Try again' } };
+  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Read again' } };
   return null;
 }
 
@@ -90,8 +90,12 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
   };
 }
 
-/** The question before the history is taken out. It names how much: the sessions, also those wayPoint recorded too. */
+/** The question before the history is taken out. It names all that goes: the sessions the page counts as imported, and those of flights wayPoint recorded too, whose flights stay. */
+const goes = ({ sessions, alsoRecorded: too }: ImportedView): string => {
+  const own = plural(sessions, 'session'), ofFlights = too === 1 ? 'of a flight wayPoint recorded too' : 'of flights wayPoint recorded too';
+  return !too ? own : sessions ? `${own}, and ${too} ${ofFlights}` : `${plural(too, 'session')} ${ofFlights}`;
+};
 export const removal = {
-  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history',
-  body: ({ sessions, alsoRecorded }: ImportedView) => `It takes out all ${plural(sessions + alsoRecorded, 'imported session')} and nothing else.`,
+  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history?',
+  body: (view: ImportedView) => `It takes out everything brought in: ${goes(view)}. The flights wayPoint recorded stay.`,
 };

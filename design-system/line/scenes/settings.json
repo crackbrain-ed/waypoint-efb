@@ -1,7 +1,7 @@
 {
  "accounts": {
   "title": "Settings",
-  "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+  "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
   "places": [
    {
     "id": "fly",
@@ -602,7 +602,7 @@
    {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
-    "note": "wayPoint starts in the tray when you sign in to Windows.",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "control": {
      "kind": "switch",
      "press": "set.window.startWithWindows",
@@ -652,7 +652,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -826,7 +826,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -976,7 +976,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -2292,7 +2292,7 @@
    {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
-    "note": "wayPoint starts in the tray when you sign in to Windows.",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -2322,7 +2322,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2491,7 +2491,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -2570,7 +2570,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -3883,7 +3883,7 @@
    {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
-    "note": "wayPoint starts in the tray when you sign in to Windows.",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -3913,7 +3913,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4082,7 +4082,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -4161,7 +4161,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -4242,7 +4242,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4412,12 +4412,12 @@
         {
          "app": "wayPoint",
          "title": "wayPoint needs you",
-         "body": "Import the plan in your aircraft. Loading fuel waits for it.",
+         "body": "Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint needs you. Import the plan in your aircraft. Loading fuel waits for it."
+         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
         },
         {
          "app": "wayPoint",
@@ -4442,13 +4442,13 @@
         },
         {
          "app": "wayPoint",
-         "title": "wayPoint 1.0.2 is ready",
-         "body": "Restart wayPoint to update. Your flights and settings stay.",
+         "title": "wayPoint 1.0.2 is out",
+         "body": "Open wayPoint to update. Your flights and settings stay.",
          "when": "09:05",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint 1.0.2 is ready. Restart wayPoint to update. Your flights and settings stay."
+         "label": "Windows notification: wayPoint 1.0.2 is out. Open wayPoint to update. Your flights and settings stay."
         }
        ]
       }
@@ -4468,7 +4468,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4555,7 +4555,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4743,7 +4743,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4879,7 +4879,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -5091,7 +5091,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -5653,7 +5653,7 @@
    {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
-    "note": "wayPoint starts in the tray when you sign in to Windows.",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -5683,7 +5683,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5852,7 +5852,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -5931,7 +5931,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -6493,7 +6493,7 @@
    {
     "key": "window-startWithWindows",
     "label": "Start with Windows",
-    "note": "wayPoint starts in the tray when you sign in to Windows.",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
     "state": "Off",
     "more": "Change this on the PC."
    },
@@ -6523,7 +6523,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6692,7 +6692,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "On",
     "more": "Change this on the PC."
    },
@@ -6802,7 +6802,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",

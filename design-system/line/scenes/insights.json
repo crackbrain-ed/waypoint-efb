@@ -7807,12 +7807,12 @@
   }
  },
  "first": {
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": {
    "says": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
    "scores": {
     "title": "Your scores",
-    "none": "No flights yet. Fly once and your landing, your approach and your flight against the plan show up here."
+    "none": "Fly once and your landing, your approach and your flight against the plan show up here."
    },
    "coming": {
     "title": "Milestones",
@@ -7843,7 +7843,7 @@
   }
  },
  "imported": {
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "imported": {
    "says": "6 hours online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.",
    "name": "Flights, imported",

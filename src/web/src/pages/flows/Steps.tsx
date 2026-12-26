@@ -73,7 +73,7 @@ export function Steps({ flow, held, open, onOpen, onStep, onApp, onMove, onPress
           steps={flow.steps.map((s) => {
             const key = stepKey(s.id);
             return {
-              ...s, open: open.step === s.id, busy: held.busy.has(key), notes: notesOf(key, s.notes, held), link: s.link && linkOf(key, s.link, onPress), shut: s.apps && shut,
+              ...s, open: open.step === s.id, busy: held.busy.has(key), notes: notesOf(key, s.notes, held), link: s.link && linkOf(key, s.link, onPress), shut: s.fix ? <Button kind="link" start press={s.fix.press} name={s.fix.name} onPress={linkOf(key, s.fix, onPress).onPress}>{s.fix.text}</Button> : s.apps && shut,
               children: <div className="wl-page-flows__open" data-v="flows.options">{texts(s.id === 'start' ? [] : s.says)}{s.apps && <div data-v="flows.apps"><Apps apps={s.apps} held={held} open={open.app} onOpen={(id, to) => onOpen('app', id, to)} onApp={onApp} onMove={onMove} onPress={onPress} /></div>}{s.apps && adds}{s.id === 'start' && texts(s.says)}{rows(s.rows)}</div>,
             };
           })} />

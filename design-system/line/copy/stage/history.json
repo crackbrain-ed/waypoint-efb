@@ -27,7 +27,7 @@
   { "says": "Bring in my {network} history", "reads": "Bring in my VATSIM history" },
   "Not now",
   { "says": "wayPoint couldn't read your {network} history.", "reads": "wayPoint couldn't read your VATSIM history." },
-  "Try again",
+  "Read again",
   "Start with the flying you have already done",
   { "says": "{network} publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.", "reads": "VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes." },
   { "says": "It needs your {network} ID.", "reads": "It needs your VATSIM ID." },
@@ -52,7 +52,10 @@
   { "says": "Past sessions as {network} publishes them, with routes from your last 50 filings.", "reads": "Past sessions as VATSIM publishes them, with routes from your last 50 filings." },
   "Imported history has routes, dates and hours only. It is never used for landing or fuel notes.",
   "Remove the imported history",
+  "Remove the imported history?",
   "Keep it",
-  "It takes out all {} and nothing else.",
-  "imported session"
+  "of a flight wayPoint recorded too",
+  "of flights wayPoint recorded too",
+  "{}, and {} {}",
+  "It takes out everything brought in: {}. The flights wayPoint recorded stay."
 ]

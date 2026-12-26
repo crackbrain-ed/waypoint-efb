@@ -8,7 +8,7 @@ import { orUnread, pcRow, switchRow, type SettingRow, type Where } from './setti
 type Kind = Exclude<keyof SetupView['notifications'], 'sound'>;
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
 const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
-  needsYou: ['wayPoint needs you', 'Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.'],
+  needsYou: ['wayPoint needs you', "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it."],
   countdown: ['Countdown starting', 'Before wayPoint connects or starts something by itself. Stop is on the notification.'],
   flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the flight time.'],
   updates: ['Updates', 'A newer wayPoint is out.'],
@@ -33,11 +33,12 @@ const soundRow = (view: SetupView, where: Where): SettingRow => (where === 'tabl
 
 export const SAMPLES = 'notify-samples';
 const sample = (title: string, body: string, when: string, ...buttons: string[]) => ({ app: 'wayPoint', title: say(title), body: say(body), when, buttons, label: `Windows notification: ${say(title)}. ${say(body)}` });
-const samples = () => [
-  sample('wayPoint needs you', 'Import the plan in your aircraft. Loading fuel waits for it.', '19:21', 'Open wayPoint'),
+/** As the core tells them (Notifications/Toasts.cs, and the ask in Plans/PlanFlow.cs): a test holds the words to it. */
+export const samples = () => [
+  sample('wayPoint needs you', 'Refresh {tracker}, your booking is ready. In {tracker} press refresh, so your booking shows.', '19:21', 'Open wayPoint'),
   sample('Connecting {client} in 10 s', 'XAMPLE1 goes on {network} unless you stop it.', '19:37', 'Stop', 'Open wayPoint'),
   sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, flight time 2 h 31 min.', '22:19', 'Open debrief'),
-  sample('wayPoint 1.0.2 is ready', 'Restart wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
+  sample('wayPoint 1.0.2 is out', 'Open wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
 ];
 
 export interface Notices { rows: SettingRow[]; flight: SettingRow[] }

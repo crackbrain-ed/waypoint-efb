@@ -42,6 +42,10 @@ test("E13.5: every state of the airline's reading has today's sentence and press
       if (connected && reads && (at === 'reading' || waits || flightOpen) && !(at === 'reading' && refused && !waits && !readAt && !flightOpen)) assert.equal(reading.length, 0, say);
       if (waits && readAt && connected && reads && !flightOpen && at !== 'reading') assert.equal(beside?.text, waits, say);
       if (flightOpen && readAt && connected && reads) assert.equal(beside?.text, 'vAMSYS is read again after this flight.', say);
+      // V1e: signed out it can't be read: the sign-in is the one way on, and it is there.
+      if (at === 'signedOut' && !signedIn && connected && reads && !flightOpen) { assert.equal(reading.length, 0, say); assert.deepEqual(state?.links.map((l) => l.does), ['signIn'], say); }
+      // The head has the time of the reading: nothing says it once more.
+      assert.doesNotMatch(state?.text ?? '', /09:46Z/, say);
       walked++;
     }
   assert.ok(walked > 2000, `${walked}`);
@@ -119,6 +123,14 @@ test('EV5: a focus airport counts at itself, any other event at the airports it 
   const route = eventsView({ airline: { events: [] }, network: [net(1, 'Cross', { airports: ['XEXE'], routes: [{ from: 'XEXE', to: 'XEXB' }] })] });
   assert.equal(at(route), 'Cross');
   assert.equal(at(route, { online: false }), null);
+});
+
+test('V1e: "All events" stands only over a list that was read, and one that was not has its own way on', () => {
+  for (const at of states) for (const readAt of [null, READ]) for (const all of [false, true]) {
+    const { whose, network } = eventsPage(told(eventsView({ networkAt: at, networkReadAt: readAt }), { all })), say = `${at} ${readAt} ${all}`;
+    assert.deepEqual(whose, readAt && at !== 'notInUse' ? { all } : null, say);
+    if (!whose && ['none', 'noAnswer', 'notInUse'].includes(at)) assert.equal(network.state?.links.length, 1, say);
+  }
 });
 
 test('EV3 and EV11: the link in its three wordings', () => {

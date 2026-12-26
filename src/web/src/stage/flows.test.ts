@@ -5,6 +5,7 @@ import { after, test } from 'node:test';
 import { close, source } from '../testing/dom.ts';
 import { change, flowsCatalogue, flowsSetup, flowsViews } from '../testing/flowsViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
+import { pressesIn, sameTwice } from '../testing/onceInAView.ts';
 import { load, loadSetup } from '../testing/snapshots.ts';
 import type { ScenarioId } from '../viewModel.ts';
 import type { Flow, FlowTold } from './flows.ts';
@@ -113,6 +114,34 @@ test('what there is to know of the apps stands under them', () => {
   // The core says when an app of the pilot's own stands on the wrong side of the sim.
   change(view, 'x-1', { does: 'Needs MSFS running. Move it below MSFS.' });
   assert.deepEqual(app(flow({ view }), 'x-1').notes, ['Needs MSFS running. Move it below MSFS.']);
+});
+
+test('V1e: signed out, a step has the way to sign in and keeps its switch; its account is led to once in every state', () => {
+  const named = { site: 'book', plans: 'plan', live: 'file' } as const;
+  for (const [id, name] of Object.entries(named)) for (const [state, session] of [['account', 'signedOut'], ['account', 'signedIn'], ['account', 'cantTell'], ['notSetUp', 'signedOut']] as const) for (const browser of [false, true]) {
+    const view = flowsSetup(), s = load('start-empty'), say = `${id} ${state} ${session} ${browser}`;
+    view.simBriefInBrowser = browser;
+    change(view, id, { state });
+    s.sessions = { [id]: session } as unknown as typeof s.sessions;
+    s.setup.fileForMe = true;
+    const one = step(flow({ view, s, scenario: id === 'plan' || id === 'plans' ? 'simbriefVatsim' : 'vamsysVatsim' }), name), leads = (all: unknown) => sameTwice(pressesIn(all));
+    const shut = pressesIn([one.link, one.fix]), opened = pressesIn([one.link, one.rows]);
+    assert.ok(shut.length <= 1 && opened.length === 1, say);
+    assert.deepEqual([leads(shut), leads(opened)], [[], []], say);
+    assert.deepEqual(opened[0].args, { plugin: id }, say);
+    if (session === 'signedOut' && state === 'account' && !(browser && id === 'plans')) {
+      assert.deepEqual([one.fix?.text, one.link, one.state?.text], ['Sign in', undefined, 'Not signed in'], say);
+      assert.equal(one.on, true, `${say}: the switch stays`);
+    } else assert.equal(one.fix, undefined, say);
+    if (state === 'notSetUp') assert.equal(one.link?.text, 'Set up', say);
+  }
+});
+
+test('V1e: an app closes when MSFS closes, and says so in the words of the rule for all of them', () => {
+  const f = flow(), rule = step(f, 'start').rows.find((r) => r.key === 'flow-closing')!;
+  assert.match(rule.label, /when MSFS closes$/);
+  for (const id of ['x-1', 'wx', 'load']) assert.equal(app(f, id).rows.find((r) => r.key === `app-${id}-close`)!.label, 'Close it when MSFS closes', id);
+  assert.doesNotMatch(JSON.stringify(f), /after the flight/i);
 });
 
 test('N5: the file names no app of its own', () => {

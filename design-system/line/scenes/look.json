@@ -1,7 +1,7 @@
 {
  "sky": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -205,7 +205,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -411,7 +411,7 @@
  },
  "picture": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -724,7 +724,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -1039,7 +1039,7 @@
  },
  "bright": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -1355,7 +1355,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -1673,7 +1673,7 @@
  },
  "dark": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -1989,7 +1989,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -2307,7 +2307,7 @@
  },
  "six": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -2543,7 +2543,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -2781,7 +2781,7 @@
  },
  "refused": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -2985,7 +2985,7 @@
    "says": "The picture is too large: 20 MB at most."
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -3191,7 +3191,7 @@
  },
  "reading": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -3401,7 +3401,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-name",
@@ -3613,7 +3613,7 @@
  },
  "device": {
   "dark": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-theme",
@@ -3907,7 +3907,7 @@
    "says": null
   },
   "light": {
-   "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+   "about": "Look, accounts, plugins, window, notifications, phone, logbook and reset.",
    "rows": [
     {
      "key": "look-theme",

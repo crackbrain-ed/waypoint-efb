@@ -14,7 +14,7 @@ const USUAL_FROM = 5;
 const LAST = 20;
 
 export const words = {
-  back: 'Insights', title: 'Is your approach repeatable?', unread: "Couldn't read your approaches.", again: 'Try again', reads: 'What it shows', few: 'Too little was recorded to say.',
+  back: 'Insights', title: 'Is your approach repeatable?', unread: "Couldn't read your approaches.", again: 'Read again', reads: 'What it shows', few: 'Too little was recorded to say.',
 };
 /** The words and the scales of the drawing. */
 export const chart = {

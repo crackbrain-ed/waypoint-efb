@@ -45,7 +45,7 @@ export const pages = {
   'flows.app.open': { on: 'The name of an app', does: 'open its rows, or close them', who: 'all' },
   'flows.app.on': { ...ofApps, on: 'Switch of an app; an app added', does: 'use the app', kind: 'switch', send: ({ version, id, on }: On & { id: string }) => postSetup(version, 'apps/app', { id, on }) },
   'flows.app.moment': { ...ofApps, on: 'Box "When it starts"', does: 'when the app starts', kind: 'box', send: ({ version, id, moment }: Shown & { id: string; moment: AppMoment }) => postSetup(version, 'apps/app', { id, moment }) },
-  'flows.app.close': { ...ofApps, on: 'Switch "Close after the flight" of an app', does: 'close the app afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'apps/app', { id, close }) },
+  'flows.app.close': { ...ofApps, on: 'Switch "Close it when MSFS closes" of an app', does: 'close the app afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'apps/app', { id, close }) },
   'flows.app.options': { ...ofApps, on: 'Field "Start options"', does: "the app's start options", kind: 'field', send: ({ version, id, options }: Shown & { id: string; options: string }) => postSetup(version, 'apps/app', { id, options }) },
   'flows.app.forget': { ...ofApps, on: '"Forget this app" at an added app, and its answer in the dialog', does: 'forget the app', send: ({ version, id }: Shown & { id: string }) => postSetup(version, 'apps/app', { id, forget: true }) },
   'flows.app.keep': { on: '"Keep it" in the dialog', does: 'close the dialog', who: 'pc' },
@@ -56,7 +56,7 @@ export const pages = {
   'flows.add.list': { on: '"Add an app", a tab of it, "Read again"', does: 'the apps to choose from', who: 'pc', newest: true, each: ({ from }: { from: 'installed' | 'running' }) => from, send: ({ from }: { from: 'installed' | 'running' }) => getAppChoices(from) },
   'flows.add.browse': { on: '"Browse" in "Add an app"', does: "Windows' file window", who: 'pc', opens: 'yes', send: () => postAppBrowse() },
   'flows.startTool.start': { ...ofSetup, on: 'Switch "Start it" of a tool', does: 'start the tool', kind: 'switch', send: ({ version, id, start }: Shown & { id: string; start: boolean }) => postSetup(version, 'starting/tool', { id, start }) },
-  'flows.startTool.close': { ...ofSetup, on: 'Switch "Close after the flight" of a tool', does: 'close the tool afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'closing/tool', { id, close }) },
+  'flows.startTool.close': { ...ofSetup, on: 'Switch "Close it when MSFS closes" of a tool', does: 'close the tool afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'closing/tool', { id, close }) },
   'flows.closing': { ...ofSetup, on: 'Switch "Close my apps when MSFS closes"', does: 'on or off', kind: 'switch', send: (on: On) => turn('closing', on) },
 
   'set.window.onTop': { ...ofApps, on: 'Switch "Keep wayPoint on top"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { on }) },

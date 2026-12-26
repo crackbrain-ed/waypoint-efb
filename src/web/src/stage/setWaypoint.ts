@@ -45,8 +45,8 @@ const RESETS: readonly { kind: ResetKind; label: string; text: string; note: str
 ];
 export const resetKey = (kind: ResetKind) => `reset-${kind}`;
 export const resetTitle = (kind: ResetKind): string => RESETS.find((r) => r.kind === kind)!.label;
-export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? 'wayPoint deletes everything it keeps on this PC and starts again at its first-run setup.'
-  : 'wayPoint goes back to its first start and opens the first-run setup. Your flights stay.');
+export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? 'wayPoint deletes everything it keeps on this PC and goes back to its first start.'
+  : 'wayPoint goes back to its first start. Your flights stay.');
 
 function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
   if (where === 'tablet') return [pcRow('reset', 'Reset wayPoint')];
@@ -55,7 +55,7 @@ function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
   const may = !!reset && readReset.allowed(reset), reason = pc && !may ? readReset.reason(reset!) : null;
   return [
     ...RESETS.map(({ kind, label, text, note }): SettingRow => ({ key: resetKey(kind), label, note, ...(pc ? { still: !may, control: { kind: 'button', press: 'set.reset.open', args: { kind }, text, name: label } } : { more: ON_THE_PC }) })),
-    { key: 'reset-never', label: '', text: reason ?? say('Nothing on {airline}, {planner} or {network} is cancelled. The sim, your tools and the {client} plugin stay.') },
+    { key: 'reset-never', label: '', text: reason ?? say('Nothing on {airline}, {planner} or {network} is cancelled. The sim, your apps and the {client} plugin stay.') },
   ];
 }
 

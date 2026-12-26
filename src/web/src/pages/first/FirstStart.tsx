@@ -266,7 +266,7 @@ export default function FirstStart(props: PageProps) {
                   {skipPress && !(at === 'pin' && (pinSet || !here)) && <Button kind="link" start press={skipPress} disabled={lost || works} onPress={() => void skip()}>Skip</Button>}
                   <div className="wl-page-first__later"><Button kind="link" press="first.done" disabled={lost || works} onPress={() => void later()}>Finish later</Button></div>
                 </div>
-                <Rows rows={whereOf(at, apps.where, here && !pinSet)} held={held} onPress={apps.press} />
+                <Rows rows={whereOf(at, apps.where)} held={held} onPress={apps.press} />
                 {under.length > 0 && <div>{texts(under)}</div>}
               </div>
             </>

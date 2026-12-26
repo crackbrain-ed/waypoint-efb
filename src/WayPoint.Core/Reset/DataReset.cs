@@ -97,7 +97,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         var named = Declared.Where(m => ManifestCheck.IsName(m.Name) && m is { Settings: not null, SetupFiles: not null, Sites: not null, Capabilities: not null }).ToList();
         string[] settings =
         [
-            "Your settings, the tool and app list, flows and switches",
+            "Your settings, the app list, flows and switches",
             "Wallpaper choices and notification switches",
             .. Line(named.Where(m => m.SetupFiles.Any(f => f.EndsWith(Aircraft.ProfileShelf.FileEnd, StringComparison.Ordinal))).Select(m => m.Name), of => $"The {of} profiles you chose for your aircraft"),
             .. Line(named.SelectMany(m => m.Settings.Select(s => Saved(m, s))).OfType<string>(), all => $"The {all}"),
@@ -107,7 +107,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         string[] book = ["The logbook and its backups, recorded flights and debriefs", "The stored plan copies, the remembered aircraft and the logs"];
         string[] untouched =
         [
-            "The sim, your tools and their files",
+            "The sim, your apps and their files",
             .. named.Where(m => m.File is not null).Select(m => $"The {m.Name} plugin: remove it from the {m.Name} line in Flows if you want it gone"),
             .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
         ];

@@ -51,7 +51,6 @@
   "The PIN is on",
   "Change it any time in Settings, under Phone and tablet.",
   "Only if you want wayPoint on a phone or tablet.",
-  "With a PIN, wayPoint asks for it when it starts and after it locks.",
   "PIN",
   { "says": "Digits only: the number you sign in to {network} with.", "reads": "Digits only: the number you sign in to VATSIM with." },
   "Saved now: {value}. Next replaces it.",
