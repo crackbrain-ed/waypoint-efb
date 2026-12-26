@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { postUpdate } from './answer.ts';
 import { wordsOf } from './components/PinFields.tsx';
-import { LockContext } from './components/LockButton.tsx';
+import { LockContext } from './lockContext.ts';
 import type { Snapshot } from './state.ts';
 import { DOWNLOAD, updateWords } from './update.ts';
 import type { BannerText } from './viewModel.ts';

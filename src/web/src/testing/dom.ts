@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { Look } from '../lookSwitch.ts';
 import type { Actions } from '../wire/actions.ts';
-import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
+import type { PhoneApi, PinApi } from '../lockContext.ts';
 import type { ReportCalls } from '../useReport.ts';
 import { catalogueFor, wholeCatalogue } from './plugins.ts';
 import type { PluginCatalogue, AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';

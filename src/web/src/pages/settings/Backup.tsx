@@ -1,6 +1,6 @@
 // Logbook: the backups of the flights, and the way to the history.
 import { useContext, useEffect, useRef, useState } from 'react';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { PlacesContext } from '../../places.ts';
 import { backupRows, noticeKey } from '../../stage/setBackup.ts';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';
 import type { GroupProps } from './group.ts';

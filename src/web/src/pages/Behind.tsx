@@ -1,7 +1,7 @@
 // What is behind every page: the picture the pilot chose, under the sky of the moment. LineApp puts it around the pages; the sky of a page
 // (PageSky.tsx) draws it. What Settings has under a slider is drawn here before it is saved.
 import { createContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { compose, shippedWallpapers } from '../components/Wallpaper.tsx';
+import { compose, shippedWallpapers } from '../wallpapers.ts';
 import { behindOf, limitsOf, LINE_AHEAD, MOST_SHOWN, PANEL, showLimit, shownOf, tintOf, type Colour, type Ends, type SkyNow } from '../stage/behind.ts';
 import { canFade } from '../ui/lib/fade.ts';
 import { SOFT } from '../ui/lib/soft.ts';

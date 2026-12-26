@@ -1,7 +1,7 @@
 // The presses of the step in front, its small steps under its stop, and what moves on the line. It draws what the stage model gives: a press
 // goes out once, through the maps, and none is offered while another of the flight is on its way.
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { PlacesContext } from '../../places.ts';
 import type { AskPress } from '../../stage/asks.ts';
 import type { StageButton } from '../../stage/buttons.ts';
 import type { StageQuestion } from '../../stage/dispatch.ts';

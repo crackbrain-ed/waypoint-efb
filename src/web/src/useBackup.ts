@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { backupCalls, type BackupCalls, type CoreError } from './answer.ts';
-import { LockContext } from './components/LockButton.tsx';
+import { LockContext } from './lockContext.ts';
 import { backupWords } from './backupWords.ts';
 import type { BackupNotice } from './state.ts';
 import { ToastContext } from './useToast.ts';

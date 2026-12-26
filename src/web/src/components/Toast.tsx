@@ -1,7 +1,7 @@
+import type { ToastText } from '../useToast.ts';
 import { Icon } from './Icon.tsx';
 
-/** No icon where the title says it all, as "Copied" does. */
-export interface ToastText { title: string; body: string; icon?: string }
+export type { ToastText };
 
 export function Toast({ toast, onDismiss }: { toast: ToastText | null; onDismiss: () => void }) {
   if (!toast) return null;

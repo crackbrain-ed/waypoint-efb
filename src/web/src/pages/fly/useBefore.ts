@@ -3,7 +3,7 @@
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
 import type { EventFilter } from '../../events.ts';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { PlacesContext } from '../../places.ts';
 import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime, routeIn, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
 import { fromSetup } from '../../stage/formLine.ts';

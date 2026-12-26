@@ -5,7 +5,7 @@ import { matching, ordered, sameRow } from './airlineRows.ts';
 import { airportNames } from './airports.ts';
 import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
-import { PlacesContext } from './components/NavRail.tsx';
+import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
 import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';

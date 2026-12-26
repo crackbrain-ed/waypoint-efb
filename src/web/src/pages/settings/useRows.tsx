@@ -1,6 +1,6 @@
 // What a group of rows does: which rows are open, where a press goes, and what is asked before a key is taken away.
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrivalContext, PlacesContext } from '../../components/NavRail.tsx';
+import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { accountKey, airlineOf, asksUsage, hasAccount, secretKey } from '../../stage/accounts.ts';
 import { pluginKey, tickedWith, useOf } from '../../stage/plugins.ts';
 import type { Told } from '../../stage/settings.ts';

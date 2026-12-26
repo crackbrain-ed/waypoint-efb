@@ -1,7 +1,7 @@
 // Phone and tablet: the address for a phone, the PIN, when the page locks, and the app for the tablet inside the sim. What a PIN field holds
 // goes from the field into the press: it is in no state here.
 import { useContext, useEffect, useRef, useState } from 'react';
-import { LockContext } from '../../components/LockButton.tsx';
+import { LockContext } from '../../lockContext.ts';
 import { currentAt, phoneAndPin, PIN_FIELDS, type PinArea } from '../../stage/setPhone.ts';
 import { tabletRows } from '../../stage/setTablet.ts';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';

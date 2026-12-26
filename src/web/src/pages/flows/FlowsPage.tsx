@@ -1,7 +1,7 @@
 // The Flows page: the line of a flight standing up. Each step says who does it, wayPoint or the pilot, and opens its rows in place. Every
 // change goes out by the routes of today, and a switch shows it once the core has saved it.
 import { useContext, useEffect, useState } from 'react';
-import { ArrivalContext, PlacesContext } from '../../components/NavRail.tsx';
+import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
 import { flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
 import { placeLine } from '../../stage/placeLine.ts';

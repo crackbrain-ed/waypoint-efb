@@ -18,7 +18,7 @@ const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('
 const { lookRows } = await source('/src/stage/setLook.ts') as typeof import('../../stage/setLook.ts');
 const { LINE_AHEAD, MOST_SHOWN, PANEL, shownOf, showLimit, tintOf } = await source('/src/stage/behind.ts') as typeof import('../../stage/behind.ts');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
-const { shippedWallpapers } = await source('/src/components/Wallpaper.tsx') as typeof import('../../components/Wallpaper.tsx');
+const { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../../wallpapers.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/look.tsx');
 const file = new URL('../../../../../design-system/line/scenes/look.json', import.meta.url), order = Object.keys(LIGHT);
 

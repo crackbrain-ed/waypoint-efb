@@ -1,5 +1,7 @@
 import { createContext, useEffect, useState } from 'react';
-import type { ToastText } from './components/Toast.tsx';
+
+/** No icon where the title says it all, as "Copied" does. */
+export interface ToastText { title: string; body: string; icon?: string }
 
 /** Shows a toast over whatever page is open. */
 export const ToastContext = createContext<(next: ToastText) => void>(() => {});

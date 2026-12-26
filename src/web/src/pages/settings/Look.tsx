@@ -1,7 +1,7 @@
 // Look: the name, the theme, and what is behind the page. The page itself is the preview: what a slider stands at is drawn at once
 // (pages/Behind.tsx) and saved after a short rest, or when it is let go.
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { shippedWallpapers } from '../../components/Wallpaper.tsx';
+import { shippedWallpapers } from '../../wallpapers.ts';
 import { behindOf, strengthOf } from '../../stage/behind.ts';
 import { lookRows, PICTURES, SHOW, SOLID } from '../../stage/setLook.ts';
 import type { WallpaperTint } from '../../state.ts';

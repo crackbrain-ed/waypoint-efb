@@ -2,7 +2,7 @@
 import { useContext, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { shippedWallpapers } from '../components/Wallpaper.tsx';
+import { shippedWallpapers } from '../wallpapers.ts';
 import { Behind, BehindContext, type BehindNow } from '../pages/Behind.tsx';
 import type { Told } from '../pages/registry.ts';
 import { limitsOf, MOST_SHOWN, strengthOf, showLimit, tintOf } from '../stage/behind.ts';
