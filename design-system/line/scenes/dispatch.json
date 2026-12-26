@@ -8777,47 +8777,8 @@
  "notPressed": {
   "act": "act.book",
   "steps": {
-   "wide": {
-    "under": "book",
-    "steps": [
-     {
-      "name": "Book the flight",
-      "state": "failed",
-      "words": "The page changed, so wayPoint did not press. wayPoint looks for a booking first.",
-      "press": {
-       "press": "dis.retry",
-       "label": "Try again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "book",
-    "steps": [
-     {
-      "name": "Book the flight",
-      "state": "failed",
-      "press": {
-       "press": "dis.retry",
-       "label": "Try again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "title": "Booking",
@@ -9427,47 +9388,8 @@
  "alreadyConnected": {
   "act": "act.connect",
   "steps": {
-   "wide": {
-    "under": "connect",
-    "steps": [
-     {
-      "name": "Connect to the network",
-      "state": "failed",
-      "words": "vPilot says it is already connected: look in vPilot.",
-      "press": {
-       "press": "dis.connectAgain",
-       "label": "Try again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "connect",
-    "steps": [
-     {
-      "name": "Connect to the network",
-      "state": "failed",
-      "press": {
-       "press": "dis.connectAgain",
-       "label": "Try again",
-       "icon": "refresh",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -10716,47 +10638,8 @@
  "unsure": {
   "act": "act.book",
   "steps": {
-   "wide": {
-    "under": "book",
-    "steps": [
-     {
-      "name": "Book the flight",
-      "state": "failed",
-      "words": "Can't tell if the booking was made.",
-      "press": {
-       "press": "dis.open",
-       "label": "Look at vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "book",
-    "steps": [
-     {
-      "name": "Book the flight",
-      "state": "failed",
-      "press": {
-       "press": "dis.open",
-       "label": "Look at vAMSYS",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "title": "Booking",
@@ -11366,47 +11249,8 @@
  "failed": {
   "act": "act.file",
   "steps": {
-   "wide": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "failed",
-      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Look at the form",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "failed",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Look at the form",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -20335,47 +20179,8 @@
  "failedTalks": {
   "act": "act.file",
   "steps": {
-   "wide": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "failed",
-      "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Look at the form",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "failed",
-      "press": {
-       "press": "dis.filingOpen",
-       "label": "Look at the form",
-       "icon": "external",
-       "args": {
-        "flight": "example"
-       },
-       "disabled": false
-      }
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,

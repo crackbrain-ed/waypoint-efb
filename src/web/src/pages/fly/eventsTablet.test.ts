@@ -63,3 +63,25 @@ test("the tablet: while Dispatch runs an event's page is a press that asks first
     assert.deepEqual(p.sent.map((x) => [x.url, x.body]), [['/api/pc/open', { name: 'airline-event', id: 'e9' }]]);
   } finally { p.end(); }
 });
+
+test("the tablet: with the core gone an event's page can't be pressed", async () => {
+  const s = load('vatsim-file-working'), start = s.flight!.start! as { to: string };
+  const p = await openLine(s, { lock: { here: 'device' }, lost: true, lists: { view: () => new Promise(() => {}), profiles: () => new Promise(() => {}), events: async () => eventsView({ now: s.now, network: [], airline: { events: [own('e9', 'Example Bonus Field', { airports: [start.to], start: '2026-01-01T00:00:00Z', end: '2026-12-31T00:00:00Z' })] } }) } });
+  try {
+    await tick();
+    const presses = p.page.all('.wl-app-shell__notes [data-press="evt.site"]') as unknown as HTMLButtonElement[];
+    assert.ok(presses.length);
+    assert.equal(presses.every((b) => b.disabled), true);
+  } finally { p.end(); }
+});
+
+test("the tablet: on the page of the events, too, no event can be pressed while the core is gone", async () => {
+  for (const lost of [false, true]) {
+    const p = await openEvents(eventsViews.flight(), { lock: { here: 'device' }, lost });
+    try {
+      const names = p.page.all('.wl-page-events [data-press="evt.site"]') as unknown as HTMLButtonElement[];
+      assert.ok(names.length > 0);
+      assert.deepEqual([...new Set(names.map((b) => b.disabled))], [lost]);
+    } finally { p.end(); }
+  }
+});

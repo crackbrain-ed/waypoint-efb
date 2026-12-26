@@ -8,7 +8,7 @@
 //   npm run test:responsive -- --only flows,logbook --widths 390,1280 --shots <folder>
 //   npm run test:responsive -- --scheme light            the light theme
 //
-//   npm run test:responsive -- --look line               the new pages (scripts/linePlaces.mjs), with the same rules
+//   npm run test:responsive -- --look today              the old pages (scripts/views.mjs), with the same rules
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ import { measure, measured, NAMES } from './measure.mjs';
 import { doneTwice } from '../src/testing/oneStatus.ts';
 import { tryPlanted } from './planted.mjs';
 import { chosen, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -65,7 +65,7 @@ const KNOWN = ['flows-fr24-key', 'flight-key-refused'];
 
 const given = opt('url');
 const program = given ? { url: given, stop: async () => {} } : await startProgram({ exe: opt('exe') });
-const { page, stop } = await startEdge();
+const start = addressOf(program.url, look), { page, stop } = await startEdge();
 let failed = 0;
 try {
   const { places, wrongs = [], again = async () => {}, one } = line ? await linePlaces(page, program, { only }) : { places: chosen(only).filter(([n]) => !KNOWN.includes(n)) };
@@ -73,9 +73,9 @@ try {
   for (const [name, reach] of places) {
     await page.size(1280, 800, false);
     if (opt('scheme')) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: opt('scheme') }] });
-    page.url = program.url;
+    page.url = start;
     if (!line) {
-      await page.go(program.url);
+      await page.go(start);
       await page.until(`!!document.querySelector('main h1')`, 'the page');
       await sleep(500);
     }

@@ -42,7 +42,7 @@ function Part({ part, id, lost, picked, onPick, onOpen, onPress, whose, onWhose 
       </div>
       {beside && <div data-v="evt.state"><Sentence tone={beside.reads ? 'working' : 'plain'} icon={beside.reads ? 'calendar' : undefined} work={!lost}>{beside.text}</Sentence></div>}
       {state && <State said={state} lost={lost} onPress={onPress} />}
-      <EventList rows={rows.map(({ link, page: _, ...row }) => ({ ...row, ...(link && (__TABLET__ ? { opens: true } : { href: link })) }))} picked={picked} onPick={onPick} onOpen={(row) => onOpen(rows.find((r) => r.id === row)!)} press={PRESS} />
+      <EventList rows={rows.map(({ link, page: _, ...row }) => ({ ...row, ...(link && (__TABLET__ ? { opens: true, off: lost } : { href: link })) }))} picked={picked} onPick={onPick} onOpen={(row) => onOpen(rows.find((r) => r.id === row)!)} press={PRESS} />
       {none && <p className="wl-page-events__quiet">{none}</p>}
       {more && <p className="wl-page-events__quiet">{more}</p>}
     </section>

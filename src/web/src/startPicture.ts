@@ -3,7 +3,7 @@
 /** How long the drawing stands, from its first frame. */
 const DRAWN = 1750;
 /** From the start of the page: then the picture goes, whatever is behind it. public/start.js counts the same for a page that never comes. */
-const LONGEST = 5000;
+export const LONGEST = 5000;
 const FADE = 260;
 /** The longest the program waits for the two frames after the drawing. */
 const FRAMES = 150;

@@ -27,6 +27,8 @@ const onTheLine: Record<string, RegExp> = {
   // What is behind every page.
   wall: /class="wl-sky-ground__picture"/,
   // The light, and the weather behind the words of an airport: what is drawn there is the row.
+  // The page of a flight, or of before and after one, has a stage; every other page has none.
+  'sky.other': /class="wl-sky-ground" style=[^]*<main class="wl-app-shell__page"/,
   'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/, 'sky.mark': /class="wl-sun-mark"/,
   'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
   'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,

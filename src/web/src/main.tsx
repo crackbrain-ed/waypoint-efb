@@ -24,7 +24,7 @@ if (__TABLET__) {
 }
 
 const line = lookFrom(location.search);
-// The styles of the new pages say on the root whether the browser's own parts are dark or light. The pages of today follow Windows alone.
+// The styles of the new pages say on the root whether the browser's own parts are dark or light. The old pages follow Windows alone.
 if (line) followTheme(document.documentElement, () => read('theme'), subscribe);
 else setTheme(document.documentElement, null);
 // The tablet's version has no start picture.

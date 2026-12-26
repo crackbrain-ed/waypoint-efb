@@ -4,7 +4,7 @@
 // PIN itself, and wayPoint stopped and started again is seen without a press. It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-whole
-//   npm run test:tablet-whole -- --look line    the frame opens the new pages: the stand-in for the sim gives it their address, and the packages stay as they are
+//   npm run test:tablet-whole -- --look today   the frame opens the old pages: the stand-in for the sim gives it their address, and the packages stay as they are
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -16,12 +16,11 @@ import { installed, msfssdk } from '../../../tablet/testing/standIn.mjs';
 import { makeOld } from '../tablet/old.mjs';
 import { gone, sleep, startEdge } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
-import { SEARCH } from './linePlaces.mjs';
 import { startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
-const line = lookOf(args) === 'line';
+const look = lookOf(args), line = look === 'line';
 const exe = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : undefined;
 const SHIPPED = 'http://127.0.0.1:9317', APP = '/html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.js', PANEL = '/html_ui/InGamePanels/WayPoint/WayPointPanel.html';
 const GONE = "wayPoint isn't running on this PC. Start it, and this page opens by itself.";
@@ -100,7 +99,7 @@ server = createServer((request, answer) => {
   const kind = KINDS[pathname.split('.')[1]] ?? 'text/html';
   const root = roots.find((r) => filesOf(r).includes(pathname.slice(1).replaceAll('/', join('/'))));
   if (SIM[pathname] === undefined && !root) { answer.writeHead(pathname.startsWith('/html_ui/') ? 404 : 200, { 'Content-Type': kind }).end(); return; }
-  answer.writeHead(200, { 'Content-Type': `${kind}; charset=utf-8` }).end(SIM[pathname] ?? readFileSync(join(root, pathname), 'utf8').replaceAll('coui://html_ui/', '/html_ui/').replace(/\/tablet\/(?=[`"'])/g, line ? `/tablet/${SEARCH}` : '/tablet/'));
+  answer.writeHead(200, { 'Content-Type': `${kind}; charset=utf-8` }).end(SIM[pathname] ?? readFileSync(join(root, pathname), 'utf8').replaceAll('coui://html_ui/', '/html_ui/').replace(/\/tablet\/(?=[`"'])/g, addressOf('/tablet/', look)));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const outer = `http://localhost:${server.address().port}`;

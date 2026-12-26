@@ -67,7 +67,7 @@ const WATCH = `(() => {
       seen.came ??= now;
       if (seen.firstState === undefined) seen.firstState = document.documentElement.getAttribute('data-start');
     } else if (seen.came !== null) seen.gone ??= now;
-    if (document.getElementById('fly-to')) seen.drawn ??= now;
+    if (document.querySelector('.wl-where-to__field')) seen.drawn ??= now;
   };
   new MutationObserver(look).observe(document, { childList: true, subtree: true });
   const frame = () => {

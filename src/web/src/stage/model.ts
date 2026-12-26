@@ -20,7 +20,6 @@ import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import type { StageApp } from './starting.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
-import { trackerSteps } from './step.ts';
 import { untold } from './untold.ts';
 import type { StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
@@ -56,21 +55,13 @@ export interface StageDrawing {
   /** While Dispatch runs: the flight that a press beside the step stops, after its question. */
   stop?: Ending | null;
 }
-/** One that is not built here yet is drawn by the page of today. */
+/** What is no stage of a flight that goes on is not built here. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
 
 const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn, unknown: untold };
 
-/**
- * What needs the pilot and has no place in the drawing yet. Today's page shows it, with its presses, so nothing is lost
- * meanwhile. The task that draws one takes its line away.
- */
-const elsewhere = (s: Snapshot): boolean => [
-  // Without a start and before anything moves there is no page of a flight.
-  live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s)),
-  // The countdown to the report is the end's.
-  !!live.trackerCountdown(s) && !trackerSteps.includes(live.trackerStep(s)!),
-].some(Boolean);
+/** Without a start and before anything moves there is no page of a flight; one that ended or was interrupted has a page of its own. */
+const elsewhere = (s: Snapshot): boolean => live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s));
 
 export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];

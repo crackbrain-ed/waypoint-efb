@@ -11,6 +11,8 @@
 // A scroll before the press is over only once its scroll event has reached the page. A trigger inside a menu (the ask
 // queue's, under More) is reached as a person does: the menu is opened again, then its item pressed.
 //
+// It walks the old pages (?look=old) and goes with them.
+//
 //   npm run test:ontop                      starts the built program on the example flight, as the responsive check
 //   npm run test:ontop -- --url http://127.0.0.1:9642   a program that already runs
 //   npm run test:ontop -- --only flows,flight --shots <folder>
@@ -18,6 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startEdge } from './edge.mjs';
 import { chosen, fed, startProgram } from './views.mjs';
+import { addressOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -123,8 +126,8 @@ try {
   for (const [name, reach] of [...chosen(places), more].filter(([n]) => places.includes(n))) {
     for (const [w, h, mobile] of sizes) {
       await page.size(w, h, mobile);
-      await page.go(program.url);
-      page.url = program.url;
+      await page.go(addressOf(program.url, 'today'));
+      page.url = addressOf(program.url, 'today');
       try {
         await mustSettle(page, pageReady, 'the page: its heading, its fonts and a main area of steady size', 15000);
         await reach(page);

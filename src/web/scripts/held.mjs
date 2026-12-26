@@ -1,6 +1,7 @@
 // A page of the new look in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
 // tell is the scene's. Every request goes through here: only the program itself is asked, it is only read, and nothing leaves this PC.
 import { readFileSync } from 'node:fs';
+import { addressOf } from './whichLook.mjs';
 
 const pictures = (name) => readFileSync(new URL(`../src/ui/gallery/pictures/${name}.svg`, import.meta.url));
 const json = (value, status = 200) => ({ status, type: 'application/json', body: Buffer.from(JSON.stringify(value)) });
@@ -107,6 +108,8 @@ export async function doAll(page, all = []) {
 }
 const OVER = '.wl-popover, .wl-bottom-sheet, .wl-dialog';
 
+const STYLED = `[...document.querySelectorAll('link[rel="stylesheet"]')].every((l) => { try { return l.sheet.cssRules.length > 0; } catch { return false; } })`;
+
 /** Opens the page of `held` in the program at `url`, as wide as the window is now. */
 export async function openHeld(page, url, held, now) {
   Object.assign(now, { answers: { lock: { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, here: 'pc', ...held.lock }, ...held.answers }, count: new Map(), asking: new Map(), named: !held.told });
@@ -114,7 +117,14 @@ export async function openHeld(page, url, held, now) {
   await page.send('Network.setCacheDisabled', { cacheDisabled: Object.keys(now.answers).some((a) => a.startsWith('/')) });
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ ...held, css: styles(held) }) });
   try {
-    await page.go(`${url}${held.tablet ? 'tablet/' : ''}${held.look ?? `?look=line${held.at ?? ''}`}`);
+    const at = addressOf(`${url}${held.tablet ? 'tablet/' : ''}`, held.look ?? 'line', held.at);
+    await page.go(at);
+    // The page waits for its styles however late they are. Where the request for them broke off it is drawn without: it is said, and loaded once more.
+    if (!await page.evaluate(STYLED)) {
+      console.log(`the styles of ${at} did not come: loaded again`);
+      await page.go(at);
+      if (!await page.evaluate(STYLED)) throw new Error('the styles of the page did not come, twice');
+    }
     await page.until(`!!document.querySelector(${JSON.stringify(held.until)})`, held.until, 10000, 20);
     if (held.lost) {
       // First the page has read what it needs, as the names of the plugins; that the core is gone it has seen once it tries again.

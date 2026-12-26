@@ -3,15 +3,16 @@
 // the same without the filler must fail. It is not the tablet's browser: its styles and its own faults are not tried here.
 //
 //   npm run test:tablet                        starts the built program on the example flight
-//   npm run test:tablet -- --only stage,fly    these places (the names of scripts/views.mjs)
-//   npm run test:tablet -- --look line         the new pages: every place (the names of scripts/linePlaces.mjs). Each is held beside the PC's version
-//                                              as a device is given it. All stand still, so all words are compared but where the tablet has others on purpose.
+//   npm run test:tablet -- --only cruise,flows these places (the names of scripts/linePlaces.mjs)
+//   npm run test:tablet -- --look today        the old pages (the names of scripts/views.mjs)
+//
+// Each of the new pages is held beside the PC's version as a device is given it. All stand still, so all words are compared but where the tablet has others on purpose.
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { sleep, startEdge } from './edge.mjs';
-import { APART, linePlaces, SEARCH } from './linePlaces.mjs';
+import { APART, linePlaces } from './linePlaces.mjs';
 import { chosen, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 import { answerOf, cases, inPage, makeOld } from '../tablet/old.mjs';
 
 const args = process.argv.slice(2);
@@ -75,7 +76,7 @@ async function pointers() {
 try {
   await page.size(1392, 814, false);
   await page.send('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' });
-  const base = `${program.url}tablet/`, tablet = line ? `${base}${SEARCH}` : base;
+  const base = `${program.url}tablet/`, tablet = addressOf(base, look);
   const filler = await (await fetch(tablet)).text().then((html) => fetch(new URL(/src="([^"]*filler[^"]*)"/.exec(html)[1], tablet))).then((r) => r.text());
   const asked = [...Object.values(cases).flat(), ...Object.values(inPage).flatMap((c) => Object.keys(c))];
   const empty = 'data:text/html,<!doctype html><body></body>';
@@ -96,7 +97,7 @@ try {
   // Every place in today's version and in the tablet's.
   const { places, wrongs = [], one } = line ? await linePlaces(page, program, { only, tablet: true, device: true }) : { places: chosen(only, true) };
   const compare = async (reach, still, spoil) => {
-    const today = await words(program.url, reach);
+    const today = await words(addressOf(program.url, look), reach);
     const scripts = [await before(old), await before(listen), ...spoil ? [await before(spoil)] : []];
     try {
       const there = await words(tablet, reach);

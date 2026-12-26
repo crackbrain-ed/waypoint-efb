@@ -131,7 +131,7 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
         HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
-        HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Plugins.",
+        HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Accounts.",
         HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
         HistoryStop.Unreachable => $"{ClientNames.First(network)} couldn't be reached. Check your connection and try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
@@ -310,14 +310,14 @@ internal static class HistoryRoutes
     internal static IResult Refusal(HistoryResult result, string network) => result switch
     {
         HistoryResult.NotInUse => Failure(409, "not-in-use", $"{ClientNames.First(network)} is switched off."),
-        HistoryResult.NoId => Failure(409, "history-no-id", $"Save your {network} ID in Settings, Plugins first."),
+        HistoryResult.NoId => Failure(409, "history-no-id", $"Save your {network} ID in Settings, Accounts first."),
         HistoryResult.Running => Failure(409, "history-running", $"wayPoint is already reading your {network} history."),
         HistoryResult.Wait => Failure(409, "history-wait", $"wayPoint waits between two reads of {network}. Try again in a few minutes."),
         HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
         HistoryResult.Question => Failure(409, "history-question", $"Your imported {network} history is still here. Choose what happens to it."),
         HistoryResult.BadChoice => BadRequest(),
         HistoryResult.NotRemoved => Failure(503, "history-not-removed",
-            $"Your {network} ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Insights."),
+            $"Your {network} ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Flights."),
         _ => Failure(503, "store-unavailable", "wayPoint can't save that. Nothing was changed."),
     };
 

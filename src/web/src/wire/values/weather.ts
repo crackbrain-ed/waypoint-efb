@@ -53,5 +53,5 @@ export const weather = {
     missing: { says: 'the flat ground tone' }, pace: 'minute',
   },
   'sky.mark': { shows: 'Sunset or sunrise on the route, with its UTC time', reads: ['live.planFixPlaces', 'live.planFixMinutes', 'live.planTakeOff', 'live.simTime'], shape: ['stage/sun.ts'], missing: { says: 'no mark' }, pace: 'once' },
-  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now', 'airports.lat', 'airports.lon'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap', until: 'F2' },
+  'sky.other': { shows: 'The same sky on the other pages', reads: ['live.now', 'airports.lat', 'airports.lon'], page: 'the last known place', shape: ['stage/light.ts'], missing: { says: 'the flat ground tone' }, pace: 'snap' },
 } as const satisfies Record<string, ValueRow>;

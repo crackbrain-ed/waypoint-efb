@@ -65,6 +65,8 @@ export interface WeatherBlockProps {
 
 /** A name of so many letters is a code. A longer one has lines of its own, and the weather stands under it. */
 const CODE = 5;
+/** With more letters than this the name and its weather take two lines or more in half a block of a narrow window. */
+const MANY = 28;
 /** The cells under the name; the others stand under the clocks. */
 const FIRST = ['visibility', 'cloud'], kindOf = (cell: WeatherCell) => cell.key.slice(cell.key.lastIndexOf('.') + 1);
 
@@ -88,7 +90,7 @@ export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, 
   const first = cells.filter((c) => FIRST.includes(kindOf(c))), rest = cells.filter((c) => c !== wind && !first.includes(c)), long = name.length > CODE;
   const title = <><span className="wl-weather-block__name" data-long={long || undefined}>{name}</span>{word && `${long ? ' ' : ', '}${word}`}</>;
   return (
-    <section className={`wl-weather-block${columns === 2 ? ' wl-weather-block--two' : ''}${!raw && rest.some((c) => c.was) ? ' wl-weather-block--was' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} data-room={room || undefined} aria-label={name}>
+    <section className={`wl-weather-block${columns === 2 ? ` wl-weather-block--two${name.length + (word?.length ?? 0) > MANY ? ' wl-weather-block--many' : ''}` : ''}${!raw && rest.some((c) => c.was) ? ' wl-weather-block--was' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} data-room={room || undefined} aria-label={name}>
       {event && <div className="wl-weather-block__event">{event}</div>}
       {caution && <p className="wl-weather-block__caution" data-v={wires?.caution}><Icon name="wind" size={18} />{caution}</p>}
       <div className="wl-weather-block__head">

@@ -77,8 +77,8 @@ test('risk 2: a failed step has the danger tone, its icon, its word and the reas
   assert.deepEqual([failed.sentence!.tone, failed.sentence!.icon], ['failed', 'failed']);
   assert.match(failed.sentence!.text, /^wayPoint did not file: the page is not the form it knows\./);
   assert.deepEqual([node(failed, 'file').state, node(work, 'file').state], ['failed', 'working']);
-  assert.deepEqual(steps(failed), ['File: failed'].map((x) => x.replace('File', failed.step!.steps[0].name)));
-  assert.equal(failed.step!.steps[0].press?.press, failed.buttons.filled!.press);
+  // Said once: the sentence with its press over the line, and the mark at the stop. Under the stop nothing says it again.
+  assert.deepEqual([failed.step!.steps, failed.buttons.filled!.press], [[], 'dis.filingOpen']);
   assert.deepEqual([failed.step!.work, failed.step!.moves, failed.step!.wrong], [false, null, true]);
   assert.deepEqual([work.sentence!.tone, work.step!.work, work.step!.wrong], ['working', true, false]);
   assert.ok(work.step!.moves);

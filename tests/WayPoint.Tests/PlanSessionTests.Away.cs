@@ -231,7 +231,7 @@ public sealed partial class PlanSessionTests
     /// <summary>K15b: "I'm back" is decided, and before it is sent another plan is picked or the switch goes off. Nobody asked vPilot.</summary>
     [Theory]
     [InlineData(true, "Stopped. Connect in vPilot with this callsign and type.")]
-    [InlineData(false, "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Connections.")]
+    [InlineData(false, "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Flows.")]
     public void A_return_taken_back_before_it_was_sent_says_what_stopped_it(bool plan, string line)
     {
         Cruise();

@@ -58,9 +58,12 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
   return { kind: 'run', from: here, to, doneAt: last };
 }
 
+/** The one step that failed has its mark at the stop, and the sentence over the line has the reason and the press: under the stop they would stand a second time. */
+const hung = (step: StageStep): SmallStep[] => (step.sentence && step.steps.length === 1 && step.steps[0].state === 'failed' ? [] : step.steps);
+
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
   // Later in the flight the apps are a list in More, not steps under the aircraft.
-  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? hung(step) : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
   moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: step.look === 'failed' || step.look === 'stopped',
 });
 
@@ -185,7 +188,7 @@ export function withStep(s: Snapshot, page: Page, d: StageDrawing): StageDrawing
   if (!step) return d;
   const drawn = led(s, page, d, step, null), at = here < 0 && step.stop ? stopAt[step.stop] : null;
   // Its stop with the steps comes into the picture, and the aircraft stays in it.
-  if (at === null || !drawn.step!.steps.length || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
+  if (at === null || !step.steps.length || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
   const camera = { ...d.line.camera, from: at - 1.2, to: Math.max(at + 5.8, here + 0.9) };
   return { ...drawn, line: { ...d.line, camera, own: step.stop }, picture: { ...d.picture, model: { ...d.picture.model, camera, own: step.stop } } };
 }

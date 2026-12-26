@@ -2,21 +2,21 @@
 // nothing moving without end; put away it asks for nothing; and the frame around it hears two words only.
 //
 //   npm run test:tablet-finger                          every place at 1392 x 814, and whether it fits at three more sizes
-//   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/views.mjs)
+//   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
 //
-//   npm run test:tablet-finger -- --look line           the new pages (the names of scripts/linePlaces.mjs), with the same rules
+//   npm run test:tablet-finger -- --look today          the old pages (the names of scripts/views.mjs), with the same rules
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { linePlaces, SEARCH } from './linePlaces.mjs';
+import { linePlaces } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
 import { chosen, startProgram } from './views.mjs';
-import { lookOf } from './whichLook.mjs';
+import { addressOf, lookOf } from './whichLook.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -135,7 +135,7 @@ const endless = `document.getAnimations().filter((a) => a.effect.getComputedTimi
 
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
-const tablet = `${program.url}tablet/${line ? SEARCH : ''}`;
+const tablet = addressOf(`${program.url}tablet/`, look);
 let passed = 0, failed = 0, count = 0, crowds = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
@@ -297,13 +297,13 @@ try {
   say(again.open === 1 && again.sockets === later.sockets + 1 && again.asked.slice(later.asked.length).filter((u) => u === '/api/lock').length === 1, 'back in sight: one read and one connection', [JSON.stringify(again)]);
 
   // The words to the frame's parent, with a marker typed as a VATSIM ID. tabletLock.mjs does the same with the PIN.
-  await page.go(`${program.url}${line ? SEARCH : ''}`);
+  await page.go(addressOf(program.url, look));
   await page.until(drawn, 'the page');
   await page.evaluate(`(() => {
     window.heard = [];
     addEventListener('message', (e) => heard.push(e.source === document.querySelector('iframe').contentWindow ? e.data : 'from elsewhere'));
     document.body.innerHTML = '<iframe style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>';
-    document.querySelector('iframe').src = '/tablet/${line ? SEARCH : ''}';
+    document.querySelector('iframe').src = '${addressOf('/tablet/', look)}';
   })()`);
   const inside = `document.querySelector('iframe').contentDocument`;
   const heard = () => page.evaluate('heard.join(" ")');

@@ -15,7 +15,7 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
     PlanUnread,
 }
@@ -81,6 +81,8 @@ public sealed partial class FlightSession
     private DateTimeOffset? _since;
     private DateTimeOffset? _lastSampleAt;
     private SimSample? _sample;
+    /// <summary>The sim's clock as last read in a loaded flight, how far it was ahead of the real one when it last went on, and when it was read. In memory only.</summary>
+    private (DateTimeOffset Read, TimeSpan Ahead, DateTimeOffset At)? _simClock;
     /// <summary>The aircraft's strings from the last usable sample outside the main menu. In memory only.</summary>
     private AircraftText? _aircraft;
     /// <summary>The last altitude seen on the ground, for the height above the departure field. In memory only.</summary>
@@ -909,6 +911,9 @@ public sealed partial class FlightSession
         if (usable)
         {
             _aircraft = new(AircraftProfiles.Model(sample.AtcModel), sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
+            // The same time again is a clock that stands: how far it is ahead stays, so the light goes on truly. Any other time is followed, also one the pilot set.
+            if (!_presence.MainMenu && sample.SimTimeUtc is { } read)
+                _simClock = (read, _simClock is { } last && last.Read == read ? last.Ahead : read - at, at);
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
@@ -1439,7 +1444,7 @@ public sealed partial class FlightSession
                 { Loading = !_connected && !_simLeft && Known(ProgramList.Sim) == true },
             StageOf(state, loaded),
             _flight is null ? null : View(_flight, now),
-            Values(state),
+            Values(state, now),
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
@@ -1635,7 +1640,18 @@ public sealed partial class FlightSession
     /// <summary>For the page alone, so what the pilot's own file reads counts too.</summary>
     private static bool? ShownAutopilot(SimSample? s) => s?.PilotsFile.AutopilotMaster == true ? true : s?.AutopilotMaster ?? s?.PilotsFile.AutopilotMaster;
 
-    private IReadOnlyDictionary<string, ValueView> Values(SimState state)
+    /// <summary>The sim's time now, as far ahead as it was last read. Without the sim, without data and in its menu only for the flight it was read in: a later one knows nothing of it.</summary>
+    private ValueView? SimTimeAt(SimState state, DateTimeOffset now)
+    {
+        if (_simClock is not { } clock) return null;
+        var current = _connected && clock.At == _lastSampleAt;
+        if (!current && !(_flight is { } flight && flight.Id != _doneId && clock.At >= flight.StartedAt)) return null;
+        var ticks = now.UtcTicks + clock.Ahead.Ticks;
+        if (ticks < DateTimeOffset.MinValue.Ticks || ticks > DateTimeOffset.MaxValue.Ticks) return null;
+        return new(new DateTimeOffset(ticks, TimeSpan.Zero), current && state == SimState.Running ? ValueState.Ok : ValueState.Stale, clock.At, null);
+    }
+
+    private IReadOnlyDictionary<string, ValueView> Values(SimState state, DateTimeOffset now)
     {
         ValueView View(object? value)
         {
@@ -1679,7 +1695,7 @@ public sealed partial class FlightSession
             ["flapName"] = flapName,
             ["autopilot"] = autopilot,
             ["pitchDeg"] = View(s?.PitchDeg),
-            ["simTime"] = View(s?.SimTimeUtc),
+            ["simTime"] = SimTimeAt(state, now) ?? View(null),
         };
     }
 }

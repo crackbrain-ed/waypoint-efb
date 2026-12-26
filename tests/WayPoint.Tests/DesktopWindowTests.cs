@@ -382,7 +382,8 @@ public sealed class DesktopWindowTests : IDisposable
     public async Task A_touch_gives_touch_density_and_the_mouse_takes_it_back()
     {
         await using var host = await Host.Start(new QuietSource(), Path.Combine(AppContext.BaseDirectory, "page"));
-        var window = await _rig.Opened(host.Address);
+        // The pages of before: the new ones have one size for a finger and a mouse.
+        var window = await _rig.Opened(new Uri(host.Address, "?look=old"));
         // The same button each time: a small one ('Finish later') may arrive ahead of it after the first measure.
         await DesktopRig.Page(window, "!!document.querySelector('.wp-button:not(.wp-button--sm)')");
         const string height = "document.querySelector('.wp-button:not(.wp-button--sm)').getBoundingClientRect().height";
