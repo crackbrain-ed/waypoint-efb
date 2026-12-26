@@ -182,7 +182,7 @@ test('the word "offline" stands at its own part, and no word of a stretch touche
 test('the words of a warning and of time offline stand; only over the steps on a phone a warning may be its wave alone', () => {
   for (const size of ROOMS) for (const name of ['cruise', 'away', 'offline', 'back']) {
     const p = STAGES[name].model, texts = [...laid(p, size, hanging(STAGES[name].steps)).all.stretches.values()].map((w) => w.text);
-    for (const s of p.stretches) if ((s.kind === 'turbulence' || s.kind === 'storms') && !(size.width < 600 && STAGES[name].steps)) assert.ok(texts.includes(s.kind), `${name} at ${size.width}`);
+    for (const s of p.stretches) if ((s.kind === 'turbulence' || s.kind === 'storms') && !(size.width < 600 && STAGES[name].steps)) assert.ok(texts.includes(s.kind === 'storms' ? 'thunderstorms' : s.kind), `${name} at ${size.width}`);
     if (name === 'away') assert.ok(texts.includes('offline'));
   }
 });

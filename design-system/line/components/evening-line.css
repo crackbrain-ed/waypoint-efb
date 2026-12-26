@@ -1,4 +1,4 @@
-/* EveningLine: The time from Start to pushback, in pieces. */
+/* EveningLine: The time from Dispatch to off blocks, in pieces. */
 @layer wl-components {
   .wl-evening-line__piece { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); }
   .wl-evening-line__piece[data-kind="tool"] { stroke-dasharray: 7 5; }

@@ -8,10 +8,10 @@ const value = (key: string) => vital('example', key).value!.map((p) => `${p.text
 
 test('the head, times and tops of the example flight', () => {
   const text = debriefText(loadDebrief('example'));
-  assert.match(text.sub, /^Free flight · from XEXA to XEXB · Saturday 10 January · Example Twinjet · 198 nm · block time 44 min$/);
+  assert.match(text.sub, /^Free flight · from XEXA to XEXB · Saturday 10 January · Example Twinjet · 198 NM · block time 44 min$/);
   assert.deepEqual(text.times.stops.map((s) => s.at), ['10:03Z', '10:07Z', '10:44Z', '10:47Z']);
   assert.deepEqual(text.profile.facts.map((f) => f.at), ['10:19Z', '10:29Z']);
-  assert.equal(text.evening!.line, '3 min from Dispatch to pushback');
+  assert.equal(text.evening!.line, '3 min from Dispatch to off blocks');
 });
 
 test('the touchdown: rate, pitch with its direction, bank as an amount', () => {

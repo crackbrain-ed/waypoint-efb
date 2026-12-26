@@ -731,7 +731,7 @@
       },
       "refuel": {
         "state": "done",
-        "words": "Refuel done in GSX"
+        "words": "Refuelling done in GSX"
       },
       "boarded": 120,
       "paxPlanned": 120,

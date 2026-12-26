@@ -41,7 +41,7 @@ public static class FilingFields
     /// <summary>Nothing is filed on a form that lacks one of these.</summary>
     public static ImmutableList<FilingField> Required { get; } =
     [
-        new("callsign", "callsign"), new("type", "aircraft type"), new("departure", "departure"), new("destination", "arrival"),
+        new("callsign", "callsign"), new("type", "aircraft type"), new("departure", "departure"), new("destination", "destination"),
         new("alternate", "alternate"), new("level", "level"), new("offBlock", "off block"), new("route", "route"),
     ];
 

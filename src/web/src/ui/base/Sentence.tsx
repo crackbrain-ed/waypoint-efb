@@ -23,7 +23,7 @@ export interface SentenceProps {
 }
 
 /** The same words but for how far or how long: "in about 5 min" and "in about 4 min". Any other figure is something new. */
-const without = (words: string) => words.replace(/\d[\d,.:]*(?= (h|min|s|nm)\b)/g, '#');
+const without = (words: string) => words.replace(/\d[\d,.:]*(?= (h|min|s|NM)\b)/g, '#');
 
 /**
  * The one sentence of a stage: what is happening, what is asked, what went wrong. A screen reader hears it when it changes, a

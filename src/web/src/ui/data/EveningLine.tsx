@@ -12,7 +12,7 @@ export interface EveningPiece {
   kind: EveningKind;
 }
 interface Data {
-  /** From Start to pushback, one after the other. */
+  /** From Dispatch to off blocks, one after the other. */
   pieces: readonly EveningPiece[];
   /** Where a newer plan was read, in minutes after Start. `figure` is the table's: "after 9 min". */
   marks?: readonly { at: number; word: string; figure: string }[];
@@ -24,7 +24,7 @@ export interface EveningLineProps extends Data {
   label: string;
   /** What each look of the line means, and the mark. Only what is drawn is named. */
   signs: Record<EveningKind, string> & { mark: string };
-  /** Shown where there was no evening from Start to pushback. */
+  /** Shown where there was no evening from Dispatch to off blocks. */
   empty: string;
 }
 
@@ -80,7 +80,7 @@ const signsOf = (signs: EveningLineProps['signs']) => ({ pieces, marks = [] }: D
   ...(marks.length ? [{ kind: { drawn: <Mark x={12} y={8} />, air: 4 }, text: signs.mark }] : []),
 ];
 
-/** One line from Start to pushback, in pieces: each with its word and its minutes. */
+/** One line from Dispatch to off blocks, in pieces: each with its word and its minutes. */
 export function EveningLine({ label, signs, empty, ...data }: EveningLineProps) {
   return <Chart label={label} data={data} draw={draw} under={under} table={table} edges={edges} height={() => HIGH} empty={data.pieces.length ? undefined : empty} signs={signsOf(signs)} />;
 }

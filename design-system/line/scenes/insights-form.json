@@ -109,7 +109,7 @@
      "last": 70,
      "first": 61.25,
      "word": "Quicker",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
     },
@@ -262,7 +262,7 @@
      "said": "Evening: 37 min over your last 4.",
      "last": 53.14583333333333,
      "word": "In your aim",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "37 min",
      "after": ""
     },
@@ -430,7 +430,7 @@
      "first": 50,
      "word": "Slower lately",
      "quiet": true,
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "1 h 06 min",
      "after": ", was 40"
     },
@@ -633,7 +633,7 @@
     },
     {
      "id": "pushback",
-     "name": "Pushback within 45 min of Start",
+     "name": "Off blocks within 45 min of Dispatch",
      "count": "Not enough flights yet",
      "notes": []
     }
@@ -711,7 +711,7 @@
      "said": "Touchdown: 1.46 over your first 10 flights, 1.50 G over your last 7. 3 without a value.",
      "before": "Landing",
      "value": "1.50 G",
-     "after": ", was 1.46. Touchdown rate not recorded"
+     "after": ", was 1.46. Landing rate not recorded"
     },
     {
      "id": "descent",
@@ -767,7 +767,7 @@
      "last": 70,
      "first": 61.25,
      "word": "Quicker",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
     },
@@ -932,7 +932,7 @@
      "last": 70,
      "first": 61.25,
      "word": "Quicker",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
     },
@@ -1009,7 +1009,7 @@
      "G at touchdown"
     ],
     "also": {
-     "name": "Touchdown rate",
+     "name": "Landing rate",
      "none": "Not recorded"
     },
     "gates": [
@@ -1474,7 +1474,7 @@
      "last": 70,
      "first": 61.25,
      "word": "Quicker",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
     },
@@ -1575,7 +1575,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ],
    "seconds": [
@@ -1597,7 +1597,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ]
   }
@@ -1716,7 +1716,7 @@
      "first": 50,
      "word": "Slower lately",
      "quiet": true,
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "1 h 06 min",
      "after": ", was 40"
     },
@@ -1828,7 +1828,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ],
    "seconds": [
@@ -1850,7 +1850,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ],
    "band": {
@@ -1987,7 +1987,7 @@
      "last": 70,
      "first": 61.25,
      "word": "Quicker",
-     "before": "Pushback after",
+     "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
     },
@@ -2023,7 +2023,7 @@
     },
     {
      "id": "pushback",
-     "name": "Pushback within 45 min of Start",
+     "name": "Off blocks within 45 min of Dispatch",
      "count": "5 of your last 5",
      "notes": []
     }
@@ -2094,7 +2094,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ],
    "seconds": [
@@ -2116,7 +2116,7 @@
     },
     {
      "id": "pushback",
-     "text": "Pushback within 45 min of Start"
+     "text": "Off blocks within 45 min of Dispatch"
     }
    ],
    "band": {
@@ -2143,7 +2143,7 @@
    ],
    "said": {
     "why": "Your goals have changed since this page showed them. Nothing was saved: check them and try again.",
-    "now": "Now set: Top of descent within 2 min of plan and Pushback within 45 min of Start."
+    "now": "Now set: Top of descent within 2 min of plan and Off blocks within 45 min of Dispatch."
    }
   }
  }

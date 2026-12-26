@@ -12,7 +12,7 @@
     "untouched": [
       "The sim, your apps and their files",
       "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
-      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+      "Bookings and flight plans on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
     ],
     "copyHolds": [
       "aircraft.json",
@@ -68,7 +68,7 @@
     "untouched": [
       "The sim, your apps and their files",
       "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
-      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+      "Bookings and flight plans on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
     ],
     "copyHolds": [
       "aircraft.json",

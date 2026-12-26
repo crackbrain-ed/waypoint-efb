@@ -784,7 +784,7 @@ public class FlightRouteTests
         sink.TryWrite(new SimSampled(source.Hand.GetUtcNow(), Ground(0, true)));
         var running = await Until(host, s => s.GetProperty("flight").GetProperty("active").GetBoolean());
         Assert.False(running.GetProperty("flight").TryGetProperty("canCancel", out _));
-        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
+        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."),
             Refusal(await Post(host, $"/api/flights/{open}/cancel")));
     }
 

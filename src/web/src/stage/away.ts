@@ -228,7 +228,7 @@ function nextValue(s: Snapshot, page: Page): StageValue | null {
   if (!next || page.lost || !fresh(s) || placedNow(s, page).state !== 'ok' || live.awayBackBy(s)?.nm === 0) return null;
   const rows = [row('away.natc', next.name ?? next.callsign, next.frequency)];
   if (next.minutes !== null) return value('away.natc', 'Next ATC in', next.minutes < 1 ? 'under 1' : `about ${Math.floor(next.minutes)}`, 'min', rows);
-  return next.distanceNm === null ? null : value('away.natc', 'Next ATC in', `about ${formatNumber(next.distanceNm)}`, 'nm', rows);
+  return next.distanceNm === null ? null : value('away.natc', 'Next ATC in', `about ${formatNumber(next.distanceNm)}`, 'NM', rows);
 }
 /** "0:34". Nobody knows it where the connection ended unseen. */
 function goneValue(s: Snapshot, page: Page): StageValue | null {
@@ -245,7 +245,7 @@ export function squawkValue(s: Snapshot): StageValue {
 
 function valuesOf(c: Case, page: Page, { values, call }: Row, own: (StageValue | null)[], here: number): (StageValue | null)[] {
   const { s, away: { here: station } } = c, mine = own.filter((v) => v !== null), has = (wire: string) => mine.find((v) => v.wire === wire) ?? null;
-  const leads = call && station ? value('atc.here', 'Call on', station.frequency, undefined, [row('atc.here', nameHere(c)!, station.frequency)], { code: true }) : null;
+  const leads = call && station ? value('atc.here', 'Contact on', station.frequency, undefined, [row('atc.here', nameHere(c)!, station.frequency)], { code: true }) : null;
   const rest = leads ? mine.filter((v) => v.wire !== 'air.fuel') : mine;
   if (values === 'back') return [rest[0] ?? null, squawkValue(s), ...rest.slice(1).filter((v) => v.wire !== 'air.fuel')];
   if (values === 'own') return [leads, ...rest];

@@ -63,7 +63,7 @@ test('a read that failed says so beside the plan', () => {
 
 test('risk 2: the passengers and the flight time are the plan\'s and say so, from the plan on and without a handling program', () => {
   const s = load('plan-loading'), facts = () => planFacts(s).filter((r) => ['more.pax', 'more.flightTime'].includes(r.wire));
-  assert.deepEqual(facts(), [{ wire: 'more.flightTime', label: 'Flight time', text: '35 min', tag: 'plan' }, { wire: 'more.pax', label: 'Passengers', text: '120', tag: 'plan' }]);
+  assert.deepEqual(facts(), [{ wire: 'more.flightTime', label: 'Air time', text: '35 min', tag: 'plan' }, { wire: 'more.pax', label: 'Passengers', text: '120', tag: 'plan' }]);
   s.flight!.plan!.paxCount = 0;
   assert.equal(facts()[1].text, '0', 'an empty flight is told as one');
   Object.assign(s.flight!.plan!, { paxCount: null });

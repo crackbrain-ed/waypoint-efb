@@ -19,7 +19,7 @@ export function planFacts(s: Snapshot): StageRow[] {
   return [
     ...(last?.state === 'failed' ? [row('more.planStatus', 'Read last', `${(last.message ?? say("{planner} can't be read")).replace(/\.$/, '')}.`)] : []),
     ...planRow('more.planRead', 'From your flight plan', `read ${formatTime(plan.pickedAt)}${plan.converted ? '. Weights converted from pounds.' : ''}`),
-    ...planRow('more.flightTime', 'Flight time', flightTime(s)), ...planRow('more.pax', 'Passengers', aboard == null ? null : formatNumber(aboard)), ...planRow('more.cruise', 'Cruise level', level(plan.initialAltitudeFt)), ...planRow('more.fuel.block', 'Block fuel', planKilos(plan.blockFuelKg)),
+    ...planRow('more.flightTime', 'Air time', flightTime(s)), ...planRow('more.pax', 'Passengers', aboard == null ? null : formatNumber(aboard)), ...planRow('more.cruise', 'Cruise level', level(plan.initialAltitudeFt)), ...planRow('more.fuel.block', 'Block fuel', planKilos(plan.blockFuelKg)),
     ...planRow('more.fuel.trip', 'Trip fuel', off == null || left == null ? null : `${formatNumber(off - left)} kg`), ...planRow('more.fuel.landing', 'Landing fuel', planKilos(left)),
     ...planRow('more.alternate', 'Alternate', plan.alternate), ...planRow('more.first', 'First waypoint', first?.ident),
     ...planRow('more.checks', 'Checks', checks.length > 0 && [`${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, wrong?.note].filter(Boolean).join('. ')),

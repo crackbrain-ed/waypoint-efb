@@ -28,7 +28,7 @@ test('F7.4: the groups and rows are the catalogue\'s, in its order, each with it
   assert.deepEqual(page.all('[data-v="plg.rows"] h3').map((h) => h.textContent), ['Networks', 'Apps on this PC', 'Aircraft']);
   assert.equal(page.text('[data-v="plg.rows"] .wl-row-group__note'), 'The online services wayPoint works with.');
   assert.deepEqual(rowsIn(page).map((r) => r.querySelector('.wl-row__name')!.textContent), [...switches().plugins.map((p) => p.name), 'Your own profiles are files in one folder']);
-  assert.match(row('plugin-gsx').textContent!, /^GSX1\.2\.3Boarding, refuel and pushback progress\.plugin 1\.0\.0$/);
+  assert.match(row('plugin-gsx').textContent!, /^GSX1\.2\.3Boarding, refuelling and pushback progress\.plugin 1\.0\.0$/);
   assert.equal(rowsIn(page).filter((r) => toggle(r)).length, switches().plugins.length);
   assert.match(row('plugin-charts').textContent!, /"Show the Charts button" is in Look\./);
   end();

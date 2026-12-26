@@ -39,7 +39,7 @@ export const last20 = (noG: readonly number[] = []): TrendPoint[] => landings.ma
 });
 export const LAST20 = {
   ...LANDINGS, label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: { from: 1.2, to: 1.5 }, scale: { from: 1.05, to: 1.7 }, side: [{ at: 1.35, text: 'good' }, { at: 1.1, text: 'soft' }, { at: 1.6, text: 'firm' }, { at: 2.2, text: 'hard' }],
-  other: { name: 'ft/min' }, also: { name: 'Touchdown rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' }, gateWords: { yes: 'stable', not: 'not yet', none: 'not recorded' }, none: 'No score',
+  other: { name: 'ft/min' }, also: { name: 'Landing rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' }, gateWords: { yes: 'stable', not: 'not yet', none: 'not recorded' }, none: 'No score',
   signs: { in: 'soft or good, stable', out: 'firm or hard, not yet stable', none: 'not recorded', newest: 'the last flight' } as TrendKey,
 };
 
@@ -61,8 +61,8 @@ export const everyG = {
   signs: { in: 'soft, good or in your band', out: 'firm, hard or not in it', none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' } as TrendKey,
 };
 export const everyRate = {
-  ...EVERY, label: (n: number) => `Touchdown rate of your ${n} landings since March`, points: every(EVERY_G.map((g, i) => (g === null ? null : Math.round((g - 1) * 560 + 20 * wave(i, 9)))), (r) => r >= 100 && r <= 250, (r) => `${Math.round(r)} ft/min`),
-  band: { from: 100, to: 250 }, goal: { from: 120, to: 200 }, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, head: ['Day', 'Touchdown rate'] as const,
+  ...EVERY, label: (n: number) => `Landing rate of your ${n} landings since March`, points: every(EVERY_G.map((g, i) => (g === null ? null : Math.round((g - 1) * 560 + 20 * wave(i, 9)))), (r) => r >= 100 && r <= 250, (r) => `${Math.round(r)} ft/min`),
+  band: { from: 100, to: 250 }, goal: { from: 120, to: 200 }, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, head: ['Day', 'Landing rate'] as const,
   signs: { in: 'in your band', out: 'not in it', none: 'not recorded', newest: 'the newest', band: 'your band', goal: 'your goal, 120 to 200 ft/min', usual: 'your usual, last 10', best: 'your best landing score' } as TrendKey,
 };
 const FLIGHT_SCORES = SCORES.map((s, i) => (s === null || i === 3 ? null : Math.round(84 + 9 * wave(i, 2)))), USUAL_SCORE = usually(SCORES, 5, (v) => `${v}`);
@@ -82,7 +82,7 @@ export const flownAt = (at: number) => {
 };
 export const flown = way([3, 0], [8, 0], [14, 9000], [22, 22000], [26, 25000], [38, 25000], [46, 25000], [58, 25000], [70, 10000], [80, 2500], [85, 0], [91, 0]);
 export const flight = {
-  label: 'The height you flew over the height planned: climb to 25,000 ft, descent from 10:58Z', scale: { from: 0, to: 91 }, flown,
+  label: 'The altitude you flew over the altitude planned: climb to 25,000 ft, descent from 10:58Z', scale: { from: 0, to: 91 }, flown,
   plan: way([5, 0], [10, 0], [18, 14000], [27, 25000], [56, 25000], [68, 9000], [82, 0], [87, 0]),
   gaps: [{ from: 38, to: 46, words: 'Not recorded 10:38Z to 10:46Z' }],
   marks: [
@@ -98,7 +98,7 @@ export const read = (at: number | null) => (at === null ? null : { at, height: f
 export const distance = {
   label: 'Altitude over distance: your flight, the plan and the real flight', scale: { from: 0, to: 196 }, flown: way([0, 0], [40, 18000], [66, 25000], [128, 25000], [170, 7000], [194, 0]),
   plan: way([0, 0], [60, 25000], [122, 25000], [190, 0]), real: way([0, 0], [30, 17000], [52, 27000], [134, 27000], [176, 6000], [196, 0]),
-  from: 'XEXA', to: 'XEXB, 196 nm', lineWords: 'flown, the plan dotted, the real flight dashed',
+  from: 'XEXA', to: 'XEXB, 196 NM', lineWords: 'flown, the plan dotted, the real flight dashed',
 } satisfies ProfileChartProps;
 
 /** Under way: the plan, what has been flown, and what is expected now for the rest. */
@@ -128,7 +128,7 @@ const REASONS: Record<string, string> = { never: "The value never changed all fl
 const why = (reason: string | null) => REASONS[reason ?? ''] ?? 'This flight has no reading of it.';
 export const APPROACH_WORDS: ApproachWords = {
   label: 'The approach from 10 nautical miles to the touchdown in four lanes: path, speed, sink rate and configuration, with the gates.', lanes: { path: 'Path', speed: 'Speed', sink: 'Sink rate', configuration: 'Configuration' },
-  number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} nm`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
+  number: (n) => grouped(Math.abs(Math.round(n))), ft: (n) => `${n} ft`, kt: (n) => `${n} kt`, fpm: (n) => `${n} ft/min`, nm: (n) => `${n} NM`, touchdown: 'Touchdown', atTouchdown: 'at touchdown',
   flaps: (position) => `Flaps position ${position}`, trend: { steady: 'steady', notSteady: 'not steady', slowing: 'still slowing', speeding: 'speeding up' },
   path: (_, g) => (g.checks.find((c) => c.id === 'path')!.ok === null ? null : 'On the glide path'), noPath: (reason) => `Against the path: not judged. ${why(reason)}`,
   cantTell: (reason) => `Not drawn: ${why(reason)}`, cantTellOf: (what, reason) => `Not drawn, the ${what}: ${why(reason)}`,
@@ -147,12 +147,12 @@ export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => (
 }));
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
 export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
-  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 nm.',
+  label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 NM.',
   height: { name: 'Height against a 3 degree path', note: 'geometric, to your touchdown point', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }], why: 'Not drawn for last night: no height was recorded.' },
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
-  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'],
+  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 NM', 'runway'],
   config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
-  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} nm`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
   signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
 };
 /** The words at the 1,000 ft gate, as the page makes them. */
@@ -184,7 +184,7 @@ export const STRIPS = {
 const piece = (word: string, minutes: number, kind: EveningPiece['kind'] = 'waypoint'): EveningPiece => ({ word, minutes, figure: `${minutes} min`, kind });
 export const evening = [piece('Book', 2), piece('Plan', 3), piece('File', 1), piece('Start', 4), piece('Connect', 2, 'tool'), piece('Board', 12, 'pilot')];
 export const EVENING = {
-  label: 'From Start at 18:08Z to pushback at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight with a Start and a pushback yet.',
+  label: 'From Dispatch at 18:08Z to off blocks at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight from Dispatch to off blocks yet.',
   signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
 };
 export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));

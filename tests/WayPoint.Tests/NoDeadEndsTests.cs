@@ -188,7 +188,7 @@ public sealed class NoDeadEndsTests
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint connects vPilot.")]
     [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot. Nothing to press.")]
     [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot.")]
-    [InlineData("filing", "VATSIM doesn't show a filing that matches your plan. wayPoint connects vPilot once it does.")]
+    [InlineData("filing", "VATSIM doesn't show a flight plan that matches yours. wayPoint connects vPilot once it does.")]
     [InlineData("screen", "wayPoint waits for an open, unlocked screen before it connects.")]
     public void A_cut_countdown_says_on_what_it_waits_and_starts_again(string what, string said)
     {

@@ -39,7 +39,7 @@ export interface LastFlight {
   ends: { from: string | null; to: string | null };
 }
 
-export const lastWords = { open: 'Open debrief', unread: "The recording of this flight can't be read.", noHeight: 'The height of this flight was not recorded.' };
+export const lastWords = { open: 'Open debrief', unread: "The recording of this flight can't be read.", noHeight: 'The altitude of this flight was not recorded.' };
 const none = 'Not recorded';
 
 function scoreOf(score: Score | null): LastScore | null {
@@ -62,7 +62,7 @@ function smallOf(d: Debrief): Small[] {
   const time = against(told('flight.airTime'), told('flight.airTimePlan')), { flight } = d;
   return [
     { id: 'stable', label: 'Stable', figure: stable.value && (/^\d/.test(stable.value) ? `by ${stable.value}` : stable.value), sign: stable.value ? undefined : stable.none, ...(stable.flag && { under: { text: stable.flag } }) },
-    { id: 'air', label: 'In the air', figure: air.value, unit: air.unit, sign: air.value ? undefined : air.none, ...(air.value && time && { under: { text: time } }) },
+    { id: 'air', label: 'Air time', figure: air.value, unit: air.unit, sign: air.value ? undefined : air.none, ...(air.value && time && { under: { text: time } }) },
     flight?.state === 'scored' && flight.number !== null ? { id: 'score', label: 'Flight score', figure: `${flight.number}` } : { id: 'score', label: 'Flight score', figure: null, sign: flight?.state === 'partsOnly' ? 'No total yet' : 'No score' },
   ];
 }
@@ -87,9 +87,9 @@ function profileOf(d: Debrief, from: string | null, to: string | null): LastProf
     return height === undefined ? [] : [{ id, flown: minute(at), height, text: `${name} ${formatTime(at)}`, ...(words && { words }), side }];
   };
   const marks = [...mark('climb', d.topOfClimbAt, reached ?? 'Top of climb', 'flight.topOfClimb', 'flight.topOfClimbPlan', 'start'), ...mark('descent', d.topOfDescentAt, 'Down', 'flight.topOfDescent', 'flight.topOfDescentPlan', 'end')], planned = plan.length > 1;
-  const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} nm`;
+  const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} NM`;
   return {
-    label: `${planned ? 'The height that was flown, over the plan' : 'The height that was flown'}${reached ? `: up to ${reached}` : ''}.`,
+    label: `${planned ? 'The altitude that was flown, over the plan' : 'The altitude that was flown'}${reached ? `: up to ${reached}` : ''}.`,
     scale: { from: 0, to: Math.max(end, ...plan.map((p) => p.at)) }, flown, plan: planned ? plan : [], gaps, marks, from: from ?? none, to: to ?? none, lineWords: planned ? `${distance}, with the plan dotted` : distance,
   };
 }
@@ -104,7 +104,7 @@ export function lastFlight(view: Insights): LastFlight | null {
     id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
     lead: touch ? { figure: touch.figure, unit: byG ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}` } : { figure: null, sign: 'Landing not recorded' },
     say: byG && touch.held ? runText(view.home.run) : null,
-    small: [...(byG ? [touch.rate ? { id: 'rate', label: 'Touchdown rate', figure: touch.rate.split(' ')[0], unit: 'ft/min' } : { id: 'rate', label: 'Touchdown rate', figure: null, sign: none }] : []), ...(d ? smallOf(d) : [])],
+    small: [...(byG ? [touch.rate ? { id: 'rate', label: 'Landing rate', figure: touch.rate.split(' ')[0], unit: 'ft/min' } : { id: 'rate', label: 'Landing rate', figure: null, sign: none }] : []), ...(d ? smallOf(d) : [])],
     score: d ? scoreOf(d.landing) : null, profile, noProfile: profile ? null : d?.figures.readable ? lastWords.noHeight : lastWords.unread,
     notes: d ? homeNotes(d).map(({ kind, text }) => ({ kind, name: kind === 'good' ? 'Went well.' : 'To try.', text })) : [], ends: { from: row.from, to: row.to },
   };

@@ -119,7 +119,7 @@ public class EveningsTests
             {
                 Evening = With(picked: [5, 20, 200]) with
                 {
-                    Checks = [new("atOrigin", "differs", "3 nm from XEXA", null, null, At(40)), new("filing", "matches", "filed", null, null, At(40))],
+                    Checks = [new("atOrigin", "differs", "3 NM from XEXA", null, null, At(40)), new("filing", "matches", "filed", null, null, At(40))],
                 },
             },
         };
@@ -127,7 +127,7 @@ public class EveningsTests
         var caught = Evenings.Caught([row], DateOnly.FromDateTime(Day0.DateTime), TimeZoneInfo.Utc);
         Assert.Equal((3, 1), (caught.Catches, caught.Days));
         Assert.Equal(["planRead", "atOrigin", "planRead"], caught.Items.Select(i => i.What));
-        Assert.Equal(("3 nm from XEXA", true), (caught.Items[1].Note, caught.Items[1].StillSo));
+        Assert.Equal(("3 NM from XEXA", true), (caught.Items[1].Note, caught.Items[1].StillSo));
         // Older than 30 days.
         Assert.Equal(0, Evenings.Caught([row], DateOnly.FromDateTime(Day0.DateTime).AddDays(30), TimeZoneInfo.Utc).Catches);
     }

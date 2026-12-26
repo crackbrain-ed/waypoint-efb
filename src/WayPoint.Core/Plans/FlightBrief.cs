@@ -54,8 +54,8 @@ public static class FlightBrief
         return new("flight", lines, rows, string.Join(" · ", new[]
         {
             planReadAt is { } at ? $"Plan {Clock(at)}" : null,
-            issued is { } made ? $"real-world forecast {Clock(made)}{(read!.Warnings is null ? "" : $", warnings {Clock(read.At)}")}"
-                : read?.Warnings is not null ? $"real-world warnings {Clock(read.At)}" : null,
+            issued is { } made ? $"real-world forecast {Clock(made)}{(read!.Warnings is null ? "" : $", SIGMETs {Clock(read.At)}")}"
+                : read?.Warnings is not null ? $"real-world SIGMETs {Clock(read.At)}" : null,
         }.OfType<string>()) is { Length: > 0 } foot ? foot : null);
     }
 
@@ -75,7 +75,7 @@ public static class FlightBrief
         else
         {
             var also = RainAndGusts(told);
-            lines.Add(told.Storms == "none" ? new("arrival", also is null ? "No storms in the forecast." : $"{Capital(also)}.")
+            lines.Add(told.Storms == "none" ? new("arrival", also is null ? "No thunderstorms in the forecast." : $"{Capital(also)}.")
                 : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.", null, $"Thunderstorms {StormWord(told.Storms)}", true));
             rows.Add(new("arrival", "Thunderstorms", told.Storms == "none" ? "None in the forecast" : $"{Capital(StormWord(told.Storms))}, {Hours(told)}", false, told.Storms != "none"));
         }
@@ -160,15 +160,15 @@ public static class FlightBrief
 
     private static BriefLine Warnings(PlanSummary plan, RealWeatherRead read)
     {
-        if (read.Warnings is null) return new("unread", "Warnings not read.");
-        if (RouteWarnings.On(plan, read.Warnings) is not { } found) return new("unread", "The plan has no times to check the warnings against.");
+        if (read.Warnings is null) return new("unread", "SIGMETs not read.");
+        if (RouteWarnings.On(plan, read.Warnings) is not { } found) return new("unread", "The plan has no times to check the SIGMETs against.");
         if (found.Count == 0)
         {
-            if (!read.AllWarnings) return new("unread", "Warnings not read in full.");
+            if (!read.AllWarnings) return new("unread", "SIGMETs not read in full.");
             // Warnings are given for a few hours only: "none" counts as far as they reach.
             var reach = read.Warnings.Count == 0 ? (DateTimeOffset?)null : read.Warnings.Max(w => w.To);
-            return reach <= plan.Times.EstOff ? new("unread", $"Warnings reach only until {Clock(reach.Value)}, before this flight.")
-                : new("warnings", $"No storm or turbulence warnings on the route{(reach < plan.Times.EstOn ? $" until {Clock(reach.Value)}" : "")}.");
+            return reach <= plan.Times.EstOff ? new("unread", $"SIGMETs reach only until {Clock(reach.Value)}, before this flight.")
+                : new("warnings", $"No thunderstorm or turbulence SIGMETs on the route{(reach < plan.Times.EstOn ? $" until {Clock(reach.Value)}" : "")}.");
         }
         var said = found.Select((w, i) => (Strong: w.Kind == "storms" ? i == 0 ? "Thunderstorms" : "thunderstorms" : i == 0 ? "Severe turbulence" : "severe turbulence",
             Tail: $"{(w.Near is { } near ? $" near {near}" : "")}, about {Clock(Round(w.At))}{(w.TopFt is { } top ? $", up to {Level(top)}" : w.LevelTold ? "" : ", level not told")}")).ToList();
@@ -183,11 +183,11 @@ public static class FlightBrief
     private static IEnumerable<BriefRow> Told(PlanSummary plan, RealWeatherRead read)
     {
         var found = read.Warnings is null ? null : RouteWarnings.On(plan, read.Warnings);
-        if (read.Warnings is null) yield return new("unread", "Warnings", "Not read");
-        else if (!read.AllWarnings) yield return new("unread", "Warnings", "Not read in full");
+        if (read.Warnings is null) yield return new("unread", "SIGMETs", "Not read");
+        else if (!read.AllWarnings) yield return new("unread", "SIGMETs", "Not read in full");
         foreach (var w in (found ?? []).Take((int)MostWritten))
             yield return new(w.Kind, w.Kind == "storms" ? "Thunderstorms" : "Severe turbulence", $"{(w.Near is { } near ? near + ", " : "")}{Clock(Round(w.At))}{(w.LevelTold ? "" : ", level not told")}", false, true);
-        if (found?.Count > MostWritten) yield return new("unread", "More warnings", $"{found.Count - MostWritten}", false, true);
+        if (found?.Count > MostWritten) yield return new("unread", "More SIGMETs", $"{found.Count - MostWritten}", false, true);
         var icao = plan.Destination.Icao;
         var forecast = ForecastFor(read, icao);
         if (forecast is null || plan.Times.EstOn is not { } landing || ForecastDocument.At(forecast, landing) is not { } told) yield return UnreadRow(read, icao, forecast is not null);
@@ -204,7 +204,7 @@ public static class FlightBrief
         if (forecast is null || plan.Times.EstOn is not { } landing || ForecastDocument.At(forecast, landing) is not { } told)
             return new("unread", Unread(read, icao, forecast is not null));
         var (also, lands) = (RainAndGusts(told), $" Landing {Clock(landing)}.");
-        return told.Storms == "none" ? new("arrival", $"{icao}: {also ?? "no storms in the forecast"}.{lands}")
+        return told.Storms == "none" ? new("arrival", $"{icao}: {also ?? "no thunderstorms in the forecast"}.{lands}")
             : new("arrival", $" {Hours(told)}{(also is null ? "" : ", " + also)}.{lands}", $"{icao}: ", $"thunderstorms {StormWord(told.Storms)}", true);
     }
 

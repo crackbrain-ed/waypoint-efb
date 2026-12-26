@@ -38,7 +38,7 @@ export function runwayRows(s: Snapshot, page: Page, end: End): StageRow[] {
   return [
     ...(note ? [{ wire: 'more.rwy.note', label: 'ATIS', text: from !== 'atis' ? note : letter ? `Letter ${letter}` : 'It names the runway' }] : []),
     ...(approach ? [{ wire: 'more.rwy.note', label: 'Approach', text: approach }] : []),
-    ...(against ? [{ wire: 'more.wind.nose', label: w!.surface ? 'Wind against the runway' : 'Wind here against the runway', text: against }] : []),
+    ...(against ? [{ wire: 'more.wind.nose', label: w!.surface ? 'Wind on the runway' : 'Wind here on the runway', text: against }] : []),
     ...(from === 'plan' ? ofPlan(s).map((r) => ({ ...r, label: 'Runway read from' })) : []),
     ...(from === 'atis' ? [{ wire: 'more.source', label: 'Runway read from', text: `${say('{network}')}${readAt ? `, ${formatAge(readAt, live.now(s))}` : ''}` }] : []),
     ...(runway ? [{ wire: 'more.method', label: 'How the runway is read', text: from === 'atis' ? 'The runway is taken from the ATIS text as given.' : "The plan's runway: no ATIS says which is in use." }] : []),
@@ -59,5 +59,5 @@ export const planTag = (from: RunwayInUse['from'], wire: string): StageValue['ta
 export function runway(s: Snapshot, page: Page, end: End = 'from'): StageValue | null {
   const wire = end === 'from' ? 'std.rwy' : 'air.run', { runway: name, from } = inUse(s, end), w = windAt(s, page, end), heading = runwayDeg(name), against = w && heading !== null ? againstRunway(w, heading) : null;
   const tag = planTag(from, wire);
-  return name === null ? null : { wire, label: 'Runway', figure: name, code: true, ...(against && { unit: `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, end) } };
+  return name === null ? null : { wire, label: 'Runway', figure: name, code: true, ...(against && { unit: /wind/.test(against) ? against : `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, end) } };
 }

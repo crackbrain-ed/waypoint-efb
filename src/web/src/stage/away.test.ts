@@ -115,11 +115,11 @@ test('risk 3: under three minutes the sentence is amber and calls the pilot back
 test('risk 3: where neither the descent nor the next ATC is known, that is said, with why', () => {
   const both = built(awayViews.untold()[0]).sentence!;
   assert.deepEqual([both.tone, both.text], ['caution', "wayPoint can't tell when to call you back."]);
-  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.");
+  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.");
   // One of them still calls the pilot; the other is in the list.
   const list = (m: Built) => m.list.rows.map((r) => `${r.label}: ${r.text}`).join(' | '), descent = built(awayOthers.untoldDescent()[0]), atc = built(awayOthers.untoldAtc()[0]);
   assert.deepEqual([descent.sentence!.text, atc.sentence!.text], ['You are away. wayPoint watches the flight and calls you.', 'You are away. wayPoint watches the flight and calls you.']);
-  assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 nm/);
+  assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 NM/);
   assert.match(list(atc), /Next ATC: not known\. The network's data/);
   // It is not covered by a warning on the route.
   const s = awayViews.untold()[0];
@@ -153,7 +153,7 @@ test('risk 1: while connected in a time away a controller\'s call has its words,
     assert.equal(own.sentence.text, plain.sentence!.text, step);
     assert.deepEqual([own.filled?.press, own.quiet?.press, ...own.ways.map((w) => w.press)].filter(Boolean), [plain.buttons.filled?.press, plain.buttons.quiet?.press, plain.buttons.link?.press].filter(Boolean), step);
     assert.ok(m.calls && !m.atc && m.clear === null, step);
-    assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Call on').length], [HERE.frequency, 1], step);
+    assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Contact on').length], [HERE.frequency, 1], step);
   }
   // The connection ended by itself, and the client is connected as another callsign: the call beside the way back.
   const other = built(called(awayViews.other()[0])), plain = built(awayViews.other()[0]), kept = other.step!.questions!.find((q) => q.key === 'stage')!;
@@ -179,7 +179,7 @@ test('risk 4: the first press opens the ask and never disconnects', () => {
   assert.ok(asked.length > 0 && asked.every(([, s]) => s.flight!.away!.step === 'askLeave'), 'only the ask disconnects');
   const ask = step('askLeave', { here: HERE });
   assert.deepEqual([ask.sentence!.tag, ask.sentence!.text], ['Your turn', 'Tell Example Control before you leave.']);
-  assert.deepEqual([ask.values[0].label, ask.values[0].figure], ['Call on', HERE.frequency]);
+  assert.deepEqual([ask.values[0].label, ask.values[0].figure], ['Contact on', HERE.frequency]);
 });
 
 test('risk 5: a step has one filled button at most, and what waits for the pilot is not at work', () => {

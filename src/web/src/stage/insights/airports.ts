@@ -206,7 +206,7 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
   return {
     code: a.code, name: infoOf(a.code)?.name ?? null, visits: never ? NO_VISIT : `${plural(a.visits, 'visit')}${a.firstVisit ? `, first on ${dayText(a.firstVisit, view.today)}` : ''}`, filed: filed(a.imported),
     figures: figuresOf(a, view),
-    how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
+    how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
     taxi: {
       sub: never ? null : `Median ${timed(a.taxiIn.value, 'in')}, ${timed(a.taxiOut.value, 'out')}${left ? `; ${left}` : ''}.`,
       ways: times.length >= 2 ? [wayOf(a, view, 'in', top), wayOf(a, view, 'out', top)] : null,

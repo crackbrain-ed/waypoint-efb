@@ -96,7 +96,7 @@
       "G at touchdown"
      ],
      "also": {
-      "name": "Touchdown rate",
+      "name": "Landing rate",
       "none": "Not recorded"
      },
      "signs": {
@@ -666,7 +666,7 @@
      },
      {
       "id": "imported-2",
-      "route": "No route: no filing",
+      "route": "No route: no flight plan",
       "date": "20 Dec 2025",
       "aircraft": "",
       "figure": "",
@@ -684,7 +684,7 @@
     "lines": [
      "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
      "1 more is a flight wayPoint recorded; it counts there, once.",
-     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+     "1 session has no flight plan, so no route. It counts for hours and days, not for airports."
     ],
     "facts": [
      {
@@ -701,7 +701,7 @@
      },
      {
       "id": "routes",
-      "label": "Filings with a route",
+      "label": "Flight plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -720,7 +720,7 @@
      "measure": {
       "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
       "age": "Brought in at 09:00Z",
-      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
       "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
      }
     },
@@ -748,7 +748,7 @@
       "G at touchdown"
      ],
      "also": {
-      "name": "Touchdown rate",
+      "name": "Landing rate",
       "none": "Not recorded"
      },
      "signs": {
@@ -1318,7 +1318,7 @@
      },
      {
       "id": "imported-2",
-      "route": "No route: no filing",
+      "route": "No route: no flight plan",
       "date": "20 Dec 2025",
       "aircraft": "",
       "figure": "",
@@ -1336,7 +1336,7 @@
     "lines": [
      "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
      "1 more is a flight wayPoint recorded; it counts there, once.",
-     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+     "1 session has no flight plan, so no route. It counts for hours and days, not for airports."
     ],
     "facts": [
      {
@@ -1353,7 +1353,7 @@
      },
      {
       "id": "routes",
-      "label": "Filings with a route",
+      "label": "Flight plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -1372,7 +1372,7 @@
      "measure": {
       "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
       "age": "Brought in at 09:00Z",
-      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
       "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
      }
     },
@@ -1400,7 +1400,7 @@
       "G at touchdown"
      ],
      "also": {
-      "name": "Touchdown rate",
+      "name": "Landing rate",
       "none": "Not recorded"
      },
      "signs": {
@@ -1970,7 +1970,7 @@
      },
      {
       "id": "imported-2",
-      "route": "No route: no filing",
+      "route": "No route: no flight plan",
       "date": "20 Dec 2025",
       "aircraft": "",
       "figure": "",
@@ -1988,7 +1988,7 @@
     "lines": [
      "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
      "1 more is a flight wayPoint recorded; it counts there, once.",
-     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+     "1 session has no flight plan, so no route. It counts for hours and days, not for airports."
     ],
     "facts": [
      {
@@ -2005,7 +2005,7 @@
      },
      {
       "id": "routes",
-      "label": "Filings with a route",
+      "label": "Flight plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -2024,7 +2024,7 @@
      "measure": {
       "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
       "age": "Brought in at 09:00Z",
-      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
       "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
      }
     },
@@ -2058,7 +2058,7 @@
       "G at touchdown"
      ],
      "also": {
-      "name": "Touchdown rate",
+      "name": "Landing rate",
       "none": "Not recorded"
      },
      "signs": {
@@ -2617,7 +2617,7 @@
      },
      {
       "id": "routes",
-      "label": "Filings with a route",
+      "label": "Flight plans with a route",
       "figure": "41",
       "unit": "the last 50"
      },
@@ -2659,7 +2659,7 @@
       "G at touchdown"
      ],
      "also": {
-      "name": "Touchdown rate",
+      "name": "Landing rate",
       "none": "Not recorded"
      },
      "signs": {
@@ -3276,7 +3276,7 @@
      },
      {
       "id": "imported-3",
-      "route": "No route: no filing",
+      "route": "No route: no flight plan",
       "date": "20 Dec 2025",
       "aircraft": "",
       "figure": "",
@@ -3293,7 +3293,7 @@
     "title": "Your VATSIM history is in",
     "lines": [
      "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
-     "1 session has no filing, so no route. It counts for hours and days, not for airports."
+     "1 session has no flight plan, so no route. It counts for hours and days, not for airports."
     ],
     "facts": [
      {
@@ -3310,7 +3310,7 @@
      },
      {
       "id": "routes",
-      "label": "Filings with a route",
+      "label": "Flight plans with a route",
       "figure": "3",
       "unit": "the last 50"
      },
@@ -3329,7 +3329,7 @@
      "measure": {
       "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
       "age": "Brought in at 09:00Z",
-      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 filings. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method imported 1.",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
       "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
      }
     },

@@ -108,7 +108,7 @@ test('a refused cancel is told, also when the flight has left the blocks meanwhi
     if (first === 'snapshot') page.update(left);
     await sent[0].answer(...no);
     if (first === 'answer') page.update(left);
-    assert.match(dialog()!.querySelector('[role="alert"]')!.textContent!, /This flight can't be cancelled: it has left the blocks/, first);
+    assert.match(dialog()!.querySelector('[role="alert"]')!.textContent!, /This flight can't be cancelled: it has left its stand/, first);
     assert.equal(answer('more.cancel'), undefined, 'the press that can only be refused is gone');
     assert.ok(focused() === dialog()!.querySelector('h2'), 'the focus is not lost with it');
     press(answer('more.keep'));
@@ -193,7 +193,7 @@ test('risk 1: the second tap of two never gives the dangerous answer', async (t)
 
 test('what goes and what stays is said as today', async () => {
   const cancel = await asked(load('starting-tools'), 'more.cancel');
-  assert.match(said(), /a booking, plan or filing already made elsewhere\. wayPoint cancels nothing in any other system\./);
+  assert.match(said(), /a booking or flight plan already made elsewhere\. wayPoint cancels nothing in any other system\./);
   cancel.end();
   // The booking of this flight may exist: that it stays is said. Of an earlier flight's press, or once none is open, it is not.
   const stays = /wayPoint pressed Create Booking for this flight\. If vAMSYS booked it, the booking stays there: wayPoint never cancels one\./;

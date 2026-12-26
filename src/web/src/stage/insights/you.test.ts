@@ -53,7 +53,7 @@ test('risk 2: the usual hour needs five flights with a Start, and two hours that
   const { byHour, byDay, note } = hoursOf(youViews.full()), sum = (all: { value: number }[]) => all.reduce((n, c) => n + c.value, 0);
   assert.equal(sum(byHour.columns), sum(byDay.columns));
   assert.equal(byDay.columns.length, 7);
-  assert.match(note, /imported sessions by the hour they began, in two hour blocks\. 1 flight without a Start\.$/);
+  assert.match(note, /imported sessions by the hour they began, in two hour blocks\. 1 flight without a Dispatch time\.$/);
   assert.deepEqual(hoursOf(youViews['no import']()).byHour.marked, { id: 'h18' });
 });
 

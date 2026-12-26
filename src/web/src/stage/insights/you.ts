@@ -91,7 +91,7 @@ export function figuresOf(view: Insights): Figure[] {
     ...(flew ? [...landingFigures(view), {
       id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: shareText(stable) }),
       note: `of your last approaches${stable.cantTell ? `; ${stable.cantTell} not judged` : ''}`,
-      how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path.') },
+      how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
     }] : []),
     {
       id: 'airports', label: 'Airports', figure: String(you.airports), note: imported && imported.airports > 0 ? say(`${imported.airports} only filed, imported from {network}`) : undefined,
@@ -134,12 +134,12 @@ const common = { usual: 'Usual, last 10', none: 'Not yet', bestWord: 'best landi
 function chartOf(rows: readonly LogRow[], view: Insights, byG: boolean) {
   const { band } = view, asked = rateGoal(view), goal = asked && !same(asked, band) ? asked : null, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' };
   if (!byG) return {
-    ...common, label: 'Touchdown rate of every landing, # in all', head: ['Day', 'Touchdown rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, ...(goal && { goal }),
+    ...common, label: 'Landing rate of every landing, # in all', head: ['Day', 'Landing rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, ...(goal && { goal }),
     signs: { ...signs, in: 'in your band', out: 'outside your band', band: 'your band', ...(goal && { goal: 'your goal' }) },
   };
   const mixed = rows.some((r) => touchOf(r, band)?.by === 'rate'), hard = rows.some((r) => r.word === 'hard');
   return {
-    ...common, label: 'G at touchdown of every landing, # in all', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Touchdown rate', none: NONE },
+    ...common, label: 'G at touchdown of every landing, # in all', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Landing rate', none: NONE },
     signs: { ...signs, in: mixed ? 'soft, good or in your band' : 'soft or good', out: mixed ? (hard ? 'firm, hard or outside your band' : 'firm or outside your band') : hard ? 'firm or hard' : 'firm' },
   };
 }
@@ -149,7 +149,7 @@ export function landingsOf(view: Insights) {
   const byG = onG >= 2 || you.trend.points.length < 2, goal = rateGoal(view), { rangeFrom, rangeTo } = you.rate, without = you.trend.of - you.trend.points.length;
   const ready = view.flights >= FIRST && recorded >= 2, points = ready ? dotsOf(rows, view, byG) : [];
   return {
-    sub: !ready ? null : byG ? 'G at touchdown, a dot for each.' : 'Touchdown rate, a dot for each. G was not recorded.',
+    sub: !ready ? null : byG ? 'G at touchdown, a dot for each.' : 'Landing rate, a dot for each. G was not recorded.',
     chart: ready ? { ...chartOf(rows, view, byG), points, first: [...points].reverse().find((p) => p.value !== null || p.other)!.id } : null,
     empty: 'A trend starts with your fifth flight and two landings that can be told.',
     notes: [
@@ -231,14 +231,14 @@ export function hoursOf(view: Insights) {
   const from = Array.from({ length: Math.ceil((hours.lastHour - hours.firstHour) / 2) }, (_, i) => hours.firstHour + i * 2), stack = brought ? { series: ['flights', 'imported sessions'] } : {};
   return {
     sub: usual === null ? null : `You mostly start at about ${clock(usual + 1)}:00 local.`,
-    none: hours.cells.length ? null : 'No flight with a Start.',
+    none: hours.cells.length ? null : 'No flight was started with Dispatch.',
     byHour: {
-      label: 'Flights by local hour of Start', head: ['Hours', 'Flights'] as [string, string], ...stack, ...(usual !== null && !brought && { marked: { id: `h${usual}` } }),
+      label: 'Flights by local hour of Dispatch', head: ['Hours', 'Flights'] as [string, string], ...stack, ...(usual !== null && !brought && { marked: { id: `h${usual}` } }),
       columns: from.map((hour) => column(`h${hour}`, `${clock(hour)} to ${clock(hour + 2)}`, clock(hour), hours.cells.filter((c) => c.hour === hour))),
     },
-    byDay: { label: 'Flights by weekday of Start', head: ['Weekday', 'Flights'] as [string, string], ...stack, keyless: true, columns: DAYS.map((name, day) => column(`d${day}`, name, name, hours.cells.filter((c) => c.weekday === day))) },
-    note: `Flights by local hour of Start and by weekday${brought ? ', imported sessions by the hour they began' : ''}, in two hour blocks.${hours.noStart ? ` ${plural(hours.noStart, 'flight')} without a Start.` : ''}`,
-    how: { title: 'Usual hours', measure: measuredBy(view, `Flights counted by weekday and by the local hour you pressed Start.${view.imported ? say(SESSIONS) : ''}`, { imported: true }) },
+    byDay: { label: 'Flights by weekday of Dispatch', head: ['Weekday', 'Flights'] as [string, string], ...stack, keyless: true, columns: DAYS.map((name, day) => column(`d${day}`, name, name, hours.cells.filter((c) => c.weekday === day))) },
+    note: `Flights by local hour of Dispatch and by weekday${brought ? ', imported sessions by the hour they began' : ''}, in two hour blocks.${hours.noStart ? ` ${plural(hours.noStart, 'flight')} without a Dispatch time.` : ''}`,
+    how: { title: 'Usual hours', measure: measuredBy(view, `Flights counted by weekday and by the local hour you pressed Dispatch.${view.imported ? say(SESSIONS) : ''}`, { imported: true }) },
   };
 }
 

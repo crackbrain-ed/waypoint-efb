@@ -76,7 +76,7 @@
       "group": "networks",
       "icon": "globe",
       "tint": "teal",
-      "benefit": "Filing check, connect check, ATIS, who is online, your squawk.",
+      "benefit": "Flight plan check, connect check, ATIS, who is online, your squawk.",
       "state": "notSetUp",
       "reason": null,
       "version": "1.0.0",
@@ -94,7 +94,7 @@
           "key": "fileForMe",
           "kind": "info",
           "label": "File the plan for me",
-          "help": "wayPoint fills in your filing at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
+          "help": "wayPoint fills in your flight plan at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
           "value": true,
           "link": "flows"
         },
@@ -150,7 +150,7 @@
       "group": "networks",
       "icon": "cloud",
       "tint": "slate",
-      "benefit": "The forecast and the warnings, from aviationweather.gov.",
+      "benefit": "The forecast and the SIGMETs, from aviationweather.gov.",
       "state": "on",
       "reason": null,
       "version": "1.0.0"
@@ -172,7 +172,7 @@
       "group": "apps",
       "icon": "truck",
       "tint": "sand",
-      "benefit": "Boarding, refuel and pushback progress.",
+      "benefit": "Boarding, refuelling and pushback progress.",
       "state": "off",
       "reason": null,
       "version": "1.0.0",
@@ -232,7 +232,7 @@
           "key": "connectForMe",
           "kind": "info",
           "label": "Connect vPilot for me",
-          "help": "wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+          "help": "wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
           "value": true,
           "link": "flows"
         }

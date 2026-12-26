@@ -23,7 +23,7 @@ type Refusal = Parameters<ContextType<typeof ToastContext>>[0];
 
 /**
  * What goes and what stays is said before the press. The press itself is a quiet button, and no Enter meant for the page reaches it. It goes
- * with its question, but not while a press is on its way or was refused: "This flight has left the blocks" comes when it can't be asked any more.
+ * with its question, but not while a press is on its way or was refused: "It has left its stand" comes when it can't be asked any more.
  */
 function End({ told, lost, actions, ending, onClose, onEnd, onRefused }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void; onEnd: () => void; onRefused: (says: Refusal | null) => void }) {
   const [busy, setBusy] = useState(false), [refused, setRefused] = useState<string | null>(null), [never, setNever] = useState(false);

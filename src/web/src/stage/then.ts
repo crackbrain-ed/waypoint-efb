@@ -9,7 +9,7 @@ export const fromProgram = (w: AirportWeather): boolean => !!w.source && w.sourc
 
 /** So many feet between two bases are another height. */
 const OTHER = 300;
-const NONE = 'none that matters', cloudWords: Record<Cover, string> = { few: 'few', scattered: 'scattered', broken: 'broken', overcast: 'overcast', hidden: 'sky hidden' };
+const NONE = 'none significant', cloudWords: Record<Cover, string> = { few: 'few', scattered: 'scattered', broken: 'broken', overcast: 'overcast', hidden: 'sky obscured' };
 const most = (cover: Cover | 'none') => cover === 'broken' || cover === 'overcast' || cover === 'hidden';
 
 /** "1,400", "broken, 1,400", "overcast": what is other cloud. Null where it is the same, or where one of both is not told. */
@@ -32,12 +32,12 @@ function rainOf(r: WeatherReport): Rain | null {
 }
 const sure = { expected: ' at landing', atTimes: ' at times at landing', possible: ' possible at landing' };
 
-/** `cloud`: what follows "then" beside the cloud, "1,400" or "rain, 1,400". `weather`: "storms possible at landing". Each says only what the report does not, and once. */
+/** `cloud`: what follows "then" beside the cloud, "1,400" or "rain, 1,400". `weather`: "thunderstorms possible at landing". Each says only what the report does not, and once. */
 export function thenOf(w: AirportWeather, r: WeatherReport): { cloud: string | null; weather: string | null } | null {
   const f = w.atLanding;
   if (!f) return null;
   const cloud = cloudThen(w, r), storms = f.storms !== 'none';
-  if (storms && !codesOf(r).some((c) => c.how === 'TS')) return { cloud, weather: `storms${sure[f.storms as keyof typeof sure]}` };
+  if (storms && !codesOf(r).some((c) => c.how === 'TS')) return { cloud, weather: `thunderstorms${sure[f.storms as keyof typeof sure]}` };
   // The rain of a storm is the storm's.
   if (storms || !f.rain || !f.rainHow || f.rain === rainOf(r)) return { cloud, weather: null };
   return cloud && f.rainHow === 'expected' ? { cloud: `${rainWords[f.rain]}, ${cloud}`, weather: null } : { cloud, weather: `${rainWords[f.rain]}${sure[f.rainHow]}` };

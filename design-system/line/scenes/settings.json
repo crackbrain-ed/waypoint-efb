@@ -227,7 +227,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -682,7 +682,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -1522,7 +1522,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "control": {
        "kind": "switch",
@@ -1569,7 +1569,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -1951,7 +1951,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "links": [
        {
@@ -1983,7 +1983,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -2373,7 +2373,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2848,7 +2848,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "control": {
        "kind": "switch",
@@ -2895,7 +2895,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -3214,7 +3214,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -3606,7 +3606,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -3997,7 +3997,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4343,7 +4343,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4506,12 +4506,12 @@
         {
          "app": "wayPoint",
          "title": "Flight done · XAMPLE1",
-         "body": "Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min.",
+         "body": "Report sent through Example Tracker. Landing 182 ft/min, air time 2 h 31 min.",
          "when": "22:19",
          "buttons": [
           "Open debrief"
          ],
-         "label": "Windows notification: Flight done · XAMPLE1. Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min."
+         "label": "Windows notification: Flight done · XAMPLE1. Report sent through Example Tracker. Landing 182 ft/min, air time 2 h 31 min."
         },
         {
          "app": "wayPoint",
@@ -5405,7 +5405,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -5796,7 +5796,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6275,7 +6275,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -6666,7 +6666,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",

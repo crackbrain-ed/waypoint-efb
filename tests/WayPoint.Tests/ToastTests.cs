@@ -164,7 +164,7 @@ public class ToastTests
         Apply(rules.Look(Done(), AllOn, false), sent);
         var toast = Assert.Single(sent.Shown);
         Assert.Equal("Flight done · XMP123", toast.Title);
-        Assert.Equal("Report sent through Pegasus. Landing 182 ft/min, flight time 2 h 31 min.", toast.Body);
+        Assert.Equal("Report sent through Pegasus. Landing 182 ft/min, air time 2 h 31 min.", toast.Body);
         Assert.Equal(new ToastPress.Debrief("example"), ToastPress.Parse(Assert.Single(toast.Buttons).Action));
     }
 

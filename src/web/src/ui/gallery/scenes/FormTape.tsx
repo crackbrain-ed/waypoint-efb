@@ -7,11 +7,11 @@ const share = { from: 0, to: 1 };
 const tape = (name: string, word: string | undefined, first: number | undefined, last: number | null, from: number, to: number, figures: ReactNode, more = {}) => ({ name, word, first, last, aim: { from, to }, scale: share, said: `${name}: from your first 10 flights to your last 10`, children: figures, ...more });
 const FULL = [
   tape('Approach', 'Better', 0.55, 0.9, 0.8, 1, <>Stable by 1,000 ft <b>8 of 9</b>, was 6 of 10</>), tape('Touchdown', 'Steadier', 0.66, 0.46, 0.2, 0.6, <>Typically <b>1.27 G</b>, was 1.36. 185 ft/min, was 240</>),
-  tape('Descent', 'Closer', 0.78, 0.3, 0.1, 0.4, <>Starts <b>3 nm</b> from the plan, was 9</>), tape('Air time', 'As usual', 0.36, 0.32, 0.1, 0.5, <>Within <b>2 min</b> of the plan, was 2</>, { quiet: true }),
+  tape('Descent', 'Closer', 0.78, 0.3, 0.1, 0.4, <>Starts <b>3 NM</b> from the plan, was 9</>), tape('Air time', 'As usual', 0.36, 0.32, 0.1, 0.5, <>Within <b>2 min</b> of the plan, was 2</>, { quiet: true }),
 ];
 const OTHERS = [
-  tape('Touchdown', undefined, undefined, 0.46, 0.2, 0.6, <>Typically <b>1.27 G</b> over your last 10</>), tape('Descent', 'Less steady lately', 0.3, 0.98, 0.1, 0.4, <>Starts <b>14 nm</b> from the plan, was 3</>, { quiet: true }),
-  tape('Evening', undefined, undefined, null, 0.2, 0.55, <>Not recorded</>), tape('A habit with a name that is much longer than those of the others', 'Quicker than it ever was', 0, 1, 0, 0.3, <><b>24 min</b> from the press on Dispatch to pushback, was 34 over the first ten evenings that were recorded</>),
+  tape('Touchdown', undefined, undefined, 0.46, 0.2, 0.6, <>Typically <b>1.27 G</b> over your last 10</>), tape('Descent', 'Less steady lately', 0.3, 0.98, 0.1, 0.4, <>Starts <b>14 NM</b> from the plan, was 3</>, { quiet: true }),
+  tape('Evening', undefined, undefined, null, 0.2, 0.55, <>Not recorded</>), tape('A habit with a name that is much longer than those of the others', 'Quicker than it ever was', 0, 1, 0, 0.3, <><b>24 min</b> from the press on Dispatch to off blocks, was 34 over the first ten evenings that were recorded</>),
 ];
 
 export const views = ['full', 'others'];

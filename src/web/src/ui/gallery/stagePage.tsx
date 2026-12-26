@@ -126,7 +126,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
-  const modes = { label: 'Weather as', brief: 'Brief', press: 'wx.side' };
+  const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
   // On a low phone it stands with several questions at the other end of the first row that has one press alone, which is not the filled one.

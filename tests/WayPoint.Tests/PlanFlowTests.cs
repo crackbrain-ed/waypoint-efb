@@ -114,7 +114,7 @@ public sealed partial class PlanFlowTests
         var flow = Picked();
         flow.Sample(Ground(lat: -35.5), true, At(41));
         var check = flow.Checks().Single(c => c.Id == "atOrigin");
-        Assert.Equal(("differs", "30 nm from XEXA"), (check.State, check.Note));
+        Assert.Equal(("differs", "30 NM from XEXA"), (check.State, check.Note));
         Assert.Equal("current", Ask(flow, "loadAtOrigin").State);
     }
 
@@ -430,7 +430,7 @@ public sealed partial class PlanFlowTests
     public void Off_the_route_is_cant_tell_and_slow_has_no_times()
     {
         var plan = Plans.Read("matching.json").Plan;
-        Assert.Contains("50 nm", Assert.IsType<CantTellPlace>(PlanRoute.Place(plan, -33, -23.4, 420, At(0))).CantTell);
+        Assert.Contains("50 NM", Assert.IsType<CantTellPlace>(PlanRoute.Place(plan, -33, -23.4, 420, At(0))).CantTell);
         Assert.IsType<CantTellPlace>(PlanRoute.Place(plan, null, null, 420, At(0)));
         var slow = Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, -23.4, 10, At(0)));
         Assert.Null(slow.ToGoMinutes);

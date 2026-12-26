@@ -75,7 +75,7 @@ export function offPlan(s: Snapshot, page: Page): number | null {
 
 export function toGo(s: Snapshot, page: Page): StageValue | null {
   const nm = live.toGo(s);
-  return nm == null ? null : { wire: 'air.togo', label: 'To go', figure: formatNumber(nm), unit: 'nm', ...placedNow(s, page), more: ownList.toGo(s, page) };
+  return nm == null ? null : { wire: 'air.togo', label: 'To go', figure: formatNumber(nm), unit: 'NM', ...placedNow(s, page), more: ownList.toGo(s, page) };
 }
 
 /** The plan's level where the aircraft is, else its first cruise level, which is not said to be the one here. On the way down that one is behind. */

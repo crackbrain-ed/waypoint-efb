@@ -10,7 +10,7 @@ type Kind = Exclude<keyof SetupView['notifications'], 'sound'>;
 const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
   needsYou: ['wayPoint needs you', "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it."],
   countdown: ['Countdown starting', 'Before wayPoint connects or starts something by itself. Stop is on the notification.'],
-  flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the flight time.'],
+  flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the air time.'],
   updates: ['Updates', 'A newer wayPoint is out.'],
 };
 const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
@@ -37,7 +37,7 @@ const sample = (title: string, body: string, when: string, ...buttons: string[])
 export const samples = () => [
   sample('wayPoint needs you', 'Refresh {tracker}, your booking is ready. In {tracker} press refresh, so your booking shows.', '19:21', 'Open wayPoint'),
   sample('Connecting {client} in 10 s', 'XAMPLE1 goes on {network} unless you stop it.', '19:37', 'Stop', 'Open wayPoint'),
-  sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, flight time 2 h 31 min.', '22:19', 'Open debrief'),
+  sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, air time 2 h 31 min.', '22:19', 'Open debrief'),
   sample('wayPoint 1.0.2 is out', 'Open wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
 ];
 

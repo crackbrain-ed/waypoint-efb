@@ -447,7 +447,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -869,7 +869,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -984,8 +984,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -997,7 +997,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -1043,7 +1043,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -1529,7 +1529,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -1956,7 +1956,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -2071,8 +2071,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -2084,7 +2084,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -2130,7 +2130,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -2595,7 +2595,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -3017,7 +3017,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3132,8 +3132,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -3145,7 +3145,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -3191,7 +3191,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -3528,7 +3528,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -3576,7 +3576,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -3610,7 +3610,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -4153,7 +4153,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -4647,7 +4647,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -4762,8 +4762,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -4775,7 +4775,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -4821,7 +4821,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -5385,7 +5385,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -5884,7 +5884,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -5999,8 +5999,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -6012,7 +6012,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -6058,7 +6058,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -6604,7 +6604,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -7098,7 +7098,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -7213,8 +7213,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -7226,7 +7226,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -7272,7 +7272,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -7625,7 +7625,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -7673,7 +7673,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -7707,7 +7707,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -8070,7 +8070,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -8118,7 +8118,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -8152,7 +8152,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -8642,7 +8642,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -9069,7 +9069,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -9184,8 +9184,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -9197,7 +9197,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -9243,7 +9243,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -9731,7 +9731,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -10164,7 +10164,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -10269,7 +10269,7 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
+        "label": "Briefing read from",
         "text": "Plan 10:00Z"
        }
       ],
@@ -10282,7 +10282,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -10328,7 +10328,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -10813,7 +10813,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -11240,7 +11240,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11355,8 +11355,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -11368,7 +11368,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -11414,7 +11414,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -11837,7 +11837,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -11885,7 +11885,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -11919,7 +11919,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -12182,7 +12182,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -12230,7 +12230,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -12264,7 +12264,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -12378,7 +12378,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Submit the filing.",
+   "words": "Submit the flight plan.",
    "second": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
    "tag": "Your turn",
    "work": true
@@ -12694,7 +12694,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -13111,7 +13111,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -13226,8 +13226,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -13239,7 +13239,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -13285,7 +13285,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -13301,7 +13301,7 @@
   }
  },
  "through": {
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -13401,7 +13401,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -13411,7 +13411,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -13663,7 +13663,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -14080,7 +14080,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14186,8 +14186,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -14199,7 +14199,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -14245,7 +14245,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -14709,7 +14709,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -14757,7 +14757,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -14791,7 +14791,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -15273,7 +15273,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -15321,7 +15321,7 @@
       },
       "zulu": "10:00Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 Zulu, now"
+      "said": "Local 08:00, 10:00 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -15355,7 +15355,7 @@
       "local": null,
       "zulu": "10:00Z",
       "note": "now",
-      "said": "10:00 Zulu, now"
+      "said": "10:00 UTC, now"
      },
      "first": false,
      "city": "bright",
@@ -15795,7 +15795,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -16217,7 +16217,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -16332,8 +16332,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        }
       ],
       "ofp": "#"
@@ -16345,7 +16345,7 @@
       },
       "zulu": "10:00Z",
       "note": null,
-      "said": "Local 08:00, 10:00 Zulu"
+      "said": "Local 08:00, 10:00 UTC"
      },
      "first": true,
      "city": "bright",
@@ -16391,7 +16391,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",

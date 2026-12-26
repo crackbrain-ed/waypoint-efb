@@ -114,7 +114,7 @@ test('without a recorded landing the list with the flight has its way in on the 
   assert.ok(!t.values.some((v) => v.lead));
   assert.ok(['Flown', 'Landing fuel', 'Flight'].every((name) => said.includes(name)), said.join());
   assert.match(JSON.stringify(t.values[0].more.rows), /The flight is saved\./);
-  assert.ok(belowOf(d, false).times.legs.some((l) => l.id === 'flown' && l.text === '198 nm'), 'and the distance stands with the times');
+  assert.ok(belowOf(d, false).times.legs.some((l) => l.id === 'flown' && l.text === '198 NM'), 'and the distance stands with the times');
   assert.ok(!belowOf(whole((x) => { x.figures.distanceNm = null; }), false).times.legs.some((l) => l.id === 'flown'), 'never 0');
 });
 

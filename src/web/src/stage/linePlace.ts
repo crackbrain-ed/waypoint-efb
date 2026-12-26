@@ -159,7 +159,7 @@ export function warningStretch(s: Snapshot, here: number): LineStretch[] {
   const w = live.warning(s), place = milesAhead(s, here);
   if (!w || !place) return [];
   const [from, to] = [place(w.fromNm), place(w.toNm)];
-  return to > from ? [{ from, to, kind: w.kind, label: w.kind }] : [];
+  return to > from ? [{ from, to, kind: w.kind, label: w.kind === 'storms' ? 'thunderstorms' : w.kind }] : [];
 }
 
 /**
@@ -170,7 +170,7 @@ export function pointsOf(s: Snapshot, here: number, down: boolean): LineMark[] {
   const place = milesAhead(s, here);
   if (!place) return [];
   const points = pointsAhead(s).filter((p) => p.distanceNm > 0 && p.distanceNm < live.toGo(s)! && (!down || p.altitudeFt !== null)).slice(0, down ? 2 : 3);
-  return points.map((p, i) => ({ at: place(p.distanceNm), kind: 'point', label: down ? `${p.ident}, plan ${levelOf(p.altitudeFt)}` : i ? '' : `${p.ident}, ${formatNumber(p.distanceNm)} nm` }));
+  return points.map((p, i) => ({ at: place(p.distanceNm), kind: 'point', label: down ? `${p.ident}, plan ${levelOf(p.altitudeFt)}` : i ? '' : `${p.ident}, ${formatNumber(p.distanceNm)} NM` }));
 }
 
 /** The plan's climb, cruise and descent, by place along the line. */

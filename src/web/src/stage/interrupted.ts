@@ -62,7 +62,7 @@ function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
   const up = live.takeOffAt(s), flown = live.flown(s), track = live.track(s), v = live.autopilot(s), until = i.landedAt ?? (i.recordingSince && live.simReadAt(s)) ?? i.lastSeen?.at ?? i.at;
   if (!up) return [];
   return [
-    row('more.air', 'In the air', durationText(Math.max(0, Date.parse(until) - Date.parse(up)))), ...(flown == null ? [] : [row('more.flown', 'Flown', `${formatNumber(flown)} nm`)]), ...(track == null ? [] : [row('more.track', 'Track, true', degreesText(track))]),
+    row('more.air', 'In the air', durationText(Math.max(0, Date.parse(until) - Date.parse(up)))), ...(flown == null ? [] : [row('more.flown', 'Flown', `${formatNumber(flown)} NM`)]), ...(track == null ? [] : [row('more.track', 'Track, true', degreesText(track))]),
     ...(i.landedAt ? [] : [v?.state !== 'unavailable' && typeof v?.value === 'boolean' ? row('air.autopilot', 'Autopilot', [v.value ? 'On' : 'Off', v.at && `read ${formatTime(v.at)}`].filter(Boolean).join(', ')) : row('more.why', 'Autopilot, not known', unknownAutopilot[v?.reason ?? 'notReported'](s))]),
   ];
 }

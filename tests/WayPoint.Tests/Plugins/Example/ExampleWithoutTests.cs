@@ -172,7 +172,7 @@ public sealed class ExampleWithoutTests
     }
 
     private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
-        FileIt = "submitFiling: Submit the filing / File your plan on Example Net yourself.",
+        FileIt = "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
         Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
         Disconnect = "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.";
 

@@ -27,7 +27,7 @@ const LAST = 20;
 /** The words of the drawing. */
 export const line = {
   label: (shown: number) => `G at touchdown of your last ${shown} flights`, band: { ...GOOD, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, other: { name: 'ft/min' },
-  head: ['Day', 'G at touchdown'] as const, also: { name: 'Touchdown rate', none: 'Not recorded' }, signs: { in: 'soft or good', out: 'firm or hard', none: 'not recorded', newest: 'the newest' },
+  head: ['Day', 'G at touchdown'] as const, also: { name: 'Landing rate', none: 'Not recorded' }, signs: { in: 'soft or good', out: 'firm or hard', none: 'not recorded', newest: 'the newest' },
 };
 
 const figureOf = (touch: Touch | null) => (touch ? `${touch.figure} ${touch.unit}` : 'Not recorded');
@@ -84,7 +84,7 @@ export const flightRows = (view: Insights, nameOf: NameOf): FlightRow[] => view.
 export const importedRows = (rows: readonly ImportedRow[], today: string, nameOf: NameOf): FlightRow[] => rows.map(({ date, from, to, onlineMinutes }, i) => {
   const route = from && to ? `${from} to ${to}` : from ? `From ${from}` : `To ${to}`;
   return {
-    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no filing', names: namesOf(from, to, nameOf), date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
+    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no flight plan', names: namesOf(from, to, nameOf), date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
     mark: say('Imported from {network}'), under: { date: `${blockText(onlineMinutes)} online` },
   };
 });

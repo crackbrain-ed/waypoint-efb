@@ -62,7 +62,7 @@ test('risk 3: a flight of the airline counts to its own day, also with midnight 
 
 test('F16: a route flown before says its distance, its time and the day it was flown last', async () => {
   const { rows } = await listOf(before('simbriefVatsim', { ...own, to: null }), 'fly.pick.to');
-  assert.match(rows, /XEXB.*flown 7 times, last 3 Jun.*190 nm, 0 h 40/);
+  assert.match(rows, /XEXB.*flown 7 times, last 3 Jun.*190 NM, 0 h 40/);
   assert.doesNotMatch(rows, /XEXD/, 'no route of another airport');
 });
 

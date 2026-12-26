@@ -20,7 +20,7 @@ function pause(s: Snapshot): Snapshot {
   return s;
 }
 function offRoute(s: Snapshot): Snapshot {
-  s.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   return s;
 }
 /** Landed with a G, which the example flight does not have. */

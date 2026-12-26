@@ -17,7 +17,7 @@ test('the four lanes, the gates, the gear and the notes are there', () => {
 
 test('risk 2: every point is in a table, for who has no pointer and can not see the lines', () => {
   const rows = [...drawn(approach).place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
-  assert.deepEqual([rows.length, rows[0]], [41, ['10.0 nm', '3,000 ft', '194 kt', '300 ft/min', 'Flaps position 0', 'up']]);
+  assert.deepEqual([rows.length, rows[0]], [41, ['10.0 NM', '3,000 ft', '194 kt', '300 ft/min', 'Flaps position 0', 'up']]);
   assert.equal(rows[40][5], 'down');
 });
 

@@ -20,13 +20,13 @@ export function invented(onDevice = false): PluginCatalogue {
       { key: 'identity', kind: 'account', label: 'Pilot name', value: 'example-pilot', help: 'The name on your account page.', save: { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, canChange: true },
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedOut', canChange: false },
       { key: 'browser', kind: 'switch', label: 'Use my browser instead', value: false, help: 'For a sign-in with another account. The plan opens in your browser, and you press Generate there.', save: { route: '/api/setup/simbrief/browser', field: 'on' }, canChange: true }] }),
-    net('live', 'Example Network', 'globe', 'Who is online, and the filing check.', { state: 'off', isOff: true, whenOff: 'Flights are not looked for there. You file and check the plan yourself.', settings: [
+    net('live', 'Example Network', 'globe', 'Who is online, and the flight plan check.', { state: 'off', isOff: true, whenOff: 'Flights are not looked for there. You file and check the plan yourself.', settings: [
       { key: 'id', kind: 'account', label: 'Member number', value: '9000001', help: 'wayPoint reads public data for this number.', save: { route: '/api/setup/vatsim', field: 'value' }, canChange: true },
       { key: 'signIn', kind: 'signIn', label: 'Sign-in', session: 'signedOut', save: { route: '/api/sessions/vatsim/sign-in' }, canChange: true }] }),
     net('real', 'Example Flights', 'plane', 'The real flight on your route.', { state: 'notSetUp', settings: [
       { key: 'key', kind: 'secret', label: 'Key', value: 'not set', help: 'Without a key a free source is used. The key stays on this PC.', save: { route: '/api/setup/fr24', field: 'token' }, canChange: !onDevice },
       { key: 'ceiling', kind: 'number', label: 'Monthly limit', value: 2000, min: 0, max: 100000, save: { route: '/api/setup/fr24-ceiling', field: 'ceiling' }, canChange: true }] }),
-    net('sky', 'Example Forecast', 'cloud', 'The forecast and the warnings.', { state: 'failed', reason: 'It stopped answering.' }),
+    net('sky', 'Example Forecast', 'cloud', 'The forecast and the SIGMETs.', { state: 'failed', reason: 'It stopped answering.' }),
     app('load', 'Example Loader', 'Boarding and fuel.'),
     app('track', 'Example Tracker', 'Follows your flight for your airline.', { state: 'off', reason: 'needs Example Network' }),
     app('wx', 'Example Weather for the whole of the simulated world', 'Weather of the hour.', { version: '1.0.14-beta.3+build.2026.12.25', programVersion: '12.0.4711.20261225-preview', settings: [info('startClose', 'Started and closed by wayPoint', { words: 'see Flows', link: 'flows' })] }),

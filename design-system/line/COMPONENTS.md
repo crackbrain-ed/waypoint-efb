@@ -528,7 +528,7 @@ States: airport, chosen airport, route. Where: Logbook.
 
 ### EveningLine
 
-The time from Start to pushback, in pieces. Use it to show where an evening went. Not for the flight itself; that is the Line.
+The time from Dispatch to off blocks, in pieces. Use it to show where an evening went. Not for the flight itself; that is the Line.
 
 States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan. Where: Logbook.
 

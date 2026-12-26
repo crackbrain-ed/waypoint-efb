@@ -870,7 +870,7 @@
    "hint": "a number",
    "under": [
     "wayPoint reads public data for it.",
-    "What you get: Who is online, and the filing check.",
+    "What you get: Who is online, and the flight plan check.",
     "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
    ]
   },

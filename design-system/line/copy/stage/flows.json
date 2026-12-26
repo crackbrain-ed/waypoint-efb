@@ -45,7 +45,7 @@
   "You do this step yourself.",
   "It needs {name}, which is off.",
   "{name}, for {step}",
-  { "says": "wayPoint connects {client} when your filing is on {network} and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.", "reads": "wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop." },
+  { "says": "wayPoint connects {client} when your flight plan is on {network} and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.", "reads": "wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop." },
   { "says": "Off: you press Connect in {client}.", "reads": "Off: you press Connect in vPilot." },
   { "says": "wayPoint submits it in {tracker}", "reads": "wayPoint submits it in Pegasus" },
   "You press Submit",

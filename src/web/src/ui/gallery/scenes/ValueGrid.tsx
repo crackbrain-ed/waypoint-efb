@@ -12,7 +12,7 @@ const std = { text: 'STD' };
 const ias = <Value key="ias" wire="x.ias" label="IAS" figure="280" unit="kt, M .70" more={more} />, gs = <Value key="gs" wire="x.gs" label="Ground speed" figure="442" unit="kt" />;
 const wind = <Value key="wind" wire="x.wind" label="Wind" figure="30" unit="kt" toDeg={0} />, landing = <Value key="eta" wire="x.eta" label="Landing" figure="about 10:39" unit="Z" />;
 const level = <Value key="level" wire="x.level" label="Level" tag={std} figure="FL250" />, fuel = <Value key="fuel" wire="x.fuel" label="Fuel, plan" figure="5,400" unit="kg" />;
-const toGo = <LeadValue wire="x.togo" label="To go" figure="104" unit="nm" />;
+const toGo = <LeadValue wire="x.togo" label="To go" figure="104" unit="NM" />;
 const station = <Value wire="x.here" call label="Example Control, likely" icon="atc-control" figure="126.700" next={{ figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, 14 min' }} />;
 const turbulence = <Sentence tone="caution" icon="turbulence">Severe turbulence near XAAAC in about 5 min.</Sentence>;
 const away = <Button kind="quiet" icon="coffee" {...press}>Step away</Button>, dispatch = <Button icon="play" {...press}>Dispatch</Button>;
@@ -43,7 +43,7 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
   six: { grid: <ValueGrid lead={toGo}>{[level, ias, empty, gs, wind, fuel, landing]}</ValueGrid>, say: turbulence, side: away },
   three: { grid: <ValueGrid lead={toGo}>{[ias, gs, empty, landing]}</ValueGrid>, say: turbulence, side: away },
   // Every value opens its list, the large one too.
-  lists: { grid: <ValueGrid lead={<LeadValue wire="x.togo" label="To go" figure="104" unit="nm" more={more} />}>{listed}{landingListed}</ValueGrid>, say: turbulence, side: away },
+  lists: { grid: <ValueGrid lead={<LeadValue wire="x.togo" label="To go" figure="104" unit="NM" more={more} />}>{listed}{landingListed}</ValueGrid>, say: turbulence, side: away },
   climb: { grid: <ValueGrid lead={<LeadValue wire="x.level" label="Level" tag={std} figure="FL180" under={{ text: 'plan FL190 here' }} />}>{[ias, gs, wind, fuel, landing]}</ValueGrid>, say: <Sentence icon="stage-climb">Top of climb in 6 min.</Sentence> },
   under: { grid: <ValueGrid lead={toGo} under={station}>{[level, ias, gs, wind, fuel, landing]}</ValueGrid>, say: turbulence, side: away },
   seven: { grid: <ValueGrid lead={toGo}>{[level, ias, gs, wind, fuel, landing]}<Value wire="x.squawk" label="Squawk" figure="4521" /></ValueGrid>, say: turbulence, side: away },
@@ -61,7 +61,7 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
   // The longest that stand together: a frequency to call as the large one, with what the way back needs, and the climb with its rate.
   call: {
     grid: (
-      <ValueGrid lead={<LeadValue wire="x.call" label="Call on" figure="126.705" more={more} />}>
+      <ValueGrid lead={<LeadValue wire="x.call" label="Contact on" figure="126.705" more={more} />}>
         <Value wire="x.tod" label="Top of descent" figure="about 10:28" unit="Z" /><Value wire="x.next" label="Next ATC in" figure="about 129" unit="min" more={more} />
         <Value wire="x.level" label="Level" tag={{ text: 'QNH 1013', tone: 'caution' }} figure="FL250" under={{ text: 'plan FL250 here' }} more={more} />
         <Value wire="x.ias" label="IAS" figure="280" unit="kt, M .74" more={more} /><Value wire="x.away" label="Away for" figure="10:03" /><Value wire="x.wind" label="Wind" figure="130" unit="kt" toDeg={0} more={more} />
@@ -79,7 +79,7 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
     say: <Sentence tone="caution" icon="gauge">Set standard. You passed 10,000 ft on QNH.</Sentence>, side: away,
   },
   // Few, beside a large one with a long unit.
-  few: { grid: <ValueGrid lead={<LeadValue wire="x.land" label="Landing" tag={{ text: 'good' }} figure="1.21" unit="G, 150 ft/min" more={more} />}><Value wire="x.air" label="In the air" figure="0:36" unit="h" under={{ text: '1 min over plan', whole: true }} more={more} /><Value wire="x.block" label="Block time" figure="0:44" unit="h" under={{ text: '12 min under plan', whole: true }} more={more} /><Value wire="x.report" label="Report" figure="Marked as sent" more={more} /></ValueGrid>, say: <Sentence>One finding.</Sentence>, side: away },
+  few: { grid: <ValueGrid lead={<LeadValue wire="x.land" label="Landing" tag={{ text: 'good' }} figure="1.21" unit="G, 150 ft/min" more={more} />}><Value wire="x.air" label="Air time" figure="0:36" unit="h" under={{ text: '1 min over plan', whole: true }} more={more} /><Value wire="x.block" label="Block time" figure="0:44" unit="h" under={{ text: '12 min under plan', whole: true }} more={more} /><Value wire="x.report" label="Report" figure="Marked as sent" more={more} /></ValueGrid>, say: <Sentence>One finding.</Sentence>, side: away },
   ready: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB" />}>{before[0]}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
   longword: { grid: <ValueGrid lead={<LeadValue wire="x.route" word figure="XEXA to XEXB by way of XEXC and XEXD" />}>{before}</ValueGrid>, say: <Sentence>Ready.</Sentence>, side: dispatch },
   plain: { grid: <ValueGrid>{[level, ias, gs, wind, fuel, landing]}</ValueGrid>, say: <Sentence>No large value.</Sentence> },

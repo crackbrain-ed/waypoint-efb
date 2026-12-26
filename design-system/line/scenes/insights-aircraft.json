@@ -891,7 +891,7 @@
      "note": null
     },
     "rates": {
-     "sub": "Your own landings only, touchdown rate. The upright line is your typical landing. G was not recorded.",
+     "sub": "Your own landings only, landing rate. The upright line is your typical landing. G was not recorded.",
      "chart": {
       "head": [
        "Type",
@@ -900,7 +900,7 @@
        "Every landing"
       ],
       "none": "Not recorded",
-      "label": "Touchdown rate of every landing by aircraft type, with your band",
+      "label": "Landing rate of every landing by aircraft type, with your band",
       "scale": {
        "from": 0,
        "to": 400
@@ -1328,7 +1328,7 @@
        "name": "ft/min"
       },
       "also": {
-       "name": "Touchdown rate",
+       "name": "Landing rate",
        "none": "Not recorded"
       },
       "signs": {
@@ -1758,7 +1758,7 @@
        "name": "ft/min"
       },
       "also": {
-       "name": "Touchdown rate",
+       "name": "Landing rate",
        "none": "Not recorded"
       },
       "signs": {
@@ -1933,14 +1933,14 @@
     },
     "trend": {
      "title": "Your last # flights on this type",
-     "sub": "Touchdown rate. G was not recorded.",
+     "sub": "Landing rate. G was not recorded.",
      "chart": {
       "usual": "Usual, last 10",
       "none": "Not yet",
-      "label": "Touchdown rate of your last # flights on this type",
+      "label": "Landing rate of your last # flights on this type",
       "head": [
        "Day",
-       "Touchdown rate"
+       "Landing rate"
       ],
       "band": {
        "from": 100,

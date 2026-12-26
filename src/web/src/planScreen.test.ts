@@ -22,7 +22,7 @@ test('what differs is shown with both values, and with its one-press way out', (
   assert.match(to.title, /Plan goes to XEXD\. You typed XEXB\./);
   assert.deepEqual(to.sides.map((s) => s.code), ['XEXD', 'XEXB']);
   const away = overFlight(load('plan-wrong-airport'))!;
-  assert.match(away.title, /^Your aircraft is 148 nm from XEXA/);
+  assert.match(away.title, /^Your aircraft is 148 NM from XEXA/);
   // Whatever SimBrief made since.
   const s = load('plan-differs');
   s.flight!.planRead!.latest = { ...s.flight!.planRead!.latest!, requestId: '900000077' };

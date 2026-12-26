@@ -50,7 +50,7 @@ const holds = async (...parts) => {
 /** One moment of the flight, what is opened there by the start of its name, and what is to be read in it. */
 const moments = {
   state90: [[null, 'XEXA Tower ' + BOLD], ['.wl-app-shell [data-press="wx.more"]', 'Alternate ' + IMG + '.']],
-  state900: [['[data-press="more.value"]', IMG + '12 nm']],
+  state900: [['[data-press="more.value"]', IMG + '12 NM']],
   state2540: [['[data-press="more.value"]', 'Alternate' + IMG]],
   state3590: [[null, 'The flight is saved.']],
 };
@@ -127,7 +127,7 @@ test('the past flights the network gave are brought in and drawn without it', as
   inside = true;
   await asked.answer(brought);
   await settle();
-  await holds('No route: no filing', 'From XEXA, filed');
+  await holds('No route: no flight plan', 'From XEXA, filed');
   for (const [tab, text] of [['Insights', 'Last flight'], ['You', 'imported from VATSIM'], ['Aircraft', 'X-EXMP'], ['Airports', '1 session filed, imported from VATSIM'], ['Evenings', 'plan ' + IMG]]) {
     await press('[role="tab"]', tab);
     await holds(text);

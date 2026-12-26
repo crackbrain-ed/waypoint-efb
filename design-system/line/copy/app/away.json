@@ -11,7 +11,7 @@
   "Top of descent: not known",
   "No ATC seen online ahead",
   "Next ATC {callsign}, likely in {minutes}",
-  "Next ATC {callsign}, likely in {distanceNm} nm",
+  "Next ATC {callsign}, likely in {distanceNm} NM",
   "Next ATC: not known",
   "{callsign} is online where you are",
   "If it is gone, wayPoint files SimBrief's plan once.",

@@ -54,7 +54,7 @@ test('risk 1: the last 20 with gates and scores: a name, a table with the same v
   for (const [width, many] of [[700, 20], [390, 10]] as const) wide(width, () => {
     const { place, find } = drawn(points, 'f19', LAST20), rows = cells(place), shown = points.slice(-many);
     assert.equal(find('[role="slider"]').getAttribute('aria-label'), `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${many} flights`);
-    assert.deepEqual(rows[0], ['Day', 'G at touchdown', 'Touchdown rate', ...(many === 20 ? ['1,000 ft', '500 ft'] : ['1,000', '500']), 'score']);
+    assert.deepEqual(rows[0], ['Day', 'G at touchdown', 'Landing rate', ...(many === 20 ? ['1,000 ft', '500 ft'] : ['1,000', '500']), 'score']);
     assert.deepEqual(rows.slice(1), shown.map((p) => [p.name, p.figure, p.also ?? 'Not recorded', ...p.gates!.map((g) => LAST20.gateWords[g]), p.score ?? 'No score']));
     const words = [...place.querySelectorAll('svg.wl-chart text')].map((t) => t.textContent);
     assert.deepEqual(shown.filter((p) => p.score && !words.includes(p.score)), []);

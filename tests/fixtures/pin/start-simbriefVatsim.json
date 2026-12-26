@@ -56,7 +56,7 @@
         {
           "id": "vatsim",
           "name": "VATSIM",
-          "does": "wayPoint checks your filing; you press Submit",
+          "does": "wayPoint checks your flight plan; you press Submit",
           "byWayPoint": true,
           "state": "account",
           "control": {"kind":"account","on":true,"enabled":true},

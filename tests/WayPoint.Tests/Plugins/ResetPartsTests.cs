@@ -193,7 +193,7 @@ public sealed class ResetPartsTests : IDisposable
         var said = Says(one);
         Assert.Contains("The Example One profiles you chose for your aircraft", said.Goes);
         Assert.Contains("The Example One key and Example One ID", said.Goes);
-        Assert.Contains(Says(one with { Capabilities = [Capability.MakePlan] }).Untouched, l => l == "Bookings, plans and filings on Example One: nothing is cancelled");
+        Assert.Contains(Says(one with { Capabilities = [Capability.MakePlan] }).Untouched, l => l == "Bookings and flight plans on Example One: nothing is cancelled");
         // A name that can't be shown is not, and with no plugin there is no line about one.
         Assert.Equal(Says().Goes, Says(one with { Name = "Example\u202e" }).Goes);
         Assert.DoesNotContain(Says().Goes, l => l.Contains("  ") || l.Contains("profiles") || l.Contains("sign-ins"));

@@ -18,7 +18,7 @@ test('H5.1: one press from Insights, which stays marked, and the way back', asyn
   const { page, end } = await open(approachViews.ten());
   const marked = () => page.find('[role="tab"][aria-selected="true"]').textContent;
   assert.deepEqual([marked(), page.text('#approach')], ['Insights', 'Is your approach repeatable?']);
-  assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 nm to the runway · 2 flights left out: no approach was recorded/);
+  assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded/);
   page.click(page.find('[data-press="app.back"]'));
   await settle();
   assert.deepEqual([marked(), page.all('#last-20').length, page.all('#approach').length], ['Insights', 1, 0]);
@@ -43,8 +43,8 @@ test('H5.3 to H5.5: both lanes, the strip, the words at the gate, the readings a
 
 test('risk 1: with a touchdown speed the last point is 0; without one there is no line, and the reason is said', async () => {
   const { page, end } = await open(approachViews.ten());
-  const last = table(page).find((r) => r[0] === '0.00 nm')!;
-  assert.deepEqual(last.slice(0, 3), ['0.00 nm', '0 ft', '0 kt']);
+  const last = table(page).find((r) => r[0] === '0.00 NM')!;
+  assert.deepEqual(last.slice(0, 3), ['0.00 NM', '0 ft', '0 kt']);
   end();
   const one = approachViews.one();
   (one.approaches as ApproachesView).approaches[0].touchdownSpeedKt = null;
@@ -112,7 +112,7 @@ test('what comes from a flight is drawn as typed', async () => {
   const one = approachViews.one();
   (one.approaches as ApproachesView).approaches[0].aircraft = '<img src=x>';
   const { page, end } = await open(one);
-  assert.match(page.text('[role="tabpanel"]'), /<img src=x> · from 10 nm/);
+  assert.match(page.text('[role="tabpanel"]'), /<img src=x> · from 10 NM/);
   assert.equal(page.all('[role="tabpanel"] img').length, 0);
   end();
 });

@@ -3,7 +3,7 @@ import type { AlsoRow } from './flightScreen.ts';
 import type { PcPage } from './onThePc.ts';
 import type { Brief, BriefLine, Snapshot, WarningAhead } from './state.ts';
 
-const titles: Record<Brief['kind'], string> = { flight: 'Flight brief', arrival: 'Arrival brief', summary: 'Flight summary' };
+const titles: Record<Brief['kind'], string> = { flight: 'Flight briefing', arrival: 'Arrival briefing', summary: 'Flight summary' };
 const icons: Record<string, string> = {
   departure: 'takeoff', cruise: 'wind', warnings: 'turbulence', arrival: 'cloud', runway: 'wind', crosswind: 'wind', planned: 'runway', fuel: 'fuel', alternate: 'alternate',
   landing: 'landing', stable: 'speed', turbulence: 'turbulence', storms: 'storm', times: 'clock', checks: 'clipboard', planStatus: 'route',

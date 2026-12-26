@@ -13,7 +13,7 @@ const noise = new RegExp(String.raw`\b(?:every|again in|check in|within|after) $
 /** Any "in 8 s" and any "Wait 30 s": only the countdowns with a press and the PIN wait have one. */
 const countdown = new RegExp(String.raw`\bin ${NUMBER} ?(?:s|secs?|seconds?)\b|\bWait (?:\d|\$\{)`);
 /** The pilot's own goals: the time is theirs. */
-const kept = ['Top of descent within 2 min of plan', 'Pushback within 45 min of Start'];
+const kept = ['Top of descent within 2 min of plan', 'Off blocks within 45 min of Dispatch'];
 const noisy = (text: string) => noise.test(kept.reduce((t, k) => t.replaceAll(k, ''), text));
 
 test('N3.3: the search finds the noise in every spelling and leaves the times the pilot acts on', () => {

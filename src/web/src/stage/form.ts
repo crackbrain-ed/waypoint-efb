@@ -186,7 +186,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     return {
       id: flightKey(r), text: r.callsign ?? 'No callsign', group: group(r), find: to.find,
       second: list(from ? `${from} to ${r.to}` : `to ${r.to}`, to.town, r.operator !== null && r.operator !== f.identity?.name && rowAirline(r, f.identity), r.types.join(' '), r.today === false && r.days),
-      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`), ...marksOf(f.badgesOf(r)),
+      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} NM`, r.duration && `${r.duration} h`), ...marksOf(f.badgesOf(r)),
     };
   });
   // Why the last reading brought nothing stands under the boxes, with its press.
@@ -294,7 +294,7 @@ function toBox({ s, fly: f, place, far }: FormTold): FormBox {
   if (f.plan) return { ...base, value, options: [], disabled: true };
   const here = (live.offerFlown(s) ?? []).filter((r) => r.from === f.from);
   const marks = (r: FlownRoute) => marksOf(rowBadges(r.from, r.to, live.now(s), f.events, f.online, f.served));
-  const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} nm`, hoursWords(blockMinutes)); };
+  const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} NM`, hoursWords(blockMinutes)); };
   return {
     ...base, value, search: 'Airport', airports: true, empty: '',
     // With nothing listed this is the reason, so it is no tip, and the list does not say it again.

@@ -37,7 +37,7 @@ export default function Scene({ view }: { view?: string }) {
       <State name="services, each with its sign"><Live options={NETWORK} label="Network" /></State>
       <State name="three words"><Live options={THEME} label="Theme" /></State>
       <State name="as high as the boxes beside it"><Live options={NETWORK} label="Network" boxed /></State>
-      <State name="small, beside a name"><Live options={[{ id: 'brief', text: 'Brief' }, { id: 'metar', text: 'METAR' }]} label="XEXA weather as" small /></State>
+      <State name="small, beside a name"><Live options={[{ id: 'brief', text: 'Briefing' }, { id: 'metar', text: 'METAR' }]} label="XEXA weather as" small /></State>
     </div>
   );
 }

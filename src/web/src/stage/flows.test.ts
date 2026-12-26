@@ -29,7 +29,7 @@ test('risk 7: with other names the sentences have those, and none of the shipped
   }
   const f = flow();
   assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
-  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your filing is on ExNet/);
+  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your flight plan is on ExNet/);
 });
 
 test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {

@@ -21,5 +21,5 @@ export function betweenAirports(s: Snapshot, { from, to }: Ends, minutes: number
   const planned = fixes.length > 1 ? fixes.slice(1).reduce((sum, f, i) => sum + greatCircle(fixes[i], f), 0) : null, nm = planned ?? (from && to ? greatCircle(from, to) : null);
   const [off, on] = [live.planOffBlocks(s), live.planOnBlocks(s)].map((t) => (t ? Date.parse(t) : NaN)), long = on > off ? Math.round((on - off) / 60000) : minutes;
   if (nm === null && long === null) return null;
-  return { nm: nm === null ? null : `${formatNumber(nm)} nm`, time: long === null || !(long > 0) ? null : hours(Math.round(long)) };
+  return { nm: nm === null ? null : `${formatNumber(nm)} NM`, time: long === null || !(long > 0) ? null : hours(Math.round(long)) };
 }

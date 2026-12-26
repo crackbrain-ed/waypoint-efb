@@ -10,7 +10,7 @@ export const logbookHome = {
   'ins.g.how': { shows: 'How the G is judged', reads: ['insights.typeLimits'], shape: ['stage/insights/touch.ts'], missing: { says: 'the general limit, said as such' }, pace: 'open' },
   'ins.last.head': { shows: 'The last flight, its date and route', reads: ['insights.logbook'], shape: ['stage/insights/last.ts'], missing: { says: 'Route not recorded' }, pace: 'open' },
   'ins.last.say': { shows: "The last flight's sentence", reads: ['insights.band', 'insights.run'], shape: ['stage/insights/last.ts'], missing: 'hide', pace: 'open' },
-  'ins.last.answers': { shows: 'Touchdown rate, stable, in the air, flight score', reads: ['insights.logbook', 'insights.latest'], shape: ['insightsHome.answers', 'insightsHome.against'], missing: { sign: 'Not recorded' }, pace: 'open' },
+  'ins.last.answers': { shows: 'Landing rate, stable, air time, flight score', reads: ['insights.logbook', 'insights.latest'], shape: ['insightsHome.answers', 'insightsHome.against'], missing: { sign: 'Not recorded' }, pace: 'open' },
   'ins.last.ring': { shows: 'The landing score', reads: ['insights.latestScore'], shape: ['stage/insights/last.ts'], missing: { sign: 'No landing score yet' }, pace: 'open' },
   'ins.last.parts': { shows: 'The parts of the landing score', reads: ['insights.latestScore'], shape: ['stage/insights/last.ts', 'score.REASON_WORDS'], missing: { says: 'a part with its reason' }, pace: 'open' },
   'ins.last.profile': { shows: 'The flown profile over the plan', reads: ['insights.latestProfile'], shape: ['stage/insights/last.ts', 'insightsHome.planNodes'], missing: { says: "The recording of this flight can't be read." }, pace: 'open' },

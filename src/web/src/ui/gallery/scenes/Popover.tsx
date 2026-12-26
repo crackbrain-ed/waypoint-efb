@@ -7,7 +7,7 @@ import { afterPictures } from '../look.ts';
 import { inWindow, Opens } from '../Opens.tsx';
 
 const FEW = [{ label: 'Planned', text: '5,900 kg', tag: 'plan' }, { label: 'On board', text: '3,180 kg' }, { label: 'Read from', text: 'the sim, 4 s ago' }];
-const MANY = Array.from({ length: 40 }, (_, i) => ({ label: `Point ${i + 1}`, text: `XEX${String.fromCharCode(65 + (i % 26))}, ${40 + i} nm` }));
+const MANY = Array.from({ length: 40 }, (_, i) => ({ label: `Point ${i + 1}`, text: `XEX${String.fromCharCode(65 + (i % 26))}, ${40 + i} NM` }));
 
 export const views = ['closed', 'open', 'over', 'long', 'narrow'];
 /** A phone shows a sheet, narrow or not: its picture would be that of `open`. */

@@ -10,7 +10,7 @@ const XEXA = at('XEXA', -35, -25), XEXB = at('XEXB', -35.1, -24.9), XEXC = at('X
 const near = (got: number | null, table: number, within: number) =>
   assert.ok(got !== null && Math.abs(got - table) <= within, `${got} is not within ${within} of ${table}`);
 
-test('the distance of two airports is within 1 nm of the value worked out on the WGS84 ellipsoid', () => {
+test('the distance of two airports is within 1 NM of the value worked out on the WGS84 ellipsoid', () => {
   near(distanceNm(XEXA, XEXB), 7.76, 1);
   near(distanceNm(XEXC, XEXD), 84.03, 1);
   assert.equal(distanceNm(XEXD, XEXC), distanceNm(XEXC, XEXD));
