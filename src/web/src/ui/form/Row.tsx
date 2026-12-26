@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useContext, useId, type ReactNode } from 'react';
+import { TitleOver } from './RowGroup.tsx';
 import { RowName } from './rowName.ts';
 
 export interface RowProps {
@@ -34,7 +35,7 @@ export interface RowProps {
 export function Row({ label, children, note, consequence, says, sign, detail, state, tone, leads, version, at, under, wire, wide = false }: RowProps) {
   const own = useId(), id = at ?? own, notes = [[note, 'note'], [consequence, 'consequence'], [says, 'says']].filter(([text]) => text).map(([, end]) => id + end).join(' ');
   return (
-    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack'].filter(Boolean).join(' ')} data-v={wire}>
+    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack', useContext(TitleOver) && 'wl-row--narrow'].filter(Boolean).join(' ')} data-v={wire}>
       {sign}
       <span className="wl-row__text">
         <span className="wl-row__name" id={id} tabIndex={at ? -1 : undefined}>{label}</span>

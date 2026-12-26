@@ -94,7 +94,7 @@ test('a switch of the window or of a notification goes through its route with th
 test('risk 3 and 9: a phone changes only the notifications and the look, reads no reset and no tablet, and says where the rest is changed', async () => {
   const { page, holds, has, on, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
-  assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.theme', 'set.toLogbook']);
+  assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
   assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
   for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
@@ -354,8 +354,9 @@ test('what can\'t be read says so at its row with the reason, and Read again rea
 });
 
 test('without the setup the phone, the backup, the report and the reset are there all the same', async () => {
-  const { has, page, end } = await open({}, { fails: { setup: Response.json(refusal('x', 'Broken.'), { status: 500 }) } });
+  const { has, page, section, end } = await open({}, { fails: { setup: Response.json(refusal('x', 'Broken.'), { status: 500 }) } });
   assert.deepEqual([has('window-onTop'), has('phone-on'), has('backup-on'), has('reset-settings')], [false, true, true, true]);
+  section('wayPoint');
   assert.ok(page.button('Report a problem') && page.button('Suggest an improvement'));
   end();
 });

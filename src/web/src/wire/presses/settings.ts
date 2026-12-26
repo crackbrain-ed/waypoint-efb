@@ -15,6 +15,9 @@ export const settings = {
   'set.tablet.read': { ...asked, on: "\"Read again\" at the sim's tablet", does: 'read how the app for it stands', who: 'pc', send: (_: Turn) => tabletCalls.get() },
   'set.reset.read': { ...asked, on: '"Read again" at the reset', does: 'read what a reset takes', who: 'pc', send: (_: Turn) => resetCalls.get() },
 
+  'set.section': { on: 'A section in the list of Settings', does: 'show it', who: 'all' },
+  'set.sections': { on: 'The arrow beside the name of a section, where the list has no room beside it', does: 'go back to the list', who: 'all' },
+
   'set.notify.samples': { on: '"Show" at how they look in Windows', does: 'open the four samples, or close them', who: 'all' },
   'set.pin.open': { on: '"Set", "Change", "Remove" at the PIN; "Set PIN" at the phone', does: 'open its fields under the row, or close them and forget what was typed', who: 'pc' },
   'set.copy': { on: '"Copy" at the address and at the command', does: 'copy it', who: 'all' },

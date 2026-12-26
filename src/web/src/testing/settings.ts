@@ -51,7 +51,9 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
     page.click(one);
     await tick();
   };
-  return { ...opened, holds, row, control, press, text: (key: string) => row(key).textContent ?? '', type: (key: string, value: string) => type(row(key).querySelector('input')!, value) };
+  /** Opens a section from the list, by its name. */
+  const section = (name: string) => page.click(page.all('.wl-sections__entry').find((e) => e.textContent === name)!);
+  return { ...opened, holds, row, control, press, section, text: (key: string) => row(key).textContent ?? '', type: (key: string, value: string) => type(row(key).querySelector('input')!, value) };
 }
 /** Opens every account, its steps and every plugin. */
 export async function allOpen(page: Page) {

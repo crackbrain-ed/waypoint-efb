@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { SetupView } from '../../state.ts';
-import { close, document, type Page } from '../../testing/dom.ts';
+import { close, document, shownSection, type Page } from '../../testing/dom.ts';
 import { twoWeathers } from '../../testing/covered/flows.ts';
 import { type } from '../../testing/flows.ts';
 import { dialog, openFlowsPage, row, step, tick } from '../../testing/flowsLine.ts';
@@ -361,6 +361,7 @@ test('risk 6: "Plugins" and the account lead to the row in Settings', async () =
     await told.press(press);
     for (let i = 0; i < 200 && document.activeElement?.id !== row; i++) await tick();
     assert.equal(document.activeElement!.id, row, page.all('.wl-page-settings .wl-row__name').map((n) => n.id).join());
+    assert.equal(shownSection(page), row.startsWith('plugin') ? 'Plugins' : 'Accounts');
     told.end();
   }
 });

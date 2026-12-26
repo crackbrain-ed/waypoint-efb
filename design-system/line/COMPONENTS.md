@@ -304,6 +304,12 @@ The four places: Fly, Flows, Logbook and Settings. Use it once per page. Not for
 
 States: here, elsewhere, locked, at the bottom on a phone with More at its end. Where: all pages.
 
+### Sections
+
+The list of a page's sections, and the one that is chosen beside it. Use it where a page has more sections than Tabs have room for, and each is long. A gap parts the groups. Not for the places; those are the NavRail.
+
+States: chosen, not chosen, the list alone and the section alone where there is no room for both. Where: Settings.
+
 ### Header
 
 Callsign, route, online state, airline and time in one line. Use it at the top of every page. Not for values that change during the flight, apart from the clock. A link out has its sign after the word, and is drawn only when it can be used.

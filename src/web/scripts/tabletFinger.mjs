@@ -273,6 +273,7 @@ try {
   // The fields of an account stand under its row in Settings.
   const press = (what) => page.until(`(() => { const e = ${inside}.querySelector('${what}'); e?.click(); return !!e; })()`, what), FIELD = 'input[data-press="acct.save"]', ROW = '[data-press="acct.open"]';
   await go('Settings');
+  await go('Accounts');
   // The first account with a field.
   await page.until(`!!${inside}.querySelector('${ROW}')`, 'the accounts');
   for (let i = 0, there = false; !there; i++) {

@@ -4,7 +4,7 @@ import { after, test } from 'node:test';
 import { realRow } from '../../stage/realFlight.ts';
 import type { Snapshot, Twin } from '../../state.ts';
 import { load, openLine, openMore, pressThere, refusedKey, tick } from '../../testing/aroundViews.ts';
-import { close, document } from '../../testing/dom.ts';
+import { close, document, shownSection } from '../../testing/dom.ts';
 import { catalogue, wholeCatalogue } from '../../testing/plugins.ts';
 import { openSettings } from '../../testing/settings.ts';
 import { loadSetup, twinNames } from '../../testing/snapshots.ts';
@@ -107,6 +107,7 @@ test('E14.3: a refused key leads to the field for a new one, and only it has a p
   assert.ok(!panel(), 'the list has closed');
   const field = document.activeElement as HTMLInputElement;
   assert.equal(field.type, 'password');
+  assert.equal(shownSection(page), 'Accounts');
   assert.match(field.closest('.wl-row')!.textContent!, /Flightradar24 did not accept the saved key/);
   end();
   for (const why of ['noCredits', 'ceiling']) {
