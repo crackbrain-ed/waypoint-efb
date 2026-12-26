@@ -20,7 +20,7 @@ internal interface ISplash
 
 /// <summary>What a start is, for whether it shows the splash.</summary>
 /// <param name="First">It is the one instance of its data folder, not a start that only calls the running one.</param>
-/// <param name="ShowsWindow">It opens wayPoint's window. Every start does today.</param>
+/// <param name="ShowsWindow">It opens wayPoint's window. One with --tray does not.</param>
 /// <param name="Unseen">A test's or a script's start.</param>
 internal sealed record SplashStart(bool First, bool ShowsWindow, bool Unseen);
 

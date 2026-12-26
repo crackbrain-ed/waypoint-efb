@@ -66,11 +66,12 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
 
 test('a switch of the window or of a notification goes through its route with the version, and turns when the core says so', async () => {
   const { holds, sent, press, on, text, end } = await open();
-  delete holds.view.window.closeToTray; delete holds.view.notifications.sound;
+  delete holds.view.window.closeToTray; delete holds.view.notifications.sound; delete holds.view.window.startWithWindows;
+  assert.equal(on('window-startWithWindows'), 'false', 'a core that does not name it has it off');
   for (const key of ['notify-wrongAltimeter', 'window-closeToTray', 'notify-sound']) assert.equal(on(key), 'true', `a core that does not name ${key} has it on`);
   for (const [key, id, url, body] of [
     ['window-onTop', 'set.window.onTop', '/api/setup/window', { on: !holds.view.window.onTop }], ['window-keepAwake', 'set.window.keepAwake', '/api/setup/window', { keepAwake: !holds.view.window.keepAwake }],
-    ['window-closeToTray', 'set.window.closeToTray', '/api/setup/window', { closeToTray: false }], ['notify-sound', 'set.notify.sound', '/api/setup/notifications/sound', { on: false }],
+    ['window-closeToTray', 'set.window.closeToTray', '/api/setup/window', { closeToTray: false }], ['window-startWithWindows', 'set.window.startWithWindows', '/api/setup/window', { startWithWindows: true }], ['notify-sound', 'set.notify.sound', '/api/setup/notifications/sound', { on: false }],
     ['notify-wrongAltimeter', 'set.notify', '/api/setup/notifications', { wrongAltimeter: false }], ['notify-needsYou', 'set.notify', '/api/setup/notifications', { needsYou: false }],
   ] as const) {
     const was = on(key);
@@ -82,11 +83,11 @@ test('a switch of the window or of a notification goes through its route with th
     await tick();
     assert.deepEqual([on(key), /Not saved\./.test(text(key))], [was, true]);
   }
-  holds.view = { ...holds.view, notifications: { ...holds.view.notifications, wrongAltimeter: false, sound: false }, window: { ...holds.view.window, closeToTray: false } };
+  holds.view = { ...holds.view, notifications: { ...holds.view.notifications, wrongAltimeter: false, sound: false }, window: { ...holds.view.window, closeToTray: false, startWithWindows: true } };
   await press('notify-wrongAltimeter', 'set.notify');
   await sent.pop()!.answer(holds.view);
   await tick();
-  assert.deepEqual([on('notify-wrongAltimeter'), on('notify-sound'), on('window-closeToTray')], ['false', 'false', 'false']);
+  assert.deepEqual([on('notify-wrongAltimeter'), on('notify-sound'), on('window-closeToTray'), on('window-startWithWindows')], ['false', 'false', 'false', 'true']);
   end();
 });
 
@@ -96,7 +97,7 @@ test('risk 3 and 9: a phone changes only the notifications and the look, reads n
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
   assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
-  for (const key of ['window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
   assert.match(text('pin-after'), /15 minutes/);
   end();
 });

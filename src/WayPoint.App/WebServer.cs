@@ -489,7 +489,7 @@ public static class WebServer
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
     internal sealed record WindowBody(bool? On, string? Version);
-    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, bool? CloseToTray, string? Version);
+    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, bool? CloseToTray, string? Version, bool? StartWithWindows = null);
     private sealed record NameBody(string? Name, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
@@ -628,8 +628,8 @@ public static class WebServer
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
-            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray) is not null
-                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray)) : BadRequest()), "Window settings are changed on the PC.");
+            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray ?? body.StartWithWindows) is not null
+                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray, body.StartWithWindows)) : BadRequest()), "Window settings are changed on the PC.");
         const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
         {

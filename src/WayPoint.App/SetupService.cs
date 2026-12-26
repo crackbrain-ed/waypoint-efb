@@ -10,7 +10,7 @@ using WayPoint.Plugins;
 namespace WayPoint.App;
 
 public enum SetupResult { Ok, UnknownScenario, UnknownTool, BadIdentifier, Unavailable, SetupChanged, BadMemberId, BadAirlineSite,
-    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue, BadName }
+    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel, BadValue, BadName, NotInWindows }
 
 public sealed record SetupDetected(string Id, bool Found, string? Via);
 
@@ -34,8 +34,8 @@ public sealed record TrackerSetup(bool On, bool Submit, IReadOnlyList<string> As
 public sealed record ClientSetup(bool On, string State,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Older = false);
 
-/// <summary>The settings "Keep wayPoint on top", "Keep the PC awake during a flight" and "Close to the tray".</summary>
-public sealed record WindowSetup(bool OnTop, bool KeepAwake, bool CloseToTray);
+/// <summary>The settings "Keep wayPoint on top", "Keep the PC awake during a flight", "Close to the tray" and "Start with Windows".</summary>
+public sealed record WindowSetup(bool OnTop, bool KeepAwake, bool CloseToTray, bool StartWithWindows);
 
 /// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
 /// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
@@ -293,7 +293,7 @@ public sealed class SetupService
             SuggestedOrder = Programs.Order.IsSuggested(Settings),
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
-            Window = new(s.KeepOnTop, s.KeepAwake, s.CloseToTray),
+            Window = new(s.KeepOnTop, s.KeepAwake, s.CloseToTray, s.StartWithWindows),
             CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
@@ -515,9 +515,34 @@ public sealed class SetupService
     /// <summary>The most credits a month that wayPoint spends on real flights.</summary>
     public int CreditCeiling => Settings.CreditCeiling;
 
-    /// <summary>A null switch stays as it is.</summary>
-    public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown, bool? closeToTray = null) =>
-        FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake, CloseToTray = closeToTray ?? s.CloseToTray });
+    /// <summary>A null switch stays as it is. "Start with Windows" is saved only once Windows has it.</summary>
+    public async Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown, bool? closeToTray = null, bool? startWithWindows = null)
+    {
+        var refused = false;
+        var saved = await Write(s => s with
+        {
+            KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake, CloseToTray = closeToTray ?? s.CloseToTray,
+            StartWithWindows = startWithWindows ?? s.StartWithWindows,
+        }, held => shown == held, next =>
+        {
+            if (startWithWindows is not { } on) return _store.Save(next);
+            refused = StartEntry?.Set(on) == false;
+            if (refused) return false;
+            if (_store.Save(next)) return true;
+            StartEntry?.Set(Settings.StartWithWindows);
+            return false;
+        });
+        return refused ? SetupResult.NotInWindows : saved;
+    }
+
+    /// <summary>wayPoint's entry in Windows' start list; none in a test.</summary>
+    internal WindowsStartEntry? StartEntry { get; init; }
+
+    /// <summary>At each start: the entry as the switch says, with the path this wayPoint has now. With settings that can't be read it stays as it is.</summary>
+    internal void FollowStartEntry()
+    {
+        if (_loaded) StartEntry?.Set(Settings.StartWithWindows);
+    }
 
     /// <summary>What wayPoint calls the pilot; an empty name clears it.</summary>
     public Task<SetupResult> CallMeAsync(string typed, string? shown) => PilotName.Parse(typed) is { } name

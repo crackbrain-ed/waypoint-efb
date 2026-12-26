@@ -70,7 +70,7 @@ internal sealed class StartMoments
         }
     }
 
-    /// <summary>The window could not be used: what a later window does is no part of the start.</summary>
+    /// <summary>The window could not be used, or the start has none: what a later window does is no part of the start.</summary>
     public void End()
     {
         lock (_gate) _over = true;

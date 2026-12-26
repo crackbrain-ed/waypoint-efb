@@ -346,7 +346,7 @@ public class PhoneHostTests
         };
         foreach (var (path, message) in routes)
         {
-            using var response = await Send(phone, HttpMethod.Post, path, device, new { on = false, keepAwake = false, closeToTray = false, current = Pin, pin = Wrong, minutes = 5 });
+            using var response = await Send(phone, HttpMethod.Post, path, device, new { on = false, keepAwake = false, closeToTray = false, startWithWindows = true, current = Pin, pin = Wrong, minutes = 5 });
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             var error = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
             Assert.Equal(("pc-only", message), (error.GetProperty("code").GetString(), error.GetProperty("message").GetString()));
@@ -354,7 +354,7 @@ public class PhoneHostTests
         // Still on, still serving, the PIN unchanged; the GET is open to the phone.
         Assert.NotNull(host.PhoneListener.Serving);
         Assert.True(host.Lock.PinHeld);
-        Assert.True(host.Setup.Settings is { KeepAwake: true, CloseToTray: true, Notifications: null or { Sound: true } });
+        Assert.True(host.Setup.Settings is { KeepAwake: true, CloseToTray: true, StartWithWindows: false, Notifications: null or { Sound: true } });
         var view = await Json(await Send(phone, HttpMethod.Get, "/api/settings/phone", device));
         Assert.Equal("device", view.GetProperty("here").GetString());
         Assert.NotEmpty(pc);

@@ -62,6 +62,7 @@ export const pages = {
   'set.window.onTop': { ...ofApps, on: 'Switch "Keep wayPoint on top"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { on }) },
   'set.window.keepAwake': { ...ofApps, on: 'Switch "Keep the PC awake during a flight"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { keepAwake: on }) },
   'set.window.closeToTray': { ...ofApps, on: 'Switch "Close to the tray"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { closeToTray: on }) },
+  'set.window.startWithWindows': { ...ofApps, on: 'Switch "Start with Windows"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { startWithWindows: on }) },
   'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: Exclude<keyof SetupView['notifications'], 'sound'> }) => postSetup(version, 'notifications', { [which]: on }) },
   'set.notify.sound': { ...ofApps, on: 'Switch "Sound"', does: 'on or off', kind: 'switch', send: (on: On) => turn('notifications/sound', on) },
   'set.name': { ...ofApps, on: 'Field "What wayPoint calls you", with Save', does: 'save the name', kind: 'field', send: ({ version, name }: Shown & { name: string }) => postSetup(version, 'name', { name }) },
