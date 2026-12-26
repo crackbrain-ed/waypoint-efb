@@ -86,7 +86,7 @@ h1 { font-size: clamp(31px, 4.2vw, 52px); line-height: 1.12; font-weight: 700; t
 .first__ver a { color: inherit; }
 
 /* The film stands in a frame of its own and starts by itself, muted */
-.film { display: block; width: 100%; height: min(56.25vw, 675px, 84vh); min-height: 380px; margin-top: clamp(28px, 3vw, 40px); border: 0; border-radius: var(--r-m); background: var(--ground); }
+.film { display: block; width: 100%; height: min(56.25vw + 118px, 793px, 92vh); min-height: 380px; margin-top: clamp(28px, 3vw, 40px); border: 0; border-radius: var(--r-m); background: var(--ground); }
 
 .first__lead + .first__lead { margin-top: 10px; }
 .first__new { margin-top: 8px; font-size: 14px; line-height: 20px; }
@@ -245,7 +245,7 @@ footer p { max-width: 118ch; }
   .live .leg__words { padding-top: 0; min-height: 164px; }
 }
 @media (max-width: 639px) {
-  .film { height: 124vw; max-height: 80vh; }
+  .film { height: calc(56.25vw + 132px); min-height: 0; }
   .run__top { display: block; }
   .run__say { font-size: 18px; min-height: 112px; }
   .run__press { flex-direction: row; width: 100%; margin-top: 20px; }
@@ -326,7 +326,7 @@ footer p { max-width: 118ch; }
           </div>
         </div>
       </div>
-      <iframe class="film" src="film.html" title="Too many hats, a film about wayPoint, 1 min 44 s, starts without sound" allow="autoplay; fullscreen"></iframe>
+      <iframe class="film" src="film.html" title="Two Thursdays, a film about wayPoint, 1 min 34 s, starts without sound" allow="autoplay; fullscreen"></iframe>
     </div>
   </div>
 
