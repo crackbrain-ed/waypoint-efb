@@ -44,7 +44,7 @@ public sealed partial class PlanFlow
     private bool MakingIdle => Making is null && OpensWindow && !PressMade;
 
     /// <summary>The ask is about the pilot's own browser, or nothing is open.</summary>
-    private bool NoPlanWindow => Making is null or { At: MakingAt.InBrowser };
+    private bool NoPlanWindow => Making is null or { At: MakingAt.InBrowser or MakingAt.NoRuntime };
 
     /// <summary>The planner is switched off: of its window only a press already made still counts, until the page has answered it.</summary>
     private bool MakingOver => PlannerOff && Making is not { At: MakingAt.Pressed };
@@ -101,6 +101,8 @@ public sealed partial class PlanFlow
             MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Press {FormWords}, check it, then press {button} there.",
             MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. Press {FormWords} and generate the plan there.",
             MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. Press {MakingLookWords} and make the plan there, then press I've generated it.",
+            // The plan is being read, or it was not there: that is said, not where to make it.
+            MakingAt.NoRuntime when _read == "checking" || NotThere => line,
             MakingAt.NoRuntime => $"wayPoint's own browser can't run on this PC, so {planner} is in your browser. Press Generate there, then come back and press I've generated it.",
             MakingAt.NoAnswer => $"{planner} has not answered in time. Press {MakingLookWords}: make the plan there if it is missing, then press I've generated it.",
             MakingAt.Closed => $"{planner}'s page is closed. Press {MakingAgainWords} to go on, or I've generated it if the plan is made.",
