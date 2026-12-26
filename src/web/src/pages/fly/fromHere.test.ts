@@ -149,8 +149,8 @@ test('the list of the airline could not be read: the page says that, why, and ne
     b.end();
   }
   for (const [lists, says] of [
-    [{ at: 'signedOut' }, 'You are signed out of vAMSYS.'],
-    [{ at: 'robotCheck' }, 'vAMSYS asks whether you are a person.'], [{ at: 'chooseAirline' }, 'vAMSYS asks which airline.'], [{ at: 'none' }, 'Not read yet.'],
+    [{ at: 'signedOut' }, 'They come once you are signed in.'],
+    [{ at: 'robotCheck' }, 'They come after your answer in vAMSYS.'], [{ at: 'chooseAirline' }, 'They come after your answer in vAMSYS.'], [{ at: 'none' }, 'Not read yet.'],
   ] as const) assert.equal(await flightsSay({ ...unread, ...lists }), says, lists.at);
 });
 

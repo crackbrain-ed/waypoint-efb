@@ -50,7 +50,7 @@ interface Drawn {
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[]; link: string; events: Record<'from' | 'to', EventLineProps['event'] | null>;
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'unknownWay', 'same', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'off', 'device'];
+export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'accountPlan', 'unknownWay', 'same', 'jumpSeveral', 'jumpPage', 'jumpNoWindow', 'jumpLimit', 'noFlights', 'bookedLimit', 'bookedSignedOut', 'signedOutFlights', 'asksFlights', 'limitFlights', 'signedOutCraft', 'limitCraft', 'reading', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'offAirline', 'off', 'device'];
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -75,7 +75,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const eventAt = (end: 'from' | 'to') => events[end] && <EventLine event={events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={none} />;
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || its?.press ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
-  const low = form.case?.id === 'unsent' && !!its?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={none}>{l.text}</Button>);
+  const low = form.case?.id === 'unsent' && !!its?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={none}>{l.text}</Button>);
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
   const under = ({ key, text, wire, work, tone, links }: Under) => (
     <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>

@@ -47,15 +47,16 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },
     notOffered: { words: `vAMSYS offers no jumpseat to ${to}. ${airline} may not serve it.`, presses: [{ does: 'another', words: 'Another airport' }, { does: 'look', words: 'Open vAMSYS' }] },
-    several: { words: `vAMSYS shows more than one ${to}. Pick it in the window and press Submit there.`, presses: [read] },
+    several: { words: `vAMSYS shows more than one ${to}. Pick it in the window and press Submit there.`, presses: [look, read] },
     bookingOpen: { words: 'You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.', presses: [read, look] },
     noButton: { words: `vAMSYS shows no Jumpseat button. ${airline} may not offer jumpseats.`, presses: [read, look] },
-    unknownPage: { words: "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.", presses: [read] },
+    unknownPage: { words: "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.", presses: [look, read] },
     notPressed: { words: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.', presses: [again, look] },
     notLoaded: { words: 'vAMSYS did not answer, so wayPoint pressed nothing.', presses: [again] },
     notSaved: { words: "wayPoint can't save right now, so it pressed nothing.", presses: [again] },
     limited: { words: '', as: view.says, presses: jumpseat },
-    noWindow: { words: "wayPoint can't open its window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.", presses: [read] },
+    // Reading needs the same window, and opening vAMSYS goes to the browser then.
+    noWindow: { words: "wayPoint can't open its window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.", presses: [look, read] },
   };
   return states[view.at];
 }
