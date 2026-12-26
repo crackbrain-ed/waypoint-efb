@@ -38,7 +38,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "MSFS closed. wayPoint can't tell if it is back, so your apps stay open.",
+   "text": "MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.",
    "actions": [
     {
      "text": "Keep them open",

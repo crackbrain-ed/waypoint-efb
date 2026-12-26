@@ -178,7 +178,7 @@ export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (ro
     case 'countdown':
       return { ...needsYou('MSFS closed. Closing your apps', ''), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
     case 'held':
-      return { ...needsYou("MSFS closed. wayPoint can't tell if it is back, so your apps stay open.", ''), id: 'closing', action };
+      return { ...needsYou("MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
       return info('MSFS closed. Closing your apps.');
     case 'left':

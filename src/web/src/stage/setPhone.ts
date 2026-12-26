@@ -51,7 +51,9 @@ function fieldsOf(area: PinArea, { wrong, wait }: PhoneTold): SettingRow[] {
       check: check(area), wrong, waits: wait > 0 ? waitWords(wait) : undefined,
     },
   };
-  return area === 'set' ? [row, { key: 'pin-help', label: '', text: [...help.steps, help.cant].join(' ') }] : [row];
+  // Where the current PIN is typed, the way on without it.
+  const says = area === 'set' ? [...help.steps, help.cant].join(' ') : area === 'phone' ? null : help.cant;
+  return says ? [row, { key: 'pin-help', label: '', text: says }] : [row];
 }
 
 const opener = (area: PinArea, text: string, name: string, now: PinArea | null) => ({ press: 'set.pin.open', args: { area }, text: now === area ? 'Close' : text, name: now === area ? `Close: ${name}` : name, opens: now === area });

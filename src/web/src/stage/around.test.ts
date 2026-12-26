@@ -98,6 +98,8 @@ test('closing: only what the core tells, and each app with its own state and why
   assert.deepEqual([line.act, line.work, line.apps], ['act.closing', true, [{ label: 'Example Tracker', text: 'Closing' }, { label: 'Example Weather', text: "Waits: its flight isn't reported yet" }]]);
   assert.deepEqual(told(closing('left', leftOpen))[0].title, 'Still open: Example Weather.');
   assert.deepEqual(presses(closing('held')), [['close.keep', { round: 3 }]]);
+  // Only a pause: the countdown goes on once wayPoint can tell, so nothing says that they stay open.
+  assert.equal(lineText(told(closing('held'))[0]), "MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.");
   assert.deepEqual(presses(closing('flightCantTell')), []);
 });
 

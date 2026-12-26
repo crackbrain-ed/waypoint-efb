@@ -4808,6 +4808,11 @@
        },
        "wrong": null
       }
+     },
+     {
+      "key": "pin-help",
+      "label": "",
+      "text": "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray."
      }
     ]
    },

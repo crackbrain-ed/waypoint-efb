@@ -61,7 +61,7 @@
   "Keep them open",
   "MSFS closed. Closing your apps",
   "in {secondsLeft} s",
-  "MSFS closed. wayPoint can't tell if it is back, so your apps stay open.",
+  "MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.",
   "MSFS closed. Closing your apps.",
   "Still open: {name}",
   "MSFS closed. Your apps stay open: wayPoint can't tell if a flight is under way.",

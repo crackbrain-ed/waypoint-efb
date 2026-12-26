@@ -160,6 +160,17 @@ test('risk 2: what was typed to change the PIN is not in the question to remove 
   end();
 });
 
+test('V1b: where the current PIN is asked for, the way on without it is said once', async () => {
+  const FORGOT = "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.", { page, press, end } = await open(PIN), times = () => page.app.textContent!.split(FORGOT).length - 1;
+  assert.equal(times(), 0);
+  for (const name of ['Change', 'Remove']) {
+    await press('pin', 'set.pin.open', name);
+    assert.equal(times(), 1, name);
+    assert.doesNotMatch(page.app.textContent!, /You set the PIN here/);
+  }
+  end();
+});
+
 test('when the page locks is a list with all times of today, and a press sends the one that was chosen', async () => {
   const { row, sent, pick, all, end } = await open(PIN);
   await pick('pin-after', '1 hour');
