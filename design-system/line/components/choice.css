@@ -3,18 +3,27 @@
   .wl-choice { display: inline-flex; padding: var(--wl-size-stroke); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); }
   .wl-choice__option { display: flex; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-size-hit); padding: 0 var(--wl-space-4); border-radius: var(--wl-radius-s); color: var(--wl-color-muted); font: var(--wl-type-control); white-space: nowrap; }
   .wl-choice__option:hover { color: var(--wl-color-text); }
-  .wl-choice__option[aria-checked="true"] { background: var(--wl-color-picked); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
+  .wl-choice__option[aria-checked="true"] { background: var(--wl-choice-on, var(--wl-color-picked)); color: var(--wl-color-text); font-weight: var(--wl-weight-strong); }
   /* Being saved: a lighter ground, on which the ring is seen. */
-  .wl-choice[aria-busy="true"] .wl-choice__option[aria-checked="true"] { background: var(--wl-color-raised); }
+  .wl-choice[aria-busy="true"] { --wl-choice-on: var(--wl-color-raised); }
   .wl-choice__option:disabled { opacity: .55; }
-  .wl-choice--small { position: relative; padding: var(--wl-size-stroke); }
+  /* A box beside others, with its label where theirs is. A press reaches over the label. */
+  .wl-choice--box { display: grid; grid-template-columns: auto auto; align-content: start; padding: calc(var(--wl-space-2) + var(--wl-size-hair)) var(--wl-space-2) 0; }
+  .wl-choice__label { grid-column: 1 / -1; padding: 0 var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-small); }
+  .wl-choice--box .wl-choice__option { align-items: flex-end; margin-top: calc(var(--wl-space-2) * -1); padding: 0 0 var(--wl-space-2); background: none; }
+  .wl-choice__plate { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--wl-space-2); min-height: var(--wl-space-7); padding: 0 var(--wl-space-2); border-radius: var(--wl-radius-s); }
+  .wl-choice__option[aria-checked="true"] .wl-choice__plate { background: var(--wl-choice-on, var(--wl-color-picked)); }
+  .wl-choice--small { position: relative; }
   .wl-choice--small .wl-choice__option { position: relative; min-height: 0; padding: 0 var(--wl-space-2); font: var(--wl-type-label); }
   .wl-choice--small .wl-choice__option[aria-checked="true"] { font-weight: var(--wl-weight-strong); }
   .wl-choice--small .wl-choice__option::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) 0; }
   @media (max-width: 700px) {
-    .wl-choice--wide { display: flex; width: 100%; }
+    .wl-choice--wide { width: 100%; }
+    .wl-choice--box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: calc(var(--wl-space-1) + var(--wl-size-hair)) var(--wl-space-1) 0; }
+    .wl-choice__label { padding: 0 var(--wl-space-1); }
     /* A word wider than its place takes a second line and never pushes the page. */
     .wl-choice--wide .wl-choice__option { flex: 1 1 auto; min-width: 0; padding: 0 var(--wl-space-2); overflow-wrap: anywhere; white-space: normal; }
+    .wl-choice--box .wl-choice__option { margin-top: calc(var(--wl-space-4) * -1); padding: 0 0 var(--wl-size-stroke); }
     /* Longer words do not fit side by side. */
     .wl-choice--stack { flex-direction: column; }
     .wl-choice--stack .wl-choice__option { flex: none; }

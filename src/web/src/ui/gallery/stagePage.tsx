@@ -96,11 +96,11 @@ function paired<B>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElem
 }
 
 /** On a phone it shares the row of a link, and of nothing else. */
-const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key?.startsWith('link') ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
+const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key?.startsWith('link') ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
 
 /** With little room the line that says only how it ends is left to the list. */
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => <Sentence {...s} second={little && ends ? undefined : second}>{words}</Sentence>;
-const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} onPress={() => {}}>{label}</Button>;
+const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} start={b.kind === 'link'} onPress={() => {}}>{label}</Button>;
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });

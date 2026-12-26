@@ -38,7 +38,7 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
  * pages/fly/beforeScene.test.ts holds the data to the page.
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] }; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
-interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; links: Link[] }
+interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; atc?: true; links: Link[] }
 interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object; href?: string; name?: string }
 interface Drawn {
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
@@ -75,6 +75,13 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   const eventAt = (end: 'from' | 'to') => events[end] && <EventLine event={events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={none} />;
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
+  const under = ({ key, text, wire, work, tone, links }: Under) => (
+    <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
+      {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
+      {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
+    </div>
+  );
+  const beside = (!!nets && form.boxes.length === 4) || undefined, atc = form.lines.filter((l) => l.atc).map(under);
   const drawn = (
     <div className="wl-root">
       <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} {...over} /> : undefined}
@@ -92,26 +99,23 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}
-            {nets && <div className="wl-page-before__net" data-v="pre.net"><span className="wl-page-before__label" aria-hidden="true">Network</span><Choice label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
+            {nets && <div className="wl-page-before__net" data-v="pre.net"><Choice boxed label="Network" press="fly.pick.net" options={nets.options} value={nets.value} onPick={none} /></div>}
           </>,
-          set: (
-            <div className="wl-page-before__under" data-linked={form.lines.some((l) => l.links.some((x) => x.href))}>
+          set: <>
+            <div className="wl-page-before__under" data-beside={beside}>
               {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : link} press="evt.open" onEvents={none} /></div>}
-              {phone && <div className="wl-page-before__line" data-said={form.lines.every((l) => l.text)} data-v="evt.link"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></div>}
-              {form.nothingSet && <p className="wl-page-before__line">{form.nothingSet}</p>}
-              {form.lines.map(({ key, text, wire, work, tone, links }) => (
-                <div className="wl-page-before__line" data-tone={tone} data-said={!!text} data-links={links.length} key={key}>
-                  {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-                  {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
-                </div>
-              ))}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></span></div>}
+              {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
+              {form.lines.filter((l) => !l.atc).map(under)}
+              {!beside && atc}
             </div>
-          ),
+            {beside && atc}
+          </>,
           line: <Line model={line} label={label} list={list} drawing={AIRLINER} activity={activity} steps={small} />, tight: !!small,
-          below: (
+          [recent.says && !small && !phone ? 'free' : 'below']: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
-              {recent.says ? <p className="wl-page-before__line">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
+              {recent.says ? <p className="wl-page-before__line" data-align="note">{recent.says}</p> : <><FlightList rows={recent.rows} press="log.open" onOpen={none} /><div><Button kind="link" press="fly.recent.all" onPress={none}>All flights</Button></div></>}
             </section>
           ),
           ...(shown.length > 0 && { foot: <Foot airports={shown} phone={phone} ground modes={{ label: 'Weather as', brief: 'Brief', press: 'wx.side' }} wire="wx.brief" event={{ from: eventAt('from'), to: eventAt('to') }} of={() => ({ mode: 'brief', onMode: none })} />, pictures: <Pictures airports={shown} phone={phone} still /> }),
@@ -132,7 +136,9 @@ export function check(): string[] {
   wrong.push(...eventsFree());
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
-  const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below!.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top;
+  const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below ? below.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top : stage!.clientHeight;
+  // Without flights under it a page in a window of a PC or a tablet has nothing to scroll to.
+  if (!below && innerWidth >= 1000 && innerHeight >= 760 && stage!.scrollHeight > stage!.clientHeight) wrong.push(`the page scrolls by ${stage!.scrollHeight - stage!.clientHeight} px with nothing under it`);
   if (starts < stage!.clientHeight - 0.5 || (!phone && starts > stage!.clientHeight + 0.5)) wrong.push(`the last flights begin at ${starts}, and the first screen ends at ${stage!.clientHeight}`);
   if (word && word.scrollWidth > word.clientWidth + 1) wrong.push('the route is cut');
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');

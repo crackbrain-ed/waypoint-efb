@@ -1222,6 +1222,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -3953,6 +3954,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -5211,6 +5213,7 @@
     },
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP"
@@ -5686,6 +5689,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -6614,6 +6618,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -7081,6 +7086,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -8020,6 +8026,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -9007,6 +9014,7 @@
     },
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -9441,6 +9449,7 @@
     },
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"
@@ -10283,6 +10292,7 @@
     },
     {
      "key": "event-1",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, XEXB none"
@@ -10775,6 +10785,7 @@
    "lines": [
     {
      "key": "event-0",
+     "atc": true,
      "wire": "pre.events",
      "links": [],
      "text": "ATC online: XEXA TWR, APP, XEXB TWR"

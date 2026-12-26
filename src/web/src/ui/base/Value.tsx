@@ -1,3 +1,4 @@
+import { atEdge, atEdges } from '../lib/letters.ts';
 import { usePhone } from '../lib/phone.ts';
 import { Digits } from './Digits.tsx';
 import { Icon } from './Icon.tsx';
@@ -58,7 +59,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
   const inside = (
     <>
       {(label || tag) && (
-        <span className={`${block}__label`}>
+        <span className={`${block}__label`} data-align="label">
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
           {!low && mark}
@@ -67,7 +68,7 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
         </span>
       )}
       {shown ? (
-        <span className={`${block}__figure`}>
+        <span className={`${block}__figure`} data-align="lead" style={block === 'wl-lead-value' ? atEdge(shown) : kind === 'call' ? atEdges(shown) : undefined}>
           {ROLLS.test(shown) ? <Digits text={shown} still={stale} /> : <span className={`${block}__word`}>{shown}</span>}
           {unit && <> <span className={`${block}__unit`}>{unit}</span></>}
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}

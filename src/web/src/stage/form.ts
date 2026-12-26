@@ -78,7 +78,7 @@ export interface FormBox {
 }
 /** `args`: what goes with the press, where the page does not know it by itself. */
 export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; use?: boolean; page?: PcPage }; disabled?: true; /** An address of the web: the browser follows it by itself. */ href?: string; /** What is said of it where the words around it are not heard. */ name?: string }
-export interface FormLine { key: string; text: string; wire?: string; act?: 'act.sessions'; work?: true; tone?: 'caution'; links: FormLink[] }
+export interface FormLine { key: string; text: string; wire?: string; act?: 'act.sessions'; work?: true; tone?: 'caution'; /** Who controls there now: it stands under the network where that is beside the boxes. */ atc?: true; links: FormLink[] }
 export interface Form {
   /** Nothing is chosen yet: the field stands in the place of where to. */
   first: boolean;
@@ -375,7 +375,7 @@ function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
   return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
-    key: `event-${i}`, wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
+    key: `event-${i}`, ...(l.kind === 'atc' && { atc: true as const }), wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
   }));
 }
 

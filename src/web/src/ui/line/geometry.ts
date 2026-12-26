@@ -1,5 +1,6 @@
 // Where everything of the line stands, in pixels, for a picture it is given and the room it has. Pure: nothing here knows the time,
 // asks for a frame or reads the page. The picture is the page's; what is not in it is not drawn.
+import { widthOf } from '../lib/letters.ts';
 
 export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 export interface LineStretch { from: number; to: number; kind: StretchKind; label?: string | null }
@@ -51,8 +52,8 @@ export interface LinePicture {
   away?: { at: number; label: string; soon?: boolean } | null;
 }
 
-/** `free` is the height there is without the room the small steps ask for, where that is less. */
-export interface Size { width: number; height: number; free?: number }
+/** `free` is the height there is without the room the small steps ask for, where that is less. `edge`: from the side of the room to the page's edge, where the ends of the line stand. */
+export interface Size { width: number; height: number; free?: number; edge?: number }
 export interface Box { left: number; right: number; top: number; bottom: number }
 
 /** Under this width the line is drawn for a phone. */
@@ -153,6 +154,8 @@ export interface View extends Size {
   ground: number;
   /** The aircraft: 0 while the flight has not begun, 1 at its full size. */
   plane: number;
+  /** Null where the ends stand as they come: without an edge, or where something the pilot reads would go away for it. */
+  ends: Ends | null;
 }
 
 const FADE = 64, FADE_SMALL = 32;
@@ -164,9 +167,79 @@ export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'sk
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
+/** The smallest side of a mark: the ring at the end of the line, or a stop whose words have no room. */
+const RING = DOT + 1;
+/** Which ends of the line stand on the page's edges: the first at the left one, the last with its words or with its ring at the right one. */
+export interface Ends { left: boolean; right: 'words' | 'ring' | null }
+/** The better before the worse. */
+const WAYS: Ends[] = [{ left: true, right: 'words' }, { left: true, right: 'ring' }, { left: false, right: 'words' }, { left: false, right: 'ring' }, { left: true, right: null }];
+
+/** Nothing the pilot reads goes away for an edge. A stop that is passed may give its words to another. */
+function keeps(was: Layout, now: Layout, width: number): boolean {
+  const said = (l: Layout) => l.stops.filter((s) => s.look !== 'dot'), has = said(now), lost = said(was).filter((s) => !has.some((n) => n.stop.id === s.stop.id));
+  if (lost.some((s) => s.stop.state !== 'done') || has.length < said(was).length) return false;
+  // Words that found no free place lie on something: never on more than before.
+  const covers = ({ taken }: Layout) => taken.reduce((n, a, i) => n + taken.slice(i + 1).filter((b) => meet(a, b)).length, 0);
+  if (covers(now) > covers(was)) return false;
+  // A point can be pressed too.
+  if (was.stops.some((s) => s.stop.state !== 'done' && !now.stops.some((n) => n.stop.id === s.stop.id))) return false;
+  const words = (l: Layout) => [...l.sectors.map((s) => `${s.mark.at} ${s.mark.label} ${s.frequency} ${s.likely}`), ...[...l.stretches.keys()].map(String), ...l.points.map((p) => `${p.mark.at} ${p.words !== null}`), `away:${l.away !== null}`], all = words(now);
+  return words(was).every((w) => all.includes(w)) && (now.steps?.width ?? 0) >= Math.min(was.steps?.width ?? 0, width);
+}
+
+/** The room that small steps take: one to four, with short words and long ones. */
+const STEPS = [[210, 56], [210, 84], [210, 112], [320, 28], [320, 112]];
+const chosen = new WeakMap<readonly LineStop[], { of: LinePicture; at: string; ends: Ends | null }[]>();
+/** The ends of the picture as it is when nothing glides, with small steps and without: they do not change on the way, nor as the steps come and go. */
+function endsOf(p: LinePicture, { free, ...room }: Size): Ends | null {
+  // What the steps ask for is no room for the line, on no window but a phone's.
+  const size = free === undefined || room.width < SMALL ? room : { ...room, height: Math.min(room.height, free) };
+  const known = chosen.get(p.nodes) ?? [], at = [size.width, size.height, size.edge].join(), found = known.find((k) => k.at === at && k.of.stretches === p.stretches && k.of.marks === p.marks && k.of.camera === p.camera && k.of.aircraft === p.aircraft && k.of.away === p.away && k.of.own === p.own);
+  if (found) return found.ends;
+  const now = drawnOf(p), end = lastOf(p), before = placed(p, now, size, null, null), middle = size.width / 2, places = [null, ...STEPS].map((steps) => { const hanging = steps && { width: steps[0], height: steps[1], under: p.nodes.find((n) => rank(n) >= 9)?.id ?? '' }; return { hanging, was: layoutOf(p, now, placed(p, now, size, hanging, null), hanging) }; });
+  // An end far from its edge stays: a flight without a plan has nothing ahead, and its aircraft does not go to the other side.
+  const far = { left: before.x(p.start) > middle, right: before.x(end) < middle };
+  const ends = WAYS.find((way) => {
+    if ((way.left && far.left) || (way.right && far.right)) return false;
+    return places.every(({ hanging, was }) => {
+      const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), last = all.stops.find((s) => s.stop.at === end);
+      return (!!hanging || !way.right || !last || (last.look === 'dot') === (way.right === 'ring')) && keeps(was, all, hanging?.width ?? 0);
+    });
+  }) ?? null;
+  chosen.set(p.nodes, [{ of: p, at, ends }, ...known].slice(0, 6));
+  return ends;
+}
+const lastOf = (p: LinePicture) => Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
+
+/**
+ * The picture with its ends on the edges of the page, where they are in it. The aircraft stands there whole all the same. The outer
+ * stop at a side that fades stays where it is, clear of the fade.
+ */
+function onEdges(p: LinePicture, ends: Ends, was: { from: number; to: number; first: number; last: number; width: number; edge: number }, plane: { at: number; side: number } | null): [number, number] {
+  const { first, last, width, edge } = was, xOf = (at: number) => ((at - was.from) / (was.to - was.from)) * width, seen = p.nodes.filter((n) => n.at >= was.from && n.at <= was.to);
+  const side = (at: number, ring: boolean) => { const n = p.nodes.find((one) => one.at === at); return n && !ring ? Math.max((MARK + 1) * 2, widthOf(n.label, 13), widthOf(lastLine(n, p.words), 13)) / 2 : RING; };
+  const [low, high] = [seen[0]?.at ?? was.from, seen.at(-1)?.at ?? was.to];
+  let { from, to } = was, left = ends.left && first >= from ? { at: first, x: edge + side(first, false) } : { at: low, x: xOf(low) }, right = ends.right && last <= to ? { at: last, x: width - edge - side(last, ends.right === 'ring') } : { at: high, x: xOf(high) };
+  const draw = () => {
+    const px = right.at > left.at && right.x > left.x ? (right.x - left.x) / (right.at - left.at) : width / (was.to - was.from), hold = first < was.from && last <= was.to ? right : left;
+    from = hold.at - hold.x / px;
+    to = from + width / px;
+  };
+  draw();
+  if (plane) {
+    const x = ((plane.at - from) / (to - from)) * width;
+    if (x < plane.side) { if (plane.at < right.at) left = { at: plane.at, x: plane.side }; draw(); } else if (x > width - plane.side) { if (plane.at > left.at) right = { at: plane.at, x: width - plane.side }; draw(); }
+  }
+  return [from, to];
+}
+
 /** The size and the places of the picture, for the room it has. */
-export function viewOf(p: LinePicture, now: Drawn, { width, height, free = height }: Size, hanging: Hanging | null = null): View {
-  const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = Math.max(p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
+export function viewOf(p: LinePicture, now: Drawn, size: Size, hanging: Hanging | null = null): View {
+  return placed(p, now, size, hanging, size.edge ? endsOf(p, size) : null);
+}
+
+function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge = 0 }: Size, hanging: Hanging | null, ends: Ends | null): View {
+  const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = lastOf(p);
   let { from, to } = now;
   const own = p.nodes.find((n) => n.id === p.own);
   if (own) {
@@ -185,6 +258,7 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height, free = heigh
     if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
     else if (x > high && at > from && (always || last > to)) to = from + ((at - from) * width) / high;
   }
+  if (ends) [from, to] = onEdges(p, ends, { from, to, first, last, width, edge }, plane > 0 ? { at: now.at, side: usual(width) * 0.63 } : null);
   const px = width / (to - from);
 
   // The room that is there only for the small steps lies under the line: it is drawn as without them, so it stands still when they come and go.
@@ -202,7 +276,7 @@ export function viewOf(p: LinePicture, now: Drawn, { width, height, free = heigh
   }
   const fadesIn = first < from, fadesOut = last > to;
   return {
-    width, height, small, ground, plane, fadesIn, fadesOut,
+    width, height, small, ground, plane, fadesIn, fadesOut, ends,
     x: (at) => (at - from) * px, y: (at) => ground - height01(at) * tall,
     inn: (fadesIn ? fade : 0) + EDGE, end: width - (fadesOut ? fade : 0) - EDGE,
   };

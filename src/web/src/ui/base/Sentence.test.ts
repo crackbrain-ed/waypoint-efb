@@ -69,7 +69,7 @@ test('the tag, the sign, the words, then what to do; a failed app shows its own 
   const turn = draw(h(Sentence, { tone: 'turn', tag: 'Your turn', icon: 'hand', second: 'It is one tick.' }, 'Tick the box on its page.'));
   assert.equal(seen(turn.place), 'Your turn Tick the box on its page. It is one tick.');
   assert.deepEqual(spoken(turn.place), ['Your turn Tick the box on its page. It is one tick.', '']);
-  assert.deepEqual([...turn.find('.wl-sentence').children].map((c) => c.getAttribute('class')), ['wl-said', 'wl-said', 'wl-tag', 'wl-icon', 'wl-sentence__words']);
+  assert.deepEqual([...turn.find('.wl-sentence').children].map((c) => c.getAttribute('class')), ['wl-said', 'wl-said', 'wl-tag', 'wl-sentence__sign', 'wl-sentence__words']);
   assert.equal(turn.find('.wl-tag').dataset.tone, 'turn');
   assert.equal(draw(h(Sentence, { tone: 'failed', app: 'example' }, 'It did not start.')).find('.wl-app-icon').dataset.state, 'failed');
 });
