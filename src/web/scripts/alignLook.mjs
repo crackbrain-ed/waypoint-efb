@@ -151,7 +151,7 @@ export function alignment(steps) {
       if (b > 0.6 || (ends && b < -2.1 && b > -16)) wrong.push(`${name(part)} ends ${off(b)} px off the edge of its column`);
     };
     // A sign after words ends where they do.
-    const whole = (e) => { if (!seen.has(e)) { seen.add(e); const r = box(e); near(e, r.left, r.right, !e.matches('.wl-icon') || !e.parentElement.textContent.trim()); } };
+    const whole = (e) => { if (!seen.has(e)) { seen.add(e); const r = box(e); near(e, r.left, r.right, !e.matches('.wl-icon') || !(e.parentElement.textContent.trim() || e.closest('[class*="__opens"]'))); } };
     const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), range = document.createRange();
     for (let n = texts.nextNode(); n; n = texts.nextNode()) {
       const e = n.parentElement, words = n.data.trim();
@@ -173,6 +173,15 @@ export function alignment(steps) {
     // The small words of a chart: its first sign, the word of its band and the name of a row begin where the drawing does.
     for (const c of page.querySelectorAll('.wl-chart')) for (const e of c.querySelectorAll('.wl-trend-line__band, [data-row]')) onColumn(e, first, box(c).left, 'begins');
     for (const c of page.querySelectorAll('.wl-chart__key')) if (box(c).width) { const sign = c.querySelector('.wl-chart__swatch'); if (sign) onColumn(sign, first, box(c).left, 'begins'); }
+  }
+  // In a panel over the page: what begins near the words of its title begins under them.
+  for (const panel of document.querySelectorAll('.wl-dialog, .wl-popover, .wl-bottom-sheet')) {
+    const texts = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT), range = document.createRange(); let edge = null;
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      const e = n.parentElement; if (!n.data.trim() || !shown(e) || e.closest('.wl-chart, .wl-button, .wl-choice, .wl-text-field, .wl-select-box, input, textarea')) continue;
+      range.selectNodeContents(n); const at = Math.min(...[...range.getClientRects()].map((r) => r.left)); edge ??= at;
+      if (Math.abs(at - edge) > 2.3 && Math.abs(at - edge) < 16) wrong.push(`${name(e)} begins ${off(at - edge)} px off the words of its panel`);
+    }
   }
   function onColumn(e, end, line, does) { const by = end(e) - line; if (Math.abs(by) > 2.1) wrong.push(`${name(e)} ${does} ${off(by)} px off the edge of its column`); }
 

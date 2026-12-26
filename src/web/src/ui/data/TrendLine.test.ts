@@ -169,3 +169,11 @@ test('fewer than two recorded points are no line', () => {
   assert.equal(drawn([], '').place.innerHTML, '');
   assert.equal(drawn(landings.slice(12, 14), 'f12').place.querySelectorAll('.wl-chart__line').length, 1);
 });
+
+test('the last day ends at the end of the drawing, the words of the band and of a row begin at its other end', () => {
+  const { place } = drawn(landings.map((p, i) => (i === 1 ? { ...p, value: null, other: true } : p)), 'f19', { other: { name: 'ft/min' } }), day = [...place.querySelectorAll('.wl-chart__word--strong')].at(-1)!;
+  assert.deepEqual([day.textContent, day.getAttribute('text-anchor'), day.getAttribute('x')], ['10 Jan', 'end', '700']);
+  assert.equal(place.querySelector('.wl-trend-line__band')!.getAttribute('x'), '0');
+  assert.deepEqual([...place.querySelectorAll('[data-row]')].map((e) => [e.textContent, e.getAttribute('x'), e.getAttribute('text-anchor')]), [['ft/min', '0', null]]);
+  assert.match(place.querySelector<HTMLElement>('.wl-chart__swatch')!.style.marginLeft, /^-6px$/);
+});

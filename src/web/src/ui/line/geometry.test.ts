@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { widthOf } from '../lib/letters.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, lifted } from './geometry.ts';
+import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, evenly, lifted } from './geometry.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -313,4 +313,12 @@ test('in a low window the room asked for by the small steps lies under the line,
   // A high window has it anyway, and a phone moves all its rows for them.
   assert.equal(ground({ width: 1000, height: 424, free: 424 }, hanging), ground({ width: 1000, height: 424 }, hanging));
   assert.equal(ground({ width: 390, height: 202, free: 124 }), ground({ width: 390, height: 202 }));
+});
+
+test('stops at the same distance: the first and the last ring stand on the edges, on every width', () => {
+  for (const width of [324, 354, 750]) {
+    const xs = [0, 1, 2, 3, 4].map((i) => { const { share, by } = evenly(i, 5); return share * width + by; });
+    assert.deepEqual([xs[0], xs[2], xs[4]], [16, width / 2, width - 16]);
+    for (let i = 1; i < 5; i++) assert.ok(Math.abs(xs[i] - xs[i - 1] - (width - 32) / 4) < 1e-9 && xs[i] - xs[i - 1] > HIT);
+  }
 });

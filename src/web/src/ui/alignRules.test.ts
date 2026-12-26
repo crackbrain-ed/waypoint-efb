@@ -18,11 +18,11 @@ const COLUMNS: Record<string, string> = {
   '.wl-page-first__go': 'the presses under a question, alone in their row',
   '.wl-page-flows__pick': 'the flow in use and its press, alone in their row',
   '.wl-page-flows__adds': 'a press and what it does, alone in their row',
-  '.wl-page-insights-aircraft__figures': 'S2b: steps of the values',
-  '.wl-page-insights__small': 'S2b: steps of the values',
+  '.wl-page-insights-aircraft__figures': 'values as wide as their words; the page gets a new layout in 1.0.16',
+  '.wl-page-insights__small': 'values as wide as their words; the page gets a new layout in 1.0.16',
   '.wl-page-insights__read': 'a sign and its words',
-  '.wl-page-logbook__lead': 'S2b: steps of the values',
-  '.wl-page-logbook__facts': 'S2b: steps of the values',
+  '.wl-page-logbook__lead': 'a figure and the sentence on its line, alone in their row',
+  '.wl-page-logbook__facts': 'values as wide as their words, alone in their row',
   '.wl-page-logbook__reading': 'the ring and its words, alone in their row',
 };
 const BESIDE = /^(margin|padding|inset)(-(left|right|inline|inline-start|inline-end))?$|^(left|right|gap|column-gap|text-indent)$/;
