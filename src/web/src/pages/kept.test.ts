@@ -1,14 +1,20 @@
-// The rules of the page before that the new pages keep, each under its number (R1 to R12). What the tablet alone has is in keptTablet.test.ts,
-// what only a browser can tell in the gallery (scenes/Popover.tsx). R1, R1b, R2, R3 and R10 are the numbered risks: the lock and a press by accident.
+// The rules of the page before that the new pages keep, each under its number (R1 to R21). What the tablet alone has is in keptTablet.test.ts,
+// what only a browser can tell in the gallery (scenes/Popover.tsx). R1, R1b, R2, R3, R10, R13 and R16 are the numbered risks: the lock,
+// a press by accident, another pilot's aircraft and a report sent twice.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import type { LockState } from '../answer.ts';
+import { linesOf } from '../stage/around.ts';
+import { stageModel } from '../stage/model.ts';
 import { changes, watched } from '../stage/was.ts';
 import type { FlightAlert, HistoryState, Snapshot } from '../state.ts';
-import { before } from '../testing/beforeViews.ts';
+import { before, flightRow } from '../testing/beforeViews.ts';
 import { openMore, pressThere } from '../testing/aroundViews.ts';
+import { debriefViews } from '../testing/debriefViews.ts';
 import { act, close, document, media, window, type Page } from '../testing/dom.ts';
+import { flowsViews } from '../testing/flowsViews.ts';
+import { openFlowsPage } from '../testing/flowsLine.ts';
 import * as line from '../testing/line.ts';
 import * as logbook from '../testing/logbook.ts';
 import { historyAt, twenty } from '../testing/logbookViews.ts';
@@ -16,6 +22,8 @@ import { lit } from '../testing/look.ts';
 import { own, told } from '../testing/lookViews.ts';
 import * as form from '../testing/openBefore.ts';
 import { load } from '../testing/snapshots.ts';
+import { installing, newer, ready, start } from '../testing/standing.ts';
+import { entry } from '../testing/start.ts';
 
 after(close);
 /** What a failed test leaves open would hold the whole run. */
@@ -499,5 +507,114 @@ test('Q3: another flight, and the end of a lock, change nothing', async () => {
   page.update(later, false, open);
   await tick();
   assert.deepEqual(was(), []);
+  end();
+});
+
+// ---- R13 to R21: what the code keeps, each with the file of the page before that held it.
+
+const value = (b: Awaited<ReturnType<typeof openBefore>>, press: string) => b.boxOf(press).textContent!;
+/** The planner's flight with nothing chosen yet, for a callsign of XMP; the livery of an aircraft is that of an airline, or nobody's. */
+const liveries = (...all: [string, string?][]) => before('simbriefVatsim', null, { aircraft: all.map(([registration, airlineCode]) => ({ ...entry(registration, 'XTWN'), ...(airlineCode && { airlineCode }) })), lastFlown: 'YY-LST', callsign: 'XMP12' });
+
+test('risk R13 (fly.test): the aircraft flown last is not taken for a flight of the airline once another pilot has booked it', async () => {
+  for (const [lastFlown, taken] of [['XX-AAA', true], ['XX-AAB', false]] as const) {
+    const b = await openBefore(before('vamsysVatsim', { to: 'XEXB', row: flightRow }, { lastFlown }));
+    assert.match(value(b, 'fly.lists.aircraft'), /XAMPLE1/);
+    assert.equal(value(b, 'fly.pick.craft').includes(lastFlown), taken, lastFlown);
+    assert.equal(b.page.all('[data-press="fly.dispatch"]').length > 0 && b.said().startsWith('Ready.'), taken, b.said());
+    b.end();
+  }
+});
+
+test('R14 (fly.test): the aircraft flown last is not chosen where its livery is another airline\'s, also as the only one', async () => {
+  for (const [view, chosen] of [[liveries(['YY-LST', 'XMP'], ['XX-AAA', 'XMP']), true], [liveries(['YY-LST', 'YMP'], ['XX-AAA', 'XMP']), false], [liveries(['YY-LST', 'YMP']), false], [liveries(['YY-LST']), true]] as const) {
+    const b = await openBefore(view);
+    assert.equal(value(b, 'fly.pick.craft').includes('YY-LST'), chosen, JSON.stringify(view.snapshot.offer!.aircraft));
+    b.end();
+  }
+});
+
+test('R15 (fly.test): an aircraft in the livery of another airline can be picked, and it is said', async () => {
+  const b = await openBefore(liveries(['YY-LST', 'YMP'], ['XX-AAA', 'XMP'])), says = "This livery is YMP's. Your callsign is XMP's.";
+  await b.take('fly.pick.craft', 'XX-AAA');
+  assert.ok(!b.page.text().includes('This livery is'));
+  await b.take('fly.pick.craft', 'YY-LST');
+  assert.match(value(b, 'fly.pick.craft'), /YY-LST/);
+  assert.ok(b.page.text().includes(says), b.page.text());
+  b.end();
+});
+
+test('risk R16 (debrief.test): after a restart, a report that may be sent already is not to be sent twice: the tracker is looked at first', async () => {
+  for (const canSend of [true, false]) {
+    const view = debriefViews['your turn']();
+    view.told.flight!.report = { canSend, mayBeSent: true, afterRestart: true };
+    const { page, sent, end } = await openLine(view.told, { debrief: async () => structuredClone(view.debrief) });
+    for (let i = 0; i < 100 && !page.all('[data-v="deb.say"]').length; i++) await logbook.settle();
+    assert.match(page.text('[data-v="deb.say"]'), /Your report may already be sent\. Look in Pegasus before you press anything\./);
+    assert.equal(sent.filter((x) => x.url.includes('report')).length, 0);
+    if (!canSend) assert.equal(page.all('[data-press="deb.reportSend"]').length, 0);
+    end();
+  }
+});
+
+test('R17 (filing.test): Flows says that the network\'s client still runs an older plugin of wayPoint, while it is used', async () => {
+  for (const [on, older, said] of [[true, true, true], [true, false, false], [false, true, false]] as const) {
+    const view = flowsViews.line();
+    Object.assign(view.view.vPilot, { on, older });
+    const { page, press, end } = held(await openFlowsPage(view));
+    if (page.all('[data-step="connect"] [data-press="flows.step.open"][aria-expanded="false"]').length) await press('[data-step="connect"] [data-press="flows.step.open"]');
+    assert.equal(/still runs wayPoint's older plugin\. ATC messages start after its next start\./.test(page.text('.wl-page-flows')), said, `${on} ${older}`);
+    end();
+  }
+});
+
+test('R18 (pegasus.test): that the tracker has not started tracking is said: in the list of Dispatch, and as the pilot\'s turn where nothing else is asked', async () => {
+  const words = 'Pegasus has not started tracking.';
+  for (const idle of [true, false]) {
+    const [asked, quiet] = (['vamsys-refresh', 'plan-ready'] as const).map((name) => { const s = load(name); if (idle) s.flight!.pegasusNotStarted = words; return s; });
+    const drawn = stageModel(asked, { lost: false });
+    assert.ok(drawn.built);
+    assert.deepEqual(drawn.list.rows.filter((r) => r.wire === 'dis.trackerIdle').map((r) => [r.label, r.text]), idle ? [['Not tracked yet', words]] : []);
+    const { page, end } = await openLine(quiet);
+    assert.equal(page.all('.wl-sentence[data-tone="turn"]').some((e) => e.textContent!.includes(words)), idle);
+    end();
+  }
+});
+
+test('R19 (updates.test): while a flight is open nothing asks for an update, on no page', () => {
+  const flying = load('vatsim-cruise'), pc = { lost: false, place: 'pc' } as const;
+  for (const update of [newer, ready, installing]) for (const page of ['start', 'flows', 'logbook', 'settings', 'flight'] as const)
+    assert.deepEqual(linesOf({ ...flying, ...update } as Snapshot, { ...pc, page }).filter((l) => l.id === 'update'), [], page);
+  assert.equal(linesOf(start(newer), { ...pc, page: 'start' }).filter((l) => l.id === 'update').length, 1);
+});
+
+test('R20 (fromTo.test): "Swap From and To" swaps them, and once more brings them back', async () => {
+  const b = await openBefore(before('simbriefVatsim', { to: 'XEXB', registration: 'XX-AAA', aircraftType: 'XTWN', callsign: 'XAMPLE1', departureTime: '10:30' }));
+  const post = async () => { b.page.click(b.of('fly.dispatch')); await tick(); const { from, to } = b.starts().at(-1)!; await b.sent.at(-1)!.answer({ error: { code: 'refused', message: 'Not now.' } }, 409); return [from, to]; };
+  assert.deepEqual(await post(), ['XEXA', 'XEXB']);
+  b.page.click(b.of('fly.swap'));
+  await tick();
+  assert.deepEqual(await post(), ['XEXB', 'XEXA']);
+  b.page.click(b.of('fly.swap'));
+  await tick();
+  assert.deepEqual(await post(), ['XEXA', 'XEXB']);
+  b.end();
+});
+
+test('R21 (plugins.test): Alt and Left go back from the row a step led to; Left alone and Alt with another key do not', async () => {
+  const { page, press, end } = held(await openFlowsPage(flowsViews.off()));
+  const at = () => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
+  await press('[data-step="file"] > [data-press="plg.toPlugins"]');
+  for (let i = 0; i < 200 && document.activeElement?.id !== 'plugin-live'; i++) await tick();
+  assert.equal(at(), 'Settings');
+  let left = 0;
+  const count = () => { left++; };
+  window.addEventListener('popstate', count);
+  for (const [key, altKey] of [['ArrowLeft', false], ['ArrowRight', true]] as const) { page.key(key, { altKey }); await logbook.settle(); }
+  assert.deepEqual([at(), left], ['Settings', 0]);
+  page.key('ArrowLeft', { altKey: true });
+  for (let i = 0; i < 200 && at() !== 'Flows'; i++) await logbook.settle();
+  window.removeEventListener('popstate', count);
+  assert.equal(at(), 'Flows');
   end();
 });
