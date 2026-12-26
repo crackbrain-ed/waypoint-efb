@@ -117,7 +117,7 @@ export const siteOf = ({ link, page, words: said }: PassLine): FormLink[] => {
   return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
 };
 /** Today's words of an event as the new pages write them: with commas, and "to" in a period. */
-export const plainly = (text: string): string => text.replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`);
+export const plainly = (text: string): string => text.replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?\u2013 ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`);
 
 /** `when`: its period, which the foot says too in a wide window. `against`: this flight does not count for it. */
 export interface EventNote { text: string; when?: string; against?: true; links: FormLink[] }
