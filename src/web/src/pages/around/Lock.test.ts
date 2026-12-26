@@ -82,3 +82,12 @@ test('too many tries: how long to wait is said, and nothing can be pressed until
   assert.ok(field().disabled && document.querySelector<HTMLButtonElement>('[data-press="lock.unlock"]')!.disabled);
   end();
 });
+
+test('how many asks and messages wait is on the lock, and nothing where none does', async () => {
+  const notes = () => [...document.querySelectorAll('.wl-lock-card__note')].map((e) => e.textContent);
+  for (const [asksWaiting, messagesWaiting, said] of [[0, 1, ['1 message is waiting']], [0, 3, ['3 messages are waiting']], [2, 1, ['2 asks are waiting', '1 message is waiting']], [0, 0, []], [0, undefined, []]] as const) {
+    const { end } = await locked({ asksWaiting, messagesWaiting });
+    assert.deepEqual(notes(), said);
+    end();
+  }
+});

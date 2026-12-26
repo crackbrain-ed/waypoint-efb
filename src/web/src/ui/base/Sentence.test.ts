@@ -82,9 +82,9 @@ test('risk 3: markup in a sentence is only text', () => {
   assert.equal(place.querySelector('img'), null);
 });
 
-test('risk 2: a caution and a failure are larger and stand out no less than on today\'s banner, on a PC and on a phone', () => {
+test('risk 2: a caution and a failure are larger and stand out no less than on the banner of wayPoint 1.0.13, on a PC and on a phone', () => {
   const read = (file: string) => readFileSync(new URL(`../../../../../design-system/${file}`, import.meta.url), 'utf8');
-  const line = read('line/tokens.css'), old = read('tokens.css');
+  const line = read('line/tokens.css');
   const light = line.slice(line.indexOf('[data-wl-theme="light"] {'));
   const colour = (css: string, name: string): string => {
     const value = new RegExp(`${name}: ([^;]+);`).exec(css)?.[1] ?? new RegExp(`${name}: ([^;]+);`).exec(line)![1];
@@ -92,19 +92,18 @@ test('risk 2: a caution and a failure are larger and stand out no less than on t
   };
   const luminance = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  // The banner's amber: 300 on 950 in dark, 700 on 50 in light.
-  assert.match(old, /--color-status-mismatch-fg: var\(--p-amber-300\);\s+--color-status-mismatch-bg: var\(--p-amber-950\);/);
-  assert.match(old, /--color-status-mismatch-fg: var\(--p-amber-700\);\s+--color-status-mismatch-bg: var\(--p-amber-50\);/);
-  for (const [theme, css, fg, bg] of [['dark', line, 300, 950], ['light', light, 700, 50]] as const) {
-    const banner = contrast(colour(old, `--p-amber-${fg}`), colour(old, `--p-amber-${bg}`));
+  // The banner's words on its ground, as they were in the design before this one.
+  for (const [theme, css, fg, bg] of [['dark', line, '#F2B45A', '#251B0D'], ['light', light, '#835100', '#FDF3E1']] as const) {
+    const banner = contrast(fg, bg);
     for (const tone of ['caution', 'danger']) {
       const now = contrast(colour(css, `--wl-color-${tone}`), colour(css, '--wl-color-ground'));
       assert.ok(now >= banner || now >= 7, `${theme}, ${tone}: ${now.toFixed(1)}, the banner ${banner.toFixed(1)}`);
     }
   }
-  const sizes = [...line.matchAll(/--wl-type-lead: 400 (\d+)px/g)].map((m) => Number(m[1])), banner = [...old.matchAll(/--type-label-size: var\(--p-text-(\d+)\)/g)].map((m) => Number(m[1]));
-  assert.deepEqual([sizes.length, banner.length > 0], [2, true]);
-  assert.ok(Math.min(...sizes) > Math.max(...banner), `${sizes} and ${banner}`);
+  // Its size: 13 px, and 14 px in a narrow window.
+  const sizes = [...line.matchAll(/--wl-type-lead: 400 (\d+)px/g)].map((m) => Number(m[1])), banner = 14;
+  assert.equal(sizes.length, 2);
+  assert.ok(Math.min(...sizes) > banner, `${sizes} and ${banner}`);
   const css = read('line/components/sentence.css');
   assert.match(css, /\.wl-sentence \{[^}]*font: var\(--wl-type-lead\)/);
   assert.match(css, /\[data-tone="caution"\] \{ color: var\(--wl-color-caution\); \}/);
