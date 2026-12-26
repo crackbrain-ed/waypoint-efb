@@ -253,7 +253,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
   const sub = !landing ? 'Scored on its own. The landing is not counted again here.'
     : goArounds(d) > 0 ? 'Only the final approach is scored. A go-around never lowers a score.'
       : scored ? 'The parts first, then the number. The softest landing is not the best one.'
-        : score.state === 'partsOnly' ? 'The parts, measured tonight.' : '';
+        : score.state === 'partsOnly' ? 'The parts that were measured.' : '';
   const at = d.figures.landedAt;
   return {
     title: landing ? 'Landing' : 'Flight',

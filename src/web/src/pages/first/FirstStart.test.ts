@@ -244,13 +244,15 @@ test('a refused name stands there with the stored one beside it; one that is not
   end();
 });
 
-test('Finish later is not held up by a refused site or name, but by picks that could not be saved', async () => {
-  for (const [make, to] of [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.network, 'vatsim']] as const) {
+test('B6-R1: Finish later is not held up by a failure that is not of the entry, but by picks that could not be saved', async () => {
+  const fields = [[firstViews.airline, 'airline'], [firstViews.name, 'name'], [firstViews.planner, 'simbrief'], [firstViews.network, 'vatsim']] as const;
+  for (const code of ['setup-changed', 'settings-unavailable', 'bad-request', '']) for (const [make, to] of fields) {
     const { core, write, press, end } = await openView(make);
-    core.refuses[to] = { code: 'bad', message: 'No.' };
+    core.refuses[to] = { code, message: 'No.' };
     write(to === 'vatsim' ? '100' : 'something');
     await press('Finish later');
-    assert.deepEqual(core.posts.map(([one]) => one), [to, 'done']);
+    assert.deepEqual(core.posts.map(([one]) => one), [to, 'done'], `${code} ${to}`);
+    assert.ok(!document.body.textContent!.includes("That entry can't be saved"), `${code} ${to}`);
     end();
   }
   const { page, core, press, end } = await openView(firstViews.ways);
@@ -318,6 +320,26 @@ test('B6-R1: Finish later stays at a wrong entry and says so; cleared or correct
     assert.equal(error(), '', 'it goes with the next letter');
     await press('Finish later');
     assert.deepEqual(core.posts.map(([one, b]) => [one, b.value ?? b.later]), posts);
+    end();
+  }
+});
+
+test('B6-R1: an entry the core refuses stays too; cleared or corrected, Finish later leaves', async () => {
+  const STAYS = "No. That entry can't be saved. Correct it or clear the field, then press Finish later.";
+  // An emptied field takes only a name away. No name was saved here, so none is sent.
+  for (const [make, to, code] of [[firstViews.airline, 'airline', 'bad-airline-site'], [firstViews.name, 'name', 'bad-name'], [firstViews.planner, 'simbrief', 'bad-identifier']] as const) for (const then of ['', 'right']) {
+    const { page, core, write, press, title, end } = await openView(make), asked = title(), error = () => page.text('.wl-text-field__error');
+    core.refuses[to] = { code, message: 'No.' };
+    write('wrong');
+    await press('Finish later');
+    assert.deepEqual([title(), core.posts.map(([one]) => one), error()], [asked, [to], STAYS], to);
+    assert.equal(page.all<HTMLInputElement>('.wl-page-first .wl-text-field__input')[0].value, 'wrong', 'what was typed stands there');
+    core.refuses[to] = undefined;
+    core.posts.length = 0;
+    write(then);
+    assert.ok(!error()!.includes('press Finish later'), to);
+    await press('Finish later');
+    assert.deepEqual(core.posts.map(([one, b]) => [one, b.value ?? b.name ?? b.later]), [...(then ? [[to, then]] : []), ['done', true]], to);
     end();
   }
 });

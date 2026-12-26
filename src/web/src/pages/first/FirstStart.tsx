@@ -32,6 +32,8 @@ type Send = Parameters<Held['save']>[1];
 interface Draft<What> { now: What; over: string; kept?: boolean }
 /** Said under the refusal of an entry that Finish later can't save. */
 const STAYS = "That entry can't be saved. Correct it or clear the field, then press Finish later.";
+/** The core refused what was typed, and not the request, its version or the saving: only that is the pilot's to correct. */
+const refusesEntry = (code: string) => code.startsWith('bad-') && code !== 'bad-request';
 const DONE = 'first-done', BOOK = 'first-book', PIN = 'first-pin', DIGITS = 8;
 const keys = { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' };
 const fieldOf = (q: Question): FieldId | null => (q === 'name' || q === 'airline' || q === 'planner' || q === 'network' ? q : null);
@@ -161,7 +163,7 @@ export default function FirstStart(props: PageProps) {
     pins.forEach((one) => one.current?.clear());
     end(false);
   };
-  /** What stands at this question is kept too; a wrong entry stays to be corrected or cleared. A PIN is set only by Done. */
+  /** What stands at this question is kept too; a wrong entry, by the page or by the core, stays to be corrected or cleared. Any other failure holds nobody up. A PIN is set only by Done. */
   const later = async () => {
     if (!view || works || lost) return;
     if (at === 'apps' && !view.toolsChosen && !viewOf(await saveTools())) return;
@@ -173,6 +175,7 @@ export default function FirstStart(props: PageProps) {
       const out = await saveField(field, value);
       // Not over a change the pilot has taken back.
       if (out.end === 'refused' && out.code === 'history-question') return;
+      if (out.end === 'refused' && refusesEntry(out.code)) return setWrong(`${out.says} ${STAYS}`);
     }
     end(true);
   };
