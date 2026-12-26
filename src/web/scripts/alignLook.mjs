@@ -122,7 +122,7 @@ export function alignment(steps) {
   if (top) {
     const blocks = ['.wl-app-shell__values', '.wl-app-shell__said', '.wl-app-shell__boxes'].map((s) => document.querySelector(s)).filter((e) => e && shown(e) && box(e).height > 0);
     for (let i = 1; i < blocks.length; i++) {
-      const by = box(blocks[i]).top - Math.max(box(blocks[i - 1]).bottom, blocks[i].matches('.wl-app-shell__boxes') && beside ? box(side).bottom : 0);
+      const by = box(blocks[i]).top - Math.max(box(blocks[i - 1]).bottom, blocks[i].matches('.wl-app-shell__boxes') && beside ? box(side).bottom : -Infinity);
       if (!steps.space.some((s) => Math.abs(s - by) < 0.6)) wrong.push(`${blocks[i].className} stands ${off(by)} px under ${blocks[i - 1].className}, which is no step`);
     }
   }
