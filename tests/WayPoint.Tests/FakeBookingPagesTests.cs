@@ -278,12 +278,13 @@ public sealed class BookingWholeWayTests
 
         /// <summary>
         /// To show that nothing more happens: that many more looks were answered. Time alone may pass without one on a busy PC.
-        /// The window looks every 0.5 s of its own time, so the looks also take the time a wait would.
+        /// The window looks every 0.5 s of its own time, so the looks also take the time a wait would. It ends at a press as well: a
+        /// window that booked looks no more, and the test is to say what was pressed.
         /// </summary>
-        public async Task Looks(int more)
+        public async Task Looks(int more, FakeBookingPages site)
         {
             var enough = Volatile.Read(ref _looks) + more;
-            await Waited(() => Volatile.Read(ref _looks) >= enough);
+            await Waited(() => Volatile.Read(ref _looks) >= enough || site.Presses.Count > 0);
         }
 
         private sealed class Window(CountedPages pages, IPageWindow real) : IPageWindow
@@ -325,7 +326,7 @@ public sealed class BookingWholeWayTests
             // Off is left out of what the page is sent.
             Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out var on) && on.GetBoolean());
             await Waited(() => host.Log.Any(l => l.StartsWith("vAMSYS window: page ", StringComparison.Ordinal)));
-            await pages.Looks(12);
+            await pages.Looks(12, host.FakeBooking);
             Assert.Empty(host.Opener.Opened);
             Assert.Empty(pages.Opener.Opened);
             Assert.Empty(host.FakeBooking.Presses);
@@ -361,7 +362,7 @@ public sealed class BookingWholeWayTests
             await again.Ok($"/api/flights/{id}/plan/open");
             // The second window did load: without this a window that never opens would pass.
             await Waited(() => again.Log.Contains("vAMSYS window: page /phoenix/flight-center/routes"));
-            await pages.Looks(16);
+            await pages.Looks(16, again.FakeBooking);
             Assert.Empty(again.FakeBooking.Presses);
             Assert.Equal(0, again.FakeBooking.Created);
         }
