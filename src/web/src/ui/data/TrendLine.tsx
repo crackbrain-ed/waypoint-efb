@@ -141,7 +141,7 @@ function draw(data: Data, box: Box) {
     <>
       {tall && chosen && <rect className="wl-trend-line__chosen" x={x(at) - 13} y={box.top - 8} width="26" height={box.height - box.top + 8} rx="4" />}
       {band && <Band box={side.length ? box : { ...box, left: 0, right: box.width }} scale={range} from={band.from} to={band.to} />}
-      {band?.text && <text className="wl-trend-line__band" x="4" y={yAt(band.from, range, box) + 17}>{band.text}</text>}
+      {band?.text && <text className="wl-trend-line__band" x="0" y={yAt(band.from, range, box) + 17}>{band.text}</text>}
       <SideWords box={box} scale={range} words={words} lines={lines} />
       {goal && [goal.from, goal.to].map((v) => <Line points={[{ x: box.left, y: yAt(v, range, box) }, { x: box.right, y: yAt(v, range, box) }]} straight dash key={v} />)}
       <Line points={pieces(points.map((p, i) => on(p.usual?.value, i)))} quiet />
@@ -158,12 +158,12 @@ function draw(data: Data, box: Box) {
       {points.map((p, i) => p.best && kindOf(p) !== 'none' && <BestMark {...(spots[i] ?? { x: x(i), y: under })} key={p.id} />)}
       {spot && <Dot {...spot} kind={kindOf(chosen)} chosen size={size} />}
       {!spot && chosen?.other && <Dot x={x(at)} y={under} kind={kindOf(chosen)} chosen size={3} />}
-      {rows.other && <text className="wl-chart__word" x={box.left - 8} y={under + 5} textAnchor="end">{rows.other.name}</text>}
+      {rows.other && <text className="wl-chart__word" x="0" y={under + 5} data-row="">{rows.other.name}</text>}
       {rows.gates.map((g, r) => <GateMarks box={box} y={row(first + r)} name={g.name} values={points.map((p) => p.gates?.[r] ?? 'none')} key={g.id} />)}
-      {rows.score && <text className="wl-chart__word" x={box.left - 8} y={row(first + rows.gates.length) + 5} textAnchor="end">{rows.score.name}</text>}
+      {rows.score && <text className="wl-chart__word" x="0" y={row(first + rows.gates.length) + 5} data-row="">{rows.score.name}</text>}
       {rows.score && points.map((p, i) => p.score && <text className={i === at ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x(i)} y={row(first + rows.gates.length) + 5} textAnchor="middle" key={p.id}>{p.score}</text>)}
       {tall && chosen && <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, x(at)))} y="14" textAnchor="middle">{chosen.figure}</text>}
-      {!tall && <FootWords box={box} words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
+      {!tall && <FootWords box={box} ends words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
     </>
   );
 }

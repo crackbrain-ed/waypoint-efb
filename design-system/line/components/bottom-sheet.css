@@ -1,6 +1,6 @@
 /* BottomSheet: The same panel on a phone, from the bottom edge, with its title and a close button. */
 @layer wl-components {
-  .wl-bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--wl-layer-popover); max-height: var(--wl-size-sheet); padding: 0 var(--wl-space-3) var(--wl-space-5); overflow-y: auto; border-top: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m) var(--wl-radius-m) 0 0; background: var(--wl-color-raised); overscroll-behavior: contain; animation: wl-bottom-sheet-open var(--wl-motion-short) linear; }
+  .wl-bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--wl-layer-popover); max-height: var(--wl-size-sheet); --wl-bottom-sheet-under: var(--wl-space-5); padding: 0 var(--wl-space-3) var(--wl-bottom-sheet-under); overflow-y: auto; border-top: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m) var(--wl-radius-m) 0 0; background: var(--wl-color-raised); overscroll-behavior: contain; animation: wl-bottom-sheet-open var(--wl-motion-short) linear; }
   .wl-bottom-sheet--list { display: flex; flex-direction: column; overflow: hidden; }
   .wl-bottom-sheet__head { position: sticky; top: 0; z-index: var(--wl-layer-page); display: flex; flex: none; justify-content: space-between; align-items: center; gap: var(--wl-space-4); padding: var(--wl-space-2) var(--wl-space-3); background: var(--wl-color-raised); }
   .wl-bottom-sheet__title { min-width: 0; font: var(--wl-type-lead-strong); }

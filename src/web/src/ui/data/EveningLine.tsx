@@ -77,7 +77,7 @@ function under(data: Data, box: Box) {
 
 const signsOf = (signs: EveningLineProps['signs']) => ({ pieces, marks = [] }: Data): Signs => [
   ...KINDS.filter((kind) => pieces.some((p) => p.kind === kind)).map((kind) => ({ kind: { drawn: <path className="wl-evening-line__piece" data-kind={kind} d="M1 8H23" /> }, text: signs[kind] })),
-  ...(marks.length ? [{ kind: { drawn: <Mark x={12} y={8} /> }, text: signs.mark }] : []),
+  ...(marks.length ? [{ kind: { drawn: <Mark x={12} y={8} />, air: 4 }, text: signs.mark }] : []),
 ];
 
 /** One line from Start to pushback, in pieces: each with its word and its minutes. */

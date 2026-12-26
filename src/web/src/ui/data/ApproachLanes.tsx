@@ -161,8 +161,8 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   const key: Signs = [
     ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),
     ...(lanes.some((l) => l.before.length) ? [{ kind: 'quiet' as const, text: signs.before }] : []),
-    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { kind: { drawn: <path className="wl-approach-lanes__gate" d="M12 0V16" /> }, text: signs.gate }] : []),
-    ...(gear ? [{ kind: { drawn: <Dot x={12} y={8} kind="in" newest size={5} /> }, text: signs.gear }] : []), ...(usual ? [{ kind: { drawn: <Mark x={12} y={8} /> }, text: signs.usual }] : []),
+    ...(lanes.length ? [{ kind: 'band' as const, text: signs.zone }, { kind: { drawn: <path className="wl-approach-lanes__gate" d="M12 0V16" />, air: 10 }, text: signs.gate }] : []),
+    ...(gear ? [{ kind: { drawn: <Dot x={12} y={8} kind="in" newest size={5} />, air: 6 }, text: signs.gear }] : []), ...(usual ? [{ kind: { drawn: <Mark x={12} y={8} />, air: 4 }, text: signs.usual }] : []),
   ];
   return (
     <div>

@@ -515,5 +515,7 @@ export function crowds(places: readonly { x: number; y: number }[]): readonly (r
   return of.map((mine) => { const all = of.flatMap((one, i) => (one === mine ? [i] : [])); return all.length > 1 ? all : []; });
 }
 
+/** Stops at the same distance from one edge to the other: the first and the last ring stand on it. A share of the width, and how far it is off that in pixels. Their words begin and end there too. */
+export const evenly = (i: number, of: number): { share: number; by: number; anchor: Words['anchor'] } => { const share = of > 1 ? i / (of - 1) : 0; return { share, by: (MARK + 1) * (1 - 2 * share), anchor: (['start', 'end', 'middle'] as const)[share === 0 ? 0 : share === 1 ? 1 : 2] }; };
 /** The aircraft's length in pixels for a drawing so many units long. */
 export const planeLength = (v: { width: number }, units: number) => usual(v.width) * clamp(Math.sqrt(units / USUAL), 0.7, 1.25);

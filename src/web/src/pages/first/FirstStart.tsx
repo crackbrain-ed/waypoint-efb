@@ -15,6 +15,7 @@ import { Row } from '../../ui/form/Row.tsx';
 import { RowName } from '../../ui/form/rowName.ts';
 import { Switch } from '../../ui/form/Switch.tsx';
 import { TextField } from '../../ui/form/TextField.tsx';
+import { atEdge } from '../../ui/lib/letters.ts';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import type { Outcome } from '../../wire/actions.ts';
 import { Apps, appKey, Rows } from '../flows/Steps.tsx';
@@ -242,7 +243,7 @@ export default function FirstStart(props: PageProps) {
               <Stops stops={stopsOf(view, at, pinSet)} still={works} onBack={go} />
               <div className="wl-page-first__question">
                 <div>
-                  <h2 className="wl-page-first__title" id={id} ref={title} tabIndex={-1}>{asked.title}</h2>
+                  <h2 className="wl-page-first__title" id={id} ref={title} tabIndex={-1} style={{ ...atEdge(asked.title), marginRight: atEdge(asked.title).left }}>{asked.title}</h2>
                   {asked.says && <p className="wl-page-first__says" id={`${id}says`}>{asked.says}</p>}
                 </div>
                 {at === 'apps' && problem.plugins && !catalogue && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The apps could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
@@ -250,7 +251,7 @@ export default function FirstStart(props: PageProps) {
                 {refused && <Sentence tone="failed" icon="failed">{refused}</Sentence>}
                 <div className="wl-page-first__go">
                   <div className="wl-page-first__next"><Button press={nextPress} busy={works} disabled={lost} wide onPress={() => void forward()}>{lastSays(at)}</Button></div>
-                  {skipPress && !(at === 'pin' && (pinSet || !here)) && <Button kind="link" press={skipPress} disabled={lost || works} onPress={() => void skip()}>Skip</Button>}
+                  {skipPress && !(at === 'pin' && (pinSet || !here)) && <Button kind="link" start press={skipPress} disabled={lost || works} onPress={() => void skip()}>Skip</Button>}
                   <div className="wl-page-first__later"><Button kind="link" press="first.done" disabled={lost || works} onPress={() => void later()}>Finish later</Button></div>
                 </div>
                 <Rows rows={whereOf(at, apps.where, here && !pinSet)} held={held} onPress={apps.press} />

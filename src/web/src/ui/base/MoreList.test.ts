@@ -28,3 +28,9 @@ test('a long text stands under its label, a short one beside it', () => {
   const { place } = draw(h(MoreList, { rows: [{ label: 'Autopilot', text: 'On' }, { label: 'How it is read', text: 'The switch in the sim. Off is said only once it was on.' }] }));
   assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-more-list__row')].map((r) => r.dataset.long), [undefined, 'true']);
 });
+
+test('its presses are in a part that stays in sight, after every row', () => {
+  const { find } = draw(h(MoreList, { rows: [{ label: 'Alternate', text: 'XEXC' }], actions: h('button', null, 'Read it again') }));
+  assert.ok(find('.wl-more-list--acts'));
+  assert.ok(find('.wl-more-list').lastElementChild === find('.wl-more-list__actions'));
+});
