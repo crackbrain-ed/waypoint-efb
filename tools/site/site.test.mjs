@@ -40,8 +40,9 @@ function wrongLinks(html) {
 
 /** 2. The small print on vAMSYS, on what is not proven and on what wayPoint leaves alone, and the note on the unsigned download, word for word. */
 const WORDS = [
-  '<strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. To book yourself, switch off "Book for me in vAMSYS" in Flows.',
-  '<strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint\'s own presses there. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight. Keep an eye on vPilot itself.',
+  'New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk.',
+  '<strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. Choosing vAMSYS on Fly already reads your airport, your airline\'s flights and its events there. To book yourself, switch off "Book for me in vAMSYS" in Flows.',
+  '<strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint\'s own presses there, nor a run with its windows hidden. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight, and the app in the sim\'s tablet only outside the sim. Keep an eye on vPilot itself.',
   '<strong>What it leaves alone.</strong> Nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft. No accounts, no telemetry.',
   'Windows may show “Windows protected your PC” the first time, because the download is not code-signed yet. Choose More info, then Run anyway.',
 ];
@@ -50,8 +51,8 @@ const README_WORDS = "**vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/le
 const SAFE = {
   'box-sizing': /./, '-webkit-text-size-adjust': /./, background: /^var\(--ground\)$/, 'line-height': /^(?:1[89]|[2-9]\d)px$|^1\.\d+$/, 'text-wrap': /./, 'text-underline-offset': /./, 'list-style': /./, 'font-weight': /^(?:400|700)$/,
   color: /^var\(--(?:text|muted|accent|accent-strong)\)$/, 'font-size': /^(?:1[4-9]|[2-9]\d)px$|^clamp\((?:1[4-9]|[2-9]\d)px, /, font: /^400 16px\/26px var\(--face\)$/, 'overflow-x': /^hidden$/, width: /^100%$/, 'max-width': /^(?:[2-9]\d|1\d\d)ch$|^calc\(var\(--page\) \+ 2 \* var\(--gutter\)\)$/,
-  margin: /^0(?: auto)?$/, 'margin-top': /^\d+px$|^clamp\(\d/, 'break-inside': /./, 'border-top': /./, display: /^(?:block|grid)$/, 'grid-template-columns': /^minmax\(0, [1-9]\w*\)(?: minmax\(0, [1-9]\w*\))?$/, gap: /^clamp\(\d/, 'align-items': /^start$/, position: /^(?:static|sticky)$/, top: /^32px$/,
-  padding: /^(?:(?:0|\d+px|clamp\([^)]*\)|var\(--gutter\)) ?)+$/, 'padding-top': /^\d+(?:px)?$/, 'padding-bottom': /^\d+px$|^clamp\(\d/, animation: /^none$/, transition: /^none$/, 'color-scheme': /^dark$/,
+  margin: /^0(?: auto)?$/, 'margin-top': /^\d+px$|^clamp\(\d/, 'break-inside': /./, 'border-top': /./, display: /^(?:block|grid|flex)$/, 'flex-wrap': /^wrap$/, 'grid-template-columns': /^minmax\(0, [1-9]\w*\)(?: minmax\(0, [1-9]\w*\))?$/, gap: /^(?:\d+px )*(?:\d+px|clamp\(\d[^)]*\))$/, 'align-items': /^(?:start|end|center)$/, position: /^(?:static|sticky)$/, top: /^32px$/,
+  padding: /^(?:(?:0|\d+px|clamp\([^)]*\)|var\(--gutter\)) ?)+$/, 'padding-top': /^\d+(?:px)?$|^clamp\(\d/, 'padding-bottom': /^\d+px$|^clamp\(\d/, animation: /^none$/, transition: /^none$/, 'color-scheme': /^dark$/,
 };
 /** The colours of the words and their ground, which the styles above lean on. */
 const COLOURS = { '--ground': '#0b0d10', '--text': '#f1f4f8', '--muted': '#a3acb8', '--accent': '#8ccbff', '--accent-strong': '#a9d8ff' };
@@ -131,11 +132,11 @@ test('the small print on vAMSYS and on what is not proven, and the note on the u
   assert.deepEqual(lostWords(page), []);
   assert.ok(readme.includes(README_WORDS));
   for (const [is, put] of [
-    ['could be affected', 'might be affected'], ['has no approval from', 'works well with'], [WORDS[0], ''], [WORDS[0], `<!--${WORDS[0]}-->`], ['Not proven yet.', 'Proven.'], [", nor wayPoint's own presses there", ''],
+    ['could be affected', 'might be affected'], ['has no approval from', 'works well with'], [WORDS[1], ''], [WORDS[1], `<!--${WORDS[1]}-->`], ['Not proven yet.', 'Proven.'], [", nor wayPoint's own presses there", ''],
     ['Choose More info, then Run anyway.', ''], ['<section class="fine" aria-label="Small print">', '<section class="fine" aria-label="Small print" ><details>'],
     ['<section class="fine" aria-label="Small print">', '<div hidden><section class="fine" aria-label="Small print">'], ['<section class="fine" aria-label="Small print">', '<div class="sr-only"><section class="fine" aria-label="Small print">'], ['<main id="main">', '<main id="main" inert>'], ['<main id="main">', '<main id="main" style="display:none">'],
-    ['<p class="get__small">Windows may show', '<p class="get__small sr-only">Windows may show'], ['<p class="get__small">Windows may show', '<p class="get__small" hidden>Windows may show'], ['<p><strong>vAMSYS.', '<p aria-hidden="true"><strong>vAMSYS.'],
-    ...['.fine { display: none; }', '.fine p:last-child { display: none; }', '.fine p { opacity: 0; }', '[aria-label="Small print"] { visibility: hidden; }', '.fine { position: absolute; left: -9999px; }', '.fine strong { font-size: 0; }', '.fine p { font-size: 9px; }', '.get__small { color: var(--ground); }', '.get__small { max-width: 0; }',
+    ['<p class="get__small">Windows may show', '<p class="get__small sr-only">Windows may show'], ['<p class="get__small">Windows may show', '<p class="get__small" hidden>Windows may show'], ['<p><strong>vAMSYS.', '<p aria-hidden="true"><strong>vAMSYS.'], ['<p class="first__new">', '<p class="first__new" hidden>'], ['<p class="first__new">', '<p class="first__new sr-only">'],
+    ...['.fine { display: none; }', '.fine p:last-child { display: none; }', '.fine p { opacity: 0; }', '[aria-label="Small print"] { visibility: hidden; }', '.fine { position: absolute; left: -9999px; }', '.fine strong { font-size: 0; }', '.fine p { font-size: 9px; }', '.get__small { color: var(--ground); }', '.get__small { max-width: 0; }', '.first__new { font-size: 0; }', '.first__new { color: var(--ground); }', '.first__get { display: none; }',
       '.fine { margin-top: -900px; }', '@media (max-width: 639px) { .get__small { display: none; } }', ':root { --text: #0b0d10; }', '.get { max-height: 0; overflow: hidden; }', '.fine p { transform: scale(0); }', '.fine { clip-path: inset(50%); }'].map((css) => ['</style>', `${css}\n</style>`]),
   ]) assert.ok(lostWords(plant(page, is, put)).length, `${put || is} is not seen`);
 });
@@ -252,11 +253,13 @@ function dispatching(html) {
   const wrong = [], is = (what, yes) => { if (!yes) wrong.push(what); }, a = worked(html), apps = () => a.all('.apps li:not(.is-off) b').map((b) => b.textContent).join(', '), state = (id) => a.one(`[data-app=${id}] span`).textContent;
   for (const [how, steps, has, word] of [['airline', 'Book Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Pegasus, Volanta', 'Booking'], ['vatsim', 'Plan File Start Connect Fly Close', 'Discord, Active Sky, MSFS 2024, vPilot, Volanta', 'Planning'], ['offline', 'Plan Start Fly Close', 'Discord, Active Sky, MSFS 2024, Volanta', 'Planning']]) {
     a.pick('fly', how); is(`${how}: ${a.steps()}, ${apps()}`, a.steps() === steps && apps() === has);
+    const pressed = a.all('.steps li:not(.is-off) button').map((b) => { b.click(); return a.say(); }).join(' ');
+    is(`${how}: a step speaks of what this flight has not: ${pressed}`, (how === 'airline' || !/vAMSYS|[Bb]ooked|Pegasus/.test(pressed)) && (how !== 'offline' || !/VATSIM|vPilot|[Ff]iled|ATC/.test(pressed)));
     a.press(); const said = [a.say()], titles = [a.title()]; for (let i = 0; i < 20 && a.wait(); i++) { said.push(a.say()); titles.push(a.title()); }
     const all = said.join(' '); is(`${how}: ${titles}`, titles[0] === word && titles.at(-1) === 'Done');
     is(`${how}: it speaks of what this flight has not: ${all}`, (how === 'airline' || !/vAMSYS|[Bb]ooked|Pegasus/.test(all)) && (how !== 'offline' || !/VATSIM|vPilot|[Ff]iled|ATC/.test(all)));
   }
-  a.pick('fly', 'airline'); is('it runs before the press', a.title() === 'See it work' && !a.wait() && a.say().includes('Nothing is booked from this page.'));
+  a.pick('fly', 'offline'); a.pick('fly', 'airline'); is('it runs before the press', a.title() === 'See it work' && !a.wait() && a.say().includes('Nothing is booked from this page.'));
   a.press(); const seen = [a.title()]; is('it says nothing of the booking', a.say().includes('Create Booking')); is('the choices are open while it runs', a.one('.run .picks fieldset').disabled && a.one('.run__go').textContent === 'Stop');
   is('an app starts before the filing', ['sky', 'sim', 'vpilot', 'pegasus', 'volanta'].every((id) => !/starting|running/.test(state(id))));
   const until = (word) => { for (let i = 0; i < 20 && a.title() !== word; i++) { a.wait(); if (seen.at(-1) !== a.title()) seen.push(a.title()); } };
@@ -271,7 +274,7 @@ function dispatching(html) {
 }
 test('Dispatch on the page runs the steps and the apps of each kind of flight, only after the press, and can be stopped', () => {
   assert.deepEqual(dispatching(page), []);
-  for (const [is, put] of [['file: f.net', 'file: true'], ['book: f.air', 'book: true'], ['vpilot: !f.net', 'vpilot: false'], ['clearTimeout(timer); end(); line', 'end(); line'], ['(running ? reset() : run())', 'run()'], ['kind.disabled = running', 'kind.disabled = false'], ['Nothing is booked from this page.', ''], ["app(id, '', 'waits for the sim')", "app(id, 'is-now', 'starting')"], ["['sky', ...ids]", "['sky', 'discord', ...ids]"], ["addEventListener('click', () => { clearTimeout(timer); step", "addEventListener('click', () => { step"]])
+  for (const [is, put] of [['file: f.net', 'file: true'], ['book: f.air', 'book: true'], ['vpilot: !f.net', 'vpilot: false'], ['clearTimeout(timer); end(); line', 'end(); line'], ['(running ? reset() : run())', 'run()'], ['kind.disabled = running', 'kind.disabled = false'], ['Nothing is booked from this page.', ''], ['wordsOf(li.dataset.step))', "li.querySelector('p').textContent)"], ["app(id, '', 'waits for the sim')", "app(id, 'is-now', 'starting')"], ["['sky', ...ids]", "['sky', 'discord', ...ids]"], ["addEventListener('click', () => { clearTimeout(timer); step", "addEventListener('click', () => { step"]])
     assert.ok(dispatching(plant(page, is, put)).length, `${put || is} is not seen`);
 });
 

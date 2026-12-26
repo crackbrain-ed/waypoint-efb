@@ -74,15 +74,13 @@ export function cruising(toGo, held = pageViews.cruise.flying(), warned = false)
   return { ...held, told: s };
 }
 
-/** `small`: on a phone who is online would push the line of the page down, so there it is not read. */
-export function ready(small) {
+export function ready() {
   const held = pageViews.before.ready(), earlier = (value) => JSON.parse(JSON.stringify(renamed(value)).replace(/T09:(50|49|48):00/g, (_, m) => `T09:${m - 10}:00`));
   const answers = earlier(held.answers), lists = answers['airline/'], told = earlier(held.told);
   // The four apps that start with it.
   const four = ['msfs2024', 'activeSky', 'vpilot', 'pegasus'];
   for (const tool of answers.setup.tools) tool.ticked = four.includes(tool.id);
   answers.setup.starting.tools = four.map((id) => ({ id, start: true }));
-  if (small) answers.events = 'gone';
   Object.assign(lists.flights[0], { duration: '2:45' });
   Object.assign(lists.fleet.figures, { passengers: String(FLIGHT.passengers), level: String(FLIGHT.level), alternate: FLIGHT.alternate });
   const spot = { LBSF: [42.695, 23.408], EHAM: [52.308, 4.764], EDDL: [51.289, 6.767] };

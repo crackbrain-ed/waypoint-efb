@@ -114,7 +114,7 @@ h1 { font-size: clamp(31px, 4.2vw, 52px); line-height: 1.12; font-weight: 700; t
 .live .why__line path + path { stroke: var(--accent); stroke-width: 4; }
 .live .why li { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; }
 .live .why li::before { content: ""; position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border: 2px solid var(--text); border-radius: 50%; background: var(--ground); }
-.live .why li span { position: absolute; top: 18px; left: -100px; width: 200px; line-height: 22px; text-align: center; }
+.live .why li span { position: absolute; top: 18px; left: calc(var(--label, 200px) * -.5); width: var(--label, 200px); line-height: 22px; text-align: center; }
 .live .why__hand li { transition: opacity .3s; }
 .live .why__hand li.is-ahead { opacity: 0; }
 .live .why__hand li::before { border-color: var(--text); transform: scale(calc(1 - .45 * var(--t, 0))); }
@@ -349,7 +349,7 @@ footer p { max-width: 118ch; }
             <li><span>Start the sim and wait</span></li>
             <li data-for="airline vatsim"><span>Start vPilot and connect</span></li>
             <li data-for="airline"><span>Start Pegasus and the flight</span></li>
-            <li data-for="offline"><span>Start your other apps</span></li>
+            <li data-for="offline" hidden><span>Start your other apps</span></li>
             <li data-for="airline vatsim"><span>Look up who is online ahead</span></li>
             <li data-step="fly"><span>Fly</span></li>
             <li data-for="airline"><span>Send the report</span></li>
@@ -377,7 +377,7 @@ footer p { max-width: 118ch; }
       <div class="run__top">
         <div>
           <h2 id="h-dispatch">See it work</h2>
-          <p class="run__say" aria-live="polite">Press Dispatch and watch the list get done. Nothing is booked from this page.</p>
+          <p class="run__say" aria-live="polite">What wayPoint does after you press Dispatch.</p>
         </div>
         <div class="run__press">
         <button class="btn btn--primary run__go" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span>Dispatch</span></button>
@@ -415,7 +415,7 @@ footer p { max-width: 118ch; }
   </section>
 
   <section aria-labelledby="h-fly">
-    <div class="wrap"><h2 id="h-fly">Then it flies along</h2><p class="intro">One page shows what comes next, so you don't have to look for it. Drag the aircraft to Amsterdam.</p></div>
+    <div class="wrap"><h2 id="h-fly">Then it flies along</h2><p class="intro">One page shows what comes next, so you don't have to look for it.</p></div>
     <div class="sky"></div>
     <div class="wrap">
       <div class="stage">
@@ -470,8 +470,8 @@ footer p { max-width: 118ch; }
 
   <section class="fine" aria-label="Small print">
     <div class="wrap">
-      <p><strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. To book yourself, switch off "Book for me in vAMSYS" in Flows.</p>
-      <p><strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint's own presses there. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight. Keep an eye on vPilot itself.</p>
+      <p><strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. Choosing vAMSYS on Fly already reads your airport, your airline's flights and its events there. To book yourself, switch off "Book for me in vAMSYS" in Flows.</p>
+      <p><strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint's own presses there, nor a run with its windows hidden. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight, and the app in the sim's tablet only outside the sim. Keep an eye on vPilot itself.</p>
       <p><strong>What it leaves alone.</strong> Nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft. No accounts, no telemetry.</p>
     </div>
   </section>
@@ -503,7 +503,7 @@ function why() {
       for (let i = 0; i < n; i++) { const [x, y] = spot(i); if (i) { const [a, b] = spot(i - 1); for (let k = 1; k < 12; k++) go(mix(a, x, ease(k / 12)), mix(b, y, k / 12)); } go(x, y); knots.push(points.length - 1); }
       go(points.at(-1)[0], 522);
     } else {
-      const cols = n > 9 ? 4 : 3, rows = n / cols, inset = 150, r = 60, y0 = (3 - rows) * r + 20, gap = (wide - 2 * inset) / (cols - 1); go(0, y0);
+      const cols = n > 9 ? 4 : 3, rows = n / cols, inset = 150, r = 60, y0 = (3 - rows) * r + 20, gap = (wide - 2 * inset) / (cols - 1); go(0, y0); box.style.setProperty('--label', Math.min(200, gap - 14) + 'px');
       for (let row = 0; row < rows; row++) {
         const y = y0 + row * 2 * r, back = row % 2 === 1;
         for (let c = 0; c < cols; c++) { go(back ? wide - inset - c * gap : inset + c * gap, y); knots.push(points.length - 1); }
@@ -555,7 +555,7 @@ function why() {
     eye = new IntersectionObserver((seen) => { if (!seen.at(-1).isIntersecting) return; eye.disconnect(); play(); }, { threshold: .6 }); eye.observe(box);
   }
   draw(); new ResizeObserver(() => { measure(); draw(); }).observe(box);
-  addEventListener('kind', (e) => { cancelAnimationFrame(frame); choose(e.detail); if (calm.matches || !window.IntersectionObserver) draw(); else if (e.target === window && top.contains(document.activeElement)) { eye.disconnect(); play(); } else { eye.disconnect(); drawn = pulled = 1; say(true); draw(); } });
+  addEventListener('kind', (e) => { cancelAnimationFrame(frame); choose(e.detail); if (calm.matches || !window.IntersectionObserver) draw(); else if (top.contains(document.activeElement)) { eye?.disconnect(); play(); } else { eye?.disconnect(); drawn = pulled = 1; say(true); draw(); } });
 }
 
 /* One choice for both: offline, on VATSIM or for an airline */
@@ -567,6 +567,7 @@ function kinds() {
 /* Dispatch: which steps and which apps each kind of flight has, as the program's flows have them, and what happens in each */
 function dispatch() {
   const steps = $$('.steps li'), apps = $$('.apps li'), go = $('.run__go'), keep = $('.run__keep'), form = $('.run .picks'), kind = form.querySelector('fieldset'), title = $('#h-dispatch'), say = $('.run__say'), line = $('.line'), plane = $('.line__aircraft');
+  say.textContent = 'Press Dispatch and watch the list get done. Nothing is booked from this page.';
   const first = [title.textContent, say.textContent], when = new Map(apps.map((li) => [li, li.lastElementChild.textContent]));
   let timer = 0, running = false;
     const flight = () => { const how = form.querySelector(':checked').value; return { air: how === 'airline', net: how !== 'offline' }; };
@@ -590,22 +591,27 @@ function dispatch() {
     title.textContent = first[0]; go.lastChild.textContent = 'Dispatch'; tell(null, first[1]); place();
   };
   /** Every beat: its step, the word above, how long it stands, the sentence, and what the apps do. */
+  const wordsOf = (id) => {
+    const { air, net } = flight();
+    const other = { plan: !air && 'SimBrief makes the plan from your From and To. wayPoint reads it back.', start: !air && 'Your apps start once the flight is ' + (net ? 'planned and filed' : 'planned') + '. What needs the sim waits for it.',
+      connect: !air && 'It connects vPilot as XKW417, A320. If someone already flies as XKW417, it says so first.', fly: !net && 'The flight is yours. wayPoint follows it.' }[id];
+    return other || step(id).querySelector('p').textContent;
+  };
   const beats = () => {
     const { air, net } = flight(), wait = [net && 'vPilot', air && 'Pegasus', 'Volanta'].filter(Boolean), ids = [net && 'vpilot', air && 'pegasus', 'volanta'].filter(Boolean);
     const list = wait.length > 1 ? wait.slice(0, -1).join(', ') + ' and ' + wait.at(-1) + ' wait' : wait[0] + ' waits';
-    const words = (id) => step(id).querySelector('p').textContent;
     return [
-      air && ['book', 'Booking', 3000, words('book')],
-      ['plan', 'Planning', 2600, air ? words('plan') : 'SimBrief makes the plan from your From and To. wayPoint reads it back.'],
-      net && ['file', 'Filing', 2600, words('file')],
+      air && ['book', 'Booking', 3000, wordsOf('book')],
+      ['plan', 'Planning', 2600, wordsOf('plan')],
+      net && ['file', 'Filing', 2600, wordsOf('file')],
       ['start', 'Starting', 2400, (net ? (air ? 'Booked, planned and filed. ' : 'Planned and filed. ') : 'Planned. ') + 'Active Sky starts first.', () => app('sky', 'is-now', 'starting')],
       ['start', 'Starting', 3000, 'MSFS 2024 starts. ' + list + ' for it.', () => { app('sky', 'is-on', 'running'); app('sim', 'is-now', 'starting'); ids.forEach((id) => app(id, '', 'waits for the sim')); }],
       ['start', 'Starting', 2000, 'The sim is ready. The rest starts.', () => { app('sim', 'is-on', 'running'); ids.forEach((id) => app(id, 'is-now', 'starting')); }],
-      net && ['connect', 'Connecting', 3800, air ? words('connect') : 'It connects vPilot as XKW417, A320. If someone already flies as XKW417, it says so first.', () => { ids.forEach((id) => app(id, 'is-on', 'running')); app('vpilot', 'is-on', 'online as XKW417'); if (air) app('pegasus', 'is-on', 'tracking'); }],
-      ['fly', 'Flying', 3600, net ? words('fly') : 'The flight is yours. wayPoint follows it.', () => { if (!net) ids.forEach((id) => app(id, 'is-on', 'running')); if (air) app('pegasus', 'is-on', 'tracking'); plane.classList.add('is-off-blocks'); plane.style.setProperty('--at', at(step('close'))); }],
+      net && ['connect', 'Connecting', 3800, wordsOf('connect'), () => { ids.forEach((id) => app(id, 'is-on', 'running')); app('vpilot', 'is-on', 'online as XKW417'); if (air) app('pegasus', 'is-on', 'tracking'); }],
+      ['fly', 'Flying', 3600, wordsOf('fly'), () => { if (!net) ids.forEach((id) => app(id, 'is-on', 'running')); if (air) app('pegasus', 'is-on', 'tracking'); plane.classList.add('is-off-blocks'); plane.style.setProperty('--at', at(step('close'))); }],
       ['fly', 'Parked', 3000, air ? 'It sends the report in Pegasus' + (net ? ' and disconnects vPilot.' : '.') + ' The debrief is ready.' : (net ? 'It disconnects vPilot. ' : '') + 'The debrief is ready.', () => { if (net) app('vpilot', 'is-on', 'offline'); if (air) app('pegasus', 'is-on', 'report sent'); }],
       ['close', 'Closing', 4200, 'You closed the sim. Your apps close in 30 s.', () => { app('sim', '', 'closed'); keep.hidden = false; }],
-      ['close', 'Done', 0, 'Your apps are closed. Discord stays open, as you chose.', () => { keep.hidden = true; ['sky', ...ids].forEach((id) => app(id, '', 'closed')); }],
+      ['close', 'Done', 0, 'Your apps are closed. Discord stays open, as you chose.', () => { if (document.activeElement === keep) go.focus(); keep.hidden = true; ['sky', ...ids].forEach((id) => app(id, '', 'closed')); }],
     ].filter(Boolean);
   };
   const run = () => {
@@ -624,13 +630,14 @@ function dispatch() {
   go.addEventListener('click', () => (running ? reset() : run()));
   keep.addEventListener('click', () => { clearTimeout(timer); step('close').classList.replace('is-now', 'is-done'); title.textContent = 'Done'; tell('close', 'Your apps stay open.'); go.lastChild.textContent = 'Dispatch again'; end(); go.focus(); });
   addEventListener('kind', reset);
-  steps.forEach((li) => li.querySelector('button').addEventListener('click', () => { if (!running) tell(li.dataset.step, li.querySelector('p').textContent); }));
+  steps.forEach((li) => li.querySelector('button').addEventListener('click', () => { if (!running) tell(li.dataset.step, wordsOf(li.dataset.step)); }));
   addEventListener('resize', place); reset();
 }
 
 /* The flight from Sofia to Amsterdam: the times, miles and levels are those of the pages shown */
 function flight() {
   const sky = $('.sky'), legs = $$('.leg'), reads = $('.reads'), NS = 'http://www.w3.org/2000/svg', MILES = 991;
+  $('.intro').append(' Drag the aircraft to Amsterdam.');
   // Where along the window, minutes after midnight, miles flown, and the level in hundreds of feet.
   const WAY = [[.1, 580, 0, 0], [.13, 614, 0, 0], [.25, 635, 118, 360], [.44, 701, 605, 360], [.66, 733, 840, 360], [.73, 737, 870, 360], [.87, 761, 991, 0], [.9, 769, 991, 0]];
   const STOPS = [.1, .44, .66, .9];

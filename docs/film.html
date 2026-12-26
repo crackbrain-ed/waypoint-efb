@@ -48,7 +48,7 @@ button svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
 #end small{display:block;margin-top:12px;font-size:14px;line-height:1.35;max-width:34em}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){#track i{height:6px}#bar{gap:2px}button{padding:0 8px}.big{padding:0 24px}#end{padding-top:18px}#end p{margin-top:10px}#full{display:none}}
+@media(max-width:700px){#track i{height:6px}#bar{gap:2px;flex-wrap:wrap;padding:0 10px 10px}#track{order:-1;flex-basis:100%;height:36px}button{padding:0 8px}.big{padding:0 24px}#end{padding-top:18px}#end p{margin-top:10px}#full{display:none}}
 </style>
 </head>
 <body>
@@ -76,7 +76,7 @@ button svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
 <div class="sr">
 <h2>The story in words</h2>
 <p>At an airline the pilot wears one hat. Six other people book the flight, plan it, file it, watch the weather, start the systems and work the radio.</p>
-<p>At home there is nobody else. The pilot puts on all six hats, one after another, and types the same flight, LBSF to EHAM, callsign XKW417, an A320, into one form after another, and starts every program by hand. One airport is typed wrong, EHMA, and the tower of hats falls.</p>
+<p>At home there is nobody else. The pilot puts on all six hats, one after another, and fills in the same flight, LBSF to EHAM, callsign XKW417, an A320, into one form after another, and starts every program by hand. One airport is typed wrong, EHMA, and the tower of hats falls.</p>
 <p>The pilot presses one button, Dispatch. wayPoint is the rest of the crew: six figures take the hats. The flight is one card, passed from hand to hand: booked in vAMSYS, planned in SimBrief, filed on VATSIM, the weather and the apps started, vPilot connected. When a site needs the pilot, it asks once.</p>
 <p>In the air the crew stays: it says which controller is ahead, warns of bumps, and lets the pilot take a break and calls them back. After landing it shows how the flight went and one thing to try next time.</p>
 <p>The pilot keeps the one hat that matters.</p>
@@ -95,7 +95,7 @@ const CAPS=[
 [5.6,11.8,'Everyone else wears the others.','They book the flight, plan it, file it. Then the pilot walks in and flies.'],
 [12.7,16,'At home, there is nobody else.'],
 [16,22.4,'So you wear them all.','Every site asks for the same flight.'],
-[22.4,27.6,'And you type it again. And again.','Then you start every program, one by one.'],
+[22.4,27.6,'The same flight, form after form.','Then you start every program, one by one.'],
 [27.6,30,'One wrong letter…'],
 [31.2,35.8,'…and you start over.','You have not even taken off yet.'],
 [36.6,40.3,'What if you pressed one button?'],

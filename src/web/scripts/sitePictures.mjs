@@ -1,5 +1,5 @@
 // The pictures of the website and the README, taken from the built program with its example flight, in headless Edge. No other picture belongs there.
-// They show one flight, from Sofia to Amsterdam, which the page lets you fly (siteFlight.mjs).
+// They show one flight, from Sofia to Amsterdam, which siteFlight.mjs makes from the example flight and the page lets you fly.
 // It only reads: scripts/held.mjs lets no request out and nothing be sent. The program runs with a folder and a port of its own.
 // The greeting never has a name, and no path of this PC and no sign-in is on any page: what is shown is the invented data of src/testing.
 //
