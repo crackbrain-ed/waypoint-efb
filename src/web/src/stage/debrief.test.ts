@@ -10,6 +10,7 @@ import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
+import { netOf } from './net.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
 const top = (told: Snapshot | Name, more: Partial<Asked> = {}, d: Debrief | null = whole(), own = true, offline?: LineStretch[]) => debriefTop(typeof told === 'string' ? load(told) : told, d, own, { ...quiet, ...more }, offline)!;
@@ -125,6 +126,30 @@ test('the disconnect counts with Stop, and says so when it is done', () => {
   const done = top(debriefViews.done().told);
   assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);
   assert.equal(done.net.text, 'Was on VATSIM');
+});
+
+test('the head knows that the pilot left, also when the network gives no fresh answer, and guesses it nowhere else', () => {
+  type Net = 'online' | 'notConnected' | 'unknown' | undefined;
+  const head = (end: string | null, state: Net) => {
+    const s = debriefViews.done().told, f = s.flight!, ask = f.asks!.find((a) => a.id === 'disconnect')!;
+    f.values!.network = load('vatsim-disconnect').flight!.values!.network;
+    f.network = state && { ...load('vatsim-disconnect').flight!.network!, state };
+    if (end) Object.assign(ask, { state: end }); else f.asks = f.asks!.filter((a) => a !== ask);
+    return top(s).net.text;
+  };
+  const over = 'Was on VATSIM', none = 'VATSIM?', on = 'On VATSIM';
+  // The step that leaves, then the head by what the network says: online, not connected, no fresh answer, nothing.
+  for (const [end, ...said] of [
+    ['seen', on, over, over, over], ['current', on, 'Not online', none, none], ['waiting', on, 'Not online', none, none], ['skipped', on, over, none, none], ['done', on, over, none, none], [null, on, 'Not online', none, none],
+  ] as [string | null, ...string[]][]) assert.deepEqual((['online', 'notConnected', 'unknown', undefined] as Net[]).map((state) => head(end, state)), said, String(end));
+  // As the core tells it: vatsim-debrief.json.
+  const told = load('vatsim-debrief');
+  assert.equal(told.flight!.network!.state, 'unknown');
+  assert.equal(top(told).net.text, over);
+  // In flight the same missing answer stays one that can't be told.
+  const flying = load('vatsim-cruise');
+  flying.flight!.network!.state = 'unknown';
+  assert.equal(netOf(flying, { lost: false }).text, none);
 });
 
 test('risk 2: without a landing rate no large figure is made up, and the sentence says so', () => {
