@@ -1,18 +1,11 @@
 /*
  * The tablet's own styles, only in the tablet's version of the page. They are converted with the others and come after them.
  *
- * @instead holds the tablet's form of rules that can't be converted, under the same selector and the same @media as there. A
+ * A block @instead { } would hold the tablet's form of rules that can't be converted, under the same selector and the same @media as there. A
  * declaration replaces the page's one of the same property; "gone" takes it away. A rule that replaces nothing fails the build.
  */
 
-/* The page's typeface: that browser has none of the PC's fonts. The build puts the files beside the styles. */
-@font-face { font-family: "Geist"; font-weight: 400; src: url("../../../design-system/fonts/Geist-Regular.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Regular.ttf") format("truetype"); }
-@font-face { font-family: "Geist"; font-weight: 500; src: url("../../../design-system/fonts/Geist-Medium.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Medium.ttf") format("truetype"); }
-@font-face { font-family: "Geist"; font-weight: 600; src: url("../../../design-system/fonts/Geist-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/Geist-SemiBold.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 400; src: url("../../../design-system/fonts/GeistMono-Regular.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Regular.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../design-system/fonts/GeistMono-Medium.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Medium.ttf") format("truetype"); }
-@font-face { font-family: "Geist Mono"; font-weight: 600; src: url("../../../design-system/fonts/GeistMono-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-SemiBold.ttf") format("truetype"); }
-/* The typeface of the new pages. That browser reads TrueType. */
+/* The page's typeface: that browser has none of the PC's fonts, and reads TrueType. The build puts the files beside the styles. */
 @font-face { font-family: "B612"; font-weight: 400; font-display: block; src: url("../../../design-system/line/fonts/B612-Regular.ttf") format("truetype"); }
 @font-face { font-family: "B612"; font-weight: 700; font-display: block; src: url("../../../design-system/line/fonts/B612-Bold.ttf") format("truetype"); }
 

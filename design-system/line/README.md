@@ -1,6 +1,6 @@
 # Line: the design system of wayPoint EFB
 
-One line carries the flight. Everything else is type, space and one sky. It will replace `../tokens.css`, `../components.css`, `../flight.css`, `../insights.css` and `../gallery.html` when the new pages are finished. Until then both stand side by side and share no name. No page loads it yet.
+One line carries the flight. Everything else is type, space and one sky. It is the only style the page has.
 
 **See it:** the gallery is built from the real components: `npm run dev` in `src/web`, then `/gallery.html`. `src/web/src/ui/README.md` says how it grows. For a component that is not built yet, `COMPONENTS.md` says in words what it is for and which states it has.
 
@@ -10,7 +10,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 |---|---|
 | `line.css` | The one entry: declares the layers, imports the rest |
 | `tokens.css`, `sky.json` | Every raw value: Dark, Light, sizes, type, movement; the sky by the sun's height |
-| `base.css`, `fonts.css` | The reset under `.wl-root`; the two faces of B612, regular and bold. No page loads them yet |
+| `base.css`, `fonts.css` | The reset under `.wl-root`; the two faces of B612, regular and bold |
 | `fonts/` | The makers' own font files, unchanged, with their licence (`OFL.txt`) and their source, sizes and SHA-256 (`SOURCE.md`) |
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
@@ -19,13 +19,13 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `theme-sheet.html`, `theme-sheet-light.html` | Dark and Light, each on one still page: every colour and its job, the text, the sky at every height of the sun, the weather on it. Open one in a browser. Written by `src/web/scripts/themeSheet.mjs`, which also takes pictures of them; their layout is `themeSheet.css` beside it. Not part of the program |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
-| `content-guide.md` | The rules for every sentence of the new pages, and what stands there when a value can't be read |
-| `copy/` | The copy inventory: every sentence of the new pages, one file for each stage and each page. The guide says how to add one |
+| `content-guide.md` | The rules for every sentence of the pages, and what stands there when a value can't be read |
+| `copy/` | The copy inventory: every sentence of the pages, one file for each stage and each page. The guide says how to add one |
 | `tools/` | The checks, and what writes the generated files |
 
 ## Rules
 
-1. **Layers:** tokens, base, components, pages. Line wins over the old system by layer, never by weight.
+1. **Layers:** tokens, base, components, pages. A later layer wins, never weight.
 2. **Names:** a class starts with `wl-` and its file's name: block, `__part`, `--kind`. A state is an attribute (`aria-*`, `data-state`), so the word a screen reader hears and the look can't differ.
 3. **Values:** a component uses tokens only. Colours are named by meaning, never by hue.
 4. **A component knows only itself.** The space between two is the parent's.

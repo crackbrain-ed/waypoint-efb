@@ -1,9 +1,9 @@
 /*
  * wayPoint EFB skylines: stylized city silhouettes for city cards.
  *
- * Injects one hidden inline <svg> of <symbol>s (like icons.js), so a city
+ * Injects one hidden inline <svg> of <symbol>s (like line/icons.js), so a city
  * card draws its skyline with:
- *   <svg class="wp-skyline" viewBox="0 0 400 120"
+ *   <svg viewBox="0 0 400 120"
  *        preserveAspectRatio="xMaxYMax slice" aria-hidden="true"
  *        focusable="false"><use href="#sky-sofia"/></svg>
  * Ids: #sky-sofia, #sky-frankfurt, #sky-cologne, #sky-athens and

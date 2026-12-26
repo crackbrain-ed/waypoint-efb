@@ -128,15 +128,15 @@ test('every sign is an outline in one colour, and none has a name the system lea
   }
 });
 
-/** The names of the new sprite that something else in the page has too, or that have not Line's prefix. */
+/** The names of the sprite that something else in the page has too, or that have not Line's prefix. */
 const shared = (ours: string[], others: string[]) => ours.filter((id, i) => others.includes(id) || ours.indexOf(id) !== i || !/^wl-(i|app)-[\w-]+$/.test(id));
 
-test('risk 2: no sign of the new sprite has a name of the old one, and both stand in one page', () => {
-  const ours = ids(sprite), others = ids(page('icons.js', 'skylines.js'));
-  assert.ok(ours.length > 150 && others.length > 150, 'both are read');
+test('risk 2: no sign of the sprite has a name of a drawing of a city, and both stand in one page', () => {
+  const ours = ids(sprite), others = ids(page('skylines.js'));
+  assert.ok(ours.length > 150 && others.length > 4, 'both are read');
   assert.deepEqual(shared(ours, others), []);
-  for (const planted of ['i-hand', others[0], ours[0]]) assert.deepEqual(shared([...ours, planted], others), [planted]);
-  const both = ids(page('icons.js', 'line/icons.js', 'skylines.js'));
+  for (const planted of ['hand', others[0], ours[0]]) assert.deepEqual(shared([...ours, planted], others), [planted]);
+  const both = ids(page('line/icons.js', 'skylines.js'));
   assert.equal(new Set(both).size, ours.length + others.length);
 });
 

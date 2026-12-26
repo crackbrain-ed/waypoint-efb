@@ -1,4 +1,4 @@
-// The profile strip with a plan, ported from the plan mode of design-system/tools/profile-strip.mjs: the outline
+// The profile strip with a plan: the outline
 // from the plan's fixes, the stage names under their parts and the events, planned, actual and estimated. Heights
 // are for drawing only; the words come from recorded times and the plan's.
 import { delayText } from './plan.ts';

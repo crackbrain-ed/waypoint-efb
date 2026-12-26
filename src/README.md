@@ -62,7 +62,7 @@ cmd.exe /c "npm test"
 cmd.exe /c "npm ci && npm run build"
 ```
 
-The web tests draw the page under jsdom (`src/web/src/testing`) and compare its structure with the frames in `design-system/screens`; each intended difference is listed, with its reason, in `testing/notDesigned.ts`. They read the snapshots in `tests/fixtures/snapshots`, the setup views in `tests/fixtures/setup` and the debriefs in `tests/fixtures/debriefs`, which the .NET tests write and check. After a change to what the core sends, write them again from WSL with:
+The web tests draw the page under jsdom (`src/web/src/testing`). They read the snapshots in `tests/fixtures/snapshots`, the setup views in `tests/fixtures/setup` and the debriefs in `tests/fixtures/debriefs`, which the .NET tests write and check. After a change to what the core sends, write them again from WSL with:
 
 ```
 export WAYPOINT_UPDATE_FIXTURES=1 WSLENV=WAYPOINT_UPDATE_FIXTURES
@@ -79,19 +79,7 @@ cmd.exe /c "npm run test:responsive"
 
 It fails when the page, a card, a sheet or a dialog scrolls sideways, when an element is cut off by its card, when two controls overlap, when a line of text breaks after every word, or when a control on a phone is less than 44 px high. `--only flows,logbook` checks some views, `--widths 390,1280` some widths, `--shots <folder>` saves a screenshot of each, and `--url http://127.0.0.1:9642/` uses a program that already runs. Dispatch progress is drawn from the recorded snapshot `tests/fixtures/snapshots/starting-one-failed.json`, as the fake core starts no apps. The scripts are `src/web/scripts/responsive.mjs` (the views), `measure.mjs` (the checks, run in the page) and `edge.mjs` (Edge over the DevTools protocol).
 
-The plates check walks the same places with a wallpaper and see-through panels, dark and light, with an empty logbook and a full one. It fails when something with the panels' colour stands inside something that has it too: the two add up to a darker plate. What is meant to stand out is listed by name in `scripts/plates.mjs`.
-
-```
-cmd.exe /c "npm run test:plates"
-```
-
-The top-layer check opens every small popover of the main places (tips, How measured, a gate, the ask queue, Dispatched, the profile's caps) in turn at 1280 px and on a 375 px phone. It fails when a box is not in the browser's top layer, lies outside the window or nearer than 8 px to its edge, or has anything drawn over its middle or corners; and when, after Esc, the focus is not back on the trigger or a click where the box was does not reach what is under it. `--only` and `--shots` work as above.
-
-```
-cmd.exe /c "npm run test:ontop"
-```
-
-The build makes the page twice: today's version in `dist`, and the tablet's version in `dist/tablet`, for the MSFS tablet's browser of 2017. It is the same source; `__TABLET__` is true in the second one. Its script is lowered to ES2015 in one file, and `tablet/filler.js` goes first and adds what that browser lacks. The tablet check opens the places of the page in Edge without those functions, against the built program. It is a stand-in, not the tablet's browser.
+The build makes the page twice: the PC's version in `dist`, and the tablet's version in `dist/tablet`, for the MSFS tablet's browser of 2017. It is the same source; `__TABLET__` is true in the second one. Its script is lowered to ES2015 in one file, and `tablet/filler.js` goes first and adds what that browser lacks. The tablet check opens the places of the page in Edge without those functions, against the built program. It is a stand-in, not the tablet's browser.
 
 ```
 cmd.exe /c "npm run test:tablet"
@@ -99,11 +87,11 @@ cmd.exe /c "npm run test:tablet"
 
 The tablet's styles are the page's own, converted in the build by `tablet/convert.mjs`: layers, `:is()`, `:has()`, containers, gaps, `min()` and the rest are written the way that browser knows them, right at every size of the page. What a style can't say there, such as a gap in a flex box or `:has()`, is done by `tablet/helper.js` when the page changes. A rule that can't be converted fails the build with its name. Write it another way, or put the tablet's form of it in `tablet/tablet.css`: under `@instead` with the same selector it takes the place of the page's declarations. An animation without end is left out.
 
-That browser has none of the PC's fonts, so the tablet's version brings its own: the files and their checksums are in `design-system/fonts`. A character of the page's words that the font lacks fails `npm test`.
+That browser has none of the PC's fonts, so the tablet's version brings its own: B612, as the page. The files, their checksums and their licence are in `design-system/line/fonts`. A character of the page's words that the font lacks fails `npm test`.
 
 The build ends with `tablet/check.mjs`. It reads the files that ship for the tablet and fails on script or styles its browser doesn't know: syntax after ES2015 (the filler and the helper: after ES5), and names, properties, functions, units and selectors that are not in `tablet/known.json`. The conversion reads the same file. Each name there says where it is known from: "seen in the sim" with the date, or "likely" with the reason. A name of the script that browser lacks passes only behind a guard: a test that it is there, or a `try` with a `catch`. What the page still uses without one stands under `exceptions` with the reason, and an exception that is no longer needed fails the build too.
 
-The look check draws small pages for each kind of conversion, then the stages and main places, today's and the tablet's version, at 1392 x 814, 700 x 450 and 1824 x 1090. It fails when a named box differs by more than 2 px, or when a pass of the helper takes longer than 20 ms. `--only` works as above; `--pictures <folder>` leaves both versions side by side.
+The look check draws small pages for each kind of conversion, then the stages and main places, the PC's and the tablet's version, at 1392 x 814, 700 x 450 and 1824 x 1090. It fails when a named box differs by more than 2 px, or when a pass of the helper takes longer than 20 ms. `--only` works as above; `--pictures <folder>` leaves both versions side by side.
 
 ```
 cmd.exe /c "npm run test:tablet-look"
@@ -114,10 +102,10 @@ In the tablet the page also does this, all of it behind `__TABLET__`:
 - **Put away** (`putAway.ts`). The tablet draws nothing then, but the script lives on. After 3 to 4 seconds without an animation frame the page closes its connection and holds its timers. At the first frame it asks for the lock's state, opens one connection and gets the state anew.
 - **Typing** (`finger.ts`). It tells the frame around it `field` when a text field is entered and `nofield` when it is left, and once as the page loads, in case it was loaded anew with a field open. Nothing else is ever sent.
 - **Titles** (`finger.ts`). A press on something with a `title` tells it, where a mouse would rest on it.
-- **The lock** (`LockScreen.tsx`). With a PIN set it starts locked. The PIN is pressed on the page's own keys, so the sim keeps its keyboard. The token stays in the page's memory: opened again, it asks again.
-- **On the PC** (`PcOnly.tsx`). What belongs to the PC is named with "On the PC." and not offered: reset, the PIN, phones, backups, the Flightradar24 key, which apps start and in which order, updates, pictures of your own and the window. This is the page's doing: the program can't tell the tablet from another page on this PC, and its routes answer both the same.
+- **The lock** (`pages/around/Lock.tsx`). With a PIN set it starts locked. The PIN is pressed on the page's own keys, so the sim keeps its keyboard. The token stays in the page's memory: opened again, it asks again.
+- **On the PC** (`wire/place.ts`). What belongs to the PC is named with "On the PC." and not offered: reset, the PIN, phones, backups, the Flightradar24 key, which apps start and in which order, updates, pictures of your own and the window. This is the page's doing: the program can't tell the tablet from another page on this PC, and its routes answer both the same.
 
-The finger check walks every place at 1392 x 814: each control is at least `--hit-min` in both directions, each title is told by a press, and nothing moves without end. It also tries whether the page fits at 700 x 450, 1000 x 600 and 1824 x 1090. A control that stays smaller is named in the script with its reason.
+The finger check walks every place at 1392 x 814: each control is at least 44 px in both directions, each title is told by a press, and nothing moves without end. It also tries whether the page fits at 700 x 450, 1000 x 600 and 1824 x 1090. A control that stays smaller is named in the script with its reason.
 
 ```
 cmd.exe /c "npm run test:tablet-finger"
@@ -125,7 +113,7 @@ cmd.exe /c "npm run test:tablet-finger"
 
 The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`.
 
-No foreign page opens in the tablet. What is a link in today's page is a press there (`PcLink`): it sends a name, never an address, to `POST /api/pc/open`, and wayPoint opens the page in the PC's browser. The names and hosts are in `PcLinks.cs`. A route that opens a window on the PC has the mark `OpensWindow` and stands in `src/onThePc.ts`; the tablet then asks first, whoever sends the request. A test compares the two lists.
+No foreign page opens in the tablet. What is a link in the PC's version is a press there: it sends a name, never an address, to `POST /api/pc/open`, and wayPoint opens the page in the PC's browser. The names and hosts are in `PcLinks.cs`. A route that opens a window on the PC has the mark `OpensWindow` and stands in `src/onThePc.ts`; the tablet then asks first, whoever sends the request. A test compares the two lists.
 
 This walks every place, writes down each request and fails on one to another address, on a link out of the page, and on such a press that doesn't ask:
 
@@ -133,7 +121,7 @@ This walks every place, writes down each request and fails on one to another add
 cmd.exe /c "npm run test:tablet-hosts"
 ```
 
-The lock check looks on every place for what belongs to the PC, and finds none of it in the tablet's version and all of it in today's. Then it sets a PIN and opens the tablet's version in a frame of another address with cookies off: nothing of the flight before the PIN, and nothing kept behind after it. A new control that belongs to the PC goes into its list.
+The lock check looks on every place for what belongs to the PC, and finds none of it in the tablet's version and all of it in the PC's. Then it sets a PIN and opens the tablet's version in a frame of another address with cookies off: nothing of the flight before the PIN, and nothing kept behind after it. A new control that belongs to the PC goes into its list.
 
 ```
 cmd.exe /c "npm run test:tablet-lock"
@@ -831,7 +819,7 @@ Known gaps:
 
 ## Icons
 
-A tool or app is drawn with an outline icon from `design-system/app-icons`, one from the icon sprite, or its group's. No picture is read from a program, a package or a site. An `icons` folder an older wayPoint left in the data folder is not read.
+A tool or app is drawn with an outline icon from `design-system/app-icons`, one from `design-system/line/icons`, or its group's. No picture is read from a program, a package or a site. An `icons` folder an older wayPoint left in the data folder is not read.
 
 ## Track on VATSIM Radar
 

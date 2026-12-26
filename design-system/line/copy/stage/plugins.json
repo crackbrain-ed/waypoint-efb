@@ -3,7 +3,6 @@
   "The online services wayPoint works with.",
   "Apps on this PC",
   "Aircraft",
-  "This flight needs {name}, which is off.",
   { "says": "See Flows", "names": ["Flows"] },
   { "says": "{name}, {label}: see Flows", "names": ["Flows"] },
   "No key",

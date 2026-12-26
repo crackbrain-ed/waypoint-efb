@@ -1,5 +1,4 @@
-// The profile strip's geometry without a plan, ported from design-system/tools/profile-strip.mjs
-// (which can't be loaded in a browser). Everything is in percent of the chart box.
+// The profile strip's geometry without a plan. Everything is in percent of the chart box.
 
 /** One recorded moment. The height is above the departure field; null is not known. */
 export interface ProfilePoint {

@@ -19,7 +19,7 @@ const freePort = () => new Promise((ok) => {
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
 });
 
-const DRAWN = ['tokens.css', 'components.css', 'icons.js', 'skylines.js', 'wallpapers', 'fonts', 'line'].map((f) => `design-system/${f}`);
+const DRAWN = ['skylines.js', 'app-icons', 'wallpapers', 'line'].map((f) => `design-system/${f}`);
 /** The newest of the files a build is made of. The scripts of this folder, the tests and the kept pictures are none of them. */
 const newest = (...parts) => parts.flatMap((folder) => statSync(join(root, folder)).isFile() ? [join(root, folder)] : readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|scripts|testing|gallery-shots)([\\/]|$)/.test(f.parentPath) && !/\.(test\.m?[jt]s|md)$/.test(f.name))
