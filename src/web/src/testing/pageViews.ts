@@ -263,7 +263,7 @@ export const pageViews: Record<string, Views> = {
 
 /** Scenes, a folder of them, or views of one, that have kept pictures and are not held against the program, each with its reason. */
 export const notHeld: Record<string, string | Record<string, string>> = {
-  themes: 'Sample pages put together to look at a theme: the program has none of them. Its own pages are held in their own scenes, in every theme of the run.',
+  themes: 'The scenes of the pages once more, under a sunset, by day and at night, which no core tells for all of them. Each page is held in its own scene, in every theme of the run.',
   weather: 'Every kind of weather on one sample flight, which no core tells at once. What the program draws of it is held in light, foot and stages.',
   'start-picture': 'The picture before the page is there, which no style of a page reaches. npm run test:start holds the built one.',
   behind: { 'settings-busy': 'The scene has a sky under the picture, and Settings without a flight has none. Settings over a picture is held in look.' },

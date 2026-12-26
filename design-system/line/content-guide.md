@@ -65,6 +65,7 @@ Every sentence and label of the pages stands in `copy/`, one file for each stage
 - `copy/stage/<stage>.json` for a stage of the flight, by the name the code has for it: `cruise.json`, `taxiOut.json`.
 - `copy/pages/<page>.json` for a page, by its file or folder under `src/web/src/pages`, with a small first letter: `flows.json`.
 - `shared.json` in either folder for what stands on more than one of them whatever they show, such as the online state.
+- `copy/app/<source>.json` for a source that stands directly in `src/web/src` and gives its sentences to several pages: `brief.json`. These files are written by a run, which keeps the names you gave to what is filled in: `UPDATE_COPY=1 node --test src/wire/lineWords.test.ts` in `src/web`. Read the difference before you commit it.
 
 A file is a list, one entry on a line. A change of the page adds its sentences to its own file, so two changes side by side don't meet. The entry is the sentence as the code has it. What is filled in stands in curly brackets under a name of your choice: "Landing in {minutes} min". The jobs above keep their own names.
 
@@ -74,10 +75,10 @@ An entry with more to say is an object:
 |---|---|
 | `says` | The sentence |
 | `reads` | How it reads with the plugins that ship with wayPoint. Needed when a job stands in it. |
-| `from` | The file under `src/web/src` that says it, when that is one of the maps (`wire/activities.ts` for the name of a step, `wire/values/` for a short sign) or a file of the page before |
+| `from` | The file under `src/web/src` that says it, when that is one of the maps (`wire/activities.ts` for the name of a step, `wire/values/` for a short sign) or a source beside the pages |
 | `names` | A list of what this one sentence writes in capitals as a name or a short form the test doesn't know: `["World Map"]` |
-| `why` | Why it reads otherwise than on the page before, when it was changed on purpose |
+| `why` | The reason for the wording, where a reviewer would ask |
 
 A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory.
 
-The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.
+The test fails on a sentence that is not in the inventory, and on an entry nobody says any more. It holds both for the stages, the pages and the sources beside them, and tries itself on a planted one of each kind.

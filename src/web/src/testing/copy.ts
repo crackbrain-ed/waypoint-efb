@@ -185,7 +185,7 @@ export function wrongWords(files: Files, copies: Copy[], old: (path: string) => 
       if (!/\p{L}/u.test(e.says.replace(/\{\w*\}/g, '')) && !jobIn(e.says)) out.push(`${at}: it has no word of its own: "${e.says}"`);
       if (jobIn(e.says) !== (e.reads !== undefined)) out.push(`${at}: "reads" stands with a job, and only there: "${e.says}"`);
       if (!e.from) { if (!says.has(bare(e.says))) out.push(`${at}: nobody says it any more: "${e.says}"`); continue; }
-      if (/^(ui|stage|pages)\//.test(e.from)) { out.push(`${at}: "from" is for the maps and for a file of the page before: ${e.from}`); continue; }
+      if (/^(ui|stage|pages)\//.test(e.from)) { out.push(`${at}: "from" is for the maps and for a source beside the pages: ${e.from}`); continue; }
       // The maps have the sentence whole: the name of a step, a short sign.
       if (e.from.startsWith('wire/')) { if (!saidIn(e.from, old(e.from)).some((t) => bare(t.text) === bare(e.says))) out.push(`${at}: ${e.from} doesn't say it any more: "${e.says}"`); continue; }
       const there = new Set(plainWords(withoutComments(old(e.from))));

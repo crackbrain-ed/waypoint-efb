@@ -69,14 +69,23 @@ A scene's default export draws it. A file named like a component shows that comp
 
 To look at them: `npm run dev`, then `/gallery.html`. `?scene=Button&view=long&theme=light&still` shows one.
 
+### The pages
+
+A scene of a page or a stage draws the values the page itself works out. They stand in `design-system/line/scenes`, written and compared by the tests of the pages (`UPDATE_SCENES=1` writes them), so the gallery can't show what the page doesn't. A scene with values of its own fails in `themes.test.ts`, and so does a stage or a page without a scene.
+
 ### The theme set
 
-`gallery/scenes/themes/` holds the whole pages: the stages of a flight, Flows, Logbook and Settings, each at sunset (`low`), by `day` and at `night`. Every theme is looked at on them before it ships.
+`gallery/scenes/themes/` draws whole pages under other skies: the stages of a flight, Flows, Logbook and Settings, each at sunset (`low`), by `day` and at `night`. Every theme is looked at on them before it ships.
 
-- They stand in `Page` (`gallery/page.tsx`), the shell with its bands. A scene sets no size: what doesn't fit shows as a fault. `themes.test.ts` holds that.
+- Each is the page's own scene inside `UnderSky` (`gallery/skies.tsx`), which puts the sky behind it. A theme scene has no content of its own.
 - `readable()` (`gallery/readable.ts`) measures every word against what is behind it: its own ground, or the sky at its height with a picture under it. Under 4.5 to 1 is a fault. It does not count what is drawn behind a word: clouds, rain, a city, the line, a chart. Those are looked at in the pictures.
-- Kept are the sunset at 1280 x 800 and 390 x 844 in every theme, and the open list. The rest is measured in every run and not kept: it shows nothing new.
+- Kept is the sunset at 1280 x 800 and 390 x 844 in every theme. The rest is measured in every run and not kept: it shows nothing new.
+- `Theme` shows the theme itself: every colour with its job (`gallery/jobs.ts`), the drawings, the charts and the text styles.
 - A new theme goes into `tokens.css` and into the run; the test then asks for its pictures.
+
+### Under the mouse, a finger and the keyboard
+
+`Reached` draws every control as it looks under the mouse (`hover`), pressed and with the focus, unless the control's own scene already gets there by a key. `gallery/reached.ts` puts the rule for the state beside each `:hover`, `:active` and `:focus-visible` rule of the styles, so nothing is copied by hand. A control without such a view fails in `themes.test.ts`, and a view that looks the same as at rest fails in the run.
 
 ## Pictures
 

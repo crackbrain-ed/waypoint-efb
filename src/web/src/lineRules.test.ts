@@ -238,7 +238,6 @@ test('every file a tool of Line imports or reads is in the repository', () => {
   assert.deepEqual(missing(line), []);
   // A tool that is not run by a test counts too, and one helper less is found by its name.
   const folder = copy();
-  cpSync(join(design, 'wallpapers/aircraft/a320.svg'), join(folder, '../wallpapers/aircraft/a320.svg'));
   assert.deepEqual(missing(folder), []);
   for (const [text, gone] of [
     ['import "./gone.mjs";', 'tools/gone.mjs'],
@@ -255,8 +254,8 @@ test('every file a tool of Line imports or reads is in the repository', () => {
     assert.deepEqual(missing(folder), [`planted-tool.mjs: ${gone}`], text);
   }
   rmSync(join(folder, 'tools/planted-tool.mjs'));
-  for (const file of ['tools/css.mjs', 'land.json', 'fonts.css']) rmSync(join(folder, file));
-  assert.deepEqual(missing(folder).sort(), ['check-line.mjs: fonts.css', 'check-tokens.mjs: tools/css.mjs', 'gallery-data.mjs: land.json', 'planted.mjs: fonts.css', 'rules.mjs: fonts.css', 'rules.mjs: tools/css.mjs']);
+  for (const file of ['tools/css.mjs', 'fonts.css']) rmSync(join(folder, file));
+  assert.deepEqual(missing(folder).sort(), ['check-line.mjs: fonts.css', 'check-tokens.mjs: tools/css.mjs', 'planted.mjs: fonts.css', 'rules.mjs: fonts.css', 'rules.mjs: tools/css.mjs']);
   assert.match(refused(folder, 'check-line.mjs'), /css\.mjs/);
 });
 
