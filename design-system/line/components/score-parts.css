@@ -1,7 +1,4 @@
-/* ScoreParts: Each part of the score, with its points.
-   Use it below or beside the ScoreBar. Not on its own when a score is shown.
-   States: scored, left out with the reason.
-   Where: Logbook, Fly after landing. */
+/* ScoreParts: Each part of the score, with its points. */
 @layer wl-components {
   .wl-score-parts { display: grid; gap: var(--wl-space-2); padding-top: var(--wl-space-2); }
   .wl-score-parts__title { font: var(--wl-type-lead-strong); }

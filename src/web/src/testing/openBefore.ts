@@ -1,5 +1,5 @@
 // Opens the page before a flight as beforeViews.ts has it.
-import { beforeGets, type BeforeView } from './beforeViews.ts';
+import { beforeGets, FIRST, type BeforeView } from './beforeViews.ts';
 import { document, window, act } from './dom.ts';
 import { openLine, tick } from './line.ts';
 
@@ -17,6 +17,7 @@ export async function openBefore(view: BeforeView, more: { lost?: boolean; still
   if (view.where) { write(of('fly.pick.where') as HTMLInputElement, view.where); await steady(3); }
   if (view.press) { page.click(of(view.press)); await tick(); }
   if (view.open) { page.click(boxOf(view.open)); await tick(); }
+  if (view.first) { page.click([...document.querySelectorAll<HTMLElement>('[data-press="fly.events.first"]')].find((b) => b.textContent === FIRST[view.first!])!); await tick(); }
   const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
   return {
     ...opened, of, boxOf, options,

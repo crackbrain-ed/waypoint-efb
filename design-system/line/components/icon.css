@@ -1,7 +1,4 @@
-/* Icon: One sign, drawn with a single line weight.
-   Use it beside a word, to find the word faster. Not alone, unless it has a spoken name.
-   States: small, normal, large.
-   Where: all pages. */
+/* Icon: One sign, drawn with a single line weight. */
 @layer wl-components {
   .wl-icon { display: block; flex: none; width: var(--wl-size-icon); height: var(--wl-size-icon); fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .wl-icon--s { width: var(--wl-size-icon-s); height: var(--wl-size-icon-s); }

@@ -3,6 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 export const events = {
   'evt.foot': { shows: "The event above the airport's name in the foot", reads: ['events.airline', 'events.network', 'live.departureTime', 'live.landingAbout'], shape: ['stage/events.ts', 'events.passLines'], missing: { says: 'no line' }, pace: 'press' },
+  'evt.notes': { shows: 'What each event means for the flight, while Dispatch runs', reads: ['events.airline', 'events.network', 'live.departureTime', 'live.start'], shape: ['stage/events.ts', 'events.passLines'], missing: 'hide', pace: 'press' },
   'evt.link': { shows: 'The link to the events, with how many', reads: ['events.airline', 'events.network'], shape: ['stage/events.ts', 'events.current', 'events.onNow'], missing: { says: 'Events' }, pace: 'press' },
   'evt.airline': { shows: "The airline's list", reads: ['events.airline'], shape: ['events.startsWords', 'events.periodWords', 'EventsPanel.kindWords'], missing: { says: 'a part that is not given is left out' }, pace: 'press' },
   'evt.network': { shows: "The network's list, with its sentences for none and for more elsewhere", reads: ['events.network'], shape: ['events.relevant', 'events.networkFor', 'events.servedAirports'], missing: { says: "today's sentences" }, pace: 'press' },

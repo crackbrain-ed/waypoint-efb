@@ -2,7 +2,7 @@
 // choice does and what Dispatch sends is worked out in useFly.ts, which the page of today uses too; here is only what is shown of it.
 import { ordered } from '../airlineRows.ts';
 import { airlineSays, dayWords, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
-import { passLines, type EventsView, type RowBadge } from '../events.ts';
+import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import { SILENT } from '../lost.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
@@ -19,7 +19,7 @@ import { calledFor, nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
 import { casesOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
-import { linkOf } from './events.ts';
+import { plainly, siteOf } from './events.ts';
 import type { StageSentence } from './sentence.ts';
 
 /** A place as the page knows it: its line under a code, its town, and all it is found by. */
@@ -40,6 +40,8 @@ export interface FormFly {
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
   /** Only the airline's flights to and from this airport are listed: it was pressed on the page of the events. */
   eventAirport?: string | null;
+  /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
+  chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
 export interface FormTold {
   s: Snapshot; fly: FormFly; lost: boolean;
@@ -60,11 +62,13 @@ export interface FormTold {
 }
 
 export type BoxId = 'way' | 'flight' | 'from' | 'to' | 'craft' | 'type' | 'dep' | 'call' | 'prof' | 'jump';
-export interface FormOption { id: string; text: string; second?: string; note?: string; disabled?: string; group?: string; icon?: string; find?: string }
+export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string }
 export interface FormBox {
   id: BoxId; label: string; press: string; wire: string; notes?: string; icon?: string;
   value?: { id?: string; text: string; second?: string; unit?: string; /** The second word is shown at every width. */ keep?: true }; placeholder: string; explain?: string; options: FormOption[];
   search?: string;
+  /** Over the rows: which of them come first, or are listed. */
+  first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] };
   /** The airports are looked for by the core. */
   airports?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
@@ -167,21 +171,25 @@ function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   };
 }
 
+/** The events of a row in words, before it is chosen: what it is, its name, its points and its period. */
+const marksOf = (badges: RowBadge[]): { marks?: string[] } => (badges.length ? { marks: badges.map((b) => plainly(`${b.words} · ${b.title}`)) } : {});
 function flightBox({ s, fly: f, asked, place, far }: FormTold): FormBox {
-  const view = f.lists.view, rows = rowsOf(f), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
+  const chips = f.chips ?? [], lead = chips.find(([id]) => id === f.eventFilter), leads = (r: FlightRow) => !!lead && matchesFilter(f.badgesOf(r), lead[0]);
+  const view = f.lists.view, rows = firstMatching(rowsOf(f), f.badgesOf, lead?.[0] ?? null), some = !!rows[0] && leads(rows[0]), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
   const days = new Set(rows.map((r) => r.today)).size > 1, at = { from: f.leaves };
-  const group = (r: FlightRow) => (asked && rows.some((x) => x.to === asked) ? (r.to === asked ? `To ${asked}` : 'Your other flights') : !days ? undefined : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
+  const group = (r: FlightRow) => (asked && rows.some((x) => x.to === asked) ? (r.to === asked ? `To ${asked}` : 'Your other flights') : lead ? (!some ? 'None fits, so all flights' : leads(r) ? lead[1] : 'Your other flights') : !days ? undefined : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
   const options = first.map((r): FormOption => {
     const from = r.from ?? at.from, nm = from ? far(from, r.to) : null, to = place(r.to);
     return {
       id: flightKey(r), text: r.callsign ?? 'No callsign', group: group(r), find: to.find,
       second: list(from ? `${from} to ${r.to}` : `to ${r.to}`, to.town, r.operator !== null && r.operator !== f.identity?.name && rowAirline(r, f.identity), r.types.join(' '), r.today === false && r.days),
-      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`, ...f.badgesOf(r).map((b) => b.words)),
+      note: list(r.departs ? `${r.departs}Z` : 'any time', nm !== null && `${formatNumber(nm)} nm`, r.duration && `${r.duration} h`), ...marksOf(f.badgesOf(r)),
     };
   });
   const again = { press: 'fly.lists.read', name: 'Read the flights again', text: [endedOf(f) ?? f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: f.waits.flights ? undefined : 'Read again' }, reading = f.at === 'reading', said = f.waits.flights ?? stateOf(f.at);
+  const ways = [...chips.map(([id, text]) => ({ id, text, on: id === lead?.[0], press: 'fly.events.first' })), ...(f.eventAirport ? [{ id: 'airport', text: `Only ${f.eventAirport}`, name: `To and from ${f.eventAirport}. Show all`, on: true, press: 'fly.lists.all' }] : [])];
   return {
-    id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
+    ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     explain: list(`The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}`)! + (view?.cut ? '. The list is longer than wayPoint keeps.' : '.'),
     empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again,
@@ -275,13 +283,14 @@ function toBox({ s, fly: f, place, far }: FormTold): FormBox {
   const free = f.kind === 'free', base = { id: 'to', label: free ? 'To, may stay empty' : 'To', press: 'fly.pick.to', wire: 'pre.to', placeholder: free ? 'Anywhere' : 'Choose' } as const, value = f.to ? { id: f.to, text: f.to } : undefined;
   if (f.plan) return { ...base, value, options: [], disabled: true };
   const flown = live.offerFlown(s) ?? [], here = flown.filter((r) => r.from === f.from), other = flown.filter((r) => r.from !== f.from), groups = here.length > 0 && other.length > 0;
+  const marks = (r: FlownRoute) => marksOf(rowBadges(r.from, r.to, live.now(s), f.events, f.online, f.served));
   const how = ({ from, to, blockMinutes }: FlownRoute) => { const d = far(from, to); return list(d !== null && `${formatNumber(d)} nm`, hoursWords(blockMinutes)); };
   return {
     ...base, value, search: 'Airport', airports: true, empty: 'Type the airport.', explain: tip(s, flown.length ? `Where you flew before, or any airport you type. ${hints.routes}` : 'Type the airport, by its code, name or city.'),
     options: [
       ...(free && f.to ? [{ id: '', text: 'Anywhere', second: 'no airport is set' }] : []),
-      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, flownSays(r)), note: how(r), find: place(r.to).find, group: groups ? `From ${f.from}` : undefined })),
-      ...other.map((r): FormOption => ({ id: `${r.from} ${r.to}`, text: `${r.from} to ${r.to}`, second: list(place(r.to).line, flownSays(r)), note: how(r), find: `${place(r.from).find} ${place(r.to).find}`, group: groups ? 'From other airports' : undefined })),
+      ...here.map((r): FormOption => ({ id: r.to, text: r.to, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: place(r.to).find, group: groups ? `From ${f.from}` : undefined })),
+      ...other.map((r): FormOption => ({ id: `${r.from} ${r.to}`, text: `${r.from} to ${r.to}`, second: list(place(r.to).line, flownSays(r)), note: how(r), ...marks(r), find: `${place(r.from).find} ${place(r.to).find}`, group: groups ? 'From other airports' : undefined })),
     ],
   };
 }
@@ -362,16 +371,11 @@ function linesOf({ s, fly: f }: FormTold, said: boolean): FormLine[] {
   return lines;
 }
 
-/** The event's own page. Only an address of the web leads out. */
-const siteOf = ({ link, page, words: said }: ReturnType<typeof passLines>[number]): FormLink[] => {
-  const href = linkOf(link);
-  return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
-};
 /** What an event or a controller means for the flight that is chosen, in today's words. */
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
   return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
-    key: `event-${i}`, wire: 'pre.events', links: siteOf(l), text: (l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words).replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?– ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`),
+    key: `event-${i}`, wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
   }));
 }
 

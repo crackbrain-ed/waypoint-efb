@@ -1,7 +1,4 @@
-/* Line: The whole flight as one line, from Book to On blocks.
-   Use it once on the Fly page. Not as a progress bar for something else.
-   States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known.
-   Where: Fly. */
+/* Line: The whole flight as one line, from Book to On blocks. */
 @layer wl-components {
   .wl-line__room { position: relative; width: 100%; height: 100%; }
   /* At the top: under the drawing it would make the page a pixel longer than the window. */

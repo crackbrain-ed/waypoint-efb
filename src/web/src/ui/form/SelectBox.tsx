@@ -16,6 +16,8 @@ export interface SelectOption extends Sign {
   second?: string;
   /** At the right: "in your sim". */
   note?: string;
+  /** What marks this row among the others, a line of its own each: an event that counts for it. */
+  marks?: readonly string[];
   /** Why it can't be taken, in place of the note. The row stays readable. */
   disabled?: string;
   /** Rows of one group stand together under its name. */
@@ -45,6 +47,8 @@ export interface SelectBoxProps extends Sign {
   };
   /** A field over the list. With `onSearch` the page finds the rows, and `failed` stands there when it could not. */
   search?: { hint: string; onSearch?: (text: string) => Promise<readonly SelectOption[]>; failed?: string; /** The id of its own press, where typing asks the core. */ press?: string };
+  /** Presses over the rows, each on or off: which rows come first. A pressed one is on, and pressed again it is off. */
+  first?: { label: string; ways: readonly { id: string; text: string; /** What a screen reader says in place of it. */ name?: string; on: boolean; press: string }[]; onPress: (id: string) => void };
   /** What is typed may be taken as it is. `check` gives the reason why not. Needs `search`. */
   free?: { check: (text: string) => string | null; onTake: (text: string) => void };
   /** It is the one thing missing. */
@@ -56,7 +60,7 @@ export interface SelectBoxProps extends Sign {
   /** Under the rows: when they were read, and the press that reads them again. */
   again?: { said?: string; text?: string; name: string; press: string; onAgain: () => void };
   /** The rows of the wiring: of the value, and of what stands beside a row. */
-  wire?: { value?: string; notes?: string };
+  wire?: { value?: string; notes?: string; marks?: string };
   press: string;
   onPick: (id: string) => void;
   disabled?: boolean;
@@ -72,12 +76,12 @@ const ASK = 150, COUNT = 700;
 const drawn = ({ icon, app, swatch }: Sign) => (swatch ? <span className="wl-select-box__swatch" style={swatch === 'none' ? undefined : { background: swatch }} aria-hidden="true" /> : app ? <AppIcon id={app} /> : icon ? <Icon name={icon} /> : null);
 const plain = (text: string) => text.trim().toLowerCase();
 const fits = (o: SelectOption, typed: string) => {
-  const all = plain([o.text, o.second, o.note, o.disabled, o.find].join(' '));
+  const all = plain([o.text, o.second, o.note, o.disabled, o.find, ...(o.marks ?? [])].join(' '));
   return typed.split(/\s+/).every((word) => all.includes(word));
 };
 
 function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButtonElement | null>; onClose: () => void }) {
-  const { value, search, free, words, options } = p, id = useId(), phone = usePhone() || p.place === 'sheet' || __TABLET__;
+  const { value, search, free, words, options, first: ways } = p, id = useId(), phone = usePhone() || p.place === 'sheet' || __TABLET__;
   const field = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null), asked = useRef(0), said = useRef({ text: '', at: 0 });
   const [text, setText] = useState(''), [wrong, setWrong] = useState<string | null>(null), [count, setCount] = useState('');
   const [found, setFound] = useState<{ of: string; rows: readonly SelectOption[] | null }>({ of: '', rows: options });
@@ -123,6 +127,8 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
     onClose();
     if (o.id !== value?.id) p.onPick(o.id);
   };
+  // The rows that come first are seen at once.
+  const lead = (id: string) => { ways?.onPress(id); if (list.current) list.current.scrollTop = 0; };
   const enter = () => {
     if (aim) return pick(aim);
     if (!free || !typed) return;
@@ -178,6 +184,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
         </span>
         {' '}
         {(o.disabled || o.note) && <span className="wl-select-box__note" data-v={p.wire?.notes}>{o.disabled ?? o.note}</span>}
+        {o.marks?.map((mark, i) => <span className="wl-select-box__mark" data-v={p.wire?.marks} key={i}>{i > 0 && ' '}{mark}</span>)}
         {signed && chosen && check}
       </button>
     );
@@ -199,6 +206,12 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
           </div>
         )}
         <span className="wl-select-box__error" id={`${id}wrong`} role="status">{wrong}</span>
+        {ways && ways.ways.length > 0 && (
+          <div className="wl-select-box__first" role="group" aria-label={ways.label}>
+            <span aria-hidden="true">{ways.label}</span>
+            {ways.ways.map((w) => <button type="button" className="wl-select-box__way" key={w.id} aria-pressed={w.on} aria-label={w.name} data-press={w.press} onClick={() => lead(w.id)}>{w.on && <Icon name="check" size={18} />}{w.text}</button>)}
+          </div>
+        )}
         {waits && <p className="wl-select-box__state" role="status"><WorkingRing icon="search" work />{words.reading}</p>}
         {!p.loading && say && <div className="wl-select-box__state"><span role="status">{say}</span>{p.failed && <Button kind="link" press={p.failed.press} onPress={p.failed.onAgain}>{p.failed.again}</Button>}</div>}
         {none && <p className="wl-select-box__state">{none}</p>}

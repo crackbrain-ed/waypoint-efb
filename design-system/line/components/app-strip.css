@@ -1,7 +1,4 @@
-/* AppStrip: The signs of the apps wayPoint starts, under the stop Start.
-   Use it before and after the apps start, at most six and then a figure. Not while they start; StepsUnder names them then. On a phone only when one failed.
-   States: not running, running, failed, not known, more than six.
-   Where: Fly. */
+/* AppStrip: The signs of the apps wayPoint starts, under the stop Start. */
 @layer wl-components {
   .wl-app-strip { display: flex; align-items: center; gap: var(--wl-space-2); }
   .wl-app-strip__app { position: relative; }

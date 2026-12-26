@@ -1,7 +1,4 @@
-/* Dialog: A question that must be answered before going on.
-   Use it before something that can't be undone. The answer that can't be undone is never the filled button. Not for news; that is a Toast or a Banner.
-   States: open, answer on its way, long and scrolling.
-   Where: Fly, Settings. */
+/* Dialog: A question that must be answered before going on. */
 @layer wl-components {
   .wl-dialog { position: fixed; inset: 0; z-index: var(--wl-layer-popover); width: var(--wl-size-dialog); max-width: calc(var(--wl-size-view-wide) - var(--wl-space-8)); height: fit-content; max-height: calc(var(--wl-size-view) - var(--wl-space-8)); margin: auto; padding: var(--wl-space-6) var(--wl-space-6) 0; overflow-y: auto; border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-raised); overscroll-behavior: contain; animation: wl-dialog-open var(--wl-motion-short) linear; }
   .wl-dialog__title { font: var(--wl-type-lead-strong); overflow-wrap: break-word; }

@@ -1,7 +1,4 @@
-/* Bars: Names with a bar and a figure, or columns over time.
-   Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
-   States: empty, part filled, full; a column marked, stacked, not recorded.
-   Where: Logbook. */
+/* Bars: Names with a bar and a figure, or columns over time. */
 @layer wl-components {
   .wl-bars__row { display: grid; grid-template-columns: var(--wl-size-bar-name) minmax(0, 1fr) var(--wl-size-bar-figure); align-items: center; gap: 0 var(--wl-space-5); min-height: var(--wl-size-hit); }
   .wl-bars__name { min-width: 0; overflow-wrap: break-word; }

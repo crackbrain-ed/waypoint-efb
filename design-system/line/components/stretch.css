@@ -1,7 +1,4 @@
-/* Stretch: A marked part of the line: turbulence, storms or time offline.
-   Use it where the warning begins and ends. Not for a warning without a place; that is the Sentence.
-   States: warning, offline.
-   Where: Fly. */
+/* Stretch: A marked part of the line: turbulence, storms or time offline. */
 @layer wl-components {
   .wl-stretch__path { fill: none; stroke: var(--wl-color-caution); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
   .wl-stretch__word { fill: var(--wl-color-caution); text-anchor: middle; }

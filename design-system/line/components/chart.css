@@ -1,7 +1,4 @@
-/* Chart: The space, name and axis words of every chart.
-   Use it around each chart. Not for one figure; that is a Value.
-   States: drawn, empty with a reason.
-   Where: Logbook. */
+/* Chart: The space, name and axis words of every chart. */
 @layer wl-components {
   .wl-chart { display: block; width: 100%; height: var(--wl-size-chart); overflow: visible; touch-action: pan-y; }
   .wl-chart__place[role="slider"] { cursor: crosshair; touch-action: pan-y; }

@@ -1,7 +1,4 @@
-/* AwayMark: The point on the line where you must be back.
-   Use it while the pilot is away. Not for other times; those are LineNodes.
-   States: normal, under 3 minutes.
-   Where: Fly. */
+/* AwayMark: The point on the line where you must be back. */
 @layer wl-components {
   .wl-away-mark__line { stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); stroke-dasharray: 4 5; }
   .wl-away-mark__word { fill: var(--wl-color-text); text-anchor: middle; }
