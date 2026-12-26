@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { HistoryState, Insights, PluginCatalogue, Snapshot } from '../../state.ts';
-import { act, close, document, pageTools, source, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, pageTools, shownSection, source, window, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
@@ -365,6 +365,7 @@ test('risk 3: looking sends nothing, the presses use the four routes of today, a
   without.page.click(without.page.find('[data-press="hist.id"]'));
   await settle();
   assert.equal(without.page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Settings');
+  assert.equal(shownSection(without.page), 'Accounts');
   assert.deepEqual(without.sent, []);
   without.end();
 });

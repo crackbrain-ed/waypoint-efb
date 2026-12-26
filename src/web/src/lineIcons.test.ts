@@ -40,6 +40,7 @@ const sprite = page('line/icons.js');
 /** Every sign the design of the new pages names. A page that needs another one adds it here. */
 const SIGNS = {
   'the pages': ['flight', 'flows', 'logbook', 'settings'],
+  'the sections of Settings': ['palette', 'window', 'bell', 'user', 'plug', 'devices', 'logbook', 'waypoint'],
   'the services': ['ticket', 'route-plane', 'globe', 'power', 'headset', 'map', 'flight', 'cloud'],
   'the stages on the line': ['off-blocks', 'stage-taxi-out', 'takeoff', 'stage-climb', 'stage-cruise', 'stage-descent', 'landing', 'stage-taxi-in', 'stand', 'plane'],
   'the sentence': ['needs-you', 'hand', 'pin', 'mismatch', 'gauge', 'turbulence', 'plug', 'coffee', 'users', 'passengers', 'check', 'award'],

@@ -16,11 +16,16 @@ after(() => { window.close(); return close(); });
 const look = (showTips: boolean) => ({ panelOpacity: 100, showTips, reduceMotion: false });
 const lines = (page: Page) => page.all('[data-v="tips"]').map((e) => e.textContent);
 
-const pages: Record<'flows' | 'logbook' | 'settings', (more: Partial<Snapshot>) => Promise<{ page: Page; told: Snapshot; end: () => void }>> = {
+const pages: Record<'flows' | 'logbook', (more: Partial<Snapshot>) => Promise<{ page: Page; told: Snapshot; end: () => void }>> = {
   flows: async (more) => { const v = flowsViews.line(); Object.assign(v.snapshot, more); return { ...await openFlowsPage(v), told: v.snapshot }; },
   logbook: async (more) => { const v = logbookViews.flights(); v.told = { ...v.told, ...more }; return { ...await openLogbook(v), told: v.told }; },
-  settings: async (more) => { const { snapshot, view, catalogue } = settingsViews.top(); Object.assign(snapshot, more); return { ...await openSettings({ snapshot, holds: { view, catalogue, reads: [] } }), told: snapshot }; },
 };
+
+test('Settings has no such line: its list names what is in it', async () => {
+  const { snapshot, view, catalogue } = settingsViews.top(), { page, end } = await openSettings({ snapshot: { ...snapshot, look: look(true) }, holds: { view, catalogue, reads: [] } });
+  assert.deepEqual(lines(page), []);
+  end();
+});
 
 for (const [place, open] of Object.entries(pages) as [keyof typeof pages, typeof pages.flows][]) {
   test(`${place}: one line right after the page's name, once, and none with tips off`, async () => {

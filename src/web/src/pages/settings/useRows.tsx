@@ -1,7 +1,7 @@
 // What a group of rows does: which rows are open, where a press goes, and what is asked before a key is taken away.
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
-import { accountKey, airlineOf, asksUsage, hasAccount, secretKey } from '../../stage/accounts.ts';
+import { accountKey, airlineOf, asksUsage, secretKey } from '../../stage/accounts.ts';
 import { pluginKey, tickedWith, useOf } from '../../stage/plugins.ts';
 import type { Told } from '../../stage/settings.ts';
 import type { PluginRoute } from '../../state.ts';
@@ -9,7 +9,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { SettingRows, type SettingRowsProps } from '../../ui/form/SettingRows.tsx';
 import { Dialog } from '../../ui/overlay/Dialog.tsx';
 import { useOutside } from '../outside.tsx';
-import type { GroupProps } from './group.ts';
+import { sectionFor, type GroupProps } from './group.ts';
 
 
 type Args = Record<string, unknown>;
@@ -39,10 +39,10 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
   };
   // Someone is led here from another page: an account where the plugin has one, else its row in Plugins.
   useEffect(() => {
-    const plugin = opening?.plugin, at = plugin && rows?.find((p) => p.id === plugin);
+    const plugin = opening?.plugin;
     if (!plugin) looked.current = null;
     if (!ready || !plugin || looked.current === plugin) return;
-    if ((at && hasAccount(at) && !opening.switched ? 'accounts' : 'plugins') !== group) return;
+    if (sectionFor(opening, rows) !== group) return;
     looked.current = plugin;
     if (opening.refused) setRefused(plugin);
     show(plugin, opening.refused);

@@ -21,7 +21,7 @@ type Open = Awaited<ReturnType<typeof openLook>>;
 /** What went out last: the end of its route, and its fields. */
 const last = ({ sent }: Open) => [sent.at(-1)!.url.replace('/api/setup/', ''), Object.fromEntries(Object.entries(sent.at(-1)!.body ?? {}).filter(([key]) => key !== 'version'))];
 const on = (o: Open, key: string) => o.row(key).querySelector('[role="switch"]')!.getAttribute('aria-checked');
-const rows = ({ page }: Open) => page.all('.wl-page-settings > :first-child .wl-row__name').map((n) => n.textContent);
+const rows = ({ page }: Open) => page.all('.wl-sections__one:first-of-type .wl-sections__inner .wl-row__name').map((n) => n.textContent);
 const NAMES = ['Sky, by time of day', 'Dusk over the city', 'Above the clouds', 'Night approach', 'Stars at cruise', 'Golden coast', 'Chart lines', 'Winter dawn', 'Spring hills', 'Summer coast', 'Autumn hills'];
 
 test('with the sky the rows of a picture are away and the others stay, in their order', async () => {
@@ -362,7 +362,7 @@ test('while the settings\' file can\'t be read the rows say so and nothing can b
   const plugins = snapshot.plugins?.map((p) => ({ ...p, reason: 'The settings file could not be read.' }));
   assert.ok(plugins?.length);
   const o = await openLook({ snapshot: { ...snapshot, plugins } });
-  assert.deepEqual([...new Set(o.page.all('.wl-page-settings > :first-child [data-press]').map((e) => e.dataset.press))], ['set.theme']);
+  assert.deepEqual([...new Set(o.page.all('.wl-sections__one:first-of-type .wl-sections__inner [data-press]').map((e) => e.dataset.press))], ['set.theme']);
   assert.match(o.text('look-tips'), /Not read/);
   o.end();
 });

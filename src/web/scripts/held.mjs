@@ -151,9 +151,11 @@ export async function atSize(page, url, held, now, first) {
 }
 /** In the page. */
 function scroll(to) {
-  const main = document.querySelector('main');
+  let main = document.querySelector('main');
   if (to === 'foot') { main.scrollTop = main.scrollHeight; return; }
   const at = to.at ? document.querySelector(to.at) : [...document.querySelectorAll('h2, h3')].find((h) => h.textContent === to.heading);
+  // A section of Settings scrolls by itself.
+  main = at?.closest('.wl-sections__rows') ?? main;
   main.scrollTop += at.getBoundingClientRect().top - main.getBoundingClientRect().top - to.gap;
 }
 

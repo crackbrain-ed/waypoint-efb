@@ -53,6 +53,8 @@ export function check(): string[] {
   const wrong: string[] = [], ends = new Set<number>();
   for (const row of document.querySelectorAll('.wl-row')) {
     const box = row.getBoundingClientRect();
+    // In a section that is not shown.
+    if (!box.width) continue;
     for (const control of row.querySelectorAll('[role="switch"], [role="radiogroup"], input, .wl-button')) {
       const at = control.getBoundingClientRect(), label = document.getElementById(control.getAttribute('aria-labelledby') ?? '');
       if (!control.matches('.wl-button') && label?.textContent !== row.querySelector('.wl-row__name')!.textContent) wrong.push('a control without the name of its row');

@@ -135,10 +135,12 @@ async function standIn(as, path, width, height) {
 
 const drawn = `!!document.querySelector('.wl-nav-rail__place:enabled')`, locked = `!!document.querySelector('.wl-lock-card input')`, words = 'document.body.innerText';
 const stage = `document.querySelector('.wl-app-shell h1')?.textContent`;
-const field = `document.querySelector('input[data-press="acct.save"]')`, away = `document.querySelector('main h2')`;
+const field = `document.querySelector('input[data-press="acct.save"]')`, away = `document.querySelector('main section:not([hidden]) h2')`;
 /** Opens a field that takes text: the first account that has one, in Settings. */
 async function toField(one) {
   await one.tap(`[...document.querySelectorAll('.wl-nav-rail__place')].find((e) => e.textContent.trim() === 'Settings')`, 'Settings');
+  await one.until(`!!document.querySelector('.wl-sections__entry[value="accounts"]')`, 'the list of Settings');
+  await one.tap(`document.querySelector('.wl-sections__entry[value="accounts"]')`, 'Accounts');
   const rows = `document.querySelectorAll('[data-press="acct.open"]')`;
   await one.until(`${rows}.length > 0`, 'the accounts');
   for (let i = 0; !await one.inside(`!!${field}`); i++) { await one.tap(`${rows}[${i}]`, 'an account with a field'); await sleep(300); }

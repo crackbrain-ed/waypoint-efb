@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { createContext, useContext, useId, type ReactNode } from 'react';
 import { RowName } from './rowName.ts';
 
 export interface RowProps {
@@ -30,11 +30,14 @@ export interface RowProps {
   wide?: boolean;
 }
 
+/** The rows stand beside a list of sections: they are narrow already on an upright tablet. */
+export const BesideList = createContext(false);
+
 /** A label and one control, in a list. */
 export function Row({ label, children, note, consequence, says, sign, detail, state, tone, leads, version, at, under, wire, wide = false }: RowProps) {
   const own = useId(), id = at ?? own, notes = [[note, 'note'], [consequence, 'consequence'], [says, 'says']].filter(([text]) => text).map(([, end]) => id + end).join(' ');
   return (
-    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack'].filter(Boolean).join(' ')} data-v={wire}>
+    <li className={['wl-row', sign && 'wl-row--sign', wide && 'wl-row--stack', useContext(BesideList) && 'wl-row--narrow'].filter(Boolean).join(' ')} data-v={wire}>
       {sign}
       <span className="wl-row__text">
         <span className="wl-row__name" id={id} tabIndex={at ? -1 : undefined}>{label}</span>
