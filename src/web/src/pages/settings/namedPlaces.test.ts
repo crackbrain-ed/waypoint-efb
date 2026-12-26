@@ -19,6 +19,7 @@ const NAMED = /\b(Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][
 const about: [RegExp, string, string][] = [
   [/^wayPoint can't read what _ sent\. Check your _ ID/, 'Accounts', "the network's ID"], [/^Save your _ ID/, 'Accounts', "the network's ID"],
   [/^Add a _ key/, 'Accounts', 'the key'], [/^Finish setup for this scenario/, 'Accounts', 'every account'], [/^Add it in/, 'Accounts', 'every account'],
+  [/^Switch it on in/, 'Plugins', 'the switch of a plugin'],
   [/^Fly for several airlines\?/, 'Accounts', 'the airlines'], [/^--bind _ is refused/, 'Phone and tablet', 'the phone'],
   [/^Your _ ID is saved, but the imported history couldn't be removed/, 'Flights', 'the history'],
   [/^wayPoint's plugin isn't in _/, 'Flows', "the client's plugin"], [/^see Flows$/, 'Flows', 'the start of the apps'],
@@ -36,7 +37,9 @@ test('no sentence of the core names a place that does not hold the field it is a
   const view = { ...loadSetup('vamsys-done'), realWorld: { hasKey: true, last4: '9876', ceiling: 2000, left: 1500, last30Days: 500 } } as ReturnType<typeof loadSetup>;
   const snapshot = load('start-signed-out');
   snapshot.lists = { version: 'v1', at: 'read', airline: { name: 'Example Air', list: [{ id: '1', name: 'Example Air', prefix: 'XEA', current: true }, { id: '2', name: 'Example Wings', prefix: 'XWN', current: false }], switch: { at: 'idle' } } } as unknown as typeof snapshot.lists;
-  const settings = await openSettings({ snapshot, holds: core(view, undefined, snapshot) });
+  const holds = core(view, undefined, snapshot), [one] = holds.catalogue.plugins;
+  Object.assign(one, { use: { route: `/api/plugins/${one.id}/settings`, field: 'value', with: { key: 'use', version: 'v1' } } });
+  const settings = await openSettings({ snapshot, holds });
   await allOpen(settings.page);
   const under = (title: string) => { const h = settings.page.all('.wl-page-settings h2').find((e) => e.textContent === title); assert.ok(h, title); return h.closest('section, .wl-row-group') ?? h.parentElement!; };
   const accounts = under('Accounts'), plugins = under('Plugins');
@@ -44,6 +47,7 @@ test('no sentence of the core names a place that does not hold the field it is a
     assert.ok(accounts.querySelector(selector), `${what} stands in Accounts`);
     assert.equal(plugins.querySelectorAll(selector).length, 0, `${what} does not stand in Plugins`);
   }
+  assert.ok(plugins.querySelector('[data-press="plg.use.plugin"]'), 'the switch of a plugin');
   assert.ok(under('Phone and tablet').querySelector('[data-press^="set.phone"]'), 'the phone');
   settings.end();
 
