@@ -215,7 +215,7 @@ const merged = (differs: StageStep, ask: StageStep): StageStep => {
 };
 /** The difference without the presses that stand with the ask, and without the sentence of one that is gone: there it has another name. */
 const without = (differs: StageStep, taken: readonly (AskPress | null)[]): StageStep => {
-  const { sentence, ways } = differs, gone = ways.filter((w) => has(taken, w)), second = sentence?.second?.split(/(?<=\.) /).filter((t) => !gone.some((w) => t.startsWith(`${w.label} `))).join(' ');
+  const { sentence, ways } = differs, gone = ways.filter((w) => has(taken, w)), second = sentence?.second?.replace(/\. /g, '.\n').split('\n').filter((t) => !gone.some((w) => t.startsWith(`${w.label} `))).join(' ');
   return { ...differs, ways: ways.filter((w) => !gone.includes(w)), sentence: sentence && { ...sentence, second: second || undefined } };
 };
 /** Why an app didn't start stands under it only where the sentence doesn't say it. */
@@ -237,8 +237,8 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.
   // The ask that wants the same as the difference: to load the aircraft there, or to open the plan that the difference opens too. It is said and pressed once.
-  // An ask that has more to say, of a read that failed, a plan that isn't there or how its window stands, keeps its sentence and its own words on the button.
-  const ask = item?.ask, bare = !!ask && !ask.window && !ask.activity && !ask.stalled && live.planReadAt(s) !== 'failed';
+  // An ask that has more to say, of a read that failed, a plan that isn't there, a booking that may be made or how its window stands, keeps its sentence and its own words on the button.
+  const ask = item?.ask, bare = !!ask && !ask.window && !ask.activity && !ask.stalled && !ask.mayBeBooked && live.planReadAt(s) !== 'failed';
   const wants = differs && asked && (ask?.id === 'loadAtOrigin' ? differs.stop === 'start' : bare && asked.look === 'turn' && !!asked.filled && has(differs.ways, asked.filled)), one = wants ? merged(differs, asked) : null;
   // Else each has its own presses, and one that both have stands with the ask.
   const apart = differs && asked ? without(differs, [asked.filled, asked.quiet, ...asked.ways]) : differs;

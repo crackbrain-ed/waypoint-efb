@@ -177,6 +177,11 @@ test('a plan that differs is joined with the ask that opens it too, and with non
   assert.match(out[1].said, /^You are not signed in to vAMSYS\. Press Sign in to vAMSYS:/);
   assert.ok(out[1].presses.includes('Sign in to vAMSYS') && !out.flatMap((q) => q.presses).includes('Open vAMSYS'));
   assert.match(seen('bookDiffersSignedOut', (ask) => Object.assign(ask, { open: 'Do the security check', line: 'vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', activity: { ...ask.activity!, at: 'robotCheck' } }))[1].said, /security check/);
+  // After a restart no window stands, and that the pilot said it is booked is still told.
+  const said = seen('bookDiffers', (ask) => Object.assign(ask, { mayBeBooked: true, title: 'Check your booking in vAMSYS', open: 'Look at vAMSYS', line: "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking." }));
+  assert.equal(said.length, 2);
+  assert.match(said[1].said, /You pressed I've booked it\. Press Look at vAMSYS: /);
+  assert.ok(said[1].presses.includes('Look at vAMSYS') && !said.flatMap((q) => q.presses).includes('Open vAMSYS'));
   assert.equal(seen('planDiffers', (ask) => Object.assign(ask, { stalled: true, title: "The new plan isn't there yet" })).length, 2, 'a plan that is not there says so');
   // Beside the press that books, what both have stands with the ask only, and the way to the site stays with the difference.
   const [differs, books] = seen('bookDiffers');
