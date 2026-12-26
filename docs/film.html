@@ -58,7 +58,7 @@ button svg{display:block;width:20px;height:20px;fill:currentColor;margin:auto}
 <div id="poster">
 <h1>Too many hats</h1>
 <p>A short film about flying at home, and about wayPoint.</p>
-<button class="big" id="go"><svg viewBox="0 0 20 20" style="margin:0"><path d="M4 2l14 8-14 8z"/></svg>Play</button>
+<button class="big" id="go" hidden><svg viewBox="0 0 20 20" style="margin:0"><path d="M4 2l14 8-14 8z"/></svg>Play</button>
 </div>
 <div id="end" hidden>
 <svg id="mark" viewBox="0 0 256 256" aria-hidden="true"><path fill="#0a4f8f" d="M128 8V128H8z"/><path fill="#1f7bcb" d="M128 8L248 128H128z"/><path fill="#0b66b8" d="M8 128H128V248z"/><path fill="#06121c" d="M248 128H128V248z"/><circle cx="128" cy="128" r="30" fill="#8ccbff"/></svg>
@@ -446,7 +446,7 @@ function tick(now){raf=0;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
  if(playing){T+=dt;idle+=dt;if(T>=END){finish()}else sound()}
  film.classList.toggle('quiet',playing&&idle>2.6);paint();
  if(playing||mode==='poster'&&!calm.matches)kick();else last=0}
-$('go').onclick=()=>{byHand=false;T=0;play(true);$('play').focus({preventScroll:true})};$('again').onclick=()=>{T=0;mode='film';play(true)};
+$('go').hidden=false;$('go').onclick=()=>{byHand=false;T=0;play(true);$('play').focus({preventScroll:true})};$('again').onclick=()=>{T=0;mode='film';play(true)};
 $('play').onclick=()=>{byHand=playing;play(!playing)};$('prev').onclick=()=>hop(-1);
 $('next').onclick=()=>hop(1);
 $('snd').onclick=()=>{muted=!muted;if(!muted&&playing)wake();else fresh();ui()};

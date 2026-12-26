@@ -22,7 +22,8 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 
 ## What you get
 
-- **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join. They close after MSFS closes, unless you press **Keep them open**.
+- **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join, and you set when it starts and whether it closes after the flight. wayPoint asks them to close after MSFS closes, unless you press **Keep them open**.
+- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. Both are on at first; switch them off in **Flows**.
 - **Shows the ATC ahead.** Who is likely online where you are and next on your route, with the frequency.
 - **Warns about weather.** Storms and turbulence on your route, and the forecast for your destination.
 - **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
@@ -31,6 +32,8 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 - **Runs on your phone too.** And on a tablet, or in the sim's own tablet.
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
+
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray.
 
 ### Every feature
 
@@ -99,13 +102,13 @@ What it leaves alone: nothing is booked, planned or filed before you press Dispa
 
 No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
-Tried with the example flight, but not for real yet:
+Not tried for real yet:
 
-- **vPilot and VATSIM:** **Step away**, which leaves and joins VATSIM in the air, **Reconnect**, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
+- **vPilot and VATSIM:** most of all **Step away**, which leaves and joins VATSIM in the air, then **Reconnect**, whether a controller's message reaches wayPoint, the ATC ahead, the callsign check, and the fixes of 1.0.7. Keep an eye on vPilot itself.
 - **vAMSYS:** the jumpseat, the events, and switching between several real airlines.
 - **Pegasus:** its beta page, the fixes since 1.0.7, and the question about an unsent report after a restart.
-- **The flight page:** the briefs with the forecast and the warnings, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile.
-- **Your PC:** closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
+- **The flight page:** the new page itself, the briefs with the forecast and the warnings, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefs, the weather and the approach view were tried with the example flight.
+- **Your PC:** keeping the PC awake, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
 - **The sim's tablet:** a trial version of the app and of the toolbar's panel worked in MSFS 2024. The version in the release was tried only outside the sim.
 
 ## Requirements

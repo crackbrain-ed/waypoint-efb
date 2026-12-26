@@ -42,7 +42,7 @@ function wrongLinks(html) {
 const WORDS = [
   'New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk.',
   '<strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. Choosing vAMSYS on Fly already reads your airport, your airline\'s flights and its events there. To book yourself, switch off "Book for me in vAMSYS" in Flows.',
-  '<strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint\'s own presses there, nor a run with its windows hidden. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight, and the app in the sim\'s tablet only outside the sim. Keep an eye on vPilot itself.',
+  '<strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint\'s own presses there, nor a run with its windows hidden. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight, and the app in the sim\'s tablet was tried only outside the sim. Keep an eye on vPilot itself.',
   '<strong>What it leaves alone.</strong> Nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft. No accounts, no telemetry.',
   'Windows may show “Windows protected your PC” the first time, because the download is not code-signed yet. Choose More info, then Run anyway.',
 ];
