@@ -11,8 +11,8 @@ internal static class BarColours
 {
     public sealed record Set(Color Back, Color Text, Color Hover, Color Line);
 
-    public static Set Dark { get; } = new(Rgb(0x0A0B0D), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
-    public static Set Light { get; } = new(Rgb(0xE8EAEE), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
+    public static Set Dark { get; } = new(Rgb(0x0B0D10), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
+    public static Set Light { get; } = new(Rgb(0xF3F5F8), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
 
     private static Color Rgb(int value) => Color.FromArgb(unchecked((int)0xFF000000) | value);
 }

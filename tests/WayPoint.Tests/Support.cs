@@ -407,7 +407,8 @@ internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> sta
             // A flight that ends closed waits for ever.
             if (due == TimeSpan.MaxValue) return;
             if (clock._stands.TryPeek(out var stand) && due > stand) clock._waiting.Add(this);
-            else _timer = clock.Real.CreateTimer(callback, state, due > clock.Passed ? due - clock.Passed : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+            // Read once: a second reading may be past the wait's end, and a wait of less than nothing is refused or never ends.
+            else _timer = clock.Real.CreateTimer(callback, state, due - clock.Passed is var left && left > TimeSpan.Zero ? left : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
         }
 
         public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();

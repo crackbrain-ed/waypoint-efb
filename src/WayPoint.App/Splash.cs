@@ -34,14 +34,13 @@ internal sealed class Splash : ISplash, IDisposable
     /// <summary>A window that is there for less reads as a fault of the screen.</summary>
     public static readonly TimeSpan Shortest = TimeSpan.FromMilliseconds(700);
     public static readonly TimeSpan Longest = TimeSpan.FromSeconds(6);
-    private const int Close = 0x0010;
 
     private readonly Action<string> _log;
     private readonly Look _look;
     private readonly long _began = Stopwatch.GetTimestamp();
     private readonly object _gate = new();
     private long _painted;
-    private IntPtr _window;
+    private Window? _window;
     private volatile bool _over;
 
     /// <summary>What the splash needs to know, asked on its own thread.</summary>
@@ -94,16 +93,18 @@ internal sealed class Splash : ISplash, IDisposable
 
     public void End()
     {
-        IntPtr window;
+        Window? window;
         lock (_gate)
         {
             if (_over) return;
             _over = true;
             window = _window;
             // Off the screen without its thread's help, which may be busy.
-            if (window != IntPtr.Zero) UnseenWindows.Cloak(window, true);
+            if (window is not null) UnseenWindows.Cloak(window.Place, true);
         }
-        if (window != IntPtr.Zero) PostMessage(window, Close, IntPtr.Zero, IntPtr.Zero);
+        // Its thread closes it when it comes to it; nobody waits for that.
+        try { window?.BeginInvoke(window.Close); }
+        catch (InvalidOperationException) { } // Closed already.
     }
 
     public void Dispose() => End();
@@ -126,7 +127,7 @@ internal sealed class Splash : ISplash, IDisposable
                 // Too late: from its longest time on wayPoint's window is shown, and nothing comes over it.
                 if (_over || Since >= Longest) return;
                 Volatile.Write(ref _painted, Stopwatch.GetTimestamp());
-                _window = form.Handle;
+                (form.Place, _window) = (form.Handle, form);
                 UnseenWindows.Cloak(form.Handle, false);
             }
             form.Begin();
@@ -209,6 +210,9 @@ internal sealed class Splash : ISplash, IDisposable
         private readonly bool _still;
         private readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
         private SplashDrawing.Colours _colours;
+
+        /// <summary>Its handle, for any thread.</summary>
+        public IntPtr Place;
 
         public Window(Splash splash, Seen seen, SplashFont font)
         {
@@ -304,7 +308,6 @@ internal sealed class Splash : ISplash, IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct Edges { public int Left, Top, Right, Bottom; }
 
-    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr window, int message, IntPtr wide, IntPtr @long);
     [DllImport("user32.dll")] private static extern bool ValidateRect(IntPtr window, IntPtr area);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();

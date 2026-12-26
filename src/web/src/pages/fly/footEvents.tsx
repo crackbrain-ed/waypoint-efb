@@ -21,14 +21,14 @@ export function eventLines(view: EventsView | null, flight: EventsFlight | null,
   return { from: line('from'), to: line('to') };
 }
 
-/** During the flight, until it has landed. It asks only for what the core holds. `little`: there is room only for what is against this flight. */
-export function useFootEvents(told: Told, stage: ScreenStage, actions: Actions, little = false): { foot: Lines | undefined; notes: ReactNode[] } {
+/** During the flight, until it has landed. It asks only for what the core holds. `lost`: the tablet's press goes to a core that does not answer, so it can't be pressed. `little`: there is room only for what is against this flight. */
+export function useFootEvents(told: Told, lost: boolean, stage: ScreenStage, actions: Actions, little = false): { foot: Lines | undefined; notes: ReactNode[] } {
   const start = useContext(StartContext), flight = flightNow(told, stage), names = useTools(), { view } = useEvents(start?.reads.events, !!flight && !flight.landed), airline = airlineName(told);
   // What is drawn stays the same until an event comes or goes.
   const key = JSON.stringify([footEvents(view, flight, airline), flight?.from, flight?.to]), open = start?.events?.open;
   const outside = useOutside(actions), notes = eventNotes(told, view, stage, usePhone()).filter((n) => !little || n.against);
   return {
     foot: useMemo(() => (open && view && flight ? eventLines(view, flight, airline, (airport) => open(null, airport)) : undefined), [key, names, !!open]),
-    notes: notes.map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <LineLink key={l.text} link={l} beside onPress={() => void outside('evt.site', { page: l.args!.page! })} />)}</>),
+    notes: notes.map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <LineLink key={l.text} link={__TABLET__ && lost ? { ...l, disabled: true } : l} beside onPress={() => void outside('evt.site', { page: l.args!.page! })} />)}</>),
   };
 }

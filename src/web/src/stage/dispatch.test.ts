@@ -1,5 +1,6 @@
 // Dispatch on the line: every ask has its place and its press, a failed step never looks like one at work, and nothing is done before the core says so.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, test } from 'node:test';
 import { onStandAsks } from '../asks.ts';
 import { ASK } from '../oldNames.ts';
@@ -216,4 +217,13 @@ test('E7.19: an ask that is brought forward stays until something needs the pilo
   assert.equal(frontNow(ASK.refresh, was, marksOf(books)), null);
   assert.equal(frontNow('makePlan', was, marksOf(books)), 'makePlan');
   assert.equal(frontNow(ASK.refresh, was, { ...was, flight: 'another' }), null);
+});
+
+test('a way of flying the page does not know: the stop of the step that is asked stands on the line with those it has', () => {
+  const marked = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8')) as { state90: Snapshot }, d = now(marked.state90);
+  assert.deepEqual(d.line.nodes.slice(0, 2).map((n) => [n.id, n.state]), [['start', 'done'], ['connect', 'turn']]);
+  assert.ok(d.stops.connect.rows.length > 0);
+  // One it knows is as it was.
+  marked.state90.flight!.start!.scenario = 'vamsysVatsim';
+  assert.deepEqual(now(marked.state90).line.nodes.slice(0, 5).map((n) => n.id), ['book', 'plan', 'file', 'start', 'connect']);
 });

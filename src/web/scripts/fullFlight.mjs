@@ -47,7 +47,7 @@ const WATCH = `(() => {
   const look = () => {
     const all = (selector, say) => [...document.querySelectorAll(selector)].map(say), words = (e, selector) => e.querySelector(selector)?.textContent;
     const now = {
-      act: document.querySelector('.wl-root')?.dataset.act ?? null, says: document.querySelector('.wl-sentence__words')?.textContent ?? null,
+      act: document.querySelector('#root .wl-root')?.dataset.act ?? null, says: document.querySelector('.wl-sentence__words')?.textContent ?? null,
       steps: all('.wl-steps-under__step', (e) => [words(e, '.wl-steps-under__cut'), e.dataset.state]), stops: all('.wl-line-node', (e) => [words(e, '.wl-line-node__word'), e.dataset.state]),
       away: !!document.querySelector('.wl-away-mark'), banner: document.querySelector('.wl-banner [role="status"]')?.textContent ?? null,
     };
@@ -154,7 +154,7 @@ try {
   };
   const until = async (what, expression, seconds) => {
     for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(300)) { await look(); if (await page.evaluate(`!!(${expression})`)) return; }
-    throw new Error(`${what}: not there after ${seconds} s. The page says: ${(await page.evaluate("document.querySelector('.wl-root')?.innerText") ?? 'nothing').replace(/\s+/g, ' ').slice(0, 400)}`);
+    throw new Error(`${what}: not there after ${seconds} s. The page says: ${(await page.evaluate("document.querySelector('#root .wl-root')?.innerText") ?? 'nothing').replace(/\s+/g, ' ').slice(0, 400)}`);
   };
   const press = async (what, selector, seconds, text) => { await until(what, found(selector, text), seconds); await page.evaluate(`${found(selector, text)}.click()`); };
   const picture = async (name) => { if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot()); };
@@ -169,7 +169,7 @@ try {
   await press('Dispatch', by('fly.dispatch'), 10);
   await until('the booking at work', `document.querySelector('.wl-root[data-act="act.book"] .wl-steps-under__step[data-state="work"]')`, 10);
   await picture('2-booking');
-  await until('ready to push back', `document.querySelector('.wl-root:not([data-act])') && ${found('.wl-sentence', 'Push back')}`, 200);
+  await until('ready to push back', `document.querySelector('#root .wl-root:not([data-act])') && ${found('.wl-sentence', 'Push back')}`, 200);
   await picture('3-ready');
   await press('Leave in cruise', by('away.leave'), 260);
   await picture('4-leave');
@@ -199,7 +199,11 @@ try {
     'no steps': { seen: without(() => ({ steps: [] })) }, 'no done marks': { seen: without((x) => ({ away: false, stops: x.stops.map(([w]) => [w, 'ahead']), steps: x.steps.map(([w, s]) => [w, s === 'done' ? 'work' : s]) })) },
     'the sky of the PC clock': { samples: samples.map((s) => ({ ...s, sim: s.now })) }, 'a sun an hour late that goes down as it should': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim - 3600_000 })) }, 'a sun an hour early': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim + 3600_000 })) }, 'a sky that stands still': { samples: samples.map((s) => ({ ...s, sky: s.sky && samples.find((x) => x.sky).sky })) },
   };
-  for (const [name, change] of Object.entries(planted)) if (faultsOf({ ...run, ...change }).length <= wrong.length) wrong.push(`the check did not see the planted fault: ${name}`);
+  for (const [name, change] of Object.entries(planted)) {
+    const found = faultsOf({ ...run, ...change }).filter((w) => !wrong.includes(w));
+    // An hour beside the sun is found by the middle of the sky itself, whatever else sees it too.
+    if (!(/^a sun an hour/.test(name) ? found.some((w) => /the sky in the middle/.test(w)) : found.length)) wrong.push(`the check did not see the planted fault: ${name}`);
+  }
   for (const w of new Set(wrong)) console.log(`  ${w}`);
   console.log(`${Object.keys(ACTIONS).length} actions, ${STOPS.length} stops, ${samples.filter((s) => s.sky).length} looks at the sky, ${Object.keys(planted).length} planted faults: ${wrong.length ? `${wrong.length} wrong` : 'all right'}`);
   if (wrong.length) process.exitCode = 1;

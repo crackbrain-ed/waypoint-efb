@@ -122,8 +122,10 @@ export const readAgain = (s: Snapshot, page: Page): Partial<StageList> => {
 };
 
 export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepOf(s, page)): Before | null {
-  const all = stepsOf(s), [first] = all;
-  if (!first) return null;
+  const told = stepsOf(s);
+  if (!told.length) return null;
+  // A way of flying the page does not know has fewer stops than its flight asks about: the stop of the step that is there stands with them.
+  const now = step?.stop, all = now && !told.some((x) => x.stop === now) ? [...told, { stop: now, state: 'waiting' as const }].sort((a, b) => stopAt[a.stop] - stopAt[b.stop]) : told, [first] = all;
   const nodes = all.map(({ stop: id, state }): LineNode => {
     const now = stateOf(s, id, state, step), off = now !== 'done' && now !== 'skipped' && !!pluginOff(s, id);
     return { id, at: stopAt[id], ...drawn[id], note: noteOf(s, id, now, step), time: null, state: now, above: false, ...(off && { yours: true }) };

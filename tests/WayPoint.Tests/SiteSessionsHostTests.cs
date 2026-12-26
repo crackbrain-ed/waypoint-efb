@@ -38,7 +38,8 @@ public sealed class SiteSessionsHostTests
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new QuietSource(), pages: pages);
         await VatsimRouteTests.SetUp(host);
-        Assert.Equal("switch-off", (await host.Post("/api/sessions/vatsim/sign-in", new { })).Item2.Code());
+        var off = (await host.Post("/api/sessions/vatsim/sign-in", new { })).Item2;
+        Assert.Equal(("filing-off", "Switch filing on in Flows first."), (off.Code(), off.GetProperty("error").GetProperty("message").GetString()));
         // With the whole plugin off the route refuses it, and so does the worker, where the switch was just turned: with the place that has it.
         Task Use(bool on) => Plugins.PluginSwitchHostTests.Use(host, "vatsim", on);
         await Use(false);

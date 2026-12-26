@@ -69,9 +69,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         foreach (var process in _started)
         {
             // Only what this test started.
-            if (!process.HasExited) process.Kill();
-            process.WaitForExit(5000);
-            process.Dispose();
+            OwnTestWindow.End(process);
         }
     }
 
@@ -202,7 +200,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             Assert.Equal((WindowReach.Open, c.View, c.LoggedOut, c.Steps, c.Cancels, c.Unnamed, 0),
                 (look.Reach, look.View, look.NotLoggedIn, look.StepButtons, look.Cancels, look.UnnamedButtons, look.OtherButtons));
             _started[^1].Kill();
-            _started[^1].WaitForExit(5000);
+            Assert.True(_started[^1].WaitForExit(90_000));
         }
     }
 
