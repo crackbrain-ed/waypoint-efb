@@ -34,9 +34,9 @@ try {
   const all = (await page.evaluate('window.gallery.scenes')).filter((s) => !/^[A-Z]\w*$/.test(s.name)), missing = (only ?? []).filter((n) => !all.some((s) => s.name === n));
   if (missing.length) throw new Error(`no such page: ${missing.join(', ')}. There are ${all.map((s) => s.name).join(', ')}`);
   // Planted, one fault of each kind that a press or the first screen can have: what is not found makes the run fail.
-  for (const [css, says] of [['.wl-app-shell__side .wl-button { height: 20px; min-height: 0; padding-block: 0; }', /^the press "Dispatch" is .* by 20 px/], ['.wl-app-shell__line { transform: translateY(900px); }', /^the line is off the first screen/], ['.wl-app-shell__side { transform: translateY(900px); }', /^the main button is off the first screen/]]) for (const [width, height] of [[1024, 768], [390, 844]]) {
+  for (const [css, says, scene = 'before', view = 'ready'] of [['.wl-app-shell__side .wl-button { height: 20px; min-height: 0; padding-block: 0; }', /^the press "Dispatch" is .* by 20 px/], ['.wl-app-shell__line { transform: translateY(900px); }', /^the line is off the first screen/], ['.wl-app-shell__side { transform: translateY(900px); }', /^the main button is off the first screen/], ['.wl-page-flows > * { transform: translateX(7px); }', / begins 7(\.\d+)? px off the edge of its column$/, 'flows', 'line']]) for (const [width, height] of [[1024, 768], [390, 844]]) {
     await page.size(width, height, width <= 700);
-    await openGallery(page, address, { scene: 'before', view: 'ready', theme: 'dark', still: '' }, errors);
+    await openGallery(page, address, { scene, view, theme: 'dark', still: '' }, errors);
     const found = await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} })); (${alignment})({ sign: 34, value: 134, gap: 8, space: [] })`);
     if (!found.some((f) => says.test(f))) wrong.set(`the planted fault is not found: ${css}`, [`${width}x${height}`]);
   }
