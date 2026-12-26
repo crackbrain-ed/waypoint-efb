@@ -10,7 +10,7 @@ export const banned = new RegExp([
   '8,400', '66,240', '1,742', '96 of 162', String.raw`\b1021\b`, '1234567',
 ].join('|'));
 
-// The words of the new pages (design-system/line/content-guide.md). A text comes as a source has it, "{}" where something is filled in.
+// The words of the pages (design-system/line/content-guide.md). A text comes as a source has it, "{}" where something is filled in.
 
 /** Short forms of flying and of the PC that are written in capitals. Everything else in capitals is only loud. */
 const SHORT = new Set(('STD QNH QFE IAS TAS ATC FL TL TA UTC METAR TAF ATIS SIGMET AIRMET NOTAM CAVOK RVR UNICOM CTAF SELCAL CPDLC ACARS VFR IFR ILS LOC RNAV RNP VOR NDB DME NAV GPS SID STAR '

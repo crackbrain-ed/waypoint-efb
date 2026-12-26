@@ -1,4 +1,4 @@
-// The one way from a control of the new pages to the core. press() finds the row of the map, asks where the page is, drops a press that
+// The one way from a control of the page to the core. press() finds the row of the map, asks where the page is, drops a press that
 // is made twice, sends it through answer.ts, gives the answer to the session and the core's refusal back as a sentence.
 import { CoreError, post } from '../answer.ts';
 import { NOT_NOW, WINDOW_ROUTES } from '../onThePc.ts';

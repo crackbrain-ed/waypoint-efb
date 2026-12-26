@@ -141,7 +141,11 @@ public sealed class SplashStartTests : IDisposable
         var (first, last, app) = (moments.First(m => m.Splash).At, moments.Last(m => m.Splash).At, moments.First(m => m.App).At);
         Assert.True(first < app);
         // The window comes, then the splash goes, at once and for good.
-        Assert.InRange(last - app, -60, 400);
+        Assert.True(last - app <= 400, $"the splash stood {last - app:0} ms beside the window");
+        // Between the two the screen is never empty. The watcher asks window after window, so one look may miss the change-over
+        // itself; two looks after each other with neither are a gap. Counted in looks: how long one takes is the PC's load.
+        var change = moments.Where(m => m.At >= first && m.At <= app).ToList();
+        Assert.DoesNotContain(change.Zip(change.Skip(1)), two => !two.First.Splash && !two.First.App && !two.Second.Splash && !two.Second.App);
         Assert.InRange(app - first, 650, 6_500);
         Assert.Contains(moments, m => m is { Splash: true, AppMade: true, App: false });
         // One entry in the taskbar and Alt+Tab at any time, the window's own.

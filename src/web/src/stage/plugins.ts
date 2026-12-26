@@ -2,7 +2,6 @@
 // core said last and nothing else.
 import { doesIt } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
-import { nameOf } from '../wire/names.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
 import { fields, hasAccount, missing } from './accounts.ts';
 import { NEEDS, NOT_READ, ON_THE_PC, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
@@ -23,12 +22,6 @@ const titles: Record<string, Pick<PluginGroup, 'title' | 'note'>> = {
 
 /** What the page reads the plugins again for: a sign-in, and a switch pressed elsewhere. The second changes the setup too. */
 export const watched = (s: Snapshot) => ({ sessions: JSON.stringify(live.sessions(s)), switches: JSON.stringify([live.pluginsOn(s), live.pluginReasons(s), live.pluginTicks(s)]) });
-
-/** What a flight of this kind needs and can't have now, in one sentence, and the plugin its press leads to. */
-export function needOf(s: Snapshot, scenario: string): { text: string; plugin: string } | null {
-  const plugin = live.needs(s)?.[scenario]?.[0];
-  return plugin === undefined ? null : { text: `This flight needs ${nameOf(plugin)}, which is off.`, plugin };
-}
 
 const to = (press: 'plg.toAccount' | 'plg.toPlugins' | 'plg.toFlows', plugin: string, text: string, name: string): RowPress => ({ press, args: { plugin }, text, name });
 

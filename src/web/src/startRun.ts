@@ -1,15 +1,9 @@
 // The words of the one run that starts a flight's programs: what it waits for, and what helps when it stands still. Pure.
 import type { Starting, StartingTool } from './state.ts';
-import { calledOf, roleOf, SIM, toolOf } from './tools.ts';
+import { calledOf } from './tools.ts';
 import { isAirline, isOnline } from './viewModel.ts';
 
 export const startName = (t: StartingTool) => t.name ?? calledOf(t.id);
-
-/** The chain's words under Start: the names, or the first two and how many more. */
-export function startNames(run: Starting | null | undefined): string {
-  const names = (run?.tools ?? []).map(startName);
-  return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
-}
 
 export const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
 
@@ -61,15 +55,6 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   if (run.sim === 'notReady') return { line: `MSFS was not ready in time. ${next} has not started.`, press: null };
   if (run.sim === 'closed') return { line: `MSFS closed. ${next} has not started.`, press: null };
   return null;
-}
-
-/** Those that didn't start, told in the step while nothing is asked: the rest may still start, and a changed file has its own notice. */
-export function notUpWords(run: Starting): string | null {
-  if (run.held) return null;
-  const notUp = run.tools.filter((t) => t.state === 'didntStart' && run.missing.includes(t.id));
-  const failed = notUp.filter((t) => t.why !== 'changed').map(startName);
-  return [failed.length ? `${failed.join(' and ')} didn't start.` : null,
-    ...notUp.filter((t) => t.why === 'changed').map((t) => `${startName(t)} changed. Answer its notice.`)].filter(Boolean).join(' ') || null;
 }
 
 /** Why a program didn't start, short enough for its row. */
@@ -128,13 +113,3 @@ export function alreadyWords(run: Starting): string | null {
   return n === 0 ? null : `${n} already ${n === 1 ? 'was' : 'were'}`;
 }
 
-/** What a waiting program waits for, on its tile. */
-export function waitWords(run: Starting, at: number): string {
-  const t = run.tools[at];
-  if (run.held) return 'Waiting';
-  if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed')) return 'Not started';
-  if (waitsForSim(run, t)) return 'After MSFS is ready';
-  const before = run.tools[at - 1]?.id;
-  if (t.id === SIM && before && roleOf(before) === 'weather') return `After ${toolOf(before).name}`;
-  return 'Waiting';
-}

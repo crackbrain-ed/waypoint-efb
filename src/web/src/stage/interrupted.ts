@@ -57,7 +57,7 @@ const unknownAutopilot: Record<ValueReason, (s: Snapshot) => string> = {
   simOff: (s) => `${reasonText(s, 'simOff')}.`, notDriven: () => 'Not seen on yet in this flight.', notReported: () => NO_AUTOPILOT, noNames: () => NO_AUTOPILOT,
 };
 
-/** What today's page has beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */
+/** What stands beside the last values: how long and how far it had flown, its track, and the autopilot. Up to the interruption, or to the last reading where wayPoint tracks again. */
 function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
   const up = live.takeOffAt(s), flown = live.flown(s), track = live.track(s), v = live.autopilot(s), until = i.landedAt ?? (i.recordingSince && live.simReadAt(s)) ?? i.lastSeen?.at ?? i.at;
   if (!up) return [];

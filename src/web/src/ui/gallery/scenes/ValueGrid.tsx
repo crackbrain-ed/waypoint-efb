@@ -63,6 +63,8 @@ const stages: Record<string, { grid: ReactNode; say: ReactNode; side?: ReactNode
 };
 
 export const views = Object.keys(stages);
+/** A value that is not there leaves no gap: the picture of `six` would be that of `cruise`. */
+export const kept: Record<string, [number, number][]> = { six: [] };
 
 export default function Scene({ view = 'cruise' }: { view?: string }) {
   const { grid, say, side } = stages[view];

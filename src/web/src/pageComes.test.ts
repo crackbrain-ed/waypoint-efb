@@ -28,7 +28,7 @@ async function begun(told: Snapshot | null, locked = false) {
     fetch: (url: string) => (url === '/api/lock' ? Promise.resolve(Response.json({ locked, pinSet: locked, waitSeconds: 0, asksWaiting: 0, here: locked ? 'device' : 'pc' })) : new Promise(() => {})),
   });
   const place = document.body.appendChild(document.createElement('div')), root = createRoot(place), onDrawn = () => { drawn++; };
-  await act(async () => root.render(createElement(App, { onDrawn, line: { still: true } })));
+  await act(async () => root.render(createElement(App, { onDrawn, still: true })));
   await tick();
   if (told) await act(async () => sockets[0].onmessage!({ data: JSON.stringify(told) }));
   await tick();
@@ -49,7 +49,7 @@ test('a page whose code does not come says so, with one press that loads anew, a
   await b.fail();
   assert.equal(b.place.querySelector('.wl-sentence__words')!.textContent, "This page can't be loaded.");
   assert.equal(b.drawn(), 1, 'the pilot sees it: the splash goes');
-  assert.equal(b.place.querySelectorAll('.wp-app, .wl-page-around__today').length, 0, 'no old page');
+  assert.equal(b.place.querySelectorAll('.wl-page-around').length, 0, 'the empty frame has gone');
   assert.ok(b.place.querySelector('.wl-nav-rail button:not([disabled])'), 'the other places can be opened');
   const press = b.place.querySelectorAll<HTMLElement>('main button');
   assert.deepEqual([...press].map((x) => x.textContent), ['Try again']);

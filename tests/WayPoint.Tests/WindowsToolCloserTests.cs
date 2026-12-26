@@ -25,9 +25,7 @@ public sealed class WindowsToolCloserTests : IDisposable
         foreach (var process in _started)
         {
             // Only what this test started.
-            if (!process.HasExited) process.Kill();
-            process.WaitForExit(5000);
-            process.Dispose();
+            OwnTestWindow.End(process);
         }
     }
 
@@ -198,7 +196,7 @@ public sealed class WindowsToolCloserTests : IDisposable
         finally
         {
             // Ended here, not only in Dispose, so that the copy can go.
-            foreach (var process in _started.Where(p => !p.HasExited)) { process.Kill(); process.WaitForExit(5000); }
+            foreach (var process in _started.Where(p => !p.HasExited)) { process.Kill(); Assert.True(process.WaitForExit(90_000)); }
             OwnTestWindow.Remove(exe, held);
         }
     }
@@ -459,7 +457,7 @@ public sealed class WindowsToolCloserTests : IDisposable
         var run = await StartedThroughWindows(first);
         var again = await Start("normal");
         first.Kill();
-        Assert.True(first.WaitForExit(5000));
+        Assert.True(first.WaitForExit(90_000));
         var launcher = new Launcher();
         WayPoint.Core.Apps.IAppCloser closer = Closer(calls: Elevated(), elevated: launcher.Close());
         Assert.Equal(new ToolClosed(CloseResult.NotRunning), await closer.CloseAsync(run, default));

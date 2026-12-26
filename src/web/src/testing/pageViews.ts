@@ -1,4 +1,4 @@
-// The pages of the new look as `npm run test:line` opens them in the real program, by the scene and the view of the gallery whose kept pictures they
+// The pages as `npm run test:line` opens them in the real program, by the scene and the view of the gallery whose kept pictures they
 // are held against. The data are those the scene was made from: they stand in the files of the views, and each scene's own test holds it to them.
 //
 // A new page: write its scene as every scene, then add one line to `pageViews` here: the snapshot, what the core answers when the page asks, and

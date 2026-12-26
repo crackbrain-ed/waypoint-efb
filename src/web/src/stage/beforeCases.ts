@@ -1,5 +1,5 @@
 // The cases that stand between the pilot and Dispatch: each has its sentence, one button and a way round it. What is said here and what
-// holds Dispatch back is one list, and the form (form.ts) draws the first of it. The presses are those of the page of today.
+// holds Dispatch back is one list, and the form (form.ts) draws the first of it.
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
@@ -44,7 +44,7 @@ const icons: Partial<Record<string, string>> = { 'fly.airline.open': 'external',
 
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
 const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? f.lists.view?.from ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;
-/** What the page of today offers of the jumpseat, by the same rules: never beside an open booking, and only from the airport of a list that was read. */
+/** What is offered of the jumpseat: never beside an open booking, and only from the airport of a list that was read. */
 export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow & { here: string | null; ready: boolean; leaves: boolean } {
   const view = live.jumpseat(s), over = jumpseatOver(view), listFrom = f.lists.view?.from ?? null, here = hereOf(s, f), on = f.airline && f.listed && !f.airlineOut;
   const ready = on && f.at === 'ready' && !!listFrom && !f.openBooking && over, unsure = !on || !!f.openBooking || (f.at === 'ready' && !listFrom);

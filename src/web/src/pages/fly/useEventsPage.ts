@@ -1,6 +1,6 @@
 // What the page of the events holds: the reads, the airport that is chosen, and what each press does. stage/events.ts says it in words.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { PlacesContext } from '../../places.ts';
 import { servedAirports } from '../../events.ts';
 import { screenStage } from '../../flightScreen.ts';
 import { SITE } from '../../oldNames.ts';

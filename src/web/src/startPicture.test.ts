@@ -40,6 +40,8 @@ test('its grounds are the window\'s own, and its colours are those of the tokens
     const value = new RegExp(`--wl-${name}: ([^;]+);`).exec(part)?.[1] ?? token(darkTokens, name);
     return value.startsWith('var(') ? token(darkTokens, value.slice(9, -1)) : value;
   };
+  // The page's own ground too: nothing changes its shade when the page takes the picture's place.
+  assert.deepEqual([dark.ground, light.ground], [token(darkTokens, 'color-ground'), token(lightTokens, 'color-ground')]);
   assert.deepEqual([dark.line, dark.point], [token(darkTokens, 'color-accent'), token(darkTokens, 'color-text')]);
   assert.deepEqual([light.line, light.point, light.word], ['color-accent', 'color-text', 'color-muted'].map((name) => token(lightTokens, name)));
   // The words in Dark have the approved picture's own grey, which is no token: between the text and the muted text.
@@ -82,6 +84,12 @@ test('start.js reads four things, calls nothing, and is small and plain', () => 
   };
   walk(parseSync('start.js', script).program);
   assert.deepEqual(newer, []);
+});
+
+test('risk 2: the body has the ground, the margin and the focus ring of the design system', () => {
+  assert.match(html, /<body class="wl-root">/);
+  const base = read('design-system/line/base.css');
+  for (const rule of [/\.wl-root \{[^}]*margin: 0;/, /\.wl-root \{[^}]*background: /, /\.wl-root[^{]*\[hidden\][^{]*\{ display: none/, /\.wl-root[^{]*:focus-visible/]) assert.match(base, rule);
 });
 
 test('index.html has no inline script, no inline style and no outside address', () => {

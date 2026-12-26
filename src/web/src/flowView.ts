@@ -1,4 +1,4 @@
-// The flow that Flows looks at. It is held above the pages, so a look elsewhere and a lock leave it as it was. The new page takes it from here.
+// The flow that Flows looks at. It is held above the pages, so a look elsewhere and a lock leave it as it was. The page takes it from here.
 import { createContext } from 'react';
 import type { ScenarioId } from './viewModel.ts';
 

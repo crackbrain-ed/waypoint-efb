@@ -1,10 +1,10 @@
-// Several questions at once: a press never stands without the sentence it answers, and none of today's page is missing or only in More.
+// Several questions at once: a press never stands without the sentence it answers, and none of the page before is missing or only in More.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { isStartAsk, onStandAsks } from '../../asks.ts';
 import { askRows } from '../../stage/asks.ts';
 import type { PlanAsk, Snapshot } from '../../state.ts';
-import { close, document, media, render } from '../../testing/dom.ts';
+import { close, document, media } from '../../testing/dom.ts';
 import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { load, openLine, tick } from '../../testing/aroundViews.ts';
 
@@ -28,25 +28,18 @@ function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof ty
 
 const all = (host: ParentNode, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 const label = (b: HTMLElement) => b.textContent!.trim();
-/** Today's page says some of them in other words. */
+/** The page before said some of them in other words. */
 const same: Record<string, string> = { 'Read the plan again': 'Read plan again' };
 const sorted = (words: string[]) => words.map((w) => same[w] ?? w).sort();
 const plain = (text: string) => text.replace(/\s+/g, ' ');
 
-/** What today's page offers, by the question it answers. */
-async function today(s: Snapshot, lock: { here: 'pc' | 'tablet' }) {
-  const page = render(s, { lock: { locked: false, pinSet: false, waitSeconds: 0, asksWaiting: 0, ...lock } });
-  await tick();
-  const offered = {
-    tracker: all(document, 'button').map(label).filter((w) => w === 'Leave it to me'),
-    differs: sorted(all(document, '.wp-differ__actions button').map(label)),
-    // An ask in the tracker stands twice on it.
-    asked: sorted([...new Set(all(document, '.ol-ask__actions button').map(label).filter((w) => w !== 'Other ways'))]),
-    copies: all(document, '.ol-ask__copy, .ol-ask__foldp').length > 0,
-  };
-  page.unmount();
-  return offered;
-}
+/** What the page before the new one offered, by the question it answers: read from it while it was there, ask by ask. */
+const offered = {
+  tracker: ['Leave it to me'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
+  asked: { makePlan: ["I've generated it", 'Open SimBrief', 'Skip the plan'], submitFiling: ['File it myself', 'Skip filing'], startRest: ['It runs already', 'Not this time'] } as Partial<Record<PlanAsk['id'], string[]>>,
+};
+/** The values to copy were there for the client alone, and not while it counts down. */
+const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop the countdown'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
 
 /** What the line offers, by the question whose words stand beside it: with its menu open, whose title says which one it answers. */
 async function online(page: Awaited<ReturnType<typeof openLine>>['page']) {
@@ -95,14 +88,14 @@ test('a step in every tone with a controller who wants to talk, and with a lost 
   }
 });
 
-test('every ask with every countdown and every difference: each has its words, its own presses beside them, and all that today\'s page offers', async () => {
+test('every ask with every countdown and every difference: each has its words, its own presses beside them, and all that the page before offered', async () => {
   let walked = 0, together = 0;
   const places = ['pc', 'tablet', 'phone'] as const;
   for (const id of (Object.keys(askRows) as PlanAsk['id'][]).filter((x) => !onStandAsks.includes(x))) {
     for (const count of Object.keys(countdowns) as (keyof typeof countdowns)[]) for (const differs of ['none', 'tonights', 'filing', 'atOrigin'] as const) {
       const place = places[walked++ % 3], of = `${id}, countdown ${count}, difference ${differs}, ${place}`, lock = { here: place === 'pc' ? 'pc' : 'tablet' } as const;
       media.phone = place === 'phone';
-      const old = await today(at(id, count, differs), lock), { page, sent, end } = await openLine(at(id, count, differs), { lock }), now = await online(page);
+      const { page, sent, end } = await openLine(at(id, count, differs), { lock }), now = await online(page);
       const client = count === 'client' || count === 'both', tracker = count === 'tracker' || count === 'both';
       // Every question that stands has its own sentence, and says what it asks.
       const own = Object.keys(now), askKey = client ? (id === 'disconnect' ? id : 'connect') : id;
@@ -111,10 +104,11 @@ test('every ask with every countdown and every difference: each has its words, i
       assert.ok(asked.words.includes(`Words of ${askKey}.`), `${of}: ${asked.words}`);
       // To leave an app out names it now; it is the same press.
       const asToday = askKey === 'startRest' || isStartAsk(askKey as PlanAsk['id']) ? sorted(asked.presses.map((p) => p.replace(/^Go on without .+$/, 'Not this time').replace(/^Start it( again)?$/, 'Start the rest'))) : asked.presses;
-      assert.deepEqual(asToday, old.asked, `${of}: the ask`);
+      const old = before(askKey as PlanAsk['id'], client);
+      assert.deepEqual(asToday, old.presses, `${of}: the ask`);
       assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
-      if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, old.tracker, `${of}: the countdown`); assert.equal(old.tracker.length, 1, of); }
-      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, old.differs, `${of}: the difference`); }
+      if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, offered.tracker, `${of}: the countdown`); }
+      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
       if (own.length > 1) {
         together++;
         // No press of the step stands outside a question.

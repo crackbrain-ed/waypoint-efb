@@ -14,7 +14,7 @@ const [filler, helper, script, style] = [/^filler-.+\.js$/, /^helper-.+\.js$/, /
   assert.equal(found.length, 1, `one file like ${name} in dist/tablet`);
   return found[0];
 });
-assert.match(html, /<html[^>]* data-tablet data-density="touch"/, 'the tablet mark');
+assert.match(html, /<html[^>]* data-tablet>/, 'the tablet mark');
 assert.equal(files.filter((f) => f.endsWith('.js')).length, 3, 'the page is one script beside the filler and the helper');
 assert.deepEqual([...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map(([tag]) => tag), [
   `<script src="/tablet/assets/${filler}">`, `<script defer src="/tablet/assets/${helper}">`, `<script defer src="/tablet/assets/${script}">`, `<link rel="stylesheet" href="/tablet/assets/${style}">`,
@@ -24,39 +24,34 @@ assert.equal(read(`assets/${filler}`), readFileSync(new URL('filler.js', import.
 assert.doesNotMatch(read(`assets/${helper}`), /\/\*PAGE\*\//, 'the helper knows what the styles ask for');
 assert.doesNotMatch(read(`assets/${style}`), /@layer|@container|:(?:has|is|where)\(|[\s;{(,](?:min|max|clamp|env|color-mix|light-dark)\(/, 'the styles are converted');
 
-// The typeface: every file the styles ask for is here, as it is in the repository, with its licence. Beside it the tablet's
-// version and today's may hold Line's typeface: its two files and their licence, and no other. A face draws only its own family.
+// The typeface: every file the styles ask for is here, as it is in the repository. Each of the two pages holds its two files and
+// their licence, and no other. A face draws only its own family.
 const FONT = /\.(woff2?|ttf|otf|ttc|eot|txt)$/i, line = new URL('../../../design-system/line/fonts/', import.meta.url);
 const three = ['B612-Bold.ttf', 'B612-Regular.ttf', 'OFL.txt'];
-const allOrNone = (found, where) => assert.deepEqual(found.sort(), found.length ? three : [], `Line's typeface in ${where}: all three or none`);
+const whole = (found, where) => assert.deepEqual(found.sort(), three, `the typeface in ${where}: its three files and no other`);
 const faces = (css) => css.split(/@font-face/i).slice(1).map((rest) => rest.slice(0, rest.indexOf('}'))).map((face) => ({
   family: /font-family:\s*["']?([\w ]*)/i.exec(face)?.[1] ?? '', local: /local\(/i.test(face), urls: [...face.matchAll(/url\(\s*["']?([^"')]*)/gi)].map(([, url]) => url),
 }));
 const strange = (css, here) => faces(css).filter(({ family, local, urls }) => local || !urls.length || !urls.every((url) => here.includes(url) && url.split('/').pop().startsWith(`${family.replaceAll(' ', '')}-`)));
-const fonts = new URL('../../../design-system/fonts/', import.meta.url), own = (name) => name.replace(/-[\w-]{8}(\.\w+)$/, '$1');
+const own = (name) => name.replace(/-[\w-]{8}(\.\w+)$/, '$1');
 const asked = [...read(`assets/${style}`).matchAll(/url\(\s*["']?([^"')]*)/g)].map(([, url]) => url);
 assert.deepEqual(asked.filter((url) => !files.some((f) => url === `/tablet/assets/${f}`)), [], 'the styles ask only for files of the tablet\'s version');
 const typeface = files.filter((f) => FONT.test(f)), bytes = (f) => readFileSync(new URL(`assets/${f}`, at));
 assert.deepEqual(readdirSync(at, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => FONT.test(f) && !typeface.includes(f.replace('assets/', ''))), [], 'every font file lies beside the styles');
-// The two licences have one name: Line's is the one with the text of Line's folder.
-const lines = typeface.filter((f) => (own(f) === 'OFL.txt' ? bytes(f).equals(readFileSync(new URL('OFL.txt', line))) : three.includes(own(f)))), todays = typeface.filter((f) => !lines.includes(f));
-allOrNone(lines.map(own), 'the tablet\'s version');
-assert.deepEqual(todays.map(own).sort(), readdirSync(fonts).filter((f) => /\.(woff2|ttf|txt)$/.test(f)).sort(), 'the font files and their licence');
-for (const f of typeface) assert.ok(bytes(f).equals(readFileSync(new URL(own(f), lines.includes(f) ? line : fonts))), `${f} as it is in the repository`);
+whole(typeface.map(own), 'the tablet\'s version');
+for (const f of typeface) assert.ok(bytes(f).equals(readFileSync(new URL(own(f), line))), `${f} as it is in the repository`);
 assert.deepEqual(strange(read(`assets/${style}`), typeface.map((f) => `/tablet/assets/${f}`)), [], 'each face of the tablet\'s version has the files of its own family');
 assert.deepEqual(typeface.filter((f) => !f.endsWith('.txt') && !asked.includes(`/tablet/assets/${f}`)), [], 'the styles ask for every font file');
-assert.doesNotMatch(read(`assets/${script}`), /★/, 'the font has no star');
-const dist = new URL('../', at), today = readdirSync(dist, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => !/^tablet\//.test(f));
-const ours = today.filter((f) => FONT.test(f)), css = today.filter((f) => f.endsWith('.css')).map((f) => readFileSync(new URL(f, dist), 'utf8')).join('\n');
-allOrNone(ours.map((f) => own(f).replace(/^assets\//, '')), 'today\'s version');
-assert.doesNotMatch(css, /@import/i, 'today\'s styles fetch no other style');
+const dist = new URL('../', at), pc = readdirSync(dist, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => !/^tablet\//.test(f));
+const ours = pc.filter((f) => FONT.test(f)), css = pc.filter((f) => f.endsWith('.css')).map((f) => readFileSync(new URL(f, dist), 'utf8')).join('\n');
+whole(ours.map((f) => own(f).replace(/^assets\//, '')), 'the PC\'s page');
+assert.doesNotMatch(css, /@import/i, 'the page\'s styles fetch no other style');
 for (const f of ours) assert.ok(readFileSync(new URL(f, dist)).equals(readFileSync(new URL(own(f).replace(/^assets\//, ''), line))), `${f} as it is in the repository`);
-assert.deepEqual(strange(css, ours.map((f) => `/${f}`)), [], 'each face of today\'s version has the files of Line\'s typeface');
-assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ urls }) => urls.includes(`/${f}`))), [], 'today\'s styles ask for every font file');
+assert.deepEqual(strange(css, ours.map((f) => `/${f}`)), [], 'each face of the PC\'s page has the files of its own family');
+assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ urls }) => urls.includes(`/${f}`))), [], 'the page\'s styles ask for every font file');
 
-// The tablet reads the whole script before it draws anything. Until G1b it holds the pages of today and the new ones. Before the first new page (V1) it had
-// 1,559,234 bytes; the plan allows 1.5 times that, and 1.55 until G1b takes today's pages out. Then this goes back to 1.5 or under it.
-const V1 = 1559234, TIMES = 1.55, size = bytes(script).length;
+// The tablet reads the whole script before it draws anything. Before the design system Line (V1) it had 1,559,234 bytes; 1.3 times that is the most.
+const V1 = 1559234, TIMES = 1.3, size = bytes(script).length;
 assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
 
 // The program serves only plain names under /tablet/.

@@ -2,7 +2,7 @@
 // and the page goes on once the core has it. A PIN stands in its field only.
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { BookContext } from '../../book.ts';
-import { LockContext } from '../../components/LockButton.tsx';
+import { LockContext } from '../../lockContext.ts';
 import {
   appsOf, askedOf, booksIn, bookSays, follows, lastSays, proofOf, pinWrong, questionsOf, savedIn, savedNow, stopsOf, ticksOf, turned, usedWith, waysIn, waysOf, waysSay, whereOf, wrongIn, type FieldId, type Question,
 } from '../../stage/first.ts';

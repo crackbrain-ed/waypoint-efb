@@ -1,4 +1,4 @@
-// The lines about wayPoint itself, over the head of every new page. One shows at a time; the others are one press behind it, with their own
+// The lines about wayPoint itself, over the head of every page. One shows at a time; the others are one press behind it, with their own
 // presses. They only send what the pilot presses: when something is closed, put in or asked is the core's rule.
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PageId } from '../../page.ts';
@@ -21,15 +21,9 @@ const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone
 
 const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
 
-/** That the settings can't be read, over a page of today: that page does not say it. */
+/** That the settings can't be read, while a page is on its way. */
 export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
-  const line = linesOf(told, { lost, place, page, today: true }).find((l) => l.id === 'settings');
-  return line ? <Banner {...drawn(line)} actions={[]} /> : null;
-}
-
-/** A newer wayPoint alone, over a page of today whose own head does not show: the other lines are that page's. */
-export function Newer({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
-  const line = __TABLET__ ? undefined : linesOf(told, { lost, place, page }).find((l) => l.id === 'update');
+  const line = linesOf(told, { lost, place, page, waits: true }).find((l) => l.id === 'settings');
   return line ? <Banner {...drawn(line)} actions={[]} /> : null;
 }
 

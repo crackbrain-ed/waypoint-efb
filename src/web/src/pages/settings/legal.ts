@@ -1,4 +1,4 @@
-// The pages about wayPoint and the owners of the marks and the data it uses. The one file of the new pages with products' words: a licence
+// The pages about wayPoint and the owners of the marks and the data it uses. The one file of the pages with products' words: a licence
 // and a disclaimer name whose they are, whatever plugins are there.
 import type { OutLink } from '../../stage/settings.ts';
 import { REPO } from '../../version.ts';

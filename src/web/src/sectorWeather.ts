@@ -3,7 +3,7 @@
 import { level } from './openLeg.ts';
 import type { Vital } from './flightScreen.ts';
 import type { SectorWeather } from './state.ts';
-import { formatNumber, formatTime, windText } from './viewModel.ts';
+import { formatNumber, formatTime, windText } from './wire/format.ts';
 
 export interface SectorRow {
   key: string; icon: string; label: string; value: string;

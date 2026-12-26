@@ -88,5 +88,5 @@ export const loadSetup = (name: (typeof setupNames)[number]): SetupView => fixtu
 
 const fixture = (path: string) => JSON.parse(readFileSync(new URL(`../../../../tests/fixtures/${path}.json`, import.meta.url), 'utf8'));
 
-/** A flight that goes on and yet stands at its end. The core ends a flight with that stage, so it never sends this: only so is the old page still drawn in the new frame. */
-export const ofToday = (): Snapshot => { const s = load('vatsim-cruise'); s.stage.id = 'onStand'; return s; };
+/** A flight that goes on and yet stands at its end. The core ends a flight with that stage, so it never sends this: no page is made for it. */
+export const noStage = (): Snapshot => { const s = load('vatsim-cruise'); s.stage.id = 'onStand'; return s; };

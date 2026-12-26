@@ -8,7 +8,6 @@
 //   node scripts/sitePictures.mjs --exe <WayPoint.App.exe>  from a program built elsewhere
 //   node scripts/sitePictures.mjs --out <folder>         to look at first
 //
-// The new pages are asked for with ?look=line, in one place: openHeld in scripts/held.mjs. Once they are the only ones, that line changes and nothing here.
 // Take them again right before a release: they show the pages as they were on the day they were taken.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

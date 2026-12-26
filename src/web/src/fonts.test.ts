@@ -1,5 +1,5 @@
 // The typeface of Line (design-system/line/fonts): the makers' own files with their licence, with a drawing for every
-// sign the page writes, and named in no style of today's pages. That a build holds no other font is tablet/built.test.ts.
+// sign the page writes, and named in no other file of the page. That a build holds no other font is tablet/built.test.ts.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cpSync, globSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -128,8 +128,7 @@ test('a figure keeps its place beside a colon, a comma, a point, a plus, a minus
 test('every sign of the page\'s own words is in every file', (t) => {
   const page = words(), used = new Set(page.flatMap(([, text]: [string, string]) => [...text]));
   for (const c of '·…°') assert.ok(used.has(c) && all.every((font) => glyphs(font).has(c)), c);
-  // The arrow of an old chart, which is never drawn in this typeface: the old pages keep the PC's fonts until they go.
-  assert.deepEqual([...lacking(all, page)], [['▲', ['src/web/src/components/Chart.tsx']]]);
+  assert.deepEqual([...lacking(all, page)], []);
   assert.deepEqual([...lacking(all, [['a.ts', 'Kraków · Łódź'], ['b.ts', 'Łeba']])], [['Ł', ['a.ts', 'b.ts']], ['ź', ['a.ts']]]);
 
   const names = airportNames(), gone = lacking(all, names);
@@ -137,18 +136,19 @@ test('every sign of the page\'s own words is in every file', (t) => {
   t.diagnostic(`airport names use ${gone.size} letters the typeface lacks: ${[...gone.keys()].join(' ')}`);
 });
 
-/** Whether a file of today's pages names the typeface or loads a file of Line's styles. The start of the page loads them, and the builds take the files along. */
+/** Whether a file of the page names the typeface or loads a file of Line's styles. The start of the page loads them, and the builds take the files along. */
 const usesLine = (text: string) => /B612/i.test(text) || /design-system\/line\/[\w./-]*\.css/.test(text);
 
-test('no page of today names the typeface, and only the start of the page loads Line and asks for its files', () => {
-  const old = ['src/web/index.html',
-    ...globSync('{src/web/src/**/*.{ts,tsx,css},design-system/*.{css,js}}', { cwd: root }).map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('.test.ts'))];
-  for (const f of ['src/web/src/main.tsx', 'src/web/src/components/Chart.tsx', 'design-system/tokens.css']) assert.ok(old.includes(f), f);
+test('no file of the page names the typeface, and only the start of the page loads the styles and asks for its files', () => {
+  const files = ['src/web/index.html',
+    ...globSync('{src/web/src/**/*.{ts,tsx,css},design-system/*.js}', { cwd: root }).map((f) => f.replaceAll('\\', '/')).filter((f) => !f.endsWith('.test.ts'))];
+  for (const f of ['src/web/src/main.tsx', 'src/web/src/ui/data/Chart.tsx', 'design-system/skylines.js']) assert.ok(files.includes(f), f);
+  assert.ok(files.length > 300, `${files.length} files are looked at`);
   // The start picture asks for the two files in the head of index.html; nothing else there names the typeface.
-  assert.deepEqual(old.filter((f) => usesLine(read(f))), ['src/web/index.html', 'src/web/src/main.tsx']);
+  assert.deepEqual(files.filter((f) => usesLine(read(f))), ['src/web/index.html', 'src/web/src/main.tsx']);
   const asked = [...read('src/web/index.html').matchAll(/<link rel="preload" href="\.\.\/\.\.\/design-system\/line\/fonts\/(B612-\w+\.ttf)" as="font" type="font\/ttf" crossorigin \/>/g)];
   assert.deepEqual(asked.map(([, file]) => file).sort(), FILES);
   assert.ok(!usesLine(asked.reduce((left, [tag]) => left.replace(tag, ''), read('src/web/index.html'))), 'only the two links');
-  assert.deepEqual([...read('src/web/src/main.tsx').matchAll(/'([^']+\.css)'/g)].at(-1)![1], '../../../design-system/line/line.css', 'after every style of today');
-  for (const text of ['.wp-app { font-family: "B612", sans-serif; }', "import '../../../design-system/line/line.css';"]) assert.ok(usesLine(text), text);
+  assert.deepEqual([...read('src/web/src/main.tsx').matchAll(/'([^']+\.css)'/g)].map((m) => m[1]), ['../../../design-system/line/line.css'], 'the one style file the page starts with');
+  for (const text of ['.wl-app { font-family: "B612", sans-serif; }', "import '../../../design-system/line/line.css';"]) assert.ok(usesLine(text), text);
 });

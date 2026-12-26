@@ -36,7 +36,6 @@ test('risk 3: every state of the lists has a sentence and a way on, with flights
     const b = await openBefore({ ...before('vamsysVatsim', kept), lists: airlineLists({ at, ...(at === 'limited' && { limit: extra.limit }), ...(at === 'notInUse' && { off: extra.off }), ...(!flights && { flights: [], fleet: null, readAt: null }) }) }), name = `${at}, ${flights ? 'flights' : 'none'}, ${kept ? 'chosen' : 'open'}`;
     assert.ok(words(b).length > 5, name);
     assert.ok(waysOn(b) > 0, name);
-    assert.equal(b.page.all('.wl-page-around__today').length, 0, name);
     // A list that asks for the pilot has no Dispatch, and one that can't be read leaves the booking to them.
     if (['signedOut', 'chooseAirline', 'robotCheck'].includes(at)) assert.ok(!dispatch(b), name);
     else if (!flights && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'].includes(at)) assert.ok(!dispatch(b).disabled, name);

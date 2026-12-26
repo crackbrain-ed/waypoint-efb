@@ -5,7 +5,9 @@ import { LIGHTS, Sky, type Light } from '../weather.tsx';
 
 /** The six heights of the sun, a sunset across the page, no sky, and a picture under the sky. */
 export const views = [...LIGHTS, 'across', 'flat', 'picture', 'tint', 'gone'];
-export const kept: [number, number][] = [[1392, 814], [390, 844]];
+const both: [number, number][] = [[1392, 814], [390, 844]];
+/** A sky across the page looks as one whose picture did not load, and a phone has one tone: those pictures would be equal. */
+export const kept: Record<string, [number, number][]> = { ...Object.fromEntries(views.map((v) => [v, both])), across: [], gone: [[1392, 814]] };
 export const smooth = [...LIGHTS, 'across', 'flat'];
 
 const SKIES: Record<string, () => ReactNode> = {

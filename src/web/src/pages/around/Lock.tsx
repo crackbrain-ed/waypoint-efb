@@ -1,4 +1,4 @@
-// The locked page of the new look: the PIN, the time, the places and how much waits. The core tells a locked page nothing else.
+// The locked page: the PIN, the time, the places and how much waits. The core tells a locked page nothing else.
 import { useState } from 'react';
 import { waitWords, waits } from '../../lockWords.ts';
 import { useSecond } from '../../useSecond.ts';

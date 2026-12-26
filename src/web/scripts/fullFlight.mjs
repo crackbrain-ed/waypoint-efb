@@ -1,7 +1,7 @@
 // One whole flight in the built program and its stand-ins, as the pilot flies it: from the splash and the first screen through booking, plan, filing,
 // the apps, the tracker and the network, off and back on the network in cruise, to the landing, the report, the closing and the debrief. Only what a
 // pilot presses is pressed. It fails when an action on the way shows no step at work or no mark that it is done, when a stop of the flight is never done,
-// when the sky is not the one of the sim's time, when an old page is drawn, or when the page throws. At the end each check is shown a planted fault.
+// when the sky is not the one of the sim's time, or when the page throws. At the end each check is shown a planted fault.
 //
 //   npm run test:flight                        about nine minutes; the program must be built, and tests/WayPoint.WindowRounds too
 //   npm run test:flight -- --shots <folder>    and a picture of each part, with what was seen as seen.json
@@ -47,9 +47,9 @@ const WATCH = `(() => {
   const look = () => {
     const all = (selector, say) => [...document.querySelectorAll(selector)].map(say), words = (e, selector) => e.querySelector(selector)?.textContent;
     const now = {
-      act: document.querySelector('.wl-root')?.dataset.act ?? null, says: document.querySelector('.wl-sentence__words')?.textContent ?? null,
+      act: document.querySelector('#root .wl-root')?.dataset.act ?? null, says: document.querySelector('.wl-sentence__words')?.textContent ?? null,
       steps: all('.wl-steps-under__step', (e) => [words(e, '.wl-steps-under__cut'), e.dataset.state]), stops: all('.wl-line-node', (e) => [words(e, '.wl-line-node__word'), e.dataset.state]),
-      away: !!document.querySelector('.wl-away-mark'), old: !!document.querySelector('.wp-app, .wp-wizard'), banner: document.querySelector('.wl-banner [role="status"]')?.textContent ?? null,
+      away: !!document.querySelector('.wl-away-mark'), banner: document.querySelector('.wl-banner [role="status"]')?.textContent ?? null,
     };
     const key = JSON.stringify(now);
     if (key !== last) { last = key; seen.push({ t: Date.now(), ...now }); }
@@ -128,7 +128,6 @@ function faultsOf({ seen, samples, came, thrown, flown }) {
   }
   for (const name of STOPS) if (!seen.some(stop(name))) wrong.push(`${name} was never done`);
   if (!seen.some((x) => /Closing your apps/.test(x.banner)) || /Closing/.test(seen.at(-1).banner ?? '')) wrong.push('the closing of the apps was not told to its end');
-  if (seen.some((x) => x.old)) wrong.push('an old page was drawn');
   if (!flown) wrong.push('the flight was not finished: no first screen again');
   return [...wrong, ...skyFaults(samples), ...thrown.map((e) => `the page threw: ${e}`)];
 }
@@ -155,7 +154,7 @@ try {
   };
   const until = async (what, expression, seconds) => {
     for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(300)) { await look(); if (await page.evaluate(`!!(${expression})`)) return; }
-    throw new Error(`${what}: not there after ${seconds} s. The page says: ${(await page.evaluate("document.querySelector('.wl-root')?.innerText") ?? 'nothing').replace(/\s+/g, ' ').slice(0, 400)}`);
+    throw new Error(`${what}: not there after ${seconds} s. The page says: ${(await page.evaluate("document.querySelector('#root .wl-root')?.innerText") ?? 'nothing').replace(/\s+/g, ' ').slice(0, 400)}`);
   };
   const press = async (what, selector, seconds, text) => { await until(what, found(selector, text), seconds); await page.evaluate(`${found(selector, text)}.click()`); };
   const picture = async (name) => { if (shots) writeFileSync(join(shots, `${name}.png`), await page.shot()); };
@@ -170,7 +169,7 @@ try {
   await press('Dispatch', by('fly.dispatch'), 10);
   await until('the booking at work', `document.querySelector('.wl-root[data-act="act.book"] .wl-steps-under__step[data-state="work"]')`, 10);
   await picture('2-booking');
-  await until('ready to push back', `document.querySelector('.wl-root:not([data-act])') && ${found('.wl-sentence', 'Push back')}`, 200);
+  await until('ready to push back', `document.querySelector('#root .wl-root:not([data-act])') && ${found('.wl-sentence', 'Push back')}`, 200);
   await picture('3-ready');
   await press('Leave in cruise', by('away.leave'), 260);
   await picture('4-leave');
@@ -196,7 +195,7 @@ try {
   const run = { seen, samples, came: own.came, thrown: own.faults, flown: true }, wrong = faultsOf(run);
   // Each check, shown the fault it is there for.
   const without = (change) => seen.map((x) => ({ ...x, ...change(x) })), planted = {
-    'no splash': { came: ['window'] }, 'an old page': { seen: without((x) => ({ old: x === seen[3] })) }, 'the page throws': { thrown: ['a planted fault'] },
+    'no splash': { came: ['window'] }, 'the page throws': { thrown: ['a planted fault'] },
     'no steps': { seen: without(() => ({ steps: [] })) }, 'no done marks': { seen: without((x) => ({ away: false, stops: x.stops.map(([w]) => [w, 'ahead']), steps: x.steps.map(([w, s]) => [w, s === 'done' ? 'work' : s]) })) },
     'the sky of the PC clock': { samples: samples.map((s) => ({ ...s, sim: s.now })) }, 'a sun an hour late that goes down as it should': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim - 3600_000 })) }, 'a sun an hour early': { samples: samples.map((s) => ({ ...s, sim: s.sim && s.sim + 3600_000 })) }, 'a sky that stands still': { samples: samples.map((s) => ({ ...s, sky: s.sky && samples.find((x) => x.sky).sky })) },
   };

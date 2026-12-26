@@ -1,7 +1,7 @@
 // "More": what is one press away around a flight, on every page. A quiet press at the end of the head, and on a phone the last entry of the
 // bar at the bottom, which opens a sheet. It changes nothing by itself: the two ways out of the flight ask first (around/Dialogs.tsx).
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PlacesContext } from '../../places.ts';
 import { countdownOf, moreOf, type Ending, type List, type More } from '../../stage/dialogs.ts';
 import { stageModel } from '../../stage/model.ts';
 import { useTools, withRole } from '../../tools.ts';
@@ -90,7 +90,6 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
 /** The button of the head, the entry of the bar, and what they open. Null where there is no "More". */
 export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps): { button: ReactNode; bar: NavRailProps['more']; panel: ReactNode } | null {
   const names = useTools(), more = useMemo(() => told && moreOf(told, lost, { front: front.ask, later: front.later }), [told, lost, names, front.ask, front.later]);
-  // The page of today has its own list, and brings an ask forward itself.
   const brings = useMemo(() => !!told && !lost && stageModel(told, { lost }).built, [told, lost, names]);
   const [view, setView] = useState<View | null>(null), opener = useRef<HTMLElement>(null), close = () => setView(null);
   // A countdown that begins is seen first: the panel, which may be scrolled, makes room for the page. Opened again, it has the button too.

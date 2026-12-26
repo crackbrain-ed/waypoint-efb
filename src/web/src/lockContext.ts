@@ -1,6 +1,6 @@
-import { createContext, useContext } from 'react';
-import type { Here, PhoneView, PinSettings } from '../answer.ts';
-import { Icon } from './Icon.tsx';
+// What the page can do with the PIN, the lock and the phone switch.
+import { createContext } from 'react';
+import type { Here, PhoneView, PinSettings } from './answer.ts';
 
 /** What the page can do with the PIN. `set` takes the new PIN and, for a change, the current one. */
 export interface PinApi {
@@ -25,14 +25,3 @@ export const LockContext = createContext<LockContextValue>({
   pinSet: false, lockNow: () => {}, pin: { get: refused, set: refused, remove: refused, setLockAfter: refused },
   phone: { get: refused, set: refused, signOut: refused }, here: 'pc',
 });
-
-/** Locks this screen. Drawn only while a PIN is set. */
-export function LockButton() {
-  const { pinSet, lockNow } = useContext(LockContext);
-  if (!pinSet) return null;
-  return (
-    <button type="button" className="wp-button wp-button--icon wp-button--ghost" aria-label="Lock" onClick={lockNow}>
-      <Icon name="lock" />
-    </button>
-  );
-}

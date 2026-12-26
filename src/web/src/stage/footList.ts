@@ -42,7 +42,7 @@ const said: Partial<Record<WeatherRow['key'], [wire: string, label: string]>> = 
 };
 /** What stands before a sentence with a colon is its label. */
 const split = (wire: string, text: string): Rows[number] => { const at = text.indexOf(': '); return { wire, label: text.slice(0, at), text: text.slice(at + 2) }; };
-/** Every sentence today's page has for a report, one row each. */
+/** Every sentence there is for a report, one row each. */
 function reportRows(w: AirportWeather): Rows {
   const { rows, more } = weatherCard(w, ['runway']);
   return [...rows, ...more].flatMap(({ key, text }): Rows => {

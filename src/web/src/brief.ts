@@ -9,10 +9,6 @@ const icons: Record<string, string> = {
   landing: 'landing', stable: 'speed', turbulence: 'turbulence', storms: 'storm', times: 'clock', checks: 'clipboard', planStatus: 'route',
 };
 
-/** Its icon: a line about thunderstorms has theirs, whatever else it tells. */
-export const lineIcon = (line: BriefLine): string =>
-  (line.warn && (line.id === 'arrival' || /^thunderstorms/i.test(line.strong ?? '')) ? 'storm' : icons[line.id] ?? 'unknown');
-
 export interface BriefBoxView { title: string; lines: BriefLine[] | null; rows: AlsoRow[]; foot: string | null; ofp: string | null; ofpPage?: PcPage }
 
 /** What doesn't match stands first, in its own words: with the lines the figures that said it are gone. */

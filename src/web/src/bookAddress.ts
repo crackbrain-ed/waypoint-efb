@@ -2,7 +2,7 @@
 // says: ?p=events&key=XEXB. A reload stays there. It holds a tab and the code of a type or an airport, nothing else, and it is written over the
 // address that is there: Back is not a way through the tabs.
 import { useEffect, useRef } from 'react';
-import type { Sub, Tab } from './components/InsightsShell.tsx';
+import type { Sub, Tab } from './book.ts';
 
 const names: [Tab, string][] = [['home', 'Insights'], ['approach', 'Approach'], ['logbook', 'Flights'], ['you', 'You'], ['aircraft', 'Aircraft'], ['airports', 'Airports'], ['evenings', 'Evenings']];
 /** A list, and the page of one of its codes. */

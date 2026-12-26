@@ -1,4 +1,4 @@
-// The ask the pilot brought forward, and what takes the page from it: the rules of the page of today.
+// The ask the pilot brought forward, and what takes the page from it.
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 

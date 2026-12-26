@@ -899,11 +899,14 @@ public class BuiltPageTests
         var assets = Regex.Matches(await page.Content.ReadAsStringAsync(), "(?:src|href)=\"(/assets/[^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
         Assert.Contains(assets, a => a.EndsWith(".js"));
         Assert.Contains(assets, a => a.EndsWith(".css"));
+        // The two cuts of the typeface, asked for before the styles that name them.
+        Assert.Equal(2, assets.Count(a => a.EndsWith(".ttf")));
         foreach (var asset in assets)
         {
             using var response = await host.Http.GetAsync(asset);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.Equal(asset.EndsWith(".js") ? "text/javascript" : "text/css", response.Content.Headers.ContentType!.MediaType);
+            var type = Path.GetExtension(asset) switch { ".js" => "text/javascript", ".css" => "text/css", ".ttf" => "application/x-font-ttf", _ => "none expected" };
+            Assert.Equal(type, response.Content.Headers.ContentType!.MediaType);
         }
     }
 }

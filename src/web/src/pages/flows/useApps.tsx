@@ -1,7 +1,7 @@
 // The apps of this PC with all that can be done to them: their switches and rows, "Add an app", the look for apps, and forgetting one. Flows
 // has them in its step, the first start at its first stop.
 import { useContext, useEffect, useRef, useState } from 'react';
-import { PlacesContext } from '../../components/NavRail.tsx';
+import { PlacesContext } from '../../places.ts';
 import type { FlowApp } from '../../stage/flows.ts';
 import type { AppMoment } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';

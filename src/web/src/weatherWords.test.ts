@@ -1,16 +1,8 @@
 // The weather box in words: one test per part of a report, with its METAR beside it, and outside text that stays text.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import type { AirportWeather, WeatherReport, WeatherTrend } from './state.ts';
-import { legWeather, ticketWeather } from './flightPage.ts';
-import { openLeg } from './openLeg.ts';
-import { close, render } from './testing/dom.ts';
-import { frame } from './testing/skeleton.ts';
-import { load, names } from './testing/snapshots.ts';
 import { codeWords, weatherCard, type WeatherRow } from './weatherWords.ts';
-
-after(close);
 
 const empty: WeatherReport = {
   windFromDeg: null, windVariable: false, windKt: null, gustKt: null, swingFromDeg: null, swingToDeg: null,
@@ -30,23 +22,6 @@ const rows = (report: Partial<WeatherReport>, more: Partial<AirportWeather> = {}
   return [...card.rows, ...card.more];
 };
 const said = (key: WeatherRow['key'], report: Partial<WeatherReport>, more: Partial<AirportWeather> = {}) => rows(report, more).find((r) => r.key === key)?.text;
-
-/** 22012G22KT 180V240 6000 4000NE R27/0600U -RA BKN018 OVC040 12/09 A2980 RERA WS R27 TEMPO 3000 SHRA RMK …, automatic. */
-const full: Partial<WeatherReport> = {
-  windFromDeg: 220, windKt: 12, gustKt: 22, swingFromDeg: 180, swingToDeg: 240, visibilityM: 6000, lowestM: 4000, lowestSide: 'NE',
-  runwayVisibility: [{ runway: '27', metres: 600, toMetres: null, bound: null, tendency: 'rising' }], weather: ['-RA'], recent: ['RA'],
-  clouds: [{ cover: 'BKN', baseFt: 1800, kind: null }, { cover: 'OVC', baseFt: 4000, kind: null }], temperatureC: 12, dewPointC: 9, qnhHpa: 1009, qnhInHg: 29.8,
-  windShear: ['27'], trend: [trend('tempo', { visibilityM: 3000, weather: ['SHRA'] })], automatic: true, hasRemarks: true,
-};
-
-test('the box says every part of a report, in the words and the order of frame 40', () => {
-  const box = frame('17 f40').querySelector('.ol-wx')!;
-  const drawn = [...box.querySelectorAll('.ol-wx__rows li')].map((li) => [li.querySelector('use')!.getAttribute('href')!.slice(3), li.textContent]);
-  assert.deepEqual(rows(full).map((r) => [r.icon, r.text]), drawn);
-  assert.equal(drawn.length, 8);
-  const card = weatherCard(at(full), []);
-  assert.deepEqual([card.rows.length, card.more.length], [...box.querySelectorAll('.ol-wx__rows')].map((ul) => ul.children.length));
-});
 
 test('the wind and how it swings', () => {
   // 22012KT 180V240, VRB03KT 350V020, 22012KT 000V090
@@ -136,66 +111,4 @@ test('the words name six layers, the picture three', () => {
   const card = weatherCard(at({ clouds }), []);
   assert.equal(card.rows[0].text.split(', ').length, 6);
   assert.deepEqual(card.sky.map((l) => l.baseFt), [1000, 2000, 3000]);
-});
-
-test('the press is named after the text; the sim has none', () => {
-  const s = load('vatsim-approach');
-  const press = (w: Partial<AirportWeather>) => {
-    s.flight!.weather!.arrival = at(full, w);
-    const page = render(s);
-    const button = page.app.querySelector('.ol-wx__foot button')?.textContent ?? null;
-    assert.doesNotMatch(page.app.textContent!, /Original text/);
-    page.unmount();
-    return button;
-  };
-  assert.deepEqual([press({}), press({ source: 'atis', letter: 'K' }), press({ source: 'sim', text: null }), press({ source: null, report: null, text: 'XEXA INFORMATION K' })],
-    ['METAR', 'ATIS', null, 'ATIS']);
-});
-
-test('the box beside the open leg leaves out no weather', () => {
-  for (const name of names) {
-    const s = load(name);
-    const card = legWeather(openLeg(s, false), s);
-    if (!card || card.none) continue;
-    const whole = ticketWeather(s).find((w) => w.title === card.title)!;
-    const weather = (rows: WeatherRow[]) => rows.filter((r) => r.key !== 'runway' && r.key !== 'approach');
-    assert.deepEqual([weather(card.rows), card.more], [weather(whole.rows), whole.more], name);
-  }
-});
-
-// X35. An ATIS is typed by anyone who controls, a METAR comes from another program's file.
-test('outside text in any part of the box is drawn as text, with the press open', () => {
-  const evil = ['<img src=x onerror=alert(1)>', '<script>alert(1)</script>', '"><svg onload=alert(1)>'];
-  const words = evil.join(' ');
-  const bad = words as never;
-  for (const source of ['atis', 'activeSky'] as const) {
-    const inner: Partial<WeatherReport> = {
-      ...full, weather: evil, recent: evil, windShear: evil, notGiven: evil, unread: evil, moreUnread: true, lowestSide: words, visibilitySide: words, approaches: evil,
-      runwayVisibility: [{ runway: words, metres: 600, toMetres: null, bound: bad, tendency: bad }],
-      clouds: evil.map((cover, i) => ({ cover, baseFt: 1000 * (i + 1), kind: words })),
-    };
-    const s = load('vatsim-approach');
-    s.flight!.weather!.arrival = at({ ...inner, trend: [trend('tempo', inner, { from: words, until: words, at: words })] }, { source, letter: source === 'atis' ? words : null, was: words, text: words });
-    const page = render(s);
-    const box = page.app.querySelector('.ol-wx')!;
-    page.click(box.querySelector('.ol-wx__foot button')!);
-    assert.equal(box.querySelector('.ol-wx__text')!.textContent, words);
-    for (const row of ['visibility', 'recent', 'clouds', 'shear', 'trend', 'notGiven', 'unread'] as const) {
-      const text = [...weatherCard(s.flight!.weather!.arrival!, []).rows, ...weatherCard(s.flight!.weather!.arrival!, []).more].find((r) => r.key === row)!.text;
-      for (const e of evil) assert.ok(text.includes(e), `${row}: ${e}`);
-      assert.ok([...box.querySelectorAll('.ol-wx__rows span')].some((e) => e.textContent === text), row);
-    }
-    // The picture's spoken name too.
-    const sky = box.querySelector('.ol-wx__sky')!;
-    for (const e of evil) assert.ok(sky.getAttribute('aria-label')!.includes(e), e);
-    assert.equal(box.querySelectorAll('img, script, [onload], [onerror]').length, 0);
-    // Its own drawings and no other: an icon for the title and for each row and note, and the picture.
-    const own = 1 + box.querySelectorAll('.ol-wx__rows li').length + box.querySelectorAll('.ol-wx__differs').length + 1;
-    assert.equal(box.querySelectorAll('svg').length, own);
-    assert.equal(box.querySelectorAll('svg.wp-icon, svg.ol-wx__sky').length, own);
-    page.unmount();
-  }
-  for (const file of ['components/WeatherCard.tsx', 'weatherWords.ts']) {
-    assert.doesNotMatch(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8'), /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function/, file);
-  }
 });

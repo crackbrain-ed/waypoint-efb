@@ -1,11 +1,11 @@
 // Fly without its looks: which scenario is chosen, what each one holds, what is missing and what Dispatch posts.
-// StartScreen.tsx draws it; another layout can be put in its place without touching this file.
+// The pages draw it (pages/fly/useBefore.ts); another layout can be put in its place without touching this file.
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { matching, ordered, sameRow } from './airlineRows.ts';
 import { airportNames } from './airports.ts';
 import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
-import { PlacesContext } from './components/NavRail.tsx';
+import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
 import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';

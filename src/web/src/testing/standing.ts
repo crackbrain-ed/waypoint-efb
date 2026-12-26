@@ -7,7 +7,7 @@ import type { Standing } from './standingViews.ts';
 export * from './standingViews.ts';
 
 export interface Around { find: (selector: string) => HTMLElement; all: (selector: string) => HTMLElement[]; press: (id: string) => Promise<void>; again: (told: Snapshot, lost?: boolean) => void; sent: Sent[]; place: HTMLElement; reports: unknown[]; toasts: unknown[]; end: () => void }
-/** The head with its lines, as every new page draws it. No page stands under it: the page of a flight and of today's Start have their own tests. */
+/** The head with its lines, as every page draws it. No page stands under it: the page of a flight and of Start have their own tests. */
 export async function openStanding({ told, lost = false, place = 'pc', page = 'start' }: Standing): Promise<Around> {
   const { page: whole, sent, actions, end } = await openLine(told, { lock: { here: place } });
   whole.unmount();
@@ -27,5 +27,5 @@ export async function openStanding({ told, lost = false, place = 'pc', page = 's
   };
 }
 
-/** The locked page of the new look. */
+/** The locked page. */
 export const locked = (more: object = {}): Promise<{ page: Page; sent: Sent[]; end: () => void }> => openLine(null as unknown as Snapshot, { lock: { locked: true, pinSet: true, asksWaiting: 2, messagesWaiting: 1, ...more } });

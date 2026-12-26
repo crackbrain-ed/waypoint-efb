@@ -1,4 +1,4 @@
-// The sentences of the events with a product's name in them, as they read today: those of components/EventsPanel.tsx and events.ts.
+// The sentences of the events with a product's name in them, as they read today.
 export default {
   copy: 'stage/events',
   today: [

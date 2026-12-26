@@ -74,6 +74,20 @@ public sealed class OwnTestWindow : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
+    /// <summary>
+    /// Ends a program the test itself started and waits until it is gone. On a busy PC Windows takes many seconds over that,
+    /// and one that is still there is an open window to every test after it.
+    /// </summary>
+    public static void End(Process process)
+    {
+        using (process)
+        {
+            var id = process.Id;
+            if (!process.HasExited) process.Kill();
+            Assert.True(process.WaitForExit(90_000), $"The test window {id} was ended and is still there after 90 s.");
+        }
+    }
+
     /// <summary>Fails when a window of this run's name is open: nothing may then be closed, pressed or counted.</summary>
     public static void NoneOpen()
     {
@@ -91,15 +105,8 @@ public sealed class OwnTestWindowTests
     {
         var process = Process.Start(new ProcessStartInfo(exe, "tray") { RedirectStandardOutput = true, UseShellExecute = false })!;
         try { Assert.Equal("ready", await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20))); }
-        catch { End(process); throw; }
+        catch { OwnTestWindow.End(process); throw; }
         return process;
-    }
-
-    private static void End(Process process)
-    {
-        if (!process.HasExited) process.Kill();
-        process.WaitForExit(5000);
-        process.Dispose();
     }
 
     [Fact]
@@ -113,7 +120,7 @@ public sealed class OwnTestWindowTests
             Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => new WindowsPegasusWindowTests());
             Assert.False(open.HasExited);
         }
-        finally { End(open); }
+        finally { OwnTestWindow.End(open); }
         OwnTestWindow.NoneOpen();
     }
 
@@ -139,7 +146,7 @@ public sealed class OwnTestWindowTests
                 Assert.True(File.Exists(exe));
                 Assert.False(other.HasExited);
             }
-            finally { End(other); }
+            finally { OwnTestWindow.End(other); }
 
             // Windows lets the file go a moment after the end.
             for (var i = 0; i < 50 && File.Exists(exe); i++)

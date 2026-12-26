@@ -1,9 +1,8 @@
 // What wayPoint's own window costs: the built program runs with a folder and a port of its own, and its window is really on the screen. The page is told
-// a reading a second of the example flight in cruise, as the core told it in the pinned answer, so both pages get the same. The page of today and the
-// new one are measured in turns, shown and hidden, so what else the PC does falls on both.
+// a reading a second of the example flight in cruise, as the core told it in the pinned answer. The cases are measured in turns, shown and hidden, so what else the PC does falls on all.
 // It never starts or asks the sim. It reads the program, sends nothing, writes only its table into --out, and ends the program in `finally`.
 //
-//   node scripts/windowCost.mjs [--rounds 3] [--seconds 20] [--only new-rain,old] [--out <folder>]
+//   node scripts/windowCost.mjs [--rounds 3] [--seconds 20] [--only rain,wind] [--out <folder>]
 //
 // Take the tests' lock first: other runs with real windows disturb it.
 import { spawn } from 'node:child_process';
@@ -41,11 +40,11 @@ async function graphics(pids, s) {
 /** Puts the window of this program away, or back. 6 minimises, 9 restores: the program itself then hides its page. */
 const window = (pid, how) => shell(`Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'; $h = (Get-Process -Id ${pid}).MainWindowHandle; if ($h -eq 0) { exit 3 }; [void][W.U]::ShowWindow($h, ${how}); exit 0`);
 
-/** What is measured: the scene, whether it is on the page of today, whether the page is in front, whether the window is put away. */
+/** What is measured: the scene, whether the page is in front, whether the window is put away. */
 const cases = {
-  old: { scene: 'cruise/rain', look: 'today', until: '.wp-app' }, 'new-rest': { scene: 'cruise/rain' }, 'new-rain': { scene: 'cruise/rain', front: true }, 'new-wind': { scene: 'cruise/wind', front: true },
-  'new-climb': { scene: 'climb/none', front: true }, 'new-work': { scene: 'file/none', front: true }, 'new-work-rain': { scene: 'file/rain', front: true }, 'new-still': { scene: 'cruise/rain', front: true, at: '&motion=still' },
-  'old-hidden': { scene: 'cruise/rain', look: 'today', until: '.wp-app', hidden: true }, 'new-hidden': { scene: 'cruise/rain', hidden: true },
+  rest: { scene: 'cruise/rain' }, rain: { scene: 'cruise/rain', front: true }, wind: { scene: 'cruise/wind', front: true },
+  climb: { scene: 'climb/none', front: true }, work: { scene: 'file/none', front: true }, 'work-rain': { scene: 'file/rain', front: true }, still: { scene: 'cruise/rain', front: true, at: '&motion=still' },
+  hidden: { scene: 'cruise/rain', hidden: true },
 };
 const names = Object.keys(cases).filter((c) => !only || only.includes(c));
 if (!names.length || !(rounds > 0) || !(seconds > 0)) { console.log(`nothing to measure: there are ${Object.keys(cases).join(', ')}`); process.exit(1); }
@@ -63,9 +62,9 @@ try {
   const now = { answers: {}, count: new Map(), asking: new Map() }, wrongs = new Set();
   await guard(page, program.url, now, (why) => wrongs.add(why));
   for (let round = 0; round < rounds; round++) for (const name of names) {
-    const { scene, look, at, until = '.wl-line', front = false, hidden = false } = cases[name], told = costView(...scene.split('/'));
+    const { scene, at, front = false, hidden = false } = cases[name], told = costView(...scene.split('/'));
     await window(program.pid, 9);
-    await openHeld(page, program.url, { told, look, at, until, answers: { 'sessions/check': told } }, now);
+    await openHeld(page, program.url, { told, at, until: '.wl-line', answers: { 'sessions/check': told } }, now);
     // Said to the page for each case: whoever clicks elsewhere on this PC changes nothing.
     await page.evaluate(`document.hasFocus = () => ${front}; dispatchEvent(new Event('${front ? 'focus' : 'blur'}'))`);
     if (hidden) await window(program.pid, 6);

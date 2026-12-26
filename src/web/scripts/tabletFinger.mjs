@@ -1,11 +1,9 @@
-// The tablet's version for a finger, in headless Edge: every control large enough, every title told by a press, nothing cut off,
+// The tablet's version for a finger, in headless Edge: every control large enough, what a mouse shows a finger can bring too, nothing cut off,
 // nothing moving without end; put away it asks for nothing; and the frame around it hears two words only.
 //
 //   npm run test:tablet-finger                          every place at 1392 x 814, and whether it fits at three more sizes
 //   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
-//
-//   npm run test:tablet-finger -- --look today          the old pages (the names of scripts/views.mjs), with the same rules
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,33 +13,26 @@ import { sleep, startEdge } from './edge.mjs';
 import { linePlaces } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
-import { chosen, startProgram } from './views.mjs';
-import { addressOf, lookOf } from './whichLook.mjs';
+import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(','), look = lookOf(args), line = look === 'line';
+const only = opt('only')?.split(',');
 const shots = opt('shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 /** So narrow, stops of the line lie closer than a finger is wide: only that is looked at there. */
 const NARROW = [390, 844];
 
-// Controls smaller than --hit-min, each with its reason.
-const SMALL = line ? {} : {
-  '.wp-events__spot': 'an airport on the map; its button in the list beside it does the same',
-};
-/** What a run reads by its names. The pages of today write "Changes saved." and such for a screen reader alone, and so do the new ones. */
-const HERE = line
-  ? { all: '#root *, body > .wl-root *', unread: '.wl-said', gives: NAMES.line.gives, main: 'main', toast: '.wl-toast', still: /^(stages|stages-list|carried|carried-list|cruise|dispatch|starting|light)\// }
-  : { all: '#root *', unread: '.wp-visually-hidden', main: '.wp-app__main', toast: '.wp-toast__title', still: /^stage-/ };
+/** What a run reads by its names. `unread` is what is written for a screen reader alone. */
+const HERE = { all: '#root *, body > .wl-root *', unread: '.wl-said', gives: NAMES.gives, main: 'main', still: /^(stages|stages-list|carried|carried-list|cruise|dispatch|starting|light)\// };
 
 /** In the page: every control in sight with its box; what a style puts over it to be pressed counts. */
-function controls(small) {
-  const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hit-min')) || 44;
+function controls() {
+  const min = 44;
   const layer = [...document.querySelectorAll('[role="dialog"], [aria-modal="true"]')].filter((e) => e.checkVisibility()).at(-1);
   const label = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => `.${c}`).join('')} "${(el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 32)}"`;
-  const found = { count: 0, small: [], excused: [] };
+  const found = { count: 0, small: [] };
   for (const el of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex="0"], [role=button], [role=switch], [role=tab], [role=radio], [role=checkbox], [role=option], [role=menuitem], [role=slider]')) {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[inert]') || (layer && !layer.contains(el) && layer.matches('[aria-modal="true"]'))) continue;
     let { width, height } = el.getBoundingClientRect();
@@ -57,9 +48,7 @@ function controls(small) {
     if (words) { const r = words.getBoundingClientRect(); width = Math.max(width, r.width); height = Math.max(height, r.height); }
     found.count++;
     if (width >= min - 0.5 && height >= min - 0.5) continue;
-    const why = Object.keys(small).find((s) => el.matches(s));
-    if (why) found.excused.push(why);
-    else found.small.push(`${label(el)} is ${Math.round(width)} x ${Math.round(height)}, under ${min}`);
+    found.small.push(`${label(el)} is ${Math.round(width)} x ${Math.round(height)}, under ${min}`);
   }
   return found;
 }
@@ -89,23 +78,8 @@ function lost({ all, unread, gives }) {
   return [...out];
 }
 
-/** In the page: what has a title, by kind, and where to press it. */
-function titles() {
-  const list = [];
-  for (const el of document.querySelectorAll('#root [title], #root svg title')) {
-    const on = el.tagName === 'title' ? el.parentElement : el, words = el.tagName === 'title' ? el.textContent : el.title;
-    if (!words || !on.checkVisibility({ visibilityProperty: true })) continue;
-    let box = on;
-    while (box !== document.body && getComputedStyle(box).overflowX === 'visible') box = box.parentElement;
-    if (on.textContent === words && box.scrollWidth <= box.clientWidth) continue;
-    const kind = `${on.tagName.toLowerCase()}${on.classList[0] ? `.${on.classList[0]}` : ''} in ${on.parentElement.classList[0] ?? on.parentElement.tagName.toLowerCase()}`;
-    if (!list.some((t) => t.kind === kind)) list.push({ kind, words, button: on.matches('button'), opens: on.hasAttribute('aria-expanded') });
-    if (!on.dataset.pressed) on.dataset.pressed = kind;
-  }
-  return list;
-}
 /**
- * In the page: the new pages have no titles at all, as there is no place for the words of one under a finger. So a title is a fault itself, and so is a
+ * In the page: there are no titles at all, as there is no place for the words of one under a finger. So a title is a fault itself, and so is a
  * control that can be pressed and not be seen. Beside them, each kind of control to hold the mouse over.
  */
 function hoverable() {
@@ -135,7 +109,7 @@ const endless = `document.getAnimations().filter((a) => a.effect.getComputedTimi
 
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
-const tablet = addressOf(`${program.url}tablet/`, look);
+const tablet = `${program.url}tablet/`;
 let passed = 0, failed = 0, count = 0, crowds = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
@@ -143,19 +117,13 @@ const say = (ok, name, problems = []) => {
   for (const p of problems.slice(0, 12)) console.log(`  ${p}`);
   if (problems.length > 12) console.log(`  … ${problems.length - 12} more`);
 };
-const drawn = line ? `!!document.querySelector('.wl-nav-rail__place:enabled')` : `!!document.querySelector('main h1')`;
+const drawn = `!!document.querySelector('.wl-nav-rail__place:enabled')`;
 const open = async (reach) => {
   page.url = tablet;
-  if (!line) {
-    await page.go(tablet);
-    await page.until(drawn, 'the page');
-    await sleep(300);
-  }
   await reach(page);
   await sleep(300);
 };
 const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type !== 'mouseMoved' && { button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }) });
-const pressAt = async (at) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await mouse(type, ...at); await sleep(100); };
 /** The middle of the first one, brought into sight; read once the page stands still. */
 const middle = async (selector) => {
   const el = `document.querySelector(${JSON.stringify(selector)})`;
@@ -199,14 +167,14 @@ async function hover(seen, anew, live = false) {
 }
 
 const stops = async (problems, w, h) => {
-  const { count: n, problems: all } = await crowded(page, async () => (await page.evaluate(`(${controls})({})`)).small);
+  const { count: n, problems: all } = await crowded(page, async () => (await page.evaluate(`(${controls})()`)).small);
   crowds += n;
   problems.push(...all.map((p) => `${w} x ${h}: ${p}`));
 };
-const excused = new Set(), told = new Map();
+const told = new Map();
 try {
   await page.size(...OWN, false);
-  const { places, wrongs = [], again: reopen = async () => {}, one } = line ? await linePlaces(page, program, { only, tablet: true }) : { places: chosen(only, true) }, hovered = new Set();
+  const { places, wrongs = [], again: reopen = async () => {}, one } = await linePlaces(page, program, { only, tablet: true }), hovered = new Set();
   for (const [name, reach] of places) {
     try {
       await open(reach);
@@ -218,54 +186,40 @@ try {
         if (moving.length) { problems.push(...moving.map((m) => `moves without end: ${m}`)); break; }
         if (HERE.still.test(name)) await sleep(500);
       } while (HERE.still.test(name) && Date.now() - from < 10000);
-      const sizes = await page.evaluate(`(${controls})(${JSON.stringify(SMALL)})`);
+      const sizes = await page.evaluate(`(${controls})()`);
       count += sizes.count;
-      sizes.excused.forEach((s) => excused.add(s));
       problems.push(...sizes.small);
       if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}.png`), await page.shot());
       for (const [w, h] of [OWN, ...OTHERS]) {
         await page.size(w, h, false);
         await sleep(150);
         await reopen();
-        const found = await measured(page, 600, look, HERE.main);
+        const found = await measured(page, 600, HERE.main);
         for (const p of [...found, ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
-        if (line) await stops(problems, w, h);
+        await stops(problems, w, h);
         if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
       }
-      if (line) {
-        await page.size(...NARROW, false);
-        await sleep(150);
-        await reopen();
-        await stops(problems, ...NARROW);
-      }
+      await page.size(...NARROW, false);
+      await sleep(150);
+      await reopen();
+      await stops(problems, ...NARROW);
       await page.size(...OWN, false);
       await sleep(150);
-      if (line) { await reopen(); problems.push(...await hover(hovered, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0)); }
-      for (const t of (line ? [] : await page.evaluate(`(${titles})()`)).filter((x) => !told.has(x.kind))) {
-        told.set(t.kind, t.button ? t.opens ? 'its press opens the same' : 'its press does the same' : 'told by a press');
-        if (t.button) continue;
-        if (!await page.evaluate(`!!document.querySelector('[data-pressed="${t.kind}"]')`)) { await open(reach); await page.evaluate(`(${titles})()`); }
-        await pressAt(await middle(`[data-pressed="${t.kind}"]`));
-        const words = await page.evaluate(`document.querySelector('${HERE.toast}')?.textContent ?? ''`);
-        if (words.toLowerCase() !== t.words.toLowerCase()) problems.push(`${t.kind}: a press told "${words}", its title is "${t.words}"`);
-      }
+      await reopen();
+      problems.push(...await hover(hovered, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0));
       say(!problems.length, `${name}, ${sizes.count} controls`, [...new Set(problems)]);
     } catch (e) { say(false, name, [e.message]); }
   }
-  console.log(line ? `${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide` : `${count} controls; titles:`);
+  console.log(`${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide`);
   for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
-  if (!only) say(Object.keys(SMALL).every((s) => excused.has(s)), 'every excuse for a small control is still needed', Object.keys(SMALL).filter((s) => !excused.has(s)));
-
-  if (line) {
-    if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
-    const reach = one('before/ready'), all = async () => [
-      ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})({})`)).small,
-      ...await measured(page, 600, look, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set(), async () => {}),
-    ];
-    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
-    // From here on the program answers by itself.
-    await page.send('Fetch.disable');
-  }
+  if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
+  const reach = one('before/ready'), all = async () => [
+    ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})()`)).small,
+    ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set(), async () => {}),
+  ];
+  await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
+  // From here on the program answers by itself.
+  await page.send('Fetch.disable');
 
   // Put away: no frame comes any more, and the script lives on.
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
@@ -297,17 +251,17 @@ try {
   say(again.open === 1 && again.sockets === later.sockets + 1 && again.asked.slice(later.asked.length).filter((u) => u === '/api/lock').length === 1, 'back in sight: one read and one connection', [JSON.stringify(again)]);
 
   // The words to the frame's parent, with a marker typed as a VATSIM ID. tabletLock.mjs does the same with the PIN.
-  await page.go(addressOf(program.url, look));
+  await page.go(program.url);
   await page.until(drawn, 'the page');
   await page.evaluate(`(() => {
     window.heard = [];
     addEventListener('message', (e) => heard.push(e.source === document.querySelector('iframe').contentWindow ? e.data : 'from elsewhere'));
     document.body.innerHTML = '<iframe style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>';
-    document.querySelector('iframe').src = '${addressOf('/tablet/', look)}';
+    document.querySelector('iframe').src = '/tablet/';
   })()`);
   const inside = `document.querySelector('iframe').contentDocument`;
   const heard = () => page.evaluate('heard.join(" ")');
-  await page.until(line ? `!!${inside}.querySelector('.wl-nav-rail__place:enabled')` : `!!${inside}.querySelector('main h1') && !!${inside}.querySelector('.wp-nav-rail button, .wp-nav-rail a')`, 'the page in the frame');
+  await page.until(`!!${inside}.querySelector('.wl-nav-rail__place:enabled')`, 'the page in the frame');
   const go = (words) => page.until(`(() => { const e = [...${inside}.querySelectorAll('button, a, [role="tab"]')].find((b) => b.textContent.trim() === '${words}' || b.getAttribute('aria-label') === '${words}'); if (e) e.click(); return !!e; })()`, words);
   const type = async (selector, text) => {
     await page.until(`!!${inside}.querySelector('${selector}')`, selector);
@@ -315,37 +269,27 @@ try {
     await page.send('Input.insertText', { text });
     await sleep(200);
   };
-  // The new pages have the fields of an account under its row in Settings.
+  // The fields of an account stand under its row in Settings.
   const press = (what) => page.until(`(() => { const e = ${inside}.querySelector('${what}'); e?.click(); return !!e; })()`, what), FIELD = 'input[data-press="acct.save"]', ROW = '[data-press="acct.open"]';
-  if (line) {
-    await go('Settings');
-    // The first account with a field.
-    await page.until(`!!${inside}.querySelector('${ROW}')`, 'the accounts');
-    for (let i = 0, there = false; !there; i++) {
-      if (!await page.evaluate(`(() => { const e = ${inside}.querySelectorAll('${ROW}')[${i}]; e?.click(); return !!e; })()`)) throw new Error('no account has a field');
-      await sleep(200);
-      there = await page.evaluate(`!!${inside}.querySelector('${FIELD}')`);
-    }
-  } else {
-    await go('Flows');
-    await go('VATSIM account');
-    await go('Change VATSIM');
+  await go('Settings');
+  // The first account with a field.
+  await page.until(`!!${inside}.querySelector('${ROW}')`, 'the accounts');
+  for (let i = 0, there = false; !there; i++) {
+    if (!await page.evaluate(`(() => { const e = ${inside}.querySelectorAll('${ROW}')[${i}]; e?.click(); return !!e; })()`)) throw new Error('no account has a field');
+    await sleep(200);
+    there = await page.evaluate(`!!${inside}.querySelector('${FIELD}')`);
   }
-  await type(line ? FIELD : '#vatsim-in', '73519264');
+  await type(FIELD, '73519264');
   const typing = await heard();
-  // The sheet is closed with the field in it.
-  if (line) await press(`${ROW}[aria-expanded="true"]`); else await go('Close account');
+  // The row is closed with the field in it.
+  await press(`${ROW}[aria-expanded="true"]`);
   await sleep(500);
-  const all = await heard();
-  say(typing === 'nofield field' && all === 'nofield field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
+  const said = await heard();
+  say(typing === 'nofield field' && said === 'nofield field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, said]);
 
   // The page loads anew with a field open: its last word comes without a sender, its first one from the frame.
-  if (line) await press(ROW);
-  else {
-    await go('VATSIM account');
-    await go('Change VATSIM');
-  }
-  await type(line ? FIELD : '#vatsim-in', '7');
+  await press(ROW);
+  await type(FIELD, '7');
   await page.evaluate(`document.querySelector('iframe').contentWindow.location.reload()`);
   await sleep(1500);
   const reloaded = await heard();

@@ -11,8 +11,8 @@ internal static class BarColours
 {
     public sealed record Set(Color Back, Color Text, Color Hover, Color Line);
 
-    public static Set Dark { get; } = new(Rgb(0x0A0B0D), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
-    public static Set Light { get; } = new(Rgb(0xE8EAEE), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
+    public static Set Dark { get; } = new(Rgb(0x0B0D10), Rgb(0xECEEF1), Rgb(0x23272E), Rgb(0x2A2F37));
+    public static Set Light { get; } = new(Rgb(0xF3F5F8), Rgb(0x15171B), Rgb(0xDCDFE4), Rgb(0xDCDFE4));
 
     private static Color Rgb(int value) => Color.FromArgb(unchecked((int)0xFF000000) | value);
 }
@@ -27,19 +27,10 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>What the window's browser calls itself: the server tells its socket from a browser's by it.</summary>
     public const string UserAgent = "wayPoint-window";
 
-    /// <summary>
-    /// Nothing is dragged. Touch density after a touch, desktop density after the mouse, and only after the press: the
-    /// layout must not move under the finger.
-    /// </summary>
+    /// <summary>Nothing is dragged.</summary>
     private const string PageScript = """
         (function () {
           addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
-          function density(e) {
-            var value = e.pointerType === 'touch' ? 'touch' : e.pointerType === 'mouse' && e.type === 'click' ? 'compact' : null;
-            if (value) setTimeout(function () { document.documentElement.setAttribute('data-density', value); }, 0);
-          }
-          addEventListener('click', density, true);
-          addEventListener('pointercancel', density, true);
         })();
         """;
 

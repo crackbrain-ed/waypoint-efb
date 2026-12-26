@@ -2,102 +2,7 @@
 import type { LeftOpen, Snapshot, StageId } from './state.ts';
 import { SCENARIO, TRACKER_CANT_TELL, UNTIL_TOLD } from './oldNames.ts';
 import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
-
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-export function formatTime(iso: string): string {
-  return `${new Date(iso).toISOString().slice(11, 16)}Z`;
-}
-
-export function formatAge(at: string, now: string): string {
-  const seconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(at)) / 1000));
-  if (seconds < 60) return 'just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
-  const date = new Date(at);
-  return `${date.getUTCDate()} ${months[date.getUTCMonth()]}, ${formatTime(at)}`;
-}
-
-const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const longMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-function parts(iso: string, timeZone: string): { day: number; month: number; weekday: number; time: string } {
-  const found = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
-  const [year, month, day] = [Number(found.year), Number(found.month) - 1, Number(found.day)];
-  return { day, month, weekday: new Date(Date.UTC(year, month, day)).getUTCDay(), time: `${found.hour}:${found.minute}` };
-}
-
-/** "Monday 14 Dec", in the zone given. */
-export function headerDate(iso: string, timeZone: string): string {
-  const d = parts(iso, timeZone);
-  return `${weekdays[d.weekday]} ${d.day} ${months[d.month]}`;
-}
-
-export const localTime = (iso: string, timeZone: string) => `${parts(iso, timeZone).time} local`;
-
-/** "Monday 14 December", in UTC. */
-export function longDate(iso: string): string {
-  const d = parts(iso, 'UTC');
-  return `${weekdays[d.weekday]} ${d.day} ${longMonths[d.month]}`;
-}
-
-/** "14 Dec", in UTC. */
-export function shortDate(iso: string): string {
-  const d = parts(iso, 'UTC');
-  return `${d.day} ${months[d.month]}`;
-}
-
-/** An angle's size to one decimal, without a sign: the direction is said in words. */
-export const angleText = (degrees: number) => Math.abs(degrees).toFixed(1);
-
-export function formatNumber(value: number): string {
-  return Math.abs(Math.round(value)).toLocaleString('en-US');
-}
-
-/** Flight level from pressure altitude at or above 18,000 ft, else feet. No minus sign. */
-export function altitudeText(pressure: number | null, altitude: number | null): { text: string; unit: string } | null {
-  if (pressure !== null && pressure >= 18000) return { text: `FL${String(Math.round(pressure / 100)).padStart(3, '0')}`, unit: '' };
-  if (altitude === null) return null;
-  return { text: formatNumber(altitude), unit: Math.round(altitude) < 0 ? 'ft below sea level' : 'ft' };
-}
-
-/** The direction is in words: there is no sign. */
-export function verticalSpeedText(fpm: number): { word: 'Climbing' | 'Descending' | 'Level'; text: string; unit: string } {
-  if (Math.abs(fpm) < 100) return { word: 'Level', text: '', unit: '' };
-  return { word: fpm > 0 ? 'Climbing' : 'Descending', text: formatNumber(Math.round(fpm / 100) * 100), unit: 'ft/min' };
-}
-
-export function degreesText(value: number): string {
-  return `${String(((Math.round(value) % 360) + 360) % 360 || 360).padStart(3, '0')}°`;
-}
-
-export function windText(from: number, speed: number): string {
-  return `${degreesText(from)} ${formatNumber(speed)} kt`;
-}
-
-/** "42 min", or "1 h 05 min" as two parts. */
-export function durationParts(ms: number): { text: string; unit: string }[] {
-  const minutes = Math.max(0, Math.floor(ms / 60000));
-  if (minutes < 60) return [{ text: String(minutes), unit: 'min' }];
-  return [{ text: String(Math.floor(minutes / 60)), unit: 'h' }, { text: String(minutes % 60).padStart(2, '0'), unit: 'min' }];
-}
-
-export const durationText = (ms: number) => durationParts(ms).map((p) => `${p.text} ${p.unit}`).join(' ');
-
-/** Under a minute the word stands alone: nothing counts up in seconds. */
-export const staleWords = (word: string, seconds: number) => (seconds < 60 ? word : `${word}, ${durationText(seconds * 1000)}`);
-
-/** Degrees and minutes to one decimal, hemisphere first. */
-export function positionText(latitude: number, longitude: number): string {
-  const part = (value: number, hemispheres: string, width: number) => {
-    const tenths = Math.round(Math.abs(value) * 600);
-    const degrees = String(Math.floor(tenths / 600)).padStart(width, '0');
-    return `${hemispheres[value < 0 ? 1 : 0]}${degrees}°${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}′`;
-  };
-  return `${part(latitude, 'NS', 2)} ${part(longitude, 'EW', 3)}`;
-}
+import { formatTime } from './wire/format.ts';
 
 export const stages: { id: StageId; name: string; icon: string; done: string }[] = [
   { id: 'prepare', name: 'Prepare', icon: 'stage-prepare', done: 'Started' },
@@ -191,14 +96,6 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
   return { name, state: 'Running', icon: null, status: 'ok' };
-}
-
-export function recorderLine(s: Snapshot): string | null {
-  const { state, lastSavedAt } = s.recorder;
-  if (state === 'failed') return 'Not saving';
-  if (state === 'recording') return lastSavedAt ? `Tracking · saved ${formatAge(lastSavedAt, s.now)}` : 'Tracking';
-  if (state === 'waiting') return lastSavedAt ? `Waiting for sim data · saved to ${formatTime(lastSavedAt)}` : 'Waiting for sim data';
-  return null;
 }
 
 export interface BannerText {
@@ -356,26 +253,6 @@ export function appBanner(
   };
 }
 
-/**
- * A page's two lines. A countdown is first; the closing line that can no longer be stopped is last, and always has a
- * place. What the page was told shares the rest with what the snapshot says.
- */
-export function pageBanners(
-  told: BannerText[], s: Snapshot | null, socketLost: boolean, onFlight: boolean, keep: (round: number) => void, leave: Leave,
-  app: BannerText | null = null, stop: Leave | null = null,
-): BannerText[] {
-  // On the flight's own page vPilot's countdown is in the action bar.
-  const connecting = stop && !onFlight ? vpilotBanner(s, socketLost, stop) : null;
-  const other = countdownBanner(s, socketLost, keep, leave);
-  const others = [...(connecting && other ? [connecting] : []), ...told, ...banners(s, socketLost, onFlight)];
-  const countdown = other ?? connecting;
-  // The notice of an app always has one of the two places: it is a question only this line can answer.
-  if (countdown) return [countdown, ...(app ? [app] : others.slice(0, 1))];
-  const closing = closingBanner(s, socketLost, keep);
-  if (app) return closing ? [app, closing] : [...others.slice(0, 1), app];
-  return closing ? [...others.slice(0, 1), closing] : others.slice(0, 2);
-}
-
 export interface Ask {
   title: string;
   /** Everything End as incomplete drops or keeps, one sentence each. */
@@ -448,7 +325,6 @@ export const isOnline = (id: string | null | undefined) => scenarioOf(id)?.onlin
 
 /** What the first switch says; the second says the network or offline, which a free flight has not. */
 export type FlightKind = 'airline' | 'planned' | 'free';
-export const flightKinds: FlightKind[] = ['airline', 'planned', 'free'];
 
 /** The first choice's words. The pass says the same ones, before and after Dispatch. */
 export const kindName = (kind: FlightKind): string => (kind === 'free' ? 'Free flight' : nameOf(kind === 'airline' ? 'airline' : 'planner'));
@@ -457,7 +333,6 @@ export function kindNameOf(id: string): string {
   const who = way?.airline ?? way?.planner;
   return who ? toolOf(who).name : kindName(switchesOf(id).kind);
 }
-export const kindIcons: Record<FlightKind, string> = { airline: 'ticket', planned: 'file', free: 'plane' };
 
 export function scenarioFor(kind: FlightKind, online: boolean): ScenarioId {
   return kind === 'free' ? 'justFly' : scenarioTable.find((s) => s.airline === (kind === 'airline') && s.hasPlan && s.online === online)!.id;

@@ -1,10 +1,9 @@
 // The Logbook whole. The sentences by themselves are in stage/logbook.test.ts. The cases of today's insightsImported.test.ts and of the
 // logbook part of insightsPages.test.ts are here for the new page; theirs stay as long as that page does.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import type { HistoryState, Insights, PluginCatalogue, Snapshot } from '../../state.ts';
-import { act, close, document, pageTools, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, pageTools, source, window, type Page } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
@@ -20,29 +19,55 @@ const rows = (page: Page, of = 'log.rows') => page.all(`[data-v="${of}"] li`);
 const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
 const buttons = (page: Page, text: string) => page.all('button').filter((b) => b.textContent!.trim() === text);
 const names = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' };
-/** The tabs that have a new page: the files that are there. */
-const built = readdirSync(new URL('./tabs/', import.meta.url)).map((f) => f.replace(/\.ts$/, ''));
 
 // ---- The tabs and the address
 
-test('risk 5: every tab opens, a new one as a page of its own and any other as the page of today', async () => {
+test('risk 5: every tab opens as a page of its own', async () => {
   const { page, go, end } = await openLogbook(at(loadInsights('full')));
   assert.deepEqual(page.all('[role="tab"]').map((t) => t.textContent), Object.values(names));
   assert.equal(place(page), 'Flights');
   for (const name of [...Object.values(names), 'Flights']) {
     await go(name);
     assert.equal(place(page), name);
-    const own = built.includes(name === 'Insights' ? 'home' : name.toLowerCase());
-    assert.equal(page.all('.wl-page-logbook__before').length, own ? 0 : 1, name);
-    assert.equal(page.all('.wl-page-logbook__both').length, 0, name);
-    assert.equal(page.all('.wl-app-shell').length, own ? 1 : 0, name);
+    assert.equal(page.all('.wl-app-shell').length, 1, name);
     assert.equal(page.all('.wl-nav-rail').length, 1, name);
     assert.ok(page.text('[role="tabpanel"]').length > 40, name);
-    // The two sets of styles do not touch each other.
-    assert.equal(page.all('.wl-root .wp-app, .wp-app .wl-root').length, 0, name);
     assert.equal(page.find('[role="tabpanel"]').getAttribute('aria-labelledby'), page.find('[role="tab"][aria-selected="true"]').id, name);
   }
   end();
+});
+
+test('risk 3: a part whose code does not come says so in its place, with one press; the tabs stand', async () => {
+  const { tabFor } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts'), { again } = await source('/src/pages/around/NoPage.tsx') as typeof import('../around/NoPage.tsx');
+  const entry = tabFor('you'), real = entry.load, reload = again.load;
+  let loads = 0;
+  entry.load = () => Promise.reject(new Error('404'));
+  again.load = () => { loads++; };
+  const { page, go, end } = await openLogbook(at(loadInsights('full')), 'You');
+  assert.equal(page.text('[role="tabpanel"] .wl-sentence__words'), "This page can't be loaded.");
+  assert.equal(place(page), 'You');
+  const presses = page.all('[role="tabpanel"] button');
+  assert.deepEqual(presses.map((b) => b.textContent), ['Try again']);
+  page.click(presses[0]);
+  assert.equal(loads, 1);
+  await go('Aircraft');
+  assert.equal(page.all('.wl-sentence[data-tone="failed"]').length, 0, 'the other parts open');
+  end();
+  Object.assign(entry, { load: real });
+  again.load = reload;
+});
+
+test('risk 3: sections of Insights whose code does not come say so once, and the rest stands', async () => {
+  const { homeFor } = await source('/src/pages/logbook/homePart.ts') as typeof import('./homePart.ts'), entries = (['passport', 'form'] as const).map((id) => homeFor(id)!), real = entries.map((e) => e.load);
+  for (const e of entries) e.load = () => Promise.reject(new Error('404'));
+  const { page, end } = await openLogbook(at(loadInsights('full')));
+  page.click(page.all('[role="tab"]').find((x) => x.textContent === 'Insights')!);
+  for (let i = 0; i < 40 && !page.all('.wl-page-logbook .wl-sentence[data-tone="failed"]').length; i++) await settle();
+  assert.deepEqual(page.all('.wl-page-logbook .wl-sentence[data-tone="failed"]').map((e) => e.textContent!.includes("This page can't be loaded.")), [true]);
+  assert.equal(page.all('[role="tabpanel"] [data-press="page.again"]').length, 1);
+  assert.equal(page.all('.wl-page-insights__last').length, 1);
+  end();
+  entries.forEach((e, i) => { e.load = real[i]; });
 });
 
 test('a newer wayPoint is named once on every tab, without a press, and not while a flight is open', async () => {
@@ -75,12 +100,6 @@ test('the address holds the tab and the code, and a reload stays there', async (
   await go('You');
   assert.equal(window.location.search, '?motion=still&p=logbook&tab=You');
   await go('Aircraft');
-  if (!built.includes('aircraft')) {
-    page.click(page.all('.wp-type-card[href]')[0]);
-    await settle();
-    assert.equal(window.location.search, `?motion=still&p=logbook&tab=Aircraft&key=${view.types[0].key}`);
-    assert.equal(place(page), 'Aircraft', 'a type marks Aircraft');
-  }
   assert.equal(window.history.length, steps, 'no step of the browser is added');
   assert.deepEqual(window.history.state, { kept: 1 });
   page.click(page.button('Settings'));
@@ -402,7 +421,7 @@ async function namesIn(catalogue: PluginCatalogue | null) {
   let all = '';
   const presses: string[][] = [];
   for (const [view, history] of views) {
-    const told = at(view, history), first = openLogbook(told, null, { plugins: () => new Promise(() => {}) });
+    const told = at(view, history), first = openLogbook(told);
     const { page, end } = await first;
     act(() => pageTools.learn(catalogue));
     page.update(structuredClone(told.told));

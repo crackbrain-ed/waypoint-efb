@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { outline } from '../../planProfile.ts';
 import { test } from 'node:test';
-import { GEOMETRY } from '../../../../../design-system/tools/profile-strip.mjs';
 import { GROUND, paths, probeAt, scale, xOf, yOf } from './profile.ts';
 import type { ProfilePoint } from '../../state.ts';
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 10, 10, 0) + minute * 60000).toISOString();
 const point = (minute: number, height: number): ProfilePoint => ({ at: at(minute), heightFt: height, altitudeFt: height + 500, pressureAltitudeFt: height, onGround: height === 0 });
 
-test('the height scale is the design tool\'s', () => {
-  const { GROUND: ground, TOP, CEIL, LOW, LOW_SHARE } = GEOMETRY;
+test('the height scale of the drawing', () => {
+  // The ground at 81 % and FL380 at 26 % of the box; the first 5,000 ft take a fifth of the height.
+  const ground = 81, TOP = 26, CEIL = 38000, LOW = 5000, LOW_SHARE = 0.2;
   assert.equal(yOf(0), ground);
   assert.equal(yOf(CEIL), TOP);
   assert.equal(yOf(LOW), ground - LOW_SHARE * (ground - TOP));

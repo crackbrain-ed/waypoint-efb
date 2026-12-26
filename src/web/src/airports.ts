@@ -1,7 +1,7 @@
 // Airports as the page shows them: the ICAO code big, its name and city small under or after it. The names come from
 // the core (the shipped OurAirports file and what the plans said). A code the core doesn't know shows alone: never a
 // guessed name. Names are asked for in one batch per moment and kept for the page's life.
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { request } from './answer.ts';
 
 export interface AirportInfo {
@@ -119,25 +119,3 @@ export async function lookUpAirport(code: string): Promise<AirportInfo | null> {
   return found;
 }
 
-/** What was found for a text. `at` is "waiting" while the list still is the one of the text before. */
-export interface AirportSearch { list: AirportInfo[]; at: 'waiting' | 'found' | 'noAnswer' }
-
-/** The suggestions for a box, a moment after typing stops; empty under two letters. */
-export function useAirportSearch(typed: string, search: (q: string) => Promise<AirportInfo[]> = searchAirports, wait = 150): AirportSearch {
-  const [found, setFound] = useState<{ q: string; list: AirportInfo[]; failed?: boolean }>({ q: '', list: [] });
-  const q = typed.trim();
-  useEffect(() => {
-    if (q.length < 2) return undefined;
-    let live = true;
-    const timer = setTimeout(() => {
-      search(q).then((list) => {
-        if (!live) return;
-        for (const a of list) airportNames.put(a);
-        setFound({ q, list });
-      }, () => { if (live) setFound({ q, list: [], failed: true }); });
-    }, wait);
-    return () => { live = false; clearTimeout(timer); };
-  }, [q, search, wait]);
-  if (q.length < 2) return { list: [], at: 'waiting' };
-  return { list: found.list, at: found.q !== q ? 'waiting' : found.failed ? 'noAnswer' : 'found' };
-}

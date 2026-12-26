@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { CoreError, credentials, postAnswer, postSetup, request, type SetupPost } from './answer.ts';
+import { siteHost } from './setup.ts';
 import { load } from './testing/snapshots.ts';
 import { newest } from './useLiveState.ts';
-// These tests are of today's version; onThePc.test.ts has the tablet's.
+// These tests are of the PC's page; pages/keptTablet.test.ts has the tablet's.
 Object.assign(globalThis, { __TABLET__: false });
 
 const question = load('interrupted-sim-closed').flight!.interruption!;
@@ -67,4 +68,19 @@ test('a refusal carries its status, code and wait, and a token is sent only when
   assert.deepEqual((fetched.mock.calls[1].arguments[1] as RequestInit).headers, { 'X-WayPoint-Token': 'tok' });
   credentials.token = null;
   fetched.mock.restore();
+});
+
+test('the core\'s one-line fix reaches the error the page throws', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: { code: 'phone-unavailable', message: 'Port in use.' }, fix: 'Start wayPoint with another --port.' }), { status: 503 })) as typeof fetch;
+  try {
+    const { postPhone } = await import('./answer.ts');
+    await assert.rejects(postPhone(true), (e: { code: string; fix: string | null }) => e.code === 'phone-unavailable' && e.fix === 'Start wayPoint with another --port.');
+  } finally { globalThis.fetch = real; }
+});
+
+test('the address of a crew site is shown by its host, one that is no address as it is', () => {
+  assert.equal(siteHost('https://va.example.com/crew'), 'va.example.com');
+  assert.equal(siteHost('https://site.1'), 'https://site.1');
+  assert.equal(siteHost(null), undefined);
 });

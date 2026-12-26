@@ -10,6 +10,8 @@ const FEW = [{ label: 'Planned', text: '5,900 kg', tag: 'plan' }, { label: 'On b
 const MANY = Array.from({ length: 40 }, (_, i) => ({ label: `Point ${i + 1}`, text: `XEX${String.fromCharCode(65 + (i % 26))}, ${40 + i} nm` }));
 
 export const views = ['closed', 'open', 'over', 'long', 'narrow'];
+/** A phone shows a sheet, narrow or not: its picture would be that of `open`. */
+export const kept: Record<string, [number, number][]> = { narrow: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]] };
 
 /** `over`: what opens it stands at the lower right corner. */
 export default function Scene({ view = 'closed' }: { view?: string }) {

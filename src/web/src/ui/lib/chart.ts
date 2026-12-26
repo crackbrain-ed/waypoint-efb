@@ -5,7 +5,7 @@ export interface Point { x: number; y: number }
 /** The room of a drawing, and in it the plot: what is left beside the words of the axes. A new chart has it in pixels. */
 export interface Box { width: number; height: number; left: number; right: number; top: number; bottom: number }
 
-/** In percent: today's pages draw in it. */
+/** In percent. */
 const PERCENT: Box = { width: 100, height: 100, left: 6, right: 96, top: 8, bottom: 84 };
 /** Under this width a chart may take its short form, with the last ten of its flights. */
 export const NARROW = 560, FEW = 10;
@@ -69,14 +69,3 @@ export function freeRoom(width: number): (at: Point & { anchor?: string; strong?
   };
 }
 
-/**
- * Latitude and longitude as they are, to the same scale both ways, fitted into the box. Longitudes are taken the short
- * way round from `home`, so a route over the 180 degree line does not cross the whole map.
- */
-export function project(places: { lat: number; lon: number }[], home: number): Point[] {
-  const flat = places.map((p) => ({ lon: home + ((((p.lon - home) % 360) + 540) % 360) - 180, lat: p.lat }));
-  const lons = flat.map((p) => p.lon), lats = flat.map((p) => p.lat);
-  const [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
-  const scale = 90 / Math.max(east - west, north - south, 1e-9);
-  return flat.map((p) => ({ x: 50 + (p.lon - (west + east) / 2) * scale, y: 50 - (p.lat - (south + north) / 2) * scale }));
-}

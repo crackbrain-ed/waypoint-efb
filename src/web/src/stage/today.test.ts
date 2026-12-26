@@ -64,7 +64,7 @@ function today(s: Snapshot, lost: boolean): Item[] {
   ];
 }
 
-/** Its head and its middle, as components/BoardingPass.tsx draws them. */
+/** Its head and its middle, as the page before drew them. */
 function passOf({ paxCount, times: { takeOff, landing } }: NonNullable<NonNullable<Snapshot['flight']>['plan']>): Item[] {
   const item = { read: true, whole: true, plan: true } as const;
   return [

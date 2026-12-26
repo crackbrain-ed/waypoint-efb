@@ -1,6 +1,6 @@
 # Line: the design system of wayPoint EFB
 
-One line carries the flight. Everything else is type, space and one sky. It will replace `../tokens.css`, `../components.css`, `../flight.css`, `../insights.css` and `../gallery.html` when the new pages are finished. Until then both stand side by side and share no name. No page loads it yet.
+One line carries the flight. Everything else is type, space and one sky. It is the only style the page has.
 
 **See it:** the gallery is built from the real components: `npm run dev` in `src/web`, then `/gallery.html`. `src/web/src/ui/README.md` says how it grows. For a component that is not built yet, `COMPONENTS.md` says in words what it is for and which states it has.
 
@@ -10,7 +10,7 @@ One line carries the flight. Everything else is type, space and one sky. It will
 |---|---|
 | `line.css` | The one entry: declares the layers, imports the rest |
 | `tokens.css`, `sky.json` | Every raw value: Dark, Light, sizes, type, movement; the sky by the sun's height |
-| `base.css`, `fonts.css` | The reset under `.wl-root`; the two faces of B612, regular and bold. No page loads them yet |
+| `base.css`, `fonts.css` | The reset under `.wl-root`; the two faces of B612, regular and bold |
 | `fonts/` | The makers' own font files, unchanged, with their licence (`OFL.txt`) and their source, sizes and SHA-256 (`SOURCE.md`) |
 | `components/*.css` | One file per component |
 | `pages/*.css` | Where things stand on a page, nothing else |
@@ -19,13 +19,13 @@ One line carries the flight. Everything else is type, space and one sky. It will
 | `theme-sheet.html`, `theme-sheet-light.html` | Dark and Light, each on one still page: every colour and its job, the text, the sky at every height of the sun, the weather on it. Open one in a browser. Written by `src/web/scripts/themeSheet.mjs`, which also takes pictures of them; their layout is `themeSheet.css` beside it. Not part of the program |
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 for the tablet, and the limits the checks read |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
-| `content-guide.md` | The rules for every sentence of the new pages, and what stands there when a value can't be read |
-| `copy/` | The copy inventory: every sentence of the new pages, one file for each stage and each page. The guide says how to add one |
+| `content-guide.md` | The rules for every sentence of the pages, and what stands there when a value can't be read |
+| `copy/` | The copy inventory: every sentence of the pages, one file for each stage and each page. The guide says how to add one |
 | `tools/` | The checks, and what writes the generated files |
 
 ## Rules
 
-1. **Layers:** tokens, base, components, pages. Line wins over the old system by layer, never by weight.
+1. **Layers:** tokens, base, components, pages. A later layer wins, never weight.
 2. **Names:** a class starts with `wl-` and its file's name: block, `__part`, `--kind`. A state is an attribute (`aria-*`, `data-state`), so the word a screen reader hears and the look can't differ.
 3. **Values:** a component uses tokens only. Colours are named by meaning, never by hue.
 4. **A component knows only itself.** The space between two is the parent's.
@@ -50,7 +50,7 @@ Contrast of every pair in both themes and at every whole degree of sun height, a
 node design-system/line/tools/check-line.mjs
 ```
 
-The rules above that a machine can see, the tablet rules, and the size (limit 180 KB, until the old styles are gone). The rules are in `tools/rules.mjs`. Before it says yes the guard tries itself: `tools/planted.mjs` holds an offence of every kind, each is planted into a copy of the real files in memory, and one that is not caught fails the check. A new rule needs its planted offence.
+The rules above that a machine can see, the tablet rules, and the size (limit 180 KB). The rules are in `tools/rules.mjs`. Before it says yes the guard tries itself: `tools/planted.mjs` holds an offence of every kind, each is planted into a copy of the real files in memory, and one that is not caught fails the check. A new rule needs its planted offence.
 
 Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stands in `theme-rules.json` under `values`, `units` and `widths`, each with the components it is for and the reason; one that nobody uses any more fails the check.
 
@@ -98,7 +98,7 @@ The page runs beside the sim. The budget, as a share of one processor core for t
 - **The weather** moves only while the window is shown and in front, by `document.visibilityState` and `document.hasFocus()`. Behind another window the whole picture stands, as in still mode: nothing is paused, as it could stop where it is not seen. In one picture at most 4 parts move, however many shapes they hold: the clouds, the fog, and two halves of the rain or snow. In one sky at most 12 arrows.
 - **The ladder** (`LADDER` in `lineClock.ts`). Frames that take over 40 ms for 5 seconds take one step: the weather stands; what moves at work stands (`data-wl-motion="quiet"`); figures change without rolling (`"plain"`); the camera jumps; the aircraft jumps; the sky is the flat ground. It goes back up only with another flight, or when the pilot sets Movement to Full again. Movement: Less is still mode: all but the last.
 
-`npm run test:cost` plays the scenes in a browser, `npm run test:cost-window` in the program's own window beside today's page.
+`npm run test:cost` plays the scenes in a browser, `npm run test:cost-window` in the program's own window.
 
 ## Signs and drawings
 

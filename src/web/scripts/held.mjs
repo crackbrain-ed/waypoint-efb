@@ -1,7 +1,6 @@
-// A page of the new look in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
+// A page in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
 // tell is the scene's. Every request goes through here: only the program itself is asked, it is only read, and nothing leaves this PC.
 import { readFileSync } from 'node:fs';
-import { addressOf } from './whichLook.mjs';
 
 const pictures = (name) => readFileSync(new URL(`../src/ui/gallery/pictures/${name}.svg`, import.meta.url));
 const json = (value, status = 200) => ({ status, type: 'application/json', body: Buffer.from(JSON.stringify(value)) });
@@ -117,7 +116,7 @@ export async function openHeld(page, url, held, now) {
   await page.send('Network.setCacheDisabled', { cacheDisabled: Object.keys(now.answers).some((a) => a.startsWith('/')) });
   const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ ...held, css: styles(held) }) });
   try {
-    const at = addressOf(`${url}${held.tablet ? 'tablet/' : ''}`, held.look ?? 'line', held.at);
+    const at = `${url}${held.tablet ? 'tablet/' : ''}${held.at ? `?${held.at.replace(/^&/, '')}` : ''}`;
     await page.go(at);
     // The page waits for its styles however late they are. Where the request for them broke off it is drawn without: it is said, and loaded once more.
     if (!await page.evaluate(STYLED)) {

@@ -136,7 +136,7 @@ export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place
   return { at: last ? Math.min(down ? gateAt.ld : b, Math.max(a, last.at)) : a, placed: false };
 }
 
-/** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, as on the page of today, and never reaches the next one by it; without a time it stands at the taxi. */
+/** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, and never reaches the next one by it; without a time it stands at the taxi. */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
   const [a, b] = leg === 'out' ? [gateAt.off, gateAt.to] : [gateAt.ld, gateAt.on];
   // Nothing of the way is behind that no reading has told: the time stands where the sim stopped.

@@ -1,6 +1,5 @@
 // The model of "More" and of its two dialogs, and the lines that name a product: with the shipped catalogue they read as on the page of today.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { PluginCatalogue } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
@@ -8,19 +7,14 @@ import { load } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { answers } from '../testing/wire.ts';
 import type { Snapshot } from '../state.ts';
-import { say } from '../wire/names.ts';
 import { countdownOf, endingOf, moreOf, questionOf } from './dialogs.ts';
-import { namedTips } from './namedTips.ts';
 
 learn(wholeCatalogue());
 after(() => learn(wholeCatalogue()));
 const end = (s = load('vatsim-cruise')) => questionOf(s, { kind: 'end', flight: s.flight!.id }).limits.at(-1)!.text;
-const named = () => [end(), ...Object.values(namedTips).map((t) => say(t))];
+const named = () => [end()];
 
-test('risk 3: with the shipped catalogue each line is today\'s, letter for letter', () => {
-  const tips = readFileSync(new URL('../tips.ts', import.meta.url), 'utf8').replaceAll("\\'", "'");
-  const old = tips + readFileSync(new URL('../components/CancelDialog.tsx', import.meta.url), 'utf8');
-  for (const line of Object.values(namedTips).map((t) => say(t))) assert.ok(old.includes(line), line);
+test('risk 3: with the shipped catalogue the line reads as before, letter for letter', () => {
   assert.equal(end(), 'MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself.');
 });
 

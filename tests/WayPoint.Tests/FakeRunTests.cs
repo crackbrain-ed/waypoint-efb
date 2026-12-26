@@ -56,7 +56,7 @@ internal static class Calls
     {
         JsonElement state;
         try { state = await host.Until(done, seconds); }
-        catch (TimeoutException e) { throw new TimeoutException($"Not seen within {seconds} s, with the flight at {source.Clock.GetUtcNow():HH:mm:ss}: {what}. {e.Message}", e); }
+        catch (TimeoutException e) { throw new TimeoutException($"Not seen within {seconds} s, with the flight at {source.Clock.GetUtcNow():HH:mm:ss}: {what}. The program's last lines: {string.Join(" | ", host.Log.TakeLast(12))}. {e.Message}", e); }
         source.GoOn();
         return state;
     }
@@ -576,8 +576,14 @@ public sealed class WiringTests : IDisposable
             Path.Combine("src", "web", "public", "icons", "apple-touch-icon.png"),
         ];
         Assert.All(own, f => Assert.True(File.Exists(Path.Combine(Root(), f)), $"{f} is the allowed mark and must exist"));
-        Assert.DoesNotContain(files, f => pictures.Contains(Path.GetExtension(f).ToLowerInvariant())
-            && !own.Contains(Path.GetRelativePath(Root(), f)));
+        // The skies the gallery puts behind the page: gradients and shapes written by hand, no picture inside, in no build.
+        var gallery = Path.Combine("src", "web", "src", "ui", "gallery", "pictures");
+        string[] skies = [.. new[] { "bright", "busy", "dark", "evening", "morning" }.Select(name => Path.Combine(gallery, name + ".svg"))];
+        Assert.All(skies, f => Assert.DoesNotMatch("(?i)<image|<use|<foreignObject|href|url\\((?!#)|data:", File.ReadAllText(Path.Combine(Root(), f))));
+        // What the gallery drew of wayPoint's own pages with example data, kept to compare the next drawing with: PNGs of that one folder.
+        var shots = Path.Combine("src", "web", "gallery-shots") + Path.DirectorySeparatorChar;
+        Assert.DoesNotContain(files, f => Path.GetRelativePath(Root(), f) is var at && pictures.Contains(Path.GetExtension(f).ToLowerInvariant())
+            && !own.Contains(at) && !skies.Contains(at) && !(at.StartsWith(shots, StringComparison.Ordinal) && Path.GetExtension(f) == ".png"));
         Assert.DoesNotContain(files, f => Path.GetExtension(f) is ".json" or ".jsonl" or ".ts" or ".tsx" or ".css" or ".cs" or ".html"
             && File.ReadAllText(f).Contains(";base64,iVBOR"));
     }
@@ -619,9 +625,14 @@ public sealed class WiringTests : IDisposable
         Assert.Single(Regex.Matches(Sources().Single(s => s.Name == "TrayIcon.cs").Text, ends));
         Only(@"Application\.Restart");
         // With a form the program would end when the form closes.
-        Only(@"Application\.Run\((?!\))");
+        // The one form with a loop is the splash: on a background thread of its own, which ends with it and holds no program open.
+        Only(@"Application\.Run\((?!\))", "Splash.cs");
+        var splash = Sources().Single(s => s.Name == "Splash.cs").Text;
+        Assert.Equal(["Application.Run(form)"], Regex.Matches(splash, @"Application\.Run\([^)]*\)").Select(m => m.Value));
+        Assert.Equal(["new Thread(splash.Run) { IsBackground = true"], Regex.Matches(splash, @"new Thread\([^,]*").Select(m => m.Value));
+        Only(@"Application\.Run", "Program.cs", "Splash.cs");
         // The phone listener stops its own second app, and nothing else.
-        Only(@"StopAsync|Application\.Run", "Program.cs", "PhoneListener.cs");
+        Only(@"StopAsync", "Program.cs", "PhoneListener.cs");
     }
 
     [Fact]

@@ -163,7 +163,7 @@ test('a new field where one is awaited is looked at, also under another name tha
   assert.deepEqual(changed(pageTypes, new Set([...liveValues(), 'pitch'])), ['values.pitch is new']);
 });
 
-test('a function of today that shapes a value is where the map says', () => {
+test('a function that shapes a value is where the map says', () => {
   const files = under('src/web/src/', /\.tsx?$/).filter((f) => !/\.test\.|\/(testing|wire)\//.test(f));
   const missing = rows.flatMap(([id, r]) => r.shape.filter((s) => s !== 'text' && !s.includes('/')).flatMap((s) => {
     const [module, name] = s.split('.');

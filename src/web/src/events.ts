@@ -5,7 +5,7 @@ import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
 import { toolOf, withRole } from './tools.ts';
-import { shortDate } from './viewModel.ts';
+import { shortDate } from './wire/format.ts';
 
 /** The network the events are on. */
 export const networkName = () => toolOf(withRole('network')).name;
@@ -201,9 +201,6 @@ export const onNow = (view: EventsView | null, served: Set<string>) =>
 
 /** What the pilot can press where the airline's events are not read. */
 export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'open' | 'window';
-export const pressWords: Record<EventsPress, string> = {
-  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
-};
 /** `reads`: the reading is under way. */
 export interface EventsState { words: string; reads?: boolean; presses: EventsPress[] }
 

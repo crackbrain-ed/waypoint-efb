@@ -17,7 +17,7 @@ const table = (page: Page) => page.all('.wl-page-insights__lanes tbody tr').map(
 test('H5.1: one press from Insights, which stays marked, and the way back', async () => {
   const { page, end } = await open(approachViews.ten());
   const marked = () => page.find('[role="tab"][aria-selected="true"]').textContent;
-  assert.deepEqual([marked(), page.text('#approach'), page.all('.wp-app, .wl-page-logbook__before').length], ['Insights', 'Is your approach repeatable?', 0]);
+  assert.deepEqual([marked(), page.text('#approach')], ['Insights', 'Is your approach repeatable?']);
   assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 nm to the runway · 2 flights left out: no approach was recorded/);
   page.click(page.find('[data-press="app.back"]'));
   await settle();

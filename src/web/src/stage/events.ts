@@ -11,8 +11,8 @@ import { SITE } from '../oldNames.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
-import { isOnline, knowsWay, shortDate, switchesOf, type ScenarioId } from '../viewModel.ts';
-import { formatTime } from '../wire/format.ts';
+import { isOnline, knowsWay, switchesOf, type ScenarioId } from '../viewModel.ts';
+import { formatTime, shortDate } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
 import type { FormLink } from './form.ts';
@@ -116,7 +116,7 @@ export const siteOf = ({ link, page, words: said }: PassLine): FormLink[] => {
   const href = linkOf(link);
   return href ? [{ press: 'evt.site', text: 'Open its page', name: `Open its page: ${said.split(' · ')[1] ?? ''}`, href, ...(page && { args: { page } }) }] : [];
 };
-/** Today's words of an event as the new pages write them: with commas, and "to" in a period. */
+/** The words of an event as the pages write them: with commas, and "to" in a period. */
 export const plainly = (text: string): string => text.replaceAll(' · ', ', ').replace(/( [A-Z][a-z]{2}|:\d\d) ?\u2013 ?(\d\d?(?: [A-Z][a-z]{2}|:\d\dZ))$/, (_, from: string, to: string) => `${from} to ${to}`);
 
 /** `when`: its period, which the foot says too in a wide window. `against`: this flight does not count for it. */

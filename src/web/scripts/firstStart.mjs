@@ -1,6 +1,6 @@
 // The first start of the built program from an empty profile, gone through in its own window from the splash to the first screen: on the PC with every
 // answer given, on a PC where no app is found, and as a phone draws it. It fails when a question does not come, has no way on, or runs out of the
-// window; when what was typed is not what the program keeps; when an old page is drawn, or when the page throws.
+// window; when what was typed is not what the program keeps; or when the page throws.
 //
 //   npm run test:first                        the program must be built, and tests/WayPoint.WindowRounds too
 //   npm run test:first -- --shots <folder>    and a picture of every question
@@ -67,7 +67,6 @@ for (const how of STARTS) {
       if (shots) writeFileSync(join(shots, `${how.name}-${i + 1}.png`), await page.shot());
       const out = await page.evaluate(`(() => { const most = document.documentElement.clientWidth; return [...document.querySelectorAll('.wl-page-first button, .wl-page-first input, .wl-page-first h2, .wl-page-first p')].filter((e) => { const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width && (b.right > most + 1 || b.left < -1); }).map((e) => e.textContent || e.getAttribute('aria-label') || e.tagName); })()`);
       if (out.length) say(`"${title}": out of the window: ${out.join(', ')}`);
-      if (await page.evaluate("!!document.querySelector('.wp-app, .wp-wizard')")) say(`"${title}": an old page`);
       if (!i) for (const text of how.offers ?? []) if (!await page.evaluate(`!!(${found('button', text)})`)) say(`"${title}" does not offer "${text}"`);
       if (/How do you fly/.test(title)) {
         // The first way is one with an airline, on the network: with it every question comes.

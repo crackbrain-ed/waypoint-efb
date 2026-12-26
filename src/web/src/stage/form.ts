@@ -1,5 +1,5 @@
 // The form before a flight: its boxes and their lists, the one thing that is missing, the sentence and what stands under the boxes. What a
-// choice does and what Dispatch sends is worked out in useFly.ts, which the page of today uses too; here is only what is shown of it.
+// choice does and what Dispatch sends is worked out in useFly.ts; here is only what is shown of it.
 import { ordered } from '../airlineRows.ts';
 import { airlineSays, dayWords, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
 import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
@@ -10,7 +10,7 @@ import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields, type StartDraft,
 } from '../startFields.ts';
-import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, OfferedAircraft, ProfilesView, Snapshot } from '../state.ts';
+import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines, hints } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
 import { scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';

@@ -1,4 +1,4 @@
-// One component of ui/ by itself under jsdom, for the test beside it. dom.ts does the same for the whole page of today and
+// One component of ui/ by itself under jsdom, for the test beside it. dom.ts does the same for the whole page and
 // is slower for it. The .tsx files come through Vite, as node can't run them. The server is closed when the file's tests end.
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';

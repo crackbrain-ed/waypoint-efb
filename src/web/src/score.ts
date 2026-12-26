@@ -2,7 +2,8 @@
 // written here, and every code it can send has some.
 import type { Measure } from './flightScreen.ts';
 import type { CheckId, Debrief, Gate, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
-import { angleText, durationText, formatNumber, formatTime, networkOf, windText } from './viewModel.ts';
+import { networkOf } from './viewModel.ts';
+import { angleText, durationText, formatNumber, formatTime, windText } from './wire/format.ts';
 
 export const REASON_WORDS: Record<Reason, string> = {
   noRunwayData: 'wayPoint has no runway data.',

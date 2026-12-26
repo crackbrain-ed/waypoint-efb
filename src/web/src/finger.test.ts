@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import postcss from 'postcss';
 import { parseSync } from 'vite';
 import { tellFields, titleAt } from './finger.ts';
 
@@ -87,34 +86,4 @@ test('a press tells a title, but not where the words are in sight or the press i
   assert.equal(titleAt(at('rect')), '10 January: 2 flights');
   Object.defineProperty(at('#cut'), 'scrollWidth', { value: 90 });
   assert.equal(titleAt(at('#cut span')), 'Exampleton');
-});
-
-test('nothing is shown only while a mouse rests on it', () => {
-  const styles = ['../../../design-system/components.css', '../../../design-system/flight.css', '../../../design-system/insights.css', './app.css', './layout.css', './fly.css'];
-  let rules = 0;
-  for (const name of styles) {
-    postcss.parse(readFileSync(new URL(name, import.meta.url), 'utf8')).walkRules(/:hover/, (rule) => {
-      rules++;
-      rule.walkDecls((d) => { assert.doesNotMatch(d.prop, /^(display|visibility|opacity|content|clip-path|(max-|min-)?(width|height)|overflow.*|position)$/, `${name}: ${rule.selector} { ${d.prop} }`); });
-    });
-  }
-  assert.ok(rules > 50, `${rules} rules`);
-});
-
-test('a title on a button says what its press does; every other one is told by a press', () => {
-  const folder = new URL('./components/', import.meta.url), on: string[] = [];
-  for (const file of readdirSync(folder).filter((f) => f.endsWith('.tsx'))) {
-    const source = readFileSync(new URL(file, folder), 'utf8');
-    const look = (n: unknown): void => {
-      if (!n || typeof n !== 'object') return;
-      if (Array.isArray(n)) { n.forEach(look); return; }
-      const node = n as { type?: string; name?: { name?: string }; attributes?: { name?: { name?: string } }[] };
-      if (node.type === 'JSXOpeningElement' && /^[a-z]/.test(node.name?.name ?? '') && node.attributes!.some((a) => a.name?.name === 'title')) on.push(`${file} ${node.name!.name}`);
-      Object.values(n).forEach(look);
-    };
-    look(parseSync(file, source, { lang: 'tsx' }).program);
-  }
-  assert.equal(on.length, 10);
-  // What was offered (its note says the rest once pressed), the gate that opens, and the swap.
-  assert.deepEqual(on.filter((x) => /button|a$/.test(x)), ['AirportField.tsx button', 'GateChip.tsx button', 'StartScreen.tsx button']);
 });

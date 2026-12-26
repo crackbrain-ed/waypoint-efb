@@ -67,19 +67,21 @@ export function textWidth(b, text) {
   return units / b.readUInt16BE(head + 18);
 }
 
-/** The page's own words: the texts of its scripts and styles, Line's too, and what the program writes for it. */
+/** The page's own words: the texts of its scripts and styles, and what the program writes for it. */
 export function words() {
   const all = [];
   const list = (pattern) => globSync(pattern, { cwd: fileURLToPath(root) }).filter((f) => !/\.test\.|[\\/](testing|bin|obj)[\\/]/.test(f));
-  for (const file of [...list('src/web/src/**/*.{ts,tsx}'), ...list('design-system/{icons,skylines}.js'), ...list('design-system/line/*.js')]) {
+  for (const file of [...list('src/web/src/**/*.{ts,tsx}'), ...list('design-system/skylines.js'), ...list('design-system/line/*.js')]) {
     const look = (n) => {
       const text = n.type === 'Literal' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : n.type === 'JSXText' ? n.value : '';
       if (typeof text === 'string') all.push([file, text]);
+      // An entity would hide its character from the look at the font: the character itself is written.
+      if (n.type === 'JSXText') for (const [entity] of text.matchAll(/&#?\w+;/g)) if (!/^&(amp|lt|gt|quot|apos);$/.test(entity)) throw new Error(`${file}: write the character itself, not ${entity}`);
       Object.values(n).flat().filter((c) => typeof c?.type === 'string').forEach(look);
     };
     look(parseSync(file, read(file)).program);
   }
-  for (const file of [...list('src/web/src/**/*.css'), ...list('design-system/*.css'), ...list('design-system/line/**/*.css')]) {
+  for (const file of [...list('src/web/src/**/*.css'), ...list('design-system/line/**/*.css')]) {
     postcss.parse(read(file)).walkDecls('content', (d) => { all.push([file, d.value.replace(/\\([\da-f]{1,6}) ?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))]); });
   }
   for (const file of list('src/WayPoint.*/**/*.cs')) all.push([file, read(file).replace(/^\s*\/\/.*$/gm, '')]);

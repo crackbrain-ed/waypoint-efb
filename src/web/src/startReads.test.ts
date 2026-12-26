@@ -1,22 +1,23 @@
-// The Start page of today asks the core in one order: the airline's lists first, then the rest.
+// The page before a flight asks the core in one order: the airline's lists, then a new reading of them, then its events.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { AirlineLists } from './state.ts';
-import { act, close, document, render } from './testing/dom.ts';
-import { load, loadSetup } from './testing/snapshots.ts';
+import { close, document } from './testing/dom.ts';
+import { openLine, tick } from './testing/line.ts';
+import { load } from './testing/snapshots.ts';
 
 after(close);
 
-test('the form of the Start page reads before the page does', async () => {
+test('the lists are looked at first, then read once, then the events', async () => {
   Object.defineProperty(document, 'hasFocus', { value: () => true, configurable: true });
   const order: string[] = [], never = (name: string) => () => { order.push(name); return new Promise<never>(() => {}); };
   const snapshot = load('start-empty');
   snapshot.setup = { ...snapshot.setup, airline: 'saved', bookForMe: true, featured: 'vamsysVatsim' };
-  const page = render(snapshot, {
-    setup: () => { order.push('setup'); return loadSetup('apps'); },
-    lists: { view: async () => { order.push('view'); return { version: 'v1', at: 'ready', flights: [] } as unknown as AirlineLists; }, read: never('read'), events: never('events') },
+  const { sent, end } = await openLine(snapshot, {
+    lists: { view: async () => { order.push('view'); return { version: 'v1', at: 'ready', flights: [] } as unknown as AirlineLists; }, events: never('events') },
   });
-  await act(async () => {});
-  assert.deepEqual([...new Set(order)], ['view', 'read', 'events', 'setup']);
-  page.unmount();
+  await tick();
+  assert.deepEqual([...new Set(order)], ['view', 'events']);
+  assert.deepEqual(sent.map((s) => s.url).filter((u) => u.startsWith('/api/airline/')), ['/api/airline/read'], 'and the reading is asked for once');
+  end();
 });

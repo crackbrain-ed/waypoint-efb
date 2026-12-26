@@ -12,7 +12,7 @@ import type { Page } from './values.ts';
 export interface StageWay { press: string; icon: string; text: string; args: Record<string, unknown>; href: string | null; opens: string | null; /** Why it can't be pressed now. */ why?: string }
 export interface StageWays { /** In the head. */ outs: StageWay[]; /** In the menu, those of the head too: a narrow window has them only there. */ menu: StageWay[] }
 
-/** The plan as its maker prints it: its address, while the flight brief is there, as on the page of today. */
+/** The plan as its maker prints it: its address, while the flight brief is there. */
 export interface Ofp { flight: string; href: string }
 export function ofpOf(s: Snapshot): Ofp | null {
   const href = live.briefKind(s) === 'flight' ? live.planOfp(s) : null, flight = live.flightId(s);
@@ -35,7 +35,7 @@ export function waysOf(s: Snapshot, page: Page): StageWays {
     menu.unshift({ ...all, text: say('Track on {network} Radar') });
   }
   for (const [b, text] of [[reconnect(s, page), 'Reconnect'], [stepAway(s, page), 'Step away']] as const) if (b) menu.push({ press: b.press, icon: b.icon!, text, args: b.args, href: null, opens: null });
-  // It is named before it can be pressed, as on the page of today: only cruise has it.
+  // It is named before it can be pressed: only cruise has it.
   if (live.mayStepAway(s) !== true && !live.away(s) && netOf(s, page).state === 'online' && EARLY.includes(live.stage(s) ?? 'prepare')) menu.push({ press: 'away.leave', icon: 'coffee', text: 'Step away', args: { flight }, href: null, opens: null, why: 'Available in cruise' });
   return { outs, menu };
 }

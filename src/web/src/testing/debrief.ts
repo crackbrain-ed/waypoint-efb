@@ -1,4 +1,4 @@
-// A debrief on the new page under jsdom: the flight that has just ended on Fly, or a stored one as the pilot opens it, from the Logbook.
+// A debrief under jsdom: the flight that has just ended on Fly, or a stored one as the pilot opens it, from the Logbook.
 import type { Options } from './dom.ts';
 import type { DebriefView } from './debriefViews.ts';
 import { openLine } from './line.ts';

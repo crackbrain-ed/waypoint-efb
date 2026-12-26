@@ -1,4 +1,4 @@
-// The words of the new pages, as a test sees them: every text of a source that a pilot may read, the copy inventory
+// The words of the pages, as a test sees them: every text of a source that a pilot may read, the copy inventory
 // (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/content-guide.md.
 import { parseSync } from 'vite';
 import { plain } from '../wire/names.ts';
@@ -137,7 +137,7 @@ export const bare = (text: string): string => text.replace(/\{(\w*)\}/g, (whole,
 export const jobIn = (text: string): boolean => bare(text).replaceAll('{}', '').includes('{');
 
 const small = (name: string) => name[0].toLowerCase() + name.slice(1);
-/** The part of the new pages a source belongs to: "stage/cruise.ts" to cruise, "pages/flows/Row.tsx" to flows. */
+/** The part of the pages a source belongs to: "stage/cruise.ts" to cruise, "pages/flows/Row.tsx" to flows. */
 const ownerOf = (path: string) => small(path.split('/')[1].replace(/\.\w+$/, ''));
 export const stages = (): string[] => [...unionOf(file('src/web/src/state.ts'), 'StageId')!, ...unionOf(file('src/web/src/flightScreen.ts'), 'ScreenStage')!];
 

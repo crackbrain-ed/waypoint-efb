@@ -1,4 +1,4 @@
-// The real flight on this route, as a row of what is one press away around the flight. The words are those of the page of today (twin.ts).
+// The real flight on this route, as a row of what is one press away around the flight. The words are in twin.ts.
 import type { Snapshot } from '../state.ts';
 import { twinLine } from '../twin.ts';
 import { calledFor, plain, say } from '../wire/names.ts';

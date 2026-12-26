@@ -1,6 +1,6 @@
 # Words
 
-Short, plain, second person. These are the rules for every sentence of the new pages. `src/web/src/wire/lineWords.test.ts` holds what a machine can see of them; the rest is for the reviewer.
+Short, plain, second person. These are the rules for every sentence of the pages. `src/web/src/wire/lineWords.test.ts` holds what a machine can see of them; the rest is for the reviewer.
 
 ## What a sentence is
 
@@ -60,7 +60,7 @@ Tips and the line that says what a place is for stand behind "Show tips" in Sett
 
 ## The copy inventory
 
-Every sentence and label of the new pages stands in `copy/`, one file for each stage and each page, so that all words of a screen can be read in one go:
+Every sentence and label of the pages stands in `copy/`, one file for each stage and each page, so that all words of a screen can be read in one go:
 
 - `copy/stage/<stage>.json` for a stage of the flight, by the name the code has for it: `cruise.json`, `taxiOut.json`.
 - `copy/pages/<page>.json` for a page, by its file or folder under `src/web/src/pages`, with a small first letter: `flows.json`.

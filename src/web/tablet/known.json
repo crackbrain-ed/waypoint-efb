@@ -198,11 +198,6 @@
     ],
     "exceptions": [
       {
-        "name": "visualViewport",
-        "uses": 1,
-        "source": "read once, and looked at before it is used"
-      },
-      {
         "name": ".animate",
         "uses": 4,
         "source": "React, for view transitions only, which the page does not use"

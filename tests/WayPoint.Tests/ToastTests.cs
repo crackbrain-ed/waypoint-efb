@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
 
-/// <summary>The three Windows notifications of content-guide §29, through a fake sender: nothing reaches Windows.</summary>
+/// <summary>The three Windows notifications, through a fake sender: nothing reaches Windows.</summary>
 public class ToastTests
 {
     private sealed class FakeToasts : IToastSender

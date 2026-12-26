@@ -1,6 +1,7 @@
 // The last flights under the page before a flight, as rows. A flight that did not finish has no debrief, so its row opens nothing.
 import type { Snapshot } from '../state.ts';
-import { kindNameOf, shortDate } from '../viewModel.ts';
+import { kindNameOf } from '../viewModel.ts';
+import { shortDate } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 
 export interface RecentRow { id: string; route: string; names?: string; date: string; aircraft: string; figure: string; recorded: false; opens: boolean }

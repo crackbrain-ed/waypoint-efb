@@ -1,4 +1,4 @@
-// The frame around what is shown: the head of a flight, and the page of today inside the new places and head.
+// The frame around what is shown: the head of a flight, and the places and the head by themselves while a page is on its way.
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
 import { headOf, simOf, type StageHead } from '../stage/head.ts';
 import { nowOf } from '../stage/model.ts';
@@ -8,12 +8,11 @@ import { Popover } from '../ui/overlay/Popover.tsx';
 import { Header, type Out } from '../ui/shell/Header.tsx';
 import { yourTime } from '../wire/format.local.ts';
 import type { Told } from './registry.ts';
-import './today.css';
 
 /** "More", at the end of every head: LineApp gives it, so that no page has to. */
 export const HeadMore = createContext<ReactNode>(null);
 
-/** The lines about wayPoint itself, over every head: LineApp gives them. A page of today has its own, so there they are left out. */
+/** The lines about wayPoint itself, over every head: LineApp gives them. */
 export const HeadLines = createContext<ReactNode>(null);
 
 /** Behind the clock: this device's own time, the date and the offset. Only here; an airport's time never uses this zone. */
@@ -45,21 +44,20 @@ export function Head({ told, lost, net, outs, chosen }: { told: Told; lost: bool
 /** The page has lost the core. LineApp says it once for all that stands around a page. */
 export const Lost = createContext(false);
 
-/** The sim and what it does. The page of today has it in its rail, which is not drawn in the new frame. Without the core it is what was so last. */
+/** The sim and what it does, under the places while a page is on its way. Without the core it is what was so last. */
 export function Sim({ told }: { told: Told }) {
   const { name, state, icon: now } = simOf(told), lost = useContext(Lost), icon = lost ? 'stale' : now;
   return <div className="wl-page-around__sim" data-v="sim.state" data-state={lost ? 'stale' : undefined}>{icon && <Icon name={icon} size={18} />}<span>{name}</span> <span className="wl-page-around__sim-state">{state}</span></div>;
 }
 
-/** The page of today keeps its own styles, so it stands beside the parts of the new frame and never in them. */
-export function Today({ nav, head, sim, children }: { nav: ReactNode; head: ReactNode; sim?: ReactNode; children: ReactNode }) {
+/** The places and the head, until the page itself is there. */
+export function Waits({ nav, head, sim }: { nav: ReactNode; head: ReactNode; sim?: ReactNode }) {
   return (
     <HeadLines.Provider value={null}>
-    <div className="wl-page-around">
-      <div className="wl-root wl-page-around__nav">{nav}{sim}</div>
-      <div className="wl-root wl-page-around__head">{head}</div>
-      <div className="wl-page-around__today">{children}</div>
-    </div>
+      <div className="wl-root wl-page-around">
+        <div className="wl-page-around__nav">{nav}{sim}</div>
+        <div className="wl-page-around__head">{head}</div>
+      </div>
     </HeadLines.Provider>
   );
 }

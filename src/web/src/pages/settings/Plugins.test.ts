@@ -1,17 +1,15 @@
-// Plugins on the Settings page of the new look: what the rows say, what a switch does, and where a press leads. The page is whole; the core is the test's.
+// Plugins on the Settings page: what the rows say, what a switch does, and where a press leads. The page is whole; the core is the test's.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
-import { accountOf } from '../../testing/flows.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
 after(() => { window.close(); return close(); });
-const { needOf } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const TAG = '<img src=x onerror=alert(1)>';
 const full = (more = {}) => ({ ...loadSetup('vamsys-done'), ...more }) as ReturnType<typeof loadSetup>;
 const use = (id: string, version = 'v1') => ({ route: `/api/plugins/${id}/settings`, field: 'value', with: { key: 'use', version } });
@@ -63,8 +61,6 @@ test('PL5: one that needs another keeps its own tick, says which one, and the wo
   assert.equal(document.activeElement!.id, 'plugin-net');
   assert.deepEqual(sent, []);
   end();
-  const s = { needs: { online: ['vatsim'] } } as unknown as Snapshot;
-  assert.deepEqual([needOf(s, 'online'), needOf(s, 'offline')], [{ text: 'This flight needs VATSIM, which is off.', plugin: 'vatsim' }, null]);
 });
 
 test('F7.5: not set up, a sign-in and a missing key lead to the account, which opens with the focus on its name', async () => {

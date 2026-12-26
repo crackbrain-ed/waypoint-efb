@@ -1,4 +1,4 @@
-// A flight that nobody started: wayPoint tracks it by itself, and started nothing else. Said until the climb is over, as on the page of today.
+// A flight that nobody started: wayPoint tracks it by itself, and started nothing else. Said until the climb is over.
 import type { Snapshot } from '../state.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
