@@ -59,7 +59,7 @@ export default function Scene({ view = 'line' }: { view?: string }) {
             <div className="wl-page-flows__yours" data-v="flows.yours"><Sentence second={flow.flown}>{flow.yours}</Sentence></div>
             <div className="wl-page-flows__pick">
               <SelectBox label="Fly with" press="flows.kind" value={{ id: way.id, text: way.text }} icon={way.icon} placeholder="Choose" options={head.ways} words={{ close: 'Close', reading: 'Reading', none: 'None fits', most: '', count: String }} onPick={none} />
-              {head.nets && <div className="wl-page-flows__net"><span className="wl-page-flows__label" aria-hidden="true">Network</span><Choice label="Network" press="flows.network" options={head.nets} value={head.net} onPick={none} /></div>}
+              {head.nets && <div className="wl-page-flows__net"><Choice boxed label="Network" press="flows.network" options={head.nets} value={head.net} onPick={none} /></div>}
             </div>
           </div>
           <div data-v="flows.step">
@@ -102,7 +102,7 @@ export function check(view = 'line'): string[] {
   const under = page.getBoundingClientRect().top + document.querySelector('.wl-app-shell__page')!.scrollTop - document.querySelector('.wl-header')!.getBoundingClientRect().bottom;
   if (under < (innerWidth <= 700 ? 15.5 : 23.5)) wrong.push(`the page begins ${Math.round(under)} px under the head`);
   if (page.scrollWidth > page.clientWidth + 1) wrong.push('the page is wider than its place');
-  if (view !== 'free' && !page.querySelector('.wl-page-flows__label')?.getBoundingClientRect().height) wrong.push('the network has no word');
+  if (view !== 'free' && !page.querySelector('.wl-choice__label')?.getBoundingClientRect().height) wrong.push('the network has no word');
   if (innerWidth <= 700 && Math.abs(page.querySelector('.wl-select-box')!.getBoundingClientRect().width - page.clientWidth) > 1) wrong.push('"Fly with" does not take the whole width');
   return wrong;
 }
