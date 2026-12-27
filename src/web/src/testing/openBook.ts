@@ -1,6 +1,6 @@
 // The Logbook under jsdom, open on the tabs that have more than a press: what they are drawn from stands in the files of their views, which need no page.
 import type { InsightsCalls } from '../book.ts';
-import type { Answer, ApproachesView, Insights } from '../state.ts';
+import type { Answer, ApproachesView, FlightSetView, Insights } from '../state.ts';
 import type { AircraftView } from './aircraftViews.ts';
 import { directory, type AirportsCase } from './airportsViews.ts';
 import { openAnswer } from './answerPages.ts';
@@ -9,6 +9,7 @@ import { act, source, window } from './dom.ts';
 import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
+import { unknownSet, type SetCase } from './setViews.ts';
 import { load } from './snapshots.ts';
 
 const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts');
@@ -70,6 +71,19 @@ export async function openFlight(one: FlightCase, options: Parameters<typeof ope
   window.history.replaceState(null, '', `/?p=logbook&tab=Flights&flight=${one.id}`);
   const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
+  await settle();
+  return line;
+}
+
+/** What the core answers when the page asks for the flights of the case. */
+export const setCalls = ({ view }: SetCase) => ({
+  flightSet: (): Promise<FlightSetView> => (view === 'reading' ? new Promise(() => {}) : view === 'unknown' ? Promise.reject(unknownSet()) : 'refused' in view ? Promise.reject(new Error(view.refused)) : Promise.resolve(structuredClone(view))),
+});
+/** The page of a set of flights, by its address. */
+export async function openSet(one: SetCase, options: Parameters<typeof openLogbook>[2] = {}) {
+  window.history.replaceState(null, '', `/?p=logbook&tab=Flights&set=${encodeURIComponent(one.set)}`);
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...setCalls(one), ...options }, true), { page } = line;
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#set').length;) await settle();
   await settle();
   return line;
 }

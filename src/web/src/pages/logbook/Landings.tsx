@@ -15,6 +15,7 @@ import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import type { AnswerProps } from './answerPart.ts';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
+import { withWays } from './Ways.tsx';
 
 function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen: (id: string) => void } }) {
   if (kind === 'runway') return <RunwayView {...line} pick={pick} />;
@@ -47,7 +48,7 @@ function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, o
       {groups && (
         <section className="wl-page-insights__section" aria-labelledby="groups">
           <h2 className="wl-page-logbook__title" id="groups">{groups.title}</h2>
-          <div data-v="ins.landing.groups"><FigureTable label={groups.title} {...groups.table} /></div>
+          <div data-v="ins.landing.groups"><FigureTable label={groups.title} {...groups.table} rows={withWays(groups.table.rows)} /></div>
           <p className="wl-page-insights__sub">{groups.note}</p>
         </section>
       )}

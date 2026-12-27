@@ -93,7 +93,7 @@ export const caughtText = (item: CaughtItem) => ({
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };
 
-export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', pilot: 'Your own time', unknown: 'Not told apart' } as const;
+export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', services: 'Services at the stand', pilot: 'Your own time', unknown: 'Not told apart' } as const;
 
 export const SOURCE = "wayPoint's own logbook: its recordings of your flights in the sim";
 export const FOOTER = "Only ever your own flights. Never compared with other pilots or with the airline's points.";

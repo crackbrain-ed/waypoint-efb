@@ -2,12 +2,13 @@
 // there are, what was missed and what goes with it is the core's (Insights/FocusGoals.cs, Together.cs): here it becomes words and points.
 import type { Question } from '../../book.ts';
 import { dayText, plural } from '../../insights.ts';
-import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, PlaceNote } from '../../state.ts';
+import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, Pair, PlaceNote, SincePicked } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { isAnswered, questionOf } from './answers.ts';
 import { gateOf, type GateSaid } from './last20.ts';
-import { lateBy, measures } from './measures.ts';
+import { EVENING_AIM, lateBy, measures } from './measures.ts';
 import { GOOD } from './touch.ts';
+import { wayTo, type Way } from './ways.ts';
 
 export const words = {
   title: 'For the next flight', change: 'Change', make: 'Make it my goal', open: 'Open this flight', back: 'Insights',
@@ -33,7 +34,7 @@ const goals: Record<GoalId, { name: string; aim: string; q: Question }> = {
   rate: { name: 'Landing rate', aim: 'in a band', q: 'landing' },
   threshold: { name: 'Past the threshold', aim: '2,500 ft or less', q: 'runway' },
   centreline: { name: 'Off the centreline', aim: '20 ft or less', q: 'runway' },
-  pushback: { name: 'Dispatch to off blocks', aim: '45 min or less', q: 'evening' },
+  pushback: { name: 'Dispatch to off blocks', aim: `${EVENING_AIM} min or less`, q: 'evening' },
 };
 const ORDER = Object.keys(goals) as GoalId[];
 const bandText = ({ from, to }: Band) => `${from} to ${to} ft/min`;
@@ -50,12 +51,12 @@ export type FocusDrawing =
 
 interface Drawn { by: MeasureId | 'rate'; label: string; head: string; scale: Band; band: Band; side: { at: number; text: string }[]; key: string }
 /** Where each measure is drawn. Both ends of the band stand on the scale. */
-const drawn: Record<Exclude<GoalId, 'stable' | 'rate'>, Drawn> = {
+export const drawn: Record<Exclude<GoalId, 'stable' | 'rate'>, Drawn> = {
   descent: { by: 'descent', label: 'Start of descent against the plan', head: 'Start of descent', scale: { from: -6, to: 6 }, band: { from: -2, to: 2 }, side: [{ at: 0, text: 'plan' }, { at: 5, text: '+5' }, { at: -5, text: '\u22125' }], key: '2 min around the plan' },
   touchdown: { by: 'touchdown', label: 'G at touchdown', head: 'G at touchdown', scale: { from: 1, to: 1.7 }, band: { from: 1, to: GOOD.to }, side: [{ at: GOOD.to, text: `${GOOD.to} G` }, { at: GOOD.from, text: `${GOOD.from} G` }], key: `${GOOD.to} G or less` },
   threshold: { by: 'point', label: 'Feet past the threshold', head: 'Past the threshold', scale: { from: 0, to: 3000 }, band: { from: 0, to: 2500 }, side: [{ at: 2500, text: '2,500 ft' }, { at: 0, text: '0 ft' }], key: '2,500 ft or less' },
   centreline: { by: 'centreline', label: 'Feet off the centreline', head: 'Off the centreline', scale: { from: 0, to: 40 }, band: { from: 0, to: 20 }, side: [{ at: 20, text: '20 ft' }, { at: 0, text: '0 ft' }], key: '20 ft or less' },
-  pushback: { by: 'pushback', label: 'Minutes from Dispatch to off blocks', head: 'Dispatch to off blocks', scale: { from: 0, to: 70 }, band: { from: 0, to: 45 }, side: [{ at: 45, text: '45 min' }, { at: 0, text: '0 min' }], key: '45 min or less' },
+  pushback: { by: 'pushback', label: 'Minutes from Dispatch to off blocks', head: 'Dispatch to off blocks', scale: { from: 0, to: 70 }, band: { from: 0, to: EVENING_AIM }, side: [{ at: EVENING_AIM, text: `${EVENING_AIM} min` }, { at: 0, text: '0 min' }], key: `${EVENING_AIM} min or less` },
 };
 function drawnBy({ id, from, to }: GoalView): Drawn {
   if (id !== 'rate') return drawn[id as keyof typeof drawn];
@@ -106,6 +107,8 @@ export interface GoalSay {
   id: GoalId; name: string;
   /** One paragraph each. */
   lines: string[];
+  /** The numbers of each line that open their flights. */
+  ways: Way[][];
   /** What was left out of the count. */
   quiet: string | null;
   drawing: FocusDrawing | null;
@@ -139,6 +142,18 @@ function missedSay({ id, type, flights, misses }: GoalView, view: Insights): str
   return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : view.types.length > 1 ? ' over all your types' : ''}${side}.`;
 }
 
+const missedWays = ({ sets, misses }: GoalView): Way[] => (misses ? [...wayTo(sets, 'misses.missed', misses.missed, 'Missed on '), ...wayTo(sets, 'misses.judged', misses.judged, `Missed on ${misses.missed || 'none'} of `)] : []);
+/** The numbers of the core's sentence on what goes with a goal. */
+function linkWays({ first, second, sets }: Pair): Way[] {
+  const late = 'late: stable at 1,000 ft on ', others = 'All others: on ';
+  return [...wayTo(sets, 'first.met', first.met, late), ...wayTo(sets, 'first.count', first.count, `${late}${first.met} of `), ...wayTo(sets, 'second.met', second.met, others), ...wayTo(sets, 'second.count', second.count, `${others}${second.met} of `)];
+}
+/** And of its two counts since a goal was picked. */
+function sinceWays({ since, before, sets }: SincePicked): Way[] {
+  const now = 'Missed on ', then = 'Before: on ';
+  return [...wayTo(sets, 'since.missed', since.missed, now), ...wayTo(sets, 'since.judged', since.judged, `${now}${since.missed} of `), ...wayTo(sets, 'before.missed', before.missed, then), ...wayTo(sets, 'before.judged', before.judged, `${then}${before.missed} of `)];
+}
+
 /** The goal under which stands what goes with it: the first of the two the core's sentence speaks of. */
 const linkedOf = ({ coaching, answers }: Insights) => (answers.goesWith ? coaching.goals.find((g) => (g.id === 'descent' || g.id === 'stable') && g.misses?.judged)?.id : undefined);
 
@@ -147,8 +162,10 @@ function goalSay(goal: GoalView, view: Insights): GoalSay {
   const linked = linkedOf(view) === id ? view.answers.goesWith!.words : null, aim = `The aim is ${aimOf(goal)}.`;
   const counted = !misses ? [`${COUNTED_ONCE}${view.waiting ? `: ${toGo(view.waiting)}` : ''}.`, aim]
     : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view)} ${linked ?? aim}`];
+  const place = goal.try?.kind === 'place' ? [placeSay(goal.try)] : [];
   return {
-    id, name, lines: [...counted, ...(goal.try?.kind === 'place' ? [placeSay(goal.try)] : []), ...(since && misses ? [since.words] : [])],
+    id, name, lines: [...counted, ...place, ...(since && misses ? [since.words] : [])],
+    ways: [[...missedWays(goal), ...(linked ? linkWays(view.answers.goesWith!.pair) : [])], ...counted.slice(1).map(() => []), ...place.map(() => []), ...(since && misses ? [sinceWays(since)] : [])],
     quiet: out ? `${plural(out, 'flight')} can't be judged and ${out === 1 ? 'is' : 'are'} not counted.` : null,
     drawing: drawingOf(goal, view), ask: isAnswered(view, q) ? { q, text: questionOf(q) } : null, make: chosen ? null : { id, from, to },
   };

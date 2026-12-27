@@ -4,7 +4,8 @@ import { formatNumber } from '../../wire/format.ts';
 import type { Insights, PlaceOn, RunwayPage } from '../../state.ts';
 import { capital, feetOff } from './answers/words.ts';
 import { answerIn } from './answers.ts';
-import { changedOf, lastLabel, NOT_KNOWN, rowOf, type LandingDrawn, type LandingFigure } from './landings.ts';
+import { changedOf } from './changed.ts';
+import { lastLabel, NOT_KNOWN, rowOf, type LandingDrawn, type LandingFigure } from './landings.ts';
 import { besideOf, landedAt, onRunway, runwayWords, type LandedOn } from './onRunway.ts';
 
 const LAST = 20, about = ({ exact }: PlaceOn) => (exact ? '' : 'about ');

@@ -55,6 +55,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'approaches.flown': [INSIGHTS, 'ApproachesView.Approaches'], 'approaches.points': [INSIGHTS, 'FlownApproach.Points'],
   'history.state': [HISTORY, 'HistoryStateView.State'], 'history.hasId': [HISTORY, 'HistoryStateView.HasId'], 'history.read': [HISTORY, 'HistoryStateView.Read'],
   'history.total': [HISTORY, 'HistoryStateView.Total'], 'history.problem': [HISTORY, 'HistoryStateView.Problem'], 'history.preview': [HISTORY, 'HistoryStateView.Preview'],
+  // The two kept sets have nothing still to come.
+  'flightSet.toCome': ['WayPoint.Core/Insights/FlightSet.cs', 'FlightSetView.ToCome'],
   'profiles.listed': [PROFILES, 'ProfilesView.Listed'], 'profiles.saved': [PROFILES, 'ProfilesView.Saved'], 'profiles.remembered': [PROFILES, 'ProfilesView.Remembered'],
   'airports.icao': [AIRPORT, 'AirportView.Icao'], 'airports.name': [AIRPORT, 'AirportView.Name'], 'airports.country': [AIRPORT, 'AirportView.Country'],
   'airports.lat': [AIRPORT, 'AirportView.Lat'], 'airports.lon': [AIRPORT, 'AirportView.Lon'],

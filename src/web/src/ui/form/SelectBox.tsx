@@ -51,6 +51,8 @@ export interface SelectBoxProps extends Sign {
   first?: { label: string; ways: readonly { id: string; text: string; /** What a screen reader says in place of it. */ name?: string; on: boolean; press: string }[]; onPress: (id: string) => void };
   /** What is typed may be taken as it is. `check` gives the reason why not. Needs `search`. */
   free?: { check: (text: string) => string | null; onTake: (text: string) => void };
+  /** It narrows what the page shows: a choice has a strong edge, and without one its value stands plain. */
+  chosen?: boolean;
   /** It is the one thing missing. */
   need?: boolean;
   /** In place of the rows. */
@@ -229,13 +231,13 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
 
 /** A box that shows the choice, and opens the full list. In a Row it has the row's name. */
 export function SelectBox(props: SelectBoxProps) {
-  const { label, value, placeholder, need = false, disabled = false, press, wire, words } = props, reads = props.loading && !value;
+  const { label, value, placeholder, need = false, disabled = false, chosen, press, wire, words } = props, reads = props.loading && !value;
   const box = useRef<HTMLButtonElement>(null), [open, setOpen] = useState(false), row = useContext(RowName), id = useId(), sign = reads ? <WorkingRing icon="search" work /> : drawn(props);
   const up = open && !disabled;
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   return (
     <>
-      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined}
+      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined} data-chosen={chosen}
         disabled={disabled} aria-haspopup="listbox" aria-expanded={up} aria-labelledby={row ? `${row.label} ${id}` : undefined} aria-describedby={row?.notes}
         onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
         {sign}

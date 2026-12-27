@@ -1,14 +1,15 @@
-// Evenings: how long it takes from Dispatch to pushback, the last evening in its pieces, the last 20, and what the checks caught.
+// Evenings: the last evening in its steps and its pieces, the last 20 from Dispatch to off blocks, what the checks caught, and the rhythm.
 import type { ReactNode } from 'react';
-import { barWords, eveningsOf, lineWords, words } from '../../stage/insights/evenings.ts';
+import { eveningsOf, lineWords, words } from '../../stage/insights/evenings.ts';
 import { leftOut, words as log } from '../../stage/logbook.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Tag } from '../../ui/base/Tag.tsx';
-import { Bars } from '../../ui/data/Bars.tsx';
 import { EveningLine } from '../../ui/data/EveningLine.tsx';
 import type { HowMeasuredProps } from '../../ui/data/HowMeasured.tsx';
+import { Dots, Steps } from './EveningParts.tsx';
 import { Measured } from './Measured.tsx';
+import { Rhythm } from './Rhythm.tsx';
 import type { TabProps } from './tab.ts';
 
 function Section({ id, title, place, how, subs, children }: { id: string; title: string; place: 'all' | 'wide' | 'narrow'; how: Pick<HowMeasuredProps, 'title' | 'measure'>; subs: readonly string[]; children?: ReactNode }) {
@@ -24,7 +25,7 @@ function Section({ id, title, place, how, subs, children }: { id: string; title:
   );
 }
 
-export default function Evenings({ view, start }: TabProps) {
+export default function Evenings({ view, start, down }: TabProps) {
   const tab = eveningsOf(view), left = leftOut(view), unread = left && <p data-v="log.left">{left}</p>;
   if (!tab) return <>{unread}<div className="wl-page-logbook__group" data-v="log.empty"><Sentence>{log.first}</Sentence><Button press="log.start" onPress={start}>{log.none}</Button></div></>;
   const { top, last, bars, caught } = tab;
@@ -33,17 +34,18 @@ export default function Evenings({ view, start }: TabProps) {
       {unread}
       <div className="wl-page-logbook">
         <section className="wl-page-logbook__all" aria-labelledby="evenings" data-v="ev.top">
+          {top.quiet && <p className="wl-page-logbook__quiet">{top.quiet}</p>}
           <h2 className="wl-page-insights-evenings__title" id="evenings">{top.title}</h2>
           {top.say && <p className="wl-page-insights-evenings__say">{top.say}</p>}
-          {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
         </section>
         <Section id="evening" title={words.last} place="all" how={last.how} subs={last.says}>
-          {last.line && <div data-v="ev.last"><EveningLine {...lineWords} {...last.line} empty={words.none} /></div>}
+          {last.steps && <Steps {...last.steps} />}
+          {last.line && (({ said, ...line }) => <div data-v="ev.last"><p>{said}</p><EveningLine {...lineWords} {...line} empty={words.none} /></div>)(last.line)}
         </Section>
-        <Section id="evening-bars" title={bars.title} place="wide" how={bars.how} subs={[bars.sub]}>
-          {bars.chart && <div data-v="ev.bars"><Bars {...barWords} {...bars.chart} /></div>}
+        <Section id="evening-bars" title={bars.title} place="all" how={bars.how} subs={bars.says}>
+          {bars.chart && <Dots {...bars.chart} open={(flight) => down({ tab: 'logbook', flight })} />}
         </Section>
-        <Section id="caught" title={words.caught} place="narrow" how={caught.how} subs={[caught.sub]}>
+        <Section id="caught" title={words.caught} place="wide" how={caught.how} subs={[caught.sub]}>
           <ul data-v="ev.caught">
             {caught.items.map((item, i) => (
               <li className="wl-page-insights-evenings__catch" key={i}>
@@ -54,6 +56,7 @@ export default function Evenings({ view, start }: TabProps) {
             ))}
           </ul>
         </Section>
+        <Rhythm view={view} />
       </div>
     </>
   );

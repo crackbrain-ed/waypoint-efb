@@ -16,7 +16,7 @@ export const wayBack = (): FlyNext => ideas({ offers: [WAY] });
 const been = (more: Partial<BeforeYouGo['been']>): BeforeYouGo['been'] => ({ landings: 0, starts: 0, flights: 40, mayHaveBeen: 0, notRecorded: 0, toCome: 0, sessionsHere: 0, sessionsUnknown: 0, first: false, ...more });
 export const planned = (more: Partial<BeforeYouGo> = {}): BeforeYouGo => ({
   from: 'XEXA', to: 'XEXC', type: 'XTWN', been: been({ landings: 5, starts: 5 }), last: { id: 'f1', date: '2026-01-02', type: 'XTWN', runway: '24L', across: 9, g: 1.29, sure: true },
-  runways: null, taxiIn: null, taxiInPlan: 5, stable: null, airTime: null, waiting: 0, onlyRunways: false,
+  runways: null, taxiIn: null, taxiInPlan: 5, stable: null, airTime: null, waiting: 0, onlyRunways: false, sets: { 'been.landings': 'to=XEXC', 'been.starts': 'from=XEXC' },
   lines: [
     { id: 'been', on: null, words: '5 landings there in 40 flights with wayPoint.' }, { id: 'last', on: '2026-01-02', words: 'runway 24L, 9 kt across, 1.29 G.' },
     { id: 'runways', on: null, words: '24L on 4 of 5 landings, 06R on 1.' }, { id: 'taxiIn', on: null, words: '6 min, the middle of 5 landings. The plan gives 5 min.' },

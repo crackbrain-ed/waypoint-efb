@@ -133,5 +133,6 @@
   "All landings",
   "All approaches",
   "{} to go",
-  "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. {}"
+  "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. {}",
+  "from {}:00"
 ]

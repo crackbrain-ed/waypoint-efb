@@ -89,5 +89,7 @@
   "with a known runway",
   "{} {} not worked out yet.",
   "{} {} no place on the runway.",
-  "The centreline of {} is not worked out yet."
+  "The centreline of {} is not worked out yet.",
+  "on {},",
+  "with"
 ]

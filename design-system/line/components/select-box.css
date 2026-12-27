@@ -19,6 +19,10 @@
   .wl-select-box[aria-expanded="true"] .wl-select-box__arrow { transform: rotate(180deg); }
   .wl-select-box[data-need="true"] { border-color: var(--wl-color-accent); outline: var(--wl-size-hair) solid var(--wl-color-accent); }
   .wl-select-box[data-need="true"] .wl-select-box__value { color: var(--wl-color-accent); }
+  .wl-select-box[data-chosen="true"] { border-color: var(--wl-color-text); outline: var(--wl-size-hair) solid var(--wl-color-text); }
+  /* One of several conditions beside each other: a long one goes on in a second line, so that it is read whole. */
+  .wl-select-box[data-chosen] .wl-select-box__value { white-space: normal; }
+  .wl-select-box[data-chosen="false"] .wl-select-box__value { font: var(--wl-type-lead); }
   .wl-select-box:disabled { background: none; color: var(--wl-color-muted); }
   .wl-select-box--small { min-height: var(--wl-size-hit); }
   .wl-select-box__panel { display: flex; flex-direction: column; min-height: 0; }

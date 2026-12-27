@@ -800,6 +800,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -1110,47 +1128,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -1182,98 +1159,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -2084,6 +1969,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -2394,47 +2297,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -2466,98 +2328,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -3364,6 +3134,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -3674,47 +3462,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -3746,98 +3493,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -4569,47 +4224,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "your flight"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -4625,98 +4239,6 @@
      "press": "Plan XEXA to XEXB"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -5469,47 +4991,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 3"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -5525,98 +5006,6 @@
      "press": "Plan XEXA to XEXB"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -6319,6 +5708,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -6628,47 +6035,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -6700,98 +6066,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -7604,6 +6878,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -7914,47 +7206,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -7986,98 +7237,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -8885,6 +8044,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -9195,47 +8372,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -9267,98 +8403,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -10166,6 +9210,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -10476,47 +9538,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -10548,98 +9569,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -11164,47 +10093,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "your flight"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -11220,98 +10108,6 @@
      "press": "Plan XEXA to XEXB"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -12124,6 +10920,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -12434,47 +11248,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -12506,98 +11279,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -13497,47 +12178,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -13569,98 +12209,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -14469,6 +13017,24 @@
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
      ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
+     ],
      "quiet": null,
      "drawing": {
       "kind": "dots",
@@ -14779,47 +13345,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -14851,98 +13376,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",
@@ -15250,6 +13683,24 @@
      "name": "Start down on the plan's point",
      "lines": [
       "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "ways": [
+      [
+       {
+        "before": "Missed on ",
+        "text": "12",
+        "name": "12, show these flights",
+        "n": 12,
+        "set": "type=XTWN;last=20;missed=descent"
+       },
+       {
+        "before": "Missed on 12 of ",
+        "text": "20",
+        "name": "20, show these flights",
+        "n": 20,
+        "set": "type=XTWN;last=20"
+       }
+      ]
      ],
      "quiet": null,
      "drawing": {
@@ -15561,47 +14012,6 @@
     }
    ]
   },
-  "habits": {
-   "form": {
-    "title": "Your form",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "rows": [
-     {
-      "id": "evening",
-      "name": "Evening",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 43.75,
-       "to": 100
-      },
-      "said": "Evening: 36 over your first 10 flights, 38 min over your last 10.",
-      "last": 52.520833333333336,
-      "first": 55.02083333333333,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Off blocks after",
-      "value": "38 min",
-      "after": ", was 36"
-     }
-    ]
-   }
-  },
   "go": {
    "kind": "next",
    "title": "Fly next",
@@ -15633,98 +14043,6 @@
      "press": "Plan XEXA to XEXE"
     }
    ]
-  },
-  "been": {
-   "rhythm": {
-    "title": "Your rhythm",
-    "link": "Evenings",
-    "says": "1 flight this week, 52 min. XTWN flown 3 days ago. Mostly on Saturdays.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "over": "2",
-       "value": 2,
-       "figure": "2 flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "over": "3",
-       "value": 3,
-       "figure": "3 flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
-   }
   },
   "how": {
    "link": "How this is measured",

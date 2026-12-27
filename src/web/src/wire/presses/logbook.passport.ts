@@ -1,6 +1,4 @@
-// The Logbook, its first tab: the rhythm.
+// The Logbook, the evenings: the rhythm has no press.
 import type { PressRow } from '../rows.ts';
 
-export const logbookPassport = {
-  'ins.rhythm.evenings': { on: '"Evenings"', does: 'show the evenings', who: 'all' },
-} as const satisfies Record<string, PressRow>;
+export const logbookPassport = {} as const satisfies Record<string, PressRow>;

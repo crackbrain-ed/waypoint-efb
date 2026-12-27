@@ -64,6 +64,8 @@ test('E5 risk 1: from ten approaches before the last one they are the usual band
   assert.deepEqual([asked, drawn(page)], [[['XTWN', 21]], [2, 2]]);
   assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your usual, 20 approaches.*settled.*gate.*gear down.*your usual landing flaps/);
   assert.match(page.text('[role="tabpanel"]'), /Where your usual gets narrow early, you are settled early\./);
+  assert.match(page.text('[data-v="ans.habit"]'), /Stable by 1,000 ft \d+ of \d+/);
+  assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   end();
   const flown = (many.approaches as ApproachesView).approaches;
   for (const [count, is] of [[11, [2, 2]], [10, [20, 0]], [4, [8, 0]]] as const) {
@@ -109,8 +111,12 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
   await settle();
   assert.equal(new URLSearchParams(window.location.search).get('flight'), descentViews.full().insights.logbook[0].id);
   end();
-  const { page: less, end: done } = await openDescent(descentViews['not recorded']()), dots = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])').slice(0, 20).map((d) => [d.getAttribute('data-sign'), Number(d.getAttribute('cy'))] as const), at = (n: number) => dots[19 - n];
+  const unread = descentViews['not recorded']();
+  unread.page.form.last10.value = null;
+  const { page: less, end: done } = await openDescent(unread), dots = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])').slice(0, 20).map((d) => [d.getAttribute('data-sign'), Number(d.getAttribute('cy'))] as const), at = (n: number) => dots[19 - n];
   const foot = Math.max(...dots.map(([, y]) => y)), edge = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])');
+  assert.equal(less.all('[data-v="ans.habit"]').length, 0, 'no zero for a habit that was not recorded');
+  assert.equal(less.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   // Counted late by 2.3 min: it says so, and its dot lies outside of the band of 2 min.
   const drawn = less.find('[data-v="ans.down"] svg.wl-chart'), band = drawn.querySelector('.wl-trend-line__band, .wl-chart__band')!;
   assert.ok(Number(edge[0].getAttribute('cy')) < Number(band.getAttribute('y')));

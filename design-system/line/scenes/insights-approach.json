@@ -98,6 +98,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -420,6 +421,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -735,6 +737,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "5 of 7 times. Once still not stable at 500 ft, and landed. Gone around once.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -927,6 +930,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "Not on the last flight: the speed was not steady.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1061,6 +1065,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "11 of 16 times. 4 times still not stable at 500 ft, and landed. Gone around twice.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1335,6 +1340,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "On the last flight, yes.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1434,6 +1440,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "Your older flights are being worked out: 12 flights to go.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1607,6 +1614,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "Can't tell. Your last flight has no reading of it.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1730,6 +1738,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1996,6 +2005,7 @@
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {

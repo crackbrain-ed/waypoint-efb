@@ -6,6 +6,7 @@
 @import "components/icon.css";
 @import "components/app-icon.css";
 @import "components/button.css";
+@import "components/door.css";
 @import "components/tag.css";
 @import "components/working-ring.css";
 @import "components/sentence.css";
@@ -84,6 +85,8 @@
 @import "components/type-strips.css";
 @import "components/globe.css";
 @import "components/evening-line.css";
+@import "components/evening-steps.css";
+@import "components/atc-lanes.css";
 @import "components/evening-slip.css";
 @import "components/usual-strip.css";
 @import "components/two-counts.css";
@@ -104,8 +107,8 @@
 @import "pages/insights-aircraft.css";
 @import "pages/insights-airports.css";
 @import "pages/insights-focus.css";
-@import "pages/insights-form.css";
 @import "pages/insights-go.css";
+@import "pages/insights-set.css";
 @import "pages/insights-you.css";
 @import "pages/logbook.css";
 @import "pages/settings.css";

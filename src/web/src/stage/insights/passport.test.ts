@@ -39,19 +39,24 @@ test("risk 3: under five flights, or with two weekdays one flight apart, today's
   for (const [days, day] of cases) {
     const view = flownOn(days);
     assert.equal(usualDay(view), day, days.join());
-    assert.equal(rhythmOf(view).says, day ? `${rhythm(view)} Mostly on ${day}.` : rhythm(view));
+    assert.equal(rhythmOf(view)!.says, day ? `${rhythm(view)} Mostly on ${day}.` : rhythm(view));
   }
+});
+
+test('R3b: under five flights there is no rhythm', () => {
+  const view = passportViews.full();
+  assert.deepEqual([4, 5].map((flights) => rhythmOf({ ...view, flights }) !== null), [false, true]);
 });
 
 test('risk 3: imported sessions name no weekday and count in no week', () => {
   const view = flownOn([]);
   view.you.calendar.days = [...FRIDAYS.map(imported), ...daysOf(['2026-01-10'])];
   assert.equal(usualDay(view), null);
-  assert.deepEqual(rhythmOf(view).columns.map((c) => c.value), [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  assert.deepEqual(rhythmOf(view)!.columns.map((c) => c.value), [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
 });
 
 test("the weeks are today's, the newest one marked, and each says its flights", () => {
-  const view = passportViews.full(), { says, columns, marked } = rhythmOf(view);
+  const view = passportViews.full(), { says, columns, marked } = rhythmOf(view)!;
   assert.match(says, new RegExp(`^${columns.at(-1)!.figure} this week, `));
   assert.equal(columns.length, 10);
   assert.deepEqual(columns.map((c) => c.value), weeks(view));
@@ -64,9 +69,9 @@ test('a week that was over before the first flight has no count; one without a f
   const view = flownOn(['2025-12-20', '2026-01-10']);
   view.you.since = '2025-12-20';
   // 20 December is 21 days back: the first day of the week three weeks ago is the 14th.
-  assert.deepEqual(rhythmOf(view).columns.map((c) => c.value), [null, null, null, null, null, null, 1, 0, 0, 1]);
-  assert.equal(rhythmOf(view).columns[5].figure, 'Before your first flight');
-  assert.equal(rhythmOf(view).columns[5].over, undefined);
+  assert.deepEqual(rhythmOf(view)!.columns.map((c) => c.value), [null, null, null, null, null, null, 1, 0, 0, 1]);
+  assert.equal(rhythmOf(view)!.columns[5].figure, 'Before your first flight');
+  assert.equal(rhythmOf(view)!.columns[5].over, undefined);
 });
 
 test('the zone of this PC moves no day', () => {

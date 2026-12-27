@@ -1231,8 +1231,9 @@ export interface RunwaysThere { runways: { runway: string; landings: number; sce
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean; sets?: Sets<'flights'> | null }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
 /** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
-export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
-export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'services' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
+/** `middles`: of the steps of `account`. */
+export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[]; account: Account; middles: StepMiddle[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
@@ -1289,12 +1290,12 @@ export interface Measure { id: MeasureId; value: number | null; before: number[]
 /** `onType`: flights on its type before it. `counted`: the measures that have a value and a usual. With `ready` false or `waits` true a null `stoodOut` says nothing yet. */
 export interface UsualOfFlight { onType: number; ready: boolean; counted: number; stoodOut: MeasureId | null; measures: Measure[]; waits: boolean }
 /** Whole minutes, longer than planned is plus; `inside` cuts the air into the wind, the rest and a pause, and `whole` says why it is not cut. */
-export interface AccountPart { id: string; shown: number | null; reason: Reason | 'planReadLate' | 'planOfAnotherDay' | 'endedElsewhere' | 'noAirport' | null; took: number | null; inside: AccountPart[]; whole: Reason | 'goAround' | null }
+export interface AccountPart { id: string; shown: number | null; reason: Reason | 'noEnd' | 'planReadLate' | 'planOfAnotherDay' | 'endedElsewhere' | 'noAirport' | null; took: number | null; inside: AccountPart[]; whole: Reason | 'goAround' | null }
 /** The minutes between the plan and the stand in parts that add up to `atStand`, and those before off blocks in steps that add up to `evening`. */
 export interface Account {
   parts: AccountPart[]; atStand: number | null; evening: number | null; steps: AccountPart[];
   services: { service: string; minutes: number | null; runs: number | null; whole: number; counted: boolean }[];
-  largest: string | null; pushback: number | null; newPlanAt: number[];
+  largest: string | null; pushback: number | null; newPlanAt: number[]; servicesOverlap: boolean;
 }
 /** What the pilot's flights say of the one that is planned or booked. `lines` is all of it as it is said. */
 export interface BeforeYouGo {
@@ -1526,7 +1527,7 @@ export interface Insights {
   types: TypeCard[];
   airports: { airports: AirportStats[]; routes: RouteStats[]; places: MapPlace[]; home: string | null };
   evenings: {
-    last: Evening | null; bars: { date: string; minutes: number; median: number | null; latest: boolean }[]; median: Figure;
+    last: Evening | null; bars: { id: string; date: string; minutes: number; median: number | null; latest: boolean }[]; median: Figure;
     caught: { catches: number; days: number; items: CaughtItem[] };
   };
   logbook: LogRow[];

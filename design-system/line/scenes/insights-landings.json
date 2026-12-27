@@ -4261,7 +4261,16 @@
        "cells": [
         {
          "text": "17",
-         "strong": true
+         "strong": true,
+         "ways": [
+          {
+           "before": "",
+           "text": "17",
+           "name": "17, show these flights",
+           "n": 17,
+           "set": "type=XTWN;wind=2"
+          }
+         ]
         },
         {
          "text": "About 20 ft",
@@ -4279,7 +4288,16 @@
        "cells": [
         {
          "text": "13",
-         "strong": true
+         "strong": true,
+         "ways": [
+          {
+           "before": "",
+           "text": "13",
+           "name": "13, show these flights",
+           "n": 13,
+           "set": "type=XTWN;wind=0"
+          }
+         ]
         },
         {
          "text": "Under 5 ft",
@@ -4861,7 +4879,16 @@
        "cells": [
         {
          "text": "44",
-         "strong": true
+         "strong": true,
+         "ways": [
+          {
+           "before": "",
+           "text": "44",
+           "name": "44, show these flights",
+           "n": 44,
+           "set": "type=XTWN;wind=2"
+          }
+         ]
         },
         {
          "text": "About 20 ft",
@@ -4880,7 +4907,16 @@
        "cells": [
         {
          "text": "35",
-         "strong": true
+         "strong": true,
+         "ways": [
+          {
+           "before": "",
+           "text": "35",
+           "name": "35, show these flights",
+           "n": 35,
+           "set": "type=XTWN;wind=0"
+          }
+         ]
         },
         {
          "text": "About 10 ft",

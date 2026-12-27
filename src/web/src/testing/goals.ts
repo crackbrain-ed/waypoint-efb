@@ -38,12 +38,13 @@ const missesOf = (judged: (boolean | null)[]): Misses => ({ missed: judged.filte
 export function counted(view: Insights, choice: Partial<GoalChoice> & { id: GoalId }, more: Partial<GoalView> = {}): GoalView {
   const wanted = { from: null, to: null, ...choice }, flights = view.logbook.slice(0, 20).reverse().map((row) => ({ id: row.id, met: judge(row, wanted, view) })), judged = flights.map((f) => f.met);
   const last = judged.filter((m) => m !== null).slice(-5);
-  return goal(choice.id, last, { ...wanted, flights, misses: missesOf(judged), unjudged: 0, ...more });
+  return goal(choice.id, last, { ...wanted, flights, misses: missesOf(judged), unjudged: 0, sets: { 'misses.missed': `type=XTWN;last=20;missed=${choice.id}`, 'misses.judged': 'type=XTWN;last=20' }, ...more });
 }
 /** wayPoint names a goal on the type of the book. */
 export const named = (view: Insights, id: GoalId = 'descent') => counted(view, { id }, { chosen: false, type: 'XTWN' });
 export const since = (now: [missed: number, judged: number], before: [missed: number, judged: number], words: string): SincePicked => ({
   since: { missed: now[0], judged: now[1], unjudged: 0 }, before: { missed: before[0], judged: before[1], unjudged: 0 }, type: 'XTWN', mixed: false, waits: false, enough: now[1] >= 8 && before[1] >= 8, words,
+  sets: { 'since.missed': 'type=XTWN;since=1765000000000;missed=descent', 'since.judged': 'type=XTWN;since=1765000000000', 'before.missed': 'type=XTWN;before=1765000000000;last=20;missed=descent', 'before.judged': 'type=XTWN;before=1765000000000;last=20' },
 });
 
 const CHOICES: GoalId[] = ['stable', 'touchdown', 'rate', 'descent', 'pushback', 'threshold', 'centreline'];

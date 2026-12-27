@@ -22,11 +22,12 @@ const OPEN: Record<string, Partial<SelectBoxProps>> = {
   refused: { label: 'Alternate', options: [], search: { hint: 'Four letters' }, empty: 'Type an airport.', free: { check: () => 'Four letters, like XEXC.', onTake: () => {} } },
   long: { label: 'Profile', value: { id: 'l', text: LONG }, options: [{ id: 'l', text: LONG, second: `${LONG}, ${LONG}`, note: 'a long note at the right' }, { id: 'd', text: 'Default' }] },
 };
-export const views = ['states', ...Object.keys(OPEN)];
+export const views = ['states', 'conditions', ...Object.keys(OPEN)];
 
 export default function Scene({ view = 'states' }: { view?: string }) {
   const open = OPEN[view];
   if (open) return <div style={{ padding: 32, maxWidth: 300 }}><Opens typed={view === 'refused' ? 'XE' : undefined}><SelectBox {...common} {...open} /></Opens></div>;
+  if (view === 'conditions') return <div className="g-states"><State name="a condition: any, and one that is set"><div className="g-row"><SelectBox {...common} label="Approach" value={{ text: 'Any' }} chosen={false} /><SelectBox {...common} label="Start of descent" value={{ text: 'More than 2 min late' }} chosen /></div></State></div>;
   return (
     <div className="g-states">
       <State name="chosen"><SelectBox {...common} value={chosen} /></State>
@@ -44,7 +45,7 @@ export default function Scene({ view = 'states' }: { view?: string }) {
 export function check(view = 'states'): string[] {
   const wrong: string[] = [];
   for (const box of document.querySelectorAll('.wl-select-box')) if (box.getBoundingClientRect().right > innerWidth) wrong.push('a box leaves the window');
-  if (view === 'states') return wrong;
+  if (!OPEN[view]) return wrong;
   wrong.push(...inWindow(innerWidth <= 700 ? '.wl-bottom-sheet' : '.wl-popover'));
   const list = document.querySelector('.wl-select-box__list')!, on = list.querySelector('[aria-selected="true"]'), at = list.getBoundingClientRect();
   if (list.scrollWidth > list.clientWidth) wrong.push('a row is wider than the list');

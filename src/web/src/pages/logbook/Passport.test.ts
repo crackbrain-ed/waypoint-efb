@@ -1,4 +1,4 @@
-// The rhythm in the page (H4): its link, and today's lines over the new page.
+// The rhythm in the page (H4): where it stands, and today's lines over the new page.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, window, type Page } from '../../testing/dom.ts';
@@ -14,11 +14,12 @@ const open = (view: Insights, told: Snapshot = load('start-recent'), options = {
 const chosen = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
 const lines = (page: Page) => page.all('.wl-banner').map((b) => b.textContent);
 
-test('H4.4: "Evenings" opens Evenings', async () => {
-  const { page, end } = await open(passportViews.full());
-  page.click(page.find('[data-press="ins.rhythm.evenings"]'));
-  await settle();
+test('H4.4: the rhythm stands on Evenings, and not on Insights', async () => {
+  const { page, go, end } = await open(passportViews.full());
+  assert.equal(page.all('[data-v="ins.rhythm"]').length, 0);
+  await go('Evenings');
   assert.equal(chosen(page), 'Evenings');
+  assert.equal(page.all('[aria-labelledby="rhythm"] [data-v="ins.rhythm"] .wl-chart__bar, [aria-labelledby="rhythm"] [data-v="ins.rhythm"] .wl-chart__dot').length, 10);
   end();
 });
 

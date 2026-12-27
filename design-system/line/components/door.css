@@ -1,0 +1,9 @@
+/* Door: A number that opens what is behind it. */
+@layer wl-components {
+  .wl-door { position: relative; font: inherit; font-weight: var(--wl-weight-strong); }
+  /* Close under the number, away from the words of the next line. */
+  .wl-door::before { content: ""; position: absolute; inset: auto 0 calc(var(--wl-size-stroke) * 2); border-bottom: var(--wl-size-hair) solid; }
+  /* The room of a finger lies around the number and takes none in its line. */
+  .wl-door::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) calc(var(--wl-space-5) * -1); }
+  .wl-door:hover { color: var(--wl-color-accent); }
+}

@@ -14,6 +14,7 @@ import { markedFor, type TabProps } from './tab.ts';
 import { useKept, useReading } from './useKept.ts';
 import { usePart } from './usePart.ts';
 import { useRead } from './useRead.ts';
+import { Ways } from './Ways.tsx';
 
 function Content({ entry, page, answered, props }: { entry: AnyAnswer; page: AnswerPages[Question]; answered: boolean; props: TabProps }) {
   const { Part, why } = usePart(entry), without = why && missing(why);
@@ -36,14 +37,14 @@ export default function Answer(props: TabProps) {
     setSent(true);
     seen(id).then(() => change(opened(id)), () => {});
   }, [told]);
-  const { question, title, how } = pageOf(id, view), entry = answerParts.find((e) => e.id === id);
+  const { question, title, ways, how } = pageOf(id, view), entry = answerParts.find((e) => e.id === id);
   return (
     <>
       <section className="wl-page-insights__section" aria-labelledby="answer">
         <div><Button kind="link" icon="chevron-left" press="ins.answer.back" onPress={up}>{from.q ? questionOf(from.q) : tabNames[markedFor(from.tab) as keyof typeof tabNames]}</Button></div>
         <div data-v="ins.answer">
           <p className="wl-page-logbook__quiet" id="answer-question">{question}</p>
-          <h2 className="wl-page-insights__answer" id="answer" aria-describedby="answer-question" tabIndex={-1}>{title}</h2>
+          <h2 className="wl-page-insights__answer" id="answer" aria-describedby="answer-question" tabIndex={-1}><Ways text={title} ways={ways} /></h2>
         </div>
       </section>
       {failed && (
