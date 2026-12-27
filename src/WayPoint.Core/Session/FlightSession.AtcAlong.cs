@@ -20,7 +20,7 @@ public sealed partial class FlightSession
         (double Lat, double Lon)? at = sample is { Latitude: { } lat, Longitude: { } lon } ? (lat, lon) : null;
         var low = sample is not { OnGround: false, HeightAboveGroundFt: >= AtcAlong.LowFt };
         var seen = AtcAlong.Seen(network.Fresh(now) ? network.Atc : null, network.Places == PlacesTold.Known ? network.Areas : [],
-            at, low, at is { } a ? NearAirports(flight, a, sample?.OnGround == true) : [], AirportAt, now);
+            at, low, at is { } a ? NearAirports(flight, a, sample?.OnGround == true) : [], low && at is { } b ? CodesAround(flight, b) : [], AirportAt, now);
         SetAtc(flight, AtcAlong.Look(flight.Atc, seen, now, AtcKeptAt(flight)));
         _atcKept = (flight.Id, now);
     }
@@ -44,6 +44,11 @@ public sealed partial class FlightSession
         if (onGround && HasLanded(flight) && Directory?.Near(at.Lat, at.Lon, AtcSpans.AtAirportNm).Take(2).ToList() is [var landed]) near.Add(landed);
         return near;
     }
+
+    /// <summary>Of the airports around the aircraft; where the file has none, of the departure and the destination.</summary>
+    private IReadOnlyList<string> CodesAround(StoredFlight flight, (double Lat, double Lon) at) =>
+        Directory?.Near(at.Lat, at.Lon, AtcAlong.RegionNm).ToList() is { Count: > 0 } around ? around
+            : [.. new[] { Plan?.Picked?.Origin.Icao ?? flight.Start?.From, Plan?.Picked?.Destination.Icao ?? flight.Start?.To }.OfType<string>()];
 
     private void SetAtc(StoredFlight flight, IReadOnlyList<AtcSpanRow> rows)
     {

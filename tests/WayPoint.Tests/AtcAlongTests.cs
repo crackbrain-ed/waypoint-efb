@@ -139,7 +139,7 @@ public sealed class AtcAlongTests : IDisposable
 
     private static readonly Outline Everywhere = new("X", [[[-10, -10, 10, -10, 10, 10, -10, 10]]]);
 
-    private static IReadOnlyList<AtcSpanRow> Seen(params Station[] online) => AtcAlong.Seen(online, [Everywhere], (0.5, 0.5), false, ["XEXA"], null, At(0));
+    private static IReadOnlyList<AtcSpanRow> Seen(params Station[] online) => AtcAlong.Seen(online, [Everywhere], (0.5, 0.5), false, ["XEXA"], [], null, At(0));
 
     [Theory]
     // Near, and its place known; a little farther; far off; no place for its airport; no airport at all.
@@ -148,12 +148,14 @@ public sealed class AtcAlongTests : IDisposable
     [InlineData("XEXF", true, false)]
     [InlineData("XEXQ", true, true)]
     [InlineData("XEXQ", false, false)]
+    // No place, and a code of another part of the world.
+    [InlineData("XQXQ", true, false)]
     [InlineData(null, true, true)]
     public void Risk3_a_tower_of_another_airport_that_may_be_here_is_not_known_while_the_aircraft_is_low(string? airport, bool low, bool unknown)
     {
         static (double, double)? Where(string icao) => icao switch { "XEXN" => (0.5, 0.6), "XEXF" => (0.5, 1), _ => null };
         Assert.Equal([Row(unknown ? K.Unknown : K.NoneSeen, 0, null)],
-            AtcAlong.Seen([Position("XEXN_TWR", StationKind.Tower, airport: airport)], [Everywhere], (0.5, 0.5), low, [], Where, At(0)));
+            AtcAlong.Seen([Position("XEXN_TWR", StationKind.Tower, airport: airport)], [Everywhere], (0.5, 0.5), low, [], ["XEXA"], Where, At(0)));
     }
 
     [Fact]
@@ -181,7 +183,7 @@ public sealed class AtcAlongTests : IDisposable
         foreach (var lon in new[] { 0.5, 1.5, 2.5, 3.6, 4.5, 6 })
         {
             var spans = new AtcAhead(stations, plan, 0.5, lon, 300, false, areas).View.Spans.Where(s => s.Here).Select(s => s.Callsign ?? s.Kind).Order();
-            var seen = AtcAlong.Seen(stations, areas, (0.5, lon), false, [], null, At(0)).Select(r => r.Callsign ?? OldNames.Of(r.Kind)).Order();
+            var seen = AtcAlong.Seen(stations, areas, (0.5, lon), false, [], [], null, At(0)).Select(r => r.Callsign ?? OldNames.Of(r.Kind)).Order();
             Assert.Equal(spans, seen);
         }
     }
@@ -190,9 +192,9 @@ public sealed class AtcAlongTests : IDisposable
     public void Risk2_what_can_t_be_read_is_not_known()
     {
         Assert.Equal([Row(K.NoneSeen, 0, null)], Seen());
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen(null, [Everywhere], (0.5, 0.5), false, [], null, At(0)));
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [Everywhere], null, false, [], null, At(0)));
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [], (0.5, 0.5), false, [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen(null, [Everywhere], (0.5, 0.5), false, [], [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [Everywhere], null, false, [], [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [], (0.5, 0.5), false, [], [], null, At(0)));
     }
 
     private static Station Position(string callsign, StationKind kind, string? name = null, string? airport = null) =>

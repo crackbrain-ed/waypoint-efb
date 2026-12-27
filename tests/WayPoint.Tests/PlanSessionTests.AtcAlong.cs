@@ -170,6 +170,42 @@ public sealed partial class PlanSessionTests
         Assert.Equal([K.Tower, K.NoneSeen, K.Centre, K.NoneSeen, K.Tower], rows.Select(r => r.Kind));
     }
 
+    /// <summary>30 towers of a busy evening, none at an airport of this flight: 27 whose places are known, and 3 whose are not.</summary>
+    [Theory]
+    [InlineData("XQAA,XQAB,XZAA", false)]
+    [InlineData("XQAA,XQAB,XEQQ", true)]
+    public void Risk3_a_tower_whose_place_is_not_known_counts_only_in_its_own_part_of_the_world(string unplaced, bool here)
+    {
+        var far = Enumerable.Range(0, 27).Select(i => $"XW{(char)('A' + i / 26)}{(char)('A' + i % 26)}").ToList();
+        _directory = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tExample Field\tExampleton\tXA\t-35\t-25\tS\nXEXB\t\tOther Field\tExampleton\tXA\t-35\t-20.965\tS\n"
+            + string.Concat(far.Select((c, i) => $"{c}\t\tFar Field\tExampleton\tXA\t40\t{i}\tS\n")));
+        _session = New(_store);
+        var id = Online();
+        Station[] online = [.. far.Concat(unplaced.Split(',')).Select(Tower)];
+        Assert.Equal(30, online.Length);
+        Departs(online);
+        void Low(double lon)
+        {
+            while (_lon < lon)
+            {
+                Hear(online);
+                Go(15, _ => Air(1500, 0, 1000) with { Longitude = _lon += 0.001 });
+            }
+        }
+        Low(-24.9);
+        var up = _t;
+        FlyTo(-21.1, online);
+        var down = _t;
+        Low(-20.965);
+        Arrives(online);
+        var rows = AtcOf(id);
+        NoHole(rows);
+        Assert.Equal(here ? [K.Unknown, K.NoneSeen, K.Unknown] : [K.NoneSeen], rows.Select(r => r.Kind));
+        if (!here) return;
+        Assert.InRange(rows[1].From, At(up), At(up + 20));
+        Assert.InRange(rows[1].To!.Value, At(down), At(down + 20));
+    }
+
     /// <summary>Down at an airport of its own beside the way: XEXD, at 23 west.</summary>
     [Theory]
     [InlineData("XEXD\t\tThird Field\tExampleton\tXA\t-35\t-23\tS\n", true)]

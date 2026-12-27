@@ -17,6 +17,9 @@ public static class AtcAlong
     public const int LongestText = 40;
     /// <summary>Under this height above the ground a tower nearby counts as online where the aircraft is. Placeholder value.</summary>
     public const double LowFt = 5000;
+    /// <summary>The airports this near say which part of the world it is, by the first letters of their codes.</summary>
+    public const double RegionNm = 60;
+    private const int SameRegion = 2;
     private const int LongestPrefix = 8;
     /// <summary>What the callsign of a position ends with.</summary>
     private static readonly string[] Suffixes = ["CTR", "FSS", "APP", "DEP", "TWR", "GND", "DEL"];
@@ -29,8 +32,9 @@ public static class AtcAlong
     /// <param name="at">Where the aircraft is, or null.</param>
     /// <param name="low">On the ground, under <see cref="LowFt"/>, or at a height that can't be told.</param>
     /// <param name="near">Of the departure, the destination and the place it landed at, those the aircraft is near.</param>
+    /// <param name="codes">Of the airports in this part of the world: a tower whose place is not known may be here only when its code begins like one of them.</param>
     /// <param name="airportAt">As <see cref="AtcAhead"/> takes it.</param>
-    public static IReadOnlyList<AtcSpanRow> Seen(IReadOnlyList<Station>? online, IReadOnlyList<Outline> areas, (double Lat, double Lon)? at, bool low, IReadOnlyList<string> near,
+    public static IReadOnlyList<AtcSpanRow> Seen(IReadOnlyList<Station>? online, IReadOnlyList<Outline> areas, (double Lat, double Lon)? at, bool low, IReadOnlyList<string> near, IReadOnlyList<string> codes,
         Func<string, (double Lat, double Lon)?>? airportAt, DateTimeOffset now)
     {
         if (online is null || at is not { } a) return [Free(AtcKind.Unknown, now)];
@@ -50,8 +54,9 @@ public static class AtcAlong
         return [Free(none ? AtcKind.NoneSeen : AtcKind.Unknown, now)];
 
         // One of another airport is not kept, but where it may be close it can't be said that nobody was online either.
-        bool TowerHere(Station s) => s.Kind == StationKind.Tower
-            && ((s.Airport is { } icao ? airportAt?.Invoke(icao) : null) is not { } p || Geo.DistanceNm(p.Lat, p.Lon, a.Lat, a.Lon) <= AtcSpans.AtAirportNm);
+        bool TowerHere(Station s) => s.Kind == StationKind.Tower && ((s.Airport is { } icao ? airportAt?.Invoke(icao) : null) is { } p
+            ? Geo.DistanceNm(p.Lat, p.Lon, a.Lat, a.Lon) <= AtcSpans.AtAirportNm
+            : (s.Airport ?? s.Prefix) is not { Length: >= SameRegion } code || codes.Any(c => c.Length >= SameRegion && code.AsSpan(0, SameRegion).Equals(c.AsSpan(0, SameRegion), StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>The rows with this look. The same list when nothing changed, so that it is written only at a change.</summary>
