@@ -1823,6 +1823,10 @@
         "times larger."
        ],
        "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
        "together": {
         "of": "One of",
         "place": "landings on this place.",
@@ -2331,6 +2335,10 @@
         "times larger."
        ],
        "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
        "together": {
         "of": "One of",
         "place": "landings on this place.",
@@ -2783,6 +2791,10 @@
         "times larger."
        ],
        "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
        "together": {
         "of": "One of",
         "place": "landings on this place.",

@@ -1,12 +1,6 @@
 [
   "Your form",
   ", was {}",
-  "{}. G not recorded",
-  "In your aim",
-  "Outside your aim",
-  "{}: {}{} G over your last {}.{}",
-  "{} over your first 10 flights,",
-  "Landing rate not recorded",
   "Trip fuel, last flight",
   "first 10 flights",
   "your flight",
@@ -14,5 +8,6 @@
   "your aim",
   "First 10 and last 10 flights",
   "Last {flights} flights",
-  "Counted over all your types."
+  "Counted over all your types.",
+  "In your aim"
 ]

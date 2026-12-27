@@ -1,0 +1,5877 @@
+{
+ "words": {
+  "changed": "Changed.",
+  "open": "Open this flight",
+  "back": "Insights",
+  "how": "How this is measured"
+ },
+ "drawn": {
+  "touchdown": {
+   "question": "How do I touch down?",
+   "answer": "1.23 G in the middle of your last 20.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "1.24",
+     "unit": "G",
+     "under": "good, 168 ft/min"
+    },
+    {
+     "id": "usual",
+     "label": "Your usual",
+     "figure": "1.18 to 1.36",
+     "unit": "G",
+     "under": "18 of the 20 before it"
+    },
+    {
+     "id": "range",
+     "label": "All of them",
+     "figure": "1.15 to 1.54",
+     "unit": "G",
+     "under": "179 landings"
+    },
+    {
+     "id": "tens",
+     "label": "First ten and last ten",
+     "figure": "1.28 and 1.22",
+     "unit": "G",
+     "under": "the middle of each"
+    }
+   ],
+   "changed": [
+    "17 of your last 20 landings were lower in G than 30 of the 40 before them, since 2 Dec 2025."
+   ],
+   "says": [
+    "Softer is not better: a long flare costs runway."
+   ],
+   "title": "XTWN, 179 landings",
+   "sub": null,
+   "empty": null,
+   "chart": {
+    "kind": "trend",
+    "line": {
+     "form": "dots",
+     "label": "G at touchdown of your landings, # in all",
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "scale": {
+      "from": 1.1,
+      "to": 1.55
+     },
+     "side": [
+      {
+       "at": 1.5,
+       "text": "1.50 G"
+      },
+      {
+       "at": 1.2,
+       "text": "1.20 G"
+      }
+     ],
+     "lines": true,
+     "also": {
+      "name": "Landing rate",
+      "none": "Not recorded"
+     },
+     "usual": "Middle of the last 10",
+     "none": "none yet",
+     "signs": {
+      "in": "soft or good",
+      "out": "firm",
+      "newest": "newest",
+      "usual": "middle of the last 10"
+     },
+     "points": [
+      {
+       "id": "l0",
+       "name": "25 Jul 2024",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "25 Jul 2024, XEXB to XEXA: 1.23 G, good, 166 ft/min, 5 kt across.",
+       "strong": "1.23 G",
+       "usual": null,
+       "month": "Jul"
+      },
+      {
+       "id": "l1",
+       "name": "28 Jul 2024",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "28 Jul 2024, XEXA to XEXB: 1.37 G, good, 252 ft/min, 18 kt across.",
+       "strong": "1.37 G",
+       "usual": null
+      },
+      {
+       "id": "l2",
+       "name": "31 Jul 2024",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "218 ft/min",
+       "said": "31 Jul 2024, XEXB to XEXA: 1.31 G, good, 218 ft/min, 5 kt across.",
+       "strong": "1.31 G",
+       "usual": null
+      },
+      {
+       "id": "l3",
+       "name": "3 Aug 2024",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "3 Aug 2024, XEXA to XEXB: 1.23 G, good, 166 ft/min, 12 kt across.",
+       "strong": "1.23 G",
+       "usual": null,
+       "month": "Aug"
+      },
+      {
+       "id": "l4",
+       "name": "6 Aug 2024",
+       "value": 1.46,
+       "inBand": true,
+       "figure": "1.46 G",
+       "also": "304 ft/min",
+       "said": "6 Aug 2024, XEXB to XEXA: 1.46 G, good, 304 ft/min, 3 kt across.",
+       "strong": "1.46 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l5",
+       "name": "9 Aug 2024",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "204 ft/min",
+       "said": "9 Aug 2024, XEXA to XEXB: 1.29 G, good, 204 ft/min, 19 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l6",
+       "name": "12 Aug 2024",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "160 ft/min",
+       "said": "12 Aug 2024, XEXB to XEXA: 1.22 G, good, 160 ft/min, 8 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l7",
+       "name": "15 Aug 2024",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "206 ft/min",
+       "said": "15 Aug 2024, XEXA to XEXB: 1.29 G, good, 206 ft/min, 8 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l8",
+       "name": "18 Aug 2024",
+       "value": 1.19,
+       "inBand": true,
+       "figure": "1.19 G",
+       "also": "146 ft/min",
+       "said": "18 Aug 2024, XEXB to XEXA: 1.19 G, soft, 146 ft/min, 13 kt across.",
+       "strong": "1.19 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l9",
+       "name": "21 Aug 2024",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "192 ft/min",
+       "said": "21 Aug 2024, XEXA to XEXB: 1.27 G, good, 192 ft/min, 3 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l10",
+       "name": "24 Aug 2024",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "236 ft/min",
+       "said": "24 Aug 2024, XEXB to XEXA: 1.34 G, good, 236 ft/min, 15 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l11",
+       "name": "27 Aug 2024",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "156 ft/min",
+       "said": "27 Aug 2024, XEXA to XEXB: 1.21 G, good, 156 ft/min, 1 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l12",
+       "name": "30 Aug 2024",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "162 ft/min",
+       "said": "30 Aug 2024, XEXB to XEXA: 1.22 G, good, 162 ft/min, 0 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l13",
+       "name": "2 Sep 2024",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "152 ft/min",
+       "said": "2 Sep 2024, XEXA to XEXB: 1.20 G, good, 152 ft/min, 4 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       },
+       "month": "Sep"
+      },
+      {
+       "id": "l14",
+       "name": "5 Sep 2024",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "262 ft/min",
+       "said": "5 Sep 2024, XEXB to XEXA: 1.39 G, good, 262 ft/min, 8 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l15",
+       "name": "8 Sep 2024",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "150 ft/min",
+       "said": "8 Sep 2024, XEXA to XEXB: 1.20 G, good, 150 ft/min, 12 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       }
+      },
+      {
+       "id": "l16",
+       "name": "11 Sep 2024",
+       "value": 1.41,
+       "inBand": true,
+       "figure": "1.41 G",
+       "also": "276 ft/min",
+       "said": "11 Sep 2024, XEXB to XEXA: 1.41 G, good, 276 ft/min, 4 kt across.",
+       "strong": "1.41 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l17",
+       "name": "14 Sep 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "184 ft/min",
+       "said": "14 Sep 2024, XEXA to XEXB: 1.26 G, good, 184 ft/min, 14 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l18",
+       "name": "17 Sep 2024",
+       "value": 1.19,
+       "inBand": true,
+       "figure": "1.19 G",
+       "also": "146 ft/min",
+       "said": "17 Sep 2024, XEXB to XEXA: 1.19 G, soft, 146 ft/min, 12 kt across.",
+       "strong": "1.19 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l19",
+       "name": "20 Sep 2024",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "202 ft/min",
+       "said": "20 Sep 2024, XEXA to XEXB: 1.29 G, good, 202 ft/min, 2 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l20",
+       "name": "23 Sep 2024",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "266 ft/min",
+       "said": "23 Sep 2024, XEXB to XEXA: 1.39 G, good, 266 ft/min, 16 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l21",
+       "name": "26 Sep 2024",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "212 ft/min",
+       "said": "26 Sep 2024, XEXA to XEXB: 1.30 G, good, 212 ft/min, 2 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l22",
+       "name": "29 Sep 2024",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "216 ft/min",
+       "said": "29 Sep 2024, XEXB to XEXA: 1.31 G, good, 216 ft/min, 5 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l23",
+       "name": "2 Oct 2024",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "210 ft/min",
+       "said": "2 Oct 2024, XEXA to XEXB: 1.30 G, good, 210 ft/min, 2 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       },
+       "month": "Oct"
+      },
+      {
+       "id": "l24",
+       "name": "5 Oct 2024",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "5 Oct 2024, XEXB to XEXA: 1.33 G, good, 228 ft/min, 12 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l25",
+       "name": "8 Oct 2024",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "236 ft/min",
+       "said": "8 Oct 2024, XEXA to XEXB: 1.34 G, good, 236 ft/min, 5 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l26",
+       "name": "11 Oct 2024",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "162 ft/min",
+       "said": "11 Oct 2024, XEXB to XEXA: 1.22 G, good, 162 ft/min, 14 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l27",
+       "name": "14 Oct 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "184 ft/min",
+       "said": "14 Oct 2024, XEXA to XEXB: 1.26 G, good, 184 ft/min, 5 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l28",
+       "name": "17 Oct 2024",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "194 ft/min",
+       "said": "17 Oct 2024, XEXB to XEXA: 1.27 G, good, 194 ft/min, 11 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l29",
+       "name": "20 Oct 2024",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "180 ft/min",
+       "said": "20 Oct 2024, XEXA to XEXB: 1.25 G, good, 180 ft/min, 16 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l30",
+       "name": "23 Oct 2024",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "160 ft/min",
+       "said": "23 Oct 2024, XEXB to XEXA: 1.22 G, good, 160 ft/min, 16 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l31",
+       "name": "26 Oct 2024",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "208 ft/min",
+       "said": "26 Oct 2024, XEXA to XEXB: 1.30 G, good, 208 ft/min, 16 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l32",
+       "name": "29 Oct 2024",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "218 ft/min",
+       "said": "29 Oct 2024, XEXB to XEXA: 1.31 G, good, 218 ft/min, 5 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l33",
+       "name": "1 Nov 2024",
+       "value": 1.47,
+       "inBand": true,
+       "figure": "1.47 G",
+       "also": "310 ft/min",
+       "said": "1 Nov 2024, XEXA to XEXB: 1.47 G, good, 310 ft/min, 0 kt across.",
+       "strong": "1.47 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       },
+       "month": "Nov"
+      },
+      {
+       "id": "l34",
+       "name": "4 Nov 2024",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "190 ft/min",
+       "said": "4 Nov 2024, XEXB to XEXA: 1.27 G, good, 190 ft/min, 9 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l35",
+       "name": "7 Nov 2024",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "230 ft/min",
+       "said": "7 Nov 2024, XEXA to XEXB: 1.33 G, good, 230 ft/min, 18 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l36",
+       "name": "10 Nov 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "188 ft/min",
+       "said": "10 Nov 2024, XEXB to XEXA: 1.26 G, good, 188 ft/min, 0 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l37",
+       "name": "13 Nov 2024",
+       "value": 1.19,
+       "inBand": true,
+       "figure": "1.19 G",
+       "also": "146 ft/min",
+       "said": "13 Nov 2024, XEXA to XEXB: 1.19 G, soft, 146 ft/min, 9 kt across.",
+       "strong": "1.19 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l38",
+       "name": "16 Nov 2024",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "182 ft/min",
+       "said": "16 Nov 2024, XEXB to XEXA: 1.25 G, good, 182 ft/min, 9 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l39",
+       "name": "19 Nov 2024",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "194 ft/min",
+       "said": "19 Nov 2024, XEXA to XEXB: 1.27 G, good, 194 ft/min, 8 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l40",
+       "name": "22 Nov 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "188 ft/min",
+       "said": "22 Nov 2024, XEXB to XEXA: 1.26 G, good, 188 ft/min, 9 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l41",
+       "name": "25 Nov 2024",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "218 ft/min",
+       "said": "25 Nov 2024, XEXA to XEXB: 1.31 G, good, 218 ft/min, 2 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l42",
+       "name": "28 Nov 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "184 ft/min",
+       "said": "28 Nov 2024, XEXB to XEXA: 1.26 G, good, 184 ft/min, 2 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l43",
+       "name": "1 Dec 2024",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "240 ft/min",
+       "said": "1 Dec 2024, XEXA to XEXB: 1.35 G, good, 240 ft/min, 9 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       },
+       "month": "Dec"
+      },
+      {
+       "id": "l44",
+       "name": "4 Dec 2024",
+       "value": 1.4,
+       "inBand": true,
+       "figure": "1.40 G",
+       "also": "270 ft/min",
+       "said": "4 Dec 2024, XEXB to XEXA: 1.40 G, good, 270 ft/min, 6 kt across.",
+       "strong": "1.40 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l45",
+       "name": "7 Dec 2024",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "7 Dec 2024, XEXA to XEXB: 1.36 G, good, 248 ft/min, 15 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l46",
+       "name": "10 Dec 2024",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "10 Dec 2024, XEXB to XEXA: 1.37 G, good, 252 ft/min, 8 kt across.",
+       "strong": "1.37 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l47",
+       "name": "13 Dec 2024",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "188 ft/min",
+       "said": "13 Dec 2024, XEXA to XEXB: 1.26 G, good, 188 ft/min, 10 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l48",
+       "name": "16 Dec 2024",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "256 ft/min",
+       "said": "16 Dec 2024, XEXB to XEXA: 1.38 G, good, 256 ft/min, 3 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l49",
+       "name": "19 Dec 2024",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "234 ft/min",
+       "said": "19 Dec 2024, XEXA to XEXB: 1.34 G, good, 234 ft/min, 12 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l50",
+       "name": "22 Dec 2024",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "242 ft/min",
+       "said": "22 Dec 2024, XEXB to XEXA: 1.35 G, good, 242 ft/min, 18 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l51",
+       "name": "25 Dec 2024",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "25 Dec 2024, XEXA to XEXB: 1.36 G, good, 248 ft/min, 9 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l52",
+       "name": "28 Dec 2024",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "194 ft/min",
+       "said": "28 Dec 2024, XEXB to XEXA: 1.27 G, good, 194 ft/min, 6 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l53",
+       "name": "31 Dec 2024",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "260 ft/min",
+       "said": "31 Dec 2024, XEXA to XEXB: 1.38 G, good, 260 ft/min, 4 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.36,
+        "figure": "1.36 G"
+       }
+      },
+      {
+       "id": "l54",
+       "name": "3 Jan 2025",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "3 Jan 2025, XEXB to XEXA: 1.37 G, good, 252 ft/min, 6 kt across.",
+       "strong": "1.37 G",
+       "usual": {
+        "value": 1.36,
+        "figure": "1.36 G"
+       },
+       "month": "Jan"
+      },
+      {
+       "id": "l55",
+       "name": "6 Jan 2025",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "174 ft/min",
+       "said": "6 Jan 2025, XEXA to XEXB: 1.24 G, good, 174 ft/min, 4 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l56",
+       "name": "9 Jan 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "242 ft/min",
+       "said": "9 Jan 2025, XEXB to XEXA: 1.35 G, good, 242 ft/min, 15 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l57",
+       "name": "12 Jan 2025",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "148 ft/min",
+       "said": "12 Jan 2025, XEXA to XEXB: 1.20 G, good, 148 ft/min, 10 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l58",
+       "name": "15 Jan 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "260 ft/min",
+       "said": "15 Jan 2025, XEXB to XEXA: 1.38 G, good, 260 ft/min, 3 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l59",
+       "name": "18 Jan 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "192 ft/min",
+       "said": "18 Jan 2025, XEXA to XEXB: 1.27 G, good, 192 ft/min, 1 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l60",
+       "name": "21 Jan 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "256 ft/min",
+       "said": "21 Jan 2025, XEXB to XEXA: 1.38 G, good, 256 ft/min, 11 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l61",
+       "name": "24 Jan 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "242 ft/min",
+       "said": "24 Jan 2025, XEXA to XEXB: 1.35 G, good, 242 ft/min, 5 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l62",
+       "name": "27 Jan 2025",
+       "value": 1.53,
+       "inBand": false,
+       "figure": "1.53 G",
+       "also": "348 ft/min",
+       "said": "27 Jan 2025, XEXB to XEXA: 1.53 G, firm, 348 ft/min, 18 kt across.",
+       "strong": "1.53 G",
+       "usual": {
+        "value": 1.36,
+        "figure": "1.36 G"
+       }
+      },
+      {
+       "id": "l63",
+       "name": "30 Jan 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "202 ft/min",
+       "said": "30 Jan 2025, XEXA to XEXB: 1.29 G, good, 202 ft/min, 14 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l64",
+       "name": "2 Feb 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "206 ft/min",
+       "said": "2 Feb 2025, XEXB to XEXA: 1.29 G, good, 206 ft/min, 3 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       },
+       "month": "Feb"
+      },
+      {
+       "id": "l65",
+       "name": "5 Feb 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "206 ft/min",
+       "said": "5 Feb 2025, XEXA to XEXB: 1.29 G, good, 206 ft/min, 16 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l66",
+       "name": "8 Feb 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "232 ft/min",
+       "said": "8 Feb 2025, XEXB to XEXA: 1.34 G, good, 232 ft/min, 18 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l67",
+       "name": "11 Feb 2025",
+       "value": 1.32,
+       "inBand": true,
+       "figure": "1.32 G",
+       "also": "220 ft/min",
+       "said": "11 Feb 2025, XEXA to XEXB: 1.32 G, good, 220 ft/min, 15 kt across.",
+       "strong": "1.32 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l68",
+       "name": "14 Feb 2025",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "210 ft/min",
+       "said": "14 Feb 2025, XEXB to XEXA: 1.30 G, good, 210 ft/min, 7 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l69",
+       "name": "17 Feb 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "17 Feb 2025, XEXA to XEXB: 1.36 G, good, 248 ft/min, 10 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l70",
+       "name": "20 Feb 2025",
+       "value": 1.32,
+       "inBand": true,
+       "figure": "1.32 G",
+       "also": "220 ft/min",
+       "said": "20 Feb 2025, XEXB to XEXA: 1.32 G, good, 220 ft/min, 5 kt across.",
+       "strong": "1.32 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l71",
+       "name": "23 Feb 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "182 ft/min",
+       "said": "23 Feb 2025, XEXA to XEXB: 1.25 G, good, 182 ft/min, 4 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l72",
+       "name": "26 Feb 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "26 Feb 2025, XEXB to XEXA: 1.33 G, good, 228 ft/min, 1 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l73",
+       "name": "1 Mar 2025",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "174 ft/min",
+       "said": "1 Mar 2025, XEXA to XEXB: 1.24 G, good, 174 ft/min, 17 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       },
+       "month": "Mar"
+      },
+      {
+       "id": "l74",
+       "name": "4 Mar 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "182 ft/min",
+       "said": "4 Mar 2025, XEXB to XEXA: 1.25 G, good, 182 ft/min, 16 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l75",
+       "name": "7 Mar 2025",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "152 ft/min",
+       "said": "7 Mar 2025, XEXA to XEXB: 1.20 G, good, 152 ft/min, 17 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l76",
+       "name": "10 Mar 2025",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "152 ft/min",
+       "said": "10 Mar 2025, XEXB to XEXA: 1.20 G, good, 152 ft/min, 14 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l77",
+       "name": "13 Mar 2025",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "188 ft/min",
+       "said": "13 Mar 2025, XEXA to XEXB: 1.26 G, good, 188 ft/min, 7 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l78",
+       "name": "16 Mar 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "216 ft/min",
+       "said": "16 Mar 2025, XEXB to XEXA: 1.31 G, good, 216 ft/min, 1 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l79",
+       "name": "19 Mar 2025",
+       "value": 1.4,
+       "inBand": true,
+       "figure": "1.40 G",
+       "also": "272 ft/min",
+       "said": "19 Mar 2025, XEXA to XEXB: 1.40 G, good, 272 ft/min, 1 kt across.",
+       "strong": "1.40 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l80",
+       "name": "22 Mar 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "204 ft/min",
+       "said": "22 Mar 2025, XEXB to XEXA: 1.29 G, good, 204 ft/min, 8 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l81",
+       "name": "25 Mar 2025",
+       "value": 1.32,
+       "inBand": true,
+       "figure": "1.32 G",
+       "also": "224 ft/min",
+       "said": "25 Mar 2025, XEXA to XEXB: 1.32 G, good, 224 ft/min, 4 kt across.",
+       "strong": "1.32 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l82",
+       "name": "28 Mar 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "192 ft/min",
+       "said": "28 Mar 2025, XEXB to XEXA: 1.27 G, good, 192 ft/min, 9 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l83",
+       "name": "31 Mar 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "234 ft/min",
+       "said": "31 Mar 2025, XEXA to XEXB: 1.34 G, good, 234 ft/min, 4 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l84",
+       "name": "3 Apr 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "264 ft/min",
+       "said": "3 Apr 2025, XEXB to XEXA: 1.39 G, good, 264 ft/min, 3 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       },
+       "month": "Apr"
+      },
+      {
+       "id": "l85",
+       "name": "6 Apr 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "202 ft/min",
+       "said": "6 Apr 2025, XEXA to XEXB: 1.29 G, good, 202 ft/min, 14 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l86",
+       "name": "9 Apr 2025",
+       "value": 1.32,
+       "inBand": true,
+       "figure": "1.32 G",
+       "also": "220 ft/min",
+       "said": "9 Apr 2025, XEXB to XEXA: 1.32 G, good, 220 ft/min, 0 kt across.",
+       "strong": "1.32 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l87",
+       "name": "12 Apr 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "206 ft/min",
+       "said": "12 Apr 2025, XEXA to XEXB: 1.29 G, good, 206 ft/min, 2 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l88",
+       "name": "15 Apr 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "154 ft/min",
+       "said": "15 Apr 2025, XEXB to XEXA: 1.21 G, good, 154 ft/min, 19 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l89",
+       "name": "18 Apr 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "238 ft/min",
+       "said": "18 Apr 2025, XEXA to XEXB: 1.35 G, good, 238 ft/min, 11 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l90",
+       "name": "21 Apr 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "154 ft/min",
+       "said": "21 Apr 2025, XEXB to XEXA: 1.21 G, good, 154 ft/min, 6 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l91",
+       "name": "24 Apr 2025",
+       "value": 1.42,
+       "inBand": true,
+       "figure": "1.42 G",
+       "also": "282 ft/min",
+       "said": "24 Apr 2025, XEXA to XEXB: 1.42 G, good, 282 ft/min, 3 kt across.",
+       "strong": "1.42 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l92",
+       "name": "27 Apr 2025",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "150 ft/min",
+       "said": "27 Apr 2025, XEXB to XEXA: 1.20 G, good, 150 ft/min, 3 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l93",
+       "name": "30 Apr 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "258 ft/min",
+       "said": "30 Apr 2025, XEXA to XEXB: 1.38 G, good, 258 ft/min, 11 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l94",
+       "name": "3 May 2025",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "184 ft/min",
+       "said": "3 May 2025, XEXB to XEXA: 1.26 G, good, 184 ft/min, 15 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       },
+       "month": "May"
+      },
+      {
+       "id": "l95",
+       "name": "6 May 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "158 ft/min",
+       "said": "6 May 2025, XEXA to XEXB: 1.21 G, good, 158 ft/min, 11 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l96",
+       "name": "9 May 2025",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "210 ft/min",
+       "said": "9 May 2025, XEXB to XEXA: 1.30 G, good, 210 ft/min, 12 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l97",
+       "name": "12 May 2025",
+       "value": 1.28,
+       "inBand": true,
+       "figure": "1.28 G",
+       "also": "200 ft/min",
+       "said": "12 May 2025, XEXA to XEXB: 1.28 G, good, 200 ft/min, 13 kt across.",
+       "strong": "1.28 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l98",
+       "name": "15 May 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "190 ft/min",
+       "said": "15 May 2025, XEXB to XEXA: 1.27 G, good, 190 ft/min, 5 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l99",
+       "name": "18 May 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "264 ft/min",
+       "said": "18 May 2025, XEXA to XEXB: 1.39 G, good, 264 ft/min, 9 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l100",
+       "name": "21 May 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "240 ft/min",
+       "said": "21 May 2025, XEXB to XEXA: 1.35 G, good, 240 ft/min, 2 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l101",
+       "name": "24 May 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "24 May 2025, XEXA to XEXB: 1.23 G, good, 170 ft/min, 17 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l102",
+       "name": "27 May 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "218 ft/min",
+       "said": "27 May 2025, XEXB to XEXA: 1.31 G, good, 218 ft/min, 4 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l103",
+       "name": "30 May 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "246 ft/min",
+       "said": "30 May 2025, XEXA to XEXB: 1.36 G, good, 246 ft/min, 5 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l104",
+       "name": "2 Jun 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "154 ft/min",
+       "said": "2 Jun 2025, XEXB to XEXA: 1.21 G, good, 154 ft/min, 3 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       },
+       "month": "Jun"
+      },
+      {
+       "id": "l105",
+       "name": "5 Jun 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "232 ft/min",
+       "said": "5 Jun 2025, XEXA to XEXB: 1.34 G, good, 232 ft/min, 3 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l106",
+       "name": "8 Jun 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "204 ft/min",
+       "said": "8 Jun 2025, XEXB to XEXA: 1.29 G, good, 204 ft/min, 18 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l107",
+       "name": "11 Jun 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "11 Jun 2025, XEXA to XEXB: 1.23 G, good, 166 ft/min, 4 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l108",
+       "name": "14 Jun 2025",
+       "value": 1.28,
+       "inBand": true,
+       "figure": "1.28 G",
+       "also": "198 ft/min",
+       "said": "14 Jun 2025, XEXB to XEXA: 1.28 G, good, 198 ft/min, 12 kt across.",
+       "strong": "1.28 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l109",
+       "name": "17 Jun 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "256 ft/min",
+       "said": "17 Jun 2025, XEXA to XEXB: 1.38 G, good, 256 ft/min, 7 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l110",
+       "name": "20 Jun 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "156 ft/min",
+       "said": "20 Jun 2025, XEXB to XEXA: 1.21 G, good, 156 ft/min, 8 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l111",
+       "name": "23 Jun 2025",
+       "value": 1.28,
+       "inBand": true,
+       "figure": "1.28 G",
+       "also": "196 ft/min",
+       "said": "23 Jun 2025, XEXA to XEXB: 1.28 G, good, 196 ft/min, 18 kt across.",
+       "strong": "1.28 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l112",
+       "name": "26 Jun 2025",
+       "value": 1.41,
+       "inBand": true,
+       "figure": "1.41 G",
+       "also": "274 ft/min",
+       "said": "26 Jun 2025, XEXB to XEXA: 1.41 G, good, 274 ft/min, 1 kt across.",
+       "strong": "1.41 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l113",
+       "name": "29 Jun 2025",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "164 ft/min",
+       "said": "29 Jun 2025, XEXA to XEXB: 1.22 G, good, 164 ft/min, 0 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l114",
+       "name": "2 Jul 2025",
+       "value": 1.29,
+       "inBand": true,
+       "figure": "1.29 G",
+       "also": "202 ft/min",
+       "said": "2 Jul 2025, XEXB to XEXA: 1.29 G, good, 202 ft/min, 6 kt across.",
+       "strong": "1.29 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       },
+       "month": "Jul"
+      },
+      {
+       "id": "l115",
+       "name": "5 Jul 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "190 ft/min",
+       "said": "5 Jul 2025, XEXA to XEXB: 1.27 G, good, 190 ft/min, 4 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l116",
+       "name": "8 Jul 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "226 ft/min",
+       "said": "8 Jul 2025, XEXB to XEXA: 1.33 G, good, 226 ft/min, 4 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l117",
+       "name": "11 Jul 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "256 ft/min",
+       "said": "11 Jul 2025, XEXA to XEXB: 1.38 G, good, 256 ft/min, 14 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l118",
+       "name": "14 Jul 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "214 ft/min",
+       "said": "14 Jul 2025, XEXB to XEXA: 1.31 G, good, 214 ft/min, 17 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l119",
+       "name": "17 Jul 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "17 Jul 2025, XEXA to XEXB: 1.33 G, good, 228 ft/min, 10 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.3,
+        "figure": "1.30 G"
+       }
+      },
+      {
+       "id": "l120",
+       "name": "20 Jul 2025",
+       "value": 1.54,
+       "inBand": false,
+       "figure": "1.54 G",
+       "also": "354 ft/min",
+       "said": "20 Jul 2025, XEXB to XEXA: 1.54 G, firm, 354 ft/min, 6 kt across.",
+       "strong": "1.54 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l121",
+       "name": "23 Jul 2025",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "160 ft/min",
+       "said": "23 Jul 2025, XEXA to XEXB: 1.22 G, good, 160 ft/min, 2 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l122",
+       "name": "26 Jul 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "226 ft/min",
+       "said": "26 Jul 2025, XEXB to XEXA: 1.33 G, good, 226 ft/min, 6 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l123",
+       "name": "29 Jul 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "216 ft/min",
+       "said": "29 Jul 2025, XEXA to XEXB: 1.31 G, good, 216 ft/min, 0 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l124",
+       "name": "1 Aug 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "154 ft/min",
+       "said": "1 Aug 2025, XEXB to XEXA: 1.21 G, good, 154 ft/min, 1 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       },
+       "month": "Aug"
+      },
+      {
+       "id": "l125",
+       "name": "4 Aug 2025",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "160 ft/min",
+       "said": "4 Aug 2025, XEXA to XEXB: 1.22 G, good, 160 ft/min, 11 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l126",
+       "name": "7 Aug 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "190 ft/min",
+       "said": "7 Aug 2025, XEXB to XEXA: 1.27 G, good, 190 ft/min, 1 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l127",
+       "name": "10 Aug 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "178 ft/min",
+       "said": "10 Aug 2025, XEXA to XEXB: 1.25 G, good, 178 ft/min, 2 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l128",
+       "name": "13 Aug 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "13 Aug 2025, XEXB to XEXA: 1.23 G, good, 170 ft/min, 9 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.26,
+        "figure": "1.26 G"
+       }
+      },
+      {
+       "id": "l129",
+       "name": "16 Aug 2025",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "186 ft/min",
+       "said": "16 Aug 2025, XEXA to XEXB: 1.26 G, good, 186 ft/min, 10 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l130",
+       "name": "19 Aug 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "246 ft/min",
+       "said": "19 Aug 2025, XEXB to XEXA: 1.36 G, good, 246 ft/min, 11 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l131",
+       "name": "22 Aug 2025",
+       "value": 1.28,
+       "inBand": true,
+       "figure": "1.28 G",
+       "also": "198 ft/min",
+       "said": "22 Aug 2025, XEXA to XEXB: 1.28 G, good, 198 ft/min, 13 kt across.",
+       "strong": "1.28 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l132",
+       "name": "25 Aug 2025",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "25 Aug 2025, XEXB to XEXA: 1.37 G, good, 252 ft/min, 3 kt across.",
+       "strong": "1.37 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l133",
+       "name": "28 Aug 2025",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "250 ft/min",
+       "said": "28 Aug 2025, XEXA to XEXB: 1.37 G, good, 250 ft/min, 2 kt across.",
+       "strong": "1.37 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l134",
+       "name": "31 Aug 2025",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "176 ft/min",
+       "said": "31 Aug 2025, XEXB to XEXA: 1.24 G, good, 176 ft/min, 13 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l135",
+       "name": "3 Sep 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "230 ft/min",
+       "said": "3 Sep 2025, XEXA to XEXB: 1.33 G, good, 230 ft/min, 18 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       },
+       "month": "Sep"
+      },
+      {
+       "id": "l136",
+       "name": "6 Sep 2025",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "176 ft/min",
+       "said": "6 Sep 2025, XEXB to XEXA: 1.24 G, good, 176 ft/min, 7 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l137",
+       "name": "9 Sep 2025",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "186 ft/min",
+       "said": "9 Sep 2025, XEXA to XEXB: 1.26 G, good, 186 ft/min, 7 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l138",
+       "name": "12 Sep 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "182 ft/min",
+       "said": "12 Sep 2025, XEXB to XEXA: 1.25 G, good, 182 ft/min, 12 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l139",
+       "name": "15 Sep 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "238 ft/min",
+       "said": "15 Sep 2025, XEXA to XEXB: 1.35 G, good, 238 ft/min, 16 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l140",
+       "name": "18 Sep 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "18 Sep 2025, XEXB to XEXA: 1.23 G, good, 166 ft/min, 17 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l141",
+       "name": "21 Sep 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "21 Sep 2025, XEXA to XEXB: 1.23 G, good, 166 ft/min, 15 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l142",
+       "name": "24 Sep 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "24 Sep 2025, XEXB to XEXA: 1.23 G, good, 170 ft/min, 6 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l143",
+       "name": "27 Sep 2025",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "172 ft/min",
+       "said": "27 Sep 2025, XEXA to XEXB: 1.24 G, good, 172 ft/min, 14 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l144",
+       "name": "30 Sep 2025",
+       "value": 1.28,
+       "inBand": true,
+       "figure": "1.28 G",
+       "also": "196 ft/min",
+       "said": "30 Sep 2025, XEXB to XEXA: 1.28 G, good, 196 ft/min, 10 kt across.",
+       "strong": "1.28 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l145",
+       "name": "3 Oct 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "246 ft/min",
+       "said": "3 Oct 2025, XEXA to XEXB: 1.36 G, good, 246 ft/min, 4 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       },
+       "month": "Oct"
+      },
+      {
+       "id": "l146",
+       "name": "6 Oct 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "216 ft/min",
+       "said": "6 Oct 2025, XEXB to XEXA: 1.31 G, good, 216 ft/min, 0 kt across.",
+       "strong": "1.31 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l147",
+       "name": "9 Oct 2025",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "208 ft/min",
+       "said": "9 Oct 2025, XEXA to XEXB: 1.30 G, good, 208 ft/min, 13 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l148",
+       "name": "12 Oct 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "156 ft/min",
+       "said": "12 Oct 2025, XEXB to XEXA: 1.21 G, good, 156 ft/min, 3 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.26,
+        "figure": "1.26 G"
+       }
+      },
+      {
+       "id": "l149",
+       "name": "15 Oct 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "264 ft/min",
+       "said": "15 Oct 2025, XEXA to XEXB: 1.39 G, good, 264 ft/min, 5 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.26,
+        "figure": "1.26 G"
+       }
+      },
+      {
+       "id": "l150",
+       "name": "18 Oct 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "266 ft/min",
+       "said": "18 Oct 2025, XEXB to XEXA: 1.39 G, good, 266 ft/min, 1 kt across.",
+       "strong": "1.39 G",
+       "usual": {
+        "value": 1.29,
+        "figure": "1.29 G"
+       }
+      },
+      {
+       "id": "l151",
+       "name": "21 Oct 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "21 Oct 2025, XEXA to XEXB: 1.33 G, good, 228 ft/min, 1 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l152",
+       "name": "24 Oct 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "244 ft/min",
+       "said": "24 Oct 2025, XEXB to XEXA: 1.36 G, good, 244 ft/min, 3 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.32,
+        "figure": "1.32 G"
+       }
+      },
+      {
+       "id": "l153",
+       "name": "27 Oct 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "236 ft/min",
+       "said": "27 Oct 2025, XEXA to XEXB: 1.34 G, good, 236 ft/min, 14 kt across.",
+       "strong": "1.34 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l154",
+       "name": "30 Oct 2025",
+       "value": 1.38,
+       "inBand": true,
+       "figure": "1.38 G",
+       "also": "256 ft/min",
+       "said": "30 Oct 2025, XEXB to XEXA: 1.38 G, good, 256 ft/min, 8 kt across.",
+       "strong": "1.38 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l155",
+       "name": "2 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "2 Nov 2025, XEXA to XEXB: 1.23 G, good, 166 ft/min, 0 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       },
+       "month": "Nov"
+      },
+      {
+       "id": "l156",
+       "name": "5 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "5 Nov 2025, XEXB to XEXA: 1.23 G, good, 170 ft/min, 6 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l157",
+       "name": "8 Nov 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "8 Nov 2025, XEXA to XEXB: 1.36 G, good, 248 ft/min, 1 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l158",
+       "name": "11 Nov 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "11 Nov 2025, XEXB to XEXA: 1.36 G, good, 248 ft/min, 10 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.36,
+        "figure": "1.36 G"
+       }
+      },
+      {
+       "id": "l159",
+       "name": "14 Nov 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "246 ft/min",
+       "said": "14 Nov 2025, XEXA to XEXB: 1.36 G, good, 246 ft/min, 0 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.36,
+        "figure": "1.36 G"
+       }
+      },
+      {
+       "id": "l160",
+       "name": "17 Nov 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "226 ft/min",
+       "said": "17 Nov 2025, XEXB to XEXA: 1.33 G, good, 226 ft/min, 5 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l161",
+       "name": "20 Nov 2025",
+       "value": 1.19,
+       "inBand": true,
+       "figure": "1.19 G",
+       "also": "142 ft/min",
+       "said": "20 Nov 2025, XEXA to XEXB: 1.19 G, soft, 142 ft/min, 8 kt across.",
+       "strong": "1.19 G",
+       "usual": {
+        "value": 1.35,
+        "figure": "1.35 G"
+       }
+      },
+      {
+       "id": "l162",
+       "name": "23 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "23 Nov 2025, XEXB to XEXA: 1.23 G, good, 170 ft/min, 13 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l163",
+       "name": "26 Nov 2025",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "26 Nov 2025, XEXA to XEXB: 1.33 G, good, 228 ft/min, 18 kt across.",
+       "strong": "1.33 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l164",
+       "name": "29 Nov 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "29 Nov 2025, XEXB to XEXA: 1.36 G, good, 248 ft/min, 0 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l165",
+       "name": "2 Dec 2025",
+       "value": 1.15,
+       "inBand": true,
+       "figure": "1.15 G",
+       "also": "122 ft/min",
+       "said": "2 Dec 2025, XEXA to XEXB: 1.15 G, soft, 122 ft/min, 11 kt across.",
+       "strong": "1.15 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       },
+       "month": "Dec"
+      },
+      {
+       "id": "l166",
+       "name": "5 Dec 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "170 ft/min",
+       "said": "5 Dec 2025, XEXB to XEXA: 1.23 G, good, 170 ft/min, 1 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.33,
+        "figure": "1.33 G"
+       }
+      },
+      {
+       "id": "l167",
+       "name": "8 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "136 ft/min",
+       "said": "8 Dec 2025, XEXA to XEXB: 1.18 G, soft, 136 ft/min, 9 kt across.",
+       "strong": "1.18 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l168",
+       "name": "11 Dec 2025",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "212 ft/min",
+       "said": "11 Dec 2025, XEXB to XEXA: 1.30 G, good, 212 ft/min, 2 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.27,
+        "figure": "1.27 G"
+       }
+      },
+      {
+       "id": "l169",
+       "name": "14 Dec 2025",
+       "value": 1.2,
+       "inBand": true,
+       "figure": "1.20 G",
+       "also": "152 ft/min",
+       "said": "14 Dec 2025, XEXA to XEXB: 1.20 G, good, 152 ft/min, 4 kt across.",
+       "strong": "1.20 G",
+       "usual": {
+        "value": 1.23,
+        "figure": "1.23 G"
+       }
+      },
+      {
+       "id": "l170",
+       "name": "17 Dec 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "156 ft/min",
+       "said": "17 Dec 2025, XEXB to XEXA: 1.21 G, good, 156 ft/min, 6 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       }
+      },
+      {
+       "id": "l171",
+       "name": "20 Dec 2025",
+       "value": 1.21,
+       "inBand": true,
+       "figure": "1.21 G",
+       "also": "158 ft/min",
+       "said": "20 Dec 2025, XEXA to XEXB: 1.21 G, good, 158 ft/min, 5 kt across.",
+       "strong": "1.21 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       }
+      },
+      {
+       "id": "l172",
+       "name": "23 Dec 2025",
+       "value": 1.16,
+       "inBand": true,
+       "figure": "1.16 G",
+       "also": "124 ft/min",
+       "said": "23 Dec 2025, XEXB to XEXA: 1.16 G, soft, 124 ft/min, 19 kt across.",
+       "strong": "1.16 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l173",
+       "name": "26 Dec 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "244 ft/min",
+       "said": "26 Dec 2025, XEXA to XEXB: 1.36 G, good, 244 ft/min, 0 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l174",
+       "name": "29 Dec 2025",
+       "value": 1.36,
+       "inBand": true,
+       "figure": "1.36 G",
+       "also": "248 ft/min",
+       "said": "29 Dec 2025, XEXB to XEXA: 1.36 G, good, 248 ft/min, 0 kt across.",
+       "strong": "1.36 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l175",
+       "name": "1 Jan",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "176 ft/min",
+       "said": "1 Jan, XEXA to XEXB: 1.24 G, good, 176 ft/min, 2 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       },
+       "month": "Jan"
+      },
+      {
+       "id": "l176",
+       "name": "4 Jan",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "160 ft/min",
+       "said": "4 Jan, XEXB to XEXA: 1.22 G, good, 160 ft/min, 3 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l177",
+       "name": "7 Jan",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "162 ft/min",
+       "said": "7 Jan, XEXA to XEXB: 1.22 G, good, 162 ft/min, 9 kt across.",
+       "strong": "1.22 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       }
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "168 ft/min",
+       "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 168 ft/min, 9 kt across.",
+       "strong": "1.24 G",
+       "usual": {
+        "value": 1.22,
+        "figure": "1.22 G"
+       }
+      }
+     ]
+    }
+   },
+   "only": null,
+   "notes": [
+    "7 soft, 170 good, 2 firm."
+   ],
+   "groups": null
+  },
+  "touchdown odd": {
+   "question": "How do I touch down?",
+   "answer": "1.25 G in the middle of your last 20.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "On 7 Jan",
+     "figure": "1.27",
+     "unit": "G",
+     "under": "good, 192 ft/min"
+    },
+    {
+     "id": "usual",
+     "label": "Your usual",
+     "figure": "1.16 to 1.37",
+     "unit": "G",
+     "under": "16 of the 20 before 10 Jan, XEXB to XEXA"
+    },
+    {
+     "id": "aim",
+     "label": "Your aim",
+     "figure": "up to 1.50",
+     "unit": "G",
+     "under": "in your aim: 1.25 G, last 10"
+    },
+    {
+     "id": "range",
+     "label": "All of them",
+     "figure": "1.15 to 1.82",
+     "unit": "G",
+     "under": "22 landings"
+    }
+   ],
+   "changed": [],
+   "says": [
+    "Softer is not better: a long flare costs runway."
+   ],
+   "title": "XTWN, 22 landings",
+   "sub": null,
+   "empty": null,
+   "chart": {
+    "kind": "trend",
+    "line": {
+     "form": "dots",
+     "label": "G at touchdown of your landings, # in all",
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "scale": {
+      "from": 1.1,
+      "to": 1.55
+     },
+     "side": [
+      {
+       "at": 1.5,
+       "text": "1.50 G"
+      },
+      {
+       "at": 1.2,
+       "text": "1.20 G"
+      }
+     ],
+     "lines": true,
+     "also": {
+      "name": "Landing rate",
+      "none": "Not recorded"
+     },
+     "usual": "Middle of the last 10",
+     "none": "none yet",
+     "signs": {
+      "in": "soft or good",
+      "out": "firm or hard",
+      "newest": "newest",
+      "usual": "middle of the last 10"
+     },
+     "points": [
+      {
+       "id": "l0",
+       "name": "2 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "2 Nov 2025, XEXA to XEXB: 1.23 G, good, 166 ft/min, 5 kt across.",
+       "strong": "1.23 G",
+       "usual": null,
+       "month": "Nov"
+      },
+      {
+       "id": "l1",
+       "name": "5 Nov 2025",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "5 Nov 2025, XEXB to XEXA: 1.37 G, good, 252 ft/min, 18 kt across.",
+       "strong": "1.37 G",
+       "usual": null
+      },
+      {
+       "id": "l2",
+       "name": "8 Nov 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "218 ft/min",
+       "said": "8 Nov 2025, XEXA to XEXB: 1.31 G, good, 218 ft/min, 5 kt across.",
+       "strong": "1.31 G",
+       "usual": null
+      },
+      {
+       "id": "l3",
+       "name": "11 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "166 ft/min",
+       "said": "11 Nov 2025, XEXB to XEXA: 1.23 G, good, 166 ft/min, 12 kt across.",
+       "strong": "1.23 G",
+       "usual": null
+      },
+      {
+       "id": "l4",
+       "name": "14 Nov 2025",
+       "value": 1.42,
+       "inBand": true,
+       "figure": "1.42 G",
+       "also": "280 ft/min",
+       "said": "14 Nov 2025, XEXA to XEXB: 1.42 G, good, 280 ft/min, 3 kt across.",
+       "strong": "1.42 G",
+       "usual": {
+        "value": 1.31,
+        "figure": "1.31 G"
+       }
+      },
+      {
+       "id": "l5",
+       "name": "17 Nov 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "180 ft/min",
+       "said": "17 Nov 2025, XEXB to XEXA: 1.25 G, good, 180 ft/min, 19 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.28,
+        "figure": "1.28 G"
+       }
+      },
+      {
+       "id": "l6",
+       "name": "20 Nov 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "136 ft/min",
+       "said": "20 Nov 2025, XEXA to XEXB: 1.18 G, soft, 136 ft/min, 8 kt across.",
+       "strong": "1.18 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l7",
+       "name": "23 Nov 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "182 ft/min",
+       "said": "23 Nov 2025, XEXB to XEXA: 1.25 G, good, 182 ft/min, 8 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l8",
+       "name": "26 Nov 2025",
+       "value": 1.15,
+       "inBand": true,
+       "figure": "1.15 G",
+       "also": "122 ft/min",
+       "said": "26 Nov 2025, XEXA to XEXB: 1.15 G, soft, 122 ft/min, 13 kt across.",
+       "strong": "1.15 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      },
+      {
+       "id": "l9",
+       "name": "29 Nov 2025",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "168 ft/min",
+       "said": "29 Nov 2025, XEXB to XEXA: 1.23 G, good, 168 ft/min, 3 kt across.",
+       "strong": "1.23 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l10",
+       "name": "2 Dec 2025",
+       "value": 1.3,
+       "inBand": true,
+       "figure": "1.30 G",
+       "also": "212 ft/min",
+       "said": "2 Dec 2025, XEXA to XEXB: 1.30 G, good, 212 ft/min, 15 kt across.",
+       "strong": "1.30 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       },
+       "month": "Dec"
+      },
+      {
+       "id": "l11",
+       "name": "5 Dec 2025",
+       "value": 1.17,
+       "inBand": true,
+       "figure": "1.17 G",
+       "also": "132 ft/min",
+       "said": "5 Dec 2025, XEXB to XEXA: 1.17 G, soft, 132 ft/min, 1 kt across.",
+       "strong": "1.17 G",
+       "usual": {
+        "value": 1.24,
+        "figure": "1.24 G"
+       }
+      },
+      {
+       "id": "l12",
+       "name": "8 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "138 ft/min",
+       "said": "8 Dec 2025, XEXA to XEXB: 1.18 G, soft, 138 ft/min, 0 kt across.",
+       "strong": "1.18 G",
+       "usual": {
+        "value": 1.23,
+        "figure": "1.23 G"
+       }
+      },
+      {
+       "id": "l13",
+       "name": "11 Dec 2025",
+       "value": 1.16,
+       "inBand": true,
+       "figure": "1.16 G",
+       "also": "128 ft/min",
+       "said": "11 Dec 2025, XEXB to XEXA: 1.16 G, soft, 128 ft/min, 4 kt across.",
+       "strong": "1.16 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l14",
+       "name": "14 Dec 2025",
+       "value": 1.35,
+       "inBand": true,
+       "figure": "1.35 G",
+       "also": "238 ft/min",
+       "said": "14 Dec 2025, XEXA to XEXB: 1.35 G, good, 238 ft/min, 8 kt across.",
+       "strong": "1.35 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l15",
+       "name": "17 Dec 2025",
+       "value": 1.16,
+       "inBand": true,
+       "figure": "1.16 G",
+       "also": "126 ft/min",
+       "said": "17 Dec 2025, XEXB to XEXA: 1.16 G, soft, 126 ft/min, 12 kt across.",
+       "strong": "1.16 G",
+       "usual": {
+        "value": 1.18,
+        "figure": "1.18 G"
+       }
+      },
+      {
+       "id": "l16",
+       "name": "20 Dec 2025",
+       "value": 1.37,
+       "inBand": true,
+       "figure": "1.37 G",
+       "also": "252 ft/min",
+       "said": "20 Dec 2025, XEXA to XEXB: 1.37 G, good, 252 ft/min, 4 kt across.",
+       "strong": "1.37 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l18",
+       "name": "26 Dec 2025",
+       "value": 1.15,
+       "inBand": true,
+       "figure": "1.15 G",
+       "also": "122 ft/min",
+       "said": "26 Dec 2025, XEXA to XEXB: 1.15 G, soft, 122 ft/min, 12 kt across.",
+       "strong": "1.15 G",
+       "usual": {
+        "value": 1.17,
+        "figure": "1.17 G"
+       }
+      },
+      {
+       "id": "l19",
+       "name": "29 Dec 2025",
+       "value": 1.25,
+       "inBand": true,
+       "figure": "1.25 G",
+       "also": "178 ft/min",
+       "said": "29 Dec 2025, XEXB to XEXA: 1.25 G, good, 178 ft/min, 2 kt across.",
+       "strong": "1.25 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l20",
+       "name": "1 Jan",
+       "value": 1.82,
+       "inBand": false,
+       "figure": "1.82 G",
+       "also": "612 ft/min",
+       "said": "1 Jan, XEXA to XEXB: 1.82 G, hard, 612 ft/min, 16 kt across.",
+       "strong": "1.82 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       },
+       "month": "Jan"
+      },
+      {
+       "id": "l21",
+       "name": "4 Jan",
+       "value": 1.26,
+       "inBand": true,
+       "figure": "1.26 G",
+       "also": "188 ft/min",
+       "said": "4 Jan, XEXB to XEXA: 1.26 G, good, 188 ft/min, 2 kt across.",
+       "strong": "1.26 G",
+       "usual": {
+        "value": 1.21,
+        "figure": "1.21 G"
+       }
+      },
+      {
+       "id": "l22",
+       "name": "7 Jan",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "192 ft/min",
+       "said": "7 Jan: 1.27 G, good, 192 ft/min, 5 kt across.",
+       "strong": "1.27 G",
+       "usual": {
+        "value": 1.25,
+        "figure": "1.25 G"
+       }
+      }
+     ]
+    }
+   },
+   "only": null,
+   "notes": [
+    "7 soft, 14 good, 1 hard.",
+    "12 older flights on this type are still being worked out."
+   ],
+   "groups": null
+  },
+  "touchdown three": {
+   "question": "How do I touch down?",
+   "answer": "1.24 G, a good landing.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "1.24",
+     "unit": "G",
+     "under": "good, 168 ft/min"
+    }
+   ],
+   "changed": [],
+   "says": [
+    "Softer is not better: a long flare costs runway."
+   ],
+   "title": "XTWN, 3 landings",
+   "sub": null,
+   "empty": null,
+   "chart": {
+    "kind": "trend",
+    "line": {
+     "form": "dots",
+     "label": "G at touchdown of your landings, # in all",
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "scale": {
+      "from": 1.1,
+      "to": 1.55
+     },
+     "side": [
+      {
+       "at": 1.5,
+       "text": "1.50 G"
+      },
+      {
+       "at": 1.2,
+       "text": "1.20 G"
+      }
+     ],
+     "lines": true,
+     "also": {
+      "name": "Landing rate",
+      "none": "Not recorded"
+     },
+     "usual": "Middle of the last 10",
+     "none": "none yet",
+     "signs": {
+      "in": "soft or good",
+      "out": "firm",
+      "newest": "newest",
+      "usual": "middle of the last 10"
+     },
+     "points": [
+      {
+       "id": "l0",
+       "name": "4 Jan",
+       "value": 1.19,
+       "inBand": true,
+       "figure": "1.19 G",
+       "also": "142 ft/min",
+       "said": "4 Jan, XEXB to XEXA: 1.19 G, soft, 142 ft/min, 5 kt across.",
+       "strong": "1.19 G",
+       "usual": null,
+       "month": "Jan"
+      },
+      {
+       "id": "l1",
+       "name": "7 Jan",
+       "value": 1.33,
+       "inBand": true,
+       "figure": "1.33 G",
+       "also": "228 ft/min",
+       "said": "7 Jan, XEXA to XEXB: 1.33 G, good, 228 ft/min, 18 kt across.",
+       "strong": "1.33 G",
+       "usual": null
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "168 ft/min",
+       "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 168 ft/min, 9 kt across.",
+       "strong": "1.24 G",
+       "usual": null
+      }
+     ]
+    }
+   },
+   "only": null,
+   "notes": [],
+   "groups": null
+  },
+  "touchdown one": {
+   "question": "How do I touch down?",
+   "answer": "1.24 G, a good landing.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "1.24",
+     "unit": "G",
+     "under": "good, 168 ft/min"
+    }
+   ],
+   "changed": [],
+   "says": [
+    "Softer is not better: a long flare costs runway."
+   ],
+   "title": null,
+   "sub": null,
+   "empty": null,
+   "chart": null,
+   "only": {
+    "id": "f0",
+    "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 168 ft/min, 9 kt across."
+   },
+   "notes": [],
+   "groups": null
+  },
+  "runway": {
+   "question": "Where on the runway do I come down?",
+   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
+   "how": {
+    "title": "Where on the runway do I come down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "About 2,100",
+     "unit": "ft",
+     "under": "runway 24"
+    },
+    {
+     "id": "side",
+     "label": "Off the centreline",
+     "figure": "About 10",
+     "unit": "ft",
+     "under": "right"
+    },
+    {
+     "id": "beyond",
+     "label": "More than 2,500 ft past",
+     "figure": "0 of 20"
+    },
+    {
+     "id": "sides",
+     "label": "Side",
+     "figure": "5 left, 8 right",
+     "under": "7 under 5 ft, of 20 with a centreline"
+    }
+   ],
+   "changed": [],
+   "says": [],
+   "title": null,
+   "sub": "Your last 20 landings on this type, each in its own landing direction.",
+   "chart": {
+    "kind": "runway",
+    "line": {
+     "label": "The runway from above with the touchdowns of 20 landings",
+     "words": {
+      "threshold": "threshold",
+      "short": "0",
+      "unit": "ft",
+      "larger": [
+       "Landing from the left. Sideways is drawn",
+       "times larger."
+      ],
+      "beyond": "Beyond the drawing:",
+      "more": [
+       "and",
+       "more"
+      ],
+      "together": {
+       "of": "One of",
+       "place": "landings on this place.",
+       "spot": "landings drawn on this spot.",
+       "next": "Press it for the next one.",
+       "enter": "Enter opens this one."
+      }
+     },
+     "head": [
+      "Flight",
+      "Place",
+      "Touchdown"
+     ],
+     "empty": "No landing has a place on its runway.",
+     "landings": [
+      {
+       "id": "l20",
+       "name": "14 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 1700,
+       "side": -40,
+       "touch": "soft",
+       "place": "about 1,700 ft past the threshold, 40 ft left",
+       "figure": "1.35 G, 242 ft/min"
+      },
+      {
+       "id": "l21",
+       "name": "17 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 1600,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,600 ft past the threshold, on the centreline",
+       "figure": "1.26 G, 188 ft/min"
+      },
+      {
+       "id": "l22",
+       "name": "20 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 1100,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,100 ft past the threshold, on the centreline",
+       "figure": "1.27 G, 192 ft/min"
+      },
+      {
+       "id": "l23",
+       "name": "23 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 2200,
+       "side": -10,
+       "touch": "soft",
+       "place": "about 2,200 ft past the threshold, 10 ft left",
+       "figure": "1.26 G, 186 ft/min"
+      },
+      {
+       "id": "l24",
+       "name": "26 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 1600,
+       "side": 10,
+       "touch": "soft",
+       "place": "about 1,600 ft past the threshold, 10 ft right",
+       "figure": "1.29 G, 204 ft/min"
+      },
+      {
+       "id": "l25",
+       "name": "29 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 1700,
+       "side": -10,
+       "touch": "soft",
+       "place": "about 1,700 ft past the threshold, 10 ft left",
+       "figure": "1.30 G, 212 ft/min"
+      },
+      {
+       "id": "l26",
+       "name": "2 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 1000,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,000 ft past the threshold, on the centreline",
+       "figure": "1.18 G, 138 ft/min"
+      },
+      {
+       "id": "l27",
+       "name": "5 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1900,
+       "side": -10,
+       "touch": "soft",
+       "place": "about 1,900 ft past the threshold, 10 ft left",
+       "figure": "1.22 G, 160 ft/min"
+      },
+      {
+       "id": "l28",
+       "name": "8 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 2200,
+       "side": -10,
+       "touch": "soft",
+       "place": "about 2,200 ft past the threshold, 10 ft left",
+       "figure": "1.23 G, 170 ft/min"
+      },
+      {
+       "id": "l29",
+       "name": "11 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 2200,
+       "side": 30,
+       "touch": "soft",
+       "place": "about 2,200 ft past the threshold, 30 ft right",
+       "figure": "1.21 G, 156 ft/min"
+      },
+      {
+       "id": "l30",
+       "name": "14 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 1900,
+       "side": 30,
+       "touch": "soft",
+       "place": "about 1,900 ft past the threshold, 30 ft right",
+       "figure": "1.18 G, 136 ft/min"
+      },
+      {
+       "id": "l31",
+       "name": "17 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 2000,
+       "side": 40,
+       "touch": "soft",
+       "place": "about 2,000 ft past the threshold, 40 ft right",
+       "figure": "1.26 G, 184 ft/min"
+      },
+      {
+       "id": "l32",
+       "name": "20 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 1100,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,100 ft past the threshold, on the centreline",
+       "figure": "1.27 G, 194 ft/min"
+      },
+      {
+       "id": "l33",
+       "name": "23 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1400,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,400 ft past the threshold, on the centreline",
+       "figure": "1.43 G, 286 ft/min"
+      },
+      {
+       "id": "l34",
+       "name": "26 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 2100,
+       "side": 20,
+       "touch": "soft",
+       "place": "about 2,100 ft past the threshold, 20 ft right",
+       "figure": "1.23 G, 166 ft/min"
+      },
+      {
+       "id": "l35",
+       "name": "29 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1800,
+       "side": 30,
+       "touch": "soft",
+       "place": "about 1,800 ft past the threshold, 30 ft right",
+       "figure": "1.29 G, 206 ft/min"
+      },
+      {
+       "id": "l36",
+       "name": "1 Jan, XEXA to XEXB, runway 15",
+       "past": 2000,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 2,000 ft past the threshold, on the centreline",
+       "figure": "1.22 G, 164 ft/min"
+      },
+      {
+       "id": "l37",
+       "name": "4 Jan, XEXB to XEXA, runway 24",
+       "past": 1700,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,700 ft past the threshold, on the centreline",
+       "figure": "1.15 G, 122 ft/min"
+      },
+      {
+       "id": "l38",
+       "name": "7 Jan, XEXA to XEXB, runway 15",
+       "past": 2000,
+       "side": 30,
+       "touch": "soft",
+       "place": "about 2,000 ft past the threshold, 30 ft right",
+       "figure": "1.21 G, 158 ft/min"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan, XEXB to XEXA, runway 24",
+       "past": 2100,
+       "side": 10,
+       "touch": "soft",
+       "place": "about 2,100 ft past the threshold, 10 ft right",
+       "figure": "1.24 G, 168 ft/min"
+      }
+     ],
+     "signs": {
+      "newest": "newest",
+      "soft": "soft or good",
+      "firm": "firm or hard",
+      "none": "touchdown not recorded",
+      "along": "centreline not known"
+     }
+    }
+   },
+   "empty": null,
+   "only": null,
+   "notes": [],
+   "groups": null
+  },
+  "runway odd": {
+   "question": "Where on the runway do I come down?",
+   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
+   "how": {
+    "title": "Where on the runway do I come down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "2,100",
+     "unit": "ft",
+     "under": "runway 24"
+    },
+    {
+     "id": "side",
+     "label": "Off the centreline",
+     "figure": "10",
+     "unit": "ft",
+     "under": "right"
+    },
+    {
+     "id": "beyond",
+     "label": "More than 2,500 ft past",
+     "figure": "4 of 20"
+    },
+    {
+     "id": "sides",
+     "label": "Side",
+     "figure": "4 left, 4 right",
+     "under": "3 under 5 ft, of 11 with a centreline"
+    }
+   ],
+   "changed": [],
+   "says": [],
+   "title": null,
+   "sub": "Your last 20 landings on this type, each in its own landing direction.",
+   "chart": {
+    "kind": "runway",
+    "line": {
+     "label": "The runway from above with the touchdowns of 20 landings",
+     "words": {
+      "threshold": "threshold",
+      "short": "0",
+      "unit": "ft",
+      "larger": [
+       "Landing from the left. Sideways is drawn",
+       "times larger."
+      ],
+      "beyond": "Beyond the drawing:",
+      "more": [
+       "and",
+       "more"
+      ],
+      "together": {
+       "of": "One of",
+       "place": "landings on this place.",
+       "spot": "landings drawn on this spot.",
+       "next": "Press it for the next one.",
+       "enter": "Enter opens this one."
+      }
+     },
+     "head": [
+      "Flight",
+      "Place",
+      "Touchdown"
+     ],
+     "empty": "No landing has a place on its runway.",
+     "landings": [
+      {
+       "id": "l3",
+       "name": "11 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 1900,
+       "side": -20,
+       "touch": "soft",
+       "place": "about 1,900 ft past the threshold, 20 ft left",
+       "figure": "1.23 G, 166 ft/min"
+      },
+      {
+       "id": "l4",
+       "name": "14 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 2100,
+       "side": null,
+       "touch": "soft",
+       "place": "about 2,100 ft past the threshold",
+       "figure": "1.42 G, 280 ft/min"
+      },
+      {
+       "id": "l5",
+       "name": "17 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 1800,
+       "side": 20,
+       "touch": "soft",
+       "place": "about 1,800 ft past the threshold, 20 ft right",
+       "figure": "1.25 G, 180 ft/min"
+      },
+      {
+       "id": "l6",
+       "name": "20 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 1900,
+       "side": null,
+       "touch": "soft",
+       "place": "about 1,900 ft past the threshold",
+       "figure": "1.18 G, 136 ft/min"
+      },
+      {
+       "id": "l7",
+       "name": "23 Nov 2025, XEXB to XEXA, runway 24",
+       "past": 1600,
+       "side": -20,
+       "touch": "soft",
+       "place": "about 1,600 ft past the threshold, 20 ft left",
+       "figure": "1.25 G, 182 ft/min"
+      },
+      {
+       "id": "l8",
+       "name": "26 Nov 2025, XEXA to XEXB, runway 15",
+       "past": 1600,
+       "side": null,
+       "touch": "soft",
+       "place": "about 1,600 ft past the threshold",
+       "figure": "1.15 G, 122 ft/min"
+      },
+      {
+       "id": "l9",
+       "name": "29 Nov 2025, XEXB to XEXA, runway 24",
+       "past": -900,
+       "side": 10,
+       "touch": "soft",
+       "place": "about 900 ft before the threshold, 10 ft right",
+       "figure": "1.23 G, 168 ft/min"
+      },
+      {
+       "id": "l10",
+       "name": "2 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 2000,
+       "side": null,
+       "touch": "soft",
+       "place": "about 2,000 ft past the threshold",
+       "figure": "1.30 G, 212 ft/min"
+      },
+      {
+       "id": "l11",
+       "name": "5 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 2000,
+       "side": 10,
+       "touch": "soft",
+       "place": "about 2,000 ft past the threshold, 10 ft right",
+       "figure": "1.17 G, 132 ft/min"
+      },
+      {
+       "id": "l12",
+       "name": "8 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 6300,
+       "side": null,
+       "touch": "soft",
+       "place": "about 6,300 ft past the threshold",
+       "figure": "1.18 G, 138 ft/min"
+      },
+      {
+       "id": "l13",
+       "name": "11 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1700,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,700 ft past the threshold, on the centreline",
+       "figure": "1.16 G, 128 ft/min"
+      },
+      {
+       "id": "l14",
+       "name": "14 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 1600,
+       "side": null,
+       "touch": "soft",
+       "place": "about 1,600 ft past the threshold",
+       "figure": "1.35 G, 238 ft/min"
+      },
+      {
+       "id": "l15",
+       "name": "17 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 6000,
+       "side": -20,
+       "touch": "soft",
+       "place": "about 6,000 ft past the threshold, 20 ft left",
+       "figure": "1.16 G, 126 ft/min"
+      },
+      {
+       "id": "l17",
+       "name": "23 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1200,
+       "side": 0,
+       "touch": "soft",
+       "place": "about 1,200 ft past the threshold, on the centreline",
+       "figure": "1.22 G, 160 ft/min"
+      },
+      {
+       "id": "l18",
+       "name": "26 Dec 2025, XEXA to XEXB, runway 15",
+       "past": 5700,
+       "side": null,
+       "touch": "soft",
+       "place": "5,700 ft past the threshold",
+       "figure": "1.15 G, 122 ft/min"
+      },
+      {
+       "id": "l19",
+       "name": "29 Dec 2025, XEXB to XEXA, runway 24",
+       "past": 1800,
+       "side": -10,
+       "touch": "soft",
+       "place": "1,800 ft past the threshold, 10 ft left",
+       "figure": "1.25 G, 178 ft/min"
+      },
+      {
+       "id": "l20",
+       "name": "1 Jan, XEXA to XEXB, runway 15",
+       "past": 1700,
+       "side": null,
+       "touch": "soft",
+       "place": "1,700 ft past the threshold",
+       "figure": "1.35 G, 242 ft/min"
+      },
+      {
+       "id": "l21",
+       "name": "4 Jan, XEXB to XEXA, runway 24",
+       "past": 5400,
+       "side": 0,
+       "touch": "soft",
+       "place": "5,400 ft past the threshold, on the centreline",
+       "figure": "1.26 G, 188 ft/min"
+      },
+      {
+       "id": "l22",
+       "name": "7 Jan, XEXA to XEXB, runway 15",
+       "past": 1100,
+       "side": null,
+       "touch": "soft",
+       "place": "1,100 ft past the threshold",
+       "figure": "1.27 G, 192 ft/min"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan, XEXB to XEXA, runway 24",
+       "past": 2100,
+       "side": 10,
+       "touch": "soft",
+       "place": "2,100 ft past the threshold, 10 ft right",
+       "figure": "1.24 G, 168 ft/min"
+      }
+     ],
+     "signs": {
+      "newest": "newest",
+      "soft": "soft or good",
+      "firm": "firm or hard",
+      "none": "touchdown not recorded",
+      "along": "centreline not known"
+     }
+    }
+   },
+   "empty": null,
+   "only": null,
+   "notes": [
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 9 landings."
+   ],
+   "groups": null
+  },
+  "runway one": {
+   "question": "Where on the runway do I come down?",
+   "answer": "About 2,100 ft past the threshold, 10 ft off the centreline.",
+   "how": {
+    "title": "Where on the runway do I come down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [
+    {
+     "id": "last",
+     "label": "Last flight",
+     "figure": "About 2,100",
+     "unit": "ft",
+     "under": "runway 24"
+    },
+    {
+     "id": "side",
+     "label": "Off the centreline",
+     "figure": "About 10",
+     "unit": "ft",
+     "under": "right"
+    }
+   ],
+   "changed": [],
+   "says": [],
+   "title": null,
+   "sub": null,
+   "chart": {
+    "kind": "runway",
+    "line": {
+     "label": "The runway from above with the touchdowns of 1 landing",
+     "words": {
+      "threshold": "threshold",
+      "short": "0",
+      "unit": "ft",
+      "larger": [
+       "Landing from the left. Sideways is drawn",
+       "times larger."
+      ],
+      "beyond": "Beyond the drawing:",
+      "more": [
+       "and",
+       "more"
+      ],
+      "together": {
+       "of": "One of",
+       "place": "landings on this place.",
+       "spot": "landings drawn on this spot.",
+       "next": "Press it for the next one.",
+       "enter": "Enter opens this one."
+      }
+     },
+     "head": [
+      "Flight",
+      "Place",
+      "Touchdown"
+     ],
+     "empty": "No landing has a place on its runway.",
+     "landings": [
+      {
+       "id": "f0",
+       "name": "10 Jan, XEXB to XEXA, runway 24",
+       "past": 2100,
+       "side": 10,
+       "touch": "soft",
+       "place": "about 2,100 ft past the threshold, 10 ft right",
+       "figure": "1.24 G, 168 ft/min"
+      }
+     ],
+     "signs": {
+      "newest": "newest",
+      "soft": "soft or good",
+      "firm": "firm or hard",
+      "none": "touchdown not recorded",
+      "along": "centreline not known"
+     }
+    }
+   },
+   "empty": null,
+   "only": {
+    "id": "f0",
+    "said": "10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1.24 G, 168 ft/min."
+   },
+   "notes": [],
+   "groups": null
+  },
+  "wind": {
+   "question": "What does crosswind do to my landings?",
+   "answer": "About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt.",
+   "how": {
+    "title": "What does crosswind do to my landings?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [],
+   "changed": [],
+   "says": [],
+   "title": "Wind across and feet off the centreline, last 48",
+   "sub": null,
+   "empty": null,
+   "only": null,
+   "chart": {
+    "kind": "field",
+    "line": {
+     "label": "Wind across and feet off the centreline at your last 48 landings",
+     "along": {
+      "unit": "kt",
+      "step": 10,
+      "to": 20,
+      "most": 40
+     },
+     "up": {
+      "unit": "ft",
+      "step": 20,
+      "to": 40,
+      "most": 100
+     },
+     "words": {
+      "beyond": "Beyond the drawing:",
+      "more": [
+       "and",
+       "more"
+      ],
+      "together": {
+       "of": "One of",
+       "place": "landings on this place.",
+       "spot": "landings drawn on this spot.",
+       "next": "Press it for the next one.",
+       "enter": "Enter opens this one."
+      }
+     },
+     "head": [
+      "Flight",
+      "Wind and place",
+      "Touchdown"
+     ],
+     "signs": {
+      "newest": "newest",
+      "each": "a landing",
+      "none": "centreline not known"
+     },
+     "empty": "No landing has a place on its runway.",
+     "points": [
+      {
+       "id": "l0",
+       "name": "22 Aug 2025, XEXA to XEXB",
+       "along": 5,
+       "up": 0,
+       "place": "5 kt across, under 5 ft off",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l1",
+       "name": "25 Aug 2025, XEXB to XEXA",
+       "along": 18,
+       "up": 20,
+       "place": "18 kt across, about 20 ft off",
+       "figure": "1.37 G"
+      },
+      {
+       "id": "l2",
+       "name": "28 Aug 2025, XEXA to XEXB",
+       "along": 5,
+       "up": 0,
+       "place": "5 kt across, under 5 ft off",
+       "figure": "1.31 G"
+      },
+      {
+       "id": "l3",
+       "name": "31 Aug 2025, XEXB to XEXA",
+       "along": 12,
+       "up": 20,
+       "place": "12 kt across, about 20 ft off",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l4",
+       "name": "3 Sep 2025, XEXA to XEXB",
+       "along": 3,
+       "up": 0,
+       "place": "3 kt across, under 5 ft off",
+       "figure": "1.46 G"
+      },
+      {
+       "id": "l5",
+       "name": "6 Sep 2025, XEXB to XEXA",
+       "along": 19,
+       "up": 20,
+       "place": "19 kt across, about 20 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l6",
+       "name": "9 Sep 2025, XEXA to XEXB",
+       "along": 8,
+       "up": 10,
+       "place": "8 kt across, about 10 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l7",
+       "name": "12 Sep 2025, XEXB to XEXA",
+       "along": 8,
+       "up": 20,
+       "place": "8 kt across, about 20 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l8",
+       "name": "15 Sep 2025, XEXA to XEXB",
+       "along": 13,
+       "up": 30,
+       "place": "13 kt across, about 30 ft off",
+       "figure": "1.19 G"
+      },
+      {
+       "id": "l9",
+       "name": "18 Sep 2025, XEXB to XEXA",
+       "along": 3,
+       "up": 10,
+       "place": "3 kt across, about 10 ft off",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l10",
+       "name": "21 Sep 2025, XEXA to XEXB",
+       "along": 15,
+       "up": 0,
+       "place": "15 kt across, under 5 ft off",
+       "figure": "1.34 G"
+      },
+      {
+       "id": "l11",
+       "name": "24 Sep 2025, XEXB to XEXA",
+       "along": 1,
+       "up": 10,
+       "place": "1 kt across, about 10 ft off",
+       "figure": "1.21 G"
+      },
+      {
+       "id": "l12",
+       "name": "27 Sep 2025, XEXA to XEXB",
+       "along": 0,
+       "up": 0,
+       "place": "0 kt across, under 5 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l13",
+       "name": "30 Sep 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 0,
+       "place": "4 kt across, under 5 ft off",
+       "figure": "1.20 G"
+      },
+      {
+       "id": "l14",
+       "name": "3 Oct 2025, XEXA to XEXB",
+       "along": 8,
+       "up": 20,
+       "place": "8 kt across, about 20 ft off",
+       "figure": "1.39 G"
+      },
+      {
+       "id": "l15",
+       "name": "6 Oct 2025, XEXB to XEXA",
+       "along": 12,
+       "up": 20,
+       "place": "12 kt across, about 20 ft off",
+       "figure": "1.20 G"
+      },
+      {
+       "id": "l16",
+       "name": "9 Oct 2025, XEXA to XEXB",
+       "along": 4,
+       "up": 10,
+       "place": "4 kt across, about 10 ft off",
+       "figure": "1.41 G"
+      },
+      {
+       "id": "l17",
+       "name": "12 Oct 2025, XEXB to XEXA",
+       "along": 14,
+       "up": 0,
+       "place": "14 kt across, under 5 ft off",
+       "figure": "1.26 G"
+      },
+      {
+       "id": "l18",
+       "name": "15 Oct 2025, XEXA to XEXB",
+       "along": 12,
+       "up": 20,
+       "place": "12 kt across, about 20 ft off",
+       "figure": "1.19 G"
+      },
+      {
+       "id": "l19",
+       "name": "18 Oct 2025, XEXB to XEXA",
+       "along": 2,
+       "up": 10,
+       "place": "2 kt across, about 10 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l20",
+       "name": "21 Oct 2025, XEXA to XEXB",
+       "along": 16,
+       "up": 40,
+       "place": "16 kt across, about 40 ft off",
+       "figure": "1.39 G"
+      },
+      {
+       "id": "l21",
+       "name": "24 Oct 2025, XEXB to XEXA",
+       "along": 2,
+       "up": 0,
+       "place": "2 kt across, under 5 ft off",
+       "figure": "1.30 G"
+      },
+      {
+       "id": "l22",
+       "name": "27 Oct 2025, XEXA to XEXB",
+       "along": 5,
+       "up": 0,
+       "place": "5 kt across, under 5 ft off",
+       "figure": "1.31 G"
+      },
+      {
+       "id": "l23",
+       "name": "30 Oct 2025, XEXB to XEXA",
+       "along": 2,
+       "up": 10,
+       "place": "2 kt across, about 10 ft off",
+       "figure": "1.30 G"
+      },
+      {
+       "id": "l24",
+       "name": "2 Nov 2025, XEXA to XEXB",
+       "along": 12,
+       "up": 10,
+       "place": "12 kt across, about 10 ft off",
+       "figure": "1.33 G"
+      },
+      {
+       "id": "l25",
+       "name": "5 Nov 2025, XEXB to XEXA",
+       "along": 5,
+       "up": 10,
+       "place": "5 kt across, about 10 ft off",
+       "figure": "1.34 G"
+      },
+      {
+       "id": "l26",
+       "name": "8 Nov 2025, XEXA to XEXB",
+       "along": 14,
+       "up": 0,
+       "place": "14 kt across, under 5 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l27",
+       "name": "11 Nov 2025, XEXB to XEXA",
+       "along": 5,
+       "up": 10,
+       "place": "5 kt across, about 10 ft off",
+       "figure": "1.26 G"
+      },
+      {
+       "id": "l28",
+       "name": "14 Nov 2025, XEXA to XEXB",
+       "along": 11,
+       "up": 10,
+       "place": "11 kt across, about 10 ft off",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l29",
+       "name": "17 Nov 2025, XEXB to XEXA",
+       "along": 16,
+       "up": 30,
+       "place": "16 kt across, about 30 ft off",
+       "figure": "1.21 G"
+      },
+      {
+       "id": "l30",
+       "name": "20 Nov 2025, XEXA to XEXB",
+       "along": 16,
+       "up": 30,
+       "place": "16 kt across, about 30 ft off",
+       "figure": "1.18 G"
+      },
+      {
+       "id": "l31",
+       "name": "23 Nov 2025, XEXB to XEXA",
+       "along": 16,
+       "up": 40,
+       "place": "16 kt across, about 40 ft off",
+       "figure": "1.26 G"
+      },
+      {
+       "id": "l32",
+       "name": "26 Nov 2025, XEXA to XEXB",
+       "along": 5,
+       "up": 0,
+       "place": "5 kt across, under 5 ft off",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l33",
+       "name": "29 Nov 2025, XEXB to XEXA",
+       "along": 0,
+       "up": 0,
+       "place": "0 kt across, under 5 ft off",
+       "figure": "1.43 G"
+      },
+      {
+       "id": "l34",
+       "name": "2 Dec 2025, XEXA to XEXB",
+       "along": 9,
+       "up": 20,
+       "place": "9 kt across, about 20 ft off",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l35",
+       "name": "5 Dec 2025, XEXB to XEXA",
+       "along": 18,
+       "up": 30,
+       "place": "18 kt across, about 30 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l36",
+       "name": "8 Dec 2025, XEXA to XEXB",
+       "along": 0,
+       "up": 0,
+       "place": "0 kt across, under 5 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l37",
+       "name": "11 Dec 2025, XEXB to XEXA",
+       "along": 9,
+       "up": 0,
+       "place": "9 kt across, under 5 ft off",
+       "figure": "1.15 G"
+      },
+      {
+       "id": "l38",
+       "name": "14 Dec 2025, XEXA to XEXB",
+       "along": 9,
+       "up": 30,
+       "place": "9 kt across, about 30 ft off",
+       "figure": "1.21 G"
+      },
+      {
+       "id": "l39",
+       "name": "17 Dec 2025, XEXB to XEXA",
+       "along": 8,
+       "up": 10,
+       "place": "8 kt across, about 10 ft off",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l40",
+       "name": "20 Dec 2025, XEXA to XEXB",
+       "along": 9,
+       "up": 20,
+       "place": "9 kt across, about 20 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l41",
+       "name": "23 Dec 2025, XEXB to XEXA",
+       "along": 2,
+       "up": 0,
+       "place": "2 kt across, under 5 ft off",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l42",
+       "name": "26 Dec 2025, XEXA to XEXB",
+       "along": 2,
+       "up": 0,
+       "place": "2 kt across, under 5 ft off",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l43",
+       "name": "29 Dec 2025, XEXB to XEXA",
+       "along": 9,
+       "up": 20,
+       "place": "9 kt across, about 20 ft off",
+       "figure": "1.31 G"
+      },
+      {
+       "id": "l44",
+       "name": "1 Jan, XEXA to XEXB",
+       "along": 6,
+       "up": 10,
+       "place": "6 kt across, about 10 ft off",
+       "figure": "1.36 G"
+      },
+      {
+       "id": "l45",
+       "name": "4 Jan, XEXB to XEXA",
+       "along": 15,
+       "up": 30,
+       "place": "15 kt across, about 30 ft off",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l46",
+       "name": "7 Jan, XEXA to XEXB",
+       "along": 8,
+       "up": 20,
+       "place": "8 kt across, about 20 ft off",
+       "figure": "1.33 G"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan, XEXB to XEXA",
+       "along": 9,
+       "up": 10,
+       "place": "9 kt across, about 10 ft off",
+       "figure": "1.24 G"
+      }
+     ]
+    }
+   },
+   "notes": [],
+   "groups": {
+    "title": "All your landings on this type",
+    "note": "It says what goes together, not why.",
+    "table": {
+     "head": [
+      "Wind across",
+      "Landings",
+      "Off the centreline",
+      "Touchdown"
+     ],
+     "least": 340,
+     "rows": [
+      {
+       "id": "first",
+       "name": "10 kt and more",
+       "cells": [
+        {
+         "text": "17",
+         "strong": true
+        },
+        {
+         "text": "About 20 ft",
+         "strong": true
+        },
+        {
+         "text": "1.26 G",
+         "strong": true
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "name": "Under 5 kt",
+       "cells": [
+        {
+         "text": "13",
+         "strong": true
+        },
+        {
+         "text": "Under 5 ft",
+         "strong": true
+        },
+        {
+         "text": "1.27 G",
+         "strong": true
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "wind odd": {
+   "question": "What does crosswind do to my landings?",
+   "answer": "About 20 ft off the centreline with 10 kt across, about 10 ft with under 5 kt. That can be chance so far.",
+   "how": {
+    "title": "What does crosswind do to my landings?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [],
+   "changed": [],
+   "says": [],
+   "title": "Wind across and feet off the centreline, last 60",
+   "sub": null,
+   "empty": null,
+   "only": null,
+   "chart": {
+    "kind": "field",
+    "line": {
+     "label": "Wind across and feet off the centreline at your last 60 landings",
+     "along": {
+      "unit": "kt",
+      "step": 10,
+      "to": 20,
+      "most": 40
+     },
+     "up": {
+      "unit": "ft",
+      "step": 20,
+      "to": 40,
+      "most": 100
+     },
+     "words": {
+      "beyond": "Beyond the drawing:",
+      "more": [
+       "and",
+       "more"
+      ],
+      "together": {
+       "of": "One of",
+       "place": "landings on this place.",
+       "spot": "landings drawn on this spot.",
+       "next": "Press it for the next one.",
+       "enter": "Enter opens this one."
+      }
+     },
+     "head": [
+      "Flight",
+      "Wind and place",
+      "Touchdown"
+     ],
+     "signs": {
+      "newest": "newest",
+      "each": "a landing",
+      "none": "centreline not known"
+     },
+     "empty": "No landing has a place on its runway.",
+     "points": [
+      {
+       "id": "l50",
+       "name": "17 Jul 2025, XEXA to XEXB",
+       "along": 18,
+       "up": null,
+       "place": "18 kt across, centreline not known",
+       "figure": "1.35 G"
+      },
+      {
+       "id": "l51",
+       "name": "20 Jul 2025, XEXB to XEXA",
+       "along": 9,
+       "up": 30,
+       "place": "9 kt across, about 30 ft off",
+       "figure": "1.36 G"
+      },
+      {
+       "id": "l52",
+       "name": "23 Jul 2025, XEXA to XEXB",
+       "along": 6,
+       "up": null,
+       "place": "6 kt across, centreline not known",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l53",
+       "name": "26 Jul 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 10,
+       "place": "4 kt across, about 10 ft off",
+       "figure": "1.38 G"
+      },
+      {
+       "id": "l54",
+       "name": "29 Jul 2025, XEXA to XEXB",
+       "along": 6,
+       "up": null,
+       "place": "6 kt across, centreline not known",
+       "figure": "1.37 G"
+      },
+      {
+       "id": "l55",
+       "name": "1 Aug 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 0,
+       "place": "4 kt across, under 5 ft off",
+       "figure": "1.24 G"
+      },
+      {
+       "id": "l56",
+       "name": "4 Aug 2025, XEXA to XEXB",
+       "along": 15,
+       "up": null,
+       "place": "15 kt across, centreline not known",
+       "figure": "1.35 G"
+      },
+      {
+       "id": "l57",
+       "name": "7 Aug 2025, XEXB to XEXA",
+       "along": 10,
+       "up": 0,
+       "place": "10 kt across, under 5 ft off",
+       "figure": "1.20 G"
+      },
+      {
+       "id": "l58",
+       "name": "10 Aug 2025, XEXA to XEXB",
+       "along": 3,
+       "up": null,
+       "place": "3 kt across, centreline not known",
+       "figure": "1.38 G"
+      },
+      {
+       "id": "l59",
+       "name": "13 Aug 2025, XEXB to XEXA",
+       "along": 1,
+       "up": 10,
+       "place": "1 kt across, about 10 ft off",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l60",
+       "name": "16 Aug 2025, XEXA to XEXB",
+       "along": 11,
+       "up": null,
+       "place": "11 kt across, centreline not known",
+       "figure": "1.38 G"
+      },
+      {
+       "id": "l61",
+       "name": "19 Aug 2025, XEXB to XEXA",
+       "along": 5,
+       "up": 20,
+       "place": "5 kt across, about 20 ft off",
+       "figure": "1.35 G"
+      },
+      {
+       "id": "l62",
+       "name": "22 Aug 2025, XEXA to XEXB",
+       "along": 18,
+       "up": null,
+       "place": "18 kt across, centreline not known",
+       "figure": "1.53 G"
+      },
+      {
+       "id": "l63",
+       "name": "25 Aug 2025, XEXB to XEXA",
+       "along": 14,
+       "up": 10,
+       "place": "14 kt across, about 10 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l64",
+       "name": "28 Aug 2025, XEXA to XEXB",
+       "along": 3,
+       "up": null,
+       "place": "3 kt across, centreline not known",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l65",
+       "name": "31 Aug 2025, XEXB to XEXA",
+       "along": 16,
+       "up": 30,
+       "place": "16 kt across, about 30 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l66",
+       "name": "3 Sep 2025, XEXA to XEXB",
+       "along": 18,
+       "up": null,
+       "place": "18 kt across, centreline not known",
+       "figure": "1.34 G"
+      },
+      {
+       "id": "l67",
+       "name": "6 Sep 2025, XEXB to XEXA",
+       "along": 15,
+       "up": 40,
+       "place": "15 kt across, about 40 ft off",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l68",
+       "name": "9 Sep 2025, XEXA to XEXB",
+       "along": 7,
+       "up": null,
+       "place": "7 kt across, centreline not known",
+       "figure": "1.30 G"
+      },
+      {
+       "id": "l69",
+       "name": "12 Sep 2025, XEXB to XEXA",
+       "along": 10,
+       "up": 10,
+       "place": "10 kt across, about 10 ft off",
+       "figure": "1.36 G"
+      },
+      {
+       "id": "l70",
+       "name": "15 Sep 2025, XEXA to XEXB",
+       "along": 5,
+       "up": null,
+       "place": "5 kt across, centreline not known",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l71",
+       "name": "18 Sep 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 20,
+       "place": "4 kt across, about 20 ft off",
+       "figure": "1.25 G"
+      },
+      {
+       "id": "l72",
+       "name": "21 Sep 2025, XEXA to XEXB",
+       "along": 1,
+       "up": null,
+       "place": "1 kt across, centreline not known",
+       "figure": "1.33 G"
+      },
+      {
+       "id": "l73",
+       "name": "24 Sep 2025, XEXB to XEXA",
+       "along": 17,
+       "up": 20,
+       "place": "17 kt across, about 20 ft off",
+       "figure": "1.24 G"
+      },
+      {
+       "id": "l74",
+       "name": "27 Sep 2025, XEXA to XEXB",
+       "along": 16,
+       "up": null,
+       "place": "16 kt across, centreline not known",
+       "figure": "1.25 G"
+      },
+      {
+       "id": "l75",
+       "name": "30 Sep 2025, XEXB to XEXA",
+       "along": 17,
+       "up": 40,
+       "place": "17 kt across, about 40 ft off",
+       "figure": "1.20 G"
+      },
+      {
+       "id": "l76",
+       "name": "3 Oct 2025, XEXA to XEXB",
+       "along": 14,
+       "up": null,
+       "place": "14 kt across, centreline not known",
+       "figure": "1.20 G"
+      },
+      {
+       "id": "l77",
+       "name": "6 Oct 2025, XEXB to XEXA",
+       "along": 7,
+       "up": 0,
+       "place": "7 kt across, under 5 ft off",
+       "figure": "1.26 G"
+      },
+      {
+       "id": "l78",
+       "name": "9 Oct 2025, XEXA to XEXB",
+       "along": 1,
+       "up": null,
+       "place": "1 kt across, centreline not known",
+       "figure": "1.31 G"
+      },
+      {
+       "id": "l79",
+       "name": "12 Oct 2025, XEXB to XEXA",
+       "along": 1,
+       "up": 0,
+       "place": "1 kt across, under 5 ft off",
+       "figure": "1.40 G"
+      },
+      {
+       "id": "l80",
+       "name": "15 Oct 2025, XEXA to XEXB",
+       "along": 8,
+       "up": null,
+       "place": "8 kt across, centreline not known",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l81",
+       "name": "18 Oct 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 10,
+       "place": "4 kt across, about 10 ft off",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l82",
+       "name": "21 Oct 2025, XEXA to XEXB",
+       "along": 9,
+       "up": null,
+       "place": "9 kt across, centreline not known",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l83",
+       "name": "24 Oct 2025, XEXB to XEXA",
+       "along": 4,
+       "up": 10,
+       "place": "4 kt across, about 10 ft off",
+       "figure": "1.34 G"
+      },
+      {
+       "id": "l84",
+       "name": "27 Oct 2025, XEXA to XEXB",
+       "along": 3,
+       "up": null,
+       "place": "3 kt across, centreline not known",
+       "figure": "1.39 G"
+      },
+      {
+       "id": "l85",
+       "name": "30 Oct 2025, XEXB to XEXA",
+       "along": 14,
+       "up": 20,
+       "place": "14 kt across, about 20 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l86",
+       "name": "2 Nov 2025, XEXA to XEXB",
+       "along": 0,
+       "up": null,
+       "place": "0 kt across, centreline not known",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l87",
+       "name": "5 Nov 2025, XEXB to XEXA",
+       "along": 2,
+       "up": 10,
+       "place": "2 kt across, about 10 ft off",
+       "figure": "1.29 G"
+      },
+      {
+       "id": "l88",
+       "name": "8 Nov 2025, XEXA to XEXB",
+       "along": 19,
+       "up": null,
+       "place": "19 kt across, centreline not known",
+       "figure": "1.21 G"
+      },
+      {
+       "id": "l89",
+       "name": "11 Nov 2025, XEXB to XEXA",
+       "along": 11,
+       "up": 0,
+       "place": "11 kt across, under 5 ft off",
+       "figure": "1.35 G"
+      },
+      {
+       "id": "l90",
+       "name": "14 Nov 2025, XEXA to XEXB",
+       "along": 6,
+       "up": null,
+       "place": "6 kt across, centreline not known",
+       "figure": "1.17 G"
+      },
+      {
+       "id": "l91",
+       "name": "17 Nov 2025, XEXB to XEXA",
+       "along": 3,
+       "up": 0,
+       "place": "3 kt across, under 5 ft off",
+       "figure": "1.38 G"
+      },
+      {
+       "id": "l92",
+       "name": "20 Nov 2025, XEXA to XEXB",
+       "along": 3,
+       "up": null,
+       "place": "3 kt across, centreline not known",
+       "figure": "1.16 G"
+      },
+      {
+       "id": "l93",
+       "name": "23 Nov 2025, XEXB to XEXA",
+       "along": 11,
+       "up": 10,
+       "place": "11 kt across, about 10 ft off",
+       "figure": "1.34 G"
+      },
+      {
+       "id": "l94",
+       "name": "26 Nov 2025, XEXA to XEXB",
+       "along": 15,
+       "up": null,
+       "place": "15 kt across, centreline not known",
+       "figure": "1.22 G"
+      },
+      {
+       "id": "l95",
+       "name": "29 Nov 2025, XEXB to XEXA",
+       "along": 11,
+       "up": 10,
+       "place": "11 kt across, about 10 ft off",
+       "figure": "1.17 G"
+      },
+      {
+       "id": "l96",
+       "name": "2 Dec 2025, XEXA to XEXB",
+       "along": 12,
+       "up": null,
+       "place": "12 kt across, centreline not known",
+       "figure": "1.26 G"
+      },
+      {
+       "id": "l97",
+       "name": "5 Dec 2025, XEXB to XEXA",
+       "along": 13,
+       "up": 10,
+       "place": "13 kt across, about 10 ft off",
+       "figure": "touchdown not recorded"
+      },
+      {
+       "id": "l98",
+       "name": "8 Dec 2025, XEXA to XEXB",
+       "along": 5,
+       "up": null,
+       "place": "5 kt across, centreline not known",
+       "figure": "1.23 G"
+      },
+      {
+       "id": "l99",
+       "name": "11 Dec 2025, XEXB to XEXA",
+       "along": 9,
+       "up": 260,
+       "place": "9 kt across, about 260 ft off",
+       "figure": "1.35 G"
+      },
+      {
+       "id": "l100",
+       "name": "14 Dec 2025, XEXA to XEXB",
+       "along": 2,
+       "up": null,
+       "place": "2 kt across, centreline not known",
+       "figure": "1.31 G"
+      },
+      {
+       "id": "l101",
+       "name": "17 Dec 2025, XEXB to XEXA",
+       "along": 17,
+       "up": 20,
+       "place": "17 kt across, about 20 ft off",
+       "figure": "1.19 G"
+      },
+      {
+       "id": "l102",
+       "name": "20 Dec 2025, XEXA to XEXB",
+       "along": 4,
+       "up": null,
+       "place": "4 kt across, centreline not known",
+       "figure": "1.27 G"
+      },
+      {
+       "id": "l103",
+       "name": "23 Dec 2025, XEXB to XEXA",
+       "along": 47,
+       "up": 0,
+       "place": "47 kt across, under 5 ft off",
+       "figure": "1.32 G"
+      },
+      {
+       "id": "l104",
+       "name": "26 Dec 2025, XEXA to XEXB",
+       "along": 3,
+       "up": null,
+       "place": "3 kt across, centreline not known",
+       "figure": "1.17 G"
+      },
+      {
+       "id": "l105",
+       "name": "29 Dec 2025, XEXB to XEXA",
+       "along": 3,
+       "up": 200,
+       "place": "3 kt across, about 200 ft off",
+       "figure": "1.30 G"
+      },
+      {
+       "id": "l106",
+       "name": "1 Jan, XEXA to XEXB",
+       "along": 18,
+       "up": null,
+       "place": "18 kt across, centreline not known",
+       "figure": "1.25 G"
+      },
+      {
+       "id": "l107",
+       "name": "4 Jan, XEXB to XEXA",
+       "along": 4,
+       "up": 0,
+       "place": "4 kt across, under 5 ft off",
+       "figure": "1.19 G"
+      },
+      {
+       "id": "l108",
+       "name": "7 Jan, XEXA to XEXA",
+       "along": 12,
+       "up": 170,
+       "place": "12 kt across, about 170 ft off",
+       "figure": "1.24 G"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan, XEXB to XEXA",
+       "along": 9,
+       "up": 10,
+       "place": "9 kt across, about 10 ft off",
+       "figure": "1.24 G"
+      }
+     ]
+    }
+   },
+   "notes": [
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 29 landings."
+   ],
+   "groups": {
+    "title": "All your landings on this type",
+    "note": "It says what goes together, not why.",
+    "table": {
+     "head": [
+      "Wind across",
+      "Landings",
+      "Off the centreline",
+      "Touchdown"
+     ],
+     "least": 340,
+     "rows": [
+      {
+       "id": "first",
+       "name": "10 kt and more",
+       "cells": [
+        {
+         "text": "44",
+         "strong": true
+        },
+        {
+         "text": "About 20 ft",
+         "strong": true,
+         "under": "of 26 landings"
+        },
+        {
+         "text": "1.28 G",
+         "strong": true
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "name": "Under 5 kt",
+       "cells": [
+        {
+         "text": "35",
+         "strong": true
+        },
+        {
+         "text": "About 10 ft",
+         "strong": true,
+         "under": "of 19 landings"
+        },
+        {
+         "text": "1.30 G",
+         "strong": true
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "night": {
+   "question": "Do I land differently at night?",
+   "answer": "1.23 G at night, 1.26 G by day. That can be chance so far.",
+   "how": {
+    "title": "Do I land differently at night?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [],
+   "changed": [],
+   "says": [],
+   "title": "Touchdown, last 37 landings with this type",
+   "sub": null,
+   "empty": null,
+   "only": null,
+   "chart": {
+    "kind": "trend",
+    "line": {
+     "form": "dots",
+     "label": "G at touchdown of your landings at night and by day, # in all",
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "scale": {
+      "from": 1.1,
+      "to": 1.55
+     },
+     "side": [
+      {
+       "at": 1.5,
+       "text": "1.50 G"
+      },
+      {
+       "at": 1.2,
+       "text": "1.20 G"
+      }
+     ],
+     "lines": true,
+     "also": {
+      "name": "In the sim",
+      "none": "G not recorded"
+     },
+     "none": "G not recorded",
+     "signs": {
+      "in": "at night",
+      "out": "by day",
+      "none": "G not recorded",
+      "newest": "newest"
+     },
+     "points": [
+      {
+       "id": "l0",
+       "name": "24 Sep 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "24 Sep 2025, XEXB to XEXA, by day: 1.23 G, 166 ft/min, under 5 ft off the centreline.",
+       "strong": "1.23 G",
+       "month": "Sep"
+      },
+      {
+       "id": "l1",
+       "name": "27 Sep 2025",
+       "value": 1.37,
+       "inBand": false,
+       "figure": "1.37 G",
+       "also": "by day",
+       "said": "27 Sep 2025, XEXA to XEXB, by day: 1.37 G, 252 ft/min, about 20 ft off the centreline.",
+       "strong": "1.37 G"
+      },
+      {
+       "id": "l2",
+       "name": "30 Sep 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "at night",
+       "said": "30 Sep 2025, XEXB to XEXA, at night: 1.31 G, 218 ft/min, under 5 ft off the centreline.",
+       "strong": "1.31 G"
+      },
+      {
+       "id": "l3",
+       "name": "3 Oct 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "3 Oct 2025, XEXA to XEXB, by day: 1.23 G, 166 ft/min, about 20 ft off the centreline.",
+       "strong": "1.23 G",
+       "month": "Oct"
+      },
+      {
+       "id": "l4",
+       "name": "6 Oct 2025",
+       "value": 1.46,
+       "inBand": false,
+       "figure": "1.46 G",
+       "also": "by day",
+       "said": "6 Oct 2025, XEXB to XEXA, by day: 1.46 G, 304 ft/min, under 5 ft off the centreline.",
+       "strong": "1.46 G"
+      },
+      {
+       "id": "l5",
+       "name": "9 Oct 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "9 Oct 2025, XEXA to XEXB, by day: 1.29 G, 204 ft/min, about 20 ft off the centreline.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l6",
+       "name": "12 Oct 2025",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "at night",
+       "said": "12 Oct 2025, XEXB to XEXA, at night: 1.22 G, 160 ft/min, about 10 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l7",
+       "name": "15 Oct 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "15 Oct 2025, XEXA to XEXB, by day: 1.29 G, 206 ft/min, about 20 ft off the centreline.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l8",
+       "name": "18 Oct 2025",
+       "value": 1.19,
+       "inBand": false,
+       "figure": "1.19 G",
+       "also": "by day",
+       "said": "18 Oct 2025, XEXB to XEXA, by day: 1.19 G, 146 ft/min, about 30 ft off the centreline.",
+       "strong": "1.19 G"
+      },
+      {
+       "id": "l9",
+       "name": "21 Oct 2025",
+       "value": 1.27,
+       "inBand": false,
+       "figure": "1.27 G",
+       "also": "by day",
+       "said": "21 Oct 2025, XEXA to XEXB, by day: 1.27 G, 192 ft/min, about 10 ft off the centreline.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l10",
+       "name": "24 Oct 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "at night",
+       "said": "24 Oct 2025, XEXB to XEXA, at night: 1.34 G, 236 ft/min, under 5 ft off the centreline.",
+       "strong": "1.34 G"
+      },
+      {
+       "id": "l11",
+       "name": "27 Oct 2025",
+       "value": 1.21,
+       "inBand": false,
+       "figure": "1.21 G",
+       "also": "by day",
+       "said": "27 Oct 2025, XEXA to XEXB, by day: 1.21 G, 156 ft/min, about 10 ft off the centreline.",
+       "strong": "1.21 G"
+      },
+      {
+       "id": "l12",
+       "name": "30 Oct 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "30 Oct 2025, XEXB to XEXA, by day: 1.22 G, 162 ft/min, under 5 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l13",
+       "name": "2 Nov 2025",
+       "value": 1.2,
+       "inBand": false,
+       "figure": "1.20 G",
+       "also": "by day",
+       "said": "2 Nov 2025, XEXA to XEXB, by day: 1.20 G, 152 ft/min, under 5 ft off the centreline.",
+       "strong": "1.20 G",
+       "month": "Nov"
+      },
+      {
+       "id": "l14",
+       "name": "5 Nov 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "at night",
+       "said": "5 Nov 2025, XEXB to XEXA, at night: 1.39 G, 262 ft/min, about 20 ft off the centreline.",
+       "strong": "1.39 G"
+      },
+      {
+       "id": "l15",
+       "name": "8 Nov 2025",
+       "value": 1.2,
+       "inBand": false,
+       "figure": "1.20 G",
+       "also": "by day",
+       "said": "8 Nov 2025, XEXA to XEXB, by day: 1.20 G, 150 ft/min, about 20 ft off the centreline.",
+       "strong": "1.20 G"
+      },
+      {
+       "id": "l16",
+       "name": "11 Nov 2025",
+       "value": 1.41,
+       "inBand": false,
+       "figure": "1.41 G",
+       "also": "by day",
+       "said": "11 Nov 2025, XEXB to XEXA, by day: 1.41 G, 276 ft/min, about 10 ft off the centreline.",
+       "strong": "1.41 G"
+      },
+      {
+       "id": "l17",
+       "name": "14 Nov 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "14 Nov 2025, XEXA to XEXB, by day: 1.22 G, 160 ft/min, under 5 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l18",
+       "name": "17 Nov 2025",
+       "value": 1.15,
+       "inBand": true,
+       "figure": "1.15 G",
+       "also": "at night",
+       "said": "17 Nov 2025, XEXB to XEXA, at night: 1.15 G, 122 ft/min, about 20 ft off the centreline.",
+       "strong": "1.15 G"
+      },
+      {
+       "id": "l19",
+       "name": "20 Nov 2025",
+       "value": 1.25,
+       "inBand": false,
+       "figure": "1.25 G",
+       "also": "by day",
+       "said": "20 Nov 2025, XEXA to XEXB, by day: 1.25 G, 178 ft/min, about 10 ft off the centreline.",
+       "strong": "1.25 G"
+      },
+      {
+       "id": "l20",
+       "name": "23 Nov 2025",
+       "value": 1.35,
+       "inBand": false,
+       "figure": "1.35 G",
+       "also": "by day",
+       "said": "23 Nov 2025, XEXB to XEXA, by day: 1.35 G, 242 ft/min, about 40 ft off the centreline.",
+       "strong": "1.35 G"
+      },
+      {
+       "id": "l21",
+       "name": "26 Nov 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "26 Nov 2025, XEXA to XEXB, by day: 1.26 G, 188 ft/min, under 5 ft off the centreline.",
+       "strong": "1.26 G"
+      },
+      {
+       "id": "l22",
+       "name": "29 Nov 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "at night",
+       "said": "29 Nov 2025, XEXB to XEXA, at night: 1.27 G, 192 ft/min, under 5 ft off the centreline.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l23",
+       "name": "2 Dec 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "2 Dec 2025, XEXA to XEXB, by day: 1.26 G, 186 ft/min, about 10 ft off the centreline.",
+       "strong": "1.26 G",
+       "month": "Dec"
+      },
+      {
+       "id": "l24",
+       "name": "5 Dec 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "5 Dec 2025, XEXB to XEXA, by day: 1.29 G, 204 ft/min, about 10 ft off the centreline.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l25",
+       "name": "8 Dec 2025",
+       "value": 1.3,
+       "inBand": false,
+       "figure": "1.30 G",
+       "also": "by day",
+       "said": "8 Dec 2025, XEXA to XEXB, by day: 1.30 G, 212 ft/min, about 10 ft off the centreline.",
+       "strong": "1.30 G"
+      },
+      {
+       "id": "l26",
+       "name": "11 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "at night",
+       "said": "11 Dec 2025, XEXB to XEXA, at night: 1.18 G, 138 ft/min, under 5 ft off the centreline.",
+       "strong": "1.18 G"
+      },
+      {
+       "id": "l27",
+       "name": "14 Dec 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "14 Dec 2025, XEXA to XEXB, by day: 1.22 G, 160 ft/min, about 10 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l28",
+       "name": "17 Dec 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "17 Dec 2025, XEXB to XEXA, by day: 1.23 G, 170 ft/min, about 10 ft off the centreline.",
+       "strong": "1.23 G"
+      },
+      {
+       "id": "l29",
+       "name": "20 Dec 2025",
+       "value": 1.21,
+       "inBand": false,
+       "figure": "1.21 G",
+       "also": "by day",
+       "said": "20 Dec 2025, XEXA to XEXB, by day: 1.21 G, 156 ft/min, about 30 ft off the centreline.",
+       "strong": "1.21 G"
+      },
+      {
+       "id": "l30",
+       "name": "23 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "at night",
+       "said": "23 Dec 2025, XEXB to XEXA, at night: 1.18 G, 136 ft/min, about 30 ft off the centreline.",
+       "strong": "1.18 G"
+      },
+      {
+       "id": "l31",
+       "name": "26 Dec 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "26 Dec 2025, XEXA to XEXB, by day: 1.26 G, 184 ft/min, about 40 ft off the centreline.",
+       "strong": "1.26 G"
+      },
+      {
+       "id": "l32",
+       "name": "29 Dec 2025",
+       "value": 1.27,
+       "inBand": false,
+       "figure": "1.27 G",
+       "also": "by day",
+       "said": "29 Dec 2025, XEXB to XEXA, by day: 1.27 G, 194 ft/min, under 5 ft off the centreline.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l33",
+       "name": "1 Jan",
+       "value": 1.43,
+       "inBand": false,
+       "figure": "1.43 G",
+       "also": "by day",
+       "said": "1 Jan, XEXA to XEXB, by day: 1.43 G, 286 ft/min, under 5 ft off the centreline.",
+       "strong": "1.43 G",
+       "month": "Jan"
+      },
+      {
+       "id": "l34",
+       "name": "4 Jan",
+       "value": 1.23,
+       "inBand": true,
+       "figure": "1.23 G",
+       "also": "at night",
+       "said": "4 Jan, XEXB to XEXA, at night: 1.23 G, 166 ft/min, about 20 ft off the centreline.",
+       "strong": "1.23 G"
+      },
+      {
+       "id": "l35",
+       "name": "7 Jan",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "7 Jan, XEXA to XEXB, by day: 1.29 G, 206 ft/min, about 30 ft off the centreline.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "at night",
+       "said": "10 Jan, XEXB to XEXA, at night: 1.24 G, 168 ft/min, about 10 ft off the centreline.",
+       "strong": "1.24 G"
+      }
+     ]
+    }
+   },
+   "notes": [],
+   "groups": {
+    "title": "All your landings on this type since 1.0.16",
+    "note": "It says what goes together, not why.",
+    "table": {
+     "head": [
+      "In the sim",
+      "Landings",
+      "Off the centreline",
+      "Touchdown"
+     ],
+     "least": 340,
+     "rows": [
+      {
+       "id": "first",
+       "name": "At night",
+       "cells": [
+        {
+         "text": "10",
+         "strong": true
+        },
+        {
+         "text": "About 10 ft",
+         "strong": true
+        },
+        {
+         "text": "1.23 G",
+         "strong": true
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "name": "By day",
+       "cells": [
+        {
+         "text": "27",
+         "strong": true
+        },
+        {
+         "text": "About 10 ft",
+         "strong": true
+        },
+        {
+         "text": "1.26 G",
+         "strong": true
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "night odd": {
+   "question": "Do I land differently at night?",
+   "answer": "1.24 G at night, 1.26 G by day. That can be chance so far.",
+   "how": {
+    "title": "Do I land differently at night?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "figures": [],
+   "changed": [],
+   "says": [],
+   "title": "Touchdown, last 37 landings with this type",
+   "sub": null,
+   "empty": null,
+   "only": null,
+   "chart": {
+    "kind": "trend",
+    "line": {
+     "form": "dots",
+     "label": "G at touchdown of your landings at night and by day, # in all",
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "scale": {
+      "from": 1.1,
+      "to": 1.55
+     },
+     "side": [
+      {
+       "at": 1.5,
+       "text": "1.50 G"
+      },
+      {
+       "at": 1.2,
+       "text": "1.20 G"
+      }
+     ],
+     "lines": true,
+     "also": {
+      "name": "In the sim",
+      "none": "G not recorded"
+     },
+     "none": "G not recorded",
+     "signs": {
+      "in": "at night",
+      "out": "by day",
+      "none": "G not recorded",
+      "newest": "newest"
+     },
+     "points": [
+      {
+       "id": "l0",
+       "name": "24 Sep 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "24 Sep 2025, XEXB to XEXA, by day: 1.23 G, 166 ft/min, under 5 ft off the centreline.",
+       "strong": "1.23 G",
+       "month": "Sep"
+      },
+      {
+       "id": "l1",
+       "name": "27 Sep 2025",
+       "value": 1.37,
+       "inBand": false,
+       "figure": "1.37 G",
+       "also": "by day",
+       "said": "27 Sep 2025, XEXA to XEXB, by day: 1.37 G, 252 ft/min, centreline not known.",
+       "strong": "1.37 G"
+      },
+      {
+       "id": "l2",
+       "name": "30 Sep 2025",
+       "value": 1.31,
+       "inBand": true,
+       "figure": "1.31 G",
+       "also": "at night",
+       "said": "30 Sep 2025, XEXB to XEXA, at night: 1.31 G, 218 ft/min, under 5 ft off the centreline.",
+       "strong": "1.31 G"
+      },
+      {
+       "id": "l3",
+       "name": "3 Oct 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "3 Oct 2025, XEXA to XEXB, by day: 1.23 G, 166 ft/min, centreline not known.",
+       "strong": "1.23 G",
+       "month": "Oct"
+      },
+      {
+       "id": "l4",
+       "name": "6 Oct 2025",
+       "value": 1.46,
+       "inBand": false,
+       "figure": "1.46 G",
+       "also": "by day",
+       "said": "6 Oct 2025, XEXB to XEXA, by day: 1.46 G, 304 ft/min, under 5 ft off the centreline.",
+       "strong": "1.46 G"
+      },
+      {
+       "id": "l5",
+       "name": "9 Oct 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "9 Oct 2025, XEXA to XEXB, by day: 1.29 G, 204 ft/min, centreline not known.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l6",
+       "name": "12 Oct 2025",
+       "value": 1.22,
+       "inBand": true,
+       "figure": "1.22 G",
+       "also": "at night",
+       "said": "12 Oct 2025, XEXB to XEXA, at night: 1.22 G, 160 ft/min, about 10 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l7",
+       "name": "15 Oct 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "15 Oct 2025, XEXA to XEXB, by day: 1.29 G, 206 ft/min, centreline not known.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l8",
+       "name": "18 Oct 2025",
+       "value": 1.19,
+       "inBand": false,
+       "figure": "1.19 G",
+       "also": "by day",
+       "said": "18 Oct 2025, XEXB to XEXA, by day: 1.19 G, 146 ft/min, about 30 ft off the centreline.",
+       "strong": "1.19 G"
+      },
+      {
+       "id": "l9",
+       "name": "21 Oct 2025",
+       "value": 1.27,
+       "inBand": false,
+       "figure": "1.27 G",
+       "also": "by day",
+       "said": "21 Oct 2025, XEXA to XEXB, by day: 1.27 G, 192 ft/min, centreline not known.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l10",
+       "name": "24 Oct 2025",
+       "value": 1.34,
+       "inBand": true,
+       "figure": "1.34 G",
+       "also": "at night",
+       "said": "24 Oct 2025, XEXB to XEXA, at night: 1.34 G, 236 ft/min, under 5 ft off the centreline.",
+       "strong": "1.34 G"
+      },
+      {
+       "id": "l11",
+       "name": "27 Oct 2025",
+       "value": 1.21,
+       "inBand": false,
+       "figure": "1.21 G",
+       "also": "by day",
+       "said": "27 Oct 2025, XEXA to XEXB, by day: 1.21 G, 156 ft/min, centreline not known.",
+       "strong": "1.21 G"
+      },
+      {
+       "id": "l12",
+       "name": "30 Oct 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "30 Oct 2025, XEXB to XEXA, by day: 1.22 G, 162 ft/min, under 5 ft off the centreline.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l13",
+       "name": "2 Nov 2025",
+       "value": 1.2,
+       "inBand": false,
+       "figure": "1.20 G",
+       "also": "by day",
+       "said": "2 Nov 2025, XEXA to XEXB, by day: 1.20 G, 152 ft/min, centreline not known.",
+       "strong": "1.20 G",
+       "month": "Nov"
+      },
+      {
+       "id": "l14",
+       "name": "5 Nov 2025",
+       "value": 1.39,
+       "inBand": true,
+       "figure": "1.39 G",
+       "also": "at night",
+       "said": "5 Nov 2025, XEXB to XEXA, at night: 1.39 G, 262 ft/min, about 20 ft off the centreline.",
+       "strong": "1.39 G"
+      },
+      {
+       "id": "l15",
+       "name": "8 Nov 2025",
+       "value": 1.2,
+       "inBand": false,
+       "figure": "1.20 G",
+       "also": "by day",
+       "said": "8 Nov 2025, XEXA to XEXB, by day: 1.20 G, 150 ft/min, centreline not known.",
+       "strong": "1.20 G"
+      },
+      {
+       "id": "l16",
+       "name": "11 Nov 2025",
+       "value": null,
+       "inBand": false,
+       "figure": "G not recorded",
+       "also": "by day",
+       "said": "11 Nov 2025, XEXB to XEXA, by day: G not recorded, 276 ft/min, about 10 ft off the centreline."
+      },
+      {
+       "id": "l17",
+       "name": "14 Nov 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "14 Nov 2025, XEXA to XEXB, by day: 1.22 G, 160 ft/min, centreline not known.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l18",
+       "name": "17 Nov 2025",
+       "value": 1.15,
+       "inBand": true,
+       "figure": "1.15 G",
+       "also": "at night",
+       "said": "17 Nov 2025, XEXB to XEXA, at night: 1.15 G, 122 ft/min, about 20 ft off the centreline.",
+       "strong": "1.15 G"
+      },
+      {
+       "id": "l19",
+       "name": "20 Nov 2025",
+       "value": 1.25,
+       "inBand": false,
+       "figure": "1.25 G",
+       "also": "by day",
+       "said": "20 Nov 2025, XEXA to XEXB, by day: 1.25 G, 178 ft/min, centreline not known.",
+       "strong": "1.25 G"
+      },
+      {
+       "id": "l20",
+       "name": "23 Nov 2025",
+       "value": 1.35,
+       "inBand": false,
+       "figure": "1.35 G",
+       "also": "by day",
+       "said": "23 Nov 2025, XEXB to XEXA, by day: 1.35 G, 242 ft/min, about 40 ft off the centreline.",
+       "strong": "1.35 G"
+      },
+      {
+       "id": "l21",
+       "name": "26 Nov 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "26 Nov 2025, XEXA to XEXB, by day: 1.26 G, 188 ft/min, centreline not known.",
+       "strong": "1.26 G"
+      },
+      {
+       "id": "l22",
+       "name": "29 Nov 2025",
+       "value": 1.27,
+       "inBand": true,
+       "figure": "1.27 G",
+       "also": "at night",
+       "said": "29 Nov 2025, XEXB to XEXA, at night: 1.27 G, 192 ft/min, under 5 ft off the centreline.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l23",
+       "name": "2 Dec 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "2 Dec 2025, XEXA to XEXB, by day: 1.26 G, 186 ft/min, centreline not known.",
+       "strong": "1.26 G",
+       "month": "Dec"
+      },
+      {
+       "id": "l24",
+       "name": "5 Dec 2025",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "5 Dec 2025, XEXB to XEXA, by day: 1.29 G, 204 ft/min, about 10 ft off the centreline.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "l25",
+       "name": "8 Dec 2025",
+       "value": 1.3,
+       "inBand": false,
+       "figure": "1.30 G",
+       "also": "by day",
+       "said": "8 Dec 2025, XEXA to XEXB, by day: 1.30 G, 212 ft/min, centreline not known.",
+       "strong": "1.30 G"
+      },
+      {
+       "id": "l26",
+       "name": "11 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "at night",
+       "said": "11 Dec 2025, XEXB to XEXA, at night: 1.18 G, 138 ft/min, under 5 ft off the centreline.",
+       "strong": "1.18 G"
+      },
+      {
+       "id": "l27",
+       "name": "14 Dec 2025",
+       "value": 1.22,
+       "inBand": false,
+       "figure": "1.22 G",
+       "also": "by day",
+       "said": "14 Dec 2025, XEXA to XEXB, by day: 1.22 G, 160 ft/min, centreline not known.",
+       "strong": "1.22 G"
+      },
+      {
+       "id": "l28",
+       "name": "17 Dec 2025",
+       "value": 1.23,
+       "inBand": false,
+       "figure": "1.23 G",
+       "also": "by day",
+       "said": "17 Dec 2025, XEXB to XEXA, by day: 1.23 G, 170 ft/min, about 10 ft off the centreline.",
+       "strong": "1.23 G"
+      },
+      {
+       "id": "l29",
+       "name": "20 Dec 2025",
+       "value": 1.21,
+       "inBand": false,
+       "figure": "1.21 G",
+       "also": "by day",
+       "said": "20 Dec 2025, XEXA to XEXB, by day: 1.21 G, 156 ft/min, centreline not known.",
+       "strong": "1.21 G"
+      },
+      {
+       "id": "l30",
+       "name": "23 Dec 2025",
+       "value": 1.18,
+       "inBand": true,
+       "figure": "1.18 G",
+       "also": "at night",
+       "said": "23 Dec 2025, XEXB to XEXA, at night: 1.18 G, 136 ft/min, about 30 ft off the centreline.",
+       "strong": "1.18 G"
+      },
+      {
+       "id": "l31",
+       "name": "26 Dec 2025",
+       "value": 1.26,
+       "inBand": false,
+       "figure": "1.26 G",
+       "also": "by day",
+       "said": "26 Dec 2025, XEXA to XEXB, by day: 1.26 G, 184 ft/min, centreline not known.",
+       "strong": "1.26 G"
+      },
+      {
+       "id": "l32",
+       "name": "29 Dec 2025",
+       "value": 1.27,
+       "inBand": false,
+       "figure": "1.27 G",
+       "also": "by day",
+       "said": "29 Dec 2025, XEXB to XEXA, by day: 1.27 G, 194 ft/min, under 5 ft off the centreline.",
+       "strong": "1.27 G"
+      },
+      {
+       "id": "l33",
+       "name": "1 Jan",
+       "value": 1.43,
+       "inBand": false,
+       "figure": "1.43 G",
+       "also": "by day",
+       "said": "1 Jan, XEXA to XEXB, by day: 1.43 G, 286 ft/min, centreline not known.",
+       "strong": "1.43 G",
+       "month": "Jan"
+      },
+      {
+       "id": "l34",
+       "name": "4 Jan",
+       "value": null,
+       "inBand": true,
+       "figure": "G not recorded",
+       "also": "at night",
+       "said": "4 Jan, XEXB to XEXA, at night: G not recorded, 166 ft/min, about 20 ft off the centreline."
+      },
+      {
+       "id": "l35",
+       "name": "7 Jan",
+       "value": 1.29,
+       "inBand": false,
+       "figure": "1.29 G",
+       "also": "by day",
+       "said": "7 Jan, XEXA to XEXB, by day: 1.29 G, 206 ft/min, centreline not known.",
+       "strong": "1.29 G"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan",
+       "value": 1.24,
+       "inBand": true,
+       "figure": "1.24 G",
+       "also": "at night",
+       "said": "10 Jan, XEXB to XEXA, at night: 1.24 G, 168 ft/min, 10 ft off the centreline.",
+       "strong": "1.24 G"
+      }
+     ]
+    }
+   },
+   "notes": [
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 18 landings."
+   ],
+   "groups": {
+    "title": "All your landings on this type since 1.0.16",
+    "note": "It says what goes together, not why.",
+    "table": {
+     "head": [
+      "In the sim",
+      "Landings",
+      "Off the centreline",
+      "Touchdown"
+     ],
+     "least": 340,
+     "rows": [
+      {
+       "id": "first",
+       "name": "At night",
+       "cells": [
+        {
+         "text": "10",
+         "strong": true
+        },
+        {
+         "text": "About 10 ft",
+         "strong": true
+        },
+        {
+         "text": "1.24 G",
+         "strong": true,
+         "under": "of 9 landings"
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "name": "By day",
+       "cells": [
+        {
+         "text": "26",
+         "strong": true
+        },
+        {
+         "text": "About 10 ft",
+         "strong": true,
+         "under": "of 9 landings"
+        },
+        {
+         "text": "1.26 G",
+         "strong": true
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ }
+}

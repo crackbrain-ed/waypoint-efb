@@ -21,5 +21,10 @@
   "The runway from above with the touchdowns of {}",
   "soft, good {}",
   "touchdown not recorded",
-  "centreline not known"
+  "centreline not known",
+  "{} more",
+  "{} and",
+  "{} at {}",
+  "The scenery of runway {}{} doesn't fit wayPoint's data, so nothing is said of the centreline there{}.",
+  ", at {}"
 ]

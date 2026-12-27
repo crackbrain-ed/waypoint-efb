@@ -12,11 +12,13 @@ export interface QuestionWords<Id extends QuestionId> {
   waits?: (answer: AnswerOf<Id>, view: Insights) => string;
   /** Why it can't be told, where it has more to say than the reason. */
   cantTell?: string;
+  /** What there is of it all the same, after the reason why it can't be told. */
+  allTheSame?: (answer: AnswerOf<Id>, view: Insights) => string | null;
   /** "How this is measured" on its page. */
   measure: string;
 }
 
-/** Flights on one type before the first ten stand beside the last ten. */
+/** From so many flights on a type on something can be called changed, and the first ten stand beside the last ten. */
 export const CHANGED_FROM = 60;
 
 export const none = 'No difference worth naming.';

@@ -97,7 +97,7 @@
   "usual": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -419,7 +419,7 @@
   "ten": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -734,7 +734,7 @@
   "less recorded": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "5 of 7 times. Once still not stable at 500 ft, and landed. Gone around once.",
+    "title": "5 of 7 times. Once still not stable at 500 ft, and landed. Gone around once.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1060,7 +1060,7 @@
   "nothing": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "11 of 16 times. 4 times still not stable at 500 ft, and landed. Gone around twice.",
+    "title": "11 of 16 times. 4 times still not stable at 500 ft, and landed. Gone around twice.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1505,6 +1505,102 @@
       "text": "Tonight settled by 3.5 NM."
      }
     ]
+   },
+   "gates": {
+    "title": "Gates, last 8",
+    "say": "6 of 8 stable by 1,000 ft.",
+    "label": "Gates: stable at 1,000 ft on 6 of 8, stable at 500 ft on 7 of 8",
+    "flights": [
+     {
+      "id": "f7",
+      "name": "7 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; at 500 ft the sink rate was too high, the sink rate was still changing"
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025, XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025, XEXD to XEXB",
+      "said": "stable at 1,000 and 500 ft. A go-around was flown"
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan, XEXA to XEXC",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "not"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     }
+    ],
+    "head": "Flight",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
    }
   },
   "can't tell": {
@@ -1633,7 +1729,7 @@
   "reading": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
@@ -1899,7 +1995,7 @@
   "unread": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
+    "title": "15 of 19 times. Twice still not stable at 500 ft, and landed. Gone around twice.",
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {

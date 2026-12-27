@@ -38,8 +38,4 @@ export const formViews = {
     Object.assign(form, { approach: row(null, null), touchdown: row(null, null), descent: row(null, null), airTime: row(null, null), pushback: row(null, null) });
     view.home.latest = null;
   }),
-  'no rate': () => flown((view) => {
-    Object.assign(view.home.form, { touchdown: row(1.5, 1.46, 7) });
-    view.you.rate = { ...view.you.rate, last10: of(null), first10: null };
-  }),
 } satisfies Record<string, () => Insights>;

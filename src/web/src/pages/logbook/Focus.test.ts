@@ -334,9 +334,9 @@ test('a refusal of the core and a lost connection are said, and what was chosen 
 
 test('no row of the form and no count has the tone of a caution or a fault', async () => {
   const { page, end } = await open(formViews['less good']()), rows = page.all('[data-v="ins.form"] .wl-form-tape__word');
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 2);
   assert.ok(rows.every((w) => w.getAttribute('data-quiet') === 'true'));
   assert.equal(page.all('[data-v="ins.form"] [data-tone="caution"], [data-v="ins.form"] [data-tone="failed"], [data-v^="ins.focus"] [data-tone]').length, 0);
-  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 3);
+  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 2);
   end();
 });

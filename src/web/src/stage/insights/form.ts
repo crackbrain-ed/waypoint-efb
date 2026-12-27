@@ -1,6 +1,5 @@
 // Your form: the first ten flights against the last ten, a row for each habit but those that stand on the page of their question. The figures are the core's medians and
-// the words are today's (insightsHome.ts). The landing stands in G with its rate beside it; its aim is the core's too.
-import { untold } from '../../insights.ts';
+// the words are today's (insightsHome.ts).
 import { formLines, type FormLine } from '../../insightsHome.ts';
 import type { FormRow as Tens, Insights } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
@@ -26,7 +25,7 @@ export interface FormSigns { kind: 'before' | 'newest' | 'band'; text: string }
 export interface Form { signs: FormSigns[]; rows: FormRow[] }
 
 export const words = { title: 'Your form', none: 'Not recorded' };
-const SHARE = { from: 0, to: 100 }, G_SCALE = { from: 1, to: 2 };
+const SHARE = { from: 0, to: 100 };
 const wasOf = (was: string | null) => (was ? `, was ${was}` : '');
 
 function rowOf({ id, name, before, value, after, was, tape, word, label }: FormLine): FormRow {
@@ -35,19 +34,6 @@ function rowOf({ id, name, before, value, after, was, tape, word, label }: FormL
   return {
     ...base, last: tape.now, ...(tape.then !== null && { first: tape.then }), ...(word && { word: word.text, ...((word.quiet || word.icon === 'minus') && { quiet: true }) }),
     before, value, after: `${after && ` ${after}`}${wasOf(was)}`,
-  };
-}
-
-/** Softer is not better: the word says whether it is in the aim, never which way it went. Without a G the row is today's, by the rate. */
-function landingOf(view: Insights, byRate: FormLine): FormRow {
-  const { touchdown: { last10, first10 }, touchdownTo } = view.home.form, { value } = last10, rate = rowOf(byRate);
-  if (value === null) return rate.last === null ? rate : { ...rate, after: `${rate.after}. G not recorded` };
-  // As it is shown, or the word and the figure would not agree.
-  const held = Number(value.toFixed(2)) <= touchdownTo, missing = untold(last10);
-  return {
-    id: byRate.id, name: byRate.name, word: held ? 'In your aim' : 'Outside your aim', ...(!held && { quiet: true }), ...(first10 !== null && { first: first10 }), last: value, scale: G_SCALE, aim: { from: G_SCALE.from, to: touchdownTo },
-    said: `${byRate.name}: ${first10 === null ? '' : `${first10.toFixed(2)} over your first 10 flights, `}${value.toFixed(2)} G over your last ${last10.counted}.${missing ? ` ${missing}.` : ''}`,
-    before: 'Landing', value: `${value.toFixed(2)} G`, after: `${wasOf(first10 === null ? null : first10.toFixed(2))}. ${byRate.tape ? `${byRate.value}${wasOf(byRate.was)}` : 'Landing rate not recorded'}`,
   };
 }
 
@@ -77,6 +63,6 @@ const signsOf = (rows: readonly FormRow[], count: number): FormSigns[] => [
 ];
 
 export function formOf(view: Insights): Form {
-  const rows = [...formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map((line) => (line.id === 'touchdown' ? landingOf(view, line) : rowOf(line))), fuelOf(view)];
+  const rows = [...formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map(rowOf), fuelOf(view)];
   return { signs: signsOf(rows, Math.min(view.flights, 10)), rows };
 }

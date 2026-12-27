@@ -58,7 +58,7 @@ const without = (more: Partial<Answer>, make: () => ApproachCase) => (): Approac
   return { ...one, insights: withOne(one.insights, answer('stable', { type: one.insights.answers.type, count: 0, of: one.insights.logbook.length, values: null, ...more })) };
 };
 /** Its older flights are still to be worked out: the page has the newest eight. */
-const half = (): ApproachCase => {
+const halfKnown = (): ApproachCase => {
   const one = at('ten', 2)();
   one.page.flights = one.page.flights.slice(-8);
   return one;
@@ -77,7 +77,7 @@ export const approachViews = {
   one: at('one', 0, {}, 'one', FEW(1, 0)),
   nothing: at('nothing', 0, { flapsReason: 'gap', gearReason: 'gap' }, 'not recorded', pairOf([0, 0], [0, 0], { waits: true, enough: false })),
   none: at('none', 2, {}, 'three', FEW(1, 2)),
-  waits: without({ state: 'waiting', toGo: 12 }, half),
+  waits: without({ state: 'waiting', toGo: 12 }, halfKnown),
   "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged),
   reading: instead('reading'),
   unread: instead({ refused: "wayPoint can't read the flight file." }),

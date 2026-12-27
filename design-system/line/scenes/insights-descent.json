@@ -55,7 +55,7 @@
   "full": {
    "frame": {
     "question": "Where do I start down?",
-    "title": "Within 2 min of the plan on 8 of 20 flights, late on 8.",
+    "title": "Within 2 min of the plan on 8 of 20 flights, late on 8.",
     "how": {
      "title": "Where do I start down?",
      "measure": {
@@ -300,7 +300,7 @@
   "not recorded": {
    "frame": {
     "question": "Where do I start down?",
-    "title": "Within 2 min of the plan on 5 of 18 flights, late on 9.",
+    "title": "Within 2 min of the plan on 5 of 18 flights, late on 9.",
     "how": {
      "title": "Where do I start down?",
      "measure": {
@@ -528,7 +528,7 @@
   "three": {
    "frame": {
     "question": "Where do I start down?",
-    "title": "6 min late against the plan on the last flight.",
+    "title": "6 min late against the plan on the last flight.",
     "how": {
      "title": "Where do I start down?",
      "measure": {
@@ -583,7 +583,7 @@
   "one": {
    "frame": {
     "question": "Where do I start down?",
-    "title": "6 min late against the plan on the last flight.",
+    "title": "6 min late against the plan on the last flight.",
     "how": {
      "title": "Where do I start down?",
      "measure": {
