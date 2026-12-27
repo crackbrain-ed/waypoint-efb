@@ -85,6 +85,7 @@ export interface TrendLineProps extends Omit<Data, 'gives'> {
   onOpen?: (id: string) => void;
   /** The way on as a press of its own. With it only a press chooses, as in the other drawings of the answers. */
   open?: Picked['open'];
+  stays?: Picked['stays'];
 }
 
 /** The rows under the scale. The one for another measure is there only where a flight needs it. */
@@ -183,10 +184,10 @@ function draw(data: Data, box: Box) {
 }
 
 /** One measure over many flights, with its band. A finger, the mouse or the keys choose a flight. Fewer than two that were recorded are not drawn. */
-export function TrendLine({ label, signs, press, onPick, onOpen, open, ...given }: TrendLineProps) {
+export function TrendLine({ label, signs, press, onPick, onOpen, open, stays, ...given }: TrendLineProps) {
   const pressed = open !== undefined, data: Data = pressed ? { ...given, gives: true } : given;
   if (recorded(data.points) < 2) return null;
   const rows = rowsIn(data);
   return <Chart label={(shown) => label(shown.points.length)} data={data} draw={draw} table={table} short={data.form && data.form !== 'line' ? undefined : lately} edges={edges} height={rows ? () => 200 + rows * GATE_ROW : inSlot(data) ? () => 170 : undefined}
-    signs={signs && signsOf(signs)} pick={{ of: pointsOf, value: data.value, press, onPick, onOpen, open, pressed }} />;
+    signs={signs && signsOf(signs)} pick={{ of: pointsOf, value: data.value, press, onPick, onOpen, open, stays, pressed }} />;
 }

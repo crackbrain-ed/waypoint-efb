@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { freeRoom, linePath, NARROW, runs, wordWidth, type Box, type Point } from '../lib/chart.ts';
 import { Chart, ChartKey, Dot, sideOf, type Signs, type Table } from './Chart.tsx';
+import { FROM_ABOVE } from '../lib/plane.ts';
 import { Cities, type HeightAt, type ProfileChartProps } from './ProfileChart.tsx';
 
 /** The parts of an evening, each between two of its moments: Dispatch to off blocks, taxi out, air time, taxi in. */
@@ -22,12 +23,35 @@ export type SlipMark =
   | { kind: 'stretch'; plan: number; flown: number; height: number; text: string; said: string }
   | { kind: 'point'; at: number; height: number; said: string }
   | { kind: 'part'; part: SlipPart };
+/** The minutes the aircraft can stand at, and the one it stands at now. */
+export interface SlipMoves {
+  /** After Dispatch, in order. */
+  at: readonly number[];
+  now: number;
+  /** The control's name, and what is so at that minute. */
+  name: string;
+  words: string;
+  press: string;
+  onPick: (at: number) => void;
+}
+/** What was so where the aircraft stands. */
+export interface SlipNow {
+  /** `air`: a value of the air, which a phone leaves out on the ground. */
+  values: readonly { id: string; name: string; text: string; under?: string; air?: boolean }[];
+  ground: boolean;
+  /** Its id for the wiring. */
+  wire: string;
+  /** Under the values, or in their place while they are read. */
+  children?: ReactNode;
+}
 interface Data {
   moments: readonly [SlipMoment, SlipMoment, SlipMoment, SlipMoment, SlipMoment];
   /** The heights over the minutes after Dispatch; null is a gap. */
   flown: readonly HeightAt[];
   plan: readonly HeightAt[];
   mark?: SlipMark;
+  /** The last minute that is told of the evening, where its end was not seen: the drawing has room for it. */
+  end?: number | null;
   /** The names of the two rails. */
   rails: { plan: string; flown: string };
   /** Said under the drawing where off blocks was planned before Dispatch was pressed: the plan's line begins with it then, and Dispatch has no point there. */
@@ -52,6 +76,13 @@ export interface EveningSlipProps extends Data {
   signs: { flown: string; plan: string; mark: string };
   /** Shown where nothing of the evening is known. */
   empty: string;
+  /** Where the aircraft stands, in minutes after Dispatch, while it can't be moved. */
+  aircraft?: number | null;
+  /** With it the aircraft goes along the evening, by a press, a drag or the keys. */
+  moves?: SlipMoves;
+  now?: SlipNow;
+  /** What is inside of the pressed part. */
+  children?: ReactNode;
 }
 type Drawn = Data & { filled: SlipPart | 'stand' | null };
 
@@ -67,9 +98,9 @@ const edges = ({ rails }: Drawn) => ({ left: sideOf([rails.plan, rails.flown]), 
 const table = ({ head, moments }: Drawn): Table => ({ head, rows: moments.map((m) => ({ id: m.name, cells: [m.name, m.planTime, m.time] })) });
 
 /** Where a minute and a height stand. Everything in the drawing asks here. */
-function placesIn({ moments, flown, plan, mark }: Drawn, box: Box) {
+function placesIn({ moments, flown, plan, mark, end = null }: Drawn, box: Box) {
   const at = box.width < NARROW ? SMALL : WIDE;
-  const minutes = [0, ...moments.flatMap((m) => [m.plan, m.flown]).filter(known), ...[...flown, ...plan].map((p) => p.at), ...(mark?.kind === 'stretch' ? [mark.plan, mark.flown] : [])];
+  const minutes = [0, ...moments.flatMap((m) => [m.plan, m.flown]).filter(known), ...(known(end) ? [end] : []), ...[...flown, ...plan].map((p) => p.at), ...(mark?.kind === 'stretch' ? [mark.plan, mark.flown] : [])];
   const [from, to] = minutes.reduce(([least, most], m) => [Math.min(least, m), Math.max(most, m)], [0, 1]), high = [...flown, ...plan].reduce((most, p) => Math.max(most, p.height ?? 0), CEILING);
   return { at, x: (minute: number) => box.left + ((minute - from) / (to - from)) * (box.right - box.left), y: (height: number) => at.ground - (Math.max(0, height) / high) * (at.ground - at.top) };
 }
@@ -96,10 +127,36 @@ function markOf(mark: SlipMark | undefined, x: (minute: number) => number, y: (h
     <>
       <path className="wl-evening-slip__mark" data-kind="stretch" d={`M${a} ${high}H${b}`} />
       <path className="wl-evening-slip__mark" d={`M${a} ${high - 9}v18M${b} ${high - 9}v18`} />
-      <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, (a + b) / 2))} y={high - 14} textAnchor="middle">{mark.text}</text>
+      <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, (a + b) / 2))} y={high - 26} textAnchor="middle">{mark.text}</text>
     </>
   );
 }
+
+/** The height of the flown line at a minute, and which way it goes there. On the ground it is 0. Null: nothing was recorded there, so the aircraft has no place on the way. */
+function wayAt({ moments: [, , up, down], flown }: Drawn, minute: number): { height: number; from: HeightAt; to: HeightAt } | null {
+  const level = { at: minute, height: 0 };
+  if ((known(up.flown) && minute <= up.flown) || (known(down.flown) && minute >= down.flown)) return { height: 0, from: level, to: level };
+  const next = flown.findIndex((p) => p.at >= minute), to = flown[next], from = to?.at === minute && to.height !== null && !next ? to : flown[next - 1];
+  if (!to || !from || to.height === null || from.height === null) return null;
+  return { height: to.at > from.at ? from.height + ((minute - from.at) / (to.at - from.at)) * (to.height - from.height) : to.height, from, to };
+}
+/** The aircraft at its minute: on the flown line where that is known, and on the pilot's rail always. */
+const aircraftAt = (minute: number) => (data: Drawn, box: Box): ReactNode => {
+  const { at, x, y } = placesIn(data, box), left = x(minute), way = wayAt(data, minute), high = way && y(way.height);
+  const turn = way && way.to.at > way.from.at ? (Math.atan2(y(way.to.height!) - y(way.from.height!), x(way.to.at) - x(way.from.at)) * 180) / Math.PI : 0;
+  return (
+    <g data-aircraft={minute}>
+      {high !== null && <path className="wl-evening-slip__stem" d={`M${left} ${high}V${at.you}`} />}
+      <circle className="wl-evening-slip__now-at" cx={left} cy={at.you} r="6" />
+      {high !== null && <path className="wl-evening-slip__aircraft" d={FROM_ABOVE} transform={`translate(${left} ${high}) rotate(${+(turn + 90).toFixed(1)}) scale(${box.width < NARROW ? 0.95 : 1.15})`} />}
+    </g>
+  );
+};
+/** Which of the minutes is nearest to a place along the drawing. */
+const nearestTo = (all: readonly number[]) => (data: Drawn, box: Box, left: number): number => {
+  const { x } = placesIn(data, box);
+  return all.reduce((best, minute, i) => (Math.abs(x(minute) - left) < Math.abs(x(all[best]) - left) ? i : best), 0);
+};
 
 function draw(data: Drawn, box: Box) {
   const { flown, plan, rails, cities, mark, filled } = data, { at, x, y } = placesIn(data, box);
@@ -136,23 +193,33 @@ const signsOf = (words: EveningSlipProps['signs'], { plan, moments, mark }: Data
 ];
 
 /** One evening from Dispatch to on stand: the flight over its plan, the plan's times over yours with the slip between them, and its parts to press. */
-export function EveningSlip({ label, parts, partsLabel, farthest, value, press, onPick, signs, empty, ...data }: EveningSlipProps) {
+export function EveningSlip({ label, parts, partsLabel, farthest, value, press, onPick, signs, empty, aircraft = null, moves, now, children, ...data }: EveningSlipProps) {
   const { mark, moments } = data, stood = mark?.kind === 'part' ? mark.part : farthest;
   // With a mark on the way no part is filled before a press; the sentence is there all the same.
   const filled = value ?? (mark && mark.kind !== 'part' ? null : stood), said = value ?? stood;
-  const nothing = moments.every((m) => m.plan === null && m.flown === null);
+  const nothing = moments.every((m) => m.plan === null && m.flown === null), minute = moves ? moves.at[moves.now] : aircraft;
   return (
     <div>
-      <Chart label={mark && mark.kind !== 'part' ? `${label} ${mark.said}` : label} data={{ ...data, filled }} draw={draw} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined} />
+      <Chart label={mark && mark.kind !== 'part' ? `${label} ${mark.said}` : label} data={{ ...data, filled }} draw={draw} over={minute === null ? undefined : aircraftAt(minute)} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
+        pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
+      {now && !nothing && (
+        <div className="wl-evening-slip__now" data-ground={now.ground || undefined} data-v={now.wire}>
+          <dl className="wl-evening-slip__values">
+            {now.values.map((v) => <div data-air={v.air} key={v.id}><dt className="wl-evening-slip__name">{v.name}</dt><dd className="wl-evening-slip__value">{v.text}{v.under && <> <span className="wl-evening-slip__under">{v.under}</span></>}</dd></div>)}
+          </dl>
+          {now.children}
+        </div>
+      )}
       <div className="wl-evening-slip__parts" role="group" aria-label={partsLabel}>
         {([...SLIP_PARTS, 'stand'] as const).map((id) => parts[id] && (
-          <button type="button" className="wl-evening-slip__part" aria-pressed={filled === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>
+          <button type="button" className="wl-evening-slip__part" aria-pressed={filled === id} aria-expanded={children === undefined ? undefined : value === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>
             <span className="wl-evening-slip__name">{parts[id].name}</span>{' '}
             <span className="wl-evening-slip__figure">{parts[id].figure}{parts[id].difference && <> <span className="wl-evening-slip__name">{parts[id].difference}</span></>}</span>
           </button>
         ))}
       </div>
       <p className="wl-evening-slip__say" role="status">{said && parts[said]?.say}</p>
+      {children}
       {!nothing && <ChartKey signs={signsOf(signs, data)} />}
     </div>
   );

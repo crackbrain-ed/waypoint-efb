@@ -94,7 +94,8 @@ export interface Strip { rows: MeasureRow[]; note?: string }
 /** The short sign of a value that can't be told. */
 const unknown = 'not known';
 
-function rowSaid(m: Measure, types: number): string {
+/** Where a value lies beside the ones before it. */
+export function rowSaid(m: Measure, types: number): string {
   const count = countSay(m, types);
   if (!count) return m.before.length ? `${m.before.length === 1 ? '1 flight' : `${m.before.length} flights`} before it.` : '';
   const under = underUsual(m);

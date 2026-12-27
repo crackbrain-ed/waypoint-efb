@@ -31,6 +31,10 @@ export interface UsualStripProps {
   signs: { usual: string; flight: string; beyond: string; /** Before the values of the flights before this one, for one and for more: "an earlier flight", "earlier flights". */ earlier: readonly [string, string] };
   /** Where there is no usual yet: after how many flights there is, and how many there are. */
   note?: string;
+  /** With it each row is a press, and the chosen one has a bar at its side. `label` names them together. */
+  pick?: { value: string | null; press: string; label: string; onPick: (id: string) => void };
+  /** What stands under the chosen row. */
+  under?: ReactNode;
 }
 
 /** The mark and the ticks keep off the ends by so many percent. */
@@ -82,20 +86,30 @@ function Strip({ row }: { row: UsualRow }) {
 }
 
 /** The values of one flight, a row each: all there were, where most of them lie, and this one. A name turns bold where its value is outside. */
-export function UsualStrip({ rows, signs, note }: UsualStripProps) {
+export function UsualStrip({ rows, signs, note, pick, under }: UsualStripProps) {
   const far = rows.flatMap((row) => farOf(row, signs));
   return (
     <div>
-      <ul>
-        {rows.map((row) => (
-          <li className="wl-usual-strip" data-outside={(hasUsual(row) && row.value !== null && row.outside) || undefined} key={row.id}>
-            <span className="wl-usual-strip__name">{row.name}</span>
-            <span><Strip row={row} /></span>
-            <span className="wl-usual-strip__figure">{row.figure}</span>
-            {row.why && <span className="wl-usual-strip__why">{row.why}</span>}
-            <span className="wl-said">{row.said}</span>
-          </li>
-        ))}
+      <ul aria-label={pick?.label}>
+        {rows.map((row) => {
+          const outside = (hasUsual(row) && row.value !== null && row.outside) || undefined, words = (
+            <>
+              <span className="wl-usual-strip__name">{row.name}</span>
+              <span><Strip row={row} /></span>
+              <span className="wl-usual-strip__figure">{row.figure}</span>
+              {row.why && <span className="wl-usual-strip__why">{row.why}</span>}
+              <span className="wl-said">{row.said}</span>
+            </>
+          );
+          if (!pick) return <li className="wl-usual-strip" data-outside={outside} key={row.id}>{words}</li>;
+          const chosen = row.id === pick.value;
+          return (
+            <li key={row.id}>
+              <button type="button" className="wl-usual-strip" data-outside={outside} aria-pressed={chosen} data-press={pick.press} value={row.id} onClick={() => pick.onPick(row.id)}>{words}</button>
+              {chosen && under}
+            </li>
+          );
+        })}
       </ul>
       {rows.some(hasUsual) && <ChartKey signs={[{ kind: { drawn: rows.some(isSlim) ? <><path className="wl-usual-strip__usual" d="M1 8H15" /><path className="wl-usual-strip__end" d="M20 0V16" /></> : <path className="wl-usual-strip__usual" d="M1 8H23" /> }, text: signs.usual }, { kind: { drawn: <path className="wl-usual-strip__flight" d="M12 0V16" />, air: 10 }, text: signs.flight }, ...(rows.some((r) => !hasUsual(r) && r.before.length) ? [{ kind: { drawn: <path className="wl-usual-strip__tick" d="M12 2V14" />, air: 10 }, text: signs.earlier[1] }] : [])]} />}
       {far.length > 0 && <Beyond text={`${signs.beyond} ${far.join('; ')}.`} />}
