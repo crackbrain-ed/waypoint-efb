@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
@@ -158,7 +159,14 @@ public sealed class FlowLinesTests
             Assert.All(Now(), l => Assert.Null(Said(l)));
             var plugin = plugins.Find(id)!;
             // Refused or failed as a whole, or one of its parts stopped answering three times.
-            if (stopped) for (var i = 0; i < 3; i++) PluginGuard.AskEach<string>([(plugin.Guard(typeof(ILoadingStatus)), () => throw new InvalidOperationException())]);
+            if (stopped)
+            {
+                // On a busy PC a call may not begin in time, and then it is not counted: it is asked again until three are.
+                var guard = plugin.Guard(typeof(ILoadingStatus));
+                for (var asked = Stopwatch.StartNew(); guard.Count.Failures < 3 && asked.Elapsed < TimeSpan.FromMinutes(1);)
+                    PluginGuard.AskEach<string>([(guard, () => throw new InvalidOperationException())]);
+                Assert.Equal((3, true), (guard.Count.Failures, guard.Count.Off));
+            }
             else plugin.Fail("it did not start in time");
             var section = PluginCatalogue.Of(plugins).Plugins.Single(p => p.Id == id);
             Assert.Equal((PluginState.Failed, stopped ? $"{plugin.Name} stopped answering. It is off until wayPoint restarts." : $"{plugin.Name} is not used: it did not start in time."), (section.State, section.Reason));
