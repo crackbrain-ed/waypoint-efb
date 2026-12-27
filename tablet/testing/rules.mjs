@@ -7,9 +7,9 @@ export const LINE = "wayPoint isn't running on this PC. Start it, and this page 
 
 /**
  * `make` gives a stand-in with the script `built` run on it. `ways` are the names of the ways it is put away, `installed` the
- * calls it makes to the sim before it is opened, and `plain` every global name it may use.
+ * calls it makes to the sim before it is opened, and `plain` every global name it may use. `cards`: it also shows wayPoint's cards.
  */
-export function rules({ built, make, HOLD, RELEASE, ways, installed, plain }) {
+export function rules({ built, make, HOLD, RELEASE, ways, installed, plain, cards = false }) {
   test('until wayPoint answers: the line, and a question every 2 s; the answer opens the one frame', async () => {
     let runs = false;
     const t = await make({ answers: () => runs });
@@ -61,6 +61,7 @@ export function rules({ built, make, HOLD, RELEASE, ways, installed, plain }) {
       t.ways[away]();
       assert.equal(t.frame, null);
       assert.equal(t.timers, 0);
+      if (cards) assert.equal(t.cardTimers, away === 'destroy' ? 0 : 1, 'the cards go on until the end');
       const before = t.asked.length;
       await t.pass(60000);
       assert.equal(t.asked.length, before);
@@ -141,8 +142,8 @@ export function rules({ built, make, HOLD, RELEASE, ways, installed, plain }) {
   });
 
   test('risk 3: over its whole life the script touches nothing of the sim but its registration and the keyboard', async () => {
-    let runs = true;
-    const t = await make({ answers: () => runs });
+    let runs = true, id = 0;
+    const t = await make({ answers: () => runs, ...(cards && { cards: () => runs && { v: 1, cards: [{ id: ++id, look: 'atcAhead', title: 'Example', text: 'Example' }] } }) });
     assert.deepEqual(t.installed, installed);
     await t.open();
     const sent = [];
@@ -166,7 +167,17 @@ export function rules({ built, make, HOLD, RELEASE, ways, installed, plain }) {
     assert.deepEqual([...t.touched].filter((name) => !plain.includes(name)), []);
     // And in the parts that did not run: every way to the sim that is written in the script.
     assert.deepEqual([...built.matchAll(/Coherent\b[^(]*\("?(\w+)/g)].map((m) => m[1]), [...installed.map((call) => call[1]), 'FOCUS_INPUT_FIELD', 'UNFOCUS_INPUT_FIELD']);
-    assert.doesNotMatch(built, /SimVar|RegisterViewListener|ViewListener|DataStore|localStorage|\bengine\b|eval\(|KEY_|SET_/);
+    if (!cards) {
+      assert.doesNotMatch(built, /SimVar|RegisterViewListener|ViewListener|DataStore|localStorage|\bengine\b|eval\(|KEY_|SET_/);
+      return;
+    }
+    assert.doesNotMatch(built, /SimVar|DataStore|localStorage|\bengine\b|eval\(|KEY_|SET_/);
+    assert.deepEqual([...built.matchAll(/\w*ViewListener\b[^;,\n]*/g)].map((m) => m[0]), ['RegisterViewListener("JS_LISTENER_NOTIFICATIONS")']);
+    // The cards: shown and taken away, by these two calls alone, in what ran and in what is written.
+    assert.deepEqual(t.listeners, [['JS_LISTENER_NOTIFICATIONS']]);
+    assert.deepEqual([...new Set(t.cardCalls.map((c) => c[0]))].sort(), ['HideNotification', 'SendNewNotification']);
+    assert.deepEqual([...built.matchAll(/triggerToAllSubscribers(?:\(\s*("\w+"))?/g)].map((m) => m[1]).sort(), ['"HideNotification"', '"SendNewNotification"']);
+    assert.doesNotMatch(built, /SetInputEvent|\bK:|\bcall\(["']|\.on\(/);
   });
 
   test('the framed page loads anew with a field held: its first word gives the keyboard back, and a new field may take it before the load ends', async () => {
