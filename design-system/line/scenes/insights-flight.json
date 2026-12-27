@@ -13150,6 +13150,7 @@
      "group": "Same landing"
     }
    ],
+   "lower": true,
    "chosen": "f2",
    "beside": {
     "names": [
@@ -14687,6 +14688,7 @@
      "group": "Same landing"
     }
    ],
+   "lower": true,
    "chosen": "f6",
    "beside": {
     "names": [
@@ -16397,6 +16399,7 @@
      "group": "Same landing"
     }
    ],
+   "lower": true,
    "chosen": "f2",
    "beside": {
     "names": [
@@ -17852,6 +17855,7 @@
      "group": "Same landing"
     }
    ],
+   "lower": true,
    "chosen": "f6",
    "beside": {
     "names": [

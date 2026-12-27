@@ -15,7 +15,7 @@ const { isMade } = await source('/src/pages/logbook/tab.ts') as typeof import('.
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
 function drawnOf(one: FlightCase) {
-  const { insights: view, id, page, debrief: d, other, atBeside, pressed } = one;
+  const { insights: view, id, page, debrief: d, other, atBeside, lower, pressed } = one;
   const from = { back: flight.backTo({ tab: 'logbook' }) };
   if (page === 'reading') return { ...from, head: flight.flightHead(view, id), reading: readingWords('logbook') };
   if (page === 'gone' || 'refused' in page) return { ...from, head: flight.flightHead(view, id), ...(page === 'gone' ? { none: goneError().message } : { unread: page.refused }) };
@@ -23,7 +23,7 @@ function drawnOf(one: FlightCase) {
   return {
     ...from, head: last.head, before: !!page.before, after: !!page.after, last,
     told: flight.toldRows(page), score: flight.scoreOf(page, d), runway: flight.runwayOf(page, view), gaps: flight.gapsOf(page), real: flight.realOf(page), how: flight.howFlight(page, view), choices: besides.choicesOf(page),
-    ...(atBeside && { atBeside }), ...(other && { chosen: other.id, beside: other.page === 'reading' ? 'reading' : 'refused' in other.page ? { unread: other.page.refused } : besides.besideOf(page, other.page) }),
+    ...(atBeside && { atBeside }), ...(lower && { lower }), ...(other && { chosen: other.id, beside: other.page === 'reading' ? 'reading' : 'refused' in other.page ? { unread: other.page.refused } : besides.besideOf(page, other.page) }),
   };
 }
 

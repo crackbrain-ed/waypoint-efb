@@ -3,7 +3,7 @@ import type { BesideFlights, Debrief, FlightPage, GapsView, HeightLine, HeightPo
 import { latest, noPlan, odd, unread } from './homeViews.ts';
 import { agreed, insideFor, momentsOf, topCalls, type Minutes, type Pressed } from './momentViews.ts';
 
-export interface FlightCase { insights: Insights; id: string; minutes?: Minutes; pressed?: Pressed; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } }; /** The page is looked at there. */ atBeside?: true }
+export interface FlightCase { insights: Insights; id: string; minutes?: Minutes; pressed?: Pressed; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } }; /** The page is looked at there. */ atBeside?: true; /** The line of the evening is looked at too. */ lower?: true }
 const GONE = 'wayPoint has no such flight.';
 export const goneError = () => Object.assign(new Error(GONE), { status: 404, code: 'no-flight' });
 
@@ -129,10 +129,10 @@ export const flightViews = {
   }, 'f3'),
   'beside, reading': () => ({ ...besides(() => {}), other: { id: 'f6', page: 'reading' as const } }),
   'beside, unread': () => ({ ...besides(() => {}), other: { id: 'f6', page: { refused: "wayPoint can't read the flight file." } } }),
-  'value opened': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'speed', part: 'out' } }),
-  'part opened': () => ({ ...of(recorded(latest())), pressed: { part: 'before' } }),
-  'in the air': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'airTime' } }),
-  'no minutes': () => ({ ...of(recorded(latest())), minutes: { refused: "wayPoint can't read the flight file." } }),
+  'value opened': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'speed', part: 'out' }, lower: true }),
+  'part opened': () => ({ ...of(recorded(latest())), pressed: { part: 'before' }, lower: true }),
+  'in the air': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'airTime' }, lower: true }),
+  'no minutes': () => ({ ...of(recorded(latest())), minutes: { refused: "wayPoint can't read the flight file." }, lower: true }),
   'minutes, reading': () => ({ ...of(agreed(recorded(latest()))), minutes: 'reading' as const, pressed: { value: 'touchdown', part: 'stand' } }),
   reading: () => ({ ...of(latest()), page: 'reading' as const }),
   unread: () => ({ ...of(latest()), page: { refused: "wayPoint can't read the flight file." } }),

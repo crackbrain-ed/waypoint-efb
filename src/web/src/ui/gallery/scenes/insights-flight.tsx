@@ -18,7 +18,7 @@ interface Line { id: string; name: string; text: string; quiet?: boolean; note?:
 interface Cell { text: string; missing: boolean }
 interface BesideDrawn { names: string[]; heights: TwoHeightsProps; notes: string[]; rows: { id: string; name: string; own: Cell; other: Cell; notes: string[] }[] }
 interface Drawn {
-  atBeside?: true; choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
+  atBeside?: true; lower?: true; choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
   back: string; head: string; reading?: string; none?: string; unread?: string; before?: boolean; after?: boolean;
   last?: HeroData;
   told?: Line[]; score?: { title: string; none: string | null; parts: ScoreBarProps['parts']; open: string | null; flight: Line };
@@ -33,7 +33,7 @@ const { words, besideWords, runwayWords, drawn } = data as unknown as { words: W
 
 const PROFILE = '[data-v="fl.profile"]';
 /** From further down: the name of the view, whose it is, and the heading it begins at, or the evening. */
-const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'], 'value opened below': ['value opened', PROFILE], 'part opened below': ['part opened', PROFILE], 'in the air below': ['in the air', PROFILE], 'no minutes below': ['no minutes', PROFILE] };
+const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'], ...Object.fromEntries(Object.keys(drawn).filter((view) => drawn[view].lower).map((view) => [`${view} below`, [view, PROFILE]])) };
 export const views = [...Object.keys(drawn), ...Object.keys(LOWER)];
 const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].atBeside ? [view, 'beside'] as const : undefined);
 /** Only the ring moves, and it keeps its still picture itself. */
