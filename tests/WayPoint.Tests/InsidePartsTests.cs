@@ -84,6 +84,11 @@ public sealed class InsidePartsTests
         IReadOnlyList<BookRow> Book(int read, bool served) => [.. Rows(5, i => Evening(i, true)), .. Rows(20, i => Evening(5 + i, i < read)), Evening(25, served)];
         var with = Of(Book(11, true));
         Assert.Equal((new StepMiddle("services", 10, 11), new StepMiddle("unknown", 30, 11), 20), (Step(with, "services"), Step(with, "unknown"), Step(with, "tool").Of));
+        // The Logbook's evenings say the same of the last one, and its pieces have the services in them.
+        var evenings = LogbookQueries.EveningsOf(Book(11, true), new(2030, 1, 1), TimeZoneInfo.Utc);
+        Assert.Equal(with.Steps, evenings.Last!.Middles);
+        Assert.Equal((10d, 10), (evenings.Last.Pieces.Where(p => p.Kind == "services").Sum(p => p.To - p.From), evenings.Last.Account.Steps.Single(s => s.Id == "services").Shown));
+        Assert.Equal(evenings.Last.Id, evenings.Bars[^1].Id);
         var without = Book(11, false);
         Assert.Equal(new StepMiddle("unknown", 30, 20), Step(Of(without), "unknown"));
         Assert.Equal((null, Reasons.NotRecorded), EveningAccount.Of(without[^1]).Steps.Single(s => s.Id == "services") is var services ? (services.Shown, services.Reason) : default);

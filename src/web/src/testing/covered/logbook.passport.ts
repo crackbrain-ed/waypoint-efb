@@ -8,7 +8,7 @@ import { load } from '../snapshots.ts';
 export default async function logbookPassport(): Promise<Scene[]> {
   const scenes: Scene[] = [];
   for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries(passportViews)) {
-    const { page, end } = await openLogbook({ told: load('vatsim-cruise'), insights: view(), history: historyAt() }, 'Insights', { lock: { here: place } });
+    const { page, end } = await openLogbook({ told: load('vatsim-cruise'), insights: view(), history: historyAt() }, 'Evenings', { lock: { here: place } });
     scenes.push({ name: `Your rhythm, ${name}, on ${place}`, place, markup: page.app.outerHTML });
     end();
   }

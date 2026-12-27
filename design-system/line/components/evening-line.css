@@ -2,6 +2,7 @@
 @layer wl-components {
   .wl-evening-line__piece { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); }
   .wl-evening-line__piece[data-kind="tool"] { stroke-dasharray: 7 5; }
+  .wl-evening-line__piece[data-kind="services"] { stroke: var(--wl-color-muted); }
   .wl-evening-line__piece[data-kind="pilot"] { stroke-width: var(--wl-size-stroke); }
   .wl-evening-line__piece[data-kind="unknown"] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 2 5; }
   .wl-evening-line__start { fill: var(--wl-color-chart); }

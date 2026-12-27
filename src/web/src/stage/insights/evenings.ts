@@ -1,13 +1,21 @@
 // The evenings: how long it takes from Dispatch to off blocks, where the time of the last one went, and what the checks caught. The times and
 // the median are the core's, the words are today's (insights.ts). None of it is a score, and nothing here praises or warns.
-import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, untold } from '../../insights.ts';
-import type { Evening, Insights, Piece } from '../../state.ts';
-import { formatNumber, formatTime } from '../../wire/format.ts';
+import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText, untold } from '../../insights.ts';
+import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
+import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
+import { answerIn, answerSay, isAnswered } from './answers.ts';
+import { CHANGED_FROM } from './answers/words.ts';
+import { changedOf } from './changed.ts';
 import { measuredBy } from './measured.ts';
+import { EVENING_AIM } from './measures.ts';
+import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, its end can't be told.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
-export const barWords = { head: ['Evening', 'Dispatch to off blocks'] as [string, string], bar: 'An evening', line: 'Your usual: the rolling median, last 5', none: 'Not yet: it needs five evenings' };
+export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
+export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };
+/** From so many evenings on a step has its middle (Insights/InsightsRules.cs). */
+const MIDDLE_FROM = 8;
 
 const STEPS = { book: 'Book', plan: 'Plan', file: 'File' };
 /** wayPoint's own step by its name, where the recording holds it. Without one the words of the kind stand. */
@@ -15,22 +23,53 @@ export const pieceWord = ({ kind, step }: Pick<Piece, 'kind' | 'step'>) => (kind
 /** A piece that was there never lasts "0 min". */
 const lasted = (minutes: number) => (Math.round(minutes) < 1 ? 'under 1 min' : blockText(minutes));
 
-const SHARES = [['tool', 'waiting for a tool'], ['pilot', 'of your own time'], ['waypoint', "of wayPoint's own steps"], ['unknown', 'not told apart']] as const;
-/** In whole minutes that add up to the evening: what rounding down leaves goes to the shares that lost the most. */
-function sharesOf({ pieces }: Evening): string {
-  const all = SHARES.map(([kind, text]) => { const exact = pieces.filter((p) => p.kind === kind).reduce((n, p) => n + p.to - p.from, 0); return { text, exact, minutes: Math.floor(exact) }; });
-  const left = Math.round(all.reduce((n, s) => n + s.exact, 0)) - all.reduce((n, s) => n + s.minutes, 0);
-  for (const share of [...all].sort((a, b) => (b.exact - b.minutes) - (a.exact - a.minutes)).slice(0, left)) share.minutes++;
-  return all.filter((s) => s.minutes).map((s) => `${formatNumber(s.minutes)} min ${s.text}`).join(', ');
+const SHARES = { tool: 'waiting for a tool', services: 'of services at the stand', pilot: 'of your own time', waypoint: "of wayPoint's own steps", unknown: 'not told apart' };
+/** The core's whole minutes, which add up to the evening. */
+const sharesOf = ({ steps }: Account): string => Object.entries(SHARES).flatMap(([id, text]) => { const shown = steps.find((s) => s.id === id)?.shown; return shown ? [`${formatNumber(shown)} min ${text}`] : []; }).join(', ');
+
+/** Why the services have no minutes. */
+const whyNone = (reason: AccountPart['reason']) => (reason === 'notKept' ? words.notKept : reason === 'noEnd' ? words.noEnd : reason === 'noTimes' ? words.notWhole : words.notRead);
+const SERVICES: Record<string, string> = { boarding: 'boarding', fuel: 'fuel', catering: 'catering' };
+/** Each service has its own length: they are never added up. */
+function servicesSay({ services, servicesOverlap }: Account): string {
+  let unit = ' min';
+  const each = services.map(({ service, minutes, runs, whole }) => {
+    if (minutes === null) return `${SERVICES[service]} ${CANT_TELL}${whole && runs ? ` (${whole} of ${runs} runs read to the end)` : ''}`;
+    const text = `${SERVICES[service]} ${formatNumber(minutes)}${unit}`;
+    unit = '';
+    return text;
+  }).join(', ');
+  return `${each.charAt(0).toUpperCase()}${each.slice(1)}.${servicesOverlap ? ' They overlap.' : ''}`;
+}
+function noteOf(middles: readonly StepMiddle[], servicesRead: boolean): string | null {
+  const [whole, services] = [middles.find((m) => m.id === 'tool'), middles.find((m) => m.id === 'services')];
+  if (!whole || whole.middle === null) return null;
+  const note = `The middle of your last ${whole.of} evenings before this one, over all aircraft.`;
+  if (!servicesRead || !services || services.of >= whole.of) return note;
+  return `${note} Services at the stand and not told apart: ${services.of < MIDDLE_FROM ? `after ${MIDDLE_FROM} evenings where the services were read. ${services.of} so far.` : `of the ${services.of} evenings where the services were read.`}`;
+}
+/** The steps of one evening against their middles. The minutes and the middles are the core's (Insights/EveningAccount.cs, InsideParts.cs). */
+export function stepsOf(account: Account, middles: readonly StepMiddle[]) {
+  const middleOf = (id: string) => middles.find((m) => m.id === id)?.middle ?? null, all = account.steps, most = Math.max(1, ...all.flatMap((s) => (s.shown === null ? [] : [s.shown, middleOf(s.id) ?? 0])));
+  return {
+    rows: all.map(({ id, shown, reason }) => {
+      const middle = shown === null ? null : middleOf(id), under = id !== 'services' ? null : shown !== null ? servicesSay(account) : whyNone(reason);
+      return {
+        id, name: STEP_NAMES[id] ?? PIECE_WORDS.unknown, ...(under && { under }), figure: shown === null ? CANT_TELL : `${formatNumber(shown)} min`,
+        ...(middle !== null && { beside: `, the middle ${formatNumber(middle)}`, mark: middle / most }), ...(shown !== null && { bar: shown / most }),
+      };
+    }),
+    note: noteOf(middles, all.some((s) => s.id === 'services' && s.shown !== null)),
+  };
 }
 
 function lastOf({ evenings: { last }, today }: Insights) {
-  if (!last) return { says: [words.none], line: null };
-  const shares = sharesOf(last), way = `from Dispatch at ${formatTime(last.start)} to off blocks at ${formatTime(last.pushback)}`;
+  if (!last) return { says: [words.none], steps: null, line: null };
+  const shares = sharesOf(last.account), way = `from Dispatch at ${formatTime(last.start)} to off blocks at ${formatTime(last.pushback)}`;
   return {
-    says: [`${dayName(last.date, today)}, ${way}.`, `${lasted(last.minutes)}${shares && `: ${shares}`}.`],
+    says: [`${dayName(last.date, today)}, ${way}.`], steps: stepsOf(last.account, last.middles),
     line: {
-      label: `Timeline ${way}: ${shares || lasted(last.minutes)}.`,
+      said: `${lasted(last.minutes)}${shares && `: ${shares}`}.`, label: `Timeline ${way}: ${shares || lasted(last.minutes)}.`,
       pieces: last.pieces.map((p) => ({ word: pieceWord(p), minutes: p.to - p.from, figure: lasted(p.to - p.from), kind: p.kind })),
       marks: last.newPlanAt.map((at) => ({ at, word: lineWords.signs.mark, figure: `after ${lasted(at)}` })),
     },
@@ -43,34 +82,58 @@ export function ticksOf(most: number) {
   return Array.from({ length: Math.max(1, Math.ceil(most / step)) + 1 }, (_, i) => i * step).map((at) => ({ at, text: !at ? '0' : step < 60 ? `${at} min` : `${at / 60} h` }));
 }
 
-/** A median is said, and a chart drawn, from the fifth flight and two evenings on. */
-const isReady = ({ flights, evenings: { bars, median } }: Insights) => flights >= 5 && bars.length >= 2 && median.value !== null;
+/** From so many flights on a middle is said. */
+const TOLD_FROM = 5;
+/** A chart is drawn from two evenings on. */
+const isReady = ({ flights, evenings: { bars, median } }: Insights) => flights >= TOLD_FROM && bars.length >= 2 && median.value !== null;
 
-function barsOf(view: Insights) {
-  const { evenings: { bars, median }, today } = view, left = untold(median);
-  if (!isReady(view)) return { title: 'Your evenings', chart: null, sub: `A trend starts with your fifth flight and two evenings that can be told.${left && ` ${left}.`}` };
-  const usual = bars.at(-1)!.median, newest = bars.findIndex((b) => b.latest);
+/** Each evening as a point with the middle of the five up to it. */
+export function dotsOf(evenings: readonly EveningOn[], today: string) {
+  const ticks = ticksOf(Math.max(...evenings.map((e) => e.minutes)));
   return {
-    title: `Your last ${bars.length} evenings`, sub: 'Minutes to off blocks, your usual as the line. A fact about your evenings, not part of any score.',
-    chart: {
-      label: `Minutes from Dispatch to off blocks for ${plural(bars.length, 'evening')}, as bars, with the rolling median.${usual === null ? '' : ` The rolling median is now ${blockText(usual)}.`}`,
-      columns: bars.map((b, i) => ({ id: `e${i}`, name: dayText(b.date, today), foot: bars.length <= 12 || !i || i === bars.length - 1 ? dayText(b.date, today) : undefined, value: b.minutes, figure: blockText(b.minutes), line: b.median === null ? null : { value: b.median, figure: blockText(b.median) } })),
-      ...(newest >= 0 && { marked: { id: `e${newest}`, text: dayName(bars[newest].date, today) } }),
-      ticks: ticksOf(Math.max(...bars.map((b) => b.minutes))),
-    },
+    title: `Dispatch to off blocks, last ${evenings.length}`, side: ticks, scale: { from: 0, to: ticks.at(-1)!.at },
+    points: evenings.map(({ id, date, from, to, minutes, middle }) => {
+      const name = [dayText(date, today), routeText(from, to)].filter(Boolean).join(', '), figure = blockText(minutes);
+      return { id, value: minutes, inBand: true, name, figure, said: `${name}: ${figure}${middle === null ? '' : `, the middle of the last 5 is ${blockText(middle)}`}.`, usual: middle === null ? null : { value: middle, figure: blockText(middle) } };
+    }),
+  };
+}
+export const dotsLabel = (shown: number) => `Minutes from Dispatch to off blocks on ${plural(shown, 'evening')}, with the middle of the last 5`;
+
+const OF = 'Dispatch to off blocks';
+export interface EveningFigure { id: string; label: string; figure: string; unit: string; under: string }
+/** The last ten evenings beside what is usual, the aim where the pilot has set it, and what changed. */
+export function habitOf(view: Insights): { figures: EveningFigure[]; changed: string[] } {
+  const { last10: { value, counted }, first10, told } = view.home.form.pushback, usual = view.last?.usual.measures.find((m) => m.id === 'pushback')?.usual, unit = 'min', ten = value === null ? null : Math.round(value);
+  const aim = view.coaching.goals.some((g) => g.id === 'pushback' && g.chosen);
+  return {
+    figures: [
+      ...(ten === null || counted < TOLD_FROM ? [] : told >= CHANGED_FROM && first10 !== null ? [{ id: 'tens', label: 'First ten and last ten', figure: `${formatNumber(first10)} and ${formatNumber(ten)}`, unit, under: `${OF}, the middle of each` }]
+        : [{ id: 'ten', label: `Your last ${counted}`, figure: formatNumber(ten), unit, under: `${OF}, the middle` }]),
+      ...(usual ? [{ id: 'usual', label: 'Your usual', figure: usual.from === usual.to ? formatNumber(usual.from) : `${formatNumber(usual.from)} to ${formatNumber(usual.to)}`, unit, under: `${usual.inside} of the ${usual.all} before the last flight` }] : []),
+      ...(aim ? [{ id: 'aim', label: 'Your aim', figure: `up to ${EVENING_AIM}`, unit, under: ten === null ? '' : `${ten <= EVENING_AIM ? 'in' : 'outside'} your aim: ${formatNumber(ten)} min, last ${counted}` }] : []),
+    ],
+    changed: changedOf(view, 'evening'),
   };
 }
 
-function topOf(view: Insights) {
-  const { median, bars } = view.evenings, first = view.flights >= 20 ? view.home.form.pushback.first10 : null, left = median.of - median.counted;
-  if (!isReady(view)) return { title: 'From Dispatch to off blocks', say: null, note: null };
-  // The unit stands in the heading: it is left out only where both are minutes.
-  const short = first !== null && Math.round(first) < 60 && Math.round(median.value!) < 60;
+function barsOf(view: Insights) {
+  const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;
+  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings that can be told.${missing && ` ${missing}.`}`, words.fact] }; }
+  const { title, ...chart } = dotsOf(bars.map(({ id, date, minutes, median: middle }) => { const row = logbook.find((r) => r.id === id); return { id, date, from: row?.from ?? null, to: row?.to ?? row?.landedAt ?? null, minutes, middle }; }), today);
   return {
-    title: `${blockText(median.value!)} from Dispatch to off blocks`, say: first === null ? null : `Your first ten evenings took about ${short ? Math.round(first) : blockText(first)}.`,
-    // The core takes the median of the evenings that the chart shows, not of all.
-    note: `Your median over your last ${bars.length} evenings.${left ? ` ${plural(left, 'flight')} without a value.` : ''}`,
+    title, chart, says: [
+      // The core takes the middle of the evenings that the chart shows, not of all.
+      `The middle of your last ${bars.length} evenings is ${blockText(median.value!)}.${left ? ` ${plural(left, 'flight')} without a value.` : ''}${first === null ? '' : ` Your first ten evenings took about ${blockText(first)}.`}`, words.fact,
+    ],
   };
+}
+
+/** The last evening leads, whatever was usual. */
+function topOf(view: Insights) {
+  const { last } = view.evenings, answer = answerIn(view, 'evening');
+  if (!last) return { quiet: null, title: 'From Dispatch to off blocks', say: null };
+  return { quiet: `Last evening, ${dayText(last.date, view.today)}`, title: `${lasted(last.minutes)} from Dispatch to off blocks`, say: answer && isAnswered(view, 'evening') ? answerSay(answer, view) : null };
 }
 
 function caughtOf({ evenings: { caught }, today }: Insights) {
@@ -85,8 +148,8 @@ export function eveningsOf(view: Insights) {
   if (!view.flights) return null;
   return {
     top: topOf(view),
-    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that.") } },
-    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5.') } },
+    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out.") } },
+    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5.') } },
     caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'A check that found a difference before off blocks, and each newer plan that was read.') } },
   };
 }

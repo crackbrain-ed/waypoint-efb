@@ -21,7 +21,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   const { default: Scene } = await source('/src/ui/gallery/scenes/insights-passport.tsx');
   const drawn = () => ['rhythm'].map((id) => document.querySelector(`[aria-labelledby="${id}"]`)!.parentElement!.outerHTML.split(/(?=<)/));
   for (const [name, view] of Object.entries(passportViews)) {
-    const { end } = await openLogbook({ told: load('vatsim-cruise'), insights: view(), history: historyAt() }, 'Insights'), page = drawn();
+    const { end } = await openLogbook({ told: load('vatsim-cruise'), insights: view(), history: historyAt() }, 'Evenings'), page = drawn();
     end();
     document.body.innerHTML = '';
     const root = createRoot(document.body.appendChild(document.createElement('div')));

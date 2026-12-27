@@ -2,26 +2,27 @@ import type { ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
 import { Sentence } from '../base/Sentence.tsx';
 import { Tag } from '../base/Tag.tsx';
-import { Bars, type BarColumn, type BarsProps } from '../data/Bars.tsx';
 import { EveningLine, type EveningLineProps } from '../data/EveningLine.tsx';
 import { How, nothing, type HowFacts, type HowWords } from './bookParts.tsx';
+import { DotsPart, StepsPart, type DotsData, type EveningWords, type StepsData } from './eveningParts.tsx';
+import { RhythmPart, type RhythmData } from './passportPart.tsx';
 
 /** The tab Evenings, from data that was worked out once. pages/logbook/eveningsScene.test.ts holds both to the page. */
-type Columns = Extract<BarsProps, { columns: readonly BarColumn[] }>;
 export interface EveningsDrawn {
   left: string | null;
   tab: {
-    top: { title: string; say: string | null; note: string | null };
-    last: { says: string[]; line: Pick<EveningLineProps, 'label' | 'pieces' | 'marks'> | null; how: HowFacts };
-    bars: { title: string; sub: string; chart: Pick<Columns, 'label' | 'columns' | 'marked' | 'ticks'> | null; how: HowFacts };
+    top: { quiet: string | null; title: string; say: string | null };
+    last: { says: string[]; steps: StepsData | null; line: Pick<EveningLineProps, 'label' | 'pieces' | 'marks'> & { said: string } | null; how: HowFacts };
+    bars: { title: string; says: string[]; chart: DotsData | null; how: HowFacts };
     caught: { sub: string; items: { title: string; detail: string; badge: string; when: string }[]; how: HowFacts };
   } | null;
+  rhythm?: RhythmData['rhythm'];
 }
-export interface EveningsData {
-  words: Record<'last' | 'caught' | 'none', string>; lineWords: Pick<EveningLineProps, 'head' | 'signs'>; barWords: Pick<Columns, 'head' | 'bar' | 'line' | 'none'>; measured: HowWords; first: string; start: string;
+export interface EveningsData extends EveningWords {
+  words: Record<'last' | 'caught' | 'none', string>; lineWords: Pick<EveningLineProps, 'head' | 'signs'>; measured: HowWords; first: string; start: string;
 }
 
-export function EveningsPart({ data: { words, lineWords, barWords, measured, first, start }, drawn: { left, tab } }: { data: EveningsData; drawn: EveningsDrawn }) {
+export function EveningsPart({ data: { words, lineWords, measured, first, start, ...shared }, drawn: { left, tab, rhythm } }: { data: EveningsData; drawn: EveningsDrawn }) {
   const unread = left && <p data-v="log.left">{left}</p>;
   if (!tab) return <>{unread}<div className="wl-page-logbook__group" data-v="log.empty"><Sentence>{first}</Sentence><Button press="log.start" onPress={nothing}>{start}</Button></div></>;
   const { top, last, bars, caught } = tab;
@@ -36,13 +37,18 @@ export function EveningsPart({ data: { words, lineWords, barWords, measured, fir
       {unread}
       <div className="wl-page-logbook">
         <section className="wl-page-logbook__all" aria-labelledby="evenings" data-v="ev.top">
+          {top.quiet && <p className="wl-page-logbook__quiet">{top.quiet}</p>}
           <h2 className="wl-page-insights-evenings__title" id="evenings">{top.title}</h2>
           {top.say && <p className="wl-page-insights-evenings__say">{top.say}</p>}
-          {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
         </section>
-        {section('evening', words.last, 'all', last.how, last.says, last.line && <div data-v="ev.last"><EveningLine {...lineWords} {...last.line} empty={words.none} /></div>)}
-        {section('evening-bars', bars.title, 'wide', bars.how, [bars.sub], bars.chart && <div data-v="ev.bars"><Bars {...barWords} {...bars.chart} /></div>)}
-        {section('caught', words.caught, 'narrow', caught.how, [caught.sub], (
+        {section('evening', words.last, 'all', last.how, last.says, (
+          <>
+            {last.steps && <StepsPart {...last.steps} words={shared} />}
+            {last.line && (({ said, ...line }) => <div data-v="ev.last"><p>{said}</p><EveningLine {...lineWords} {...line} empty={words.none} /></div>)(last.line)}
+          </>
+        ))}
+        {section('evening-bars', bars.title, 'all', bars.how, bars.says, bars.chart && <DotsPart {...bars.chart} words={shared} />)}
+        {section('caught', words.caught, 'wide', caught.how, [caught.sub], (
           <ul data-v="ev.caught">
             {caught.items.map((item, i) => (
               <li className="wl-page-insights-evenings__catch" key={i}>
@@ -53,6 +59,7 @@ export function EveningsPart({ data: { words, lineWords, barWords, measured, fir
             ))}
           </ul>
         ))}
+        {rhythm && <RhythmPart {...rhythm} />}
       </div>
     </>
   );
