@@ -35,6 +35,8 @@ test('E8.1c: a step has its middle beside it, the services say each of them, and
     "wayPoint's own steps | 6 min, the middle 6", 'Waiting for a tool | 5 min, the middle 7', 'Services at the stand | Boarding 18 min, fuel 9, catering 12. They overlap. | 31 min, the middle 19', 'Your own time | 8 min, the middle 8', 'Not told apart | 14 min, the middle 11',
     'The middle of your last 20 evenings before this one, over all aircraft. Services at the stand and not told apart: of the 11 evenings where the services were read.',
   ]);
+  const [waypoint, tool, services] = stepsOf(account, middles).rows;
+  assert.deepEqual([waypoint.mark, tool.bar, tool.mark, services.bar, services.mark], [6 / 31, 5 / 31, 7 / 31, 1, 19 / 31]);
   // The core says whether two ran at once, and why there is no step.
   const apart = served({ services: [[18], [null, 2, 1], [null]], overlap: false }), kept = full().evenings.last!, unread = evening([['tool', 9]], []);
   assert.equal(stepsOf(apart.account, []).rows[2].under, "Boarding 18 min, fuel can't tell (1 of 2 runs read to the end), catering can't tell.");
