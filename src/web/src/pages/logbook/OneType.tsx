@@ -1,5 +1,5 @@
 // One type, one press from Aircraft: its figures and its limit, its last landings, its airframes and its fuel.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { typeOf, words, type OneTypePage } from '../../stage/insights/aircraft.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -9,9 +9,11 @@ import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { TypePlane } from './TypePlane.tsx';
 import { Airframes, Fuel, Section } from './typeParts.tsx';
+import { useKept } from './useKept.ts';
+import { drawnWays, Ways } from './Ways.tsx';
 
 function Trend({ title, sub, chart, note, how, open }: OneTypePage['trend'] & Pick<TabProps, 'open'>) {
-  const [picked, pick] = useState<string | null>(null), points = chart?.points ?? [], [place, { shown }] = useShown(points), { label, ...line } = chart ?? { label: '' };
+  const [picked, pick] = useKept<string | null>('ac.landing', null), points = chart?.points ?? [], [place, { shown }] = useShown(points), { label, ...line } = chart ?? { label: '' };
   // The newest that was recorded is chosen first; the one that was chosen may have left the last 20.
   const first = [...shown].reverse().find((p) => p.value !== null || p.other), value = shown.some((p) => p.id === picked) ? picked! : first?.id ?? '';
   return (
@@ -35,11 +37,11 @@ export default function OneType({ view, code, onSub, open }: TabProps) {
           <div className="wl-page-insights__head">
             <h2 className="wl-page-insights-aircraft__title" id="one-type" tabIndex={-1} ref={title}>{type.title}</h2>
             <Measured {...type.how} />
-            <p className="wl-page-insights__sub">{type.sub}</p>
+            <p className="wl-page-insights__sub"><Ways text={type.sub} ways={type.ways} /></p>
           </div>
           <TypePlane type={type.type} />
           <div data-v="ac.type">
-            <ul className="wl-page-insights-aircraft__figures">{type.figures.map(({ id, note, sign, ...f }) => <li key={id}><Value wire={id === 'landing' ? 'ins.g' : 'ac.type.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-aircraft__line">{note}</p>}</li>)}</ul>
+            <ul className="wl-page-insights-aircraft__figures">{type.figures.map(({ id, note, sign, ways, ...f }) => <li key={id}><Value wire={id === 'landing' ? 'ins.g' : 'ac.type.figures'} {...f} {...drawnWays(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-aircraft__line">{note}</p>}</li>)}</ul>
             <p className="wl-page-insights-aircraft__limit">{type.limit}</p>
           </div>
         </div>

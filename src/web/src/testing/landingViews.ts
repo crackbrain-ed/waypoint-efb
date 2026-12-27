@@ -69,7 +69,9 @@ function groupsOf(view: Insights, value: (r: LogRow) => number | null, first: (r
 }
 const offOf = (r: LogRow) => (r.side === null ? null : Math.abs(r.side)), gOf = (r: LogRow) => r.g;
 const windy = (r: LogRow) => r.across! >= 10, calm = (r: LogRow) => r.across! < 5;
-const windCase = (view: Insights, difference: Pair['difference']) => caseOf(view, 'wind', windPage(view, groupsOf(view, gOf, windy, calm)), { centreline: groupsOf(view, offOf, windy, calm, difference) });
+/** Those of the wind can be named, those of the night can't (Insights/Together.cs). */
+const named = (p: Pair): Pair => ({ ...p, sets: { 'first.count': 'type=XTWN;wind=2', 'second.count': 'type=XTWN;wind=0' } });
+const windCase = (view: Insights, difference: Pair['difference']) => caseOf(view, 'wind', windPage(view, named(groupsOf(view, gOf, windy, calm))), { centreline: named(groupsOf(view, offOf, windy, calm, difference)) });
 function nightCase(view: Insights) {
   const page = nightPage(view), dark = new Set(page.landings.filter((l) => l.night).map((l) => l.id)), night = (r: LogRow) => dark.has(r.id), day = (r: LogRow) => !night(r);
   return caseOf(view, 'night', page, { touchdown: groupsOf(view, gOf, night, day, 'mayBeChance'), centreline: groupsOf(view, offOf, night, day, 'not'), difference: 'mayBeChance' });

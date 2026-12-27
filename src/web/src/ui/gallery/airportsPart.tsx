@@ -8,7 +8,7 @@ import { FigureTable, type FigureRow } from '../data/FigureTable.tsx';
 import { Globe, type GlobeProps } from '../data/Globe.tsx';
 import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
 import { Stamps, type Stamp } from '../data/Stamps.tsx';
-import { How, nothing, type HowFacts, type HowWords } from './bookParts.tsx';
+import { drawnNumbers, How, nothing, Numbers, withNumbers, type Way, type HowFacts, type HowWords } from './bookParts.tsx';
 
 /** The tab Airports and one airport, from data that was worked out once. pages/logbook/airportsScene.test.ts holds them to the page. */
 interface AirportRow { code: string; name: string | null; visits: string; flights: string | null; filed: string | null; landing: { by: 'g' | 'rate' | null; figure: string; under: string } | null; opens: string; said: string }
@@ -20,7 +20,7 @@ export interface AirportsWords {
 export interface AirportsData {
   /** Null without any flight. */
   tab: null | {
-    top: { title: string; say: string | null; note: string | null };
+    top: { title: string; say: string | null; ways?: Way[]; note: string | null };
     map: { title: string; globe: Omit<GlobeProps, 'value' | 'said' | 'asked' | 'onChoose'>; sub: string | null; note: string | null; how: HowFacts };
     first: string;
     airports: { rows: AirportRow[]; none: string | null; how: HowFacts };
@@ -32,8 +32,8 @@ export interface AirportsData {
 }
 export interface OneAirportData {
   one: {
-    code: string; title: string; name: string | null; visits: string; filed: string | null; how: HowFacts;
-    figures: { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string }[];
+    code: string; title: string; ways: Way[]; name: string | null; visits: string; filed: string | null; how: HowFacts;
+    figures: { id: string; label: string; figure?: string; ways?: Way[]; noteWays?: Way[]; unit?: string; sign?: string; note?: string }[];
     runway: { sub: string | null; chart: Omit<RunwayViewProps, 'pick'> | null; note: string | null; how: HowFacts } | null;
     landings: FigureRow[] | null;
     taxi: { sub: string | null; how: HowFacts; ways: { title: string; chart: BarsProps | null; none: string }[] | null };
@@ -58,7 +58,7 @@ export function AirportsPart({ tab, begin, words, few, tables, start, first, how
         <section className="wl-page-logbook__wide wl-page-insights__section" aria-labelledby="airports">
           <div data-v="ap.top">
             <div className="wl-page-insights__head"><h2 className="wl-page-insights-airports__title" id="airports">{top.title}</h2><How {...howList} said={how} /></div>
-            {top.say && <p className="wl-page-insights-airports__say">{top.say}</p>}
+            {top.say && <p className="wl-page-insights-airports__say"><Numbers text={top.say} ways={top.ways} /></p>}
             {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
           </div>
           {none && <p className="wl-page-logbook__quiet">{none}</p>}
@@ -88,7 +88,7 @@ export function AirportsPart({ tab, begin, words, few, tables, start, first, how
         {routes && (
           <Part id="routes">
             <Head id="routes" title={words.routes} told={routes.how} how={how} sub={routes.rows.length ? routes.sub : null} />
-            <div data-v="ap.routes" tabIndex={-1}>{routes.rows.length ? <FigureTable label={words.routes} {...tables.routes} rows={routes.rows.slice(0, few.routes)} /> : <p className="wl-page-logbook__quiet">{words.noRoute}</p>}</div>
+            <div data-v="ap.routes" tabIndex={-1}>{routes.rows.length ? <FigureTable label={words.routes} {...tables.routes} rows={withNumbers(routes.rows.slice(0, few.routes))} /> : <p className="wl-page-logbook__quiet">{words.noRoute}</p>}</div>
             {routes.rows.length > few.routes && <All press="ap.routes.all" text={words.all} />}
           </Part>
         )}
@@ -98,7 +98,7 @@ export function AirportsPart({ tab, begin, words, few, tables, start, first, how
   );
 }
 
-export function OneAirportPart({ one: { title, name, visits, filed, figures, runway, landings, taxi, how: told }, city, words, few, tables, how }: OneAirportData & AirportsWords) {
+export function OneAirportPart({ one: { title, ways, name, visits, filed, figures, runway, landings, taxi, how: told }, city, words, few, tables, how }: OneAirportData & AirportsWords) {
   const [picked, pick] = useState('');
   return (
     <div className="wl-page-logbook">
@@ -107,13 +107,13 @@ export function OneAirportPart({ one: { title, name, visits, filed, figures, run
         <div className="wl-page-insights-airports__place" data-v="ap.one">
           <svg className="wl-page-insights-airports__city" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><use href={`#${city}`} xlinkHref={`#${city}`} width="400" height="120" /></svg>
           {name && <p className="wl-page-insights__sub">{name}</p>}
-          <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1}>{title}</h2>
+          <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1}><Numbers text={title} ways={ways} /></h2>
           <p className="wl-page-insights-airports__say">{visits}</p>
           {filed && <p className="wl-page-insights__sub">{filed}</p>}
         </div>
         {figures.length > 0 && (
           <ul className="wl-page-insights-airports__values">
-            {figures.map(({ id, note, sign, ...f }) => <li data-wide={id === 'runways' || undefined} key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-airports__under">{note}</p>}</li>)}
+            {figures.map(({ id, note, sign, ways, noteWays, ...f }) => <li data-wide={id === 'runways' || undefined} key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} {...drawnNumbers(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-airports__under"><Numbers text={note} ways={noteWays} /></p>}</li>)}
           </ul>
         )}
       </Part>

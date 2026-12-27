@@ -118,6 +118,12 @@ A press that does one thing. Use one filled button for the next step, quiet or l
 
 States: filled, quiet, link, busy, disabled. Where: all pages.
 
+### Door
+
+A number that opens what is behind it. Use it for a count in a sentence, a table or a figure where the page can show exactly what it counts. A 0 and a number without a page of its own stay plain words. Not for a word; that is a Button.
+
+States: one number, several in a sentence, in a title. Where: Logbook.
+
 ### Tag
 
 A short word that changes how the text beside it is read. Use it for Your turn, plan, likely, or STD and QNH. Not for decoration or a count.
@@ -174,7 +180,7 @@ States: on, off, busy or disabled. Where: Flows, Settings.
 
 ### Choice
 
-Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox.
+Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox, or `LineOrBox`, which puts them in one line where it has room.
 
 States: chosen, not chosen, being saved, disabled, small. Where: Fly, Settings.
 

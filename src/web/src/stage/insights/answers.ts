@@ -2,7 +2,7 @@
 // whether there is an answer (Insights/Answers.cs); the words of each question are in a file of its own in answers/.
 import type { Question } from '../../book.ts';
 import { plural } from '../../insights.ts';
-import type { Answer, AnswerOf, Insights } from '../../state.ts';
+import type { Answer, AnswerOf, AnswerValues, Insights } from '../../state.ts';
 import { atc } from './answers/atc.ts';
 import { descent } from './answers/descent.ts';
 import { evening } from './answers/evening.ts';
@@ -15,9 +15,10 @@ import { runway } from './answers/runway.ts';
 import { stable } from './answers/stable.ts';
 import { told } from './answers/told.ts';
 import { wind } from './answers/wind.ts';
-import { flightsWaited, typeName, type QuestionWords } from './answers/words.ts';
+import { capital, flightsWaited, times, typeName, type QuestionWords } from './answers/words.ts';
 import { measuredBy } from './measured.ts';
 import { whyNot } from './slip.ts';
+import { wayTo, type Way } from './ways.ts';
 
 const asked: { [Id in Question]: QuestionWords<Id> } = { landing, runway, stable, descent, wind, night, plan, told, route, fuel, evening, atc };
 const wordsFor = (id: Question) => asked[id] as unknown as QuestionWords<Question>;
@@ -73,9 +74,29 @@ const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 
 
 /** A number and its unit stay on one line. */
 const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
+/** The numbers of the title that open their flights: each by the words its question has before it. */
+/** "once" and "twice" are the number itself. */
+const inWords = (n: number, first = false) => (n > 2 ? undefined : first ? capital(times(n)) : times(n));
+function titleWays(answer: Answer): Way[] {
+  const { sets, count, of } = answer;
+  if (answer.state !== 'answered') return [];
+  if (answer.id === 'landing') return [...(count === of ? [] : wayTo(sets, 'count', count, 'in the middle of ')), ...wayTo(sets, 'of', of, 'your last ')];
+  if (answer.id === 'stable') {
+    const { stable, notAt500, goneAround } = answer.values as AnswerValues['stable'], at = `${stable} of ${count} times. `;
+    return [...wayTo(sets, 'values.stable', stable), ...wayTo(sets, 'count', count, `${stable} of `), ...wayTo(sets, 'values.notAt500', notAt500, at, inWords(notAt500, true)), ...wayTo(sets, 'values.goneAround', goneAround, 'Gone around ', inWords(goneAround))];
+  }
+  if (answer.id === 'descent') {
+    const { within, late } = answer.values as AnswerValues['descent'], at = 'of the plan on ';
+    return [...wayTo(sets, 'values.within', within, at), ...wayTo(sets, 'count', count, `${at}${within} of `), ...wayTo(sets, 'values.late', late, 'late on ')];
+  }
+  if (answer.id === 'plan') { const { within } = answer.values as AnswerValues['plan']; return wayTo(sets, 'count', count, `of the plan on ${within} of `); }
+  if (answer.id === 'route') { const { departure, arrival, times } = answer.values as AnswerValues['route']; return wayTo(sets, 'values.times', times, `${departure} to ${arrival}, `); }
+  return [];
+}
+
 /** Its name, its answer and how it is measured. */
 export const pageOf = (id: Question, view: Insights) => ({
-  question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view)),
+  question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view)), ways: titleWays(answerIn(view, id)!),
   how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
 });
 export const questionOf = (id: Question): string => wordsFor(id).question;

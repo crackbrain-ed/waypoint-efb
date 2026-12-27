@@ -1,11 +1,13 @@
 // What the tab Aircraft and the page of one type both have: a section with how it is measured, the airframes, and the fuel.
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { FEW, tables, words, type AircraftTab } from '../../stage/insights/aircraft.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import type { HowMeasuredProps } from '../../ui/data/HowMeasured.tsx';
 import { Measured } from './Measured.tsx';
+import { useKept } from './useKept.ts';
+import { withWays } from './Ways.tsx';
 
 export function Section({ id, title, place, how, sub, at, children }: { id: string; title: string; place: 'all' | 'wide' | 'narrow'; how?: Pick<HowMeasuredProps, 'title' | 'measure'>; sub?: string | null; /** Measures its width. */ at?: (place: HTMLElement) => () => void; children: ReactNode }) {
   return (
@@ -21,10 +23,10 @@ export function Section({ id, title, place, how, sub, at, children }: { id: stri
 }
 
 export function Airframes({ rows, sub, how }: AircraftTab['airframes']) {
-  const [all, setAll] = useState(false), list = useRef<HTMLDivElement>(null);
+  const [all, setAll] = useKept('airframes', false), list = useRef<HTMLDivElement>(null);
   return (
     <Section id="airframes" title={words.airframes} place="all" how={how} sub={sub}>
-      <div data-v="ac.airframes" ref={list} tabIndex={-1}><FigureTable label={words.airframes} {...tables.airframes} rows={all ? rows : rows.slice(0, FEW)} /></div>
+      <div data-v="ac.airframes" ref={list} tabIndex={-1}><FigureTable label={words.airframes} {...tables.airframes} rows={withWays(all ? rows : rows.slice(0, FEW))} /></div>
       {!all && rows.length > FEW && <div><Button kind="quiet" press="ac.airframes.all" onPress={() => { list.current?.focus(); setAll(true); }}>{words.all}</Button></div>}
     </Section>
   );

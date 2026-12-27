@@ -10,6 +10,7 @@ import { measuredBy } from './measured.ts';
 import { besideSay, landedAt, landedOn, onRunway, pastOf, runwayWords } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
+import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 /** What the core's list has of an airport: its name on one line, its country and where it lies. Null: it is not in it, or the answer is not here yet. */
 export interface Info { name: string | null; country: string | null; lat: number | null; lon: number | null }
@@ -80,6 +81,7 @@ export function leadSay(view: Insights): string | null {
   const { airports, home } = view.airports, here = recorded(view).find((a) => a.code === home)?.visits, all = airports.reduce((n, a) => n + a.visits, 0);
   return home === null || here === undefined ? null : `Home is ${home}${here ? `, with ${here} of ${plural(all, 'landing')}` : ''}.`;
 }
+const leadWays = ({ airports: { airports, home } }: Insights): Way[] => { const here = airports.find((a) => a.code === home); return wayTo(here?.sets, 'visits', here?.visits, 'with '); };
 /** "XEXF is new." New is what was first landed at on the newest such day, within the last 30 days. */
 export function freshSay(view: Insights): string | null {
   const all = recorded(view), { home } = view.airports, newest = all.map((a) => a.firstVisit ?? '').sort().at(-1) || null;
@@ -109,7 +111,7 @@ export interface AirportRow {
   said: string;
 }
 /** What a table takes: its cells stand in the order of the columns. */
-export interface Cell { text: string; under?: string; quiet?: boolean; strong?: boolean }
+export interface Cell { text: string; ways?: Way[]; under?: string; quiet?: boolean; strong?: boolean }
 export interface Row { id: string; name: string; beside?: string; under?: string; cells: Cell[] }
 /** An airport of the globe. One without a position is listed and not drawn. */
 export interface Spotted { code: string; lat: number | null; lon: number | null; visits: number; name?: string; figure: string }
@@ -135,12 +137,12 @@ function airportRow(a: AirportStats, view: Insights, infoOf: InfoOf, placed: boo
   };
 }
 
-function routeRow({ a, b, flights, blockMinutes, againstPlan: plan, local }: RouteStats, infoOf: InfoOf): Row {
+function routeRow({ a, b, flights, blockMinutes, againstPlan: plan, local, sets }: RouteStats, infoOf: InfoOf): Row {
   const ends = local ? [a] : [a, b], names = ends.map((code) => infoOf(code)?.name ?? null);
   return {
     id: `${a} ${b}`, name: local ? `${a}, local` : `${a} to ${b}`, under: names.some(Boolean) ? names.map((name, i) => name ?? ends[i]).join(' to ') : undefined,
     cells: [
-      { text: `${flights}` }, blockMinutes.value === null ? { text: NONE, quiet: true } : { text: blockText(blockMinutes.value), strong: true, under: untold(blockMinutes) || undefined },
+      { text: `${flights}`, ...having(wayTo(sets, 'flights', flights)) }, blockMinutes.value === null ? { text: NONE, quiet: true } : { text: blockText(blockMinutes.value), strong: true, under: untold(blockMinutes) || undefined },
       plan.value === null ? { text: againstPlan(null), quiet: true } : { text: againstPlan(plan.value), under: untold(plan) || undefined },
     ],
   };
@@ -170,7 +172,7 @@ export function airportsOf(view: Insights, infoOf: InfoOf) {
   const drawnRoutes = routes.length - undrawn - routes.filter((r) => r.local).length, mapTitle = flown ? 'Where you have flown' : 'On the globe';
   return {
     top: {
-      title: flown ? list(plural(flown, 'airport'), routes.length > 0 && plural(routes.length, 'route')) : 'Where you have filed', say: leadSay(view) ?? (flown ? null : `${NO_VISIT} yet.`),
+      title: flown ? list(plural(flown, 'airport'), routes.length > 0 && plural(routes.length, 'route')) : 'Where you have filed', ...having(leadWays(view)), say: leadSay(view) ?? (flown ? null : `${NO_VISIT} yet.`),
       note: [freshSay(view), imported.length ? say(`${flown ? `${plural(imported.length, 'more airport')}` : plural(imported.length, 'airport')} only filed, imported from {network}.`) : null].filter(Boolean).join(' ') || null,
     },
     map: {
@@ -201,7 +203,7 @@ export function shownOf<T extends { code: string }>(rows: readonly T[], chosen: 
 
 // ---- One airport
 
-export interface AirportFigure { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string }
+export interface AirportFigure { id: string; label: string; figure?: string; ways?: Way[]; noteWays?: Way[]; unit?: string; sign?: string; note?: string }
 const minutes = (value: number) => `${Math.round(value)} min`;
 const timed = (value: number | null, way: 'in' | 'out') => (value === null ? `${way} not recorded` : `${minutes(value)} ${way}`);
 /** What the two medians leave out. */
@@ -211,8 +213,9 @@ const leftOut = ({ taxiIn, taxiOut }: AirportStats) => list(untold(taxiIn) && `i
 function runwaysOf({ visits, runways }: AirportStats, view: Insights): AirportFigure | null {
   if (!visits) return null;
   if (!runways) return view.waiting > 0 ? { id: 'runways', label: 'Runways', sign: NOT_WORKED_OUT } : null;
+  const ways = (ends: typeof runways.runways) => ends.flatMap((r, i) => wayTo(r.sets, 'landings', r.landings, i ? `on ${ends[i - 1].runway}, ` : ''));
   const all = runways.runways.map((r) => `${r.landings} on ${r.runway}`), left = runways.of - runways.counted;
-  return all.length ? { id: 'runways', label: 'Runways', figure: all.slice(0, 2).join(', '), note: list(...all.slice(2), left > 0 && `${left} not known`) || undefined } : null;
+  return all.length ? { id: 'runways', label: 'Runways', figure: all.slice(0, 2).join(', '), ways: ways(runways.runways.slice(0, 2)), noteWays: ways(runways.runways.slice(2)), note: list(...all.slice(2), left > 0 && `${left} not known`) || undefined } : null;
 }
 /** The most wind across at a landing here. Null: no landing has its wind. */
 function acrossOf({ across }: AirportStats, view: Insights): AirportFigure | null {
@@ -231,7 +234,7 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
   const held = landing?.by === 'g' ? list(landing.rate ? `${landing.rate}${untold(a.rate) && ` (${untold(a.rate)})`}` : 'landing rate not recorded', median, untold(a.g)) : list('G not recorded', median, untold(a.rate));
   return [
     { id: 'g', label: 'Median landing', ...(landing ? { figure: landing.figure, unit: list(landing.unit, landing.word), note: held } : { sign: none }) },
-    a.stable.judged ? { id: 'stable', label: 'Stable by 1,000 ft', figure: `${a.stable.stable} of ${a.stable.judged}`, note: list('approaches here', a.stable.cantTell > 0 && `${a.stable.cantTell} not judged`) } : { id: 'stable', label: 'Stable by 1,000 ft', sign: !a.visits || view.withoutValues ? none : shareText(a.stable) },
+    a.stable.judged ? { id: 'stable', label: 'Stable by 1,000 ft', figure: `${a.stable.stable} of ${a.stable.judged}`, ways: [...wayTo(a.sets, 'stable.stable', a.stable.stable), ...countedFor('stable at 1,000 ft', wayTo(a.sets, 'stable.judged', a.stable.judged, `${a.stable.stable} of `))], note: list('approaches here', a.stable.cantTell > 0 && `${a.stable.cantTell} not judged`) } : { id: 'stable', label: 'Stable by 1,000 ft', sign: !a.visits || view.withoutValues ? none : shareText(a.stable) },
     { id: 'taxi', label: 'Taxi in, median', ...(a.taxiIn.value === null ? { sign: none } : { figure: `${Math.round(a.taxiIn.value)}`, unit: 'min' }), note: list(timed(a.taxiOut.value, 'out'), leftOut(a)) },
     runwaysOf(a, view), acrossOf(a, view),
   ].filter((f): f is AirportFigure => f !== null);
@@ -285,6 +288,7 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
   const landed = a.log.map((v) => v.date), left = leftOut(a), rows = landingRows(a.code, view), last = landed.at(-1), TAXI = 'Taxi in is landing to on blocks. Taxi out is off blocks to take-off.';
   return {
     code: a.code, name: infoOf(a.code)?.name ?? null, title: a.visits ? `${a.code}, ${plural(a.visits, 'landing')}` : a.code,
+    ways: wayTo(a.sets, 'visits', a.visits, `${a.code}, `),
     visits: never ? NO_VISIT : !a.visits || !a.firstVisit ? `${plural(a.flights, 'flight')} from here, no landing yet.` : a.visits > 1 && last ? `First on ${dayText(a.firstVisit, view.today)}, last on ${dayText(last, view.today)}.` : `On ${dayText(a.firstVisit, view.today)}.`, filed: filed(a.imported),
     figures: figuresOf(a, view), runway: runwayOf(a, view), landings: rows.length ? rows : null,
     how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,

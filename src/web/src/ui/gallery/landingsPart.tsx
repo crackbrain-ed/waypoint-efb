@@ -6,7 +6,7 @@ import { FigureTable, type FigureTableProps } from '../data/FigureTable.tsx';
 import { PointField, type PointFieldProps } from '../data/PointField.tsx';
 import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
 import { TrendLine, type TrendLineProps } from '../data/TrendLine.tsx';
-import { nothing } from './bookParts.tsx';
+import { nothing, withNumbers } from './bookParts.tsx';
 
 /** What stands on the four pages of a landing, from data that was worked out once. pages/logbook/landingsScene.test.ts holds them to the page. */
 type Trend = Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick' | 'onOpen' | 'open'> & { label: string };
@@ -49,7 +49,7 @@ export function LandingsPart({ figures, changed, says, title, sub, chart, empty,
       {groups && (
         <section className="wl-page-insights__section" aria-labelledby="groups">
           <h2 className="wl-page-logbook__title" id="groups">{groups.title}</h2>
-          <div data-v="ins.landing.groups"><FigureTable label={groups.title} {...groups.table} /></div>
+          <div data-v="ins.landing.groups"><FigureTable label={groups.title} {...groups.table} rows={withNumbers(groups.table.rows)} /></div>
           <p className="wl-page-insights__sub">{groups.note}</p>
         </section>
       )}

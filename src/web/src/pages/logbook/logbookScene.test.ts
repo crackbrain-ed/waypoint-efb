@@ -7,6 +7,7 @@ import type { Snapshot } from '../../state.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openLogbook } from '../../testing/logbook.ts';
 import { drawnLast20 } from '../../testing/last20Scene.ts';
+import { choiceWords, drawnPickers } from '../../testing/setScene.ts';
 import { airports, atFoot, logbookViews, type LogbookView } from '../../testing/logbookViews.ts';
 
 after(close);
@@ -32,7 +33,7 @@ function drawnOf({ told: now, insights: view, history, asks }: LogbookView) {
   return {
     working: log.waitingSay(view, log.isRecording(now)) ?? undefined,
     landings: drawnLast20(view), first: none && !imported ? log.words.first : undefined, start,
-    flights: none ? undefined : { count: log.countSay(view), copy: log.list.copy, left: log.leftOut(view), rows: log.flightRows(view, nameOf, log.FIRST), columns: log.list.columns, more: view.logbook.length > log.FIRST ? log.list.more : undefined, how: log.howFlights(view) },
+    flights: none ? undefined : { count: log.countSay(view), copy: log.list.copy, left: log.leftOut(view), rows: log.flightRows(view, nameOf, log.FIRST), columns: log.list.columns, more: view.logbook.length > log.FIRST ? log.list.more : undefined, pickers: drawnPickers({}, view), how: log.howFlights(view) },
     imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf) } : undefined,
     broughtIn: told && imported ? { ...told, step: undefined, ask: hist.removal.ask } : undefined, offer: imported ? undefined : hist.offerOf(history), previewed: !imported && history.state !== 'idle',
     dialog: asks && imported ? { title: hist.removal.title, body: hist.removal.body(imported), keep: hist.removal.keep, remove: hist.removal.ask } : undefined,
@@ -42,7 +43,7 @@ function drawnOf({ told: now, insights: view, history, asks }: LogbookView) {
 test('the scene has the data of the page, and draws what the page draws', async () => {
   Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
   const file = new URL('../../../../../design-system/line/scenes/logbook.json', import.meta.url);
-  const now = JSON.parse(JSON.stringify({ frame: frameOf(logbookViews.flights().told), measured, foot: atFoot, drawn: Object.fromEntries(Object.entries(logbookViews).map(([name, view]) => [name, drawnOf(view())])) }));
+  const now = JSON.parse(JSON.stringify({ frame: frameOf(logbookViews.flights().told), measured, choices: choiceWords(), foot: atFoot, drawn: Object.fromEntries(Object.entries(logbookViews).map(([name, view]) => [name, drawnOf(view())])) }));
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/logbook.tsx');

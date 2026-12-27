@@ -22,6 +22,11 @@
   .wl-value__caution { display: inline-block; margin-right: var(--wl-space-1); vertical-align: bottom; }
   /* The sign has air of its own at both sides. */
   .wl-value__opens { align-self: center; margin: 0 calc(var(--wl-space-1) * -1); }
+  /* A label that is a press by itself: the room of a finger lies over it, away from the figure. */
+  .wl-value__label--press { position: relative; }
+  .wl-value__label--press::after { content: ""; position: absolute; bottom: 0; left: calc(var(--wl-space-2) * -1); right: calc(var(--wl-space-2) * -1); height: var(--wl-size-hit); border-radius: var(--wl-radius-m); }
+  .wl-value__label--press:hover { color: var(--wl-color-accent); }
+  .wl-value__drawn { min-width: 0; }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* What it was stands under it for a moment, in the air between the rows, or in the place of its second line: nothing moves. */
   .wl-value__was { position: absolute; left: 0; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); }

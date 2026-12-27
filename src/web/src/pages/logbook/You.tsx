@@ -20,6 +20,7 @@ import { Muted } from './Muted.tsx';
 import { isMade, type TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
 import { useNames } from './useNames.ts';
+import { drawnWays, ShowWays, Ways } from './Ways.tsx';
 
 const counted = (label: string) => (shown: number) => label.replace('#', `${shown}`);
 
@@ -29,9 +30,9 @@ function Figures({ figures, down }: { figures: Told['figures'] } & Pick<TabProps
   return (
     <>
       <ul className="wl-page-insights-you__figures">
-        {figures.map(({ id, note, how: _, imported, sign, asks, ...f }) => (
+        {figures.map(({ id, note, how: _, imported, sign, asks, ways, ...f }) => (
           <li className="wl-page-insights-you__figure" key={id} data-v={imported && 'ins.imported'}>
-            <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: open === id, onPress: (from) => { opener.current = from; setOpen(id); } }} />
+            <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} {...f} {...drawnWays(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: open === id, onPress: (from) => { opener.current = from; setOpen(id); } }} />
             {note && <p className="wl-page-insights-you__note">{note}</p>}
             {asks && isMade({ tab: 'home', q: asks.id }) && <Button kind="link" start press="you.answer" onPress={() => down({ tab: 'home', q: asks.id })}>{asks.text}</Button>}
           </li>
@@ -58,7 +59,7 @@ const Notes = ({ notes }: { notes: readonly string[] }) => <div>{notes.map((n) =
 const Empty = ({ children }: { children: string }) => <p className="wl-page-insights__empty">{children}</p>;
 
 function Landings({ sub, chart, empty, notes, how, open }: NonNullable<NonNullable<Told['flown']>['landings']> & { open: TabProps['open'] }) {
-  const [picked, pick] = useState<string | null>(null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
+  const [picked, pick] = useKept<string | null>('you.landing', null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
   return (
     <Section id="landings" title={words.landings} how={how} sub={sub}>
       <div data-v="you.rates">{chart ? <TrendLine form="dots" {...line as typeof chart} label={counted(label)} value={line.points.some((p) => p.id === picked) ? picked! : first} press="you.landing" onPick={pick} onOpen={open} /> : <Empty>{empty}</Empty>}</div>
@@ -68,7 +69,7 @@ function Landings({ sub, chart, empty, notes, how, open }: NonNullable<NonNullab
 }
 
 function Scores({ sub, chart, empty, how, open }: NonNullable<Told['flown']>['scores'] & { open: TabProps['open'] }) {
-  const [picked, pick] = useState<string | null>(null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
+  const [picked, pick] = useKept<string | null>('you.score', null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
   return (
     <Section id="scores" title={words.scores} how={how} sub={sub}>
       <div data-v="you.scores">{chart ? <TrendLine form="scores" {...line as typeof chart} label={counted(label)} value={line.points.some((p) => p.id === picked) ? picked! : first} press="you.score" onPick={pick} onOpen={open} /> : <Empty>{empty}</Empty>}</div>
@@ -88,7 +89,7 @@ function Story({ months, few, years, notes, down }: Told['story'] & Pick<TabProp
         {years.length > 0 && <div className="wl-page-insights-you__years">{years.map(({ key, text }) => <Button kind="link" start press="you.year" onPress={() => down({ tab: 'you', page: 'year', key })} key={key}>{text}<Icon name="chevron-right" size={18} /></Button>)}</div>}
       </div>
       <ul className="wl-page-insights-you__lines" data-v="you.story">
-        {months.slice(0, few && !all ? few : undefined).map((m, i) => <li className="wl-page-insights-you__line" key={m.id} {...(i === few && { tabIndex: -1, ref: first })}><h3 className="wl-page-insights-you__month">{m.name}</h3><div><p><b>{m.lead}</b></p><p>{m.say}</p></div></li>)}
+        {months.slice(0, few && !all ? few : undefined).map((m, i) => <li className="wl-page-insights-you__line" key={m.id} {...(i === few && { tabIndex: -1, ref: first })}><h3 className="wl-page-insights-you__month">{m.name}</h3><div><p><b><Ways text={m.lead} ways={m.ways} /></b></p><p>{m.say}</p></div></li>)}
       </ul>
       {few && !all && <div><Button kind="quiet" press="you.months" onPress={() => { asked.current = true; setAll(true); }}>{year.allMonths}</Button></div>}
       {notes.length > 0 && <Notes notes={notes} />}
@@ -98,7 +99,7 @@ function Story({ months, few, years, notes, down }: Told['story'] & Pick<TabProp
 
 /** The newest, or once asked for all of them, and then the next round number of hours. */
 function Milestones({ sub, rows, next, few, how }: NonNullable<Told['flown']>['milestones']) {
-  const [all, setAll] = useState(false), list = useRef<HTMLUListElement>(null), shown = few && !all ? rows.slice(0, few.count) : rows;
+  const [all, setAll] = useKept('you.firsts', false), list = useRef<HTMLUListElement>(null), shown = few && !all ? rows.slice(0, few.count) : rows;
   return (
     <Section id="milestones" title={words.milestones} how={how} sub={sub}>
       <ul data-v="you.milestones" tabIndex={-1} ref={list}>
@@ -111,9 +112,11 @@ function Milestones({ sub, rows, next, few, how }: NonNullable<Told['flown']>['m
 }
 
 export default function You({ view, start, open, down, lost, actions, change }: TabProps) {
+  const [day, setDay] = useKept<string | null>('you.day', null), [hour, setHour] = useKept<string | null>('you.hour', null), [weekday, setWeekday] = useKept<string | null>('you.weekday', null);
   const { top, story, marks, figures, calendar, hours, flown } = youOf(view, useNames()), left = leftOut(view), { label, ...days } = calendar.chart;
   const unread = left && <p data-v="log.left">{left}</p>, begin = !flown && <div data-v="log.empty"><Button press="log.start" onPress={start}>{log.none}</Button></div>;
   if (!flown && !view.imported) return <>{unread}<div className="wl-page-logbook__group"><Sentence>{log.first}</Sentence>{begin}</div></>;
+  const by = (value: string, press: string, onPick: (id: string) => void) => ({ value, press, onPick, way: (id: string) => <ShowWays ways={hours.shown[id]} /> });
   const openFlight = (flight: string) => { const to = { tab: 'logbook' as const, flight }; if (isMade(to)) down(to); else open(flight); };
   return (
     <>
@@ -139,9 +142,9 @@ export default function You({ view, start, open, down, lost, actions, change }: 
             <ul className="wl-page-insights-you__lines" data-v="you.marks"><Facts facts={marks} wires={{ next: 'ins.next' }} onOpen={openFlight} /></ul>
           </section>
         )}
-        <Section id="calendar" title={words.calendar} how={calendar.how} sub={calendar.sub}><div data-v="you.calendar"><DayGrid {...days} label={counted(label)} press="you.day" /></div></Section>
+        <Section id="calendar" title={words.calendar} how={calendar.how} sub={calendar.sub}><div data-v="you.calendar"><DayGrid {...days} label={counted(label)} press="you.day" value={day} onPick={setDay} way={(id) => <ShowWays ways={calendar.shown[id]} />} /></div></Section>
         <Section id="hours" title={words.hours} how={hours.how} sub={hours.sub}>
-          <div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div>
+          <div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} pick={by(hour ?? hours.first.hour, 'you.hour', setHour)} /><Bars {...hours.byDay} pick={by(weekday ?? hours.first.day, 'you.weekday', setWeekday)} /></div>}</div>
           <Notes notes={[hours.note]} />
         </Section>
         {flown && <Scores {...flown.scores} open={open} />}

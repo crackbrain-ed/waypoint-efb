@@ -4,7 +4,9 @@ import { Button } from '../base/Button.tsx';
 import { Icon } from '../base/Icon.tsx';
 import { WorkingRing } from '../base/WorkingRing.tsx';
 import { usePhone } from '../lib/phone.ts';
+import { useWidth } from '../lib/width.ts';
 import { Popover } from '../overlay/Popover.tsx';
+import { ChoiceLine } from './Choice.tsx';
 import { RowName } from './rowName.ts';
 
 /** The sign of a service, before its name: one of the page's signs, or an app's own. */
@@ -51,6 +53,8 @@ export interface SelectBoxProps extends Sign {
   first?: { label: string; ways: readonly { id: string; text: string; /** What a screen reader says in place of it. */ name?: string; on: boolean; press: string }[]; onPress: (id: string) => void };
   /** What is typed may be taken as it is. `check` gives the reason why not. Needs `search`. */
   free?: { check: (text: string) => string | null; onTake: (text: string) => void };
+  /** It narrows what the page shows: a choice has a strong edge, and without one its value stands plain. */
+  chosen?: boolean;
   /** It is the one thing missing. */
   need?: boolean;
   /** In place of the rows. */
@@ -229,13 +233,13 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
 
 /** A box that shows the choice, and opens the full list. In a Row it has the row's name. */
 export function SelectBox(props: SelectBoxProps) {
-  const { label, value, placeholder, need = false, disabled = false, press, wire, words } = props, reads = props.loading && !value;
+  const { label, value, placeholder, need = false, disabled = false, chosen, press, wire, words } = props, reads = props.loading && !value;
   const box = useRef<HTMLButtonElement>(null), [open, setOpen] = useState(false), row = useContext(RowName), id = useId(), sign = reads ? <WorkingRing icon="search" work /> : drawn(props);
   const up = open && !disabled;
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   return (
     <>
-      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined}
+      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined} data-chosen={chosen}
         disabled={disabled} aria-haspopup="listbox" aria-expanded={up} aria-labelledby={row ? `${row.label} ${id}` : undefined} aria-describedby={row?.notes}
         onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
         {sign}
@@ -251,5 +255,20 @@ export function SelectBox(props: SelectBoxProps) {
       </button>
       {up && <List {...props} box={box} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** The px a letter and the air around an option take in a line, a little more than they need. */
+const LETTER = 8.15, OPTION_AIR = 17;
+/** All options beside each other where one line has room for them, else a box with its list. */
+export function LineOrBox(props: SelectBoxProps & { onPick: (id: string) => void }) {
+  const { options, label, value, press, onPick } = props, [place, width] = useWidth<HTMLDivElement>();
+  const room = options.reduce((sum, { text }) => sum + text.length * LETTER + OPTION_AIR, 0);
+  return (
+    <div ref={place}>
+      {width !== null && width >= room
+        ? <><div className="wl-choice__label" aria-hidden="true">{label}</div><ChoiceLine options={options.map(({ id, text }) => ({ id, text }))} value={value?.id ?? null} label={label} press={press} onPick={onPick} /></>
+        : <div className="wl-select-box__alone"><SelectBox {...props} /></div>}
+    </div>
   );
 }

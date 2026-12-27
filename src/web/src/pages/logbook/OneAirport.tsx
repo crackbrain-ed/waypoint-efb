@@ -1,6 +1,6 @@
 // One airport, one press from Airports: its city, how often the pilot landed there, how those landings went, where on the runway, each of them,
 // and the taxi times.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { airportOf, FEW, tables, words, type AirportPage } from '../../stage/insights/airports.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -14,6 +14,7 @@ import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept, useReading } from './useKept.ts';
 import { useInfo } from './useNames.ts';
+import { drawnWays, Ways } from './Ways.tsx';
 
 type Open = { open: (flight: string) => void };
 function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway']> & Open) {
@@ -60,13 +61,13 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
         <div className="wl-page-insights-airports__place" data-v="ap.one">
           <svg className="wl-page-insights-airports__city" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><use href={city} xlinkHref={city} width="400" height="120" /></svg>
           {airport.name && <p className="wl-page-insights__sub">{airport.name}</p>}
-          <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1} ref={title}>{airport.title}</h2>
+          <h2 className="wl-page-insights-airports__title" id="one-airport" tabIndex={-1} ref={title}><Ways text={airport.title} ways={airport.ways} /></h2>
           <p className="wl-page-insights-airports__say">{airport.visits}</p>
           {airport.filed && <p className="wl-page-insights__sub">{airport.filed}</p>}
         </div>
         {figures.length > 0 && (
           <ul className="wl-page-insights-airports__values">
-            {figures.map(({ id, note, sign, ...f }) => <li data-wide={id === 'runways' || undefined} key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <Note>{note}</Note>}</li>)}
+            {figures.map(({ id, note, sign, ways, noteWays, ...f }) => <li data-wide={id === 'runways' || undefined} key={id}><Value wire={id === 'g' ? 'ins.g' : 'ap.one.figures'} {...f} {...drawnWays(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <Note><Ways text={note} ways={noteWays} /></Note>}</li>)}
           </ul>
         )}
       </section>
@@ -89,4 +90,4 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
     </div>
   );
 }
-const Note = ({ children }: { children: string }) => <p className="wl-page-insights-airports__under">{children}</p>;
+const Note = ({ children }: { children: ReactNode }) => <p className="wl-page-insights-airports__under">{children}</p>;

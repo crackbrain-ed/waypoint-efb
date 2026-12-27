@@ -14,6 +14,7 @@ import { Measured } from './Measured.tsx';
 import { placeOf, type Place } from './airportPlace.ts';
 import type { TabProps } from './tab.ts';
 import { useInfo } from './useNames.ts';
+import { Ways, withWays } from './Ways.tsx';
 
 type Open = (code: string) => void;
 /** The button goes with its press: the focus stays with the list. */
@@ -80,7 +81,7 @@ function Routes({ rows, sub, how, place }: NonNullable<AirportsTab['routes']> & 
         {rows.length > 0 && <p className="wl-page-insights__sub">{sub}</p>}
       </div>
       <div data-v="ap.routes" ref={list} tabIndex={-1}>
-        {rows.length ? <FigureTable label={words.routes} {...tables.routes} rows={all ? rows : rows.slice(0, FEW.routes)} /> : <p className="wl-page-logbook__quiet">{words.noRoute}</p>}
+        {rows.length ? <FigureTable label={words.routes} {...tables.routes} rows={withWays(all ? rows : rows.slice(0, FEW.routes))} /> : <p className="wl-page-logbook__quiet">{words.noRoute}</p>}
       </div>
       {!all && rows.length > FEW.routes && <All press="ap.routes.all" list={list} onAll={() => { place.routes = true; setAll(true); }} />}
     </section>
@@ -103,7 +104,7 @@ export default function Airports({ view, start, onSub, still }: TabProps) {
         <section className="wl-page-logbook__wide wl-page-insights__section" aria-labelledby="airports">
           <div data-v="ap.top">
             <div className="wl-page-insights__head"><h2 className="wl-page-insights-airports__title" id="airports">{top.title}</h2><Measured {...airports.how} /></div>
-            {top.say && <p className="wl-page-insights-airports__say">{top.say}</p>}
+            {top.say && <p className="wl-page-insights-airports__say"><Ways text={top.say} ways={top.ways} /></p>}
             {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
           </div>
           <List airports={airports} place={place} chosen={there?.code ?? ''} onChoose={show} onOpen={open} />

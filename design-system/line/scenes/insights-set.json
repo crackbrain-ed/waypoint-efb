@@ -1,0 +1,4836 @@
+{
+ "words": {
+  "back": "Flights",
+  "all": "Show all flights",
+  "unread": "These flights can't be read now.",
+  "again": "Try again",
+  "show": "Show",
+  "open": "Open this flight",
+  "copy": "Copy as CSV"
+ },
+ "columns": {
+  "flight": "Flight",
+  "stood": "What stood out",
+  "block": "Block",
+  "landing": "Touchdown",
+  "score": "Landing score"
+ },
+ "choices": {
+  "choose": "Choose flights",
+  "any": "Any",
+  "find": "Airport",
+  "searchFrom": 12,
+  "list": {
+   "close": "Close",
+   "reading": "",
+   "none": "Nothing matches.",
+   "most": "More with another letter."
+  }
+ },
+ "drawn": {
+  "late": {
+   "title": "60 flights",
+   "lead": "XTWN, started down more than 2 min late.",
+   "loose": [],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": {
+      "id": "=late",
+      "text": "More than 2 min late"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "facts": [
+     {
+      "id": "touchdown",
+      "label": "Touchdown",
+      "figure": "1.27",
+      "unit": "G",
+      "under": "the others 1.30 G"
+     },
+     {
+      "id": "stable",
+      "label": "Stable at 1,000 ft",
+      "figure": "28 of 60",
+      "under": "the others 97 of 119"
+     },
+     {
+      "id": "descent",
+      "label": "Start of descent",
+      "figure": "5 min late",
+      "under": "the others 1 min early"
+     }
+    ],
+    "notes": [
+     "Middle values. The others are your other flights on the XTWN. It says what goes together, not why."
+    ]
+   },
+   "left": [],
+   "points": {
+    "measure": {
+     "id": "touchdown",
+     "text": "Touchdown"
+    },
+    "options": [
+     {
+      "id": "touchdown",
+      "text": "Touchdown"
+     },
+     {
+      "id": "descent",
+      "text": "Start of descent"
+     },
+     {
+      "id": "speed",
+      "text": "Speed at 1,000 ft"
+     },
+     {
+      "id": "point",
+      "text": "Past the threshold"
+     },
+     {
+      "id": "centreline",
+      "text": "Off the centreline"
+     },
+     {
+      "id": "airTime",
+      "text": "Air time without wind"
+     },
+     {
+      "id": "pushback",
+      "text": "Dispatch to off blocks"
+     }
+    ],
+    "drawn": {
+     "chart": {
+      "form": "dots",
+      "points": [
+       {
+        "id": "l2",
+        "value": 1.31,
+        "inBand": true,
+        "name": "31 Jul 2024, XEXB to XEXA",
+        "figure": "1.31 G",
+        "said": "31 Jul 2024, XEXB to XEXA: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l5",
+        "value": 1.29,
+        "inBand": true,
+        "name": "9 Aug 2024, XEXA to XEXB",
+        "figure": "1.29 G",
+        "said": "9 Aug 2024, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l8",
+        "value": 1.19,
+        "inBand": true,
+        "name": "18 Aug 2024, XEXB to XEXA",
+        "figure": "1.19 G",
+        "said": "18 Aug 2024, XEXB to XEXA: 1.19 G.",
+        "strong": "1.19 G"
+       },
+       {
+        "id": "l11",
+        "value": 1.21,
+        "inBand": true,
+        "name": "27 Aug 2024, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "27 Aug 2024, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l14",
+        "value": 1.39,
+        "inBand": true,
+        "name": "5 Sep 2024, XEXB to XEXA",
+        "figure": "1.39 G",
+        "said": "5 Sep 2024, XEXB to XEXA: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l17",
+        "value": 1.26,
+        "inBand": true,
+        "name": "14 Sep 2024, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "14 Sep 2024, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l20",
+        "value": 1.39,
+        "inBand": true,
+        "name": "23 Sep 2024, XEXB to XEXA",
+        "figure": "1.39 G",
+        "said": "23 Sep 2024, XEXB to XEXA: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l23",
+        "value": 1.3,
+        "inBand": true,
+        "name": "2 Oct 2024, XEXA to XEXB",
+        "figure": "1.30 G",
+        "said": "2 Oct 2024, XEXA to XEXB: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l26",
+        "value": 1.22,
+        "inBand": true,
+        "name": "11 Oct 2024, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "11 Oct 2024, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l29",
+        "value": 1.25,
+        "inBand": true,
+        "name": "20 Oct 2024, XEXA to XEXB",
+        "figure": "1.25 G",
+        "said": "20 Oct 2024, XEXA to XEXB: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l32",
+        "value": 1.31,
+        "inBand": true,
+        "name": "29 Oct 2024, XEXB to XEXA",
+        "figure": "1.31 G",
+        "said": "29 Oct 2024, XEXB to XEXA: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l35",
+        "value": 1.33,
+        "inBand": true,
+        "name": "7 Nov 2024, XEXA to XEXB",
+        "figure": "1.33 G",
+        "said": "7 Nov 2024, XEXA to XEXB: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l38",
+        "value": 1.25,
+        "inBand": true,
+        "name": "16 Nov 2024, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "16 Nov 2024, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l41",
+        "value": 1.31,
+        "inBand": true,
+        "name": "25 Nov 2024, XEXA to XEXB",
+        "figure": "1.31 G",
+        "said": "25 Nov 2024, XEXA to XEXB: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l44",
+        "value": 1.4,
+        "inBand": true,
+        "name": "4 Dec 2024, XEXB to XEXA",
+        "figure": "1.40 G",
+        "said": "4 Dec 2024, XEXB to XEXA: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l47",
+        "value": 1.26,
+        "inBand": true,
+        "name": "13 Dec 2024, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "13 Dec 2024, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l50",
+        "value": 1.35,
+        "inBand": true,
+        "name": "22 Dec 2024, XEXB to XEXA",
+        "figure": "1.35 G",
+        "said": "22 Dec 2024, XEXB to XEXA: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l53",
+        "value": 1.38,
+        "inBand": true,
+        "name": "31 Dec 2024, XEXA to XEXB",
+        "figure": "1.38 G",
+        "said": "31 Dec 2024, XEXA to XEXB: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "l56",
+        "value": 1.35,
+        "inBand": true,
+        "name": "9 Jan 2025, XEXB to XEXA",
+        "figure": "1.35 G",
+        "said": "9 Jan 2025, XEXB to XEXA: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l59",
+        "value": 1.27,
+        "inBand": true,
+        "name": "18 Jan 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "18 Jan 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l62",
+        "value": 1.53,
+        "inBand": true,
+        "name": "27 Jan 2025, XEXB to XEXA",
+        "figure": "1.53 G",
+        "said": "27 Jan 2025, XEXB to XEXA: 1.53 G.",
+        "strong": "1.53 G"
+       },
+       {
+        "id": "l65",
+        "value": 1.29,
+        "inBand": true,
+        "name": "5 Feb 2025, XEXA to XEXB",
+        "figure": "1.29 G",
+        "said": "5 Feb 2025, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l68",
+        "value": 1.3,
+        "inBand": true,
+        "name": "14 Feb 2025, XEXB to XEXA",
+        "figure": "1.30 G",
+        "said": "14 Feb 2025, XEXB to XEXA: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l71",
+        "value": 1.25,
+        "inBand": true,
+        "name": "23 Feb 2025, XEXA to XEXB",
+        "figure": "1.25 G",
+        "said": "23 Feb 2025, XEXA to XEXB: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l74",
+        "value": 1.25,
+        "inBand": true,
+        "name": "4 Mar 2025, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "4 Mar 2025, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l77",
+        "value": 1.26,
+        "inBand": true,
+        "name": "13 Mar 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "13 Mar 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l80",
+        "value": 1.29,
+        "inBand": true,
+        "name": "22 Mar 2025, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "22 Mar 2025, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l83",
+        "value": 1.34,
+        "inBand": true,
+        "name": "31 Mar 2025, XEXA to XEXB",
+        "figure": "1.34 G",
+        "said": "31 Mar 2025, XEXA to XEXB: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l86",
+        "value": 1.32,
+        "inBand": true,
+        "name": "9 Apr 2025, XEXB to XEXA",
+        "figure": "1.32 G",
+        "said": "9 Apr 2025, XEXB to XEXA: 1.32 G.",
+        "strong": "1.32 G"
+       },
+       {
+        "id": "l89",
+        "value": 1.35,
+        "inBand": true,
+        "name": "18 Apr 2025, XEXA to XEXB",
+        "figure": "1.35 G",
+        "said": "18 Apr 2025, XEXA to XEXB: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l92",
+        "value": 1.2,
+        "inBand": true,
+        "name": "27 Apr 2025, XEXB to XEXA",
+        "figure": "1.20 G",
+        "said": "27 Apr 2025, XEXB to XEXA: 1.20 G.",
+        "strong": "1.20 G"
+       },
+       {
+        "id": "l95",
+        "value": 1.21,
+        "inBand": true,
+        "name": "6 May 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "6 May 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l98",
+        "value": 1.27,
+        "inBand": true,
+        "name": "15 May 2025, XEXB to XEXA",
+        "figure": "1.27 G",
+        "said": "15 May 2025, XEXB to XEXA: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l101",
+        "value": 1.23,
+        "inBand": true,
+        "name": "24 May 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "24 May 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l104",
+        "value": 1.21,
+        "inBand": true,
+        "name": "2 Jun 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "2 Jun 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l107",
+        "value": 1.23,
+        "inBand": true,
+        "name": "11 Jun 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "11 Jun 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l110",
+        "value": 1.21,
+        "inBand": true,
+        "name": "20 Jun 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "20 Jun 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l113",
+        "value": 1.22,
+        "inBand": true,
+        "name": "29 Jun 2025, XEXA to XEXB",
+        "figure": "1.22 G",
+        "said": "29 Jun 2025, XEXA to XEXB: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l116",
+        "value": 1.33,
+        "inBand": true,
+        "name": "8 Jul 2025, XEXB to XEXA",
+        "figure": "1.33 G",
+        "said": "8 Jul 2025, XEXB to XEXA: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l119",
+        "value": 1.33,
+        "inBand": true,
+        "name": "17 Jul 2025, XEXA to XEXB",
+        "figure": "1.33 G",
+        "said": "17 Jul 2025, XEXA to XEXB: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l122",
+        "value": 1.33,
+        "inBand": true,
+        "name": "26 Jul 2025, XEXB to XEXA",
+        "figure": "1.33 G",
+        "said": "26 Jul 2025, XEXB to XEXA: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l125",
+        "value": 1.22,
+        "inBand": true,
+        "name": "4 Aug 2025, XEXA to XEXB",
+        "figure": "1.22 G",
+        "said": "4 Aug 2025, XEXA to XEXB: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l128",
+        "value": 1.23,
+        "inBand": true,
+        "name": "13 Aug 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "13 Aug 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l131",
+        "value": 1.28,
+        "inBand": true,
+        "name": "22 Aug 2025, XEXA to XEXB",
+        "figure": "1.28 G",
+        "said": "22 Aug 2025, XEXA to XEXB: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l134",
+        "value": 1.24,
+        "inBand": true,
+        "name": "31 Aug 2025, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "31 Aug 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l137",
+        "value": 1.26,
+        "inBand": true,
+        "name": "9 Sep 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "9 Sep 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l140",
+        "value": 1.23,
+        "inBand": true,
+        "name": "18 Sep 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "18 Sep 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l143",
+        "value": 1.24,
+        "inBand": true,
+        "name": "27 Sep 2025, XEXA to XEXB",
+        "figure": "1.24 G",
+        "said": "27 Sep 2025, XEXA to XEXB: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l146",
+        "value": 1.31,
+        "inBand": true,
+        "name": "6 Oct 2025, XEXB to XEXA",
+        "figure": "1.31 G",
+        "said": "6 Oct 2025, XEXB to XEXA: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l149",
+        "value": 1.39,
+        "inBand": true,
+        "name": "15 Oct 2025, XEXA to XEXB",
+        "figure": "1.39 G",
+        "said": "15 Oct 2025, XEXA to XEXB: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l152",
+        "value": 1.36,
+        "inBand": true,
+        "name": "24 Oct 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "24 Oct 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l155",
+        "value": 1.23,
+        "inBand": true,
+        "name": "2 Nov 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "2 Nov 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l158",
+        "value": 1.36,
+        "inBand": true,
+        "name": "11 Nov 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "11 Nov 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l161",
+        "value": 1.19,
+        "inBand": true,
+        "name": "20 Nov 2025, XEXA to XEXB",
+        "figure": "1.19 G",
+        "said": "20 Nov 2025, XEXA to XEXB: 1.19 G.",
+        "strong": "1.19 G"
+       },
+       {
+        "id": "l164",
+        "value": 1.36,
+        "inBand": true,
+        "name": "29 Nov 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "29 Nov 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l167",
+        "value": 1.18,
+        "inBand": true,
+        "name": "8 Dec 2025, XEXA to XEXB",
+        "figure": "1.18 G",
+        "said": "8 Dec 2025, XEXA to XEXB: 1.18 G.",
+        "strong": "1.18 G"
+       },
+       {
+        "id": "l170",
+        "value": 1.21,
+        "inBand": true,
+        "name": "17 Dec 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "17 Dec 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l173",
+        "value": 1.36,
+        "inBand": true,
+        "name": "26 Dec 2025, XEXA to XEXB",
+        "figure": "1.36 G",
+        "said": "26 Dec 2025, XEXA to XEXB: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l176",
+        "value": 1.22,
+        "inBand": true,
+        "name": "4 Jan, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "4 Jan, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "f0",
+        "value": 1.24,
+        "inBand": true,
+        "name": "10 Jan, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "10 Jan, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       }
+      ],
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Flight",
+       "Touchdown"
+      ],
+      "signs": {
+       "in": "a flight",
+       "none": "not known",
+       "newest": "the newest"
+      }
+     },
+     "label": "G at touchdown, 60 flights",
+     "note": null
+    }
+   },
+   "flights": {
+    "title": "These flights",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.24 G, a good landing",
+      "block": "52 min",
+      "figure": "1.24 G",
+      "rate": "good, 168 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l176",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "4 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.22 G, a good landing",
+      "block": "52 min",
+      "figure": "1.22 G",
+      "rate": "good, 160 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l173",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "26 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.36 G, a good landing",
+      "block": "52 min",
+      "figure": "1.36 G",
+      "rate": "good, 244 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l170",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.21 G, a good landing",
+      "block": "52 min",
+      "figure": "1.21 G",
+      "rate": "good, 156 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l167",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "8 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.18 G, a soft landing",
+      "block": "52 min",
+      "figure": "1.18 G",
+      "rate": "soft, 136 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l164",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.36 G, a good landing",
+      "block": "52 min",
+      "figure": "1.36 G",
+      "rate": "good, 248 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l161",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "20 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.19 G, a soft landing",
+      "block": "52 min",
+      "figure": "1.19 G",
+      "rate": "soft, 142 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l158",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "11 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.36 G, a good landing",
+      "block": "52 min",
+      "figure": "1.36 G",
+      "rate": "good, 248 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l155",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "2 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "52 min",
+      "figure": "1.23 G",
+      "rate": "good, 166 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l152",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "24 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.36 G, a good landing",
+      "block": "52 min",
+      "figure": "1.36 G",
+      "rate": "good, 244 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l149",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "15 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.39 G, a good landing",
+      "block": "52 min",
+      "figure": "1.39 G",
+      "rate": "good, 264 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l146",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "6 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.31 G, a good landing",
+      "block": "52 min",
+      "figure": "1.31 G",
+      "rate": "good, 216 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": "Show more"
+   }
+  },
+  "many": {
+   "title": "214 flights",
+   "lead": "XTWN.",
+   "loose": [],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "facts": [
+     {
+      "id": "touchdown",
+      "label": "Touchdown",
+      "figure": "1.29",
+      "unit": "G"
+     },
+     {
+      "id": "stable",
+      "label": "Stable at 1,000 ft",
+      "figure": "149 of 214"
+     },
+     {
+      "id": "descent",
+      "label": "Start of descent",
+      "figure": "on the plan"
+     }
+    ],
+    "notes": [
+     "Middle values."
+    ]
+   },
+   "left": [],
+   "points": {
+    "measure": {
+     "id": "touchdown",
+     "text": "Touchdown"
+    },
+    "options": [
+     {
+      "id": "touchdown",
+      "text": "Touchdown"
+     },
+     {
+      "id": "descent",
+      "text": "Start of descent"
+     },
+     {
+      "id": "speed",
+      "text": "Speed at 1,000 ft"
+     },
+     {
+      "id": "point",
+      "text": "Past the threshold"
+     },
+     {
+      "id": "centreline",
+      "text": "Off the centreline"
+     },
+     {
+      "id": "airTime",
+      "text": "Air time without wind"
+     },
+     {
+      "id": "pushback",
+      "text": "Dispatch to off blocks"
+     }
+    ],
+    "drawn": {
+     "chart": {
+      "form": "dots",
+      "points": [
+       {
+        "id": "l94",
+        "value": 1.26,
+        "inBand": true,
+        "name": "18 Jan 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "18 Jan 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l95",
+        "value": 1.21,
+        "inBand": true,
+        "name": "21 Jan 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "21 Jan 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l96",
+        "value": 1.3,
+        "inBand": true,
+        "name": "24 Jan 2025, XEXA to XEXB",
+        "figure": "1.30 G",
+        "said": "24 Jan 2025, XEXA to XEXB: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l97",
+        "value": 1.28,
+        "inBand": true,
+        "name": "27 Jan 2025, XEXB to XEXA",
+        "figure": "1.28 G",
+        "said": "27 Jan 2025, XEXB to XEXA: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l98",
+        "value": 1.27,
+        "inBand": true,
+        "name": "30 Jan 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "30 Jan 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l99",
+        "value": 1.39,
+        "inBand": true,
+        "name": "2 Feb 2025, XEXB to XEXA",
+        "figure": "1.39 G",
+        "said": "2 Feb 2025, XEXB to XEXA: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l100",
+        "value": 1.35,
+        "inBand": true,
+        "name": "5 Feb 2025, XEXA to XEXB",
+        "figure": "1.35 G",
+        "said": "5 Feb 2025, XEXA to XEXB: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l101",
+        "value": 1.23,
+        "inBand": true,
+        "name": "8 Feb 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "8 Feb 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l102",
+        "value": 1.31,
+        "inBand": true,
+        "name": "11 Feb 2025, XEXA to XEXB",
+        "figure": "1.31 G",
+        "said": "11 Feb 2025, XEXA to XEXB: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l103",
+        "value": 1.36,
+        "inBand": true,
+        "name": "14 Feb 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "14 Feb 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l104",
+        "value": 1.21,
+        "inBand": true,
+        "name": "17 Feb 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "17 Feb 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l105",
+        "value": 1.34,
+        "inBand": true,
+        "name": "20 Feb 2025, XEXB to XEXA",
+        "figure": "1.34 G",
+        "said": "20 Feb 2025, XEXB to XEXA: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l106",
+        "value": 1.29,
+        "inBand": true,
+        "name": "23 Feb 2025, XEXA to XEXB",
+        "figure": "1.29 G",
+        "said": "23 Feb 2025, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l107",
+        "value": 1.23,
+        "inBand": true,
+        "name": "26 Feb 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "26 Feb 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l108",
+        "value": 1.28,
+        "inBand": true,
+        "name": "1 Mar 2025, XEXA to XEXB",
+        "figure": "1.28 G",
+        "said": "1 Mar 2025, XEXA to XEXB: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l109",
+        "value": 1.38,
+        "inBand": true,
+        "name": "4 Mar 2025, XEXB to XEXA",
+        "figure": "1.38 G",
+        "said": "4 Mar 2025, XEXB to XEXA: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "l110",
+        "value": 1.21,
+        "inBand": true,
+        "name": "7 Mar 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "7 Mar 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l111",
+        "value": 1.28,
+        "inBand": true,
+        "name": "10 Mar 2025, XEXB to XEXA",
+        "figure": "1.28 G",
+        "said": "10 Mar 2025, XEXB to XEXA: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l112",
+        "value": 1.41,
+        "inBand": true,
+        "name": "13 Mar 2025, XEXA to XEXB",
+        "figure": "1.41 G",
+        "said": "13 Mar 2025, XEXA to XEXB: 1.41 G.",
+        "strong": "1.41 G"
+       },
+       {
+        "id": "l113",
+        "value": 1.22,
+        "inBand": true,
+        "name": "16 Mar 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "16 Mar 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l114",
+        "value": 1.29,
+        "inBand": true,
+        "name": "19 Mar 2025, XEXA to XEXB",
+        "figure": "1.29 G",
+        "said": "19 Mar 2025, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l115",
+        "value": 1.27,
+        "inBand": true,
+        "name": "22 Mar 2025, XEXB to XEXA",
+        "figure": "1.27 G",
+        "said": "22 Mar 2025, XEXB to XEXA: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l116",
+        "value": 1.33,
+        "inBand": true,
+        "name": "25 Mar 2025, XEXA to XEXB",
+        "figure": "1.33 G",
+        "said": "25 Mar 2025, XEXA to XEXB: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l117",
+        "value": 1.38,
+        "inBand": true,
+        "name": "28 Mar 2025, XEXB to XEXA",
+        "figure": "1.38 G",
+        "said": "28 Mar 2025, XEXB to XEXA: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "l118",
+        "value": 1.31,
+        "inBand": true,
+        "name": "31 Mar 2025, XEXA to XEXB",
+        "figure": "1.31 G",
+        "said": "31 Mar 2025, XEXA to XEXB: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l119",
+        "value": 1.33,
+        "inBand": true,
+        "name": "3 Apr 2025, XEXB to XEXA",
+        "figure": "1.33 G",
+        "said": "3 Apr 2025, XEXB to XEXA: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l120",
+        "value": 1.54,
+        "inBand": true,
+        "name": "6 Apr 2025, XEXA to XEXB",
+        "figure": "1.54 G",
+        "said": "6 Apr 2025, XEXA to XEXB: 1.54 G.",
+        "strong": "1.54 G"
+       },
+       {
+        "id": "l121",
+        "value": 1.22,
+        "inBand": true,
+        "name": "9 Apr 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "9 Apr 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l122",
+        "value": 1.33,
+        "inBand": true,
+        "name": "12 Apr 2025, XEXA to XEXB",
+        "figure": "1.33 G",
+        "said": "12 Apr 2025, XEXA to XEXB: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l123",
+        "value": 1.31,
+        "inBand": true,
+        "name": "15 Apr 2025, XEXB to XEXA",
+        "figure": "1.31 G",
+        "said": "15 Apr 2025, XEXB to XEXA: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l124",
+        "value": 1.21,
+        "inBand": true,
+        "name": "18 Apr 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "18 Apr 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l125",
+        "value": 1.22,
+        "inBand": true,
+        "name": "21 Apr 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "21 Apr 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l126",
+        "value": 1.27,
+        "inBand": true,
+        "name": "24 Apr 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "24 Apr 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l127",
+        "value": 1.25,
+        "inBand": true,
+        "name": "27 Apr 2025, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "27 Apr 2025, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l128",
+        "value": 1.23,
+        "inBand": true,
+        "name": "30 Apr 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "30 Apr 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l129",
+        "value": 1.26,
+        "inBand": true,
+        "name": "3 May 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "3 May 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l130",
+        "value": 1.36,
+        "inBand": true,
+        "name": "6 May 2025, XEXA to XEXB",
+        "figure": "1.36 G",
+        "said": "6 May 2025, XEXA to XEXB: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l131",
+        "value": 1.28,
+        "inBand": true,
+        "name": "9 May 2025, XEXB to XEXA",
+        "figure": "1.28 G",
+        "said": "9 May 2025, XEXB to XEXA: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l132",
+        "value": 1.37,
+        "inBand": true,
+        "name": "12 May 2025, XEXA to XEXB",
+        "figure": "1.37 G",
+        "said": "12 May 2025, XEXA to XEXB: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l133",
+        "value": 1.37,
+        "inBand": true,
+        "name": "15 May 2025, XEXB to XEXA",
+        "figure": "1.37 G",
+        "said": "15 May 2025, XEXB to XEXA: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l134",
+        "value": 1.24,
+        "inBand": true,
+        "name": "18 May 2025, XEXA to XEXB",
+        "figure": "1.24 G",
+        "said": "18 May 2025, XEXA to XEXB: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l135",
+        "value": 1.33,
+        "inBand": true,
+        "name": "21 May 2025, XEXB to XEXA",
+        "figure": "1.33 G",
+        "said": "21 May 2025, XEXB to XEXA: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l136",
+        "value": 1.24,
+        "inBand": true,
+        "name": "24 May 2025, XEXA to XEXB",
+        "figure": "1.24 G",
+        "said": "24 May 2025, XEXA to XEXB: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l137",
+        "value": 1.26,
+        "inBand": true,
+        "name": "27 May 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "27 May 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l138",
+        "value": 1.25,
+        "inBand": true,
+        "name": "30 May 2025, XEXA to XEXB",
+        "figure": "1.25 G",
+        "said": "30 May 2025, XEXA to XEXB: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l139",
+        "value": 1.35,
+        "inBand": true,
+        "name": "2 Jun 2025, XEXB to XEXA",
+        "figure": "1.35 G",
+        "said": "2 Jun 2025, XEXB to XEXA: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l140",
+        "value": 1.23,
+        "inBand": true,
+        "name": "5 Jun 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "5 Jun 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l141",
+        "value": 1.23,
+        "inBand": true,
+        "name": "8 Jun 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "8 Jun 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l142",
+        "value": 1.23,
+        "inBand": true,
+        "name": "11 Jun 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "11 Jun 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l143",
+        "value": 1.24,
+        "inBand": true,
+        "name": "14 Jun 2025, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "14 Jun 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l144",
+        "value": 1.28,
+        "inBand": true,
+        "name": "17 Jun 2025, XEXA to XEXB",
+        "figure": "1.28 G",
+        "said": "17 Jun 2025, XEXA to XEXB: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l145",
+        "value": 1.36,
+        "inBand": true,
+        "name": "20 Jun 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "20 Jun 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l146",
+        "value": 1.31,
+        "inBand": true,
+        "name": "23 Jun 2025, XEXA to XEXB",
+        "figure": "1.31 G",
+        "said": "23 Jun 2025, XEXA to XEXB: 1.31 G.",
+        "strong": "1.31 G"
+       },
+       {
+        "id": "l147",
+        "value": 1.3,
+        "inBand": true,
+        "name": "26 Jun 2025, XEXB to XEXA",
+        "figure": "1.30 G",
+        "said": "26 Jun 2025, XEXB to XEXA: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l148",
+        "value": 1.21,
+        "inBand": true,
+        "name": "29 Jun 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "29 Jun 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l149",
+        "value": 1.39,
+        "inBand": true,
+        "name": "2 Jul 2025, XEXB to XEXA",
+        "figure": "1.39 G",
+        "said": "2 Jul 2025, XEXB to XEXA: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l150",
+        "value": 1.39,
+        "inBand": true,
+        "name": "5 Jul 2025, XEXA to XEXB",
+        "figure": "1.39 G",
+        "said": "5 Jul 2025, XEXA to XEXB: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l151",
+        "value": 1.33,
+        "inBand": true,
+        "name": "8 Jul 2025, XEXB to XEXA",
+        "figure": "1.33 G",
+        "said": "8 Jul 2025, XEXB to XEXA: 1.33 G.",
+        "strong": "1.33 G"
+       },
+       {
+        "id": "l152",
+        "value": 1.36,
+        "inBand": true,
+        "name": "11 Jul 2025, XEXA to XEXB",
+        "figure": "1.36 G",
+        "said": "11 Jul 2025, XEXA to XEXB: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l153",
+        "value": 1.34,
+        "inBand": true,
+        "name": "14 Jul 2025, XEXB to XEXA",
+        "figure": "1.34 G",
+        "said": "14 Jul 2025, XEXB to XEXA: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l154",
+        "value": 1.38,
+        "inBand": true,
+        "name": "17 Jul 2025, XEXA to XEXB",
+        "figure": "1.38 G",
+        "said": "17 Jul 2025, XEXA to XEXB: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "l155",
+        "value": 1.23,
+        "inBand": true,
+        "name": "20 Jul 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "20 Jul 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l156",
+        "value": 1.23,
+        "inBand": true,
+        "name": "23 Jul 2025, XEXA to XEXB",
+        "figure": "1.23 G",
+        "said": "23 Jul 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l157",
+        "value": 1.36,
+        "inBand": true,
+        "name": "26 Jul 2025, XEXB to XEXA",
+        "figure": "1.36 G",
+        "said": "26 Jul 2025, XEXB to XEXA: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l158",
+        "value": 1.36,
+        "inBand": true,
+        "name": "29 Jul 2025, XEXA to XEXB",
+        "figure": "1.36 G",
+        "said": "29 Jul 2025, XEXA to XEXB: 1.36 G.",
+        "strong": "1.36 G"
+       },
+       {
+        "id": "l159",
+        "value": 1.4,
+        "inBand": true,
+        "name": "1 Aug 2025, XEXB to XEXA",
+        "figure": "1.40 G",
+        "said": "1 Aug 2025, XEXB to XEXA: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l160",
+        "value": 1.37,
+        "inBand": true,
+        "name": "4 Aug 2025, XEXA to XEXB",
+        "figure": "1.37 G",
+        "said": "4 Aug 2025, XEXA to XEXB: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l161",
+        "value": 1.23,
+        "inBand": true,
+        "name": "7 Aug 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "7 Aug 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l162",
+        "value": 1.27,
+        "inBand": true,
+        "name": "10 Aug 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "10 Aug 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l163",
+        "value": 1.37,
+        "inBand": true,
+        "name": "13 Aug 2025, XEXB to XEXA",
+        "figure": "1.37 G",
+        "said": "13 Aug 2025, XEXB to XEXA: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l164",
+        "value": 1.4,
+        "inBand": true,
+        "name": "16 Aug 2025, XEXA to XEXB",
+        "figure": "1.40 G",
+        "said": "16 Aug 2025, XEXA to XEXB: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l165",
+        "value": 1.19,
+        "inBand": true,
+        "name": "19 Aug 2025, XEXB to XEXA",
+        "figure": "1.19 G",
+        "said": "19 Aug 2025, XEXB to XEXA: 1.19 G.",
+        "strong": "1.19 G"
+       },
+       {
+        "id": "l166",
+        "value": 1.27,
+        "inBand": true,
+        "name": "22 Aug 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "22 Aug 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l167",
+        "value": 1.22,
+        "inBand": true,
+        "name": "25 Aug 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "25 Aug 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l168",
+        "value": 1.34,
+        "inBand": true,
+        "name": "28 Aug 2025, XEXA to XEXB",
+        "figure": "1.34 G",
+        "said": "28 Aug 2025, XEXA to XEXB: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l169",
+        "value": 1.24,
+        "inBand": true,
+        "name": "31 Aug 2025, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "31 Aug 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l170",
+        "value": 1.25,
+        "inBand": true,
+        "name": "3 Sep 2025, XEXA to XEXB",
+        "figure": "1.25 G",
+        "said": "3 Sep 2025, XEXA to XEXB: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l171",
+        "value": 1.25,
+        "inBand": true,
+        "name": "6 Sep 2025, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "6 Sep 2025, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l172",
+        "value": 1.2,
+        "inBand": true,
+        "name": "9 Sep 2025, XEXA to XEXB",
+        "figure": "1.20 G",
+        "said": "9 Sep 2025, XEXA to XEXB: 1.20 G.",
+        "strong": "1.20 G"
+       },
+       {
+        "id": "l173",
+        "value": 1.4,
+        "inBand": true,
+        "name": "12 Sep 2025, XEXB to XEXA",
+        "figure": "1.40 G",
+        "said": "12 Sep 2025, XEXB to XEXA: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l174",
+        "value": 1.4,
+        "inBand": true,
+        "name": "15 Sep 2025, XEXA to XEXB",
+        "figure": "1.40 G",
+        "said": "15 Sep 2025, XEXA to XEXB: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l175",
+        "value": 1.28,
+        "inBand": true,
+        "name": "18 Sep 2025, XEXB to XEXA",
+        "figure": "1.28 G",
+        "said": "18 Sep 2025, XEXB to XEXA: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "l176",
+        "value": 1.26,
+        "inBand": true,
+        "name": "21 Sep 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "21 Sep 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l177",
+        "value": 1.26,
+        "inBand": true,
+        "name": "24 Sep 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "24 Sep 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l178",
+        "value": 1.54,
+        "inBand": true,
+        "name": "27 Sep 2025, XEXA to XEXB",
+        "figure": "1.54 G",
+        "said": "27 Sep 2025, XEXA to XEXB: 1.54 G.",
+        "strong": "1.54 G"
+       },
+       {
+        "id": "l179",
+        "value": 1.24,
+        "inBand": true,
+        "name": "30 Sep 2025, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "30 Sep 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l180",
+        "value": 1.3,
+        "inBand": true,
+        "name": "3 Oct 2025, XEXA to XEXB",
+        "figure": "1.30 G",
+        "said": "3 Oct 2025, XEXA to XEXB: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l181",
+        "value": 1.39,
+        "inBand": true,
+        "name": "6 Oct 2025, XEXB to XEXA",
+        "figure": "1.39 G",
+        "said": "6 Oct 2025, XEXB to XEXA: 1.39 G.",
+        "strong": "1.39 G"
+       },
+       {
+        "id": "l182",
+        "value": 1.27,
+        "inBand": true,
+        "name": "9 Oct 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "9 Oct 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l183",
+        "value": 1.4,
+        "inBand": true,
+        "name": "12 Oct 2025, XEXB to XEXA",
+        "figure": "1.40 G",
+        "said": "12 Oct 2025, XEXB to XEXA: 1.40 G.",
+        "strong": "1.40 G"
+       },
+       {
+        "id": "l184",
+        "value": 1.26,
+        "inBand": true,
+        "name": "15 Oct 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "15 Oct 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l185",
+        "value": 1.34,
+        "inBand": true,
+        "name": "18 Oct 2025, XEXB to XEXA",
+        "figure": "1.34 G",
+        "said": "18 Oct 2025, XEXB to XEXA: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l186",
+        "value": 1.26,
+        "inBand": true,
+        "name": "21 Oct 2025, XEXA to XEXB",
+        "figure": "1.26 G",
+        "said": "21 Oct 2025, XEXA to XEXB: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l187",
+        "value": 1.26,
+        "inBand": true,
+        "name": "24 Oct 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "24 Oct 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l188",
+        "value": 1.22,
+        "inBand": true,
+        "name": "27 Oct 2025, XEXA to XEXB",
+        "figure": "1.22 G",
+        "said": "27 Oct 2025, XEXA to XEXB: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l189",
+        "value": 1.38,
+        "inBand": true,
+        "name": "30 Oct 2025, XEXB to XEXA",
+        "figure": "1.38 G",
+        "said": "30 Oct 2025, XEXB to XEXA: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "l190",
+        "value": 1.32,
+        "inBand": true,
+        "name": "2 Nov 2025, XEXA to XEXB",
+        "figure": "1.32 G",
+        "said": "2 Nov 2025, XEXA to XEXB: 1.32 G.",
+        "strong": "1.32 G"
+       },
+       {
+        "id": "l191",
+        "value": 1.23,
+        "inBand": true,
+        "name": "5 Nov 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "5 Nov 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l192",
+        "value": 1.41,
+        "inBand": true,
+        "name": "8 Nov 2025, XEXA to XEXB",
+        "figure": "1.41 G",
+        "said": "8 Nov 2025, XEXA to XEXB: 1.41 G.",
+        "strong": "1.41 G"
+       },
+       {
+        "id": "l193",
+        "value": 1.3,
+        "inBand": true,
+        "name": "11 Nov 2025, XEXB to XEXA",
+        "figure": "1.30 G",
+        "said": "11 Nov 2025, XEXB to XEXA: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l194",
+        "value": 1.34,
+        "inBand": true,
+        "name": "14 Nov 2025, XEXA to XEXB",
+        "figure": "1.34 G",
+        "said": "14 Nov 2025, XEXA to XEXB: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l195",
+        "value": 1.34,
+        "inBand": true,
+        "name": "17 Nov 2025, XEXB to XEXA",
+        "figure": "1.34 G",
+        "said": "17 Nov 2025, XEXB to XEXA: 1.34 G.",
+        "strong": "1.34 G"
+       },
+       {
+        "id": "l196",
+        "value": 1.22,
+        "inBand": true,
+        "name": "20 Nov 2025, XEXA to XEXB",
+        "figure": "1.22 G",
+        "said": "20 Nov 2025, XEXA to XEXB: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l197",
+        "value": 1.22,
+        "inBand": true,
+        "name": "23 Nov 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "23 Nov 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l198",
+        "value": 1.27,
+        "inBand": true,
+        "name": "26 Nov 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "26 Nov 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l199",
+        "value": 1.24,
+        "inBand": true,
+        "name": "29 Nov 2025, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "29 Nov 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       },
+       {
+        "id": "l200",
+        "value": 1.17,
+        "inBand": true,
+        "name": "2 Dec 2025, XEXA to XEXB",
+        "figure": "1.17 G",
+        "said": "2 Dec 2025, XEXA to XEXB: 1.17 G.",
+        "strong": "1.17 G"
+       },
+       {
+        "id": "l201",
+        "value": 1.2,
+        "inBand": true,
+        "name": "5 Dec 2025, XEXB to XEXA",
+        "figure": "1.20 G",
+        "said": "5 Dec 2025, XEXB to XEXA: 1.20 G.",
+        "strong": "1.20 G"
+       },
+       {
+        "id": "l202",
+        "value": 1.16,
+        "inBand": true,
+        "name": "8 Dec 2025, XEXA to XEXB",
+        "figure": "1.16 G",
+        "said": "8 Dec 2025, XEXA to XEXB: 1.16 G.",
+        "strong": "1.16 G"
+       },
+       {
+        "id": "l203",
+        "value": 1.25,
+        "inBand": true,
+        "name": "11 Dec 2025, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "11 Dec 2025, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l204",
+        "value": 1.29,
+        "inBand": true,
+        "name": "14 Dec 2025, XEXA to XEXB",
+        "figure": "1.29 G",
+        "said": "14 Dec 2025, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l205",
+        "value": 1.23,
+        "inBand": true,
+        "name": "17 Dec 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "17 Dec 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l206",
+        "value": 1.21,
+        "inBand": true,
+        "name": "20 Dec 2025, XEXA to XEXB",
+        "figure": "1.21 G",
+        "said": "20 Dec 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l207",
+        "value": 1.45,
+        "inBand": true,
+        "name": "23 Dec 2025, XEXB to XEXA",
+        "figure": "1.45 G",
+        "said": "23 Dec 2025, XEXB to XEXA: 1.45 G.",
+        "strong": "1.45 G"
+       },
+       {
+        "id": "l208",
+        "value": 1.27,
+        "inBand": true,
+        "name": "26 Dec 2025, XEXA to XEXB",
+        "figure": "1.27 G",
+        "said": "26 Dec 2025, XEXA to XEXB: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l209",
+        "value": 1.35,
+        "inBand": true,
+        "name": "29 Dec 2025, XEXB to XEXA",
+        "figure": "1.35 G",
+        "said": "29 Dec 2025, XEXB to XEXA: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "l210",
+        "value": 1.37,
+        "inBand": true,
+        "name": "1 Jan, XEXA to XEXB",
+        "figure": "1.37 G",
+        "said": "1 Jan, XEXA to XEXB: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l211",
+        "value": 1.29,
+        "inBand": true,
+        "name": "4 Jan, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "4 Jan, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l212",
+        "value": 1.25,
+        "inBand": true,
+        "name": "7 Jan, XEXA to XEXB",
+        "figure": "1.25 G",
+        "said": "7 Jan, XEXA to XEXB: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "f0",
+        "value": 1.24,
+        "inBand": true,
+        "name": "10 Jan, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "10 Jan, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       }
+      ],
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Flight",
+       "Touchdown"
+      ],
+      "signs": {
+       "in": "a flight",
+       "none": "not known",
+       "newest": "the newest"
+      }
+     },
+     "label": "G at touchdown, 120 flights",
+     "note": "The newest 120 of 214."
+    }
+   },
+   "flights": {
+    "title": "These flights",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.24 G, a good landing",
+      "block": "52 min",
+      "figure": "1.24 G",
+      "rate": "good, 168 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l212",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "7 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.25 G, a good landing",
+      "block": "52 min",
+      "figure": "1.25 G",
+      "rate": "good, 182 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l211",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "4 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "52 min",
+      "figure": "1.29 G",
+      "rate": "good, 202 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l210",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "1 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.37 G, a good landing",
+      "block": "52 min",
+      "figure": "1.37 G",
+      "rate": "good, 250 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l209",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "29 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.35 G, a good landing",
+      "block": "52 min",
+      "figure": "1.35 G",
+      "rate": "good, 242 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l208",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "26 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "52 min",
+      "figure": "1.27 G",
+      "rate": "good, 194 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l207",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "23 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.45 G, a good landing",
+      "block": "52 min",
+      "figure": "1.45 G",
+      "rate": "good, 298 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l206",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.21 G, a good landing",
+      "block": "52 min",
+      "figure": "1.21 G",
+      "rate": "good, 156 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l205",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "52 min",
+      "figure": "1.23 G",
+      "rate": "good, 166 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l204",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "52 min",
+      "figure": "1.29 G",
+      "rate": "good, 204 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l203",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "11 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.25 G, a good landing",
+      "block": "52 min",
+      "figure": "1.25 G",
+      "rate": "good, 180 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l202",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "8 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.16 G, a soft landing",
+      "block": "52 min",
+      "figure": "1.16 G",
+      "rate": "soft, 128 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": "Show more"
+   }
+  },
+  "few": {
+   "title": "5 flights",
+   "lead": "XTWN, the last 20, not stable at 1,000 ft.",
+   "loose": [
+    {
+     "key": "last",
+     "text": "The last 20",
+     "name": "Take away: the last 20"
+    }
+   ],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": {
+      "id": "=un",
+      "text": "Not stable at 1,000 ft"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "says": "5 flights: too few for a middle."
+   },
+   "left": [],
+   "points": {
+    "measure": {
+     "id": "touchdown",
+     "text": "Touchdown"
+    },
+    "options": [
+     {
+      "id": "touchdown",
+      "text": "Touchdown"
+     },
+     {
+      "id": "descent",
+      "text": "Start of descent"
+     },
+     {
+      "id": "speed",
+      "text": "Speed at 1,000 ft"
+     },
+     {
+      "id": "point",
+      "text": "Past the threshold"
+     },
+     {
+      "id": "centreline",
+      "text": "Off the centreline"
+     },
+     {
+      "id": "airTime",
+      "text": "Air time without wind"
+     },
+     {
+      "id": "pushback",
+      "text": "Dispatch to off blocks"
+     }
+    ],
+    "drawn": {
+     "chart": {
+      "form": "dots",
+      "points": [
+       {
+        "id": "l0",
+        "value": 1.19,
+        "inBand": true,
+        "name": "14 Nov 2025, XEXA to XEXB",
+        "figure": "1.19 G",
+        "said": "14 Nov 2025, XEXA to XEXB: 1.19 G.",
+        "strong": "1.19 G"
+       },
+       {
+        "id": "l5",
+        "value": 1.25,
+        "inBand": true,
+        "name": "29 Nov 2025, XEXB to XEXA",
+        "figure": "1.25 G",
+        "said": "29 Nov 2025, XEXB to XEXA: 1.25 G.",
+        "strong": "1.25 G"
+       },
+       {
+        "id": "l9",
+        "value": 1.23,
+        "inBand": true,
+        "name": "11 Dec 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "11 Dec 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l11",
+        "value": 1.17,
+        "inBand": true,
+        "name": "17 Dec 2025, XEXB to XEXA",
+        "figure": "1.17 G",
+        "said": "17 Dec 2025, XEXB to XEXA: 1.17 G.",
+        "strong": "1.17 G"
+       },
+       {
+        "id": "l14",
+        "value": 1.35,
+        "inBand": true,
+        "name": "26 Dec 2025, XEXA to XEXB",
+        "figure": "1.35 G",
+        "said": "26 Dec 2025, XEXA to XEXB: 1.35 G.",
+        "strong": "1.35 G"
+       }
+      ],
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Flight",
+       "Touchdown"
+      ],
+      "signs": {
+       "in": "a flight",
+       "none": "not known",
+       "newest": "the newest"
+      }
+     },
+     "label": "G at touchdown, 5 flights",
+     "note": null
+    }
+   },
+   "flights": {
+    "title": "These flights",
+    "rows": [
+     {
+      "id": "l14",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "26 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.35 G, a good landing",
+      "block": "52 min",
+      "figure": "1.35 G",
+      "rate": "good, 238 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l11",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.17 G, a soft landing",
+      "block": "52 min",
+      "figure": "1.17 G",
+      "rate": "soft, 132 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l9",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "11 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "52 min",
+      "figure": "1.23 G",
+      "rate": "good, 168 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l5",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.25 G, a good landing",
+      "block": "52 min",
+      "figure": "1.25 G",
+      "rate": "good, 180 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l0",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "14 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.19 G, a soft landing",
+      "block": "52 min",
+      "figure": "1.19 G",
+      "rate": "soft, 142 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": null
+   }
+  },
+  "one": {
+   "title": "1 flight",
+   "lead": "10 Jan.",
+   "loose": [
+    {
+     "key": "day",
+     "text": "10 Jan",
+     "name": "Take away: 10 Jan"
+    }
+   ],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "says": "1 flight: too few for a middle."
+   },
+   "left": [],
+   "points": null,
+   "flights": {
+    "title": "The flight",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.24 G, a good landing",
+      "block": "52 min",
+      "figure": "1.24 G",
+      "rate": "good, 168 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": null
+   }
+  },
+  "mixed": {
+   "title": "18 flights",
+   "lead": "From XEXB, 2025.",
+   "loose": [
+    {
+     "key": "from",
+     "text": "From XEXB",
+     "name": "Take away: from XEXB"
+    },
+    {
+     "key": "year",
+     "text": "2025",
+     "name": "Take away: 2025"
+    }
+   ],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "says": "Choose a type to see the middle values. Types are never mixed."
+   },
+   "left": [],
+   "points": {
+    "measure": {
+     "id": "touchdown",
+     "text": "Touchdown"
+    },
+    "options": [
+     {
+      "id": "touchdown",
+      "text": "Touchdown"
+     },
+     {
+      "id": "descent",
+      "text": "Start of descent"
+     },
+     {
+      "id": "speed",
+      "text": "Speed at 1,000 ft"
+     },
+     {
+      "id": "point",
+      "text": "Past the threshold"
+     },
+     {
+      "id": "centreline",
+      "text": "Off the centreline"
+     },
+     {
+      "id": "airTime",
+      "text": "Air time without wind"
+     },
+     {
+      "id": "pushback",
+      "text": "Dispatch to off blocks"
+     }
+    ],
+    "drawn": {
+     "chart": {
+      "form": "dots",
+      "points": [
+       {
+        "id": "l1",
+        "value": 1.37,
+        "inBand": true,
+        "name": "18 Sep 2025, XEXB to XEXA",
+        "figure": "1.37 G",
+        "said": "18 Sep 2025, XEXB to XEXA: 1.37 G.",
+        "strong": "1.37 G"
+       },
+       {
+        "id": "l3",
+        "value": 1.23,
+        "inBand": true,
+        "name": "24 Sep 2025, XEXB to XEXA",
+        "figure": "1.23 G",
+        "said": "24 Sep 2025, XEXB to XEXA: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
+        "id": "l5",
+        "value": 1.29,
+        "inBand": true,
+        "name": "30 Sep 2025, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "30 Sep 2025, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l7",
+        "value": 1.29,
+        "inBand": true,
+        "name": "6 Oct 2025, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "6 Oct 2025, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l9",
+        "value": 1.27,
+        "inBand": true,
+        "name": "12 Oct 2025, XEXB to XEXA",
+        "figure": "1.27 G",
+        "said": "12 Oct 2025, XEXB to XEXA: 1.27 G.",
+        "strong": "1.27 G"
+       },
+       {
+        "id": "l11",
+        "value": 1.21,
+        "inBand": true,
+        "name": "18 Oct 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "18 Oct 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l13",
+        "value": 1.2,
+        "inBand": true,
+        "name": "24 Oct 2025, XEXB to XEXA",
+        "figure": "1.20 G",
+        "said": "24 Oct 2025, XEXB to XEXA: 1.20 G.",
+        "strong": "1.20 G"
+       },
+       {
+        "id": "l15",
+        "value": 1.2,
+        "inBand": true,
+        "name": "30 Oct 2025, XEXB to XEXA",
+        "figure": "1.20 G",
+        "said": "30 Oct 2025, XEXB to XEXA: 1.20 G.",
+        "strong": "1.20 G"
+       },
+       {
+        "id": "l17",
+        "value": 1.26,
+        "inBand": true,
+        "name": "5 Nov 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "5 Nov 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l19",
+        "value": 1.29,
+        "inBand": true,
+        "name": "11 Nov 2025, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "11 Nov 2025, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       },
+       {
+        "id": "l21",
+        "value": 1.26,
+        "inBand": true,
+        "name": "17 Nov 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "17 Nov 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l23",
+        "value": 1.26,
+        "inBand": true,
+        "name": "23 Nov 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "23 Nov 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l25",
+        "value": 1.3,
+        "inBand": true,
+        "name": "29 Nov 2025, XEXB to XEXA",
+        "figure": "1.30 G",
+        "said": "29 Nov 2025, XEXB to XEXA: 1.30 G.",
+        "strong": "1.30 G"
+       },
+       {
+        "id": "l27",
+        "value": 1.22,
+        "inBand": true,
+        "name": "5 Dec 2025, XEXB to XEXA",
+        "figure": "1.22 G",
+        "said": "5 Dec 2025, XEXB to XEXA: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "l29",
+        "value": 1.21,
+        "inBand": true,
+        "name": "11 Dec 2025, XEXB to XEXA",
+        "figure": "1.21 G",
+        "said": "11 Dec 2025, XEXB to XEXA: 1.21 G.",
+        "strong": "1.21 G"
+       },
+       {
+        "id": "l31",
+        "value": 1.26,
+        "inBand": true,
+        "name": "17 Dec 2025, XEXB to XEXA",
+        "figure": "1.26 G",
+        "said": "17 Dec 2025, XEXB to XEXA: 1.26 G.",
+        "strong": "1.26 G"
+       },
+       {
+        "id": "l33",
+        "value": 1.43,
+        "inBand": true,
+        "name": "23 Dec 2025, XEXB to XEXA",
+        "figure": "1.43 G",
+        "said": "23 Dec 2025, XEXB to XEXA: 1.43 G.",
+        "strong": "1.43 G"
+       },
+       {
+        "id": "l35",
+        "value": 1.29,
+        "inBand": true,
+        "name": "29 Dec 2025, XEXB to XEXA",
+        "figure": "1.29 G",
+        "said": "29 Dec 2025, XEXB to XEXA: 1.29 G.",
+        "strong": "1.29 G"
+       }
+      ],
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Flight",
+       "Touchdown"
+      ],
+      "signs": {
+       "in": "a flight",
+       "none": "not known",
+       "newest": "the newest"
+      }
+     },
+     "label": "G at touchdown, 18 flights",
+     "note": null
+    }
+   },
+   "flights": {
+    "title": "These flights",
+    "rows": [
+     {
+      "id": "l35",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "29 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XPRP",
+      "stood": "1.29 G, a good landing",
+      "block": "52 min",
+      "figure": "1.29 G",
+      "rate": "good, 206 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l33",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "23 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.43 G, a good landing",
+      "block": "52 min",
+      "figure": "1.43 G",
+      "rate": "good, 286 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l31",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.26 G, a good landing",
+      "block": "52 min",
+      "figure": "1.26 G",
+      "rate": "good, 184 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l29",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "11 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XPRP",
+      "stood": "1.21 G, a good landing",
+      "block": "52 min",
+      "figure": "1.21 G",
+      "rate": "good, 156 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l27",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "5 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.22 G, a good landing",
+      "block": "52 min",
+      "figure": "1.22 G",
+      "rate": "good, 160 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l25",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.30 G, a good landing",
+      "block": "52 min",
+      "figure": "1.30 G",
+      "rate": "good, 212 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l23",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XPRP",
+      "stood": "1.26 G, a good landing",
+      "block": "52 min",
+      "figure": "1.26 G",
+      "rate": "good, 186 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l21",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.26 G, a good landing",
+      "block": "52 min",
+      "figure": "1.26 G",
+      "rate": "good, 188 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l19",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "11 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "52 min",
+      "figure": "1.29 G",
+      "rate": "good, 202 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l17",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "5 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XPRP",
+      "stood": "1.26 G, a good landing",
+      "block": "52 min",
+      "figure": "1.26 G",
+      "rate": "good, 184 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l15",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "30 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.20 G, a good landing",
+      "block": "52 min",
+      "figure": "1.20 G",
+      "rate": "good, 150 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l13",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "24 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.20 G, a good landing",
+      "block": "52 min",
+      "figure": "1.20 G",
+      "rate": "good, 152 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": "Show more"
+   }
+  },
+  "odd": {
+   "title": "14 flights",
+   "lead": "XTWN, started down more than 2 min late.",
+   "loose": [],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": {
+      "id": "=late",
+      "text": "More than 2 min late"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": {
+    "facts": [
+     {
+      "id": "touchdown",
+      "label": "Touchdown",
+      "sign": "Too few to say"
+     },
+     {
+      "id": "stable",
+      "label": "Stable at 1,000 ft",
+      "figure": "6 of 14",
+      "under": "the others 22 of 26"
+     },
+     {
+      "id": "descent",
+      "label": "Start of descent",
+      "figure": "5 min late",
+      "under": "the others on the plan"
+     }
+    ],
+    "notes": [
+     "Middle values. The others are your other flights on the XTWN. It says what goes together, not why."
+    ]
+   },
+   "left": [
+    "3 more flights can't be told and are not in it.",
+    "1 more flight is still being worked out and not in it yet."
+   ],
+   "points": {
+    "measure": {
+     "id": "touchdown",
+     "text": "Touchdown"
+    },
+    "options": [
+     {
+      "id": "touchdown",
+      "text": "Touchdown"
+     },
+     {
+      "id": "descent",
+      "text": "Start of descent"
+     },
+     {
+      "id": "speed",
+      "text": "Speed at 1,000 ft"
+     },
+     {
+      "id": "point",
+      "text": "Past the threshold"
+     },
+     {
+      "id": "centreline",
+      "text": "Off the centreline"
+     },
+     {
+      "id": "airTime",
+      "text": "Air time without wind"
+     },
+     {
+      "id": "pushback",
+      "text": "Dispatch to off blocks"
+     }
+    ],
+    "drawn": {
+     "chart": {
+      "form": "dots",
+      "points": [
+       {
+        "id": "l0",
+        "value": null,
+        "inBand": true,
+        "name": "15 Sep 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "15 Sep 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l3",
+        "value": null,
+        "inBand": true,
+        "name": "24 Sep 2025, XEXB to XEXA",
+        "figure": "not known",
+        "said": "24 Sep 2025, XEXB to XEXA: not known."
+       },
+       {
+        "id": "l6",
+        "value": null,
+        "inBand": true,
+        "name": "3 Oct 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "3 Oct 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l9",
+        "value": null,
+        "inBand": true,
+        "name": "12 Oct 2025, XEXB to XEXA",
+        "figure": "not known",
+        "said": "12 Oct 2025, XEXB to XEXA: not known."
+       },
+       {
+        "id": "l12",
+        "value": null,
+        "inBand": true,
+        "name": "21 Oct 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "21 Oct 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l15",
+        "value": null,
+        "inBand": true,
+        "name": "30 Oct 2025, XEXB to XEXA",
+        "figure": "not known",
+        "said": "30 Oct 2025, XEXB to XEXA: not known."
+       },
+       {
+        "id": "l18",
+        "value": null,
+        "inBand": true,
+        "name": "8 Nov 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "8 Nov 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l21",
+        "value": null,
+        "inBand": true,
+        "name": "17 Nov 2025, XEXB to XEXA",
+        "figure": "not known",
+        "said": "17 Nov 2025, XEXB to XEXA: not known."
+       },
+       {
+        "id": "l24",
+        "value": null,
+        "inBand": true,
+        "name": "26 Nov 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "26 Nov 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l27",
+        "value": null,
+        "inBand": true,
+        "name": "5 Dec 2025, XEXB to XEXA",
+        "figure": "not known",
+        "said": "5 Dec 2025, XEXB to XEXA: not known."
+       },
+       {
+        "id": "l30",
+        "value": null,
+        "inBand": true,
+        "name": "14 Dec 2025, XEXA to XEXB",
+        "figure": "not known",
+        "said": "14 Dec 2025, XEXA to XEXB: not known."
+       },
+       {
+        "id": "l33",
+        "value": 1.43,
+        "inBand": true,
+        "name": "23 Dec 2025, XEXB to XEXA",
+        "figure": "1.43 G",
+        "said": "23 Dec 2025, XEXB to XEXA: 1.43 G.",
+        "strong": "1.43 G"
+       },
+       {
+        "id": "l36",
+        "value": 1.22,
+        "inBand": true,
+        "name": "1 Jan, XEXA to XEXB",
+        "figure": "1.22 G",
+        "said": "1 Jan, XEXA to XEXB: 1.22 G.",
+        "strong": "1.22 G"
+       },
+       {
+        "id": "f0",
+        "value": 1.24,
+        "inBand": true,
+        "name": "10 Jan, XEXB to XEXA",
+        "figure": "1.24 G",
+        "said": "10 Jan, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
+       }
+      ],
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Flight",
+       "Touchdown"
+      ],
+      "signs": {
+       "in": "a flight",
+       "none": "not known",
+       "newest": "the newest"
+      }
+     },
+     "label": "G at touchdown, 14 flights",
+     "note": null
+    }
+   },
+   "flights": {
+    "title": "These flights",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.24 G, a good landing",
+      "block": "52 min",
+      "figure": "1.24 G",
+      "rate": "good, 168 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l36",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "1 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.22 G, a good landing",
+      "block": "52 min",
+      "figure": "1.22 G",
+      "rate": "good, 164 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l33",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "23 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.43 G, a good landing",
+      "block": "52 min",
+      "figure": "1.43 G",
+      "rate": "good, 286 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l30",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "136 ft/min, in your band",
+      "block": "52 min",
+      "figure": "136 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l27",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "5 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "160 ft/min, in your band",
+      "block": "52 min",
+      "figure": "160 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l24",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "26 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "204 ft/min, in your band",
+      "block": "52 min",
+      "figure": "204 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l21",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "17 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "188 ft/min, in your band",
+      "block": "52 min",
+      "figure": "188 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l18",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "8 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "146 ft/min, in your band",
+      "block": "52 min",
+      "figure": "146 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l15",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "30 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "150 ft/min, in your band",
+      "block": "52 min",
+      "figure": "150 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l12",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "21 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "162 ft/min, in your band",
+      "block": "52 min",
+      "figure": "162 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l9",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "12 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "192 ft/min, in your band",
+      "block": "52 min",
+      "figure": "192 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "l6",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "3 Oct 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "160 ft/min, in your band",
+      "block": "52 min",
+      "figure": "160 ft/min",
+      "rate": "in your band",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "more": "Show more"
+   }
+  },
+  "none": {
+   "title": "No flight like this",
+   "lead": "XTWN, 10 kt across and more, started down more than 2 min late, a hard landing.",
+   "loose": [],
+   "none": true,
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": {
+      "id": "=late",
+      "text": "More than 2 min late"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": {
+      "id": "=hard",
+      "text": "Hard"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": {
+      "id": "=2",
+      "text": "10 kt and more"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": null,
+   "left": [],
+   "points": null,
+   "flights": null
+  },
+  "unknown": {
+   "title": "wayPoint can't show these flights",
+   "lead": "The address names flights that wayPoint does not know.",
+   "cant": true,
+   "pickers": null,
+   "loose": [],
+   "middles": null,
+   "left": [],
+   "points": null,
+   "flights": null
+  },
+  "reading": {
+   "title": "Your flights",
+   "lead": "XTWN, started down more than 2 min late.",
+   "loose": [],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": {
+      "id": "=late",
+      "text": "More than 2 min late"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": null,
+   "left": [],
+   "points": null,
+   "flights": null,
+   "reading": "Reading your logbook…"
+  },
+  "unread": {
+   "title": "Your flights",
+   "lead": "XTWN, started down more than 2 min late.",
+   "loose": [],
+   "pickers": [
+    {
+     "key": "type",
+     "label": "Type",
+     "chosen": {
+      "id": "=XTWN",
+      "text": "XTWN"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XTWN",
+       "text": "XTWN"
+      }
+     ]
+    },
+    {
+     "key": "to",
+     "label": "Landing place",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=XQAA",
+       "text": "XQAA"
+      },
+      {
+       "id": "=XQAB",
+       "text": "XQAB"
+      },
+      {
+       "id": "=XQAF",
+       "text": "XQAF"
+      },
+      {
+       "id": "=XQAC",
+       "text": "XQAC"
+      },
+      {
+       "id": "=XQAD",
+       "text": "XQAD"
+      },
+      {
+       "id": "=XQAE",
+       "text": "XQAE"
+      }
+     ]
+    },
+    {
+     "key": "app",
+     "label": "Approach",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=stable",
+       "text": "Stable at 1,000 ft"
+      },
+      {
+       "id": "=un",
+       "text": "Not stable at 1,000 ft"
+      },
+      {
+       "id": "=un5",
+       "text": "Not stable at 500 ft"
+      },
+      {
+       "id": "=ga",
+       "text": "Gone around"
+      }
+     ]
+    },
+    {
+     "key": "down",
+     "label": "Start of descent",
+     "chosen": {
+      "id": "=late",
+      "text": "More than 2 min late"
+     },
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=on",
+       "text": "At most 2 min off"
+      },
+      {
+       "id": "=late",
+       "text": "More than 2 min late"
+      },
+      {
+       "id": "=early",
+       "text": "More than 2 min early"
+      },
+      {
+       "id": "=off",
+       "text": "More than 2 min off"
+      },
+      {
+       "id": "=notlate",
+       "text": "Not late"
+      }
+     ]
+    },
+    {
+     "key": "word",
+     "label": "Touchdown",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=soft",
+       "text": "Soft"
+      },
+      {
+       "id": "=good",
+       "text": "Good"
+      },
+      {
+       "id": "=firm",
+       "text": "Firm"
+      },
+      {
+       "id": "=hard",
+       "text": "Hard"
+      }
+     ]
+    },
+    {
+     "key": "wind",
+     "label": "Wind across",
+     "chosen": null,
+     "options": [
+      {
+       "id": "any",
+       "text": "Any"
+      },
+      {
+       "id": "=0",
+       "text": "Under 5 kt"
+      },
+      {
+       "id": "=1",
+       "text": "5 to 9 kt"
+      },
+      {
+       "id": "=2",
+       "text": "10 kt and more"
+      }
+     ]
+    }
+   ],
+   "middles": null,
+   "left": [],
+   "points": null,
+   "flights": null,
+   "unread": "wayPoint can't read the flight file."
+  }
+ }
+}

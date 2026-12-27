@@ -6,6 +6,7 @@
 @import "components/icon.css";
 @import "components/app-icon.css";
 @import "components/button.css";
+@import "components/door.css";
 @import "components/tag.css";
 @import "components/working-ring.css";
 @import "components/sentence.css";
@@ -108,6 +109,7 @@
 @import "pages/insights-airports.css";
 @import "pages/insights-focus.css";
 @import "pages/insights-go.css";
+@import "pages/insights-set.css";
 @import "pages/insights-you.css";
 @import "pages/logbook.css";
 @import "pages/settings.css";

@@ -12,11 +12,13 @@ import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
-import { marksOf, MONTHS, storyOf } from './year.ts';
+import { showOf, wayTo, type Shown, type Way } from './ways.ts';
+import { MONTH_NAMES as MONTHS } from './conditions.ts';
+import { marksOf, storyOf } from './year.ts';
 
 export type Measure = ReturnType<typeof measuredBy>;
 interface How { title: string; measure: Measure }
-export interface Figure { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; text: string } }
+export interface Figure { id: string; label: string; figure?: string; ways?: Way[]; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; text: string } }
 
 export const words = {
   close: 'Close', landings: 'Every landing', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
@@ -82,7 +84,7 @@ export function figuresOf(view: Insights): Figure[] {
       how: { title: 'Online hours', measure: measuredBy(view, say(`The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method ${imported.method}.`), { imported: true }) },
     }] : []),
     ...(flew ? [...landingFigures(view), {
-      id: 'stable', ...approaches(view), label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
+      id: 'stable', ...approaches(view), label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}`, ways: [...wayTo(you.sets, 'stable.stable', stable.stable), ...wayTo(you.sets, 'stable.judged', stable.judged, `${stable.stable} of `)] } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
       note: `of your last approaches${stable.cantTell && (stable.judged || !view.withoutValues) ? `; ${stable.cantTell} not judged` : ''}`,
       how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
     }] : []),
@@ -191,9 +193,10 @@ export function calendarOf(view: Insights) {
     sub: `${plural(calendar.days.length, 'day')} with a flight in the last year${brought ? ', imported sessions included' : ''}.`,
     chart: {
       label: `Days with a flight${brought ? ' or an imported session' : ''}: #`, from: calendar.from, to: calendar.to, weekdays: DAYS, months: MONTHS.map((m) => m.slice(0, 3)), head: ['Day', 'Flown'] as [string, string],
-      days: calendar.days.map((d) => ({ ...d, name: dayText(d.date, calendar.to), held: list(d.flights > 0 && plural(d.flights, 'flight'), d.imported > 0 && say(`${plural(d.imported, 'session')} imported from {network}`))! })),
+      days: calendar.days.map(({ sets: _, ...d }) => ({ ...d, name: dayText(d.date, calendar.to), held: list(d.flights > 0 && plural(d.flights, 'flight'), d.imported > 0 && say(`${plural(d.imported, 'session')} imported from {network}`))! })),
       signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' },
     },
+    shown: Object.fromEntries(calendar.days.map((d) => [d.date, showOf(d.sets, d.flights)])) as Record<string, Shown[]>,
     how: { title: 'Calendar', measure: measuredBy(view, `One square per day, filled on a day you flew, with a dot for two flights.${brought ? say(SESSIONS) : ''}`, { imported: true }) },
   };
 }
@@ -222,7 +225,13 @@ export function hoursOf(view: Insights) {
     };
   };
   const from = Array.from({ length: Math.ceil((hours.lastHour - hours.firstHour) / 2) }, (_, i) => hours.firstHour + i * 2), stack = brought ? { series: ['flights', 'imported sessions'] } : {};
+  // Two hours stand in one column, and a set has one: each has its own way.
+  const shown = Object.fromEntries([
+    ...from.map((hour) => [`h${hour}`, (hours.byHour ?? []).filter((h) => h.at >= hour && h.at < hour + 2).flatMap((h) => showOf(h.sets, h.flights, ` from ${clock(h.at)}:00`))]),
+    ...(hours.byWeekday ?? []).map((d) => [`d${d.at}`, showOf(d.sets, d.flights)]),
+  ]) as Record<string, Shown[]>;
   return {
+    shown, first: { hour: `h${usual ?? from.find((hour) => hours.cells.some((c) => c.hour === hour)) ?? 0}`, day: `d${DAYS.findIndex((_, day) => hours.cells.some((c) => c.weekday === day))}` },
     sub: usual === null ? null : `You mostly start at about ${clock(usual + 1)}:00 local.`,
     none: hours.cells.length ? null : 'No flight was started with Dispatch.',
     byHour: {

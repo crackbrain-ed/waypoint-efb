@@ -5,6 +5,8 @@ import { useWidth } from '../lib/width.ts';
 export interface FigureCell {
   /** "1.27 G". */
   text: string;
+  /** The same, drawn as a number that opens something. */
+  drawn?: ReactNode;
   /** A second line: what the figure leaves out. */
   under?: string;
   /** Can't be told, or stands behind the others. */
@@ -53,14 +55,14 @@ export function FigureTable({ label, head: [first, ...columns], rows, least, ope
           {rows.map((row) => (
             <li className="wl-figure-table__row" key={row.id}>
               {name(row)}
-              <div className="wl-figure-table__cells">{row.cells.map((cell, i) => <span className="wl-figure-table__cell" data-look={looks(cell)} key={columns[i]}><span className="wl-figure-table__under">{columns[i]}</span> {cell.text}<Under text={cell.under} /></span>)}</div>
+              <div className="wl-figure-table__cells">{row.cells.map((cell, i) => <span className="wl-figure-table__cell" data-look={looks(cell)} key={columns[i]}><span className="wl-figure-table__under">{columns[i]}</span> {cell.drawn ?? cell.text}<Under text={cell.under} /></span>)}</div>
             </li>
           ))}
         </ul>
       ) : (
         <table className="wl-figure-table" aria-label={label}>
           <thead><tr>{[first, ...columns].map((text) => <th className="wl-figure-table__head" scope="col" key={text}>{text}</th>)}</tr></thead>
-          <tbody>{rows.map((row) => <tr className="wl-figure-table__row" key={row.id}><th className="wl-figure-table__first" scope="row">{name(row)}</th>{row.cells.map((cell, i) => <td className="wl-figure-table__cell wl-figure-table__cell--column" data-look={looks(cell)} key={columns[i]}>{cell.text}<Under text={cell.under} /></td>)}</tr>)}</tbody>
+          <tbody>{rows.map((row) => <tr className="wl-figure-table__row" key={row.id}><th className="wl-figure-table__first" scope="row">{name(row)}</th>{row.cells.map((cell, i) => <td className="wl-figure-table__cell wl-figure-table__cell--column" data-look={looks(cell)} key={columns[i]}>{cell.drawn ?? cell.text}<Under text={cell.under} /></td>)}</tr>)}</tbody>
         </table>
       )}
     </div>

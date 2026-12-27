@@ -10,5 +10,9 @@
   "Plan {} to {}",
   "Before you go: {}",
   "Last on",
-  ", on this route on {}"
+  ", on this route on {}",
+  "Stable at 1,000 ft on",
+  "with wayPoint.",
+  "{}{} of",
+  "{} on"
 ]

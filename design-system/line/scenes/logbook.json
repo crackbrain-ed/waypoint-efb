@@ -69,6 +69,18 @@
    "method": "Method"
   }
  },
+ "choices": {
+  "choose": "Choose flights",
+  "any": "Any",
+  "find": "Airport",
+  "searchFrom": 12,
+  "list": {
+   "close": "Close",
+   "reading": "",
+   "none": "Nothing matches.",
+   "most": "More with another letter."
+  }
+ },
  "foot": [
   "foot",
   "asking",
@@ -751,6 +763,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -1533,6 +1705,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -2315,6 +2647,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -3097,6 +3589,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -3885,6 +4537,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -4616,6 +5428,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",
@@ -5447,6 +6419,166 @@
      "score": "Landing score"
     },
     "more": "Show more",
+    "pickers": [
+     {
+      "key": "type",
+      "label": "Type",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XTWN",
+        "text": "XTWN"
+       }
+      ]
+     },
+     {
+      "key": "to",
+      "label": "Landing place",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=XQAA",
+        "text": "XQAA"
+       },
+       {
+        "id": "=XQAB",
+        "text": "XQAB"
+       },
+       {
+        "id": "=XQAF",
+        "text": "XQAF"
+       },
+       {
+        "id": "=XQAC",
+        "text": "XQAC"
+       },
+       {
+        "id": "=XQAD",
+        "text": "XQAD"
+       },
+       {
+        "id": "=XQAE",
+        "text": "XQAE"
+       }
+      ]
+     },
+     {
+      "key": "app",
+      "label": "Approach",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=stable",
+        "text": "Stable at 1,000 ft"
+       },
+       {
+        "id": "=un",
+        "text": "Not stable at 1,000 ft"
+       },
+       {
+        "id": "=un5",
+        "text": "Not stable at 500 ft"
+       },
+       {
+        "id": "=ga",
+        "text": "Gone around"
+       }
+      ]
+     },
+     {
+      "key": "down",
+      "label": "Start of descent",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=on",
+        "text": "At most 2 min off"
+       },
+       {
+        "id": "=late",
+        "text": "More than 2 min late"
+       },
+       {
+        "id": "=early",
+        "text": "More than 2 min early"
+       },
+       {
+        "id": "=off",
+        "text": "More than 2 min off"
+       },
+       {
+        "id": "=notlate",
+        "text": "Not late"
+       }
+      ]
+     },
+     {
+      "key": "word",
+      "label": "Touchdown",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=soft",
+        "text": "Soft"
+       },
+       {
+        "id": "=good",
+        "text": "Good"
+       },
+       {
+        "id": "=firm",
+        "text": "Firm"
+       },
+       {
+        "id": "=hard",
+        "text": "Hard"
+       }
+      ]
+     },
+     {
+      "key": "wind",
+      "label": "Wind across",
+      "chosen": null,
+      "options": [
+       {
+        "id": "any",
+        "text": "Any"
+       },
+       {
+        "id": "=0",
+        "text": "Under 5 kt"
+       },
+       {
+        "id": "=1",
+        "text": "5 to 9 kt"
+       },
+       {
+        "id": "=2",
+        "text": "10 kt and more"
+       }
+      ]
+     }
+    ],
     "how": {
      "link": "How this is measured",
      "title": "Flights",

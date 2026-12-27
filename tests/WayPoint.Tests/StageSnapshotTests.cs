@@ -2,6 +2,7 @@ using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
@@ -1035,8 +1036,20 @@ public sealed class StageBriefTests
 
         Assert.Equal(CommandResult.Ok, result);
         Assert.Equal(set is null ? 0 : Math.Min(lines, 40), view!.Flights);
-        Matches("insights", name, JsonSerializer.SerializeToNode(view, Snapshot.Json)!);
+        var sent = JsonSerializer.SerializeToNode(view, Snapshot.Json)!;
+        Matches("insights", name, sent);
+        // Which flights stand behind each of its numbers, by their place in it: the page presses every one of them (sets.test.ts).
+        var places = view.Logbook.Select((r, i) => (r.Id, i)).ToDictionary(r => r.Id, r => r.i);
+        Matches("insights-sets", name, new JsonObject(SetsIn(sent).Distinct().Order(StringComparer.Ordinal).Select(s =>
+            KeyValuePair.Create<string, JsonNode?>(s, string.Join(' ', session.FlightsOf(FlightSet.Read(s)!, TimeZoneInfo.Utc).View!.Ids.Select(id => places[id]))))));
     }
+
+    private static IEnumerable<string> SetsIn(JsonNode? node) => node switch
+    {
+        JsonArray list => list.SelectMany(SetsIn),
+        JsonObject body => body.SelectMany(p => p.Key == "sets" && p.Value is JsonObject sets ? sets.Select(s => s.Value!.GetValue<string>()) : SetsIn(p.Value)),
+        _ => [],
+    };
 
     /// <summary>What a state shows, when nothing more is done with it.</summary>
     internal static Snapshot Seen(string name)

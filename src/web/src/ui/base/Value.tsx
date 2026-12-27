@@ -1,3 +1,4 @@
+import type { MouseEvent, ReactNode } from 'react';
 import { atEdge, atEdges } from '../lib/letters.ts';
 import { usePhone } from '../lib/phone.ts';
 import { Digits } from './Digits.tsx';
@@ -10,6 +11,8 @@ export interface ValueProps {
   label?: string;
   /** Null or left out where a sign stands. Without both nothing is drawn. */
   figure?: string | null;
+  /** The figure drawn as a number that opens something. */
+  drawn?: ReactNode;
   unit?: string;
   /** Beside the label. `muted`: what it says is not read. `icon`: the sign of a caution, in the tag. `said`: what its colour means, only read out. */
   tag?: { wire?: string; text: string; tone?: 'plain' | 'caution'; muted?: boolean; icon?: string; said?: string };
@@ -45,7 +48,7 @@ export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' 
 const BESIDE = 8;
 
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
-export function Reading({ block, kind, wire, label, figure, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, next }: ValueProps & {
+export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
   const phone = usePhone();
@@ -58,20 +61,22 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
   // After the label or its tag, at every size; after the figure only where there is neither.
   const opens = more && <span className={`${block}__opens`}><Icon name="chevron-down" size={18} /></span>;
   const mark = tag && <span className={`${block}__tag`} data-v={tag.wire}>{' '}<Tag tone={tag.muted ? 'muted' : tag.tone}>{tag.icon && <span className={`${block}__caution`}><Icon name={tag.icon} size={18} /></span>}{tag.text}{tag.said && <span className="wl-said">, {tag.said}</span>}</Tag></span>;
+  // A figure that opens something itself is no part of the button: only the label opens the list then.
+  const apart = more && drawn, press = more && { type: 'button' as const, 'data-press': more.press, 'aria-haspopup': 'dialog' as const, 'aria-expanded': more.open, onClick: (e: MouseEvent<HTMLElement>) => more.onPress(e.currentTarget) }, Label = apart ? 'button' : 'span';
   const inside = (
     <>
       {(label || tag) && (
-        <span className={`${block}__label`} data-align="label">
+        <Label className={`${block}__label${apart ? ` ${block}__label--press` : ''}`} data-align="label" {...(apart && press)}>
           {icon && <Icon name={icon} size={18} />}
           {label && <span className={`${block}__name`}>{label}</span>}
           {!low && mark}
           {opens}
           {' '}
-        </span>
+        </Label>
       )}
       {shown ? (
         <span className={`${block}__figure`} data-align="lead" style={block === 'wl-lead-value' ? atEdge(shown) : kind === 'call' ? atEdges(shown) : undefined}>
-          {ROLLS.test(shown) ? <Digits text={shown} still={stale} /> : <span className={`${block}__word`}>{shown}</span>}
+          {drawn ? <span className={`${block}__drawn`}>{drawn}</span> : (ROLLS.test(shown) ? <Digits text={shown} still={stale} /> : <span className={`${block}__word`}>{shown}</span>)}
           {unit && <> <span className={`${block}__unit`}>{unit}</span></>}
           {toDeg !== undefined && <span className={`${block}__arrow`} style={{ transform: `rotate(${toDeg}deg)` }}><Icon name="wind-arrow" /></span>}
           {!label && !tag && opens}
@@ -93,10 +98,10 @@ export function Reading({ block, kind, wire, label, figure, unit, tag, icon, sta
       )}
     </>
   );
-  const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, was && shown && !stale && `${block}--was`, more && `${block}--more`].filter(Boolean).join(' ');
+  const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, was && shown && !stale && `${block}--was`, more && !apart && `${block}--more`].filter(Boolean).join(' ');
   const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
-  return more
-    ? <button type="button" {...said} data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{inside}</button>
+  return more && !apart
+    ? <button {...said} {...press}>{inside}</button>
     : <div {...said}>{inside}</div>;
 }
 

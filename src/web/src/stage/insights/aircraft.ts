@@ -9,6 +9,7 @@ import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { landedAt } from './onRunway.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
+import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 export const words = {
   rates: 'How you land each type', types: 'Your types', meaning: 'What the words mean', airframes: 'Airframes', fuel: 'Fuel burn against plan', back: 'Aircraft', all: 'Show all',
@@ -103,9 +104,11 @@ export function ratesOf(view: Insights) {
 
 const limitWords = ({ g, general }: LandingLimit) => (general ? `Hard from ${g} G, a general limit` : `Hard from ${g} G`);
 /** What a table takes: its cells stand in the order of the columns. */
-interface Cell { text: string; under?: string; quiet?: boolean; strong?: boolean }
+interface Cell { text: string; ways?: Way[]; under?: string; quiet?: boolean; strong?: boolean }
 const cell = (text: string, under = ''): Cell => ({ text, under: under || undefined }), quiet = (text: string): Cell => ({ text, quiet: true });
 const blockCell = ({ blockMinutes }: Pick<TypeCard, 'blockMinutes'>) => (blockMinutes.value === null ? quiet(NONE) : cell(blockText(blockMinutes.value), untold(blockMinutes)));
+const countCell = ({ flights, sets }: { flights: number; sets?: { flights?: string } | null }): Cell => ({ ...cell(formatNumber(flights)), ...having(wayTo(sets, 'flights', flights)) });
+const stableWays = ({ stable, sets }: TypeCard): Way[] => [...wayTo(sets, 'stable.stable', stable.stable), ...countedFor('stable at 1,000 ft', wayTo(sets, 'stable.judged', stable.judged, `${stable.stable} of `))];
 const rateCell = ({ rate }: Pick<TypeCard, 'rate'>) => (rate.value === null ? quiet(NONE) : cell(`${numberText(rate.value)} ft/min`, untold(rate)));
 const dayCell = (day: string, view: Insights) => cell(whole(dayText(day, view.today)));
 
@@ -121,8 +124,8 @@ export const typeRows = (view: Insights) => view.types.map((t) => {
   return {
     id: t.key, name: nameOf(t), type: t.name, under: limitWords(t.limit),
     cells: [
-      cell(formatNumber(t.flights)), blockCell(t), waits ?? (t.g.value === null ? quiet(NONE) : { ...cell(`${t.g.value.toFixed(2)} G`, whole(missing(t.g, 'G'))), strong: true }), waits ?? rateCell(t),
-      waits ?? (stable.judged ? cell(`${stable.stable} of ${stable.judged}`, stable.cantTell ? `${stable.cantTell} not judged` : '') : quiet(shareText(stable))), dayCell(t.lastFlown, view),
+      countCell(t), blockCell(t), waits ?? (t.g.value === null ? quiet(NONE) : { ...cell(`${t.g.value.toFixed(2)} G`, whole(missing(t.g, 'G'))), strong: true }), waits ?? rateCell(t),
+      waits ?? (stable.judged ? { ...cell(`${stable.stable} of ${stable.judged}`, stable.cantTell ? `${stable.cantTell} not judged` : ''), ways: stableWays(t) } : quiet(shareText(stable))), dayCell(t.lastFlown, view),
     ],
   };
 });
@@ -140,7 +143,7 @@ export function airframesOf(view: Insights, types: readonly TypeCard[]) {
       return {
         id: `${type.key} ${a.registration ?? '-'}`, name: a.registration ?? 'No registration recorded', ...(types.length > 1 && { beside: nameOf(type) }),
         cells: [
-          cell(formatNumber(a.flights)), blockCell(a), waits ?? (g === null ? quiet(NONE) : { ...cell(`${g.toFixed(2)} G`, whole(missing({ counted: gs.length, of: a.flights }, 'G'))), strong: true }), waits ?? rateCell(a),
+          countCell(a), blockCell(a), waits ?? (g === null ? quiet(NONE) : { ...cell(`${g.toFixed(2)} G`, whole(missing({ counted: gs.length, of: a.flights }, 'G'))), strong: true }), waits ?? rateCell(a),
           quiet(whole(UNKNOWN)), dayCell(a.lastFlown, view), end === null ? quiet(whole(UNKNOWN)) : cell(end),
         ],
       };
@@ -189,7 +192,7 @@ export function trendOf(view: Insights, type: TypeCard) {
   };
 }
 
-export interface TypeFigure { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string }
+export interface TypeFigure { id: string; label: string; figure?: string; ways?: Way[]; unit?: string; sign?: string; note?: string }
 /** The word of a median by the limit of this type: judged as it is shown. */
 const wordOf = (g: number, limit: number) => (g >= limit ? 'hard' : g > GOOD.to ? 'firm' : g >= GOOD.from ? 'good' : 'soft');
 
@@ -200,8 +203,8 @@ function figuresOf(view: Insights, type: TypeCard): TypeFigure[] {
     ...(shown === null ? [{ id: 'landing', label: 'Median landing', ...byRate, ...(touch && { unit: `ft/min, ${touch.word}` }), note: list(touch && 'G not recorded', touch && untold(rate)) || undefined }]
       : [{ id: 'landing', label: 'Median landing', figure: shown, unit: `G, ${wordOf(Number(shown), type.limit.g)}`, note: missing(g, 'G') || undefined }, { id: 'rate', label: 'Median landing rate', ...byRate, note: (rate.value !== null && untold(rate)) || undefined }]),
     { id: 'block', label: 'Block time', ...(blockMinutes.value === null ? { sign: NONE } : { figure: blockText(blockMinutes.value) }), note: (blockMinutes.value !== null && untold(blockMinutes)) || undefined },
-    { id: 'landings', label: 'Landings', figure: formatNumber(type.flights) },
-    { id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}`, note: stable.cantTell ? `${stable.cantTell} not judged` : undefined } : { sign: judged }) },
+    { id: 'landings', label: 'Landings', figure: formatNumber(type.flights), ways: countedFor('landings', wayTo(type.sets, 'flights', type.flights)) },
+    { id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}`, ways: stableWays(type), note: stable.cantTell ? `${stable.cantTell} not judged` : undefined } : { sign: judged }) },
   ];
 }
 
@@ -211,7 +214,7 @@ export function typeOf(view: Insights, key: string | undefined) {
   if (!type) return null;
   const { g, general } = type.limit;
   return {
-    title: nameOf(type), type: type.name, sub: `${plural(type.flights, 'flight')} since ${dayText(type.firstFlown, view.today)}, last flown ${whole(dayText(type.lastFlown, view.today))}`,
+    title: nameOf(type), type: type.name, ways: wayTo(type.sets, 'flights', type.flights), sub: `${plural(type.flights, 'flight')} since ${dayText(type.firstFlown, view.today)}, last flown ${whole(dayText(type.lastFlown, view.today))}`,
     figures: figuresOf(view, type), limit: general ? `Hard from ${g} G, a general limit: wayPoint has no figure for this type.` : `Hard from ${g} G, the limit of this type.`,
     how: { title: 'This type', measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${limitSay(nameOf(type), type.limit)}`) },
     trend: trendOf(view, type), airframes: airframesOf(view, [type]), fuel: fuelOf(view, type),

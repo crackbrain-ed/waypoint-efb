@@ -9,6 +9,7 @@
   "answer": {
    "question": "How do I touch down?",
    "title": "1.23 G in the middle of your last 20.",
+   "ways": [],
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -23,6 +24,7 @@
   "long": {
    "question": "How good is the plan?",
    "title": "Air time within 5 min of the plan on 13 of 20 flights with the <b>XTWN</b> & \"Example\" <i>Aircraft Type 40.",
+   "ways": [],
    "how": {
     "title": "How good is the plan?",
     "measure": {
@@ -37,6 +39,7 @@
   "reading": {
    "question": "How do I touch down?",
    "title": "1.23 G in the middle of your last 20.",
+   "ways": [],
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -52,6 +55,7 @@
   "unread": {
    "question": "How do I touch down?",
    "title": "1.23 G in the middle of your last 20.",
+   "ways": [],
    "how": {
     "title": "How do I touch down?",
     "measure": {

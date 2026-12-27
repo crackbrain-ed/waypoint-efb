@@ -4,6 +4,7 @@ import { dayText, plural } from '../../insights.ts';
 import type { Insights, LogRow, PageFlight, Pair } from '../../state.ts';
 import { CHANGED } from './changed.ts';
 import { flightName, landedAt, runwayWords, type onRunway } from './onRunway.ts';
+import { having, wayTo, type Way } from './ways.ts';
 
 export interface LandingFigure { id: string; label: string; figure?: string; unit?: string; sign?: string; under?: string }
 /** Every landing as a point over time. The name has a # for the count of what is shown. */
@@ -19,7 +20,7 @@ interface Field {
   points: { id: string; name: string; along: number; up: number | null; place: string; figure: string }[];
 }
 export type LandingChart = { kind: 'trend'; line: Trend } | { kind: 'runway'; line: NonNullable<ReturnType<typeof onRunway>>['chart'] } | { kind: 'field'; line: Field };
-interface Cell { text: string; strong?: boolean; quiet?: boolean; under?: string }
+interface Cell { text: string; ways?: Way[]; strong?: boolean; quiet?: boolean; under?: string }
 interface Row { id: string; name: string; cells: Cell[] }
 export interface LandingDrawn {
   figures: LandingFigure[];
@@ -53,15 +54,17 @@ export function nameOf(one: PageFlight, view: Insights): string {
 export const lastLabel = ({ id, date }: PageFlight, view: Insights) => (id === view.logbook[0]?.id ? 'Last flight' : `On ${dayText(date, view.today)}`);
 
 const FEW = 'too few to say';
-interface Group { name: string; off: Pair['first']; touch: Pair['first'] }
+interface Group { name: string; off: Pair['first']; touch: Pair['first']; ways?: Way[] }
+/** The same two groups, counted by the feet off the centreline and by the touchdown: the way to one of them, by whichever count has it. */
+export const groupWays = (which: 'first' | 'second', ...pairs: readonly Pair[]): Way[] => pairs.flatMap((p) => wayTo(p.sets, `${which}.count`, p[which].count));
 /** Two groups side by side: their landings, and the middle of each. A middle that rests on fewer landings says on how many. */
 export function groupRows(groups: readonly Group[], offText: (feet: number) => string): Row[] {
-  return groups.map(({ name, off, touch }) => {
+  return groups.map(({ name, off, touch, ways = [] }) => {
     const all = Math.max(off.count, touch.count), cell = ({ count, middle }: Pair['first'], text: (value: number) => string): Cell => {
       const under = count < all ? { under: `of ${plural(count, 'landing')}` } : {};
       return middle === null ? { text: FEW, quiet: true, ...under } : { text: text(middle), strong: true, ...under };
     };
-    return { id: off.id, name, cells: [{ text: `${all}`, strong: true }, cell(off, offText), cell(touch, (g) => `${g.toFixed(2)} G`)] };
+    return { id: off.id, name, cells: [{ text: `${all}`, strong: true, ...having(ways.filter((w) => w.n === all).slice(0, 1)) }, cell(off, offText), cell(touch, (g) => `${g.toFixed(2)} G`)] };
   });
 }
 export const groupHead = (first: string): string[] => [first, 'Landings', 'Off the centreline', 'Touchdown'];
