@@ -1,6 +1,6 @@
 // The presses before a flight: the form, the airline's lists, the events.
 import {
-  listCalls, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
+  listCalls, postAppsLater, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
 } from '../../answer.ts';
 import { searchAirports } from '../../airports.ts';
 import type { SessionSite } from '../../state.ts';
@@ -53,5 +53,7 @@ export const fly = {
   'fly.reportSent': { on: 'Button "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }) },
   'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
   'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
+  'fly.apps.show': { on: 'Link "Show in Flows" at the line about newer versions of the apps', does: "open the first one's row in Flows", who: 'pc' },
+  'fly.apps.later': { on: 'Link "Not now" at that line', does: "hide it for this flow's newer versions", who: 'all', snapshot: true, send: ({ scenario }: { scenario: string }) => postAppsLater(scenario) },
 
 } as const satisfies Record<string, PressRow>;

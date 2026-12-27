@@ -8,7 +8,7 @@ export * from './standingViews.ts';
 
 export interface Around { find: (selector: string) => HTMLElement; all: (selector: string) => HTMLElement[]; press: (id: string) => Promise<void>; again: (told: Snapshot, lost?: boolean) => void; sent: Sent[]; place: HTMLElement; reports: unknown[]; toasts: unknown[]; end: () => void }
 /** The head with its lines, as every page draws it. No page stands under it: the page of a flight and of Start have their own tests. */
-export async function openStanding({ told, lost = false, place = 'pc', page = 'start' }: Standing): Promise<Around> {
+export async function openStanding({ told, lost = false, place = 'pc', page = 'start', scenario }: Standing): Promise<Around> {
   const { page: whole, sent, actions, end } = await openLine(told, { lock: { here: place } });
   whole.unmount();
   const { Lines } = await source('/src/pages/around/Lines.tsx'), { Head, HeadLines } = await source('/src/pages/Frame.tsx');
@@ -17,7 +17,7 @@ export async function openStanding({ told, lost = false, place = 'pc', page = 's
   root.className = 'wl-root';
   const again = (now: Snapshot, gone = false) => act(() => react.render(createElement(ToastContext.Provider, { value: (t: unknown) => toasts.push(t) },
     createElement(ReportContext.Provider, { value: { open: (...a: unknown[]) => reports.push(a), crashSeen: () => {} } },
-      createElement(HeadLines.Provider, { value: createElement(Lines, { told: now, lost: gone, place, page, actions }) }, createElement(Head, { told: now, lost: gone }))))));
+      createElement(HeadLines.Provider, { value: createElement(Lines, { told: now, lost: gone, place, page, scenario: scenario ?? now.setup.featured, actions }) }, createElement(Head, { told: now, lost: gone }))))));
   again(told, lost);
   const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
   const find = (selector: string) => all(selector)[0] ?? (() => { throw new Error(`no ${selector} in ${document.body.innerHTML}`); })();
