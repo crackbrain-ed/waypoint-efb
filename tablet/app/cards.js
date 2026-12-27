@@ -7,6 +7,7 @@ export const LOOKS = {
   atcAhead: ['radio-tower', 'blue'],
   atcOnline: ['tower', 'blue'],
   offNetwork: ['plug', 'red'],
+  connected: ['plug', 'green'],
   wrongAltimeter: ['gauge', 'red'],
   countdown: ['timer', 'grey'],
   needsYou: ['needs-you', 'grey'],
@@ -109,6 +110,8 @@ export class Cards {
     this.clear();
     if (this.silent >= LOST) this.takeAll();
     this.silent++;
+    // Each question tells wayPoint that a card can be shown. Where the sim has no way to show one, none is asked, no card is left, and Windows takes over.
+    if (!this.able()) { this.takeAll(); return; }
     const number = ++this.asked, { timer } = this;
     // The browser keeps few connections to one address, and the page's frame needs them too: at most three questions hang at once.
     // One that hangs for half a minute is given up.
@@ -127,6 +130,11 @@ export class Cards {
       } else if (number === this.asked && this.silent >= LOST) this.takeAll();
     };
     this.fetch(this.address).then((r) => (r.ok ? r.text() : null)).then(done, () => done(null));
+  }
+
+  /** Whether the sim still has what a card needs. Looked at each second: an update of the sim can take it away, and a page still loading brings it later. */
+  able() {
+    try { return !!this.sim && !!this.params(); } catch (e) { return false; }
   }
 
   /** The cards of a page before this one can't stay for ever: once at the start, all six ids are taken away. */

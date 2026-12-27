@@ -57,6 +57,7 @@ test('the object the sim gets, key for key, for every kind; its colour, its grou
     assert.ok(header.includes(`rgba(${ground},0.68)`) && header.includes(`solid ${ink};`) && header.includes(`base64,${icons[look]})`), look);
   }
   assert.deepEqual(Object.keys(LOOKS).filter((l) => LOOKS[l][1] === 'red'), ['offNetwork', 'wrongAltimeter']);
+  assert.deepEqual(LOOKS.connected, ['plug', 'green'], 'on the network again is good news');
 });
 
 test('the drawing is the one that was seen in the sim', () => {
@@ -166,15 +167,30 @@ test('the tablet\'s page opened and put away changes nothing; its end takes ever
   assert.equal(t.listeners.length, 1);
 });
 
-test('without the sim\'s names nothing is shown and nothing breaks: it asks on, and wayPoint\'s page opens', async () => {
+test('without the sim\'s names nothing is shown or asked, so Windows takes over; nothing breaks, and wayPoint\'s page opens', async () => {
   for (const without of [['PopUp'], ['RegisterViewListener'], ['PopUp', 'RegisterViewListener']]) {
     const t = await app({ sims: Object.fromEntries(without.map((name) => [name, undefined])) });
     assert.deepEqual(shown(await t.next(list(card(1)))), []);
-    assert.equal(t.cardsAsked.length, 2);
+    await t.pass(10000);
+    assert.equal(t.cardsAsked.length, 0, `${without}`);
     await t.open();
     assert.ok(t.frame);
     t.ways.destroy();
   }
+});
+
+test('the sim\'s card class gone in a flight: the asking stops, the cards go, and it asks again when the class is back', async () => {
+  const t = await app(), { PopUp } = t.sims, { NotiticationParams } = PopUp;
+  await t.next(list(card(1)));
+  const asked = t.cardsAsked.length;
+  t.calls();
+  delete PopUp.NotiticationParams;
+  await t.pass(3000);
+  assert.deepEqual(t.calls(), hides(['WP1']));
+  await t.pass(10000);
+  assert.equal(t.cardsAsked.length, asked);
+  PopUp.NotiticationParams = NotiticationParams;
+  assert.equal(shown(await t.next(list(card(1)))).length, 1);
 });
 
 // What a controller could write, and what was seen to run in the sim.
