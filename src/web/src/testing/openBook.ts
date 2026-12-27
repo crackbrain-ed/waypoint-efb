@@ -38,10 +38,12 @@ export async function openAirports({ view, code }: AirportsCase, options: Parame
 export const answerOf = ({ approaches }: ApproachCase) => (): Promise<ApproachesView> =>
   (approaches === 'reading' ? new Promise(() => {}) : 'refused' in approaches ? Promise.reject(new Error(approaches.refused)) : Promise.resolve(structuredClone(approaches)));
 
-/** The page on Approach in depth, by its press on Insights. */
+/** The page on Approach in depth, by its press on Flights; of one flight, which has none there, by its address. */
 export async function openApproaches(one: ApproachCase, options: Parameters<typeof openLogbook>[2] = {}) {
-  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, 'Insights', { approaches: answerOf(one), ...options }), { page } = line;
-  page.click(page.button('Approach in depth'));
+  const alone = one.insights.logbook.length < 2;
+  if (alone) window.history.replaceState(null, '', '/?p=logbook&tab=Insights&q=stable');
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { approaches: answerOf(one), ...options }, alone), { page } = line;
+  if (!alone) page.click(page.button('Approach in depth'));
   // Its code comes when it is first shown.
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#approach').length;) await settle();
   await settle();

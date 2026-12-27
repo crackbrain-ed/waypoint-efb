@@ -64,7 +64,7 @@ const mutedNote = () => { const view = latest(); view.coaching = { ...view.coach
 
 test("the page is whole: every section in its place, and nothing of today's page", async () => {
   const { page, end } = await open(latest());
-  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'focus', 'go', 'answers', 'last-20', 'form', 'rhythm']);
+  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'focus', 'go', 'answers', 'form', 'rhythm']);
   assert.equal(page.all('.wl-page-logbook__part > [data-v="ins.how"]:last-child').length, 1);
   end();
 });
