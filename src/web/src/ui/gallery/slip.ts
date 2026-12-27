@@ -28,7 +28,7 @@ export function slip({ plan, flown, high = 36000, down = 0 }: Evening): Omit<Eve
     rails: { plan: 'Plan', flown: 'You' }, head: ['Moment', 'Plan', 'You'], cities: { from: 'sofia', to: 'airfield' },
     parts: { before, out, air, in: back, stand: { name: 'On stand', figure: late(y[4] - p[4]), say: `${NAMES.map((name, i) => `${i ? name.toLowerCase() : name} ${apart(off[i])}`).join(', ')}.` } },
     partsLabel: 'Parts of the evening', farthest: (['before', 'out', 'air', 'in'] as const)[sizes.indexOf(Math.max(...sizes))],
-    signs: { flown: 'you', plan: 'plan', mark: 'what was different' }, empty: 'No evening from Dispatch to on stand yet.',
+    early: 'Off blocks was planned before you pressed Dispatch, so the plan begins there.', signs: { flown: 'you', plan: 'plan', mark: 'what was different' }, empty: 'No evening from Dispatch to on stand yet.',
   };
 }
 

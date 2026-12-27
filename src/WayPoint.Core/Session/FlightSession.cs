@@ -957,7 +957,7 @@ public sealed partial class FlightSession
                     _servicesUnjudged = null;
                     if (!flight.Active) KeepServices(flight, ServiceWatch.SameVisit(flight.Services, _servicesAsOf, at));
                 }
-                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf, again: !flight.Active));
+                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf));
             }
         }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;

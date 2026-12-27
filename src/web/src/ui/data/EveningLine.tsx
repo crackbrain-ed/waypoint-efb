@@ -36,8 +36,9 @@ const edges = () => ({ left: 10, right: 10, top: 0, bottom: 0 });
 const table = ({ head, pieces, marks = [] }: Data): Table => ({ head, rows: [...pieces.map((p, i) => ({ id: `${i}`, cells: [p.word, p.figure] })), ...marks.map((m, i) => ({ id: `m${i}`, cells: [m.word, m.figure] }))] });
 
 /** Where each piece lies, and which have room for their word. */
-function placedIn({ pieces }: Data, box: Box) {
-  const all = pieces.reduce((n, p) => n + p.minutes, 0) || 1, x = (minute: number) => box.left + (Math.min(all, minute) / all) * (box.right - box.left);
+function placedIn({ pieces, marks = [] }: Data, box: Box) {
+  // A plan that was read after off blocks makes the scale longer than the line.
+  const off = pieces.reduce((n, p) => n + p.minutes, 0), minutes = [0, off, ...marks.map((m) => m.at)], first = Math.min(...minutes), all = Math.max(...minutes) - first || 1, x = (minute: number) => box.left + ((minute - first) / all) * (box.right - box.left);
   let at = 0;
   const placed = pieces.map((p, i) => { const from = x(at); at += p.minutes; return { ...p, i, from, to: x(at) }; });
   // The longest piece asks first, for its own side and then for the other. One without room has its word under the line.
@@ -47,17 +48,17 @@ function placedIn({ pieces }: Data, box: Box) {
     // Moved in from the edge, it still stands at its piece.
     return rows ? [{ ...p, middle, rows }] : [];
   });
-  return { x, placed, words };
+  return { x, end: x(off), placed, words };
 }
 
 function draw(data: Data, box: Box) {
-  const { x, placed, words } = placedIn(data, box), { marks = [] } = data;
+  const { x, end, placed, words } = placedIn(data, box), { marks = [] } = data;
   const small = Math.max(2.5, Math.min(6, ...placed.map((p) => (p.to - p.from) / 2.5)));
   return (
     <>
       {placed.map((p) => <path className="wl-evening-line__piece" data-kind={p.kind} d={`M${p.from} ${LINE}H${p.to}`} key={p.i} />)}
       {placed.map((p) => <circle className="wl-evening-line__start" cx={p.from} cy={LINE} r={small} key={p.i} />)}
-      <Dot x={box.right} y={LINE} kind="in" newest size={7} />
+      <Dot x={end} y={LINE} kind="in" newest size={7} />
       {marks.map((m, i) => <Mark x={x(m.at)} y={LINE} key={i} />)}
       {words.map((w) => (
         <g key={w.i}>

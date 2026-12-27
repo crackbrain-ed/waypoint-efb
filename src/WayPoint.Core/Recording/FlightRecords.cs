@@ -222,7 +222,7 @@ public sealed record StoredFlight
     public List<StageRow> Stages { get; init; } = [];
     /// <summary>Its times away from the network and without contact with the sim. Replaced whole on a change, as <see cref="External"/> is.</summary>
     public IReadOnlyList<GapRow> Gaps { get; set; } = [];
-    /// <summary>When the services at the stand and the pushback ran, one row each. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>
+    /// <summary>When the services at the stand and the pushback ran, a row for each run. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>
     public IReadOnlyList<ServiceRow> Services { get; set; } = [];
     /// <summary>
     /// The ATC online where the aircraft was. Empty is "can't tell", never none: offline, or before it was kept. Replaced whole on a
@@ -246,7 +246,9 @@ public sealed record GapRow(GapKind Kind, DateTimeOffset From, DateTimeOffset? T
 /// <param name="Phase">Of the loading program, in its own word: text from outside.</param>
 public sealed record ServiceRow(ServiceSource Source, StandService? Service, DateTimeOffset? From, DateTimeOffset? To, string? Phase = null)
 {
-    /// <summary>It is over, whatever is seen later: contact with what it was read from was lost since, by a restart or a sim that closed.</summary>
+    /// <summary>Which run of its service, from 1. One over <see cref="Plans.ServiceWatch.MaxRuns"/> stands alone and empty: they were too many to be told.</summary>
+    public int Run { get; init; } = 1;
+    /// <summary>It is over, whatever is seen later: the next run began, or contact with what it was read from was lost by a restart or a sim that closed.</summary>
     public bool Final { get; init; }
     /// <summary>Null, "can't tell", unless both ends were seen.</summary>
     public TimeSpan? Length => From is { } from && To is { } to && to >= from ? to - from : null;
