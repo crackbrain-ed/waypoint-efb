@@ -1,6 +1,7 @@
 // Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread, WayLines, RunwayView and PointField, and of the drawings to pick from. Data only.
 import type { BarsProps } from '../data/Bars.tsx';
 import type { Gate, GateDotsProps } from '../data/GateDots.tsx';
+import type { GroupRow } from '../data/GroupRows.tsx';
 import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
 import type { FieldPoint, PointFieldProps } from '../data/PointField.tsx';
 import type { WayLinesProps, WayPoint } from '../data/WayLines.tsx';
@@ -34,6 +35,19 @@ export const narrowRows: UsualRow[] = ([['on it', 50, 50], ['a little more', 51,
 export const FEW_NOTE = 'Your usual shows after 10 flights on this type. 3 so far.';
 
 export const COUNTS: TwoCountsProps = { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'rest', name: 'All others', count: 99, of: 116 }], word: 'of', counted: 'Stable at 1,000 ft' };
+
+const ticks = (n: number, from: number, to: number, middle: number | null) => ({ each: jumping(n, from, to, 0.01).map((v) => +v.toFixed(2)), middle, said: `From ${from.toFixed(2)} G to ${to.toFixed(2)} G.` });
+/** One scale for all rows; the last ones have no middle, and why. */
+export const GROUPS: Record<'ticks' | 'shares', GroupRow[]> = {
+  ticks: [
+    { id: '0', name: 'Under 5 kt across', count: '29 flights', figure: '1.21 G', values: ticks(29, 1.08, 1.41, 1.21) }, { id: '1', name: '5 to 9 kt across', count: '14 flights, 12 with a value', figure: '1.27 G', values: ticks(12, 1.12, 1.62, 1.27) },
+    { id: '2', name: '10 kt across and more', count: '7 flights', figure: 'too few to say', quiet: true, values: ticks(7, 1.15, 1.48, null) }, { id: '3', name: 'To XEXD', count: '9 flights', figure: 'not worked out yet', quiet: true }, { id: '4', name: 'To XEXE', count: 'no flight', figure: '', quiet: true },
+  ],
+  shares: [
+    { id: 'a', name: 'To XEXA', count: '73 flights', figure: '49 of 73 stable', share: { count: 49, of: 73 } }, { id: 'd', name: 'All other airports, with a name that needs more than the one line it has on a phone', count: '28 flights', figure: '17 of 28 stable', share: { count: 17, of: 28 } },
+    { id: 'n', name: 'To XEXE', count: '8 flights', figure: '0 of 8 stable', share: { count: 0, of: 8 } }, { id: 'f', name: 'To XEXF', count: '6 flights', figure: 'too few to say', quiet: true },
+  ],
+};
 
 const minutes = (at: number | null) => (at === null ? null : { at, text: at ? `${Math.abs(at)} min ${at > 0 ? 'more' : 'less'}` : 'as planned' });
 const middle = (all: readonly (number | null)[]) => { const v = all.filter((n): n is number => n !== null).sort((a, b) => a - b), half = v.length / 2; return v.length ? (v[Math.floor(half)] + v[Math.ceil(half) - 1]) / 2 : null; };

@@ -5,11 +5,16 @@ import { act, close, document, source, window, type Page } from '../../testing/d
 import { openLanding } from '../../testing/landingPages.ts';
 import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { drawnFor } from '../../testing/landingScene.ts';
-import { bookOf, landingCases, landingPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
+import { bookOf, landingCases, landingPage, runwayPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
 import { settle } from '../../testing/logbook.ts';
+import { answered } from '../../testing/answerViews.ts';
+import { askedOf } from '../../testing/choiceViews.ts';
+import type { LandingPage, RunwayPage } from '../../state.ts';
 
 after(close);
 const { answerSay, pageOf } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
+const { landingDrawn } = await source('/src/stage/insights/landing.ts') as typeof import('../../stage/insights/landing.ts');
+const { runwayDrawn } = await source('/src/stage/insights/runway.ts') as typeof import('../../stage/insights/runway.ts');
 const names = Object.keys(landingCases) as (keyof typeof landingCases)[], of = (id: LandingId) => names.map((n) => [n, landingCases[n]()] as [string, LandingCase]).filter(([, c]) => c.id === id);
 /** What a landing says of itself, wherever it is chosen. */
 function pointsOf(one: LandingCase): { id: string; said: string }[] {
@@ -82,6 +87,14 @@ test('few landings stand alone: no range and no counts under five, the first ten
   assert.match(figure('aim')!.under!, /^in your aim: 1\.\d\d G, last 10$/);
   assert.match(figure('usual')!.under!, /of the 20 before 10 Jan, XEXB to XEXA$/, 'not before the landing beside it');
   assert.match(drawnFor(landingCases.runway()).figures.at(-1)!.under!, /^\d+ under 5 ft, of 20 with a centreline$/);
+  const range = (at: 'all' | '20') => { const { insights, given } = landingCases.touchdown(); return landingDrawn(given.page as LandingPage, insights, askedOf('landing', 'XTWN', 179, at, 'wind', [])).figures.find((f) => f.id === 'range')!.label; };
+  assert.deepEqual([range('all'), range('20')], ['All of them', 'Lowest and highest']);
+  const lines = (at: 'all' | '20') => { const { insights, given } = landingCases.runway(); return runwayDrawn(given.page as RunwayPage, insights, askedOf('runway', 'XTWN', 20, at, 'wind', [])).sub!; };
+  assert.match(lines('all'), /^(All \d+|\d+ of all \d+) landings on this type,/);
+  assert.match(lines('20'), /^(Your last 20|\d+ of your last 20) landings on this type,/);
+  // Not every landing of the type has its place.
+  const long = bookOf(179), { landings } = runwayPage(long), placed = Array.from({ length: 150 }, (_, i) => ({ ...landings[i % landings.length], id: `p${i}` }));
+  assert.equal(runwayDrawn({ ...runwayPage(long), landings: placed }, answered(long), askedOf('runway', 'XTWN', 179, 'all', 'wind', [])).sub, '150 of all 179 landings on this type, each in its own landing direction.');
   const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
   assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));

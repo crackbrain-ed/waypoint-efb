@@ -12,7 +12,8 @@ export const chart = {
   form: 'dots' as const, band: { from: -NEAR, to: NEAR }, scale: { from: -6, to: 6 }, lines: true, side: [{ at: 0, text: 'plan' }, { at: 5, text: '+5 min' }, { at: -5, text: '-5 min' }],
   head: ['Flight', 'Start of descent'] as [string, string], signs: { in: 'stable at 1,000 ft', out: 'not stable', none: 'not recorded', newest: 'the last flight', band: '2 min around the plan' },
 };
-export const labelOf = (shown: number) => `Start of descent against the plan over your last ${shown} flights with this type`;
+/** `all`: how many all of them are. A phone draws the newest of them. */
+export const labelOf = (shown: number, all: number | null = null) => `Start of descent against the plan over ${shown === all ? 'all' : 'your last'} ${shown} flights with this type`;
 
 /** Judged on the minutes as they are and said in whole ones: one just over the 2 says so. */
 function against(minutes: number): string {
@@ -30,10 +31,10 @@ function pointOf(flight: DescentOn, today: string) {
 }
 
 /** The points with the oldest first, and the level time under them. */
-export function descentOf({ flights }: Pick<DescentPage, 'flights'>, view: Insights) {
+export function descentOf({ flights }: Pick<DescentPage, 'flights'>, view: Insights, all = false) {
   const answer = answerIn(view, 'descent'), middle = answer?.id === 'descent' && !answer.alone ? answer.values?.level ?? null : null, levels = flights.flatMap((f) => (f.level === null ? [] : [f.level]));
   return {
-    title: flights.length === 1 ? 'The last flight' : `Last ${flights.length} flights`, points: flights.map((f) => pointOf(f, view.today)),
+    title: flights.length === 1 ? 'The last flight' : `${all ? 'All' : 'Last'} ${flights.length} flights`, points: flights.map((f) => pointOf(f, view.today)),
     level: [
       ...(middle && middle.value !== null ? [{ id: 'middle', label: words.level, figure: `${middle.value}`, unit: `min, middle of ${middle.count}` }] : []),
       ...(levels.length ? [{ id: 'longest', label: levels.length > 1 ? words.longest : words.level, figure: `${Math.max(...levels)}`, unit: 'min' }] : []),

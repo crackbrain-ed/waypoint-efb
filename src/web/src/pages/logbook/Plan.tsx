@@ -6,8 +6,8 @@ import { Value } from '../../ui/base/Value.tsx';
 import { PlanSpread } from '../../ui/data/PlanSpread.tsx';
 import type { AnswerProps } from './answerPart.ts';
 
-export default function Plan({ page, view, down }: AnswerProps<'plan'>) {
-  const { title, spread, note, says, tens, open } = useMemo(() => planDrawn(page, view), [page, view]);
+export default function Plan({ page, view, down, choice }: AnswerProps<'plan'>) {
+  const { title, spread, note, says, tens, open } = useMemo(() => planDrawn(page, view, choice?.range === 'all'), [page, view, choice]);
   return (
     <>
       <section className="wl-page-insights__section" aria-labelledby="plan">

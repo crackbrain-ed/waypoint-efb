@@ -34,7 +34,7 @@ function Figures({ figures, down }: { figures: Told['figures'] } & Pick<TabProps
           <li className="wl-page-insights-you__figure" key={id} data-v={imported && 'ins.imported'}>
             <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} {...f} {...drawnWays(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: open === id, onPress: (from) => { opener.current = from; setOpen(id); } }} />
             {note && <p className="wl-page-insights-you__note">{note}</p>}
-            {asks && isMade({ tab: 'home', q: asks.id }) && <Button kind="link" start press="you.answer" onPress={() => down({ tab: 'home', q: asks.id })}>{asks.text}</Button>}
+            {asks && isMade({ tab: 'home', q: asks.id }) && <Button kind="link" start press="you.answer" onPress={() => down({ tab: 'home', q: asks.id, range: asks.range })}>{asks.text}</Button>}
           </li>
         ))}
       </ul>

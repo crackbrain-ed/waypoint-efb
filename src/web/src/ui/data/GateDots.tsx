@@ -41,10 +41,12 @@ export const GATE_ROW = 26;
 
 /** One row of gates in a drawing: its name at the side and a point in each slot of the plot. A chart of landings draws its gates with it too. */
 export function GateMarks({ box, y, name, values, newest }: { box: Box; y: number; name: string; values: readonly Gate[]; newest?: boolean }) {
+  // Fifty in a phone's width are smaller, so that none lies on the next.
+  const size = Math.max(2, Math.min(4, (box.right - box.left) / values.length / 2 - 1));
   return (
     <>
       <text className="wl-gate-dots__name" x="0" y={y + 5} data-row="">{name}</text>
-      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} newest={newest && i === values.length - 1} key={i} />)}
+      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} size={size} newest={newest && i === values.length - 1} key={i} />)}
     </>
   );
 }

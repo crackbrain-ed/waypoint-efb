@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { ApproachesView } from '../../state.ts';
 import { approachViews, descentViews } from '../../testing/approachViews.ts';
+import { askedOf } from '../../testing/choiceViews.ts';
 import { answerOf, openApproaches as open, openDescent } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
@@ -67,6 +68,19 @@ test('E5 risk 1: from ten approaches before the last one they are the usual band
   assert.match(page.text('[data-v="ans.habit"]'), /Stable by 1,000 ft \d+ of \d+/);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   end();
+  // Of all flights the core gives the band, which has a name of its own.
+  asked.length = 0;
+  const every = approachViews.all(), wide = await open(every, { approaches: (...of) => { asked.push(of); return answerOf(every)(); } });
+  assert.deepEqual([asked, drawn(wide.page)], [[['XTWN', 21, 'all']], [2, 2]]);
+  assert.match(wide.page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*all 179 approaches.*settled/);
+  assert.doesNotMatch(wide.page.text('.wl-page-insights__lanes .wl-chart__key').replace('your usual landing flaps', ''), /usual/);
+  // It is every approach, and not the usual of those that are read beside it.
+  const area = (page: Page) => page.all('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual').map((p) => p.getAttribute('d')), all = area(wide.page);
+  wide.end();
+  const narrow = await open({ ...every, approaches: { ...(every.approaches as ApproachesView), band: undefined } });
+  assert.equal(area(narrow.page).length, 2);
+  assert.notDeepEqual(all, area(narrow.page));
+  narrow.end();
   const flown = (many.approaches as ApproachesView).approaches;
   for (const [count, is] of [[11, [2, 2]], [10, [20, 0]], [4, [8, 0]]] as const) {
     const { page: some, end: done } = await open({ ...many, approaches: { leftOut: 0, approaches: flown.slice(0, count) } });
@@ -100,7 +114,11 @@ test('E5.2: what was out at which gate, for the last flight and for the one that
 });
 
 test('E5.3: the start of descent of each flight at its value, the level time, and what was not recorded', async () => {
+  const full = descentViews.full(), every = await openDescent(full, { answerPage: (async () => ({ answer: full.insights.answers.answers.find((a) => a.id === 'descent'), page: full.page, asked: askedOf('descent', 'XTWN', 20, 'all', 'wind', []) })) as never });
+  assert.equal(every.page.text('#descent'), 'All 20 flights');
+  every.end();
   const { page, end } = await openDescent(descentViews.full());
+  assert.equal(page.text('#descent'), 'Last 20 flights');
   assert.equal(page.text('#answer'), 'Within 2 min of the plan on 8 of 20 flights, late on 8.');
   assert.equal(page.text('[data-v="ans.down"] [role="status"]'), '10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down.');
   assert.equal(page.text('[data-v="ans.level"]').replaceAll('0123456789', ''), 'Level on the way down 5 min, middle of 20Longest level 9 minCounted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise.');
@@ -198,6 +216,10 @@ test('risk 3: of two reads the newest wins, whichever answers last, a refusal to
     act(() => held.again());
     await act(async () => { asked[2].refuse(new Error('no')); });
     assert.deepEqual([held!.flown?.leftOut, held!.failed], [2, 'no']);
+    // While older flights are to go it asks again, but not for ever when none was done.
+    act(() => held.again());
+    for (const toGo of [30, 10, 10]) await act(async () => { asked.at(-1)!.answer({ ...some(2), band: { range: 'all', flights: 40, toGo, height: { approaches: 0, points: [] }, speed: { approaches: 0, points: [] } } }); });
+    assert.deepEqual([asked.length, held!.flown?.band?.toGo], [6, 10]);
     act(() => root.unmount());
   }
 });
