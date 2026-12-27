@@ -1,13 +1,15 @@
 /* EveningSteps: The steps before off blocks, each with its middle. */
 @layer wl-components {
   .wl-evening-steps { max-width: var(--wl-size-read); }
-  .wl-evening-steps__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); padding: var(--wl-space-3) 0; border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-evening-steps__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); position: relative; padding: var(--wl-space-3) 0; }
+  .wl-evening-steps__row::after { content: ""; position: absolute; inset: auto 0 0; height: var(--wl-size-hair); background: var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-evening-steps__under { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-evening-steps__middle { color: var(--wl-color-muted); }
   /* Half of the mark on each side: at an end it stays inside of the row. */
   .wl-evening-steps__scale { position: relative; grid-column: 1 / -1; height: var(--wl-size-tick); margin: 0 calc(var(--wl-size-stroke) + var(--wl-size-hair)); }
   .wl-evening-steps__bar { position: absolute; top: var(--wl-space-1); bottom: var(--wl-space-1); left: calc((var(--wl-size-stroke) + var(--wl-size-hair)) * -1); box-sizing: content-box; padding-right: calc(var(--wl-size-stroke) + var(--wl-size-hair)); background: var(--wl-color-chart); }
-  .wl-evening-steps__mark { position: absolute; top: 0; bottom: 0; width: calc(var(--wl-size-line) + var(--wl-size-stroke)); margin-left: calc((var(--wl-size-stroke) + var(--wl-size-hair)) * -1); background: var(--wl-color-text); border: var(--wl-size-hair) solid var(--wl-color-ground); }
+  .wl-evening-steps__mark { position: absolute; top: 0; bottom: 0; width: calc(var(--wl-size-line) + var(--wl-size-stroke)); margin-left: calc((var(--wl-size-stroke) + var(--wl-size-hair)) * -1); background: var(--wl-color-ground); }
+  .wl-evening-steps__mark::before { content: ""; position: absolute; inset: var(--wl-size-hair); background: var(--wl-color-text); }
   .wl-evening-steps__sign { stroke: var(--wl-color-text); stroke-width: var(--wl-size-line); }
   .wl-evening-steps__note { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
 }
