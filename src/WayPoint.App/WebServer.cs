@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.WebSockets;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
@@ -114,6 +116,8 @@ public static class WebServer
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(listen);
         builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(2));
+        builder.Services.AddResponseCompression(o => o.Providers.Add<GzipCompressionProvider>());
+        builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
         // For the names a refusal says. A listener that is only tried has none.
         if (parts.Worker is { } worker) builder.Services.AddSingleton(worker);
         var app = builder.Build();
@@ -306,6 +310,9 @@ public static class WebServer
         }
 
         TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")), parts.Cards);
+
+        // The logbook's answer grows with every flight, and a phone reads it over the air. It holds nothing secret, and no other answer is packed.
+        app.UseWhen(c => c.Request.Path == "/api/insights", packed => packed.UseResponseCompression());
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);

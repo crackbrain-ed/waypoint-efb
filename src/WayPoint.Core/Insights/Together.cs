@@ -21,7 +21,11 @@ public sealed record PairView(GroupView First, GroupView Second)
 /// <param name="Pair">The plain counts of the flights it rests on.</param>
 /// <param name="Types">How many types those flights are on: the ones that have flights in both groups.</param>
 /// <param name="OfTypes">How many types are in the book.</param>
-public sealed record LinkView(PairView Pair, int Types, int OfTypes);
+public sealed record LinkView(PairView Pair, int Types, int OfTypes)
+{
+    /// <summary>It as it is said.</summary>
+    public string Words => Together.Say(this);
+}
 
 /// <summary>The one place that puts two groups of the pilot's own flights side by side: on one type, but for the first page's sentence.</summary>
 public static class Together

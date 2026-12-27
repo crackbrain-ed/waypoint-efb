@@ -33,6 +33,7 @@
   "wayPoint couldn't read all of it.",
   "wayPoint didn't see the whole told stretch flown.",
   "The flight didn't follow its plan.",
+  "The scenery of this runway doesn't fit wayPoint's data.",
   "Stable at 1,000 ft and 500 ft",
   "Touchdown",
   "Pitch and bank",

@@ -289,6 +289,6 @@ public sealed partial class FlightSession
             }
         }
         ReadLogbook();
-        return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016), unread), completed.Count, unread);
+        return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016), unread, Places), completed.Count, unread);
     }
 }

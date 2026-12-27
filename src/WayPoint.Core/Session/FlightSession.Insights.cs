@@ -1,3 +1,4 @@
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Recording;
 
@@ -14,9 +15,10 @@ public sealed partial class FlightSession
         {
             var draft = ScoreDraft.Current;
             var (rows, completed, unread) = Book(zone, draft);
-            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft, CentrelineTold);
+            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft, BookRow.CentrelineTold);
             return (CommandResult.Ok, LogbookQueries.View(rows, completed, completed - rows.Count - unread, coaching, now, zone, draft,
-                _recorder.Store.LoadImported(_source), unread));
+                _recorder.Store.LoadImported(_source), unread, new(Places, NextFlight(rows), _recorder.Store.LoadCutOff(_source),
+                    SimTells(StateAt(now)) ? _standing : null, NeverOpened)));
         }
         catch (StoreException)
         {
@@ -24,8 +26,39 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>Whether a landing's centreline counts: each one does.</summary>
-    private static bool CentrelineTold(BookRow row) => true;
+    private static readonly Dictionary<(string, string?), DateTimeOffset> NeverOpened = [];
+
+    private (int Airports, Airports.AirportDirectory? Directory, PlacesFlown Held)? _places;
+    /// <summary>It remembers what it looked up, so it is kept until the airports it goes by change.</summary>
+    private PlacesFlown Places
+    {
+        get
+        {
+            if (_places is not { } p || p.Airports != _airportsRead || !ReferenceEquals(p.Directory, Directory))
+                _places = p = (_airportsRead, Directory, new(Directory ?? Airports.AirportDirectory.Empty, _airports));
+            return p.Held;
+        }
+    }
+
+    /// <summary>
+    /// The flight that is held and not over yet, or else the plan already made at the planner. Such a plan can be the one that was flown last:
+    /// only one made after that flight ended is still to be flown.
+    /// </summary>
+    private NextFlight? NextFlight(IReadOnlyList<BookRow> rows)
+    {
+        if (_flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } flight)
+        {
+            var plan = Plan?.Picked;
+            string? Code(string? planned, string? typed) => KnownAirports.IsCode(planned) ? planned : KnownAirports.IsCode(typed) ? typed : null;
+            if (Code(plan?.Destination.Icao, flight.Start?.To) is not { } to) return null;
+            var type = AircraftOf.Type(flight, plan) ?? rows.LastOrDefault(r => r.Flight.Title is not null && r.Flight.Title == flight.AircraftTitle)?.Aircraft ?? flight.AircraftTitle;
+            return new(Code(plan?.Origin.Icao, flight.Start?.From), to, type,
+                plan is { Times: { EstOn: { } on, EstIn: { } stand } } && stand > on ? (stand - on).TotalMinutes : null, flight.Start?.At ?? flight.StartedAt);
+        }
+        var last = rows.Count == 0 ? null : rows[^1].Flight;
+        return _latestPlan is { } made && KnownAirports.IsCode(made.To) && !(made.MadeAt <= (last?.OnBlocks ?? last?.Landed ?? last?.At))
+            ? new(KnownAirports.IsCode(made.From) ? made.From : null, made.To, made.AircraftIcao) : null;
+    }
 
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];
 
@@ -152,7 +185,7 @@ public sealed partial class FlightSession
             var (rows, completed, _) = Book(zone, draft);
             var result = change(store, FocusGoals.IsOpen(rows, completed));
             return result == CommandResult.Ok
-                ? (result, FocusGoals.View(rows, completed, store.LoadCoaching(), now, zone, draft, CentrelineTold))
+                ? (result, FocusGoals.View(rows, completed, store.LoadCoaching(), now, zone, draft, BookRow.CentrelineTold))
                 : (result, null);
         }
         catch (StoreException)

@@ -1,13 +1,14 @@
+using System.Text.Json.Serialization;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Insights;
 
 /// <summary>A part of the way between the plan and the stand, or what is inside one.</summary>
-/// <param name="Minutes">Longer than planned is plus. Null: can't tell.</param>
+/// <param name="Minutes">Longer than planned is plus. Null: can't tell. It is worked with and not sent: a page has whole minutes.</param>
 /// <param name="Shown">In whole minutes, so that all of them add up to what is shown of the whole. Set exactly when <paramref name="Minutes"/> is.</param>
 /// <param name="Reason">Why it can't be told: one of <see cref="Reasons"/> or of <see cref="EveningAccount"/>.</param>
-public sealed record AccountPart(string Id, double? Minutes, int? Shown, string? Reason)
+public sealed record AccountPart(string Id, [property: JsonIgnore] double? Minutes, int? Shown, string? Reason)
 {
     /// <summary>What the part took, in whole minutes; null before off blocks and where it can't be told.</summary>
     public int? Took { get; init; }
