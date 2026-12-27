@@ -22,7 +22,7 @@ const SAY: Record<string, (v: number) => string> = {
 export const usualRows = (n: number): UsualRow[] => TOLD.map(([id, name, figure, value, from, to, [low, high], step]) => ({
   id, name, figure, value, before: jumping(n, from, to, step), usual: n < 10 ? null : { from: low, to: high }, outside: n >= 10 && (value < low || value > high), said: n < 10 ? `${n} flights before this one.` : `Usual is ${low} to ${high}.`, say: SAY[id],
 }));
-export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:' } };
+export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] } };
 /** The last three rows: one flight before this one lay far beyond the others, this one does, and both do. */
 export const farRows: UsualRow[] = usualRows(20).slice(4).map((r, i) => { const top = Math.max(...r.before) * 10; return { ...r, before: i === 1 ? r.before : [top, ...r.before.slice(1)], ...(i > 0 && { value: top / 2, figure: SAY[r.id](top / 2), outside: true }) }; });
 /** A narrow usual with this flight on it, and just outside of it at either side, in the middle of the strip and at its ends. */

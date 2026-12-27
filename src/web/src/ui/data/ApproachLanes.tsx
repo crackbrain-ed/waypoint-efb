@@ -81,15 +81,27 @@ function farOf(points: readonly LanePoint[], { from, to }: { from: number; to: n
   return [...(over.length ? [{ way: 1 as const, ...over.reduce((a, b) => (b.value > a.value ? b : a)) }] : []), ...(under.length ? [{ way: -1 as const, ...under.reduce((a, b) => (b.value < a.value ? b : a)) }] : [])];
 }
 
-/** Where the way to its farthest value leaves the lane, seen from the runway; from the start where it never comes back before it. Else at the value itself. */
-function leaves(points: readonly LanePoint[], { way, nm }: { way: -1 | 1; nm: number }, { from, to }: { from: number; to: number }): number {
-  const edge = way > 0 ? to : from, i = points.findIndex((p) => p.nm === nm);
-  for (const step of [1, -1]) for (let k = i; ; k += step) {
-    const a = points[k], b = points[k + step];
-    if (!b || b.value === null) break;
-    if ((b.value - edge) * way <= 0) return a.nm + ((edge - a.value!) / (b.value - a.value!)) * (b.nm - a.nm);
-  }
-  return nm;
+/** Where a line meets the edge of its lane, under it and over it: each time it leaves and each time it comes back. A stretch beyond that has no way back in is told where it is farthest. */
+function leaves(points: readonly LanePoint[], { from, to }: { from: number; to: number }): { way: -1 | 1; nm: number }[] {
+  return ([1, -1] as const).flatMap((way) => {
+    const edge = way > 0 ? to : from, off = (p?: LanePoint) => (p === undefined || p.value === null ? null : (p.value - edge) * way), found: { way: -1 | 1; nm: number }[] = [];
+    for (let i = 0; i < points.length; i++) {
+      if (!((off(points[i]) ?? 0) > 0)) continue;
+      const first = i;
+      while ((off(points[i + 1]) ?? 0) > 0) i++;
+      const met = [[first, first - 1], [i, i + 1]].flatMap(([out, back]) => { const far = off(points[out])!, near = off(points[back]); return near === null ? [] : [points[out].nm + (far / (far - near)) * (points[back].nm - points[out].nm)]; });
+      const farthest = points.slice(first, i + 1).reduce((a, b) => (off(b)! > off(a)! ? b : a)).nm;
+      found.push(...(met.length ? met : [farthest]).map((nm) => ({ way, nm })));
+    }
+    return found;
+  });
+}
+/** Half of a sign at the edge. Places closer together than a whole one have one sign between them. */
+const SIGN = 6;
+function joined(places: readonly number[]): number[] {
+  const groups: number[][] = [];
+  for (const x of [...places].sort((a, b) => a - b)) if (groups.length && x - groups.at(-1)!.at(-1)! < 2 * SIGN) groups.at(-1)!.push(x); else groups.push([x]);
+  return groups.map((g) => (g[0] + g.at(-1)!) / 2);
 }
 
 /** The value of a line at a distance, between the two points beside it. */
@@ -114,8 +126,11 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
   };
   const drawn = lanes.map((given, i) => {
     const lane = { ...given, scale: scaleOf(given) };
-    /** At the edge where a line leaves the lane, with its tip outside. */
-    const signs = (points: readonly LanePoint[], newest = false) => farOf(points, lane.scale).map((far) => <path className="wl-chart__dot" data-sign={newest ? 'in' : 'before'} data-newest={newest || undefined} data-beyond="" d={outward(x(leaves(points, far, lane.scale)), far.way > 0 ? at.top + 4 : at.bottom - 4, { x: 0, y: -far.way }, 6)} key={far.way} />);
+    /** At the edge at each place where a line leaves the lane, with its tip outside. */
+    const signs = (points: readonly LanePoint[], newest = false) => {
+      const met = leaves(points, lane.scale);
+      return [1, -1].flatMap((way) => joined(met.filter((m) => m.way === way).map((m) => x(m.nm))).map((place) => <path className="wl-chart__dot" data-sign={newest ? 'in' : 'before'} data-newest={newest || undefined} data-beyond="" d={outward(place, way > 0 ? at.top + 4 : at.bottom - 4, { x: 0, y: -way }, SIGN)} key={`${way} ${place}`} />));
+    };
     const top = topOf(i, narrow) + HEAD, at: Box = { ...box, top, bottom: top + plot }, own = { top: 0, bottom: plot };
     const line = (points: readonly LanePoint[]) => points.map((p) => (p.value === null ? null : { x: x(p.nm) - box.left, y: yAt(p.value, lane.scale, own) }));
     return (

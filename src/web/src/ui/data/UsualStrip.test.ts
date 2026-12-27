@@ -83,7 +83,7 @@ test('one value at 2, 5 and 10 times the others never presses them together: fro
     const earlier = show([row]), now = show([{ ...row, before: others, value: top, figure: `${top} min` }]), both = show([{ ...row, value: top, figure: `${top} min` }]), few = show([{ ...row, before: [10, 12, 14, 16, top], usual: null }]);
     for (const [what, place] of Object.entries({ earlier, now, both })) { const [from, to] = ends(place, 'usual'); assert.ok(to - from >= 14 - 0.01, `${times} times, ${what}: the usual has ${to - from} %`); }
     assert.deepEqual([earlier, now, both].map((p) => [...beyond(p), count(p, 'flight')]), held ? [[0, 0, 1], [0, 0, 1], [0, 0, 1]] : [[1, 0, 1], [0, 1, 0], [1, 1, 0]]);
-    assert.deepEqual([earlier, now, both].map(far), held ? [null, null, null] : [`Beyond the strip: Taxi out, ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min, ${top} min.`]);
+    assert.deepEqual([earlier, now, both].map(far), held ? [null, null, null] : [`Beyond the strip: Taxi out, an earlier flight ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min, an earlier flight ${top} min.`]);
     // What is held still stands at its value, on the scale that is left.
     const [low, high] = ends(earlier, 'range'), place = (v: number) => low + ((v - 10) / ((held ? top : 28) - 10)) * (high - low);
     near(ends(earlier, 'flight')[0], place(20), 'the mark');
@@ -100,4 +100,9 @@ test('a value far below is at the other end, and the signs stand outside of all 
   assert.deepEqual([...place.querySelectorAll('svg.wl-usual-strip__strip > svg')].map((s) => [s.getAttribute('x'), s.querySelector('path')!.getAttribute('data-kind')]), [['0%', 'newest'], ['100%', 'before']]);
   assert.deepEqual(ends(place, 'range'), [12, 88]);
   assert.deepEqual(show(farRows).querySelectorAll('[data-kind]').length, 4);
+});
+
+test('several earlier values beyond the strip are told as earlier flights', () => {
+  const before = [...Array.from({ length: 18 }, (_, i) => i * 100), 30000, -9000], row: UsualRow = { ...first, name: 'Past the threshold', value: 24000, figure: 'about 24,000 ft', say: (v) => `${v} ft`, before, usual: { from: 100, to: 1600 } };
+  assert.equal(far(show([row])), 'Beyond the strip: Past the threshold, this flight about 24,000 ft, earlier flights 30000 ft, -9000 ft.');
 });

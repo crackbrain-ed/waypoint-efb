@@ -13,6 +13,11 @@ import { State } from '../State.tsx';
 
 // The drawings a page lets a pilot pick from: what is picked, its words and the way on right under the drawing.
 const open = { text: 'Open this flight', press: 'example' }, flights = (): ReactNode => <Button kind="link" beside press="example" onPress={() => {}}>Show the flights</Button>;
+// Held by tsc: the types refuse a page that opens a point without its way on in words, or gives a way on that opens nothing.
+type Choice = Pick<Picked, 'value' | 'press' | 'onPick'>;
+type Refused<T> = T extends Picked ? never : 'refused';
+({ onlyOnOpen: 'refused', onlyOpen: 'refused' }) satisfies { onlyOnOpen: Refused<Choice & { onOpen: (id: string) => void }>; onlyOpen: Refused<Choice & { open: { text: string; press: string } }> };
+
 const DRAWN: Record<string, [name: string, first: string, drawing: (pick: Picked) => ReactNode][]> = {
   runway: [['the one before the newest, by a key', 'f17', (pick) => <RunwayView {...RUNWAY} landings={LANDINGS} pick={pick} />]],
   many: [['300 landings, one in the middle of them', 'f150', (pick) => <RunwayView {...RUNWAY} landings={MANY} pick={pick} />]],

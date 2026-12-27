@@ -17,30 +17,31 @@ export type Signs = readonly { kind: Sign | { drawn: ReactNode; /** As in AIR. *
 export interface Table { head: readonly string[]; rows: readonly { id: string; cells: readonly string[] }[] }
 /** Room the drawing keeps for its words beside the plot. */
 export interface Edges { left?: number; right?: number; top?: number; bottom?: number }
-/** What a page gives a drawing that can be picked from. */
-export interface Picked {
+interface Choice {
   value: string;
   press: string;
   onPick: (id: string) => void;
-  /** Enter on the chosen one, or a second press on it. */
-  onOpen?: (id: string) => void;
-  /** The words of the way on that does the same, and the id of that press: "Open this flight". */
-  open?: { text: string; press: string };
   /** Another way on from the chosen one, for a day, an hour or a month: the flights behind it. */
   way?: (id: string) => ReactNode;
 }
+/** The words of the way on, and the id of that press: "Open this flight". */
+interface Way { text: string; press: string }
+/** Enter on the chosen one opens it, or a second press. Where several lie on one place a second press goes on to the next, so there a finger needs the way on too: neither is given without the other. */
+type Opens = { onOpen: (id: string) => void; open: Way } | { onOpen?: undefined; open?: undefined };
+/** What a page gives a drawing that can be picked from. */
+export type Picked = Choice & Opens;
 /** The words around the count of those that lie on one place: "One of", 2, "landings on this place.", and "landings drawn on this spot." where their values are not equal. Then what a press does, and what Enter does where the chosen one can be opened. */
 export interface Together { of: string; place: string; spot: string; next: string; enter: string }
-export interface Picking<D> extends Picked {
+interface Reading<D> extends Choice {
   /** What can be chosen, from left to right: a name, and what is said of it in a sentence. */
   of: (data: D) => readonly { id: string; name: string; said: ReactNode }[];
   /** Where each of them stands, for a drawing in which they don't stand side by side: the nearest is taken. */
   spots?: (data: D, box: Box) => readonly Spot[];
-  /** What is said where several lie on the place of the chosen one. */
-  together?: Together;
   /** Only a press chooses, the mouse on its way does not. What is said stands right under the drawing with the way on, and all four arrows go. */
   pressed?: boolean;
 }
+/** `together` is what is said where several lie on the place of the chosen one. Only without it something may open with no way on in words. */
+export type Picking<D> = Reading<D> & (({ together: Together } & Opens) | { together?: undefined; onOpen?: (id: string) => void; open?: Way });
 /** A drawing that is turned and not read along, as the globe: one stop of the focus with its own keys, and what lies in its corner. */
 export interface Turning {
   press: string;

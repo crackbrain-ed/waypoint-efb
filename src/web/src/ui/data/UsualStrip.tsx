@@ -26,7 +26,7 @@ export interface UsualRow {
 export interface UsualStripProps {
   rows: readonly UsualRow[];
   /** `beyond` stands before the values that lie beyond their strip: "Beyond the strip:". */
-  signs: { usual: string; flight: string; beyond: string };
+  signs: { usual: string; flight: string; beyond: string; /** Before the values of the flights before this one, for one and for more: "an earlier flight", "earlier flights". */ earlier: readonly [string, string] };
   /** Where there is no usual yet: after how many flights there is, and how many there are. */
   note?: string;
 }
@@ -50,10 +50,10 @@ function scaleOf(row: UsualRow) {
   const { value, before } = row, usual = hasUsual(row) ? row.usual : null, { from: low, to: high } = ordinary(value === null ? before : [...before, value], usual), way = (v: number) => (v < low ? -1 : v > high ? 1 : 0);
   return { usual, low, high, flight: value === null ? 0 : way(value), before: before.filter((v) => way(v) !== 0), way };
 }
-/** "Past the threshold, this flight about 9,000 ft, 7,000 ft". */
-function farOf(row: UsualRow, flight: string): string[] {
+/** "Past the threshold, this flight about 9,000 ft, earlier flights about 7,000 ft, about 8,000 ft". */
+function farOf(row: UsualRow, { flight, earlier }: UsualStripProps['signs']): string[] {
   if (row.before.length === 0) return [];
-  const far = scaleOf(row), told = [...(far.flight ? [`${flight} ${row.figure}`] : []), ...far.before.map(row.say)];
+  const far = scaleOf(row), told = [...(far.flight ? [`${flight} ${row.figure}`] : []), ...(far.before.length ? [`${earlier[far.before.length > 1 ? 1 : 0]} ${far.before.map(row.say).join(', ')}`] : [])];
   return told.length ? [`${row.name}, ${told.join(', ')}`] : [];
 }
 
@@ -80,7 +80,7 @@ function Strip({ row }: { row: UsualRow }) {
 
 /** The values of one flight, a row each: all there were, where most of them lie, and this one. A name turns bold where its value is outside. */
 export function UsualStrip({ rows, signs, note }: UsualStripProps) {
-  const far = rows.flatMap((row) => farOf(row, signs.flight));
+  const far = rows.flatMap((row) => farOf(row, signs));
   return (
     <div>
       <ul>
