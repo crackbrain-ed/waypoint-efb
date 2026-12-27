@@ -65,6 +65,7 @@ export const pages = {
   'set.window.startWithWindows': { ...ofApps, on: 'Switch "Start with Windows"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { startWithWindows: on }) },
   'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: Exclude<keyof SetupView['notifications'], 'sound'> }) => postSetup(version, 'notifications', { [which]: on }) },
   'set.notify.sound': { ...ofApps, on: 'Switch "Sound"', does: 'on or off', kind: 'switch', send: (on: On) => turn('notifications/sound', on) },
+  'set.appVersions': { ...ofApps, on: 'Switch "Tell me about newer versions of my apps"', does: 'on or off', kind: 'switch', send: (on: On) => turn('app-versions', on) },
   'set.name': { ...ofApps, on: 'Field "What wayPoint calls you", with Save', does: 'save the name', kind: 'field', send: ({ version, name }: Shown & { name: string }) => postSetup(version, 'name', { name }) },
   'set.bg.pick': { ...ofSetup, on: 'A thumbnail', does: 'the picture behind the page, or the sky', kind: 'choice', send: ({ version, picture }: Shown & { picture: string }) => postSetup(version, 'wallpaper', { picture }) },
   // Sent when the slider rests and when it is let go, so a second one may start while the first runs.

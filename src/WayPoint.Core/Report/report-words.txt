@@ -74,6 +74,7 @@ ac
 accept
 access
 account
+across
 active
 add
 added
@@ -216,6 +217,7 @@ called
 calling
 calls
 callsign
+calm
 can
 can't
 cancelled
@@ -401,6 +403,8 @@ fake
 falling
 falls
 false
+farther
+faster
 fcsts
 feed
 feed's
@@ -584,6 +588,7 @@ known
 knows
 kt
 landing
+landings
 large
 last
 lat
@@ -638,6 +643,7 @@ looked
 looking
 looks
 lost
+lower
 mach
 made
 main
@@ -695,6 +701,7 @@ navigation
 navlog
 ndv
 near
+nearer
 need
 needed
 needs
@@ -705,6 +712,7 @@ new
 newer
 newest
 next
+night
 no
 none
 normal
@@ -956,6 +964,7 @@ several
 severe
 shape
 share
+shorter
 shortly
 show
 showed
@@ -980,6 +989,7 @@ skip
 skipped
 slew
 slow
+slower
 snapshot
 snow
 so
@@ -1043,6 +1053,7 @@ takes
 tap
 taxi
 tell
+tells
 temperature
 tempo
 tendency
@@ -1060,6 +1071,7 @@ there
 these
 they
 this
+threshold
 through
 thu
 thumb

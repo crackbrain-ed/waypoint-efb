@@ -654,6 +654,9 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
             await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray ?? body.StartWithWindows) is not null
                 ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray, body.StartWithWindows)) : BadRequest()), "Window settings are changed on the PC.");
+        PcOnlyRoute(app.MapPost("/api/setup/app-versions", async (HttpRequest request) =>
+            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.AppVersionsAsync(on, body.Version)) : BadRequest()),
+            "Whether wayPoint tells you about newer versions is changed on the PC.");
         const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
         {
