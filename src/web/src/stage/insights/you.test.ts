@@ -81,6 +81,8 @@ test('without a G the rate leads with its band, and without either it says so', 
   assert.deepEqual(fig(youViews['not recorded'](), 'rate')!.slice(0, 2), ['Landing, last 10', 'Not recorded']);
   assert.deepEqual(fig(youViews['not recorded'](), 'block'), ['Block time', 'Not recorded', '1 without a value']);
   assert.deepEqual(fig(youViews['not recorded'](), 'stable'), ['Stable by 1,000 ft', 'Not judged', 'of your last approaches; 1 not judged']);
+  const waits = { ...youViews['not recorded'](), withoutValues: 1 };
+  assert.deepEqual(['rate', 'stable'].map((id) => fig(waits, id)![1]), ['Not worked out yet', 'Not worked out yet'], 'it only waits');
 });
 
 test('every landing: a point for each, on its own scale, and never a figure for one that was not recorded', () => {

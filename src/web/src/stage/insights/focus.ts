@@ -16,6 +16,8 @@ export const words = {
 };
 /** In the place of a figure that rests on flights which have no values yet. */
 export const COUNTED_ONCE = 'Counted once your flights are worked out';
+/** The same where there is only room for a word: it was not looked at yet, which is not "Not recorded". */
+export const NOT_WORKED_OUT = 'Not worked out yet';
 /** The second goal's id when there is none. */
 export const NO_SECOND = 'none';
 

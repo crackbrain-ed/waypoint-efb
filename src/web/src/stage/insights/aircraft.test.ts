@@ -42,6 +42,9 @@ test('H7.3: each row of a type has all of the card of today, and says what is mi
   assert.match(plain(twin.lines[0]), /^62 h 29 min \(1 without a value\), 34 landings, last flown 10 Jan$/);
   assert.equal(prop.name, 'XPRP');
   assert.equal(jet.lines[2], 'Hard from 1.75 G, a general limit');
+  const held = three(), empty = { value: null, counted: 0, of: 5 }, waits = { ...held, withoutValues: 5, types: held.types.map((t) => ({ ...t, g: empty, rate: empty, landings: [], rates: [], stable: { stable: 0, judged: 0, cantTell: 5 } })) };
+  assert.equal(typeRows(waits)[0].lines[1], 'Not worked out yet');
+  assert.doesNotMatch(JSON.stringify([ratesOf(waits).left, typeRows(waits), typeOf(waits, 'XTWN')!.figures]), /ot recorded|without G|not judged/i);
   const none = typeRows(logbookOf([flown(null, 1)], (rows) => Object.assign(rows[0], { g: null, word: null, rate: null, blockMinutes: null, stable1000: null })))[0];
   assert.equal(none.name, 'Type not told');
   assert.deepEqual(none.lines.map(plain), ['Block time not recorded, 1 landing, last flown 10 Jan', 'No landing rate recorded, approaches not judged', 'Hard from 1.75 G, a general limit']);
