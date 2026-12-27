@@ -206,7 +206,7 @@ public sealed class AppUpdatesTests
     {
         await using var world = await World.Start();
         async Task<string?> Unread(string id) => Text(await world.Row(id), "unread");
-        Assert.Equal(["True", null, null, null, null], new[] { await Unread("activeSky"), await Unread("any2gsx"), await Unread(Vpilot), await Unread(Volanta), await Unread("gsx") });
+        Assert.Equal(new string?[] { "True", null, null, null, null }, new[] { await Unread("activeSky"), await Unread("any2gsx"), await Unread(Vpilot), await Unread(Volanta), await Unread("gsx") });
         // The pilot is ahead of the list: its version is read, and nothing is said.
         world.Source.Apps[Vpilot] = [("3.11.0", 10)];
         await world.Look();
