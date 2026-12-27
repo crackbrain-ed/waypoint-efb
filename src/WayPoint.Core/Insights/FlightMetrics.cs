@@ -39,8 +39,7 @@ public static class FlightMetrics
         var view = figures.View(flight);
         var timeline = new Timeline(rows, events);
         var touchdown = view.Touchdown;
-        var noTouchdown = view.LandedAt is null && flight.Stages.All(s => s.Stage != FlightStage.TaxiIn)
-            ? Reasons.NoTouchdown : Reasons.TouchdownUnseen;
+        var noTouchdown = NoTouchdown(flight, view);
         var final = touchdown is null ? null : FinalApproach.From(rows, touchdown.At);
 
         // 1,000 ft, or where the final approach starts, to just after the contact.
@@ -78,13 +77,13 @@ public static class FlightMetrics
         void OnRunway(string key, string unit, double? value, string reason) =>
             Add(key, unit, Runways, Confidence.Computed, value, noRunway ?? reason, null);
         // The wind is from true north, as the runway's heading is.
-        double? Wind(Func<double, double> part) => runway is not null && touchdown is { WindFromDeg: { } from, WindSpeedKt: { } speed }
-            ? speed * part((from - runway.HeadingDeg) * Math.PI / 180) : null;
+        double? Wind(Func<double, double, double, double> part) => runway is not null && touchdown is { WindFromDeg: { } from, WindSpeedKt: { } speed }
+            ? part(from, speed, runway.HeadingDeg) : null;
         OnRunway(MetricKeys.LandingRunway, "code", runway?.Code, Reasons.NoRunwayMatch);
         OnRunway(MetricKeys.LandingPoint, "ft", runway?.Place?.PointFt, noPlace);
         OnRunway(MetricKeys.LandingCentreline, "ft", runway?.Place?.CentrelineFt, noPlace);
-        OnRunway(MetricKeys.LandingCrosswind, "kt", Wind(turn => -Math.Sin(turn)), Reasons.NoWind);
-        OnRunway(MetricKeys.LandingHeadwind, "kt", Wind(Math.Cos), Reasons.NoWind);
+        OnRunway(MetricKeys.LandingCrosswind, "kt", Wind(WindParts.Across), Reasons.NoWind);
+        OnRunway(MetricKeys.LandingHeadwind, "kt", Wind((from, speed, heading) => -Along(from, speed, heading)), Reasons.NoWind);
         OnRunway(MetricKeys.LandingExact, "exact", runway?.Place is { } place ? (place.Exact ? 1 : 0) : null, noPlace);
 
         foreach (var feet in Gates)
@@ -164,7 +163,7 @@ public static class FlightMetrics
         Flight("windPassed", "share", Both, Confidence.Computed, points.Count == 0 ? null : points.Count(p => p.MetKt is not null) / (double)points.Count,
             plan is null ? noPlan : view.TakeOffAt is null || view.LandedAt is null ? noAirTime : Reasons.NoPlanWind);
 
-        var weather = ToldAndMet.Of(rows, timeline, flight.Stages, briefing, plan, noPlan, view.TakeOffAt, view.LandedAt, final, noTouchdown);
+        var weather = ToldAndMet.Of(flight, rows, timeline, briefing, plan, planUnread, view, final);
         void Weather(string key, string unit, string sources, Confidence confidence, ToldSide side) =>
             Add(key, unit, sources, confidence, side.Value, side.Reason ?? Reasons.NotRecorded, null);
         Weather(MetricKeys.ToldStorm, "told", Briefing, Confidence.Planned, weather.StormTold);
@@ -175,6 +174,10 @@ public static class FlightMetrics
         Add("flight.fuelBurn", "kg", Track, Confidence.Computed, null, Reasons.FuelUnproven, null);
         return metrics;
     }
+
+    /// <summary>Why there is no touchdown, where there is none.</summary>
+    internal static string NoTouchdown(StoredFlight flight, FiguresView view) =>
+        view.LandedAt is null && flight.Stages.All(s => s.Stage != FlightStage.TaxiIn) ? Reasons.NoTouchdown : Reasons.TouchdownUnseen;
 
     private static DateTimeOffset Millisecond(DateTimeOffset at) => DateTimeOffset.FromUnixTimeMilliseconds(at.ToUnixTimeMilliseconds());
 

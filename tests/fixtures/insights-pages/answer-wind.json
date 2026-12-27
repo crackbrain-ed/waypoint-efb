@@ -603,7 +603,11 @@
    },
    "waits": false,
    "difference": null,
-   "enough": true
+   "enough": true,
+   "sets": {
+    "first.count": "type=XTRI;wind=2",
+    "second.count": "type=XTRI;wind=0"
+   }
   }
  }
 }

@@ -229,7 +229,11 @@
    },
    "waits": false,
    "difference": null,
-   "enough": false
+   "enough": false,
+   "sets": {
+    "first.count": "type=XTRI;down=late",
+    "second.count": "type=XTRI;down=notlate"
+   }
   }
  }
 }

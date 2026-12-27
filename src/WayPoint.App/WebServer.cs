@@ -784,6 +784,9 @@ public static class WebServer
         app.MapPost("/api/insights/answer/{id}/seen", async (string id) => Told(await worker.AnswerSeenAsync(id), cantSave));
         app.MapGet("/api/insights/flight/{id}", async (string id, CancellationToken gone) =>
             Told(await worker.FlightPageAsync(id, gone), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/flight/{id}/moments", async (string id, CancellationToken gone) =>
+            Told(await worker.MomentsAsync(id, gone), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/set", async (string? q) => Told(await worker.FlightSetAsync(q), "wayPoint can't read the flight file."));
         app.MapPost("/api/insights/goals", async (HttpRequest request) =>
             await Body<GoalsBody>(request) is { Goals: { } goals } body && goals.All(g => g is not null)
                 ? Told(await worker.SaveGoalsAsync(goals, body.Version), cantSave) : BadRequest());
