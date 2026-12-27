@@ -8,7 +8,7 @@ export type Tab = 'home' | 'you' | 'aircraft' | 'type' | 'airports' | 'airport' 
 export const questions = ['landing', 'runway', 'stable', 'descent', 'wind', 'night', 'plan', 'told', 'route', 'fuel', 'evening', 'atc'] as const;
 export type Question = typeof questions[number];
 /**
- * Where in Insights the pilot is; `key` names the type or the airport. A page under a tab has one of the others: a question (Insights), a flight or a
+ * Where in Insights the pilot is; `key` names the type, the airport or the year. A page under a tab has one of the others: a question (Insights), a flight or a
  * set of flights (Flights), the goal (Insights) or the year (You). `set` is the set as the core reads it, not yet written for an address.
  */
 export interface Sub { tab: Tab; key?: string; q?: Question; flight?: string; set?: string; page?: 'goal' | 'year' }

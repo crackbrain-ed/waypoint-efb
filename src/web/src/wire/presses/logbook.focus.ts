@@ -1,4 +1,4 @@
-// The Logbook, its first tab: the form, the goal and what is next.
+// The Logbook, its first tab: the form and the goal.
 import { postGoals } from '../../answer.ts';
 import type { GoalChoice } from '../../state.ts';
 import type { PressRow } from '../rows.ts';

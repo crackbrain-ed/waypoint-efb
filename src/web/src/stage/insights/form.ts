@@ -1,4 +1,4 @@
-// Your form: the first ten flights against the last ten, a row for each habit, and what comes next. The figures are the core's medians and
+// Your form: the first ten flights against the last ten, a row for each habit. The figures are the core's medians and
 // the words are today's (insightsHome.ts). The landing stands in G with its rate beside it; its aim is the core's too.
 import { untold } from '../../insights.ts';
 import { formLines, type FormLine } from '../../insightsHome.ts';
@@ -23,9 +23,8 @@ export interface FormRow {
 }
 export interface FormSigns { kind: 'before' | 'newest' | 'band'; text: string }
 export interface Form { signs: FormSigns[]; rows: FormRow[] }
-export interface Next { id: string; name: string; left: string; share: number }
 
-export const words = { title: 'Your form', next: 'Next up', none: 'Not recorded' };
+export const words = { title: 'Your form', none: 'Not recorded' };
 const SHARE = { from: 0, to: 100 }, G_SCALE = { from: 1, to: 2 };
 const wasOf = (was: string | null) => (was ? `, was ${was}` : '');
 
@@ -66,14 +65,4 @@ export function formOf(view: Insights): Form {
     ],
     rows,
   };
-}
-
-/** The next full ten in a row and the next round number of hours. Empty where the core names none; the run comes once every flight is worked out. */
-export function nextOf({ you: { next } }: Insights): Next[] {
-  if (!next) return [];
-  const { streak } = next;
-  return [
-    ...(streak ? [{ id: 'run', name: `${streak.landings === 10 ? 'Ten' : streak.landings} soft or good in a row`, left: `${streak.toGo} to go`, share: (streak.landings - streak.toGo) / streak.landings }] : []),
-    { id: 'hours', name: `${formatNumber(next.hours)} hours`, left: `${formatNumber(next.toGo)} h to go`, share: (next.hours - next.toGo) / next.hours },
-  ];
 }

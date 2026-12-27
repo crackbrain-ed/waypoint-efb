@@ -28,7 +28,7 @@ import { sectionOf, settingsViews, type SettingsView } from './settingsViews.ts'
 import { load, loadSetup } from './snapshots.ts';
 import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
-import { youViews } from './youViews.ts';
+import { yearViews, youViews } from './youViews.ts';
 
 /** What is done on the page once it is there: a press by its selector, or by its words among several; in a row of Settings by the row's key. Or something is typed, or a file of so many bytes is put in, or it is only waited for. */
 export type Press = string | { press: string; text?: string; row?: string; type?: string; bytes?: number } | { wait: string; text?: string };
@@ -224,12 +224,12 @@ export const pageViews: Record<string, Views> = {
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => book('Insights', make())),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
-    ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus', 'next'))),
-    beside: () => book('Insights', flown(formViews.full()), parts('form', 'focus', 'next', 'last-20')),
+    ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus'))),
+    beside: () => book('Insights', flown(formViews.full()), parts('form', 'focus', 'last-20')),
     ...each(sheets, ({ view, first: goal, band, stale }) => {
       const pick = (press: string, text: string): Press[] => [`[data-press="${press}"]`, { press: '[role="option"]', text }], now = view();
       return { ...book('Insights', flown(now), {
-        ...parts('form', 'focus', 'next'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
+        ...parts('form', 'focus'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },
@@ -238,7 +238,7 @@ export const pageViews: Record<string, Views> = {
     const { insights, approaches } = make();
     return book('Approach', flown(insights), { until: '#approach' }, { 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
   }), { foot: ['ten', 'foot'] }),
-  'insights-you': down(each(youViews, (make) => book('You', flown(make()))), { charts: ['full', { at: '#calendar', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
+  'insights-you': down({ ...each(youViews, (make) => book('You', flown(make()))), ...each(yearViews, (make) => book('You', flown(make()), { presses: ['[data-press="you.year"]', { wait: '#year' }] })) }, { years: ['no import', { at: '#story', gap: 0 }], 'year foot': ['year', { at: '#year-lines', gap: 0 }], marks: ['full', { at: '#marks', gap: 0 }], charts: ['full', { at: '#hours', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
   'insights-aircraft': down(each(aircraftViews as Record<string, () => { insights: ReturnType<typeof aircraftViews.full>['insights']; code?: string }>, (make) => {
     const { insights, code } = make(), row = insights.types.findIndex((t) => t.key === code);
     return book(code ? `Aircraft&key=${code}` : 'Aircraft', flown(insights), code === '' ? { presses: [`:nth-child(${row + 1} of :has([data-press="ac.open"])) [data-press="ac.open"]`] } : {});

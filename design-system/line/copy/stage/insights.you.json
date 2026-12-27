@@ -2,22 +2,8 @@
   "Every landing",
   "When you flew",
   "Your usual hours",
-  "Hours by month",
   "Muted notes",
   "Turn on",
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-  "{} since {}.",
   {
     "says": "{} of {} online, {} of them imported from {network}",
     "reads": "{} of {} online, {} of them imported from VATSIM"
@@ -32,7 +18,6 @@
   "the median; it was {} over your first 10",
   "The median of the G at touchdown over your last 10 landings. {} {}",
   "Rate, last 10",
-  "{} h since {}",
   "h, imported",
   "not block time",
   "Online hours",
@@ -44,10 +29,6 @@
   "of your last approaches{}",
   "; {} not judged",
   "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.",
-  {
-    "says": "{} only filed, imported from {network}",
-    "reads": "{} only filed, imported from VATSIM"
-  },
   "Before 1.0.16 the place on the runway did not count in the landing score.",
   "Usual, last 10",
   "Not yet",
@@ -131,10 +112,26 @@
   "{} in your logbook {} no block time that can be told.",
   "Block hours per month, off blocks to on blocks, split by aircraft type.",
   "Firsts, streaks and round numbers, from your own logbook.{}",
-  "Firsts, streaks and round numbers from your own logbook. {}",
   "Until {}",
   "For good",
   "{} are on again.",
   "Show all {}",
-  "{}{}, G not recorded"
+  "{}{}, G not recorded",
+  "Block hours by month",
+  "None.",
+  "block hour",
+  {
+    "says": "{}, and {} more only filed, imported from {network}.",
+    "reads": "{}, and {} more only filed, imported from VATSIM."
+  },
+  {
+    "says": "{} only filed, imported from {network}.",
+    "reads": "{} only filed, imported from VATSIM."
+  },
+  "{} since {}",
+  "{} without a block time",
+  "All landings",
+  "All approaches",
+  "{} to go",
+  "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. {}"
 ]

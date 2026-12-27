@@ -5449,7 +5449,7 @@
       {
         "id": "wind",
         "group": "flying",
-        "state": "waiting",
+        "state": "cantTell",
         "type": "XTRI",
         "count": 0,
         "of": 12,
@@ -5461,28 +5461,10 @@
         ],
         "alone": false,
         "flight": null,
-        "need": 8,
+        "need": null,
         "toGo": 0,
-        "reason": null,
-        "values": {
-          "centreline": {
-            "first": {
-              "id": "across",
-              "count": 0,
-              "met": null,
-              "middle": null
-            },
-            "second": {
-              "id": "calm",
-              "count": 0,
-              "met": null,
-              "middle": null
-            },
-            "waits": false,
-            "difference": null,
-            "enough": false
-          }
-        },
+        "reason": "noRunwayData",
+        "values": null,
         "changed": false,
         "changedOn": null
       },
@@ -6342,7 +6324,8 @@
               "value": null,
               "counted": 2,
               "of": 2
-            }
+            },
+            "waits": false
           },
           {
             "type": "XQUD",
@@ -6355,7 +6338,8 @@
               "value": null,
               "counted": 1,
               "of": 1
-            }
+            },
+            "waits": false
           },
           {
             "type": "XTWN",
@@ -6368,7 +6352,8 @@
               "value": null,
               "counted": 1,
               "of": 1
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0
@@ -6544,7 +6529,8 @@
               "value": 180,
               "counted": 23,
               "of": 23
-            }
+            },
+            "waits": false
           },
           {
             "type": "XTRI",
@@ -6557,7 +6543,8 @@
               "value": 185,
               "counted": 9,
               "of": 10
-            }
+            },
+            "waits": false
           },
           {
             "type": "XQUD",
@@ -6570,7 +6557,8 @@
               "value": null,
               "counted": 3,
               "of": 3
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0

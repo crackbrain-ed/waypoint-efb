@@ -144,23 +144,6 @@
      "notes": []
     }
    ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
-    }
-   ]
   }
  },
  "under twenty": {
@@ -295,23 +278,6 @@
      "notes": [
       "wayPoint needs to know your own range before it suggests one. Nothing to set up."
      ]
-    }
-   ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "Ten soft or good in a row",
-     "left": "6 to go",
-     "share": 0.4
-    },
-    {
-     "id": "hours",
-     "name": "50 hours",
-     "left": "44 h to go",
-     "share": 0.12
     }
    ]
   }
@@ -476,23 +442,6 @@
      ]
     }
    ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
-    }
-   ]
   }
  },
  "not recorded": {
@@ -636,23 +585,6 @@
      "name": "Off blocks within 45 min of Dispatch",
      "count": "Not enough flights yet",
      "notes": []
-    }
-   ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
     }
    ]
   }
@@ -803,23 +735,6 @@
      ]
     }
    ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
-    }
-   ]
   }
  },
  "beside": {
@@ -965,23 +880,6 @@
      "name": "Stable by 1,000 ft",
      "count": "5 of your last 5",
      "notes": []
-    }
-   ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
     }
    ]
   },
@@ -1510,23 +1408,6 @@
     }
    ]
   },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
-    }
-   ]
-  },
   "sheet": {
    "words": {
     "title": "Your focus",
@@ -1760,23 +1641,6 @@
       "3 flights can't be judged and are not counted.",
       "Tonight's approach was still slowing at 500 ft. Next time, try slowing a little earlier, before the glide path."
      ]
-    }
-   ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
     }
    ]
   },
@@ -2026,23 +1890,6 @@
      "name": "Off blocks within 45 min of Dispatch",
      "count": "5 of your last 5",
      "notes": []
-    }
-   ]
-  },
-  "next": {
-   "title": "Next up",
-   "rows": [
-    {
-     "id": "run",
-     "name": "20 soft or good in a row",
-     "left": "4 to go",
-     "share": 0.8
-    },
-    {
-     "id": "hours",
-     "name": "100 hours",
-     "left": "8 h to go",
-     "share": 0.92
     }
    ]
   },
