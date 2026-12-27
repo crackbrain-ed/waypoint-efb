@@ -50,7 +50,7 @@ export const pages = {
   'flows.app.project': { ...ofApps, on: 'Field "Its project on GitHub"', does: "the app's project, asked about once a day; empty forgets it", kind: 'field', send: ({ version, id, project }: Shown & { id: string; project: string }) => postSetup(version, 'apps/project', { id, project }) },
   'flows.app.forget': { ...ofApps, on: '"Forget this app" at an added app, and its answer in the dialog', does: 'forget the app', send: ({ version, id }: Shown & { id: string }) => postSetup(version, 'apps/app', { id, forget: true }) },
   'flows.app.skip': { ...ofApps, on: '"Not this version" in the row "Version" of an app', does: 'say nothing more of this version', send: ({ id }: { id: string }) => postAppSkip(id) },
-  'flows.app.page': { on: 'Link "Open {name}\'s page" under that row', does: "open the maker's page in the PC's browser", who: 'pc' },
+  'flows.app.page': { on: 'Link "Open {name}\'s page" under that row; "Open its project on GitHub" at an app with a project', does: "open the maker's page in the PC's browser", who: 'pc' },
   'flows.app.keep': { on: '"Keep it" in the dialog', does: 'close the dialog', who: 'pc' },
   'flows.scan': { ...ofApps, on: 'Button "Look again"', does: 'look for apps on this PC', works: 'act.scan', send: ({ version }: Shown) => postSetup(version, 'apps/scan') },
   'flows.add.open': { on: '"Add an app"; "Locate" at an app that is not found', does: 'open the dialog', who: 'pc' },
