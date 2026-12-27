@@ -91,6 +91,22 @@ public sealed partial class FlightSession
         }
     }
 
+    private void InBook(LogbookFlight flight)
+    {
+        _book[flight.Id] = flight;
+        _bookVersion++;
+        if (flight.PlanUnread) _bookListed = false;
+    }
+
+    /// <summary>A flight as the book has it, read now where it is not in it yet. Null: it can't be read.</summary>
+    private LogbookFlight? FromBook(string id)
+    {
+        if (!BookLacks(id) && _book.TryGetValue(id, out var held) && id != OpenToChange) return held;
+        if (ReadForBook(id) is not { } flight) return null;
+        if (id != OpenToChange) InBook(flight);
+        return flight;
+    }
+
     private void ListBook()
     {
         var ids = _recorder.Store.LoadCompleted(_source).Select(f => f.Id).ToList();
@@ -283,9 +299,7 @@ public sealed partial class FlightSession
                 if (ReadForBook(f.Id) is not { } flight) continue;
                 read[f.Id] = flight;
                 if (f.Id == OpenToChange) continue;
-                _book[f.Id] = flight;
-                _bookVersion++;
-                if (flight.PlanUnread) _bookListed = false;
+                InBook(flight);
             }
         }
         ReadLogbook();

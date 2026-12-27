@@ -40,7 +40,7 @@ public sealed partial class FlightSession
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
             var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
             var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
-                counts, counts && IsBesideScenery(flight, metrics, draft)), draft);
+                counts, counts && IsBesideScenery(flight, metrics)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
@@ -79,10 +79,51 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>As the logbook has it, for the score is one on both. Only a landing that far off needs the others looked at.</summary>
-    private bool IsBesideScenery(StoredFlight flight, IReadOnlyList<Metric> metrics, ScoreDraft draft) =>
-        flight.Source == _source && Math.Abs(metrics.FirstOrDefault(m => m.Key == MetricKeys.LandingCentreline)?.Value ?? 0) > RunwayMatch.SceneryFt
-        && Book(TimeZoneInfo.Utc, draft).Rows.Any(r => r.Flight.Id == flight.Id && r.SceneryBeside);
+    /// <summary>
+    /// As the logbook has it once it is read, for the score is one on both: by all landings of the file on that runway end. None is worked
+    /// out for it.
+    /// </summary>
+    private bool IsBesideScenery(StoredFlight flight, IReadOnlyList<Metric> metrics)
+    {
+        var others = LandingsLike(flight, metrics);
+        if (others.Count == 0 || ReadForBook(flight.Id, metrics) is not { } own || Places.EndOf(new(own)) is not { } airport) return false;
+        return RunwayMatch.SceneryIsBeside([own.Metric(MetricKeys.LandingCentreline)!.Value,
+            .. others.Where(o => FromBook(o.FlightId) is { } other && Places.EndOf(new(other)) == airport).Select(o => o.CentrelineFt)]);
+    }
+
+    /// <summary>The other landings on runways of the same name, at whatever airport. None when they can't say that the scenery is beside: most flights end there.</summary>
+    private IReadOnlyList<LandingOff> LandingsLike(StoredFlight flight, IReadOnlyList<Metric> metrics)
+    {
+        double? Of(string key) => metrics.FirstOrDefault(m => m.Key == key)?.Value;
+        if (flight.Source != _source || Of(MetricKeys.LandingRunway) is not { } runway || Of(MetricKeys.LandingCentreline) is not { } off || !RunwayMatch.SceneryMayBeBeside([off])) return [];
+        var others = _recorder.Store.LoadLandings(_source, runway).Where(l => l.FlightId != flight.Id && !_unreadableFlights.Contains(l.FlightId)
+            && MetricMethods.Stands(l.Method.Runway, MetricKeys.LandingRunway) && MetricMethods.Stands(l.Method.Centreline, MetricKeys.LandingCentreline)).ToList();
+        return RunwayMatch.SceneryIsBeside([off, .. others.Select(o => o.CentrelineFt).Where(o => RunwayMatch.SceneryMayBeBeside([off, o]))]) ? others : [];
+    }
+
+    /// <summary>
+    /// Reads up to <paramref name="max"/> of the flights a debrief compares its landing with, as <see cref="FillBook"/> does. Read: at least one
+    /// came. More: there are others, or a plan is still being read.
+    /// </summary>
+    public (bool Read, bool More) FillLandings(string id, int max)
+    {
+        try
+        {
+            if (_recorder.Store.Load(id) is not { Status: FlightStatus.Completed } flight) return (false, false);
+            var lacked = LandingsLike(flight, Kept(_recorder.Store.LoadMetrics(id)).Metrics).Select(l => l.FlightId).Where(BookLacks).ToList();
+            var read = false;
+            foreach (var other in lacked.Take(max))
+            {
+                bool? waits = false;
+                if (ReadForBook(other, ref waits) is not { } came) continue;
+                InBook(came);
+                read = true;
+            }
+            return (read, lacked.Any(BookLacks));
+        }
+        // The debrief says so itself.
+        catch (StoreException) { return (false, false); }
+    }
 
     /// <summary>Works out and stores a flight's metrics as it completes. Recording goes on whatever happens.</summary>
     private void Measure(StoredFlight flight, DateTimeOffset now)

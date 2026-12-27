@@ -30,8 +30,8 @@ public sealed record LastLanding(string Id, DateOnly Date, string? Type, string?
 
 public sealed record RunwayCount(string Runway, int Landings)
 {
-    /// <summary>Its scenery does not fit the list: how far off its centreline a landing was can't be told.</summary>
-    public bool SceneryBeside { get; init; }
+    /// <summary>Its scenery does not fit the list: how far off its centreline a landing was can't be told. Null: a landing that decides it is still to come.</summary>
+    public bool? SceneryBeside { get; init; }
 }
 /// <param name="Runways">The one landed on most first; of two as often, the one of the last landing.</param>
 /// <param name="Counted">Landings whose runway is known, out of <paramref name="Of"/>.</param>
@@ -122,9 +122,9 @@ public static class BeforeYouGo
 
     internal static RunwaysThere Counted(IReadOnlyList<BookRow> landings)
     {
-        var told = landings.Select((r, i) => (Name: RunwayOf(r), At: i, r.SceneryBeside)).Where(r => r.Name is not null).ToList();
+        var told = landings.Select((r, i) => (Name: RunwayOf(r), At: i, Row: r)).Where(r => r.Name is not null).ToList();
         return new(told.GroupBy(r => r.Name!).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(r => r.At))
-            .Select(g => new RunwayCount(g.Key, g.Count()) { SceneryBeside = g.Any(r => r.SceneryBeside) }).ToList(), told.Count, landings.Count);
+            .Select(g => new RunwayCount(g.Key, g.Count()) { SceneryBeside = g.Any(r => r.Row.Flight.WaitsFor(MetricKeys.LandingCentreline)) ? null : g.Any(r => r.Row.SceneryBeside) }).ToList(), told.Count, landings.Count);
     }
 
     private static double? TaxiIn(BookRow row) => row.Flight is { Landed: { } landed, OnBlocks: { } on } && on > landed ? (on - landed).TotalMinutes : null;

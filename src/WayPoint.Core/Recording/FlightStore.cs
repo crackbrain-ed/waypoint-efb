@@ -61,6 +61,10 @@ public interface IFlightStore : IDisposable
     IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => LoadNewest(source, int.MaxValue)
         .Where(f => f.Status == FlightStatus.Incomplete && (f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or Stages.FlightStage.Prepare)) || f.State.Flown.Any(m => m.Segment == 0)))
         .Select(f => f.Start?.At ?? f.StartedAt).Order().ToList();
+    /// <summary>The kept landings of a source's completed flights on runways of this code (<see cref="Insights.RunwayMatch.Code"/>), at whatever airport.</summary>
+    IReadOnlyList<LandingOff> LoadLandings(string source, double runway) => LoadCompleted(source).Select(f => (f.Id, Metrics: LoadMetrics(f.Id)))
+        .Select(f => (f.Id, End: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingRunway), Off: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingCentreline)))
+        .Where(f => f.End?.Value == runway && f.Off?.Value is not null).Select(f => new LandingOff(f.Id, f.Off!.Value!.Value, (f.End!.Method, f.Off.Method))).ToList();
     /// <summary>The first and last recorded position of the flight's own segment.</summary>
     TrackEnds LoadEnds(string id);
     /// <summary>Goals and mutes, in the order they were written.</summary>
@@ -885,6 +889,20 @@ public sealed class FlightStore : IFlightStore
         using var row = command.ExecuteReader();
         while (row.Read()) began.Add(DateTimeOffset.FromUnixTimeMilliseconds((long)row[0]));
         return began;
+    });
+
+    public IReadOnlyList<LandingOff> LoadLandings(string source, double runway) => Flights<IReadOnlyList<LandingOff>>(() =>
+    {
+        List<LandingOff> landings = [];
+        using var command = Command("""
+            SELECT f.id, c.value, r.method, c.method FROM flights f
+            JOIN metrics r ON r.flight_id = f.id AND r.key = $end AND r.value = $runway
+            JOIN metrics c ON c.flight_id = f.id AND c.key = $off AND c.value IS NOT NULL
+            WHERE f.status = 'completed' AND f.source = $source
+            """, null, ("$source", source), ("$runway", runway), ("$end", Insights.MetricKeys.LandingRunway), ("$off", Insights.MetricKeys.LandingCentreline));
+        using var row = command.ExecuteReader();
+        while (row.Read()) landings.Add(new((string)row[0], (double)row[1], ((string)row[2], (string)row[3])));
+        return landings;
     });
 
     public TrackEnds LoadEnds(string id) => Flights(() =>
