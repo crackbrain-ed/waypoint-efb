@@ -84,7 +84,7 @@ test('a flight on a network says so in its head, and one offline does not', asyn
 });
 
 test('the places of the sections: their order', () => {
-  assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'passport', 'rhythm']);
+  assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'rhythm']);
 });
 
 test("when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {
