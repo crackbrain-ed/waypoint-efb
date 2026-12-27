@@ -145,6 +145,14 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.match(`${next!.name}, ${next!.when}`, /^\d+ hours, \d+ hours? to go$/);
 });
 
+test('landings scored on 3 parts beside ones on 5 are said where a best score or the median goes over both, and only there', () => {
+  const says = 'Landings before 1.0.16 are scored on 3 parts, later ones on 5.', all = (v: Parameters<typeof scoresOf>[0]) => [scoresOf(v).sub, milestonesOf(v).sub, landingsOf(v).notes.join(' ')].map((s) => s.includes(says));
+  assert.deepEqual(all(youViews.full()), [false, false, false]);
+  assert.deepEqual(all(change('full', (v) => { v.home.scoresMixed = true; })), [true, false, false]);
+  assert.deepEqual(all(change('full', (v) => { v.you.trend.bestMixed = true; })), [false, true, true]);
+  assert.deepEqual(all(change('full', (v) => { v.you.trend.bestMixed = true; v.you.trend.points.forEach((p) => { p.best = false; }); v.you.milestones = v.you.milestones.filter((m) => m.kind !== 'bestScore'); })), [false, false, false], 'no best is shown');
+});
+
 test('the muted notes: the name, until when, and what is said after', () => {
   assert.deepEqual(mutedOf(youViews.full()).map((m) => [m.name, m.until]), [['Approach speed notes', 'Until 1 Feb'], ['Descent timing notes', 'For good']]);
   assert.equal(onAgain('slowEarlier'), 'Approach speed notes are on again.');

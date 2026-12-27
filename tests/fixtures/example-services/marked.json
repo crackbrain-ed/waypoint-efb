@@ -1758,6 +1758,13 @@
           "title": "Radar <b onclick=x>y</b> XEXB is online",
           "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
+        },
+        {
+          "id": "landing:1768041860000",
+          "kind": "landing",
+          "title": "Your landing",
+          "body": "Landing rate 150 ft/min. wayPoint can't tell the G.",
+          "at": "2026-01-10T10:44:57+00:00"
         }
       ],
       "twin": {
@@ -2981,7 +2988,8 @@
           "attribution": "Data: adsb.lol (ODbL)"
         }
       },
-      "run": null
+      "run": null,
+      "scoresMixed": false
     },
     "you": {
       "since": "2026-01-10",
@@ -2993,7 +3001,7 @@
       "rate": {"last10":{"value":150,"counted":1,"of":1},"first10":null,"rangeFrom":null,"rangeTo":null},
       "stable": {"stable":0,"judged":1,"cantTell":0},
       "airports": 2,
-      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1,"bestMixed":false},
       "squares": [{"date":"2026-01-10","high":false,"low":false,"latest":true}],
       "calendar": {
         "from": "2025-01-11",
@@ -3038,7 +3046,7 @@
             "lastFlown": "2026-01-10"
           }
         ],
-        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1,"bestMixed":false},
         "g": {"value":null,"counted":0,"of":1},
         "landings": [],
         "limit": {"g":1.75,"source":"The Aeronautical Journal: a typical limit for a large airliner","quality":"general","general":true}

@@ -221,7 +221,8 @@
     "run": {
       "now": 40,
       "longest": 40
-    }
+    },
+    "scoresMixed": false
   },
   "you": {
     "since": "2025-05-15",
@@ -682,7 +683,8 @@
           "word": "good"
         }
       ],
-      "of": 40
+      "of": 40,
+      "bestMixed": false
     },
     "squares": [
       {
@@ -1745,7 +1747,8 @@
             "word": "good"
           }
         ],
-        "of": 24
+        "of": 24,
+        "bestMixed": false
       },
       "g": {
         "value": 1.21,
@@ -2081,7 +2084,8 @@
             "word": "good"
           }
         ],
-        "of": 12
+        "of": 12,
+        "bestMixed": false
       },
       "g": {
         "value": 1.21,
@@ -2249,7 +2253,8 @@
             "word": "good"
           }
         ],
-        "of": 4
+        "of": 4,
+        "bestMixed": false
       },
       "g": {
         "value": 1.21,

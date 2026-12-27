@@ -69,7 +69,8 @@
       "touchdownTo": 1.5
     },
     "latest": null,
-    "run": null
+    "run": null,
+    "scoresMixed": false
   },
   "you": {
     "since": null,
@@ -100,7 +101,8 @@
     "airports": 0,
     "trend": {
       "points": [],
-      "of": 0
+      "of": 0,
+      "bestMixed": false
     },
     "squares": [],
     "calendar": {

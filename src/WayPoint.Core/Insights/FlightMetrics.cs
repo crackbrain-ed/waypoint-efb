@@ -72,17 +72,18 @@ public static class FlightMetrics
         Landing("windSpeed", "kt", touchdown?.WindSpeedKt, Reasons.NoWind);
 
         var (runway, noRunway) = touchdown is null ? (null, noTouchdown) : RunwayMatch.Of(rows, timeline, touchdown, runways ?? RunwayDirectory.Empty);
+        var noPlace = runway?.NoPlace ?? Reasons.NotRecorded;
         void OnRunway(string key, string unit, double? value, string reason) =>
             Add(key, unit, Runways, Confidence.Computed, value, noRunway ?? reason, null);
         // The wind is from true north, as the runway's heading is.
         double? Wind(Func<double, double> part) => runway is not null && touchdown is { WindFromDeg: { } from, WindSpeedKt: { } speed }
             ? speed * part((from - runway.HeadingDeg) * Math.PI / 180) : null;
         OnRunway(MetricKeys.LandingRunway, "code", runway?.Code, Reasons.NoRunwayMatch);
-        OnRunway(MetricKeys.LandingPoint, "ft", runway?.Place?.PointFt, Reasons.NotRecorded);
-        OnRunway(MetricKeys.LandingCentreline, "ft", runway?.Place?.CentrelineFt, Reasons.NotRecorded);
+        OnRunway(MetricKeys.LandingPoint, "ft", runway?.Place?.PointFt, noPlace);
+        OnRunway(MetricKeys.LandingCentreline, "ft", runway?.Place?.CentrelineFt, noPlace);
         OnRunway(MetricKeys.LandingCrosswind, "kt", Wind(turn => -Math.Sin(turn)), Reasons.NoWind);
         OnRunway(MetricKeys.LandingHeadwind, "kt", Wind(Math.Cos), Reasons.NoWind);
-        OnRunway(MetricKeys.LandingExact, "exact", runway?.Place is { } place ? (place.Exact ? 1 : 0) : null, Reasons.NotRecorded);
+        OnRunway(MetricKeys.LandingExact, "exact", runway?.Place is { } place ? (place.Exact ? 1 : 0) : null, noPlace);
 
         foreach (var feet in Gates)
             Gate(metrics, feet, rows, final, touchdown is null ? noTouchdown : null, landingFault);

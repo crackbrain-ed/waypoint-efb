@@ -7,12 +7,13 @@ using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
+using Xunit.Abstractions;
 using S = WayPoint.Core.Stages.FlightStage;
 
 namespace WayPoint.Tests;
 
 /// <summary>The runway of a landing and the place on it, on invented runways and tracks whose true place is known.</summary>
-public sealed class RunwayMatchTests : IDisposable
+public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
 {
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
@@ -56,10 +57,14 @@ public sealed class RunwayMatchTests : IDisposable
 
     /// <summary>
     /// A landing with its contact so many feet from the beginning of the runway. The samples come once a second,
-    /// <paramref name="phase"/> of a second after the contact.
+    /// <paramref name="phase"/> of a step after the contact.
     /// </summary>
+    /// <param name="gives">What the gear and the tyres give, in ft, a quarter of a second after the contact.</param>
+    /// <param name="every">Seconds between two samples.</param>
+    /// <param name="slope">How much the ground rises on the way, in ft per ft. The sink is the one towards the ground.</param>
+    /// <param name="flare">How much less it sinks each second, in ft/s.</param>
     private static Flown Land(Strip on, double along, double right = 0, double kt = 140, double phase = 0.5, double sinkFps = 2.5, double crab = 0,
-        double from = 270, double wind = 10, Func<int, SimSample, SimSample>? change = null)
+        double from = 270, double wind = 10, double gives = 0.2, int every = 1, double slope = 0, double flare = 0.4, double? air = null, Func<int, SimSample, SimSample>? change = null)
     {
         var flight = new StoredFlight { Id = "a", Source = "real", StartedAt = At(0), Status = FlightStatus.Completed };
         flight.Stages.Add(new(0, S.TaxiOut, At(1), StageBasis.Observed, At(1), 0));
@@ -68,18 +73,18 @@ public sealed class RunwayMatchTests : IDisposable
         const int contact = 100;
         flight.Stages.Add(new(3, S.TaxiIn, At(contact), StageBasis.Observed, At(contact), 0));
         List<TrackRow> rows = [];
-        for (var i = 10; i < contact + 10; i++)
+        for (var i = contact - 90; i < contact + 10; i += every)
         {
-            var t = i - contact + phase;
-            // The flare: 0.4 ft/s less of sink each second. On the wheels it slows down by 3 kt a second and the gear gives a little.
-            var sink = t < 0 ? sinkFps + 0.4 * -t : 0;
-            var height = t < 0 ? sinkFps * -t + 0.2 * t * t : -Math.Min(0.2, t);
+            var t = i - contact + phase * every;
+            // On the wheels it slows down by 3 kt a second.
+            var sink = t < 0 ? sinkFps + flare * -t : 0;
+            var height = t < 0 ? sinkFps * -t + flare / 2 * t * t : -gives * Math.Min(1, t * 4);
             var way = t < 0 ? kt * KtToFps * t : kt * KtToFps * t - 1.5 * KtToFps * t * t;
             var (lat, lon) = Off(on.Lat, on.Lon, on.Heading, along + way, right + crab * t);
             var sample = new SimSample
             {
                 Latitude = lat, Longitude = lon, OnGround = t >= 0, AltitudeFt = 1400 + height, HeightAboveGroundFt = 9 + height,
-                VerticalSpeedFpm = -sink * 60, GroundSpeedKt = t < 0 ? kt : kt - 3 * t, IndicatedSpeedKt = kt, HeadingMagneticDeg = on.Heading,
+                VerticalSpeedFpm = (t < 0 ? slope * kt * KtToFps - sink : 0) * 60, GroundSpeedKt = t < 0 ? kt : kt - 3 * t, IndicatedSpeedKt = air ?? kt, HeadingMagneticDeg = on.Heading,
                 WindFromDeg = from, WindSpeedKt = wind, PeakG = 1.2, SimRate = 1, Slew = false,
                 TouchdownVelocityFps = t >= 0 ? sinkFps : 1, TouchdownPitchDeg = t >= 0 ? -3 : 0, TouchdownBankDeg = 0,
             };
@@ -101,6 +106,17 @@ public sealed class RunwayMatchTests : IDisposable
         Assert.All(Keys, k => Assert.Equal((null, reason, Confidence.CantTell), (m[k].Value, m[k].Reason, m[k].Confidence)));
     }
 
+    /// <summary>The runway and both winds are told, and only the place is not.</summary>
+    private static void OnlyNoPlace(string reason, Flown flown, RunwayDirectory runways)
+    {
+        var m = Told(flown, runways);
+        Assert.Equal(240, Value(m, "landing.runway"));
+        Assert.Equal((10 * Math.Sin(31.6 * Math.PI / 180), 10 * Math.Cos(31.6 * Math.PI / 180)), (-Value(m, "landing.crosswind"), Value(m, "landing.headwind")),
+            (a, b) => Math.Abs(a.Item1 - b.Item1) < 0.1 && Math.Abs(a.Item2 - b.Item2) < 0.1);
+        Assert.All(["landing.point", "landing.centreline", "landing.exact"],
+            k => Assert.Equal((null, reason, Confidence.CantTell), (m[k].Value, m[k].Reason, m[k].Confidence)));
+    }
+
     [Theory]
     [InlineData(110)]
     [InlineData(140)]
@@ -115,22 +131,64 @@ public sealed class RunwayMatchTests : IDisposable
                     {
                         var m = Told(Land(landed, along, right, kt, phase, sink, crab: 4), runways);
                         Assert.Equal(landed == West ? 240 : 60, Value(m, "landing.runway"));
-                        Assert.InRange(Value(m, "landing.point"), along - 150, along + 150);
+                        if (m["landing.point"].Value is not { } point) { Assert.Equal("placeUnsure", m["landing.point"].Reason); continue; }
+                        Assert.InRange(point, along - 150, along + 150);
                         Assert.InRange(Value(m, "landing.centreline"), right - 15, right + 15);
-                        Assert.Equal((0d, 0d), (Value(m, "landing.point") % 100, Value(m, "landing.centreline") % 10));
+                        Assert.Equal((0d, 0d), (point % 100, Value(m, "landing.centreline") % 10));
                         Assert.Equal(0, Value(m, "landing.exact"));
                     }
+    }
+
+    /// <summary>How far off the told touchdown points are at most, and how many landings are told one. Error 0 with none told.</summary>
+    private static (double Worst, int Told, int Of) Errors(double kt, double gives, int every)
+    {
+        var runways = List(West);
+        var (worst, told, of) = (0d, 0, 0);
+        for (var phase = 0.02; phase < 1; phase += 0.06)
+            foreach (var sink in new[] { 1, 2, 3, 5, 8d })
+                foreach (var flare in new[] { 0, 0.4, 2 })
+                    foreach (var slope in new[] { -0.01, 0, 0.01 })
+                        foreach (var along in new[] { 1240d, 1551 })
+                        {
+                            var m = Told(Land(West, along, 14, kt, phase, sink, crab: 4, gives: gives, every: every, slope: slope, flare: flare), runways);
+                            of++;
+                            Assert.Equal(240, Value(m, "landing.runway"));
+                            if (m["landing.centreline"].Value is { } off) Assert.InRange(off, -1, 29);
+                            if (m["landing.point"].Value is not { } point) { Assert.Equal("placeUnsure", m["landing.point"].Reason); continue; }
+                            told++;
+                            worst = Math.Max(worst, Math.Abs(point - along));
+                        }
+        return (worst, told, of);
+    }
+
+    /// <summary>The recorder samples once a second. Two seconds is the longest step a place is worked out over.</summary>
+    [Theory]
+    [InlineData(100, 1, 95)]
+    [InlineData(140, 1, 80)]
+    [InlineData(160, 1, 65)]
+    [InlineData(100, 2, 60)]
+    [InlineData(140, 2, 40)]
+    [InlineData(160, 2, 30)]
+    public void Risk_1_the_place_is_within_150_ft_whatever_the_gear_gives(double kt, int every, int percent)
+    {
+        foreach (var gives in new[] { 0, 0.5, 1, 2 })
+        {
+            var (worst, told, of) = Errors(kt, gives, every);
+            output.WriteLine($"ERRORS {kt} kt, {every} s, {gives} ft: worst {worst:0} ft, told {100d * told / of:0} %");
+            Assert.True(worst <= 150, $"{gives} ft: {worst:0} ft");
+            Assert.True(100d * told / of >= percent, $"{gives} ft: only {told} of {of} told");
+        }
     }
 
     [Fact]
     public void Risk_1_without_a_height_the_place_is_told_only_where_half_of_the_way_is_good_enough()
     {
-        static Flown Blind(double kt, double phase) => Land(West, 1500, kt: kt, phase: phase, change: (_, s) => s with { HeightAboveGroundFt = null });
+        static Flown Blind(double kt, double phase, double along = 1500) => Land(West, along, kt: kt, phase: phase, change: (_, s) => s with { HeightAboveGroundFt = null });
         for (var phase = 0.02; phase < 1; phase += 0.07)
             Assert.InRange(Value(Told(Blind(110, phase), List(West)), "landing.point"), 1350, 1650);
-        var fast = Told(Blind(140, 0.9), List(West));
+        var fast = Told(Blind(160, 0.5, 1450), List(West));
         Assert.Equal((240, 0), ((int)Value(fast, "landing.runway"), (int)Math.Round(fast["landing.crosswind"].Value!.Value - 10 * Math.Sin((238.4 - 270) * Math.PI / 180))));
-        Assert.All(["landing.point", "landing.centreline", "landing.exact"], k => Assert.Equal("notRecorded", fast[k].Reason));
+        Assert.Equal((null, "placeUnsure", 0d), (fast["landing.point"].Value, fast["landing.point"].Reason, Value(fast, "landing.centreline")));
     }
 
     [Fact]
@@ -229,35 +287,55 @@ public sealed class RunwayMatchTests : IDisposable
     [InlineData("GRS")]
     [InlineData("TURF-G")]
     [InlineData("ASP/GRS")]
-    public void A_landing_on_water_or_grass_has_no_place(string surface) =>
-        NoPlace("noRunwayMatch", Land(West, 1300), List(West with { Surface = surface }));
+    public void A_landing_on_water_or_grass_keeps_its_runway_and_winds_and_has_no_place(string surface) =>
+        OnlyNoPlace("noPlaceHere", Land(West, 1300), List(West with { Surface = surface }));
 
     [Fact]
-    public void A_landing_on_the_grass_beside_a_runway_is_not_told_as_one_on_it()
+    public void A_landing_on_the_grass_beside_a_runway_is_told_as_one_on_the_grass()
     {
         var beside = Off(West.Lat, West.Lon, West.Heading, 0, 200);
-        NoPlace("noRunwayMatch", Land(West, 1300, 200), List(West, West with { Name = "24R", Other = "06L", Lat = beside.Lat, Lon = beside.Lon, Surface = "GRS" }));
+        var grass = Told(Land(West, 1300, 200), List(West, West with { Name = "24R", Other = "06L", Lat = beside.Lat, Lon = beside.Lon, Surface = "GRS" }));
+        Assert.Equal((243d, "noPlaceHere"), (Value(grass, "landing.runway"), grass["landing.point"].Reason));
         Assert.Equal(240, Value(Told(Land(West, 1300), List(West with { Surface = "ASPH-G" })), "landing.runway"));
         Assert.Equal(240, Value(Told(Land(West, 1300), List(West with { Surface = "", Width = "" })), "landing.runway"));
     }
 
     [Fact]
-    public void A_helicopter_a_slew_a_raised_sim_rate_and_a_gap_have_no_place()
+    public void A_helicopter_keeps_its_runway_and_winds_and_a_light_aircraft_in_a_strong_headwind_is_none()
     {
-        NoPlace("noRunwayMatch", Land(West, 1300, kt: 20), List(West));
-        // Straight down: it has not moved at all.
+        OnlyNoPlace("noPlaceHere", Land(West, 1300, kt: 20), List(West));
+        // The speed through the air decides: 30 kt over the ground with 55 on the dial, and the other way around.
+        Assert.Equal(1300, Value(Told(Land(West, 1300, kt: 30, air: 55, wind: 25), List(West)), "landing.point"));
+        OnlyNoPlace("noPlaceHere", Land(West, 1300, kt: 45, air: 35), List(West));
+        // Without a speed through the air, the one over the ground.
+        OnlyNoPlace("noPlaceHere", Land(West, 1300, kt: 30, change: (_, s) => s with { IndicatedSpeedKt = null }), List(West));
+        // Straight down: nothing says which way it landed.
         NoPlace("noRunwayMatch", Land(West, 1300, kt: 0), List(West));
-        NoPlace("slew", Land(West, 1300, change: (i, s) => i == -9 ? s with { Slew = true } : s), List(West));
-        NoPlace("simRate", Land(West, 1300, change: (i, s) => i == -9 ? s with { SimRate = 2 } : s), List(West));
+    }
+
+    [Fact]
+    public void After_a_slew_a_sim_rate_a_gap_or_a_jump_the_samples_on_the_ground_tell_the_runway_and_nothing_tells_the_place()
+    {
+        OnlyNoPlace("slew", Land(West, 1300, change: (i, s) => i == -9 ? s with { Slew = true } : s), List(West));
+        OnlyNoPlace("simRate", Land(West, 1300, change: (i, s) => i == -9 ? s with { SimRate = 2 } : s), List(West));
         // Longer ago it says nothing about the place.
         Assert.Equal(1300, Value(Told(Land(West, 1300, change: (i, s) => i == -11 ? s with { SimRate = 2 } : s), List(West)), "landing.point"));
         var whole = Land(West, 1300);
-        Flown Without(int from, int to) => whole with { Rows = whole.Rows.Where(r => r.At < At(100 + from) || r.At > At(100 + to)).ToList() };
-        NoPlace("gap", Without(-15, -5), List(West));
+        static Flown Without(Flown flown, int from, int to) => flown with { Rows = flown.Rows.Where(r => r.At < At(100 + from) || r.At > At(100 + to)).ToList() };
+        OnlyNoPlace("gap", Without(whole, -15, -5), List(West));
         // Seconds that are missing right before the contact, too few for a gap elsewhere.
-        NoPlace("gap", Without(-3, -1), List(West));
-        // Put on the runway from somewhere else.
-        NoPlace("gap", Land(West, 1300, change: (i, s) => i < 0 ? s with { Latitude = s.Latitude + 0.01 } : s), List(West));
+        OnlyNoPlace("gap", Without(whole, -3, -1), List(West));
+        // Put on the runway from somewhere else, and it was over another runway's end before.
+        var jumped = Land(West, 1300, change: (i, s) => i < 0 ? s with { Latitude = s.Latitude + 0.01 } : s);
+        OnlyNoPlace("gap", jumped, List(West));
+
+        // Nothing after the contact, a slew or a jump there, or an aircraft that stands: no name.
+        NoPlace("gap", Without(jumped, 1, 20), List(West));
+        NoPlace("slew", Land(West, 1300, change: (i, s) => i >= -9 ? s with { Slew = true } : s), List(West));
+        NoPlace("slew", Land(West, 1300, change: (i, s) => i is -9 or 1 ? s with { Slew = true } : s), List(West));
+        NoPlace("slew", Land(West, 1300, change: (i, s) => (i == -9 ? s with { Slew = true } : s) with { Latitude = s.Latitude + (i > 0 ? 0.01 : 0) }), List(West));
+        var place = Off(West.Lat, West.Lon, West.Heading, 1300, 0);
+        NoPlace("slew", Land(West, 1300, change: (i, s) => i == -9 ? s with { Slew = true } : i >= 0 ? s with { Latitude = place.Lat, Longitude = place.Lon, GroundSpeedKt = 0 } : s), List(West));
     }
 
     [Fact]

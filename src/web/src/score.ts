@@ -33,6 +33,8 @@ export const REASON_WORDS: Record<Reason, string> = {
   unreadable: "wayPoint can't read the recorded track.",
   planUnread: "wayPoint can't read this flight's plan now.",
   noRunwayMatch: "wayPoint can't tell the runway of this landing.",
+  noPlaceHere: 'The touchdown point is not told on grass, on water or for a helicopter.',
+  placeUnsure: "The recording doesn't show it closely enough.",
   before1016: 'Not counted for flights before 1.0.16.',
 };
 

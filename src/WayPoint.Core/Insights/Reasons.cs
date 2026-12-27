@@ -9,12 +9,13 @@ public static class Reasons
         NoPlan = "noPlan", NoPlanTimes = "noPlanTimes", NoPlanWind = "noPlanWind", NoWind = "noWind",
         NoTakeOff = "noTakeOff", NoTops = "noTops", Online = "online", NoSchedule = "noSchedule", NoTimes = "noTimes",
         GoAroundTime = "goAroundTime", FuelUnproven = "fuelUnproven", Unreadable = "unreadable", PlanUnread = "planUnread",
-        NoRunwayMatch = "noRunwayMatch", Before1016 = "before1016";
+        NoRunwayMatch = "noRunwayMatch", NoPlaceHere = "noPlaceHere", PlaceUnsure = "placeUnsure", Before1016 = "before1016";
 
     public static IReadOnlyList<string> All { get; } =
     [
         NoRunwayData, NoTouchdown, TouchdownUnseen, NotRecorded, NeverMoved, NoGlideSlope, NeedleAtStop, Gap, SimRate, Slew,
         BeganBelow, WindowShort, NoPlan, NoPlanTimes, NoPlanWind, NoWind, NoTakeOff, NoTops, Online, NoSchedule, NoTimes,
-        GoAroundTime, FuelUnproven, Unreadable, PlanUnread, NoRunwayMatch, Before1016,
+        GoAroundTime, FuelUnproven, Unreadable, PlanUnread, NoRunwayMatch, NoPlaceHere,
+        PlaceUnsure, Before1016,
     ];
 }
