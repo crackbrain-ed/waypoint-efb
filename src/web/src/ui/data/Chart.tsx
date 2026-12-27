@@ -138,8 +138,8 @@ export function Chart<D>({ label: named, data: given, draw, over, table, short, 
         <div className="wl-chart__place" ref={place} role="slider" tabIndex={0} aria-label={pick.name ?? label} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1 || n} aria-valuetext={point?.name}
           data-press={pick.press}
           onPointerDown={(e) => {
-            finger.current = pick.drag && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, along: false } : null;
-            if (finger.current) return;
+            finger.current = null;
+            if (pick.drag && e.pointerType !== 'mouse') { finger.current = { x: e.clientX, y: e.clientY, along: false }; return; }
             const found = under(e), id = found?.id;
             // A mouse has shown the flight before it presses, a finger has not.
             const seen = (e.pointerType === 'mouse' && !pick.pressed) || id === settled.current;
