@@ -1,12 +1,13 @@
+import { useState } from 'react';
 import book from '../../../../../../design-system/line/scenes/logbook.json';
 import data from '../../../../../../design-system/line/scenes/insights.json';
 import { Button } from '../../base/Button.tsx';
 import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
-import { Value } from '../../base/Value.tsx';
 import { FlightList, type ListedFlight } from '../../data/FlightList.tsx';
-import { ProfileChart, type ProfileChartProps } from '../../data/ProfileChart.tsx';
-import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
+import { EveningSlip, type EveningSlipProps } from '../../data/EveningSlip.tsx';
+import { UsualStrip, type UsualStripProps } from '../../data/UsualStrip.tsx';
+import { apart } from '../apart.ts';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { FocusPart, FormPart, type FormData } from '../formPart.tsx';
 import { Last20Part, type Last20Data } from '../last20Part.tsx';
@@ -15,12 +16,13 @@ import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, 
 
 /** Insights whole, from data that was worked out once. pages/logbook/homeScene.test.ts holds the data to the page. */
 interface Last {
-  head: string; open: string; say: string | null; noProfile: string | null; score: ScoreBarProps | null; profile: ProfileChartProps | null;
-  lead: { figure: string | null; unit?: string; sign?: string };
-  small: { id: string; label: string; figure: string | null; unit?: string; sign?: string; under?: { text: string } }[];
+  head: string; say: string | null; noSlip: string | null; strip: UsualStripProps | null; presses: { flight: string; open: string };
+  lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
+  slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
   notes: { kind: string; name: string; text: string }[];
 }
 interface Drawn {
+  working?: { rests: boolean; says: string; left: string };
   last?: Last;
   last20?: Last20Data;
   habits?: FormData;
@@ -36,27 +38,34 @@ export const views = Object.keys(drawn);
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide, narrow and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'last').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
-const Flown = ({ head, open, say, noProfile, score, profile, lead, small, notes }: Last) => (
-  <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby="last-flight">
-    <div className="wl-page-insights__landing">
-      <h2 className="wl-page-logbook__quiet" id="last-flight" data-v="ins.last.head">{head}</h2>
-      <LeadValue wire="ins.g" figure={lead.figure} unit={lead.unit} state={lead.sign ? 'sign' : 'ok'} sign={lead.sign} />
-      {say && <div data-v="ins.last.say"><Sentence>{say}</Sentence></div>}
-      {small.length > 0 && <ul className="wl-page-insights__small">{small.map(({ id, ...f }) => <li key={id}><Value wire="ins.last.answers" {...f} state={f.sign ? 'sign' : 'ok'} /></li>)}</ul>}
-    </div>
-    {score && <div className="wl-page-insights__score" data-v="ins.last.ring"><div data-v="ins.last.parts"><ScoreBar {...score} /></div></div>}
-    <div className="wl-page-insights__wide" data-v="ins.last.profile">{profile ? <ProfileChart {...profile} /> : <p>{noProfile}</p>}</div>
-    <div className="wl-page-insights__wide wl-page-insights__foot">
-      {notes.length > 0 && <div className="wl-page-insights__notes" data-v="ins.last.notes">{notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
-      <Button kind="quiet" press="ins.last.open" onPress={nothing}>{open}</Button>
-    </div>
-  </section>
-);
+function Flown({ head, presses, say, noSlip, strip, slip, lead: { landing, ...lead }, notes }: Last) {
+  const [picked, pick] = useState<EveningSlipProps['value']>(null);
+  return (
+    <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby="last-flight">
+      <div className="wl-page-insights__landing">
+        <h2 className="wl-page-logbook__quiet" id="last-flight" data-v="ins.last.head">{head}</h2>
+        <LeadValue wraps wire={landing ? 'ins.g' : 'ins.last.lead'} {...lead} state={lead.sign ? 'sign' : 'ok'} />
+        {say && <div data-v="ins.last.say"><Sentence>{say}</Sentence></div>}
+        <div className="wl-page-insights__presses">
+          <Button kind="quiet" press="ins.last.flight" onPress={nothing}>{presses.flight}</Button>
+          <Button kind="quiet" press="ins.last.open" onPress={nothing}>{presses.open}</Button>
+        </div>
+      </div>
+      {strip && <div className="wl-page-insights__usual" data-v="ins.last.usual"><UsualStrip {...strip} rows={strip.rows.map((r) => ({ ...r, say: () => '' }))} /></div>}
+      <div className="wl-page-insights__wide" data-v="ins.last.profile">
+        {slip ? <EveningSlip {...slip} value={picked} press="ins.last.part" onPick={pick} /> : <p>{noSlip}</p>}
+        {slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
+      </div>
+      {notes.length > 0 && <div className="wl-page-insights__wide wl-page-insights__notes" data-v="ins.last.notes">{notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
+    </section>
+  );
+}
 
 export default function Scene({ view = 'last' }: { view?: string }) {
-  const { last, last20, habits, been, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;
+  const { working, last, last20, habits, been, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;
   return (
     <BookPage frame={frame} tab="home">
+      {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={working.rests ? 'plain' : 'working'} icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
       {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /></>}{been && <RhythmPart {...been.rhythm} />}</div>}
       {how && <div data-v="ins.how"><div data-v="ins.g.how"><How title={how.title} measure={how.measure} said={{ ...measured, link: how.link }} /></div></div>}
       {first && (
@@ -69,7 +78,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
             </section>
             <section className="wl-page-logbook__narrow wl-page-insights__section" aria-labelledby="first-coming">
               <h2 className="wl-page-logbook__title" id="first-coming">{first.coming.title}</h2>
-              <ul>{first.coming.rows.map((r) => <li className="wl-page-insights__coming" key={r.name}><span>{r.name}</span><span className="wl-page-logbook__quiet">{r.when}</span></li>)}</ul>
+              <ul>{first.coming.rows.map((r) => <li className="wl-page-insights__coming" data-when key={r.name}><span className="wl-page-logbook__quiet">{r.when}</span><b>{r.name}</b></li>)}</ul>
             </section>
           </div>
           <OfferPart {...first.offer} />
@@ -86,9 +95,16 @@ export default function Scene({ view = 'last' }: { view?: string }) {
     </BookPage>
   );
 }
-/** Besides what every tab is held to: nothing of the landing reaches into the score beside it. */
+/** Besides what every tab is held to: no word of the last flight is cut, runs into its strip or lies on another. */
 export function check(): string[] {
-  const landing = document.querySelector('.wl-page-insights__landing'), edge = landing?.getBoundingClientRect().right ?? Infinity;
+  const wrong = [...checkBook(), ...apart()], landing = document.querySelector('.wl-page-insights__landing'), edge = landing?.getBoundingClientRect().right ?? Infinity;
   const over = [...landing?.querySelectorAll('*') ?? []].filter((e) => !e.closest('.wl-said') && e.getBoundingClientRect().right > edge + 1);
-  return [...checkBook(), ...over.slice(0, 1).map((e) => `"${e.textContent!.slice(0, 40)}" reaches ${Math.round(e.getBoundingClientRect().right - edge)} px out of the landing's column`)];
+  wrong.push(...over.slice(0, 1).map((e) => `"${e.textContent!.slice(0, 40)}" reaches ${Math.round(e.getBoundingClientRect().right - edge)} px out of the landing's column`));
+  const wordsOf = (e: Element) => { const own = document.createRange(); own.selectNodeContents(e); return own.getBoundingClientRect(); };
+  for (const row of document.querySelectorAll('.wl-usual-strip')) {
+    const [name, strip, figure] = row.children, room = strip.getBoundingClientRect(), says = wordsOf(figure);
+    if (wordsOf(name).right > room.left || says.left < room.right) wrong.push(`the words of "${name.textContent}" touch its strip`);
+    if (says.height > 24) wrong.push(`the figure of "${name.textContent}" breaks`);
+  }
+  return wrong;
 }
