@@ -111,5 +111,17 @@
   "of {name} {name}",
   "Yours: {name}.",
   "You only press Dispatch.",
-  "Last flown {name}."
+  "Last flown {name}.",
+  "Version",
+  "{version} is out",
+  "{version} is out. wayPoint does not install it.",
+  "{name} asks about it when it starts.",
+  "{name} shows it by itself.",
+  "Open {name}'s page",
+  "After an update wayPoint asks once before it starts it again: its file has changed.",
+  "Not this version",
+  "Not this version: {name} {version}",
+  "not read",
+  "wayPoint can't tell if a newer one is out.",
+  "No newer version is out."
 ]

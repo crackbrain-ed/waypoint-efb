@@ -35,6 +35,10 @@ public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppM
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Listed { get; init; }
 
+    /// <summary>Its installed version could not be read or is none wayPoint knows, so nothing can be told. Never for an app that can't be compared at all.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unread { get; init; }
+
     /// <summary>What the app does by itself about a newer version, only where its maker says so.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public AppSaysItself SaysItself { get; init; }
@@ -185,7 +189,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
         AppRowView Versioned(AppRowView row) => Updates?.Of(row.Id) is not { } said ? row : row with
         {
-            Version = said.Version, Verdict = said.Verdict, Newest = said.Newest, Listed = said.Way is not null, SaysItself = said.Way?.SaysItself ?? AppSaysItself.None,
+            Version = said.Version, Verdict = said.Verdict, Newest = said.Newest, Listed = said.Way is not null, Unread = said.Unread, SaysItself = said.Way?.SaysItself ?? AppSaysItself.None,
             Page = onThisPc ? said.Way?.Page : null,
         };
 

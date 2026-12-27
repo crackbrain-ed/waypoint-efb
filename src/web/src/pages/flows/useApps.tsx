@@ -71,6 +71,7 @@ export function useApps({ page: { lost, place, actions }, held, seen, onAdded, s
       case 'flows.startTool.start': void save(key, ({ view: { version } }) => send(id, { version, id: app, start: on })); break;
       case 'flows.startTool.close': void save(key, ({ view: { version } }) => send(id, { version, id: app, close: on })); break;
       case 'flows.app.close': void save(key, ({ view: { version } }) => send(id, { version, id: app, close: on })); break;
+      case 'flows.app.skip': focus([opener(app)]); void save(key, () => send(id, { id: app })); break;
       case 'flows.app.options': void save(key, ({ view: { version } }) => send(id, { version, id: app, options: value as string })); break;
       case 'flows.app.moment': focus([opener(app)]); void save(key, ({ view: { version } }) => send(id, { version, id: app, moment: value as AppMoment })); break;
       default: return false;
