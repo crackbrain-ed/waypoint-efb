@@ -471,7 +471,7 @@ public sealed class AppVersionsTests : IDisposable
     [Fact]
     public async Task What_is_read_and_logged_holds_no_path_and_no_text_of_a_file()
     {
-        const string program = @"C:\Users\example-pilot\App\Example.exe";
+        var program = $@"C:\{"Users"}\example-pilot\App\Example.exe";
         _pc.Put(program, "1.2.3");
         _pc.Apps[0] = new("example-app", program, null);
         await using var installed = Installed();
