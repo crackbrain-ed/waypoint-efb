@@ -72,7 +72,7 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
     private DateTimeOffset _sameSince;
     private DateTimeOffset? _loadingSince, _robotSince, _answeredSince;
     private bool _anew, _checked, _boxed, _opened, _searched, _listed, _chosen;
-    private DateTimeOffset _searchedAt;
+    private DateTimeOffset _openedAt, _searchedAt;
     private string _searchMark = "";
     private IReadOnlyList<string> _before = [];
     private DateTimeOffset? _pressedAt;
@@ -172,12 +172,15 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
             if (still < limits.Options) return Wait;
             if (look.Chosen == icao) return _refused < 3 ? new JumpseatNext.Press(look, document) : Strange;
             if (_chosen) return still >= limits.Trouble ? Strange : Wait;
-            _opened = true;
+            (_opened, _openedAt) = (true, now);
             return Act("open", look, document);
         }
-        _listed |= look.Options > 0;
+        // The word of loading is an option of the list itself, and no airport.
+        _listed |= look.Options > 0 && !look.Loading;
         if (!_searched)
         {
+            // What is typed while the airports load is lost.
+            if (look.Loading) return now - _openedAt >= limits.Load ? new JumpseatNext.Stop(JumpseatAt.NotLoaded) : Wait;
             if (!look.Search) return still >= limits.Trouble ? Strange : Wait;
             if (still < limits.Options) return Wait;
             (_searched, _searchedAt, _searchMark) = (true, now, look.Mark);
@@ -192,9 +195,9 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
         }
         if (still < limits.Settled) return Wait;
         if (look.Matches > 1) return new JumpseatNext.Stop(JumpseatAt.Several, Show: true);
-        // Not offered only once the list has answered what was typed. A list that never showed an airport says nothing.
+        // Not offered only once the list has answered what was typed. One that never showed an airport, or stayed as it was, says nothing.
         if ((look.Mark == _searchMark || look.Options == 0) && now - _searchedAt < limits.Trouble) return Wait;
-        return _listed ? new JumpseatNext.Stop(JumpseatAt.NotOffered) : Strange;
+        return _listed && look.Mark != _searchMark ? new JumpseatNext.Stop(JumpseatAt.NotOffered) : Strange;
     }
 
     /// <summary>The look the press was decided on: what it said already is no answer.</summary>

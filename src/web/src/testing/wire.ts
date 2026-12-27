@@ -65,7 +65,7 @@ export const samples: Record<string, unknown[]> = {
   'flows.switch': ['plan', 'book', 'file', 'connect', 'tracker', 'report', 'start'].map((does) => ({ ...on, does })),
   'flows.move': [{ version, scenario: 'justFly', id: 'example', up: true }], 'flows.swap': [{ version, to: 'example' }],
   'flows.app.on': [{ ...on, id: 'example' }], 'flows.app.moment': [{ version, id: 'example', moment: 'onStart' }], 'flows.app.close': [{ version, id: 'example', close: true }],
-  'flows.app.options': [{ version, id: 'example', options: '-x' }], 'flows.app.forget': [{ version, id: 'example' }], 'flows.add.list': [{ from: 'installed' }],
+  'flows.app.options': [{ version, id: 'example', options: '-x' }], 'flows.app.forget': [{ version, id: 'example' }], 'flows.app.skip': [{ id: 'example' }], 'flows.add.list': [{ from: 'installed' }],
   'flows.startTool.start': [{ version, id: 'example', start: true }], 'flows.startTool.close': [{ version, id: 'example', close: true }],
   'set.read': [{ turn: 1 }], 'plg.read': [{ turn: 1 }], 'acct.find': [{ page: ['help-example'] }],
   'acct.save': [{ version, value: 'example', save: saves }, { version, value: 'example', save: { route: '/api/setup/airline', field: 'value' } }, { version, value: '1', save: { route: '/api/setup/vatsim', field: 'value' } }],

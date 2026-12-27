@@ -14,12 +14,14 @@ export interface ToastProps {
   /** The name of its close button. */
   close: string;
   onDismiss: () => void;
+  /** A text to read: it stays twice as long. */
+  lasting?: boolean;
   /** How long it stays. */
   seconds?: number;
 }
 
 /** A short message that goes by itself. It waits while the focus or a finger is on it, and lies over whatever is open. */
-export function Toast({ text, icon, second, action, close, onDismiss, seconds = 4 }: ToastProps) {
+export function Toast({ text, icon, second, action, close, onDismiss, lasting, seconds = lasting ? 8 : 4 }: ToastProps) {
   const box = useRef<HTMLDivElement>(null), [held, setHeld] = useState(false), latest = useRef(onDismiss), there = text !== null;
   latest.current = onDismiss;
   useLayoutEffect(() => { if (there) return onTop(box.current!, true); setHeld(false); }, [there]);

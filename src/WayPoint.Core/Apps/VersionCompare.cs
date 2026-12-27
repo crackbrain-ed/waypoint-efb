@@ -46,6 +46,15 @@ public static class VersionCompare
         return way.CutAtPlus && installed.IndexOf('+') is var plus and >= 0 ? installed[..plus] : installed;
     }
 
+    /// <summary>
+    /// The installed text as it is shown beside the listed one. Where the parts that count are not simply its front, only they are shown: a pilot
+    /// sees the two numbers that were compared. A text that does not fit is shown as it is.
+    /// </summary>
+    internal static string? Shown(AppVersionWay way, string? installed) => way.Installed.Counted(Bare(way, installed)) ?? Bare(way, installed);
+
+    /// <summary>The app's own version was not read, or is none that its way knows.</summary>
+    internal static bool Unread(AppVersionWay way, string? installed) => way.Installed.Numbers(Bare(way, installed)) is null;
+
     /// <summary>Whether an answer to one listed version holds for another: for the same and a lower one. A text that is no version holds for none.</summary>
     internal static bool Covers(AppVersionWay way, string? answered, string version) =>
         way.Listed.Numbers(answered) is { } one && way.Listed.Numbers(version) is { } two && Compare(one, two) >= 0;

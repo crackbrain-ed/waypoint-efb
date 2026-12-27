@@ -30,13 +30,13 @@ public sealed class AirlinePressWindowTests : IDisposable
             window.did = [];
             var hear = function (e) { window.did.push(e.type + ' ' + e.target.tagName + ' ' + (e.target.textContent || e.target.value || '').trim().slice(0, 40)); };
             window.addEventListener('click', function (e) { hear(e); if (window.held) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-            ['pointerdown', 'change', 'input', 'keyup', 'focusin'].forEach(function (t) { window.addEventListener(t, hear, true); });
+            ['pointerdown', 'mousedown', 'mouseup', 'change', 'input', 'keyup', 'focus', 'focusin'].forEach(function (t) { window.addEventListener(t, hear, true); });
           }
           if (command.did) return window.did;
           window.held = !!command.hold;
           var scripts = {
             booking: {{VamsysPages.Booking}}, bookingWas: {{BookingPageScript.Source}},
-            jumpseat: {{VamsysPages.Jumpseat}}, jumpseatWas: {{JumpseatPageScript.Source}},
+            jumpseat: {{VamsysPages.Jumpseat}}, jumpseatWas: {{JumpseatPageScript.Mended}},
             switch: {{VamsysPages.Switch}}, switchWas: {{BookingPageScript.Source}}
           };
           var c = command.c;

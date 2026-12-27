@@ -289,7 +289,7 @@ export default function Dialogs({ told, lost, actions, over }: AroundProps) {
         onEnd={() => { refused.current = null; onEnding({ ...asks, kind: 'end' }); }} onClose={() => { refused.current = null; onEnding(null); }} />}
       {open}
       {__TABLET__ && <OnThePc />}
-      <Toast text={message?.title ?? null} icon={message?.icon} second={message?.body || undefined} close="Dismiss" onDismiss={over.onMessageGone} />
+      <Toast text={message?.title ?? null} icon={message?.icon} second={message?.body || undefined} lasting={message?.lasting} close="Dismiss" onDismiss={over.onMessageGone} />
     </>
   );
 }
