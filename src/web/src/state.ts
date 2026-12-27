@@ -1433,8 +1433,8 @@ export interface Chapter {
   route: { a: string; b: string; flights: number; asOften: number } | null; routed: number; stable: StableShare; pushbackMinutes: Figure;
   sets?: Sets<'flights' | 'route.flights' | 'stable.stable' | 'stable.judged'> | null;
 }
-/** `airMinutes`: January to December. */
-export interface ChapterYear { year: Chapter; airMinutes: Figure[]; touchdowns: { type: string; g: Figure; rate: Figure }[]; noType: number }
+/** `airMinutes`: January to December. `waits`: a flight on the type is still being worked out. */
+export interface ChapterYear { year: Chapter; airMinutes: Figure[]; touchdowns: { type: string; g: Figure; rate: Figure; waits: boolean }[]; noType: number }
 export interface Marks { longest: Most; across: Most; ahead: Most; run: number | null; next: { flights: number; toGo: number }; waiting: number; unreadable: number }
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;

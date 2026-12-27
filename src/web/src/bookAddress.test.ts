@@ -48,7 +48,8 @@ test('risk 4: a state is read back only whole, and what else it holds stays', ()
   assert.equal(stepIn(state, 2), null, 'deeper than the history is long');
   assert.deepEqual(stateWith(state, null), { kept: 1 });
   assert.ok(stateWith(state, here) === state, 'no change, no write');
+  assert.deepEqual(placeFrom({ tab: 'you', page: 'year', key: '2025' }), { tab: 'you', page: 'year', key: '2025' });
   const other = { kept: 1 };
   assert.ok(stateWith(other, { sub: { tab: 'you' }, depth: 0 }) === other, 'a tab writes nothing into it');
-  for (const at of [null, 'home', {}, { tab: 'home', q: 'x' }, { tab: 'you', q: 'plan' }, { tab: 'logbook', flight: 'a b' }, { tab: 'logbook', set: 'x'.repeat(401) }, { tab: 'home', page: 'year' }, { tab: 'logbook', flight: 'f', set: 's' }]) assert.equal(placeFrom(at), null, JSON.stringify(at));
+  for (const at of [null, 'home', {}, { tab: 'home', q: 'x' }, { tab: 'you', q: 'plan' }, { tab: 'logbook', flight: 'a b' }, { tab: 'logbook', set: 'x'.repeat(401) }, { tab: 'home', page: 'year' }, { tab: 'you', page: 'year', key: '25' }, { tab: 'you', key: '2025' }, { tab: 'logbook', flight: 'f', set: 's' }]) assert.equal(placeFrom(at), null, JSON.stringify(at));
 });

@@ -204,8 +204,9 @@ public sealed class ChaptersTests
         // Of 1.30 and 1.41; the landing without a G is in neither middle.
         Assert.Equal((new Figure(1.36, 6, 7), new Figure(103, 6, 6)), (year.Touchdowns[0].G, year.Touchdowns[0].Rate));
         Assert.Equal(new(null, 4, 4), year.Touchdowns[1].G);
+        Assert.All(year.Touchdowns, t => Assert.False(t.Waits));
         Assert.Equal(1, year.NoType);
-        Assert.Equal(["Type", "G", "Rate"], JsonSerializer.SerializeToElement(year.Touchdowns[0]).EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["Type", "G", "Rate", "Waits"], JsonSerializer.SerializeToElement(year.Touchdowns[0]).EnumerateObject().Select(p => p.Name));
     }
 
     /// <summary>Two hours ahead, three in summer; the clocks change at 03:00 on the last Sundays of March and October.</summary>
@@ -244,6 +245,7 @@ public sealed class ChaptersTests
         var rows = Enumerable.Range(0, 10).Select(i => i < 6 ? Day(i, across: null, method: "metrics 0") : Day(i)).ToList();
         var view = Chapters.Of(rows, 0);
         Assert.Equal((6, 6), (view.Months.Single().Waiting, view.Years.Single().Year.Waiting));
+        Assert.True(view.Years.Single().Touchdowns.Single().Waits);
         Assert.Equal((4, 10), (view.Months.Single().Across.Counted, view.Months.Single().Across.Of));
         var marks = Marks.Of(rows, 0)!;
         Assert.Equal(6, marks.Waiting);

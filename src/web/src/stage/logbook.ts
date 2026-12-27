@@ -15,6 +15,8 @@ export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "
 /** While older flights are worked out, which rests while a flight is recorded. The count stands beside the sentence, so that it is not read aloud each time it goes down. */
 export const waitingSay = ({ waiting, withoutValues }: Pick<Insights, 'waiting' | 'withoutValues'>, rests: boolean) =>
   (waiting ? { rests, says: rests ? 'Your older flights are worked out again after this flight.' : 'Working out your older flights again.', left: withoutValues ? `${plural(withoutValues, 'flight')} to go. Averages, runs and records come back when they are done.` : `${plural(waiting, 'flight')} to go. What goes by the runway comes when they are done.` } : null);
+/** The years with a page of their own, the newest first: a year of a few flights says nothing yet. */
+export const yearsToldOf = ({ chapters }: Insights) => chapters.years.filter((y) => y.year.flights >= 10);
 /** A flight is recorded, or waits for its answer. */
 export const isRecording = (s: Snapshot) => live.status(s) === 'open' || live.status(s) === 'interrupted';
 /** The names of the tabs, in their order. */

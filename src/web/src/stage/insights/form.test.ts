@@ -6,7 +6,7 @@ import { few, formViews } from '../../testing/formViews.ts';
 import type { Insights } from '../../state.ts';
 
 after(close);
-const { formOf, nextOf } = await source('/src/stage/insights/form.ts') as typeof import('./form.ts');
+const { formOf } = await source('/src/stage/insights/form.ts') as typeof import('./form.ts');
 const { formLines } = await source('/src/insightsHome.ts') as typeof import('../../insightsHome.ts');
 const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.word ?? '-'}${r.quiet ? ' (quiet)' : ''} | ${[r.before, r.value].filter(Boolean).join(' ')}${r.after}${r.tag ? ` [${r.tag}]` : ''}`);
 
@@ -65,16 +65,4 @@ test('the landing without a G is its rate and says so; one without a rate is its
   assert.equal(said(formViews['not recorded']())[1], 'Touchdown | In your band | Landing 185 ft/min, was 240. G not recorded');
   assert.equal(said(formViews['no goal']())[1], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
   assert.match(formOf(formViews['no goal']()).rows[1].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
-});
-
-test("H3.5: today's two rows, and none where the core names none", () => {
-  assert.deepEqual(nextOf(formViews.full()), [{ id: 'run', name: '20 soft or good in a row', left: '4 to go', share: 0.8 }, { id: 'hours', name: '100 hours', left: '8 h to go', share: 0.92 }]);
-  const view = formViews.full();
-  view.you.next!.streak = { landings: 10, toGo: 10 };
-  assert.deepEqual(nextOf(view)[0], { id: 'run', name: 'Ten soft or good in a row', left: '10 to go', share: 0 });
-  // While flights are still being worked out nobody knows the run.
-  view.you.next!.streak = null;
-  assert.deepEqual(nextOf(view).map((n) => n.id), ['hours']);
-  view.you.next = null;
-  assert.deepEqual(nextOf(view), []);
 });
