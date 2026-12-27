@@ -40,3 +40,14 @@ test('risk P2-R2: the tablet has the word on the row, and no link and no "Not th
   assert.deepEqual(sent, []);
   end();
 });
+
+test('risk H2-R2: the tablet has no field for the project of an app, opened or not', async () => {
+  const { page, press, sent, end } = await openFlowsPage({ ...flowsViews.project(), app: undefined });
+  for (const id of ['', ...page.all('[data-opens]').map((a) => a.dataset.opens!)]) {
+    if (id) await press(`[data-opens="${id}"]`);
+    assert.equal(page.all('[data-press="flows.app.project"], .wl-page-flows input').length, 0, id);
+    assert.doesNotMatch(step(page, 'start').textContent!, /GitHub|example\/moving-map/);
+  }
+  assert.deepEqual(sent, []);
+  end();
+});

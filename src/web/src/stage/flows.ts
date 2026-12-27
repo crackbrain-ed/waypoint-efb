@@ -263,7 +263,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
       return [{
         ...row,
         // An address of the web alone is a link: anything else would run in the page.
-        ...(page && /^https:\/\//i.test(page) && { under: [{ key: `${key}-page`, label: '', outs: [{ url: page, words: `Open ${name}'s page`, press: 'flows.app.page' }] }] }),
+        ...(page && /^https:\/\//i.test(page) && { under: [{ key: `${key}-page`, label: '', outs: [{ url: page, words: a.project ? 'Open its project on GitHub' : `Open ${name}'s page`, press: 'flows.app.page' }] }] }),
         ...(verdict === 'leftOut' ? { note: out } : {
           note: itself ? `${out} ${itself}` : out,
           // wayPoint starts it only while its file is the approved one, else it asks. Its own five have no such check, and what the sim starts wayPoint does not start.
@@ -272,6 +272,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
         }),
       }];
     }
+    if (a.unmatched && !live.flightId(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the program's." }];
     if (verdict === 'cantTell' && a.unread) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't tell if a newer one is out." }];
     return installed ? [{ ...row, note: verdict === 'same' ? 'No newer version is out.' : undefined }] : [];
   };
@@ -297,6 +298,10 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
           note: `Words this app needs after its name. Most apps need none. Example: ${OPTIONS_EXAMPLE.app}'s ${OPTIONS_EXAMPLE.file} needs ${OPTIONS_EXAMPLE.needs} here, and starts before MSFS.`,
           control: { kind: 'field', press: 'flows.app.options', args: { id }, type: 'text', value: a.options, text: 'Save', name: `Save: start options of ${name}`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
       ] satisfies SettingRow[] : []),
+      // The field never stands without its note: it tells what the request shows. A core before the project says nothing of one.
+      ...(a.group === 'own' && a.project !== undefined && !told.noVersions ? [{ key: `${at}-project`, label: 'Its project on GitHub', wide: true,
+        note: 'For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.',
+        control: { kind: 'field', press: 'flows.app.project', args: { id }, type: 'text', value: a.project, hint: 'owner/project', text: 'Save', name: `Save: project of ${name} on GitHub`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
       ...(a.group === 'own' ? [{ key: `${at}-forget`, label: 'Added by you', note: a.on ? 'Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.' : undefined,
         control: { kind: 'button', press: 'flows.app.forget', args: { id, name }, text: 'Forget this app', name: `Forget this app: ${name}` } }] satisfies SettingRow[] : []),
     ] };

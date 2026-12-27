@@ -123,5 +123,10 @@
   "Not this version: {name} {version}",
   "not read",
   "wayPoint can't tell if a newer one is out.",
-  "No newer version is out."
+  "No newer version is out.",
+  "wayPoint can't compare this project's versions with the program's.",
+  "Open its project on GitHub",
+  "Its project on GitHub",
+  "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+  "Save: project of {name} on GitHub"
 ]
