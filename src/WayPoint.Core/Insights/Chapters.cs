@@ -32,7 +32,8 @@ public sealed record ChapterView(
 /// <summary>The middle of a year's landings on one type. It is told and has no word: softer is not better.</summary>
 /// <param name="G">Over the landings with a G. No value: too few of them to say, or a flight on the type is still being worked out.</param>
 /// <param name="Rate">In ft/min, over those of the same landings that have a rate.</param>
-public sealed record TypeTouchdown(string Type, Figure G, Figure Rate);
+/// <param name="Waits">A flight on the type is still being worked out: what is told of it so far is not the whole.</param>
+public sealed record TypeTouchdown(string Type, Figure G, Figure Rate, bool Waits);
 
 /// <param name="AirMinutes">January to December. A month without a flight counts 0 of 0; one whose flights can't be told has no value.</param>
 /// <param name="Touchdowns">A line for each type, the one flown most first.</param>
@@ -114,6 +115,6 @@ public static class Chapters
                 var middle = !whole || told.Count < InsightsRules.MiddleLandings ? null : LogbookQueries.Median(told);
                 return new(middle is { } m ? Math.Round(m, digits, MidpointRounding.AwayFromZero) : null, told.Count, of);
             }
-            return new TypeTouchdown(g.Key, Middle(landings.Select(r => r.Touchdown.G), g.Count(), 2), Middle(landings.Select(r => r.Rate), landings.Count, 0));
+            return new TypeTouchdown(g.Key, Middle(landings.Select(r => r.Touchdown.G), g.Count(), 2), Middle(landings.Select(r => r.Rate), landings.Count, 0), !whole);
         }).ToList();
 }

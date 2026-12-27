@@ -1,4 +1,4 @@
-// The form, the focus and its sheet, and what is next, for the check of the maps, on the PC and on a phone.
+// The form, the focus and its sheet, for the check of the maps, on the PC and on a phone.
 import type { Scene } from '../coverage.ts';
 import { document } from '../dom.ts';
 import { formViews } from '../formViews.ts';

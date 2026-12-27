@@ -1,5 +1,6 @@
 // The parts of the Logbook. Each registers itself with a file of its own, pages/logbook/tabs/<name>.ts: { id, load }.
 import type { Book, Question, Sub, Tab } from '../../book.ts';
+import { yearsToldOf } from '../../stage/logbook.ts';
 import type { Insights } from '../../state.ts';
 import { gathered, type PageProps, type Part } from '../registry.ts';
 
@@ -33,6 +34,9 @@ export const isDown = (sub: Sub): boolean => downOf(sub) !== null;
 /** The part a place is drawn by; nothing where no file registers it yet. */
 export const partFor = (sub: Sub): TabEntry | undefined => (sub.q && parts.find((e) => e.answers === sub.q)) || parts.find((e) => e.id === (downOf(sub) ?? sub.tab));
 
+/** A page under a tab that is there: a press that would open it stands only then. */
+export const isMade = (sub: Sub): boolean => isDown(sub) && !!partFor(sub);
+
 /** The tab that is marked: what is one press away marks where it is reached from. */
 const under: Partial<Record<Tab, Tab>> = { type: 'aircraft', airport: 'airports' };
 export const markedFor = (tab: Tab): Tab => under[tab] ?? tab;
@@ -40,6 +44,7 @@ export const markedFor = (tab: Tab): Tab => under[tab] ?? tab;
 /** A type or an airport that is no longer there is its list, and a page that is not made yet its tab. */
 export function placeIn(view: Insights | null, sub: Sub): Sub {
   const { tab, key } = sub;
+  if (view && sub.page === 'year' && !yearsToldOf(view).some((y) => !key || `${y.year.year}` === key)) return { tab };
   if (isDown(sub)) return partFor(sub) ? sub : { tab };
   if (view && tab === 'type' && !view.types.some((t) => t.key === key)) return { tab: 'aircraft' };
   if (view && tab === 'airport' && !view.airports.airports.some((a) => a.code === key)) return { tab: 'airports' };

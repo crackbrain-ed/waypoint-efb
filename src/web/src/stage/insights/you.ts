@@ -2,20 +2,23 @@
 // figures and sentences. What was only brought in says so wherever it counts, and is never a landing or block time. The text of a chart's
 // name has a # for the count of what is shown.
 import { blockText, dayText, hoursText, MUTE_LABELS, milestoneText, monthWord, numberText, plural, rateTrend, RUN_RULE, shareText, untold } from '../../insights.ts';
+import type { Question } from '../../book.ts';
 import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
+import type { NameOf } from '../logbook.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
+import { marksOf, MONTHS, storyOf } from './year.ts';
 
 export type Measure = ReturnType<typeof measuredBy>;
 interface How { title: string; measure: Measure }
-export interface Figure { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true }
+export interface Figure { id: string; label: string; figure?: string; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; text: string } }
 
 export const words = {
-  close: 'Close', landings: 'Every landing', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Hours by month', milestones: 'Milestones', muted: 'Muted notes',
-  on: 'Turn on', lost: "wayPoint isn't answering. Nothing was changed.",
+  close: 'Close', landings: 'Every landing', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
+  noMuted: 'None.', on: 'Turn on', lost: "wayPoint isn't answering. Nothing was changed.",
 };
 const NONE = 'Not recorded', LAST = 10, FIRST = 5;
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ') || undefined;
@@ -23,28 +26,15 @@ const limits = (view: Insights) => view.types.map((t) => limitSay(t.name ?? 'Typ
 
 // ---- The top
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** "March", with its year where the name alone could be another March. */
-function sinceMonth(since: string, today: string): string {
-  const [year, month] = since.split('-').map(Number), [thisYear, thisMonth] = today.split('-').map(Number);
-  return `${MONTHS[month - 1]}${(thisYear - year) * 12 + thisMonth - month < 12 ? '' : ` ${year}`}`;
-}
-
-/** "92 hours and 14 airports since March." Only recorded flights: a half without a source is left out, and nothing is said without a first day. */
-export function leadSay({ you, imported, today }: Insights): string | null {
-  if (you.since === null) return null;
-  const hours = you.blockMinutes.value === null ? 0 : Math.round(you.blockMinutes.value / 60), airports = you.airports - (imported?.airports ?? 0);
-  const halves = [hours > 0 && plural(hours, 'hour'), airports > 0 && plural(airports, 'airport')].filter(Boolean);
-  return halves.length ? `${halves.join(' and ')} since ${sinceMonth(you.since, today)}.` : null;
-}
-
+/** The flights, their hours and the airports in one sentence each. Only recorded flights count: what was filed and brought in is said beside them. */
 export function topOf(view: Insights) {
-  const { you, imported, today } = view;
+  const { you, imported, today } = view, { value: block } = you.blockMinutes, filed = imported?.airports ?? 0, flown = you.airports - filed, lately = hoursText(you.latelyMinutes), without = you.blockMinutes.of - you.blockMinutes.counted;
   return {
-    title: plural(view.flights, 'flight'), say: leadSay(view),
-    note: list(you.since && `Since ${dayText(you.since, today)}`,
-      imported ? say(`${imported.online.online} of ${imported.online.of} online, ${imported.sessions} of them imported from {network}`) : you.online > 0 && `${you.online} online`,
-      you.scenarioUnknown > 0 && `${you.scenarioUnknown} not recorded`) ?? null,
+    when: you.since && `Since ${dayText(you.since, today)}`,
+    title: block === null ? plural(view.flights, 'flight') : `${plural(view.flights, 'flight')}, ${plural(Math.round(block / 60), 'block hour')}`,
+    say: filed ? say(flown ? `${plural(flown, 'airport')}, and ${filed} more only filed, imported from {network}.` : `${plural(filed, 'airport')} only filed, imported from {network}.`) : flown ? `${plural(flown, 'airport')}.` : null,
+    note: list(imported ? say(`${imported.online.online} of ${imported.online.of} online, ${imported.sessions} of them imported from {network}`) : you.online > 0 && `${you.online} online`, you.scenarioUnknown > 0 && `${you.scenarioUnknown} not recorded`) ?? null,
+    hours: view.flights ? list(block === null ? 'Block time not recorded' : lately !== '0' && `${plural(Math.round(you.latelyMinutes / 60), 'block hour')} since ${dayText(you.latelySince, today)}`, block !== null && without > 0 && `${plural(without, 'flight')} without a block time`) ?? null : null,
     how: { title: 'Flights', measure: measuredBy(view, LOGBOOK, { imported: true }) },
   };
 }
@@ -67,37 +57,31 @@ function landingFigures(view: Insights): Figure[] {
   const rateFigure = medianRate === null ? { sign: view.withoutValues ? NOT_WORKED_OUT : NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
-    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { note: [`${touch.word[0].toUpperCase()}${touch.word.slice(1)}, G not recorded`, rateNote].filter(Boolean).join('. ') }) }];
+    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, asks: TOUCHDOWN, ...(touch && { note: [`${touch.word[0].toUpperCase()}${touch.word.slice(1)}, G not recorded`, rateNote].filter(Boolean).join('. ') }) }];
   }
   const shown = last10.value.toFixed(2), word = wordOf(Number(shown), view);
   return [{
-    id: 'g', label: 'Landing, last 10', figure: shown, unit: word ? `G, ${word}` : 'G',
+    id: 'g', asks: TOUCHDOWN, label: 'Landing, last 10', figure: shown, unit: word ? `G, ${word}` : 'G',
     note: list(first10 === null ? `the median of ${plural(last10.counted, 'landing')}` : `the median; it was ${first10.toFixed(2)} over your first 10`, untold(last10)),
     how: { title: 'Landing, last 10', measure: measuredBy(view, `The median of the G at touchdown over your last 10 landings. ${G_METHOD} ${limits(view)}`.trim()) },
   }, { ...byRate, label: 'Rate, last 10', ...rateFigure, note: rateNote }];
 }
 
+const TOUCHDOWN = { id: 'landing' as const, text: 'All landings' }, STABLE = { id: 'stable' as const, text: 'All approaches' };
+
 /** The figures under the sentence. Before the first recorded flight only what counts an import is there. */
 export function figuresOf(view: Insights): Figure[] {
-  const { you, imported, today } = view, flew = view.flights > 0, lately = hoursText(you.latelyMinutes), { stable } = you;
+  const { you, imported } = view, flew = view.flights > 0, { stable } = you;
   return [
-    ...(flew ? [{
-      id: 'block', label: 'Block time', ...(you.blockMinutes.value === null ? { sign: NONE } : { figure: hoursText(you.blockMinutes.value), unit: 'h' }),
-      note: list(lately !== '0' && `${lately} h since ${dayText(you.latelySince, today)}`, untold(you.blockMinutes)), how: { title: 'Block time', measure: measuredBy(view, LOGBOOK) },
-    }] : []),
     ...(imported ? [{
       id: 'online', label: say('On {network}'), figure: hoursText(imported.onlineMinutes), unit: 'h, imported', note: 'not block time', imported: true as const,
       how: { title: 'Online hours', measure: measuredBy(view, say(`The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method ${imported.method}.`), { imported: true }) },
     }] : []),
     ...(flew ? [...landingFigures(view), {
-      id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
+      id: 'stable', asks: STABLE, label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
       note: `of your last approaches${stable.cantTell && (stable.judged || !view.withoutValues) ? `; ${stable.cantTell} not judged` : ''}`,
       how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
     }] : []),
-    {
-      id: 'airports', label: 'Airports', figure: String(you.airports), note: imported && imported.airports > 0 ? say(`${imported.airports} only filed, imported from {network}`) : undefined,
-      how: { title: 'Airports', measure: measuredBy(view, LOGBOOK, { imported: true }) },
-    },
   ];
 }
 
@@ -278,7 +262,7 @@ export function milestonesOf(view: Insights) {
     rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
     next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
     few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}` } : null,
-    how: { title: words.milestones, measure: measuredBy(view, `Firsts, streaks and round numbers from your own logbook. ${RUN_RULE}`) },
+    how: { title: words.milestones, measure: measuredBy(view, `Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. ${RUN_RULE}`) },
   };
 }
 
@@ -287,9 +271,9 @@ export const mutedOf = ({ coaching, today }: Insights): MutedNote[] => coaching.
 /** Said once a note is on again: its row is gone then. */
 export const onAgain = (topic: MuteTopic) => `${MUTE_LABELS[topic]} are on again.`;
 
-/** All of the tab. `flown`: null before the first recorded flight, where only what counts an import is drawn. */
-export const youOf = (view: Insights) => ({
-  top: topOf(view), figures: figuresOf(view), calendar: calendarOf(view), hours: hoursOf(view),
+/** All of the tab but the names of the airports. `flown`: null before the first recorded flight, where only what counts an import is drawn. */
+export const youOf = (view: Insights, nameOf: NameOf) => ({
+  top: topOf(view), story: storyOf(view, nameOf), marks: marksOf(view), figures: figuresOf(view), calendar: calendarOf(view), hours: hoursOf(view),
   flown: view.flights > 0 ? { landings: landingsOf(view), scores: scoresOf(view), months: monthsOf(view), milestones: milestonesOf(view), muted: mutedOf(view) } : null,
 });
 export type You = ReturnType<typeof youOf>;

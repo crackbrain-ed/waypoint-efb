@@ -35,13 +35,10 @@ public static class Milestones
         if (!rows.Any(r => r.ScoreWaits) && best is { } top && scored > InsightsRules.BestNeedsEarlier)
             found.Add((top.Flight, 4, new("bestScore", rows[top.Flight].Date, Code: rows[top.Flight].To, Value: top.Number)));
 
-        void Streak(string kind, Func<BookRow, bool?> met, string[] keys)
+        void Streak(string kind, Func<BookRow, bool> met, string[] keys)
         {
             if (!BookRow.Whole(rows, keys) || InARow(rows, met).Now is not (>= InsightsRules.StreakFrom and var count)) return;
-            // Its day is that of the newest flight it counts, not of one passed over since.
-            var newest = rows.Count - 1;
-            while (met(rows[newest]) is null) newest--;
-            found.Add((newest, 5, new(kind, rows[newest].Date, Count: count)));
+            found.Add((rows.Count - 1, 5, new(kind, rows[^1].Date, Count: count)));
         }
         Streak("bandStreak", SoftOrGood, MetricKeys.Touchdown);
         Streak("stableStreak", r => r.Stable1000 == true, MetricKeys.Stable);
@@ -90,20 +87,19 @@ public static class Milestones
     /// <summary>The one count of soft or good landings in a row: for the hero, the next full ten and the milestone.</summary>
     public static RunView TouchdownRun(IReadOnlyList<BookRow> rows) => InARow(rows, SoftOrGood);
 
-    /// <summary>Null for a landing known by its rate alone, which a run passes over. One nothing is known of is no landing to count on across.</summary>
-    private static bool? SoftOrGood(BookRow row) => Touchdown.IsSoftOrGood(row.Touchdown.Word) ?? (row.Rate is null ? false : null);
+    /// <summary>A landing without a G can't be judged, also when its rate is known: it can have been a hard one, so a run is not counted on across it.</summary>
+    private static bool SoftOrGood(BookRow row) => Touchdown.IsSoftOrGood(row.Touchdown.Word) == true;
 
     /// <summary>
     /// Flights in a row, whatever days lie between: up to the newest, and the most there ever were. A flight whose rows
     /// can't be read ends the run, for nobody knows how it went.
     /// </summary>
-    /// <param name="met">Null: passed over, it neither adds to the run nor ends it.</param>
-    private static RunView InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool?> met)
+    private static RunView InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool> met)
     {
         var (now, longest) = (0, 0);
         foreach (var row in rows)
         {
-            now = met(row) is { } counts ? counts ? now + 1 : 0 : now;
+            now = met(row) ? now + 1 : 0;
             longest = Math.Max(longest, now);
             if (row.UnreadableAfter) now = 0;
         }
@@ -114,5 +110,5 @@ public static class Milestones
     public static bool InBand(double rate, ScoreDraft draft) =>
         Math.Round(rate, MidpointRounding.AwayFromZero) is var shown && shown >= draft.BandFromFpm && shown <= draft.BandToFpm;
 
-    private static bool IsFlightsMark(int n) => n is 25 or 50 || (n >= 100 && n % 100 == 0);
+    private static bool IsFlightsMark(int n) => n == 25 || n % InsightsRules.RoundFlights == 0;
 }
