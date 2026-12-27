@@ -192,7 +192,9 @@ public sealed class ToastRules
     }
 
     public static string Landing(FlightView flight) =>
-        flight.Figures.Touchdown?.RateFpm is { } rate ? $"{Math.Round(rate).ToString("N0", CultureInfo.InvariantCulture)} ft/min" : NotRecorded;
+        flight.Figures.Touchdown?.RateFpm is { } rate ? Rate(rate) : NotRecorded;
+
+    public static string Rate(double fpm) => $"{Math.Round(fpm).ToString("N0", CultureInfo.InvariantCulture)} ft/min";
 
     public static string FlightTime(FlightView flight)
     {
