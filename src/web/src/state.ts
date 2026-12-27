@@ -1438,8 +1438,8 @@ export interface TaxiInside { airport: string | null; plan: number | null; middl
  * `level`: minutes flown level on the way down. The wind told and met is in `FlightPage.wind`, the start of descent in `FlightPage.usual`.
  */
 export interface InsideParts { steps: StepMiddle[]; toGo: number; taxiOut: TaxiInside; taxiIn: TaxiInside; level: ToldSide }
-/** `to`: where it landed. */
-export interface BesideFlight extends PageFlight {}
+/** `to`: where it landed. `at`: when it started. */
+export interface BesideFlight extends PageFlight { at: string }
 /** Flights to put beside this one, on its type alone, older and later ones: the newest first, six of each at most. `sameLanding`: from another airport. */
 export interface BesideFlights { sameRoute: BesideFlight[]; sameLanding: BesideFlight[] }
 /** `minute`: to the landing, 0 there and minus before it. `feet`: above sea level, null can't tell. `gap`: no line joins it to the point before, for something between them was not recorded. */

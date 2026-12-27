@@ -15,6 +15,9 @@ test('risk 1: a value one flight lacks is not known in its column with the reaso
   assert.deepEqual(cells(told, 'touchdown'), ['not known', 'not known', 'Both: No touchdown was recorded.']);
   assert.deepEqual(cells(told, 'point'), ['about 2,100 ft', 'not known', '20 Dec 2025: No touchdown was recorded.']);
   assert.deepEqual(cells(told, 'stand'), ['14 min late', 'not known', '20 Dec 2025: The plan was read after off blocks.']);
+  // Only the other one has it: the reason is this flight's alone.
+  const [lacks, has] = two(flightViews.beside()), alone = besideOf({ ...lacks, usual: { ...lacks.usual, measures: lacks.usual.measures.map((m) => (m.id === 'touchdown' ? { ...m, value: null, reason: 'noTouchdown' as const } : m)) } }, has);
+  assert.deepEqual(cells(alone, 'touchdown'), ['not known', '1.23 G', '10 Jan 2026: No touchdown was recorded.']);
   assert.deepEqual(told.rows.map((r) => r.own.missing || r.other.missing), [false, false, true, true, true, false, false, true]);
   const own = flightViews.beside().page as FlightPage, other: FlightPage = { ...own, usual: { ...own.usual, measures: own.usual.measures.map((m) => ({ ...m, value: null, reason: null })) } };
   assert.deepEqual(cells(besideOf(own, other), 'descent'), ['6 min late', 'not known', '10 Jan 2026, the other: Not worked out yet.']);
@@ -33,13 +36,18 @@ test('the choice has the two groups as the core sends them, and is empty where i
   const { page } = flightViews.beside();
   assert.deepEqual(choicesOf(page as FlightPage).map((c) => `${c.group}: ${c.text}`).filter((_, i) => i === 0 || i > 5), ['Same route: 13 Dec 2025, XEXB to XEXA', 'Same landing: 20 Dec 2025, XEXD to XEXA']);
   assert.deepEqual(choicesOf({ ...page as FlightPage, beside: { sameRoute: [], sameLanding: [] } }), []);
+  // Two of one day and way, and one that shares both with the open flight.
+  const flown = (id: string, date: string, time: string) => ({ id, date, at: `${date}T${time}:00+00:00`, from: 'XEXB', to: 'XEXA' });
+  assert.deepEqual(choicesOf({ ...page as FlightPage, beside: { sameRoute: [flown('a', '2026-01-10', '05:10'), flown('b', '2025-12-13', '19:20'), flown('c', '2025-12-13', '08:05'), flown('d', '2025-12-06', '08:05')], sameLanding: [] } }).map((c) => c.text),
+    ['10 Jan 2026, 05:10Z, XEXB to XEXA', '13 Dec 2025, 19:20Z, XEXB to XEXA', '13 Dec 2025, 08:05Z, XEXB to XEXA', '6 Dec 2025, XEXB to XEXA']);
 });
 
 test('one scale holds both flights: a short hop, a long flight, and a field under the sea', () => {
   const [own, other] = two(flightViews.beside()), of = (a: FlightPage['height'], b: FlightPage['height']) => besideOf({ ...own, height: a }, { ...other, height: b }).heights;
   const long = of(heightOf(960, 41000, 30), heightOf(25, 6000, 8));
-  assert.deepEqual([long.scale, long.times.map((t) => t.text)], [{ from: -960, low: 0, high: 50000 }, ['landing', '4 h before', '8 h before', '12 h before', '16 h before']]);
-  assert.deepEqual([long.own.cells, long.other.cells], [['16:00 h before the landing', 'about 41,000 ft'], ['0:25 h before the landing', 'about 6,000 ft']]);
+  assert.deepEqual([long.scale, long.times.map((t) => t.text)], [{ from: -960, low: 0, high: 50000 }, ['landing', '4:00 h before', '8:00 h before', '12:00 h before', '16:00 h before']]);
+  assert.deepEqual([long.own.cells, long.other.cells], [['16:00 h before the landing', 'about 41,000 ft'], ['25 min before the landing', 'about 6,000 ft']]);
+  assert.deepEqual(of(heightOf(100, 36000, 20), heightOf(95, 34000, 20)).times.map((t) => t.text), ['landing', '30 min before', '1:00 h before', '1:30 h before']);
   const low = of({ points: [{ minute: -20, feet: -200, gap: false }, { minute: 0, feet: 900, gap: false }], reason: null }, { points: [], reason: 'noTakeOff' });
   assert.deepEqual([low.scale.low, low.other.cells], [-200, ['not known', 'not known']]);
   const none = besideOf({ ...own, height: { points: [], reason: 'noTakeOff' } }, { ...other, height: { points: [], reason: null } });
@@ -62,7 +70,7 @@ function saidOf(id: string, text: string): 'all' | 'none' | 'some' {
     const [, from, to] = /(?:from ([\d.]+) to|Up to) ([\d.]+) (?:ft\/min|G) gets? full/.exec(text)!, none = /, from ([\d.]+) (?:ft\/min|G) there/.exec(text), at = figure(/^(just over |just under )?([\d,.]+)/i);
     return none && at >= num(none[1]) ? 'none' : at > num(to) || (from && at < num(from)) ? 'some' : 'all';
   }
-  const at = figure(/^(?:About )?(just over )?([\d,]+) ft/), room = /with (\d+) ft of room/.exec(text), about = room ? num(room[1]) : 0;
+  const at = figure(/^(?:About )?(just over |just under )?([\d,]+) ft/i), room = /with (\d+) ft of room/.exec(text), about = room ? num(room[1]) : 0;
   if (id === 'aiming') {
     const [, from, to] = /From ([\d,]+) to ([\d,]+) ft gets full/.exec(text)!, none = /up to ([\d,]+) and from ([\d,]+) ft there/.exec(text);
     return at >= num(from) - about && at <= num(to) + about ? 'all' : at <= num(none![1]) - about || at >= num(none![2]) + about ? 'none' : 'some';

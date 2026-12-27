@@ -79,7 +79,7 @@ export async function openFlight(one: FlightCase, options: Parameters<typeof ope
   const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
   await settle();
-  if (one.other) await chooseBeside(page, one.other.id);
+  if (one.atBeside && one.other && typeof one.page === 'object' && 'beside' in one.page && [...one.page.beside.sameRoute, ...one.page.beside.sameLanding][0].id !== one.other.id) await chooseBeside(page, one.other.id);
   return line;
 }
 

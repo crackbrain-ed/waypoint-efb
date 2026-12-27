@@ -1,6 +1,5 @@
 [
   "Beside another flight",
-  "Choose a flight",
   "Beside",
   "Flights with the same type, newest first.",
   "Reading the other flight",
@@ -8,10 +7,7 @@
   "Open the other flight",
   "Same route",
   "Same landing",
-  "{}, {} to {}",
-  "{} min before",
-  "{} h before",
-  "{}:{} h before the landing",
+  "{} the landing",
   "about {} ft",
   "The heights of both flights, by the time to the landing. {} is the full line, {} the dotted one.",
   "landing",

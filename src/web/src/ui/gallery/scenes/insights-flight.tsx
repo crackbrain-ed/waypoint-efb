@@ -20,7 +20,7 @@ interface Line { id: string; name: string; text: string; quiet?: boolean; note?:
 interface Cell { text: string; missing: boolean }
 interface BesideDrawn { names: string[]; heights: TwoHeightsProps; notes: string[]; rows: { id: string; name: string; own: Cell; other: Cell; notes: string[] }[] }
 interface Drawn {
-  choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
+  atBeside?: true; choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
   back: string; head: string; reading?: string; none?: string; unread?: string; before?: boolean; after?: boolean;
   last?: {
     say: string | null; noSlip: string | null; strip: UsualStripProps | null; lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
@@ -33,13 +33,13 @@ interface Drawn {
 }
 type Words = Record<'unread' | 'again' | 'open' | 'before' | 'after' | 'told' | 'runway' | 'gaps' | 'real' | 'parts', string> & { table: string[]; partsHead: [string, string, string] };
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
-type BesideWords = Record<'title' | 'choose' | 'label' | 'explain' | 'close' | 'reading' | 'unread' | 'again' | 'open' | 'value', string>;
+type BesideWords = Record<'title' | 'label' | 'explain' | 'close' | 'reading' | 'unread' | 'again' | 'open' | 'value', string>;
 const { words, besideWords, runwayWords, drawn } = data as unknown as { words: Words; besideWords: BesideWords; runwayWords: Pick<RunwayViewProps, 'signs' | 'head' | 'words'>; drawn: Record<string, Drawn> };
 
 /** From further down: the name of the view, whose it is, and the heading it begins at. */
 const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'] };
 export const views = [...Object.keys(drawn), ...Object.keys(LOWER)];
-const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].beside ? [view, 'beside'] as const : undefined);
+const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].atBeside ? [view, 'beside'] as const : undefined);
 /** Only the ring moves, and it keeps its still picture itself. */
 export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide and on a phone. */
@@ -81,7 +81,7 @@ function Beside({ choices = [], chosen: first, beside }: Pick<Drawn, 'choices' |
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="flight-beside" id="beside" data-v="fl.beside">
       <div className="wl-page-insights-flight__beside">
         <h2 className="wl-page-logbook__title" id="flight-beside">{besideWords.title}</h2>
-        <SelectBox label={besideWords.label} explain={besideWords.explain} placeholder={besideWords.choose} value={chosen && { id: chosen.id, text: chosen.text }} options={choices} words={{ close: besideWords.close, reading: besideWords.reading, none: '', most: '', count: String }} press="fl.beside.pick" onPick={setId} />
+        <SelectBox label={besideWords.label} explain={besideWords.explain} placeholder="" value={chosen && { id: chosen.id, text: chosen.text }} options={choices} words={{ close: besideWords.close, reading: besideWords.reading, none: '', most: '', count: String }} press="fl.beside.pick" onPick={setId} />
       </div>
       {beside === 'reading' && <Sentence tone="working" icon="logbook">{besideWords.reading}</Sentence>}
       {typeof beside === 'object' && 'unread' in beside && <div className="wl-page-logbook__group"><Sentence tone="failed" icon="failed" second={beside.unread}>{besideWords.unread}</Sentence><div><Button kind="quiet" press="fl.beside.again" onPress={nothing}>{besideWords.again}</Button></div></div>}

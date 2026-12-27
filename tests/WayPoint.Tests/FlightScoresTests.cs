@@ -384,7 +384,7 @@ public class FlightScoresTests
             .. Each("touchdown", "landing.g", 1.5, 1.504, 1.51, 1.74, 1.75), .. Each("touchdown", "landing.g", 1.51, 2.59, 2.6).Select(c => c with { Type = "A320" }),
             .. Each("touchdown", "landing.rate", 100, 99.6, 300, 300.4, 599.6, 600).Select(c => c with { Changes = [("landing.g", null), .. c.Changes] }),
             .. Each("attitude", "landing.pitch", 0, -0.04, 10, 10.04), .. Each("attitude", "landing.bank", 5, -5.04),
-            .. Each("aiming", "landing.point", 1000, 990, 500, 510, 2000, 2010, 3490, 3500), .. Each("centreline", "landing.centreline", 15, -20, 55, -60),
+            .. Each("aiming", "landing.point", 1000, 999.6, 990, 500, 500.4, 510, 2000, 2000.4, 2010, 3490, 3499.6, 3500), .. Each("centreline", "landing.centreline", 15, -20, 55, -60),
             .. Each("aiming", "landing.point", 900, 800, 400, 300, 2100, 2200, 3600, 3700).Select(About), .. Each("centreline", "landing.centreline", 30, -40, 70, -80).Select(About),
         ];
         var draft = ScoreDraft.Current;

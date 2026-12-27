@@ -25,7 +25,6 @@
  },
  "besideWords": {
   "title": "Beside another flight",
-  "choose": "Choose a flight",
   "label": "Beside",
   "explain": "Flights with the same type, newest first.",
   "close": "Close",
@@ -1058,7 +1057,452 @@
      "text": "20 Dec 2025, XEXD to XEXA",
      "group": "Same landing"
     }
-   ]
+   ],
+   "chosen": "f6",
+   "beside": {
+    "names": [
+     "10 Jan 2026",
+     "13 Dec 2025"
+    ],
+    "heights": {
+     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 13 Dec 2025 the dotted one.",
+     "own": {
+      "name": "10 Jan 2026",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "other": {
+      "name": "13 Dec 2025",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "scale": {
+      "from": -101,
+      "low": 0,
+      "high": 40000
+     },
+     "heights": [
+      {
+       "at": 0,
+       "text": "0 ft"
+      },
+      {
+       "at": 10000,
+       "text": "10,000 ft"
+      },
+      {
+       "at": 20000,
+       "text": "20,000 ft"
+      },
+      {
+       "at": 30000,
+       "text": "30,000 ft"
+      },
+      {
+       "at": 40000,
+       "text": "40,000 ft"
+      }
+     ],
+     "times": [
+      {
+       "at": 0,
+       "text": "landing"
+      },
+      {
+       "at": -30,
+       "text": "30 min before"
+      },
+      {
+       "at": -60,
+       "text": "1:00 h before"
+      },
+      {
+       "at": -90,
+       "text": "1:30 h before"
+      }
+     ],
+     "head": [
+      "Flight",
+      "Begins",
+      "Highest"
+     ]
+    },
+    "notes": [],
+    "rows": [
+     {
+      "id": "descent",
+      "name": "Start of descent",
+      "own": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "speed",
+      "name": "Speed at 1,000 ft",
+      "own": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "other": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "own": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "other": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "point",
+      "name": "Past the threshold",
+      "own": {
+       "text": "about 2,100 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 2,100 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "centreline",
+      "name": "Off the centreline",
+      "own": {
+       "text": "about 10 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 10 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "airTime",
+      "name": "Air time without wind",
+      "own": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "other": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "pushback",
+      "name": "Dispatch to off blocks",
+      "own": {
+       "text": "64 min",
+       "missing": false
+      },
+      "other": {
+       "text": "64 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "stand",
+      "name": "On stand",
+      "own": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "notes": []
+     }
+    ]
+   }
   },
   "older": {
    "back": "Flights",
@@ -2015,7 +2459,452 @@
      "text": "20 Dec 2025, XEXD to XEXA",
      "group": "Same landing"
     }
-   ]
+   ],
+   "chosen": "f0",
+   "beside": {
+    "names": [
+     "27 Dec 2025",
+     "10 Jan 2026"
+    ],
+    "heights": {
+     "label": "The heights of both flights, by the time to the landing. 27 Dec 2025 is the full line, 10 Jan 2026 the dotted one.",
+     "own": {
+      "name": "27 Dec 2025",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "other": {
+      "name": "10 Jan 2026",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "scale": {
+      "from": -101,
+      "low": 0,
+      "high": 40000
+     },
+     "heights": [
+      {
+       "at": 0,
+       "text": "0 ft"
+      },
+      {
+       "at": 10000,
+       "text": "10,000 ft"
+      },
+      {
+       "at": 20000,
+       "text": "20,000 ft"
+      },
+      {
+       "at": 30000,
+       "text": "30,000 ft"
+      },
+      {
+       "at": 40000,
+       "text": "40,000 ft"
+      }
+     ],
+     "times": [
+      {
+       "at": 0,
+       "text": "landing"
+      },
+      {
+       "at": -30,
+       "text": "30 min before"
+      },
+      {
+       "at": -60,
+       "text": "1:00 h before"
+      },
+      {
+       "at": -90,
+       "text": "1:30 h before"
+      }
+     ],
+     "head": [
+      "Flight",
+      "Begins",
+      "Highest"
+     ]
+    },
+    "notes": [],
+    "rows": [
+     {
+      "id": "descent",
+      "name": "Start of descent",
+      "own": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "speed",
+      "name": "Speed at 1,000 ft",
+      "own": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "other": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "own": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "other": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "point",
+      "name": "Past the threshold",
+      "own": {
+       "text": "about 2,100 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 2,100 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "centreline",
+      "name": "Off the centreline",
+      "own": {
+       "text": "about 10 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 10 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "airTime",
+      "name": "Air time without wind",
+      "own": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "other": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "pushback",
+      "name": "Dispatch to off blocks",
+      "own": {
+       "text": "64 min",
+       "missing": false
+      },
+      "other": {
+       "text": "64 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "stand",
+      "name": "On stand",
+      "own": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "notes": []
+     }
+    ]
+   }
   },
   "first one": {
    "back": "Flights",
@@ -3007,7 +3896,333 @@
      "text": "1 Nov 2025, XEXB to XEXA",
      "group": "Same route"
     }
-   ]
+   ],
+   "chosen": "f6",
+   "beside": {
+    "names": [
+     "10 Jan 2026",
+     "13 Dec 2025"
+    ],
+    "heights": {
+     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 13 Dec 2025 the dotted one.",
+     "own": {
+      "name": "10 Jan 2026",
+      "points": [],
+      "cells": [
+       "not known",
+       "not known"
+      ]
+     },
+     "other": {
+      "name": "13 Dec 2025",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "scale": {
+      "from": -101,
+      "low": 0,
+      "high": 40000
+     },
+     "heights": [
+      {
+       "at": 0,
+       "text": "0 ft"
+      },
+      {
+       "at": 10000,
+       "text": "10,000 ft"
+      },
+      {
+       "at": 20000,
+       "text": "20,000 ft"
+      },
+      {
+       "at": 30000,
+       "text": "30,000 ft"
+      },
+      {
+       "at": 40000,
+       "text": "40,000 ft"
+      }
+     ],
+     "times": [
+      {
+       "at": 0,
+       "text": "landing"
+      },
+      {
+       "at": -30,
+       "text": "30 min before"
+      },
+      {
+       "at": -60,
+       "text": "1:00 h before"
+      },
+      {
+       "at": -90,
+       "text": "1:30 h before"
+      }
+     ],
+     "head": [
+      "Flight",
+      "Begins",
+      "Highest"
+     ]
+    },
+    "notes": [
+     "10 Jan 2026: the height is not known. wayPoint can't read the recorded track."
+    ],
+    "rows": [
+     {
+      "id": "descent",
+      "name": "Start of descent",
+      "own": {
+       "text": "not known",
+       "missing": true
+      },
+      "other": {
+       "text": "not known",
+       "missing": true
+      },
+      "notes": [
+       "Both: wayPoint can't read the recorded track."
+      ]
+     },
+     {
+      "id": "speed",
+      "name": "Speed at 1,000 ft",
+      "own": {
+       "text": "not known",
+       "missing": true
+      },
+      "other": {
+       "text": "not known",
+       "missing": true
+      },
+      "notes": [
+       "Both: wayPoint can't read the recorded track."
+      ]
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "own": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "other": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "point",
+      "name": "Past the threshold",
+      "own": {
+       "text": "not known",
+       "missing": true
+      },
+      "other": {
+       "text": "not known",
+       "missing": true
+      },
+      "notes": [
+       "Both: wayPoint can't read the recorded track."
+      ]
+     },
+     {
+      "id": "centreline",
+      "name": "Off the centreline",
+      "own": {
+       "text": "not known",
+       "missing": true
+      },
+      "other": {
+       "text": "not known",
+       "missing": true
+      },
+      "notes": [
+       "Both: wayPoint can't read the recorded track."
+      ]
+     },
+     {
+      "id": "airTime",
+      "name": "Air time without wind",
+      "own": {
+       "text": "not known",
+       "missing": true
+      },
+      "other": {
+       "text": "not known",
+       "missing": true
+      },
+      "notes": [
+       "Both: wayPoint can't read the recorded track."
+      ]
+     },
+     {
+      "id": "pushback",
+      "name": "Dispatch to off blocks",
+      "own": {
+       "text": "45 min",
+       "missing": false
+      },
+      "other": {
+       "text": "45 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "stand",
+      "name": "On stand",
+      "own": {
+       "text": "1 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "1 min late",
+       "missing": false
+      },
+      "notes": []
+     }
+    ]
+   }
   },
   "odd": {
    "back": "Flights",
@@ -4883,7 +6098,452 @@
      "text": "20 Dec 2025, XEXD to XEXA",
      "group": "Same landing"
     }
-   ]
+   ],
+   "chosen": "f6",
+   "beside": {
+    "names": [
+     "10 Jan 2026",
+     "13 Dec 2025"
+    ],
+    "heights": {
+     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 13 Dec 2025 the dotted one.",
+     "own": {
+      "name": "10 Jan 2026",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "other": {
+      "name": "13 Dec 2025",
+      "points": [
+       {
+        "minute": -101,
+        "feet": 400,
+        "gap": false
+       },
+       {
+        "minute": -97,
+        "feet": 9700,
+        "gap": false
+       },
+       {
+        "minute": -92.9,
+        "feet": 18400,
+        "gap": false
+       },
+       {
+        "minute": -88.9,
+        "feet": 25800,
+        "gap": false
+       },
+       {
+        "minute": -84.8,
+        "feet": 31400,
+        "gap": false
+       },
+       {
+        "minute": -80.8,
+        "feet": 34900,
+        "gap": false
+       },
+       {
+        "minute": -76.8,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -72.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -68.7,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -64.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -60.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -56.6,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -52.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -48.5,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -44.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -40.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -36.4,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -32.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -28.3,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -24.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -20.2,
+        "feet": 36000,
+        "gap": false
+       },
+       {
+        "minute": -16.2,
+        "feet": 32900,
+        "gap": false
+       },
+       {
+        "minute": -12.1,
+        "feet": 24000,
+        "gap": false
+       },
+       {
+        "minute": -8.1,
+        "feet": 12900,
+        "gap": false
+       },
+       {
+        "minute": -4,
+        "feet": 3900,
+        "gap": false
+       },
+       {
+        "minute": 0,
+        "feet": 400,
+        "gap": false
+       }
+      ],
+      "cells": [
+       "1:41 h before the landing",
+       "about 36,000 ft"
+      ]
+     },
+     "scale": {
+      "from": -101,
+      "low": 0,
+      "high": 40000
+     },
+     "heights": [
+      {
+       "at": 0,
+       "text": "0 ft"
+      },
+      {
+       "at": 10000,
+       "text": "10,000 ft"
+      },
+      {
+       "at": 20000,
+       "text": "20,000 ft"
+      },
+      {
+       "at": 30000,
+       "text": "30,000 ft"
+      },
+      {
+       "at": 40000,
+       "text": "40,000 ft"
+      }
+     ],
+     "times": [
+      {
+       "at": 0,
+       "text": "landing"
+      },
+      {
+       "at": -30,
+       "text": "30 min before"
+      },
+      {
+       "at": -60,
+       "text": "1:00 h before"
+      },
+      {
+       "at": -90,
+       "text": "1:30 h before"
+      }
+     ],
+     "head": [
+      "Flight",
+      "Begins",
+      "Highest"
+     ]
+    },
+    "notes": [],
+    "rows": [
+     {
+      "id": "descent",
+      "name": "Start of descent",
+      "own": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "6 min late",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "speed",
+      "name": "Speed at 1,000 ft",
+      "own": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "other": {
+       "text": "+20 kt",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "touchdown",
+      "name": "Touchdown",
+      "own": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "other": {
+       "text": "1.24 G",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "point",
+      "name": "Past the threshold",
+      "own": {
+       "text": "2,100 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 2,100 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "centreline",
+      "name": "Off the centreline",
+      "own": {
+       "text": "50 ft",
+       "missing": false
+      },
+      "other": {
+       "text": "about 50 ft",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "airTime",
+      "name": "Air time without wind",
+      "own": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "other": {
+       "text": "+1 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "pushback",
+      "name": "Dispatch to off blocks",
+      "own": {
+       "text": "64 min",
+       "missing": false
+      },
+      "other": {
+       "text": "64 min",
+       "missing": false
+      },
+      "notes": []
+     },
+     {
+      "id": "stand",
+      "name": "On stand",
+      "own": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "other": {
+       "text": "14 min late",
+       "missing": false
+      },
+      "notes": []
+     }
+    ]
+   }
   },
   "beside": {
    "back": "Flights",
@@ -5873,6 +7533,7 @@
      "group": "Same landing"
     }
    ],
+   "atBeside": true,
    "chosen": "f6",
    "beside": {
     "names": [
@@ -5890,18 +7551,8 @@
         "gap": false
        },
        {
-        "minute": -99,
-        "feet": 5100,
-        "gap": false
-       },
-       {
         "minute": -97,
         "feet": 9700,
-        "gap": false
-       },
-       {
-        "minute": -94.9,
-        "feet": 14200,
         "gap": false
        },
        {
@@ -5910,18 +7561,8 @@
         "gap": false
        },
        {
-        "minute": -90.9,
-        "feet": 22300,
-        "gap": false
-       },
-       {
         "minute": -88.9,
         "feet": 25800,
-        "gap": false
-       },
-       {
-        "minute": -86.9,
-        "feet": 28800,
         "gap": false
        },
        {
@@ -5930,27 +7571,12 @@
         "gap": false
        },
        {
-        "minute": -82.8,
-        "feet": 33400,
-        "gap": false
-       },
-       {
         "minute": -80.8,
         "feet": 34900,
         "gap": false
        },
        {
-        "minute": -78.8,
-        "feet": 35800,
-        "gap": false
-       },
-       {
         "minute": -76.8,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -74.7,
         "feet": 36000,
         "gap": false
        },
@@ -5960,17 +7586,7 @@
         "gap": false
        },
        {
-        "minute": -70.7,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -68.7,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -66.7,
         "feet": 36000,
         "gap": false
        },
@@ -5980,17 +7596,7 @@
         "gap": false
        },
        {
-        "minute": -62.6,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -60.6,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -58.6,
         "feet": 36000,
         "gap": false
        },
@@ -6000,17 +7606,7 @@
         "gap": false
        },
        {
-        "minute": -54.5,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -52.5,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -50.5,
         "feet": 36000,
         "gap": false
        },
@@ -6020,17 +7616,7 @@
         "gap": false
        },
        {
-        "minute": -46.5,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -44.4,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -42.4,
         "feet": 36000,
         "gap": false
        },
@@ -6040,17 +7626,7 @@
         "gap": false
        },
        {
-        "minute": -38.4,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -36.4,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -34.3,
         "feet": 36000,
         "gap": false
        },
@@ -6060,17 +7636,7 @@
         "gap": false
        },
        {
-        "minute": -30.3,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -28.3,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -26.3,
         "feet": 36000,
         "gap": false
        },
@@ -6080,18 +7646,8 @@
         "gap": false
        },
        {
-        "minute": -22.2,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -20.2,
         "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -18.2,
-        "feet": 35300,
         "gap": false
        },
        {
@@ -6100,18 +7656,8 @@
         "gap": false
        },
        {
-        "minute": -14.1,
-        "feet": 29000,
-        "gap": false
-       },
-       {
         "minute": -12.1,
         "feet": 24000,
-        "gap": false
-       },
-       {
-        "minute": -10.1,
-        "feet": 18500,
         "gap": false
        },
        {
@@ -6120,18 +7666,8 @@
         "gap": false
        },
        {
-        "minute": -6.1,
-        "feet": 7900,
-        "gap": false
-       },
-       {
         "minute": -4,
         "feet": 3900,
-        "gap": false
-       },
-       {
-        "minute": -2,
-        "feet": 1300,
         "gap": false
        },
        {
@@ -6154,18 +7690,8 @@
         "gap": false
        },
        {
-        "minute": -109.8,
-        "feet": 5300,
-        "gap": false
-       },
-       {
         "minute": -107.5,
         "feet": 10100,
-        "gap": false
-       },
-       {
-        "minute": -105.3,
-        "feet": 14700,
         "gap": false
        },
        {
@@ -6174,18 +7700,8 @@
         "gap": false
        },
        {
-        "minute": -100.8,
-        "feet": 22900,
-        "gap": false
-       },
-       {
         "minute": -98.6,
         "feet": 26300,
-        "gap": false
-       },
-       {
-        "minute": -96.3,
-        "feet": 29100,
         "gap": false
        },
        {
@@ -6194,27 +7710,12 @@
         "gap": false
        },
        {
-        "minute": -91.8,
-        "feet": 32900,
-        "gap": false
-       },
-       {
         "minute": -89.6,
         "feet": 33800,
         "gap": false
        },
        {
-        "minute": -87.4,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -85.1,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -82.9,
         "feet": 34000,
         "gap": false
        },
@@ -6224,17 +7725,7 @@
         "gap": false
        },
        {
-        "minute": -78.4,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -76.2,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -73.9,
         "feet": 34000,
         "gap": false
        },
@@ -6244,17 +7735,7 @@
         "gap": false
        },
        {
-        "minute": -69.4,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -67.2,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -65,
         "feet": 34000,
         "gap": false
        },
@@ -6264,17 +7745,7 @@
         "gap": false
        },
        {
-        "minute": -60.5,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -58.2,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -56,
         "feet": 34000,
         "gap": false
        },
@@ -6284,17 +7755,7 @@
         "gap": false
        },
        {
-        "minute": -51.5,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -49.3,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -47,
         "feet": 34000,
         "gap": false
        },
@@ -6304,17 +7765,7 @@
         "gap": false
        },
        {
-        "minute": -42.6,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -40.3,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -38.1,
         "feet": 34000,
         "gap": false
        },
@@ -6324,17 +7775,7 @@
         "gap": false
        },
        {
-        "minute": -33.6,
-        "feet": 34000,
-        "gap": false
-       },
-       {
         "minute": -31.4,
-        "feet": 34000,
-        "gap": false
-       },
-       {
-        "minute": -29.1,
         "feet": 34000,
         "gap": false
        },
@@ -6344,18 +7785,8 @@
         "gap": false
        },
        {
-        "minute": -24.6,
-        "feet": 33800,
-        "gap": false
-       },
-       {
         "minute": -22.4,
         "feet": 32400,
-        "gap": false
-       },
-       {
-        "minute": -20.2,
-        "feet": 30000,
         "gap": false
        },
        {
@@ -6364,18 +7795,8 @@
         "gap": false
        },
        {
-        "minute": -15.7,
-        "feet": 22500,
-        "gap": false
-       },
-       {
         "minute": -13.4,
         "feet": 18100,
-        "gap": false
-       },
-       {
-        "minute": -11.2,
-        "feet": 13600,
         "gap": false
        },
        {
@@ -6384,18 +7805,8 @@
         "gap": false
        },
        {
-        "minute": -6.7,
-        "feet": 5600,
-        "gap": false
-       },
-       {
         "minute": -4.5,
         "feet": 2800,
-        "gap": false
-       },
-       {
-        "minute": -2.2,
-        "feet": 1000,
         "gap": false
        },
        {
@@ -6447,11 +7858,11 @@
       },
       {
        "at": -60,
-       "text": "1 h before"
+       "text": "1:00 h before"
       },
       {
        "at": -90,
-       "text": "90 min before"
+       "text": "1:30 h before"
       }
      ],
      "head": [
@@ -7558,6 +8969,7 @@
      "group": "Same landing"
     }
    ],
+   "atBeside": true,
    "chosen": "f3",
    "beside": {
     "names": [
@@ -7575,18 +8987,8 @@
         "gap": false
        },
        {
-        "minute": -99,
-        "feet": 5100,
-        "gap": false
-       },
-       {
         "minute": -97,
         "feet": 9700,
-        "gap": false
-       },
-       {
-        "minute": -94.9,
-        "feet": 14200,
         "gap": false
        },
        {
@@ -7595,18 +8997,8 @@
         "gap": false
        },
        {
-        "minute": -90.9,
-        "feet": 22300,
-        "gap": false
-       },
-       {
         "minute": -88.9,
         "feet": 25800,
-        "gap": false
-       },
-       {
-        "minute": -86.9,
-        "feet": 28800,
         "gap": false
        },
        {
@@ -7615,27 +9007,12 @@
         "gap": false
        },
        {
-        "minute": -82.8,
-        "feet": 33400,
-        "gap": false
-       },
-       {
         "minute": -80.8,
         "feet": 34900,
         "gap": false
        },
        {
-        "minute": -78.8,
-        "feet": 35800,
-        "gap": false
-       },
-       {
         "minute": -76.8,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -74.7,
         "feet": 36000,
         "gap": false
        },
@@ -7645,27 +9022,12 @@
         "gap": false
        },
        {
-        "minute": -70.7,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -68.7,
         "feet": 36000,
         "gap": false
        },
        {
-        "minute": -66.7,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -64.6,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -62.6,
         "feet": 36000,
         "gap": false
        },
@@ -7685,17 +9047,7 @@
         "gap": true
        },
        {
-        "minute": -38.4,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -36.4,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -34.3,
         "feet": 36000,
         "gap": false
        },
@@ -7705,17 +9057,7 @@
         "gap": false
        },
        {
-        "minute": -30.3,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -28.3,
-        "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -26.3,
         "feet": 36000,
         "gap": false
        },
@@ -7725,18 +9067,8 @@
         "gap": false
        },
        {
-        "minute": -22.2,
-        "feet": 36000,
-        "gap": false
-       },
-       {
         "minute": -20.2,
         "feet": 36000,
-        "gap": false
-       },
-       {
-        "minute": -18.2,
-        "feet": 35300,
         "gap": false
        },
        {
@@ -7745,18 +9077,8 @@
         "gap": false
        },
        {
-        "minute": -14.1,
-        "feet": 29000,
-        "gap": false
-       },
-       {
         "minute": -12.1,
         "feet": 24000,
-        "gap": false
-       },
-       {
-        "minute": -10.1,
-        "feet": 18500,
         "gap": false
        },
        {
@@ -7765,18 +9087,8 @@
         "gap": false
        },
        {
-        "minute": -6.1,
-        "feet": 7900,
-        "gap": false
-       },
-       {
         "minute": -4,
         "feet": 3900,
-        "gap": false
-       },
-       {
-        "minute": -2,
-        "feet": 1300,
         "gap": false
        },
        {
@@ -7799,18 +9111,8 @@
         "gap": false
        },
        {
-        "minute": -159.7,
-        "feet": 8400,
-        "gap": false
-       },
-       {
         "minute": -156.5,
         "feet": 16000,
-        "gap": false
-       },
-       {
-        "minute": -153.2,
-        "feet": 22900,
         "gap": false
        },
        {
@@ -7819,27 +9121,12 @@
         "gap": false
        },
        {
-        "minute": -146.7,
-        "feet": 33300,
-        "gap": false
-       },
-       {
         "minute": -143.4,
         "feet": 36400,
         "gap": false
        },
        {
-        "minute": -140.2,
-        "feet": 37900,
-        "gap": false
-       },
-       {
         "minute": -136.9,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -133.7,
         "feet": 38000,
         "gap": false
        },
@@ -7849,17 +9136,7 @@
         "gap": false
        },
        {
-        "minute": -127.1,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -123.9,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -120.6,
         "feet": 38000,
         "gap": false
        },
@@ -7869,17 +9146,7 @@
         "gap": false
        },
        {
-        "minute": -114.1,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -110.8,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -107.6,
         "feet": 38000,
         "gap": false
        },
@@ -7889,17 +9156,7 @@
         "gap": false
        },
        {
-        "minute": -101.1,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -97.8,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -94.5,
         "feet": 38000,
         "gap": false
        },
@@ -7909,17 +9166,7 @@
         "gap": false
        },
        {
-        "minute": -88,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -84.8,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -81.5,
         "feet": 38000,
         "gap": false
        },
@@ -7929,17 +9176,7 @@
         "gap": false
        },
        {
-        "minute": -75,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -71.7,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -68.5,
         "feet": 38000,
         "gap": false
        },
@@ -7949,17 +9186,7 @@
         "gap": false
        },
        {
-        "minute": -61.9,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -58.7,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -55.4,
         "feet": 38000,
         "gap": false
        },
@@ -7969,17 +9196,7 @@
         "gap": false
        },
        {
-        "minute": -48.9,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -45.6,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -42.4,
         "feet": 38000,
         "gap": false
        },
@@ -7989,28 +9206,13 @@
         "gap": false
        },
        {
-        "minute": -35.9,
-        "feet": 38000,
-        "gap": false
-       },
-       {
         "minute": -32.6,
-        "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -29.3,
         "feet": 38000,
         "gap": false
        },
        {
         "minute": -26.1,
         "feet": 38000,
-        "gap": false
-       },
-       {
-        "minute": -22.8,
-        "feet": 36600,
         "gap": false
        },
        {
@@ -8062,19 +9264,19 @@
       },
       {
        "at": -60,
-       "text": "1 h before"
+       "text": "1:00 h before"
       },
       {
        "at": -90,
-       "text": "90 min before"
+       "text": "1:30 h before"
       },
       {
        "at": -120,
-       "text": "2 h before"
+       "text": "2:00 h before"
       },
       {
        "at": -150,
-       "text": "150 min before"
+       "text": "2:30 h before"
       }
      ],
      "head": [
@@ -9190,6 +10392,7 @@
      "group": "Same landing"
     }
    ],
+   "atBeside": true,
    "chosen": "f6",
    "beside": "reading"
   },
@@ -10181,6 +11384,7 @@
      "group": "Same landing"
     }
    ],
+   "atBeside": true,
    "chosen": "f6",
    "beside": {
     "unread": "wayPoint can't read the flight file."

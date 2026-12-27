@@ -2233,6 +2233,36 @@
       "part": {
         "id": "aiming",
         "max": 15,
+        "points": 14.988000000000001,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 999.6,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
         "points": 14.7,
         "reason": null,
         "missing": []
@@ -2274,6 +2304,36 @@
         "landing.bank": 0.8,
         "landing.g": 1.21,
         "landing.point": 500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.011999999999999317,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 500.4,
         "landing.centreline": 0,
         "landing.crosswind": null,
         "landing.exact": 1
@@ -2353,6 +2413,36 @@
       "part": {
         "id": "aiming",
         "max": 15,
+        "points": 14.995999999999999,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2000.4,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
         "points": 14.899999999999999,
         "reason": null,
         "missing": []
@@ -2394,6 +2484,36 @@
         "landing.bank": 0.8,
         "landing.g": 1.21,
         "landing.point": 3490,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.004000000000000909,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3499.6,
         "landing.centreline": 0,
         "landing.crosswind": null,
         "landing.exact": 1

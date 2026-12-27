@@ -16,7 +16,7 @@ const { readingWords } = await source('/src/reading.ts') as typeof import('../..
 const { skylineOf } = await source('/src/ui/lib/skyline.ts') as typeof import('../../ui/lib/skyline.ts');
 const city = (code: string | null) => code && skylineOf(code).replace('sky-', '');
 
-function drawnOf({ insights: view, id, page, debrief: d, other }: FlightCase) {
+function drawnOf({ insights: view, id, page, debrief: d, other, atBeside }: FlightCase) {
   const from = { back: flight.backTo({ tab: 'logbook' }) };
   if (page === 'reading') return { ...from, head: flight.flightHead(view, id), reading: readingWords('logbook') };
   if (page === 'gone' || 'refused' in page) return { ...from, head: flight.flightHead(view, id), ...(page === 'gone' ? { none: goneError().message } : { unread: page.refused }) };
@@ -24,7 +24,7 @@ function drawnOf({ insights: view, id, page, debrief: d, other }: FlightCase) {
   return {
     ...from, head: last.head, before: !!page.before, after: !!page.after, last: { ...last, strip: strip && { ...stripWords, ...strip }, slip: slip && { ...slipWords, ...slip, cities: { from: city(ends.from), to: city(ends.to) } } },
     told: flight.toldRows(page), score: flight.scoreOf(page, d), runway: flight.runwayOf(page, view), gaps: flight.gapsOf(page), real: flight.realOf(page), how: flight.howFlight(page, view), choices: besides.choicesOf(page),
-    ...(other && { chosen: other.id, beside: other.page === 'reading' ? 'reading' : 'refused' in other.page ? { unread: other.page.refused } : besides.besideOf(page, other.page) }),
+    ...(atBeside && { atBeside }), ...(other && { chosen: other.id, beside: other.page === 'reading' ? 'reading' : 'refused' in other.page ? { unread: other.page.refused } : besides.besideOf(page, other.page) }),
   };
 }
 

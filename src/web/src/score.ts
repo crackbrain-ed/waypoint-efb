@@ -176,15 +176,17 @@ function attitude(d: Debrief, part: Part): string {
 const exact = (d: Debrief) => value(d, 'landing.exact') === 1;
 const room = (d: Debrief, feet: number, each?: string | false) => `${each || ''}${exact(d) ? '' : `, ${each ? 'each ' : ''}with ${feet} ft of room because the place is worked out`}`;
 
-/** "about 1,400 ft past the threshold". Null: it can't be told. */
-export function placeText(d: Debrief): string | null {
+/** "about 1,400 ft past the threshold". Null: it can't be told. `limits`: told beside the one that it would read the same as. */
+export function placeText(d: Debrief, limits: readonly number[] = []): string | null {
   const point = value(d, 'landing.point');
-  return point === null ? null : `${exact(d) ? '' : 'about '}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
+  if (point === null) return null;
+  const near = limits.map((limit) => beside(point, limit)).find((text) => text.startsWith('just '));
+  return `${near ?? `${exact(d) ? '' : 'about '}${formatNumber(Math.abs(point))}`} ft ${point < 0 ? 'before' : 'past'} the threshold`;
 }
 
 function aiming(d: Debrief, none: boolean): string {
   const { aimingFullFrom, aimingFullTo, aimingNoneFrom, aimingNoneTo, aboutAlong } = d.limits!.place;
-  return `${capital(placeText(d)!)}. From ${formatNumber(aimingFullFrom)} to ${formatNumber(aimingFullTo)} ft gets full marks${room(d, aboutAlong, none && `, up to ${formatNumber(aimingNoneFrom)} and from ${formatNumber(aimingNoneTo)} ft there are none`)}.`;
+  return `${capital(placeText(d, exact(d) ? [aimingNoneFrom, aimingFullFrom, aimingFullTo, aimingNoneTo] : [])!)}. From ${formatNumber(aimingFullFrom)} to ${formatNumber(aimingFullTo)} ft gets full marks${room(d, aboutAlong, none && `, up to ${formatNumber(aimingNoneFrom)} and from ${formatNumber(aimingNoneTo)} ft there are none`)}.`;
 }
 
 function centreline(d: Debrief, none: boolean): string {

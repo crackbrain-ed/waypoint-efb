@@ -87,7 +87,7 @@
   "each",
   ", up to {} and from {} ft there are none",
   ", from {} ft there are none",
-  "{d}{point} ft {point} the threshold",
+  "{} ft {} the threshold",
   "about",
   "{d}. From {aimingFullFrom} to {aimingFullTo} ft gets full marks{aboutAlong}.",
   "on the centreline",

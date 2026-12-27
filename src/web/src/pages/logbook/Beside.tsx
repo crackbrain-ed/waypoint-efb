@@ -1,4 +1,4 @@
-// Under a flight: another one of its type, chosen by the pilot and only read then, its height and its values beside those of the open one.
+// Under a flight: another one of its type, the first of the list until the pilot chooses, read once this page is drawn, its height and its values beside those of the open one.
 import { useCallback } from 'react';
 import { besideOf, besideWords as words, choicesOf } from '../../stage/insights/beside.ts';
 import type { FlightPage } from '../../state.ts';
@@ -50,15 +50,15 @@ function Other({ page, id, newest, flightPage, down, lost }: Calls & { page: Fli
 
 export function Beside({ page, ...calls }: Calls & { page: FlightPage; newest: string }) {
   const choices = choicesOf(page);
-  const [kept, keep] = useKept<string | null>('beside', null), chosen = choices.find((c) => c.id === kept);
-  if (!choices.length) return null;
+  const [kept, keep] = useKept<string | null>('beside', null), chosen = choices.find((c) => c.id === kept) ?? choices[0];
+  if (!chosen) return null;
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="flight-beside" id="beside" data-v="fl.beside">
       <div className="wl-page-insights-flight__beside">
         <h2 className="wl-page-logbook__title" id="flight-beside">{words.title}</h2>
-        <SelectBox label={words.label} explain={words.explain} placeholder={words.choose} value={chosen && { id: chosen.id, text: chosen.text }} options={choices} words={LIST} press="fl.beside.pick" onPick={keep} />
+        <SelectBox label={words.label} explain={words.explain} placeholder="" value={{ id: chosen.id, text: chosen.text }} options={choices} words={LIST} press="fl.beside.pick" onPick={keep} />
       </div>
-      {chosen && <Other page={page} id={chosen.id} {...calls} key={chosen.id} />}
+      <Other page={page} id={chosen.id} {...calls} key={chosen.id} />
     </section>
   );
 }

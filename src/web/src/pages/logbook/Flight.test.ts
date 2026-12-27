@@ -117,27 +117,28 @@ test('from Insights to its flight, to the one before it and back: height, focus 
   }
 });
 
-test('another flight is read only when it is chosen, says when it can not be, and the way back from it leads to the place it was opened from', async () => {
-  const { insights, calls } = anyFlight(), asked: string[] = [];
+test('the first of the choice stands beside a flight, read once that is drawn, says when it can not be, and the way back from it leads to the place it was opened from', async () => {
+  const { insights, calls } = anyFlight(), asked: string[] = [], drawn: boolean[] = [];
   let refuse = true;
-  const flightPage = (id: string) => { asked.push(id); return id === 'f6' && refuse ? Promise.reject(new Error('No answer.')) : calls.flightPage(id); };
+  const flightPage = (id: string) => { asked.push(id); drawn.push(!!document.querySelector('#beside')); return id === 'f6' && refuse ? Promise.reject(new Error('No answer.')) : calls.flightPage(id); };
   const page = await open({ ...flightViews.last(), insights }, { ...calls, flightPage }), box = () => page.text('.wl-select-box[data-press="fl.beside.pick"] .wl-select-box__value');
-  assert.deepEqual([asked, box(), page.all('[data-press="fl.after"]').length], [['f0'], 'Choose a flight', 0]);
-  await chooseBeside(page, 'f6');
+  assert.deepEqual([asked, drawn, box(), page.all('[data-press="fl.after"]').length], [['f0', 'f6'], [false, true], '13 Dec 2025, XEXB to XEXA', 0]);
   assert.match(text(page, 'fl.beside'), /The other flight can't be read now. ?No answer. ?Try again ?Open the other flight$/);
   refuse = false;
   await press(page, 'fl.beside.again');
   assert.deepEqual([asked, page.all('[data-v="fl.beside"] tbody th[scope="row"]').length > 7], [['f0', 'f6', 'f6'], true]);
+  await chooseBeside(page, 'f8');
+  assert.equal(asked.at(-1), 'f8');
   page.find('main').scrollTop = 700;
   await press(page, 'fl.beside.open');
-  assert.deepEqual([title(page), page.text('[data-press="fl.back"]'), box()], ['13 Dec 2025, XEXB to XEXA, XTWN', '10 Jan 2026', 'Choose a flight']);
+  assert.deepEqual([title(page), page.text('[data-press="fl.back"]'), box()], ['6 Dec 2025, XEXB to XEXA, XTWN', '10 Jan 2026', '10 Jan 2026, XEXB to XEXA']);
   await press(page, 'fl.back');
   for (let i = 0; i < 6; i++) await settle();
-  assert.deepEqual([title(page), box(), page.find('main').scrollTop], ['10 Jan 2026, XEXB to XEXA, XTWN', '13 Dec 2025, XEXB to XEXA', 700]);
+  assert.deepEqual([title(page), box(), page.find('main').scrollTop], ['10 Jan 2026, XEXB to XEXA, XTWN', '6 Dec 2025, XEXB to XEXA', 700]);
   assert.ok(document.activeElement === page.find('[data-press="fl.beside.open"]'));
-  // The third one before could have the same flight beside it, and still begins without one.
+  // The third one before could have the same flight beside it, and still begins with its own first.
   for (let i = 0; i < 3; i++) await press(page, 'fl.before');
-  assert.deepEqual([title(page), box(), asked.at(-1)], ['20 Dec 2025, XEXD to XEXA, XTWN', 'Choose a flight', 'f3']);
+  assert.deepEqual([title(page), box(), asked.slice(-2)], ['20 Dec 2025, XEXD to XEXA, XTWN', '10 Jan 2026, XEXB to XEXA', ['f3', 'f0']]);
   end(); await settle();
   const alone = flightViews.last();
   (alone.page as FlightPage).beside = { sameRoute: [], sameLanding: [] };

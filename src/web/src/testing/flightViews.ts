@@ -2,7 +2,7 @@
 import type { BesideFlights, Debrief, FlightPage, GapsView, HeightLine, HeightPoint, Insights, Reason, Score } from '../state.ts';
 import { latest, noPlan, odd, unread } from './homeViews.ts';
 
-export interface FlightCase { insights: Insights; id: string; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight that was chosen beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } } }
+export interface FlightCase { insights: Insights; id: string; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } }; /** The page is looked at there. */ atBeside?: true }
 const GONE = 'wayPoint has no such flight.';
 export const goneError = () => Object.assign(new Error(GONE), { status: 404, code: 'no-flight' });
 
@@ -24,11 +24,11 @@ export function recorded(insights: Insights): Insights {
 }
 const GAPS: GapsView = { all: [{ kind: 'paused', stage: 'cruise', from: '2026-01-10T07:45:00+00:00', to: '2026-01-10T07:49:00+00:00' }, { kind: 'noContact', stage: 'descent', from: '2026-01-10T08:39:00+00:00', to: '2026-01-10T08:41:00+00:00' }], minutes: 6, onlyLastAway: false };
 
-/** The way up, the cruise and the way down of so many minutes, a height every 1/50 of it. `none`: these points were not recorded. */
+/** The way up, the cruise and the way down of so many minutes, a height every 1/25 of it. `none`: these points were not recorded. */
 export function heightOf(minutes: number, feet: number, down: number, none: readonly [from: number, to: number][] = []): HeightLine {
   const up = Math.min(24, minutes * 0.3), at = (t: number) => (t < up ? Math.sin((t / up) * (Math.PI / 2)) : t > minutes - down ? (1 + Math.cos(((t - minutes + down) / down) * Math.PI)) / 2 : 1), points: HeightPoint[] = [];
   let gap = false;
-  for (let i = 0; i <= 100; i += 2) {
+  for (let i = 0; i <= 100; i += 4) {
     if (none.some(([from, to]) => i > from && i < to)) { gap = true; continue; }
     points.push({ minute: Math.round((i / 100 - 1) * minutes * 10) / 10 + 0, feet: Math.round((400 + at((i / 100) * minutes) * (feet - 400)) / 100) * 100, gap });
     gap = false;
@@ -37,7 +37,7 @@ export function heightOf(minutes: number, feet: number, down: number, none: read
 }
 /** As the core finds them: its type alone, the newest first, six of each. */
 function besideIn({ logbook }: Insights, id: string): BesideFlights {
-  const own = logbook.find((r) => r.id === id)!, of = (same: boolean) => logbook.filter((r) => r.id !== id && r.aircraft === own.aircraft && r.to === own.to && r.from && r.to && (r.from === own.from) === same).slice(0, 6).map((r) => ({ id: r.id, date: r.date, from: r.from, to: r.to }));
+  const own = logbook.find((r) => r.id === id)!, of = (same: boolean) => logbook.filter((r) => r.id !== id && r.aircraft === own.aircraft && r.to === own.to && r.from && r.to && (r.from === own.from) === same).slice(0, 6).map((r) => ({ id: r.id, date: r.date, at: `${r.date}T18:43:00+00:00`, from: r.from, to: r.to }));
   return { sameRoute: of(true), sameLanding: of(false) };
 }
 
@@ -52,20 +52,26 @@ export function flightOf(insights: Insights, d: Debrief, at = 0, more: Partial<F
     before: insights.logbook[at + 1]?.id ?? null, after: insights.logbook[at - 1]?.id ?? null, beside: besideIn(insights, row.id), height: heightOf(101, 36000, 20), waits: false, unread: 0, ...more,
   };
 }
+/** With the one that stands beside it at first. */
+function withFirst(one: FlightCase): FlightCase {
+  if (typeof one.page === 'string' || 'refused' in one.page) return one;
+  const { sameRoute, sameLanding } = one.page.beside, first = [...sameRoute, ...sameLanding][0];
+  return first ? { ...one, other: { id: first.id, page: flightOf(one.insights, latest().home.latest!, one.insights.logbook.findIndex((r) => r.id === first.id)) } } : one;
+}
 const NO_REAL = { number: null, type: null, compared: false, rows: [], sentences: [] };
-const of = (insights: Insights, more: Partial<FlightPage> = {}, debrief = insights.home.latest): FlightCase => ({ insights, id: insights.logbook[0].id, debrief, page: flightOf(insights, debrief ?? latest().home.latest!, 0, more) });
+const of = (insights: Insights, more: Partial<FlightPage> = {}, debrief = insights.home.latest): FlightCase => withFirst({ insights, id: insights.logbook[0].id, debrief, page: flightOf(insights, debrief ?? latest().home.latest!, 0, more) });
 
 /** A flight from before 1.0.14 in the middle of the book: what was not kept or not counted then says so. */
 function older(): FlightCase {
   const insights = recorded(latest()), debrief = insights.home.latest!, kept = yes(null, 'notKept');
   Object.assign(insights.logbook[2], { aircraft: 'XTWN' });
-  return {
+  return withFirst({
     insights, id: 'f2', debrief: { ...debrief, id: 'f2' },
     page: flightOf(insights, debrief, 2, {
       landing: scored([17.5, 25, 15, null, null], 'before1016'), weather: { stormTold: kept, stormMet: kept, roughTold: kept, roughMet: yes(1) }, real: { ...NO_REAL, compared: true, sentences: ['You: 101 min in the air. The real flight: 98 min.'] },
       gaps: { all: [{ kind: 'away', stage: 'cruise', from: '2025-12-27T07:45:00+00:00', to: '2025-12-27T08:12:00+00:00' }], minutes: 27, onlyLastAway: true },
     }),
-  };
+  });
 }
 /** Nothing of it can be told but its row. */
 function little(): FlightCase {
@@ -93,7 +99,7 @@ function besides(change: (own: FlightPage, other: FlightPage) => void, id = 'f6'
   other.usual = valued(other, { descent: 3, speed: 4, touchdown: 1.23, point: 1700, centreline: 0, airTime: 4, pushback: 48 });
   other.account = { ...other.account, atStand: 2 };
   change(own, other);
-  return { ...one, other: { id, page: other } };
+  return { ...one, other: { id, page: other }, atBeside: true };
 }
 export const flightViews = {
   last: () => of(recorded(latest())),

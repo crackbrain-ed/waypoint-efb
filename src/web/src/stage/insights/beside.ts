@@ -1,26 +1,31 @@
 // One flight of the same type beside the one that is open: the ones to choose from, both heights on one scale with the landings one above the
 // other, and the values of each. The two are only set side by side: neither is called better, and what one of them lacks says why.
 import type { BesideFlight, FlightPage, HeightLine } from '../../state.ts';
-import { formatNumber } from '../../wire/format.ts';
+import { formatNumber, formatTime } from '../../wire/format.ts';
 import { dayOf, LATER, unknown, whyOf } from './flight.ts';
 import { lateBy, measures } from './measures.ts';
 import { whyNot } from './slip.ts';
 
 export const besideWords = {
-  title: 'Beside another flight', choose: 'Choose a flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight can't be read now.", again: 'Try again',
+  title: 'Beside another flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight can't be read now.", again: 'Try again',
   open: 'Open the other flight', value: 'Value',
 };
 const GROUPS = { sameRoute: 'Same route', sameLanding: 'Same landing' } as const;
-const nameOf = ({ date, from, to }: BesideFlight) => `${dayOf(date)}, ${from ?? unknown} to ${to ?? unknown}`;
+const wayOf = ({ from, to }: Pick<BesideFlight, 'from' | 'to'>) => `${from ?? unknown} to ${to ?? unknown}`;
 
-/** Empty: nothing to put beside it, and the part is left out. */
-export const choicesOf = ({ beside }: FlightPage) => (['sameRoute', 'sameLanding'] as const).flatMap((group) => beside[group].map((f) => ({ id: f.id, text: nameOf(f), group: GROUPS[group] })));
+/** Empty: nothing to put beside it, and the part is left out. One that shares its day and its way with another, or with the open one, has its time too. */
+export function choicesOf({ beside, flight }: FlightPage) {
+  const named = [...beside.sameRoute, ...beside.sameLanding, { ...flight, to: flight.to ?? flight.landedAt }].map((f) => `${f.date} ${wayOf(f)}`);
+  return (['sameRoute', 'sameLanding'] as const).flatMap((group) => beside[group].map((f) => {
+    const twice = named.filter((name) => name === `${f.date} ${wayOf(f)}`).length > 1;
+    return { id: f.id, text: `${dayOf(f.date)}, ${twice ? `${formatTime(f.at)}, ` : ''}${wayOf(f)}`, group: GROUPS[group] };
+  }));
+}
 
 /** So many words along the ground at most, and lines across. */
 const MOST = 6;
 const stepOf = (to: number, steps: readonly number[]) => steps.find((step) => to / step < MOST) ?? steps.at(-1)!;
-const beforeText = (minutes: number) => (minutes % 60 ? `${minutes} min before` : `${minutes / 60} h before`);
-const longText = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')} h before the landing`;
+const beforeText = (minutes: number) => `${minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')} h`} before`;
 const highest = ({ points }: HeightLine) => points.reduce<number | null>((most, { feet }) => (feet !== null && (most === null || feet > most) ? feet : most), null);
 
 /** Both flights as they are drawn, with one scale for the two. */
@@ -29,7 +34,7 @@ function heightsOf(names: readonly [string, string], lines: readonly [HeightLine
   const up = stepOf(top, [1000, 2000, 5000, 10000]), along = stepOf(-from, [15, 30, 60, 120, 240]), high = Math.ceil(top / up) * up;
   const [own, other] = lines.map(({ points }, i) => {
     const most = highest({ points, reason: null });
-    return { name: names[i], points, cells: [points.length ? longText(Math.round(-points[0].minute)) : unknown, most === null ? unknown : `about ${formatNumber(most)} ft`] };
+    return { name: names[i], points, cells: [points.length ? `${beforeText(Math.round(-points[0].minute))} the landing` : unknown, most === null ? unknown : `about ${formatNumber(most)} ft`] };
   });
   return {
     label: `The heights of both flights, by the time to the landing. ${names[0]} is the full line, ${names[1]} the dotted one.`, own, other, scale: { from, low: Math.min(0, ...feet), high },
