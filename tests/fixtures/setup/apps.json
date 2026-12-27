@@ -957,7 +957,8 @@
             "moment": "beforeSim",
             "close": false,
             "state": "notRunning",
-            "options": ""
+            "options": "",
+            "project": ""
           }
         ]
       }
