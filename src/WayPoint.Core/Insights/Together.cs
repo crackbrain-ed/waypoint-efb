@@ -51,7 +51,7 @@ public static class Together
     /// <summary>
     /// The link the first page tells, over all types. Each type's late flights are compared with its own others, so a type
     /// that is flown later and less stable than another makes none by itself. Null: too few flights, a difference that may
-    /// well be chance, or plain counts that do not show it.
+    /// well be chance, or plain counts that hardly show it.
     /// </summary>
     /// <param name="rows">The whole book. A flight whose type is not known can't be compared with its own.</param>
     public static LinkView? DescentLink(IReadOnlyList<BookRow> rows)
@@ -71,7 +71,8 @@ public static class Together
         var carried = both.Sum(Weight);
         if (carried < InsightsRules.GroupCarries - Digit) return null;
         var points = both.Sum(p => Weight(p) * Points(p)) / carried;
-        return Math.Abs(points) >= InsightsRules.GroupPoints - Digit && points * Points(all) > 0 ? new(all, both.Count, types.Count) : null;
+        return Math.Abs(points) >= InsightsRules.GroupPoints - Digit
+            && Math.Sign(points) * Points(all) >= InsightsRules.GroupShown - Digit ? new(all, both.Count, types.Count) : null;
     }
 
     /// <summary>Feet off the centreline: with a wind across, and with hardly any. Those between are in neither.</summary>

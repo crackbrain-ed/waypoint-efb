@@ -28,6 +28,8 @@ public static class InsightsRules
     /// product of its two groups over their sum, so 50 flights beside a single late one carry no more than about 1.
     /// </summary>
     public const double GroupCarries = 5;
+    /// <summary>Points between the two plain counts that sentence shows, the same way round. With less nobody would believe it.</summary>
+    public const int GroupShown = 25;
     /// <summary>
     /// A change: at least <see cref="ChangedCount"/> of the last values are each beyond <see cref="ChangedBeyond"/> of those
     /// before them, all on the same side.

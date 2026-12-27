@@ -125,9 +125,13 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         // Late and never stable on one type, on time and always stable on the other: 1 of 25 against 40 of 48 in all.
         Assert.Null(Say(OnTypes((1, 1, 40, 40), (24, 0, 8, 0))));
         // 46 points inside each type.
-        Assert.NotNull(Say(OnTypes((100, 54, 10, 10), (50, 0, 50, 23))));
+        Assert.NotNull(Say(OnTypes((100, 54, 100, 100), (50, 0, 50, 23))));
         // The same inside each, but 108 of 208 against 56 of 110 in all: the counts would say the opposite.
         Assert.Null(Say(OnTypes((200, 108, 10, 10), (8, 0, 100, 46))));
+        // About 50 points inside, and in all 60 of 200 against 110 of 200, then against 109: at 25 points the counts show it, under that not.
+        Assert.NotNull(Say(OnTypes((150, 60, 50, 50), (50, 0, 150, 60))));
+        Assert.Null(Say(OnTypes((150, 60, 50, 50), (50, 0, 150, 59))));
+        Assert.NotNull(Say(OnTypes((50, 50, 150, 60), (150, 60, 50, 0))));
         // One late flight on a type says little beside its 40 others: 0 points on 20 and 20, 100 on 1 and 40.
         Assert.Null(Say(OnTypes((20, 20, 20, 20), (1, 0, 40, 40))));
     }
@@ -184,6 +188,8 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Null(Then(30));
         Assert.True(Then(40)!.Over);
         Assert.True(Then(-40)!.Over);
+        // Half of them at 30 and half at 40: 15 ft between the middles.
+        Assert.Null(Change(Book((10, d => Flight(d, off: 10)), (30, d => Flight(d, off: 20)), (20, d => Flight(d, off: d % 2 == 0 ? 30 : 40))), Usual.Centreline));
         // Nearer: from 40 to 30 is not told, to 20 is.
         ChangedView? Nearer(double off) => Change(Book((40, d => Flight(d, off: 40)), (20, d => Flight(d, off: off))), Usual.Centreline);
         Assert.Null(Nearer(30));
