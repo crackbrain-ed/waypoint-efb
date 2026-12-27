@@ -102,14 +102,16 @@ export const beforeOne = (view: BeforeView): Held => {
   };
 };
 
+const isOff = (view: BeforeView): boolean => !!view.snapshot.needs && Object.values(view.snapshot.needs).some((needs) => needs?.includes('vamsys'));
 /** The page of the events: by its link before a flight, during one by its address. */
 const eventsOne = (one: EventsCase): Held => {
   const view = one.before, base = beforeOne(view), says = eventsGets(one), told: Snapshot = one.flight ? { ...one.flight, lists: { version: 'v1', at: null } } : base.told!;
   return {
     ...base, told, flat: true, until: one.flight ? '.wl-page-events' : '.wl-select-box', at: one.flight ? `&p=events&key=${one.picked}` : undefined,
     answers: { ...base.answers, 'airline/': lists(one), events: one.events === 'reading' ? 'waits' : one.events === 'gone' ? { refuse: { error: { code: 'x', message: 'no answer' } }, status: 500 } : one.events, 'sessions/check': told, 'airports/names': says[`/api/airports/names?${directory.map((a) => a.icao).join()}`]() as object },
-    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one. Signed out, only its box says it.
-    presses: one.flight ? undefined : [view.snapshot.sessions?.vamsys === 'signedOut' ? { wait: '.wl-select-box__value', text: 'XAMPLE1' } : { wait: '[data-v="pre.set"]' }, '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
+    // The flight is chosen once the airline's list is read. Before that the link leads to the page without one. Signed out, only its box says it. With the airline off nothing of a flight stands there, only that it is off.
+    presses: one.flight ? undefined : [view.snapshot.sessions?.vamsys === 'signedOut' ? { wait: '.wl-select-box__value', text: 'XAMPLE1' }
+      : { wait: isOff(view) ? '[data-v="plg.need"]' : '[data-v="pre.set"]' }, '[data-press="evt.open"]:not(.wl-event-line)', { wait: '.wl-page-events' }, ...(one.press ?? []).map(([press, text]) => ({ press: `[data-press="${press}"]`, text }))],
   };
 };
 
@@ -211,6 +213,7 @@ export const pageViews: Record<string, Views> = {
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
+  'before-narrow': { eventsJump: () => beforeOne(beforeViews.eventsJump()) },
   events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),
   debrief: debriefs,
   'debrief-whole': each(some(debriefs, ['done', 'cleared', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),

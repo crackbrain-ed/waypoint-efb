@@ -26,7 +26,7 @@
   "plan": null,
   "flownLevelFt": null,
   "aways": [],
-  "method": "draft 2",
+  "method": "draft 3",
   "metrics": {
     "landing.rate": {
       "value": null,
@@ -64,23 +64,41 @@
       "confidence": "cantTell",
       "reason": "noTouchdown"
     },
+    "landing.runway": {
+      "value": null,
+      "unit": "code",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
     "landing.point": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
-      "reason": "noRunwayData"
+      "reason": "noTouchdown"
     },
     "landing.centreline": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
-      "reason": "noRunwayData"
+      "reason": "noTouchdown"
     },
     "landing.crosswind": {
       "value": null,
       "unit": "kt",
       "confidence": "cantTell",
-      "reason": "noRunwayData"
+      "reason": "noTouchdown"
+    },
+    "landing.headwind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.exact": {
+      "value": null,
+      "unit": "exact",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
     },
     "gate1000.speed": {
       "value": null,
@@ -319,14 +337,14 @@
         "id": "aiming",
         "max": 15,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       },
       {
         "id": "centreline",
         "max": 10,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       }
     ]
@@ -458,7 +476,17 @@
     "gMax": 1.5,
     "levelFt": 500,
     "needleShare": 0.5,
-    "speedChangeKt": 5
+    "speedChangeKt": 5,
+    "place": {
+      "aimingNoneFrom": 500,
+      "aimingFullFrom": 1000,
+      "aimingFullTo": 2000,
+      "aimingNoneTo": 3500,
+      "centrelineFull": 15,
+      "centrelineNone": 60,
+      "aboutAlong": 150,
+      "aboutAcross": 15
+    }
   },
   "band": {
     "from": 100,

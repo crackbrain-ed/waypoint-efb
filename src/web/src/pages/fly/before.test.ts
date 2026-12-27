@@ -1,10 +1,11 @@
 // The page before a flight, whole, by the numbered risks of its task. What a press sends is held against the page of today.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import { cleaned, checks } from '../../stage/form.ts';
 import { airlineLists, before, beforeViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore, write } from '../../testing/openBefore.ts';
-import { act, close, document, pageTools, window } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools, window } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -633,4 +634,19 @@ test('where the two airports came from is said, and when the plan was read', asy
   const plan = await openBefore(beforeViews.plan());
   assert.match(under(plan), /Your plan XEXA to XEXB, made 09:12Z, .*, read 09:49Z\./);
   plan.end();
+});
+
+test('on a phone the way to a jumpseat stands in the row of the link to the events, which breaks where there is no room; a wide window keeps its line', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const b = await openBefore(beforeViews.eventsJump());
+    try {
+      const jump = b.page.all('[data-press="fly.jumpseat.other"]');
+      assert.deepEqual(jump.map((e) => e.textContent), ['Jumpseat to another airport']);
+      const row = [...jump[0].closest('.wl-page-before__line')!.querySelectorAll('button')].map((e) => e.textContent);
+      assert.deepEqual(row, phone ? ['Events, 2 more', 'Jumpseat to another airport'] : ['Jumpseat to another airport']);
+    } finally { b.end(); media.phone = false; }
+  }
+  const css = readFileSync(new URL('../../../../../design-system/line/pages/before.css', import.meta.url), 'utf8').split('@media (max-width: 700px)')[1];
+  assert.match(css, /\.wl-page-before__line\[data-row\] \.wl-page-before__links \{ display: block;[^}]*white-space: normal; \}/);
 });

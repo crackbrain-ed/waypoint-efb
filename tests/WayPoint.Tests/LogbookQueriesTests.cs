@@ -140,6 +140,35 @@ public class LogbookQueriesTests
         Assert.Equal(best is not null, view.You.Milestones.Any(m => m.Kind == "bestScore"));
     }
 
+    /// <summary>A scored landing from before 1.0.16, one that counts the place, or a later one whose place can't be told.</summary>
+    private static BookRow Scored(int day, string kind)
+    {
+        var row = Row(day, score: 70 + day % 10);
+        var (points, reason) = kind switch { "old" => ((double?)null, Reasons.Before1016), "placed" => (12, null), _ => (null, Reasons.NoRunwayData) };
+        return row with { Landing = row.Landing with { Parts = [new("touchdown", 30, 30, null, []), new("aiming", 15, points, reason, [])] } };
+    }
+
+    [Fact]
+    public void Scores_of_both_kinds_are_said_only_where_both_are_in_the_median_or_the_best()
+    {
+        static (bool Scores, bool Best) Said(int count, Func<int, string> kind)
+        {
+            var view = View(Rows(count, i => Scored(i, kind(i))));
+            return (view.Home.ScoresMixed, view.You.Trend.BestMixed);
+        }
+        Assert.Equal((false, false), Said(10, _ => "old"));
+        Assert.Equal((false, false), Said(10, _ => "placed"));
+        // Later landings whose place can't be told are scored like the older ones: nothing to say.
+        Assert.Equal((false, false), Said(10, i => i < 5 ? "old" : "unplaced"));
+        Assert.Equal((true, true), Said(10, i => i < 9 ? "old" : "placed"));
+        // The best is of all landings, the median line of the last 20 and the four before them.
+        Assert.Equal((true, true), Said(30, i => i < 7 ? "old" : "placed"));
+        Assert.Equal((false, true), Said(30, i => i < 6 ? "old" : "placed"));
+        // Two landings of both kinds, and no best yet.
+        Assert.Equal((true, false), Said(2, i => i == 0 ? "old" : "placed"));
+        Assert.Equal((false, false), Said(0, _ => "old"));
+    }
+
     [Fact]
     public void Routes_go_both_ways_and_a_flight_without_both_codes_has_none()
     {

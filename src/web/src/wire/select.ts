@@ -412,6 +412,7 @@ export const insights = {
   run: (i: Insights) => i.home.run,
   form: (i: Insights) => i.home.form,
   scores: (i: Insights) => i.home.scores,
+  scoresMixed: (i: Insights) => i.home.scoresMixed,
   trend: (i: Insights) => i.you.trend.points,
   rate: (i: Insights) => i.you.rate,
   stable: (i: Insights) => i.you.stable,

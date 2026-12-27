@@ -1382,7 +1382,7 @@
   "plan": null,
   "flownLevelFt": 25000,
   "aways": [],
-  "method": "draft 2",
+  "method": "draft 3",
   "metrics": {
     "landing.rate": {
       "value": 150,
@@ -1420,21 +1420,39 @@
       "confidence": "measured",
       "reason": null
     },
+    "landing.runway": {
+      "value": null,
+      "unit": "code",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
     "landing.point": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
     "landing.centreline": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
     "landing.crosswind": {
       "value": null,
       "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.headwind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.exact": {
+      "value": null,
+      "unit": "exact",
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
@@ -1680,14 +1698,14 @@
         "id": "aiming",
         "max": 15,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       },
       {
         "id": "centreline",
         "max": 10,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       }
     ]
@@ -1861,7 +1879,17 @@
     "gMax": 1.5,
     "levelFt": 500,
     "needleShare": 0.5,
-    "speedChangeKt": 5
+    "speedChangeKt": 5,
+    "place": {
+      "aimingNoneFrom": 500,
+      "aimingFullFrom": 1000,
+      "aimingFullTo": 2000,
+      "aimingNoneTo": 3500,
+      "centrelineFull": 15,
+      "centrelineNone": 60,
+      "aboutAlong": 150,
+      "aboutAcross": 15
+    }
   },
   "band": {
     "from": 100,
