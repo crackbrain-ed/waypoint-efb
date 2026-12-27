@@ -16,7 +16,7 @@ internal sealed class InventedPc
     public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
     public CountingWatch Programs { get; } = new();
     public ManualClock Clock { get; } = new();
-    public AppsParts Parts => new(Pc, Pc, Pc, Pc, Pc, Pc, Programs, Clock);
+    public AppsParts Parts => new(Pc, Pc, Pc, Pc, Pc, Pc, Pc, Programs, Clock);
 
     /// <summary>The run of a flight on the same clock. Active Sky runs, so it holds nothing.</summary>
     public StartingParts Starting
@@ -313,9 +313,13 @@ public sealed class AppsHostTests
         Assert.Empty(pc.Pc.Started);
         key = Assert.Single(Notices(await host.State())).GetProperty("key").GetString();
 
+        // Its version is read again once the pilot approved the file, and not before.
+        var looked = 0;
+        host.Apps!.Looked += () => looked++;
         await host.Ok($"/api/apps/notices/{key}", new { start = true });
         await host.AppsAnswered();
         await host.Command((_, _) => true);
+        Assert.Equal(1, looked);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
         Assert.Empty(Notices(await host.State()));
         var (status, body) = await host.Post($"/api/apps/notices/{key}", new { start = true });
