@@ -1,0 +1,126 @@
+{
+ "answer": {
+  "id": "route",
+  "group": "plan",
+  "state": "answered",
+  "type": "XTRI",
+  "count": 7,
+  "of": 40,
+  "changes": [],
+  "sources": [
+   "D8",
+   "D16"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "departure": "XQAB",
+   "arrival": "XQAA",
+   "times": 7,
+   "minutes": 105,
+   "from": 87,
+   "to": 105,
+   "before": 6
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "flights": [
+   {
+    "air": 87,
+    "airPlan": 88,
+    "wind": -8,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-02",
+    "date": "2025-05-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 105,
+    "airPlan": 107,
+    "wind": -12,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-10",
+    "date": "2025-07-26",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 87,
+    "airPlan": 88,
+    "wind": -8,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-12",
+    "date": "2025-08-12",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 105,
+    "airPlan": 107,
+    "wind": -12,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-21",
+    "date": "2025-10-11",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 105,
+    "airPlan": 107,
+    "wind": -12,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 87,
+    "airPlan": 88,
+    "wind": -8,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": 105,
+    "airPlan": 107,
+    "wind": -12,
+    "descent": 0,
+    "g": 1.21,
+    "word": "good",
+    "stand": 1,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ]
+ }
+}

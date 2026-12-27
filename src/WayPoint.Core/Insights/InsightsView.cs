@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WayPoint.Core.Session;
 
 namespace WayPoint.Core.Insights;
@@ -94,7 +95,12 @@ public sealed record ScorePoint(string Id, DateOnly Date, int? Landing, int? Fli
 
 /// <summary>The last approaches on one axis, the newest first.</summary>
 /// <param name="LeftOut">Newer flights than the oldest one here that have no approach to draw.</param>
-public sealed record ApproachesView(IReadOnlyList<FlownApproach> Approaches, int LeftOut);
+public sealed record ApproachesView(IReadOnlyList<FlownApproach> Approaches, int LeftOut)
+{
+    /// <summary>Flights of the book that are still to be read, so there may be more. Not sent when there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Unread { get; init; }
+}
 /// <param name="TouchdownSpeedKt">The pilot's own: the aircraft's approach speed is not read.</param>
 /// <param name="FlapsReason">Why no point has a flap position, or null; the same for the gear.</param>
 public sealed record FlownApproach(

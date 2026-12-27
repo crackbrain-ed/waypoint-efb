@@ -34,19 +34,78 @@ public sealed partial class SessionWorker
         return (result, view);
     }
 
-    /// <summary>The last ten approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
-    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync()
+    /// <summary>What the page of an answer draws. No track is read for it.</summary>
+    public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id)
     {
+        if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, _) => s.AnswerPage(id, Zone));
+    }
+
+    public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id)
+    {
+        if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, now) => s.SeeAnswer(id, now, Zone));
+    }
+
+    /// <summary>One track at a time is held in memory for the pages, however many ask.</summary>
+    private readonly SemaphoreSlim _flightPages = new(1);
+
+    /// <summary>
+    /// What the page of a flight draws. Its track is read a part a turn, so the sim's samples and every other page go in between, and
+    /// it is worked out off the session's thread. Also while a flight is recorded.
+    /// </summary>
+    /// <param name="gone">The page that asked has closed.</param>
+    public async Task<(CommandResult Result, FlightPageView? View)> FlightPageAsync(string id, CancellationToken gone)
+    {
+        await LookAtBook();
+        // Its score is the one its debrief has.
+        await LookAtLandings();
+        using var over = CancellationTokenSource.CreateLinkedTokenSource(gone, _stop.Token);
+        await _flightPages.WaitAsync(over.Token);
+        try
+        {
+            var (result, page) = await WithPlans((s, _) => s.OpenFlightPage(id, Zone));
+            if (page is null) return (result, null);
+            BookTurn turn;
+            do
+            {
+                over.Token.ThrowIfCancellationRequested();
+                turn = await Command((s, _) => s.ReadTrackOf(page));
+            }
+            while (turn is BookTurn.Again);
+            return turn is BookTurn.Later ? (CommandResult.StoreUnavailable, null) : (CommandResult.Ok, await Task.Run(page.WorkOut));
+        }
+        finally { _flightPages.Release(); }
+    }
+
+    /// <summary>The last approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
+    /// <param name="type">A type of the book. Null: all of them.</param>
+    /// <param name="count">One of <see cref="InsightsRules.ApproachCounts"/>, as the page wrote it. Null: ten.</param>
+    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync(string? type = null, string? count = null)
+    {
+        if (count is not null && !InsightsRules.ApproachCounts.Any(c => c.ToString(System.Globalization.CultureInfo.InvariantCulture) == count))
+            return (CommandResult.UnknownCount, null);
+        var most = count is null ? InsightsRules.Approaches : int.Parse(count, System.Globalization.CultureInfo.InvariantCulture);
         // The logbook first: it finds the flights that can't be read.
         await LookAtBook();
+        IReadOnlyList<string>? on = null;
+        if (type is not null)
+        {
+            (var known, on) = await Command((s, _) => s.FlightsOn(type, Zone));
+            if (on is null) return (known, null);
+        }
         while (true)
         {
-            var (filled, more) = await Command((s, _) => s.FillApproaches(ApproachesATurn));
+            var (filled, more) = await Command((s, _) => s.FillApproaches(ApproachesATurn, on, most));
             // An approach that was not read is not one without a recording.
             if (filled != CommandResult.Ok) return (filled, null);
             if (!more) break;
         }
-        return await Command((s, _) => s.Approaches(Zone));
+        return await Command((s, _) => s.Approaches(Zone, type, most));
     }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>

@@ -1,0 +1,339 @@
+{
+ "answer": {
+  "id": "told",
+  "group": "plan",
+  "state": "answered",
+  "type": null,
+  "count": 39,
+  "of": 40,
+  "changes": [],
+  "sources": [
+   "D6",
+   "D13",
+   "N7"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "storm": {
+    "told": 6,
+    "came": 1,
+    "didNotCome": 5,
+    "cantTell": 0,
+    "noneTold": 33,
+    "cameNotTold": 6,
+    "noneToldCantTell": 0,
+    "notKnown": 0
+   },
+   "rough": {
+    "told": 8,
+    "came": 2,
+    "didNotCome": 6,
+    "cantTell": 0,
+    "noneTold": 31,
+    "cameNotTold": 8,
+    "noneToldCantTell": 0,
+    "notKnown": 0
+   }
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "newest": "example-logbook-41",
+  "flights": [
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 1,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 1,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 1,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 1,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 1,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 1,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 1,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 1,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 1,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 1,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 1,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 0,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 0,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 0,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 0,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 1,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "weather": {
+     "stormTold": {
+      "value": 1,
+      "reason": null
+     },
+     "stormMet": {
+      "value": 1,
+      "reason": null
+     },
+     "roughTold": {
+      "value": 1,
+      "reason": null
+     },
+     "roughMet": {
+      "value": 1,
+      "reason": null
+     }
+    },
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "of": 20
+ }
+}

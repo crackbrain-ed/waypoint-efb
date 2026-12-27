@@ -71,9 +71,10 @@ public static class LogbookQueries
             };
     }
 
-    private static AccountView Account(BookRow row)
+    internal static AccountView Account(BookRow row) => Account(EveningAccount.Of(row));
+
+    internal static AccountView Account(AccountView account)
     {
-        var account = EveningAccount.Of(row);
         return account with { NewPlanAt = account.NewPlanAt.Select(WholeMinutes).ToList() };
     }
 
@@ -98,8 +99,15 @@ public static class LogbookQueries
         StoodOut = usual.StoodOut ?? (usual.Waits ? "waits" : usual.Ready ? "nothing" : "tooFew"),
         Measures = usual.Measures.Select(m => m.Value).ToList(),
         LandedAt = r.LandedAt, Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
-        Side = Usual.Value(r, Usual.Centreline, BookRow.CentrelineTold) is { } off ? off * Math.Sign(r.Flight.Metric(MetricKeys.LandingCentreline)!.Value) + 0.0 : null,
-        Exact = (r.Flight.Metric(MetricKeys.LandingPoint) ?? r.Flight.Metric(MetricKeys.LandingCentreline)) is null ? null : r.Flight.Metric(MetricKeys.LandingExact) == 1 };
+        Side = SideOf(r, BookRow.CentrelineTold), Exact = ExactOf(r) };
+
+    /// <summary>Feet from the centreline as they are shown, plus to the right. Null: can't tell.</summary>
+    internal static double? SideOf(BookRow r, Func<BookRow, bool> centrelineTold) =>
+        Usual.Value(r, Usual.Centreline, centrelineTold) is { } off ? off * Math.Sign(r.Flight.Metric(MetricKeys.LandingCentreline)!.Value) + 0.0 : null;
+
+    /// <summary>The place is the sim's own; false: it is "about". Null without a place.</summary>
+    internal static bool? ExactOf(BookRow r) =>
+        (r.Flight.Metric(MetricKeys.LandingPoint) ?? r.Flight.Metric(MetricKeys.LandingCentreline)) is null ? null : r.Flight.Metric(MetricKeys.LandingExact) == 1;
 
     public static WeekView Week(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft)
     {
@@ -181,8 +189,11 @@ public static class LogbookQueries
             FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median, MetricKeys.Descent),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.airTime"), Median, ["flight.airTime", "flight.airTimePlan"]),
             FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median, []))
-        { Touchdown = FirstAgainstLast(rows, r => r.Touchdown.G, Median, ["landing.g"]) };
+        { Touchdown = Touchdowns(rows) };
     }
+
+    /// <summary>The middle G of the first ten landings and of the last ten.</summary>
+    internal static FormRow Touchdowns(IReadOnlyList<BookRow> rows) => FirstAgainstLast(rows, r => r.Touchdown.G, Median, ["landing.g"]);
 
     /// <summary>The first ten told values against the last ten; no first before there are 20, and none while a flight waits.</summary>
     /// <param name="keys">What the value is made of. None: it is there as soon as the flight is read.</param>

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { WINDOW_ROUTES, opensWindow } from '../onThePc.ts';
 import { banned } from '../testing/banned.ts';
 import {
-  answers, constants, declares, enumOf, fieldsOf, file, holds, matches, routeFiles, routesOf, sending, sentByAll, under, unionOf, type Answer, type Route, type Sent,
+  answers, constants, declares, enumOf, fieldsOf, file, holds, matches, misfits, parts, recordOf, routeFiles, routesOf, sending, sentByAll, under, unionOf, type Answer, type Route, type Sent,
 } from '../testing/wire.ts';
 import { activities, pilotsAsks, states, type ActivityRow } from './activities.ts';
 import { presses } from './presses/index.ts';
@@ -163,6 +163,42 @@ test('a new field where one is awaited is looked at, also under another name tha
   assert.deepEqual(changed(pageTypes, new Set([...liveValues(), 'pitch'])), ['values.pitch is new']);
 });
 
+// ---- The pages of the Insights that are asked for one by one
+
+/** The core's answers to the four routes, from its example logbook, beside the type the page gives each. */
+const pageAnswers = under('tests/fixtures/insights-pages/', /\.json$/).map((path): [string, string, unknown] => {
+  const name = /([^/]+)\.json$/.exec(path)![1], id = /^answer-(\w+)/.exec(name)?.[1];
+  const body = JSON.parse(file(path)) as { page?: unknown };
+  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : body];
+});
+/** The core's record of each of their types, and its file. `Seen.id` is a question and `kind` is an enum: the answers hold these. */
+const pageRecords: Record<string, [record: string, file: string]> = {
+  ...Object.fromEntries(['PageFlight', 'TouchdownOn', 'PlaceOn', 'GatesOn', 'DescentOn', 'NightOn', 'PlanOn', 'WeatherSides', 'ToldOn', 'RouteOn', 'EveningOn', 'AtcStretch', 'AtcOn', 'PositionOn',
+    'LandingPage', 'RunwayPage', 'StablePage', 'DescentPage', 'WindPage', 'NightPage', 'PlanPage', 'ToldPage', 'RoutePage', 'EveningPage', 'AtcPage'].map((n) => [n, [n, 'Insights/AnswerPages.cs']])),
+  Seen: ['SeenView', 'Insights/AnswerPages.cs'], AnswerPageOf: ['AnswerPageView', 'Insights/AnswerPages.cs'], StepMiddle: ['StepMiddle', 'Insights/Answers.cs'],
+  FlightPage: ['FlightPageView', 'Insights/FlightPage.cs'], PlaceView: ['PlaceView', 'Insights/FlightPage.cs'], WayWind: ['WayWind', 'Insights/FlightPage.cs'], GapsView: ['GapsView', 'Insights/FlightPage.cs'],
+  Gap: ['Gap', 'Insights/Gaps.cs'], ToldSide: ['ToldSide', 'Insights/ToldAndMet.cs'], WindPoint: ['WindPoint', 'Insights/ToldAndMet.cs'],
+  RealTable: ['RealTableView', 'Session/RealViews.cs'], ComparedValues: ['ComparedValues', 'RealWorld/RealComparison.cs'],
+  ApproachesView: ['ApproachesView', 'Insights/InsightsView.cs'], FlownApproach: ['FlownApproach', 'Insights/InsightsView.cs'],
+};
+const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
+  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => w !== 'ApproachesView.unread is not sent').map((w) => `${name}: ${w}`));
+const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(([type, [name, path]]) => {
+  const page = [...fieldsOf(types, type) ?? []].map(([k, t]) => `${k}${parts(t, '|').includes('null') ? '?' : ''}`), sent = [...recordOf(core(path), name) ?? []].map(([k, none]) => `${k}${none ? '?' : ''}`);
+  return [...sent.filter((k) => !page.includes(k)).map((k) => `${type}.${k} is the core's`), ...page.filter((k) => !sent.includes(k)).map((k) => `${type}.${k} is the page's`)];
+});
+
+test('the pages of an answer and of a flight are typed as the core sends them, with null just where it can be null', () => {
+  assert.ok(pageAnswers.length === 17 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
+  assert.deepEqual(answersWrong(), []);
+  assert.deepEqual(recordsWrong(), []);
+  // A field too many, one too few and a null that is not typed are found.
+  const less = pageTypes.replace(' beyondOf: number;', ''), never = pageTypes.replace('interface StepMiddle { id: string; middle: number | null;', 'interface StepMiddle { id: string; middle: number;');
+  assert.deepEqual([answersWrong(less), recordsWrong(less)], [['runway: RunwayPage.beyondOf is not typed'].map((w) => `answer-${w}`), ["RunwayPage.beyondOf is the core's"]]);
+  assert.deepEqual(recordsWrong(never), ["StepMiddle.middle? is the core's", "StepMiddle.middle is the page's"]);
+  assert.ok(answersWrong(planted(pageTypes, /interface GapsView \{/, ' planted: string;')).includes('flight-first: FlightPage.gaps.planted is not sent'));
+});
+
 test('a function that shapes a value is where the map says', () => {
   const files = under('src/web/src/', /\.tsx?$/).filter((f) => !/\.test\.|\/(testing|wire)\//.test(f));
   const missing = rows.flatMap(([id, r]) => r.shape.filter((s) => s !== 'text' && !s.includes('/')).flatMap((s) => {
@@ -297,6 +333,7 @@ test('every route that changes something has a press, or a reason why the page h
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
+    '/api/insights/answer/{id}/seen': 'the page of an answer presses it as it opens, and comes with that page',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));
   assert.deepEqual(sorted(routes.filter((r) => r.method === 'POST' && !used.has(r.path)).map((r) => r.path)), sorted(Object.keys(without)));

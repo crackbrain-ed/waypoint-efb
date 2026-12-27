@@ -1246,8 +1246,8 @@ export interface LogRow {
   /** Feet from the centreline, plus to the right. `exact`: the place is the sim's own; false is "about", null is no place. */
   side: number | null; exact: boolean | null;
 }
-/** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
-export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }
+/** The last approaches, newest first (`GET /api/insights/approaches`), of one type when it is asked for. `leftOut`: newer flights without an approach to draw. `unread`: flights still to be read, so there may be more; not sent when there is none. */
+export interface ApproachesView { approaches: FlownApproach[]; leftOut: number; unread?: number }
 export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
@@ -1334,6 +1334,83 @@ export interface AnswerOf<Id extends QuestionId> {
   values: AnswerValues[Id] | null; changed: boolean; changedOn: string | null;
 }
 export type Answer = { [Id in QuestionId]: AnswerOf<Id> }[QuestionId];
+
+// The pages of an answer and of a flight: `Insights/AnswerPages.cs` and `Insights/FlightPage.cs`. Flights stand oldest first. A value that is null can't be told, or is still to come.
+export interface PageFlight { id: string; date: string; from: string | null; to: string | null }
+/** `across`: whole knots, plus from the left. `middle`: of the ten up to it, null under 5. */
+export interface TouchdownOn extends PageFlight { g: number; word: LandingWord | null; rate: number | null; across: number | null; middle: number | null }
+/** `point`: feet past the threshold. `side`: feet from the centreline, plus to the right. `exact` false: the place is "about". `ahead`: whole knots along the runway, plus from ahead. */
+export interface PlaceOn extends PageFlight {
+  runway: string | null; point: number | null; side: number | null; exact: boolean | null; g: number | null; word: LandingWord | null; across: number | null; ahead: number | null;
+}
+export interface GatesOn extends PageFlight { gates: Gate[]; goneAround: boolean | null }
+/** `minutes`: against the plan, plus is late. `level`: minutes flown level on the way down. */
+export interface DescentOn extends PageFlight { minutes: number | null; level: number | null; stable1000: boolean | null }
+export interface NightOn extends PageFlight { night: boolean; g: number | null; word: LandingWord | null; rate: number | null; side: number | null; exact: boolean | null }
+/** Minutes against the plan, plus is longer or later. `calm`: the air time with the wind taken out. */
+export interface PlanOn extends PageFlight { air: number | null; calm: number | null; taxiOut: number | null; taxiIn: number | null; offBlocks: number | null; stand: number | null }
+/** 1 for yes, 0 for no, or a figure. Null with a reason: can't tell; without one: still to come. */
+export interface ToldSide { value: number | null; reason: Reason | null }
+export interface WeatherSides { stormTold: ToldSide; stormMet: ToldSide; roughTold: ToldSide; roughMet: ToldSide }
+export interface ToldOn extends PageFlight { weather: WeatherSides }
+/** `wind`: knots along the way, plus is from behind. `descent` and `stand`: minutes against the plan, plus is late. */
+export interface RouteOn extends PageFlight {
+  air: number | null; airPlan: number | null; wind: number | null; descent: number | null; g: number | null; word: LandingWord | null; stand: number | null;
+}
+/** `middle`: of the five up to it. */
+export interface EveningOn extends PageFlight { minutes: number; middle: number | null }
+export interface AtcStretch { state: 'online' | 'noneSeen' | 'unknown'; from: string; to: string }
+export interface AtcOn extends PageFlight { along: AtcStretch[] }
+/** Online where the aircraft was: it says nothing of a contact. */
+export interface PositionOn { kind: 'centre' | 'approach' | 'tower'; callsign: string | null; name: string | null; from: string; to: string }
+/** A step of the evening over the `of` evenings before on which it is known; `middle` is null under 8. */
+export interface StepMiddle { id: string; middle: number | null; of: number }
+
+/** Every landing on the type with a G. `usual`: the newest flight's G. `toGo`: flights still to be worked out for it. */
+export interface LandingPage { landings: TouchdownOn[]; usual: Measure | null; form: FormRow; toGo: number }
+/** The last 20 with a place. `beyond`: more than 2,500 ft past the threshold; it and the two sides are null under 10. */
+export interface RunwayPage { landings: PlaceOn[]; beyond: number | null; beyondOf: number; left: number | null; right: number | null; sideOf: number }
+export interface StablePage { flights: GatesOn[]; descent: Pair }
+export interface DescentPage { flights: DescentOn[]; stable: Pair }
+/** The last 60 with a wind. `touchdown`: the G of the two groups; its difference is never said. */
+export interface WindPage { landings: PlaceOn[]; touchdown: Pair }
+export interface NightPage { landings: NightOn[] }
+export interface PlanPage { flights: PlanOn[]; air: AnswerFigure; taxiOut: AnswerFigure; taxiIn: AnswerFigure; offBlocks: AnswerFigure; stand: AnswerFigure }
+/** `newest`: the flight whose wind is drawn; its two lines are in its own page. `flights`: those of the last `of` with a storm or rough air, told or met. */
+export interface ToldPage { newest: string; flights: ToldOn[]; of: number }
+export interface RoutePage { flights: RouteOn[] }
+export interface EveningPage { account: Account; steps: StepMiddle[]; evenings: EveningOn[] }
+/** `positions`: of the newest flight alone. */
+export interface AtcPage { flights: AtcOn[]; positions: PositionOn[] }
+export interface AnswerPages {
+  landing: LandingPage; runway: RunwayPage; stable: StablePage; descent: DescentPage; wind: WindPage; night: NightPage; plan: PlanPage; told: ToldPage; route: RoutePage;
+  fuel: never; evening: EveningPage; atc: AtcPage;
+}
+/** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer. */
+export interface AnswerPageOf<Id extends QuestionId> { answer: AnswerOf<Id>; page: AnswerPages[Id] | null }
+/** `POST /api/insights/answer/{id}/seen`: when it was opened last. */
+export interface Seen { id: QuestionId; type: string | null; at: string }
+
+/** `planned`: the runway of the plan. A reason stands where the value is null and is not still to come. */
+export interface PlaceView {
+  runway: string | null; planned: string | null; point: number | null; side: number | null; exact: boolean | null; across: number | null; ahead: number | null;
+  pointReason: Reason | null; sideReason: Reason | null;
+}
+/** A point of the plan: knots along the way, plus is from behind. `at`: when it was passed. */
+export interface WindPoint { ident: string; nm: number; toldKt: number | null; metKt: number | null; at: string | null }
+/** `told` and `met`: the averages. `ofOneWay`: they are of the same way and may stand side by side. No points: `reason`. */
+export interface WayWind { points: WindPoint[]; told: ToldSide; met: ToldSide; ofOneWay: boolean; reason: Reason | null }
+export interface Gap { kind: 'away' | 'noContact' | 'paused'; stage: StageId | null; from: string; to: string }
+/** `onlyLastAway`: there may have been other times away. */
+export interface GapsView { all: Gap[]; minutes: number; onlyLastAway: boolean }
+export interface ComparedValues { topic: string; yours: number | null; real: number | null; unit: string }
+/** `compared` false: nothing was compared. `sentences`: lines that have no two values. */
+export interface RealTable { number: string | null; type: string | null; compared: boolean; rows: ComparedValues[]; sentences: string[] }
+/** `GET /api/insights/flight/{id}`: judged by the flights before it. `gaps` null: its recording can't be read. `before` and `after`: the ids of the flights beside it. */
+export interface FlightPage {
+  flight: LogRow; usual: UsualOfFlight; account: Account; landing: Score; score: Score; gates: Gate[]; place: PlaceView; weather: WeatherSides; wind: WayWind; gaps: GapsView | null;
+  real: RealTable; before: string | null; after: string | null; waits: boolean; unread: number;
+}
 /** The flight that has the most of something, over the `counted` it can be told of. `asMuch`: later flights with the same. */
 export interface Most { flight: { id: string; date: string; from: string | null; to: string | null; value: number; g: number | null } | null; counted: number; of: number; asMuch: number; waits: boolean }
 /** A month, or a year with `month` null. */

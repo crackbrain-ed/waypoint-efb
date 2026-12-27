@@ -100,6 +100,11 @@ public static class Together
         Middles(rows, type, Usual.Centreline, MetricKeys.LandingCrosswind, centrelineTold, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
             (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder));
 
+    /// <summary>The G at touchdown of the same two groups. The two middles alone: nothing is said of what lies between them.</summary>
+    public static PairView CrosswindAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
+        Middles(rows, type, Usual.Touchdown, MetricKeys.LandingCrosswind, _ => true, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
+            (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder)) with { Difference = null };
+
     /// <summary>The G at touchdown: at night in the sim, and by day.</summary>
     public static PairView NightAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
         Middles(rows, type, Usual.Touchdown, MetricKeys.LandingSunHeight, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
