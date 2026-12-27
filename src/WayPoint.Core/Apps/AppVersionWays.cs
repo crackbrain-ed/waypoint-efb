@@ -42,6 +42,14 @@ public sealed class VersionPattern
             if (_parts[i] <= given.Length && !int.TryParse(given[_parts[i] - 1], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i])) return null;
         return numbers.Any(n => n > 0) ? numbers : null;
     }
+
+    /// <summary>The parts that count alone, as they are written. Null where they are the front of the number, and for a text that does not fit.</summary>
+    public string? Counted(string? text)
+    {
+        if (_parts.Select((part, i) => part == i + 1).All(front => front) || Numbers(text) is null) return null;
+        var given = text!.Split('.');
+        return string.Join('.', _parts.Where(p => p <= given.Length).Select(p => given[p - 1]));
+    }
 }
 
 /// <summary>How one app's installed version is read and compared with the listed one.</summary>

@@ -37,8 +37,8 @@ const notesOf = (key: string, own: readonly string[], { said }: Saved) => (said?
 export const Rows = ({ rows, held: { busy, said, done, kept }, onPress }: { rows: readonly SettingRow[]; held: Saved; onPress: Press }) => rows.length > 0 && (
   <ul>
     <SettingRows rows={rows} busy={busy} said={said} done={done} kept={kept} words={{ saving: 'Saving', saved: 'Saved' }} onPress={onPress}
-      link={(l) => (__TABLET__ ? <Button kind="link" icon="external" press="acct.find" onPress={() => onPress('', 'acct.find', { page: (l as unknown as { page: unknown }).page })}>{l.words}</Button>
-        : <a className="wl-button wl-button--link" data-press="acct.find" href={l.url} target="_blank" rel="noreferrer">{l.words}</a>)} />
+      link={(l) => (__TABLET__ ? l.press === undefined && <Button kind="link" icon="external" press="acct.find" onPress={() => onPress('', 'acct.find', { page: (l as unknown as { page: unknown }).page })}>{l.words}</Button>
+        : <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={l.url} target="_blank" rel="noreferrer">{l.words}</a>)} />
   </ul>
 );
 
