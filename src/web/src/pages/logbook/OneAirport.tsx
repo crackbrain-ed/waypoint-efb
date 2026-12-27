@@ -1,6 +1,6 @@
 // One airport, one press from Airports: its city, how often the pilot landed there, how those landings went, where on the runway, each of them,
 // and the taxi times.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { airportOf, FEW, tables, words, type AirportPage } from '../../stage/insights/airports.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -13,6 +13,7 @@ import { placeOf } from './airportPlace.ts';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
+import { useLeft } from './useLeft.ts';
 import { useInfo } from './useNames.ts';
 
 type Open = Pick<TabProps, 'open'>;
@@ -43,25 +44,8 @@ function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> }
   );
 }
 
-const LANDING = '[data-press="ap.landing"]';
-/** Back from a flight: the page stands where it was left, with the focus on the press that opened it. */
-function useLeft(open: TabProps['open']) {
-  const page = useRef<HTMLDivElement>(null), [left, leave] = useKept<{ scroll: number; nth: number } | null>('ap.left', null), [drawn, setDrawn] = useState(false);
-  const mainOf = () => page.current!.closest('main'), presses = () => [...page.current!.querySelectorAll<HTMLElement>(LANDING)];
-  // What is drawn by its width knows it only now, and is drawn again with this: a phone's list in place of the table.
-  useLayoutEffect(() => setDrawn(true), []);
-  useLayoutEffect(() => {
-    if (!drawn || !left || !page.current) return;
-    leave(null);
-    presses()[left.nth]?.focus({ preventScroll: true });
-    const main = mainOf();
-    if (main) main.scrollTop = left.scroll;
-  }, [drawn]);
-  return { page, opens: (id: string) => { leave({ scroll: mainOf()?.scrollTop ?? 0, nth: presses().findIndex((e) => e === document.activeElement) }); open(id); } };
-}
-
 export default function OneAirport({ view, code, onSub, open }: TabProps) {
-  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), { page, opens } = useLeft(open);
+  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), { page, opens } = useLeft(open, 'ap.landing', 'ap.left');
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
   if (!airport) return null;

@@ -37,25 +37,6 @@
      "after": ", was 6"
     },
     {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "first": 1.36,
-     "last": 1.27,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.36 over your first 10 flights, 1.27 G over your last 10.",
-     "before": "Landing",
-     "value": "1.27 G",
-     "after": ", was 1.36. 185 ft/min, was 240"
-    },
-    {
      "id": "descent",
      "name": "Descent",
      "scale": {
@@ -176,24 +157,6 @@
      "before": "Stable by 1,000 ft",
      "value": "3 of 4",
      "after": ""
-    },
-    {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "last": 1.21,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.21 G over your last 4.",
-     "before": "Landing",
-     "value": "1.21 G",
-     "after": ". 215 ft/min"
     },
     {
      "id": "descent",
@@ -321,26 +284,6 @@
      "after": ", was 8"
     },
     {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "Outside your aim",
-     "quiet": true,
-     "first": 1.31,
-     "last": 1.62,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.31 over your first 10 flights, 1.62 G over your last 10.",
-     "before": "Landing",
-     "value": "1.62 G",
-     "after": ", was 1.31. 410 ft/min, was 210"
-    },
-    {
      "id": "descent",
      "name": "Descent",
      "scale": {
@@ -449,10 +392,6 @@
    "title": "Your form",
    "signs": [
     {
-     "kind": "before",
-     "text": "first 10 flights"
-    },
-    {
      "kind": "newest",
      "text": "last 10"
     },
@@ -478,25 +417,6 @@
      "before": "Not recorded",
      "value": "",
      "after": ""
-    },
-    {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 20,
-      "to": 60
-     },
-     "said": "Touchdown: 240 over your first 10 flights, 185 ft/min over your last 10.",
-     "last": 37,
-     "first": 48,
-     "word": "In your band",
-     "before": "Landing",
-     "value": "185 ft/min",
-     "after": ", was 240. G not recorded"
     },
     {
      "id": "descent",
@@ -627,25 +547,6 @@
      "after": ", was 6"
     },
     {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "first": 1.46,
-     "last": 1.5,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.46 over your first 10 flights, 1.50 G over your last 7. 3 without a value.",
-     "before": "Landing",
-     "value": "1.50 G",
-     "after": ", was 1.46. Landing rate not recorded"
-    },
-    {
      "id": "descent",
      "name": "Descent",
      "scale": {
@@ -773,25 +674,6 @@
      "before": "Stable by 1,000 ft",
      "value": "8 of 9",
      "after": ", was 6"
-    },
-    {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "first": 1.36,
-     "last": 1.27,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.36 over your first 10 flights, 1.27 G over your last 10.",
-     "before": "Landing",
-     "value": "1.27 G",
-     "after": ", was 1.36. 185 ft/min, was 240"
     },
     {
      "id": "descent",
@@ -1300,25 +1182,6 @@
      "after": ", was 6"
     },
     {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "first": 1.36,
-     "last": 1.27,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.36 over your first 10 flights, 1.27 G over your last 10.",
-     "before": "Landing",
-     "value": "1.27 G",
-     "after": ", was 1.36. 185 ft/min, was 240"
-    },
-    {
      "id": "descent",
      "name": "Descent",
      "scale": {
@@ -1520,26 +1383,6 @@
      "before": "Stable by 1,000 ft",
      "value": "5 of 10",
      "after": ", was 8"
-    },
-    {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "Outside your aim",
-     "quiet": true,
-     "first": 1.31,
-     "last": 1.62,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.31 over your first 10 flights, 1.62 G over your last 10.",
-     "before": "Landing",
-     "value": "1.62 G",
-     "after": ", was 1.31. 410 ft/min, was 210"
     },
     {
      "id": "descent",
@@ -1777,25 +1620,6 @@
      "before": "Stable by 1,000 ft",
      "value": "8 of 9",
      "after": ", was 6"
-    },
-    {
-     "id": "touchdown",
-     "name": "Touchdown",
-     "word": "In your aim",
-     "first": 1.36,
-     "last": 1.27,
-     "scale": {
-      "from": 1,
-      "to": 2
-     },
-     "aim": {
-      "from": 1,
-      "to": 1.5
-     },
-     "said": "Touchdown: 1.36 over your first 10 flights, 1.27 G over your last 10.",
-     "before": "Landing",
-     "value": "1.27 G",
-     "after": ", was 1.36. 185 ft/min, was 240"
     },
     {
      "id": "descent",

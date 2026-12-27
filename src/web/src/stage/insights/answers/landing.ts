@@ -9,5 +9,5 @@ export const landing: QuestionWords<'landing'> = {
     return `${g.toFixed(2)} G in the middle of ${count === of ? '' : `${count} of `}your last ${of}.`;
   },
   measure: 'Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. '
-    + "The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G is not proven against one.",
+    + "The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's.",
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { NARROW, outward, type Box } from '../lib/chart.ts';
-import { Beyond, Chart, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs, type Together } from './Chart.tsx';
+import { Beyond, beyondSay, Chart, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs, type Together } from './Chart.tsx';
 
 export interface RunwayLanding {
   id: string;
@@ -28,6 +28,8 @@ interface Data {
     larger: readonly [string, string];
     /** Before the landings that lie beyond the drawing, each with its name and its true place: "Beyond the drawing:". */
     beyond: string;
+    /** Around the count of those that are not named there: "and", 4, "more". */
+    more: readonly [string, string];
     /** Where one of several on one place is picked. */
     together: Together;
   };
@@ -114,13 +116,13 @@ function draw(data: Data, box: Box) {
   );
 }
 
-/** How much larger sideways is drawn. It follows from the width, so it is said here and not by the page, and always. So is the true place of each landing that lies beyond the drawing, the newest first. */
+/** How much larger sideways is drawn. It follows from the width, so it is said here and not by the page, and always. So is the true place of those that lie beyond the drawing, the newest first: of three at most, then their count. The table has them all. */
 function under(data: Data, box: Box) {
-  const { larger, spot } = placesIn(box), { larger: [before, after], beyond } = data.words, far = placed(data).filter((l) => spot(l).beyond).reverse();
+  const { larger, spot } = placesIn(box), { larger: [before, after], beyond, more } = data.words, far = placed(data).filter((l) => spot(l).beyond).reverse();
   return (
     <>
       <p className="wl-runway-view__larger">{before} {Math.round(larger)} {after}</p>
-      {far.length > 0 && <Beyond text={`${beyond} ${far.map((l) => `${l.name}, ${l.place}`).join('; ')}.`} />}
+      {far.length > 0 && <Beyond text={beyondSay(beyond, far.map((l) => `${l.name}, ${l.place}`), more)} />}
     </>
   );
 }

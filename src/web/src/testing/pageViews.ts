@@ -20,6 +20,7 @@ import { flowsViews, type FlowsView } from './flowsViews.ts';
 import { formViews, newer, REFUSED, sheets } from './formViews.ts';
 import type { Modes } from './footViews.ts';
 import { homeViews } from './homeViews.ts';
+import { landingCases, type LandingCase } from './landingViews.ts';
 import { last20Views } from './last20Views.ts';
 import { airports, atFoot, historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { lookViews, own, told as withLook, wall, type LookView } from './lookViews.ts';
@@ -229,6 +230,10 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, page } = make(), now = answerOf(insights, id);
     return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }),
+  'insights-landings': down(each(landingCases as Record<string, () => LandingCase>, (make) => {
+    const { insights, id, given } = make();
+    return book(`Insights&q=${id}`, flown(insights), { until: '.wl-page-insights__landings' }, { 'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+  }), { 'touchdown foot': ['touchdown', 'foot'], 'wind foot': ['wind', 'foot'], 'night foot': ['night', 'foot'] }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
     ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus'))),

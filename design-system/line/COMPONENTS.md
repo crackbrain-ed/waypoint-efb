@@ -568,6 +568,12 @@ The runway from above with each touchdown. Use it to show where landings came do
 
 States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, centreline not told, beyond the drawing. Where: Logbook.
 
+### PointField
+
+Two values of each flight, one along and one up. Use it to show whether two values go together, as the wind across and the place on the runway. It says what goes together, never why. Not for one value over time; that is the TrendLine.
+
+States: each flight, the newest, the chosen one, the second value not told, beyond the drawing. Where: Logbook.
+
 ### Stamps
 
 Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.

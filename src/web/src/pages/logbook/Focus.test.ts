@@ -234,9 +234,9 @@ test('H3.6: on a phone the goal is changed in a sheet from the lower edge', asyn
 test('risk 4: no row of the form and no count has the tone of a caution or a fault', async () => {
   const { page, end } = await open(formViews['less good']());
   const words = page.all('[data-v="ins.form"] .wl-form-tape__word');
-  assert.equal(words.length, 5);
+  assert.equal(words.length, 4);
   assert.ok(words.every((w) => w.getAttribute('data-quiet') === 'true'));
   assert.equal(page.all('[data-v="ins.form"] [data-tone="caution"], [data-v="ins.form"] [data-tone="failed"], [data-v="ins.focus"] [data-tone]').length, 0);
-  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 5);
+  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 4);
   end();
 });

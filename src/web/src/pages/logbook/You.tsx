@@ -1,4 +1,4 @@
-// You: the pilot's own flights in a sentence and a few figures, month by month, the marks, when and how long, the scores, every landing, the firsts, and last the notes that are muted.
+// You: the pilot's own flights in a sentence and a few figures, month by month, the marks, when and how long, the scores, the firsts, and last the notes that are muted.
 // Before the first recorded flight only what counts an import is drawn.
 import { useRef, useState, type ReactNode } from 'react';
 import { leftOut, words as log } from '../../stage/logbook.ts';
@@ -57,7 +57,7 @@ function Section({ id, title, how, sub, children }: { id: string; title: string;
 const Notes = ({ notes }: { notes: readonly string[] }) => <div>{notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}</div>;
 const Empty = ({ children }: { children: string }) => <p className="wl-page-insights__empty">{children}</p>;
 
-function Landings({ sub, chart, empty, notes, how, open }: NonNullable<Told['flown']>['landings'] & { open: TabProps['open'] }) {
+function Landings({ sub, chart, empty, notes, how, open }: NonNullable<NonNullable<Told['flown']>['landings']> & { open: TabProps['open'] }) {
   const [picked, pick] = useState<string | null>(null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
   return (
     <Section id="landings" title={words.landings} how={how} sub={sub}>
@@ -151,7 +151,7 @@ export default function You({ view, start, open, down, lost, actions, change }: 
             {flown.months.note && <Notes notes={[flown.months.note]} />}
           </Section>
         )}
-        {flown && <Landings {...flown.landings} open={open} />}
+        {flown?.landings && <Landings {...flown.landings} open={open} />}
         {flown && <Milestones {...flown.milestones} />}
         {flown && <Muted notes={flown.muted} lost={lost} actions={actions} change={change} />}
         {flown && <div><Measured {...story.how} link={year.how} /></div>}

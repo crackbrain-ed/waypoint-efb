@@ -26,6 +26,6 @@ export default function Scene({ view = 'full' }: { view?: string }) {
 /** Six rows, a tape for each that has a value, and the sheet whole in the window. */
 export function check(view = 'full'): string[] {
   const { form: { rows }, sheet } = drawn[view], wrong = [...checkBook(), ...apart(), ...(sheet ? inWindow('.wl-popover, .wl-bottom-sheet') : [])], tapes = document.querySelectorAll('.wl-form-tape__tape').length;
-  if (rows.length !== 6 || tapes !== rows.filter((r) => r.last !== null).length) wrong.push(`${rows.length} rows with ${tapes} tapes`);
+  if (rows.length !== 5 || tapes !== rows.filter((r) => r.last !== null).length) wrong.push(`${rows.length} rows with ${tapes} tapes`);
   return wrong;
 }
