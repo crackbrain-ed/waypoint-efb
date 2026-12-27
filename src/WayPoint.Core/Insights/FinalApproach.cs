@@ -49,6 +49,11 @@ public sealed class FinalApproach
         return new() { Points = points };
     }
 
+    /// <summary>The indicated speed at the wheel contact, to a tenth of a knot.</summary>
+    public double? ContactSpeedKt => Points.Count == 0 ? null : One(Points[^1].Row.Sample.IndicatedSpeedKt);
+
+    private static double? One(double? value) => value is { } v ? Math.Round(v, 1) : null;
+
     /// <returns>The index of the last point at which the gate was crossed going down, or null.</returns>
     public int? Crossing(double feet)
     {
@@ -66,7 +71,7 @@ public sealed class FinalApproach
     {
         static ApproachRecord None(string reason) => new(Method, reason, null, null, null, []);
         if (touchdown is not { } contact) return None(noTouchdown);
-        if (From(rows, contact) is not { Points: { Count: > 1 } points }) return None(Reasons.NotRecorded);
+        if (From(rows, contact) is not { Points: { Count: > 1 } points } final) return None(Reasons.NotRecorded);
 
         var flaps = FlightMetrics.Undriven(rows, s => s.FlapsIndex);
         var gear = FlightMetrics.Undriven(rows, s => s.GearDown);
@@ -81,8 +86,6 @@ public sealed class FinalApproach
                 : new(distance, Math.Round(point.HeightFt), One(s.IndicatedSpeedKt), One(-s.VerticalSpeedFpm),
                     flaps is null ? s.FlapsIndex : null, gear is null ? s.GearDown : null));
         }
-        return new(Method, null, One(points[^1].Row.Sample.IndicatedSpeedKt), flaps, gear, kept);
-
-        static double? One(double? value) => value is { } v ? Math.Round(v, 1) : null;
+        return new(Method, null, final.ContactSpeedKt, flaps, gear, kept);
     }
 }

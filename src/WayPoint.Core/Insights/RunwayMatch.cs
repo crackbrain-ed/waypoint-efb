@@ -139,6 +139,8 @@ public static partial class RunwayMatch
         var lengthOff = Math.Abs(shorter ?? 0) > LengthOffFt;
         if (lengthOff && agrees != true) return (On(null, Reasons.RunwayUnsure), null);
         var doubtful = lengthOff || (shorter > ThresholdFt && FromThresholds(end, ends, shorter.Value));
+        // 0 kt between two samples that moved: no time can be worked out from it.
+        if (speed <= 0) return (On(null, Reasons.PlaceUnsure), null);
         var duration = step / speed;
         var wide = Math.Max(duration, timeline.Seconds(rows[before].At, rows[at].At)) > PointSeconds;
         if ((wide ? (0, duration) : Contact(before > 0 ? rows[before - 1] : null, rows[before], ground, touchdown.RateFpm, duration, timeline)) is not var (from, to))

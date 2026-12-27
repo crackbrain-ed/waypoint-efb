@@ -61,6 +61,17 @@ internal sealed class Timeline
 
     public double Seconds(DateTimeOffset from, DateTimeOffset to) => Math.Max(0, At(to) - At(from));
 
+    /// <summary>A silence that no pause explains, between a row at or after <paramref name="from"/> and one at or before <paramref name="to"/>.</summary>
+    public bool Silent(DateTimeOffset from, DateTimeOffset to)
+    {
+        for (var i = 1; i < _rows.Count && _rows[i].At <= to; i++)
+            if (_rows[i - 1].At >= from && Silence(i)) return true;
+        return false;
+    }
+
+    /// <summary>The row comes after a silence.</summary>
+    private bool Silence(int i) => Outside(_rows[i - 1].At, _rows[i].At) > GapSeconds && !(_rows[i].Paused && _rows[i - 1].Paused);
+
     /// <returns>The reason nothing of this stretch can be told (gap, simRate or slew), or null.</returns>
     public string? Fault(DateTimeOffset from, DateTimeOffset to)
     {
@@ -68,8 +79,7 @@ internal sealed class Timeline
         {
             var row = _rows[i];
             // A silence that ends on the first row counts: that row is only the first one seen of what starts there.
-            if (i > 0 && row.At >= from && _rows[i - 1].At < to && Outside(_rows[i - 1].At, row.At) > GapSeconds
-                && !(row.Paused && _rows[i - 1].Paused)) return Reasons.Gap;
+            if (i > 0 && row.At >= from && _rows[i - 1].At < to && Silence(i)) return Reasons.Gap;
             if (row.At < from || row.At > to) continue;
             if (row.Sample.SimRate > 1) return Reasons.SimRate;
             if (row.Sample.Slew == true) return Reasons.Slew;

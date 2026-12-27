@@ -117,6 +117,16 @@ internal sealed class Script
         return this;
     }
 
+    /// <summary>The samples of these seconds were recorded while the sim was paused.</summary>
+    public Script PausedBetween(int from, int to)
+    {
+        for (var i = 0; i < _rows.Count; i++)
+            if (_rows[i].At >= At(from) && _rows[i].At < At(to)) _rows[i] = _rows[i] with { Paused = true };
+        _events.Add(new(_events.Count, At(from), EventKind.PauseOn, null, 0));
+        _events.Add(new(_events.Count, At(to), EventKind.PauseOff, null, 0));
+        return this;
+    }
+
     public Script Silence(int seconds) { T += seconds; return this; }
 
     /// <summary>The wheels touch: the sim's touchdown values change from what they held.</summary>
