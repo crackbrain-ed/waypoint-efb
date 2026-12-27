@@ -3,7 +3,7 @@ import { useContext, useLayoutEffect, useRef } from 'react';
 import { BookContext, type Book, type Kept, type Sub, type Tab } from '../../book.ts';
 import { keyOf } from '../../bookAddress.ts';
 import { readingWords } from '../../reading.ts';
-import { newestOf, tabNames, words } from '../../stage/logbook.ts';
+import { isRecording, newestOf, tabNames, waitingSay, words } from '../../stage/logbook.ts';
 import { placeLine } from '../../stage/placeLine.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
@@ -35,7 +35,9 @@ function leftAt(page: HTMLElement): Kept['left'] {
 }
 
 function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & { book: Book }) {
-  const { view, failed, again, change } = useView(book, newestOf(told));
+  const { view: read, failed, again, change } = useView(book, newestOf(told)), waiting = read && !read.unread ? waitingSay(read, isRecording(told)) : null;
+  // A book that is read in part is not shown yet.
+  const view = read?.unread ? null : read;
   const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
   const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null);
@@ -84,6 +86,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
         <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
           {unread}
           {/* Until the flights are read every part says the same. */}
+          {waiting && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={waiting.rests ? 'plain' : 'working'} icon="logbook" work={!lost}>{waiting.says}</Sentence><p className="wl-page-logbook__quiet">{waiting.left}</p></div>}
           {view ? Part ? <Part {...props} key={id} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
         </div>
       </AppShell>

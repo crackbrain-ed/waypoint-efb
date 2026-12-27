@@ -26,7 +26,7 @@ public sealed record ChapterView(
     StableShare Stable, Figure PushbackMinutes);
 
 /// <summary>The middle of a year's landings on one type. It is told and has no word: softer is not better.</summary>
-/// <param name="G">Over the landings with a G. No value: too few of them to say.</param>
+/// <param name="G">Over the landings with a G. No value: too few of them to say, or a flight on the type is still being worked out.</param>
 /// <param name="Rate">In ft/min, over those of the same landings that have a rate.</param>
 public sealed record TypeTouchdown(string Type, Figure G, Figure Rate);
 
@@ -37,7 +37,8 @@ public sealed record YearView(ChapterView Year, IReadOnlyList<Figure> AirMinutes
 
 /// <param name="Months">The newest first, as the years. One without a recorded flight is not in it.</param>
 /// <param name="Unreadable">Flights that are in none of this, for their rows can't be read: nobody knows of which month they are.</param>
-public sealed record ChaptersView(IReadOnlyList<ChapterView> Months, IReadOnlyList<YearView> Years, int Unreadable);
+/// <param name="Unread">Flights still to be read. Until it is 0 there is no month and no year.</param>
+public sealed record ChaptersView(IReadOnlyList<ChapterView> Months, IReadOnlyList<YearView> Years, int Unreadable, int Unread = 0);
 
 /// <summary>What happened in a month and in a year. A flight belongs to the day it began on, also when it lands on the next.</summary>
 public static class Chapters
@@ -46,6 +47,7 @@ public static class Chapters
     /// <param name="counted">The sessions brought in, without those that are recorded flights.</param>
     public static ChaptersView Of(IReadOnlyList<BookRow> rows, int unreadable, IReadOnlyList<CountedSession>? counted = null)
     {
+        if (rows.FirstOrDefault(r => r.Unread > 0) is { } part) return new([], [], unreadable, part.Unread);
         var sessions = counted ?? [];
         var firsts = Milestones.FirstLandings(rows, unreadable, sessions).ToDictionary(f => f.Id);
 
@@ -90,10 +92,11 @@ public static class Chapters
         .Select(g =>
         {
             var landings = g.Where(r => r.Touchdown.G is not null).ToList();
-            static Figure Middle(IEnumerable<double?> values, int of, int digits)
+            var whole = BookRow.Whole(g, MetricKeys.Touchdown);
+            Figure Middle(IEnumerable<double?> values, int of, int digits)
             {
                 var told = values.OfType<double>().ToList();
-                var middle = told.Count < InsightsRules.MiddleLandings ? null : LogbookQueries.Median(told);
+                var middle = !whole || told.Count < InsightsRules.MiddleLandings ? null : LogbookQueries.Median(told);
                 return new(middle is { } m ? Math.Round(m, digits, MidpointRounding.AwayFromZero) : null, told.Count, of);
             }
             return new TypeTouchdown(g.Key, Middle(landings.Select(r => r.Touchdown.G), g.Count(), 2), Middle(landings.Select(r => r.Rate), landings.Count, 0));

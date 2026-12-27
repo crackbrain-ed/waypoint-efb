@@ -4209,7 +4209,8 @@
         ],
         "met": 4,
         "unjudged": 0,
-        "try": null
+        "try": null,
+        "waits": false
       }
     ],
     "choices": [
@@ -4237,7 +4238,8 @@
         "to": 250
       }
     ],
-    "muted": []
+    "muted": [],
+    "waiting": 0
   },
   "imported": {
     "method": "imported 1",
@@ -4274,5 +4276,8 @@
         "onlineMinutes": 60
       }
     ]
-  }
+  },
+  "waiting": 0,
+  "withoutValues": 0,
+  "unread": 0
 }

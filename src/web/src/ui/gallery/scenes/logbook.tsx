@@ -11,7 +11,7 @@ import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, 
 
 /** The Logbook on its flights, from data that was worked out once. pages/logbook/logbookScene.test.ts holds the data to the page. */
 interface Drawn {
-  waiting?: string;
+  waiting?: string; working?: { rests: boolean; says: string; left: string };
   unread?: { says: string; why: string; again: string };
   landings?: { line: Omit<TrendLineProps, 'points' | 'value' | 'label' | 'press' | 'onPick'>; label: string; points: TrendLineProps['points']; first: string; lead: { label: string; figure: string | null; unit?: string; say: string | null } };
   first?: string;
@@ -30,7 +30,7 @@ export const views = Object.keys(drawn);
 export const kept = Object.fromEntries(views.filter((v) => v !== 'flights').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
 export default function Scene({ view = 'flights' }: { view?: string }) {
-  const { waiting, unread, landings, first, start, flights, imported, offer, previewed, broughtIn, dialog } = drawn[view];
+  const { waiting, working, unread, landings, first, start, flights, imported, offer, previewed, broughtIn, dialog } = drawn[view];
   useLayoutEffect(() => {
     if (!foot.includes(view)) return;
     // The pictures are taken in one page of many sizes, and the chart takes its height a moment later.
@@ -50,6 +50,7 @@ export default function Scene({ view = 'flights' }: { view?: string }) {
           <div className="wl-page-logbook__wide-row" aria-hidden="true">{[0, 1, 2, 3].map((row) => <div className="wl-page-logbook__wait" key={row}>{[0, 1, 2, 3].map((bar) => <span className="wl-page-logbook__bar" key={bar} />)}</div>)}</div>
         </div>
       )}
+      {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={working.rests ? 'plain' : 'working'} icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
       {first && <div className="wl-page-logbook__group"><Sentence>{first}</Sentence>{begin}</div>}
       {landings && (
         <section className="wl-page-logbook__group">

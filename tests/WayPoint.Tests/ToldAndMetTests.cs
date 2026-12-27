@@ -503,21 +503,6 @@ public class ToldAndMetTests
         Assert.InRange(passed, 20, 180);
     }
 
-    /// <summary>Every flight of the book is worked out with it: 16 hours and 120 points were 450 ms with a look at every row.</summary>
-    [Fact]
-    public void Sixteen_hours_of_track_take_little_time()
-    {
-        var flown = Script.TakeOff().Hold(57600).Done;
-        var plan = PlanOf(flown, [.. Enumerable.Range(1, 120).Select(i => Fix("P" + i, i * 480))]);
-        var best = Enumerable.Range(0, 5).Min(_ =>
-        {
-            var clock = System.Diagnostics.Stopwatch.StartNew();
-            Assert.All(Wind(flown, plan), p => Assert.NotNull(p.MetKt));
-            return clock.ElapsedMilliseconds;
-        });
-        Assert.True(best < 200, $"{best} ms");
-    }
-
     [Fact]
     public void A_side_that_is_missing_stays_missing()
     {

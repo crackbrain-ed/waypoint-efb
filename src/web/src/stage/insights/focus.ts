@@ -14,6 +14,10 @@ export const words = {
   reading: 'Reading the goals.', none: 'Nothing matches.', lost: "wayPoint isn't answering. Nothing was changed.",
   other: 'wayPoint is still at another change. Nothing was changed.',
 };
+/** In the place of a figure that rests on flights which have no values yet. */
+export const COUNTED_ONCE = 'Counted once your flights are worked out';
+/** The same where there is only room for a word: it was not looked at yet, which is not "Not recorded". */
+export const NOT_WORKED_OUT = 'Not worked out yet';
 /** The second goal's id when there is none. */
 export const NO_SECOND = 'none';
 
@@ -26,12 +30,13 @@ function placeSay({ values: { point, before } }: PlaceNote): string {
 /** One or two goals, or why there is none. */
 export function goalsSay(coaching: Coaching): GoalSay[] {
   if (!coaching.open) return [{ id: 'closed', name: 'No goal yet', count: 'Goals after 10 flights on one type, or 20 in all', notes: ['wayPoint needs to know your own range before it suggests one. Nothing to set up.'] }];
+  if (!coaching.goals.length && coaching.waiting) return [{ id: 'waits', name: 'No goal picked yet', notes: ['wayPoint picks one once your older flights are worked out. You can already choose one with Change.'] }];
   if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['In the flights wayPoint looked at, it found no goal missed 3 times. You can still choose one with Change.'] }];
   return coaching.goals.map((goal) => {
-    const { last, met, unjudged, type } = goal, on = type ? ` on the ${type}` : '';
+    const { last, met, unjudged, type, waits } = goal, on = type ? ` on the ${type}` : '';
     return {
       id: goal.id, name: goalName(goal),
-      count: !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}${on}` : `Not yet in your last ${last.length}${on}`,
+      count: waits ? COUNTED_ONCE : !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}${on}` : `Not yet in your last ${last.length}${on}`,
       notes: [...(unjudged > 0 ? [`${plural(unjudged, 'flight')} can't be judged and ${unjudged === 1 ? 'is' : 'are'} not counted.`] : []), ...(goal.try ? [goal.try.kind === 'place' ? placeSay(goal.try) : noteText(goal.try).line] : [])],
     };
   });

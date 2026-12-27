@@ -66,6 +66,7 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
         return read;
     }
     public IReadOnlyList<TrackRow> LoadTrack(string id) => Inner.LoadTrack(id);
+    public IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => Inner.LoadTrack(id, after, count);
     public StoredFlight? Load(string id) => Inner.Load(id);
     public IReadOnlyList<RecentFlight> LoadRecent(int count) => Inner.LoadRecent(count);
     public IReadOnlyList<StoredFlight> LoadNewest(string source, int count, bool completedOnly = false) => Inner.LoadNewest(source, count, completedOnly);

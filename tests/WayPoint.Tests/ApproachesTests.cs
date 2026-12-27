@@ -82,7 +82,7 @@ public sealed class ApproachesTests : IDisposable
             Assert.Equal(CommandResult.Ok, result);
             if (!more) break;
         }
-        session.FillBook(100);
+        session.WorkOutBook();
         var (told, view) = session.Approaches(TimeZoneInfo.Utc);
         Assert.Equal(CommandResult.Ok, told);
         return view!;
@@ -123,7 +123,7 @@ public sealed class ApproachesTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         for (var i = 0; i < 3; i++) DebriefSessionTests.Store(store, $"f{i}", i);
-        Session(store).FillBook(100);
+        Session(store).WorkOutBook();
         Assert.Equal(CommandResult.StoreUnavailable, Session(new Failing(store, "f0", 5)).FillApproaches(2).Result);
         var view = Read(Session(new Failing(store, "f0", 11)));
         Assert.Equal((2, 1), (view.Approaches.Count, view.LeftOut));
@@ -136,7 +136,7 @@ public sealed class ApproachesTests : IDisposable
         for (var i = 0; i < 3; i++) DebriefSessionTests.Store(store, $"f{i}", i);
         var samples = store.LoadTrack("f1").Count;
         // The metrics are there already, so only the approach needs the samples.
-        Session(store).FillBook(100);
+        Session(store).WorkOutBook();
         var view = Read(Session(new OneUnreadable(store, "f1")));
         Assert.Equal(["f0", "f2"], view.Approaches.Select(a => a.Id));
         Assert.Equal(1, view.LeftOut);

@@ -6,6 +6,24 @@ namespace WayPoint.Core.Insights;
 /// </summary>
 public static class MetricKeys
 {
+    /// <summary>
+    /// Stands beside the rows a flight had before, with the method that could not work it out. Until the next method it is not tried
+    /// again, and until then none of its values is told.
+    /// </summary>
+    public const string Failed = "failed";
+    /// <summary>What a landing's word goes by.</summary>
+    public static readonly string[] Touchdown = ["landing.rate", "landing.g"];
+    /// <summary>The start of the descent against the plan.</summary>
+    public static readonly string[] Descent = ["flight.topOfDescent", "flight.topOfDescentPlan"];
+    /// <summary>What a gate is judged by.</summary>
+    public static readonly string[] Stable = Gate(1000), Stable500 = Gate(500);
+    /// <summary>What a landing is scored by, but for its place on the runway.</summary>
+    public static readonly string[] Score = [.. Touchdown, "landing.pitch", "landing.bank", .. Stable, .. Stable500];
+    public static readonly string[] Place = [LandingPoint, LandingCentreline, LandingExact];
+
+    internal static string[] Gate(int feet) => new[] { "speed", "speedChange", "speedSpread", "sink", "sinkSpread", "flapsOff", "gear", "glideSlope", "localiser" }
+        .Select(n => $"gate{feet}.{n}").ToArray();
+
     /// <summary>The runway end landed on, as <see cref="RunwayMatch.Code"/> has it.</summary>
     public const string LandingRunway = "landing.runway";
     /// <summary>Feet past the threshold.</summary>

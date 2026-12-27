@@ -43,7 +43,11 @@ public sealed record RouteTimes(double From, double To, int Counted, int Of, str
 /// <param name="Goals">As the page has them.</param>
 public sealed record BeforeView(
     string? From, string To, string? Type, BeenThere Been, LastLanding? Last, RunwaysThere? Runways, Figure? TaxiIn, double? TaxiInPlan,
-    StableShare? Stable, RouteTimes? AirTime, int Waiting, IReadOnlyList<GoalView> Goals);
+    StableShare? Stable, RouteTimes? AirTime, int Waiting, IReadOnlyList<GoalView> Goals)
+{
+    /// <summary>They lack the runway alone: the other lines are told.</summary>
+    public bool OnlyRunways { get; init; }
+}
 
 /// <summary>One line as it is said. The page puts the name of the line and the day before it.</summary>
 public sealed record GoLine(string Id, DateOnly? On, string Words);
@@ -85,17 +89,20 @@ public static class BeforeYouGo
         var route = next is { From: { } from, Type: { } type }
             ? here.Where(i => starts[i] is { } start && places.Same(start, from) && (rows[i].Flight.Destination is null || Named(rows[i].Flight.Destination)) && string.Equals(rows[i].Aircraft, type, StringComparison.OrdinalIgnoreCase))
                 .Select(i => rows[i]).ToList() : [];
-        var waiting = own.ToCome + Enumerable.Range(0, rows.Count).Count(i => (LandedHere(i) || mayHaveLanded[i]) && Marks.IsWaiting(rows[i]));
-        var ready = waiting == 0;
+        // Each line waits for what it is made of alone.
+        var counts = Enumerable.Range(0, rows.Count).Where(i => LandedHere(i) || mayHaveLanded[i]).Select(i => rows[i].Flight).ToList();
+        int WaitFor(params string[] keys) => own.ToCome + counts.Count(f => f.WaitsFor(keys));
+        string[] others = ["flight.airTime", .. MetricKeys.Stable];
+        var (ready, waiting) = (WaitFor(others) == 0, WaitFor([.. others, MetricKeys.LandingRunway]));
         var stable = LogbookQueries.StableOf(landings.Select(r => r.Stable1000).ToList());
         var taxi = LogbookQueries.MedianOf(landings.Select(TaxiIn).ToList());
         return new(next.From, next.To, next.Type, been, last,
-            ready ? RunwaysOf(landings) : null,
+            waiting == 0 ? RunwaysOf(landings) : null,
             ready && taxi.Counted >= InsightsRules.AirportLandings ? taxi with { Value = Whole(taxi.Value!.Value) } : null,
             next.TaxiInPlan is >= 0 and var plan && FlightWords.Sane(plan) ? Whole(plan) : null,
             ready && stable.Judged >= InsightsRules.AirportLandings ? stable : null,
             ready ? TimesOf(route, next.Type) : null,
-            waiting, goals);
+            waiting, goals) { OnlyRunways = ready && waiting > 0 };
     }
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>
@@ -144,7 +151,8 @@ public static class BeforeYouGo
                 : air.From == air.To ? Text($"{Hours(air.From)} on each of {air.Counted} flights") : Text($"{Hours(air.From)} to {Hours(air.To)} over {air.Counted} flights"))
                 + $" on this route on the {air.Type}." + CantTell(air.Of - air.Counted)));
         if (view.Waiting > 0)
-            lines.Add(new("waiting", null, Text($"Still being worked out: {Of(view.Waiting, "flight")}. Until then nothing is said of what is usual there.")));
+            lines.Add(new("waiting", null, Text($"Still being worked out: {Of(view.Waiting, "flight")}. Until then ")
+                + (view.OnlyRunways ? "the runways there are not told." : "nothing is said of what is usual there.")));
         lines.AddRange(view.Goals.Select(g => new GoLine("goal:" + g.Id, null, g.Last.Count == 0 ? "No flight yet that can be judged."
             : Text($"Met on {g.Met} of your last {Of(g.Last.Count, "flight")} that can be judged") + (g.Type is { } type ? $", on the {type}." : "."))));
         return lines;

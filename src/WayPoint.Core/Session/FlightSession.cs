@@ -226,7 +226,7 @@ public sealed partial class FlightSession
     /// <summary>Flights finished, or the file opened: what is read from the logbook is read again.</summary>
     private void LogbookChanged(params string[] finished)
     {
-        (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue) = (true, true, true, true);
+        (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue, _bookListed) = (true, true, true, true, false);
         _airportIds.AddRange(finished);
     }
 
@@ -516,6 +516,7 @@ public sealed partial class FlightSession
         if (!without && OpenReport() is not null) return CommandResult.ReportOpen;
         LeaveReport();
         _doneId = id;
+        _bookListed = false;
         KeepReport();
         ForgetTold();
         _generation++;

@@ -988,6 +988,8 @@ public sealed class StageBriefTests
                 .Read("older.json").Read("matching.json").Any2Gsx(0).Play(30).Any2Gsx(900000002).Play(2860, from: 31).History(5)
             : name == "first" ? new Drive().Using(Flown.Fixture(Approach)).Start().Play(2860)
             : new Drive(held: Held("bare", FlightStatus.Completed, 7, null, FlightStage.OnStand));
+        // The flights before it are worked out, as the background has done by then.
+        drive.Session.WorkOutBook();
         var (result, debrief) = drive.Session.Debrief(name == "cant-tell" ? "bare" : drive.Snapshot.Flight!.Id, Support.At(3000));
         Assert.Equal(CommandResult.Ok, result);
         var node = JsonSerializer.SerializeToNode(debrief, Snapshot.Json)!;
@@ -1028,6 +1030,7 @@ public sealed class StageBriefTests
             session.BringIn("VATSIM", read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
         }
 
+        session.WorkOutBook();
         var (result, view) = session.Insights(new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc);
 
         Assert.Equal(CommandResult.Ok, result);

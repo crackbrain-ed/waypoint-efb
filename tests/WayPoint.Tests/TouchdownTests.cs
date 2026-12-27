@@ -195,7 +195,7 @@ public sealed class TouchdownTests : IDisposable
         DebriefSessionTests.Store(store, "titled", 1, title: "Example Twinjet", change: Peak(1.9));
         DebriefSessionTests.Store(store, "coded", 0, title: "Example Twinjet", type: "B738", change: Peak(1.9));
         var session = Session(store);
-        while (session.FillBook(10).More) { }
+        session.WorkOutBook();
         var row = session.Insights(At(3000), TimeZoneInfo.Utc).View!.Logbook.Single(r => r.Id == "titled");
         Assert.Equal(("B738", "firm"), (row.Aircraft, row.Word));
         Assert.Equal("firm", Debriefed(session, "titled").Word);

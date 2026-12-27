@@ -20,6 +20,7 @@ public sealed class LogbookBookTests : IDisposable
 
     private static InsightsView View(FlightSession session)
     {
+        session.WorkOutBook();
         var (result, view) = session.Insights(At(3000), TimeZoneInfo.Utc);
         Assert.Equal(CommandResult.Ok, result);
         return view!;
@@ -116,7 +117,7 @@ public sealed class LogbookBookTests : IDisposable
         for (var i = 0; i < peaks.Length; i++)
             DebriefSessionTests.Store(store, "f" + i, 9 - i, type: "XTWN", change: s => s with { PeakG = peaks[i] });
         // As the version before left it: the metrics stored, and a goal of the landing rate.
-        while (Session(store).FillBook(10).More) { }
+        Session(store).WorkOutBook();
         store.SaveCoaching("goal", [new("goal", "rate", At(5), null, 100, 250)]);
         string Held() => System.Text.Json.JsonSerializer.Serialize(new { Metrics = peaks.Select((_, i) => store.LoadMetrics("f" + i)), Coaching = store.LoadCoaching() });
         var before = Held();
@@ -170,6 +171,7 @@ public sealed class LogbookBookTests : IDisposable
         // Not stable at 1,000 ft, so the note is about the landing.
         for (var day = 5; day >= 0; day--)
             DebriefSessionTests.Store(store, "f" + day, day, type: "XTWN", change: s => s with { PeakG = day == 0 ? null : day == 3 ? third : 1.3 });
+        Session(store).WorkOutBook();
         var note = Session(store).Debrief("f0", At(3000)).Debrief!.Notes.Single(n => n.Kind == "good");
         Assert.Equal(("inBand", count), (note.Topic, note.Count));
     }

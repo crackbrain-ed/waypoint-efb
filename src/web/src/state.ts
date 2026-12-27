@@ -1240,14 +1240,18 @@ export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback' | 
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 /** The place of the last touchdown, beside a goal of the touchdown: feet past the threshold. */
 export interface PlaceNote { kind: 'place'; topic: 'touchdownPlace'; values: { point: number; before: number }; history: null; count: null; ofLast: null }
-export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null }
+export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null; /** A flight of the last five is still to come: none is counted. */ waits: boolean }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
 export interface Coaching {
   version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];
   muted: { topic: MuteTopic; until: string | null }[];
+  /** Flights still to be read or worked out that wayPoint's own pick has to look at. Until it is 0 it picks no goal. */
+  waiting: number;
 }
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
+  /** Flights that are still being worked out. `withoutValues`: of these, the ones no middle, no run and no best can rest on yet; the others lack only what is new, such as the runway. `unread`: the ones still to be read. */
+  waiting: number; withoutValues: number; unread: number;
   band: Band;
   /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: soft or good landings in a row, null below 3 flights. */
   home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null; /** The same of the scores and their median. */ scoresMixed: boolean };
@@ -1257,7 +1261,7 @@ export interface Insights {
     stable: StableShare; airports: number; trend: TrendView; squares: LandingSquare[];
     calendar: { from: string; to: string; days: { date: string; flights: number; imported: number }[] };
     hours: { firstHour: number; lastHour: number; cells: { weekday: number; hour: number; flights: number; imported: number }[]; noStart: number };
-    milestones: InsightMilestone[]; next: { hours: number; toGo: number; streak: { landings: number; toGo: number } } | null;
+    milestones: InsightMilestone[]; next: { hours: number; toGo: number; /** Null while flights wait. */ streak: { landings: number; toGo: number } | null } | null;
     byAircraft: { months: string[]; series: { name: string | null; other: boolean; minutes: number[] }[] };
   };
   types: TypeCard[];

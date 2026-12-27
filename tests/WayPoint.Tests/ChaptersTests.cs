@@ -245,7 +245,10 @@ public sealed class ChaptersTests
         var view = Chapters.Of(rows, 0);
         Assert.Equal((6, 6), (view.Months.Single().Waiting, view.Years.Single().Year.Waiting));
         Assert.Equal((4, 10), (view.Months.Single().Across.Counted, view.Months.Single().Across.Of));
-        Assert.Equal(6, Marks.Of(rows, 0)!.Waiting);
+        var marks = Marks.Of(rows, 0)!;
+        Assert.Equal(6, marks.Waiting);
+        // No flight has the most while one is still to come.
+        Assert.All([view.Months.Single().Across, marks.Longest, marks.Across, marks.Ahead], m => Assert.True(m is { Flight: null, Waits: true }));
         // A plan that can't be read yet is the same.
         var row = Day(0);
         Assert.Equal(1, Chapters.Of([row with { Flight = row.Flight with { PlanUnread = true } }], 0).Months.Single().Waiting);

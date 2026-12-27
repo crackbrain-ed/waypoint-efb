@@ -59,7 +59,7 @@ public sealed class KeptPlansTests : IDisposable
 
     private static string Book(FlightSession session)
     {
-        while (session.FillBook(5).More) { }
+        session.WorkOutBook();
         return Json(session.Insights(At(3000), TimeZoneInfo.Utc).View);
     }
 

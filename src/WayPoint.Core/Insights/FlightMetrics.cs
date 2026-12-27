@@ -14,7 +14,7 @@ namespace WayPoint.Core.Insights;
 public static class FlightMetrics
 {
     /// <summary>Stored with each value. A change to how one is worked out needs a new name, so old ones are redone.</summary>
-    public const string Method = "metrics 1";
+    public const string Method = "metrics 2";
 
     public const string GoArounds = "approach.goArounds";
     public static IReadOnlyList<int> Gates { get; } = [1000, 500];

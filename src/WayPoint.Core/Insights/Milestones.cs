@@ -31,19 +31,20 @@ public static class Milestones
                 if (best is null || number >= best.Value.Number) best = (number, i);
             }
         }
-        if (best is { } top && scored > InsightsRules.BestNeedsEarlier)
+        // The best and a run are said of the whole book or not at all.
+        if (!rows.Any(r => r.ScoreWaits) && best is { } top && scored > InsightsRules.BestNeedsEarlier)
             found.Add((top.Flight, 4, new("bestScore", rows[top.Flight].Date, Code: rows[top.Flight].To, Value: top.Number)));
 
-        void Streak(string kind, Func<BookRow, bool?> met)
+        void Streak(string kind, Func<BookRow, bool?> met, string[] keys)
         {
-            if (InARow(rows, met).Now is not (>= InsightsRules.StreakFrom and var count)) return;
+            if (!BookRow.Whole(rows, keys) || InARow(rows, met).Now is not (>= InsightsRules.StreakFrom and var count)) return;
             // Its day is that of the newest flight it counts, not of one passed over since.
             var newest = rows.Count - 1;
             while (met(rows[newest]) is null) newest--;
             found.Add((newest, 5, new(kind, rows[newest].Date, Count: count)));
         }
-        Streak("bandStreak", SoftOrGood);
-        Streak("stableStreak", r => r.Stable1000 == true);
+        Streak("bandStreak", SoftOrGood, MetricKeys.Touchdown);
+        Streak("stableStreak", r => r.Stable1000 == true, MetricKeys.Stable);
 
         return found.OrderByDescending(f => f.Flight).ThenByDescending(f => f.Rank).Select(f => f.Milestone).ToList();
     }
@@ -80,6 +81,7 @@ public static class Milestones
         if (rows.Count == 0) return null;
         var hours = rows.Sum(r => r.BlockMinutes ?? 0) / 60;
         var mark = ((int)(hours / 50) + 1) * 50;
+        if (!BookRow.Whole(rows, MetricKeys.Touchdown)) return new(mark, (int)Math.Ceiling(mark - hours), null);
         var streak = TouchdownRun(rows).Now;
         var ten = (streak / 10 + 1) * 10;
         return new(mark, (int)Math.Ceiling(mark - hours), new(ten, ten - streak));

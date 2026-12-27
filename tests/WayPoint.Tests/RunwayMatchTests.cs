@@ -602,7 +602,8 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
             Assert.Equal(old.Flight!.Number, now.Flight!.Number);
         }
         // The logbook says the same numbers as the debriefs.
-        while (without.FillBook(10).More || with.FillBook(10).More) { }
+        without.WorkOutBook();
+        with.WorkOutBook();
         // The goals of the runway are offered once a landing has a value for them.
         IEnumerable<string> Goals(FlightSession session) => session.Insights(At(3000), TimeZoneInfo.Utc).View!.Coaching.Choices.Where(c => c is "threshold" or "centreline");
         Assert.Empty(Goals(without));
