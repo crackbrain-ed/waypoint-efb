@@ -12,9 +12,11 @@ export const newestOf = (s: Snapshot): string | undefined => live.recent(s)?.[0]
 
 /** Said of the whole Logbook, on each of its tabs. */
 export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: 'Read again', none: 'Start a flight', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
-/** While older flights are worked out. The count stands beside the sentence, so that it is not read aloud each time it goes down. */
-export const waitingSay = ({ waiting }: Pick<Insights, 'waiting'>) =>
-  (waiting ? { says: 'Working out your older flights again.', left: `${plural(waiting, 'flight')} to go. Averages, runs and records come back when they are done.` } : null);
+/** While older flights are worked out, which rests while a flight is recorded. The count stands beside the sentence, so that it is not read aloud each time it goes down. */
+export const waitingSay = ({ waiting }: Pick<Insights, 'waiting'>, rests: boolean) =>
+  (waiting ? { rests, says: rests ? 'Your older flights are worked out again after this flight.' : 'Working out your older flights again.', left: `${plural(waiting, 'flight')} to go. Averages, runs and records come back when they are done.` } : null);
+/** A flight is recorded, or waits for its answer. */
+export const isRecording = (s: Snapshot) => live.status(s) === 'open' || live.status(s) === 'interrupted';
 /** The names of the tabs, in their order. */
 export const tabNames = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' } as const;
 

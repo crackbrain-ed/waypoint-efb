@@ -3339,7 +3339,8 @@
   },
   "waiting": {
    "working": {
-    "says": "Working out your older flights again.",
+    "rests": true,
+    "says": "Your older flights are worked out again after this flight.",
     "left": "214 flights to go. Averages, runs and records come back when they are done."
    },
    "landings": {

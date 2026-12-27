@@ -11,7 +11,7 @@ import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, 
 
 /** The Logbook on its flights, from data that was worked out once. pages/logbook/logbookScene.test.ts holds the data to the page. */
 interface Drawn {
-  waiting?: string; working?: { says: string; left: string };
+  waiting?: string; working?: { rests: boolean; says: string; left: string };
   unread?: { says: string; why: string; again: string };
   landings?: { line: Omit<TrendLineProps, 'points' | 'value' | 'label' | 'press' | 'onPick'>; label: string; points: TrendLineProps['points']; first: string; lead: { label: string; figure: string | null; unit?: string; say: string | null } };
   first?: string;
@@ -50,7 +50,7 @@ export default function Scene({ view = 'flights' }: { view?: string }) {
           <div className="wl-page-logbook__wide-row" aria-hidden="true">{[0, 1, 2, 3].map((row) => <div className="wl-page-logbook__wait" key={row}>{[0, 1, 2, 3].map((bar) => <span className="wl-page-logbook__bar" key={bar} />)}</div>)}</div>
         </div>
       )}
-      {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone="working" icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
+      {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={working.rests ? 'plain' : 'working'} icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
       {first && <div className="wl-page-logbook__group"><Sentence>{first}</Sentence>{begin}</div>}
       {landings && (
         <section className="wl-page-logbook__group">

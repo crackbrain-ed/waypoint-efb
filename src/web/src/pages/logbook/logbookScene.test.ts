@@ -24,12 +24,12 @@ function frameOf(told: Snapshot) {
   const { callsign, from, to, meta, clock } = headOf(told);
   return { title: log.words.title, about: placeLine(told, 'logbook'), places, header: { callsign, from, to, meta, clock, old: false }, tabs: Object.entries(log.tabNames).map(([id, text]) => ({ id, text })), tabsLabel: log.words.tabs };
 }
-function drawnOf({ insights: view, history, asks }: LogbookView) {
+function drawnOf({ told: now, insights: view, history, asks }: LogbookView) {
   if (view === 'reading') return { waiting: readingWords('logbook') };
   if ('refused' in view) return { unread: { says: log.words.unread, why: view.refused, again: log.words.again } };
   const landings = log.landingsOf(view), { label, ...line } = log.line, none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
   return {
-    working: log.waitingSay(view) ?? undefined,
+    working: log.waitingSay(view, log.isRecording(now)) ?? undefined,
     landings: landings && { line, label: label(0).replace('0', '#'), ...landings, lead: log.chosenOf(view, landings.first) }, first: none && !imported ? log.words.first : undefined, start,
     flights: none ? undefined : { name: log.list.name, count: log.countSay(view), left: log.leftOut(view), rows: log.flightRows(view, nameOf), how: log.howFlights(view) },
     imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf) } : undefined,
