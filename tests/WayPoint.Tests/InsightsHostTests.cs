@@ -308,6 +308,9 @@ public sealed class InsightsHostTests : IDisposable
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-choice"), await Ask(host, "/api/insights/answer/" + query) is var a ? (query, a.Status, a.Code) : default);
         foreach (var query in new[] { "answer/landing?type=XNOT", "answer/landing?type=", "answer/plan?type=" + longId, "answers?type=XNOT", "answers?type=" })
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Ask(host, "/api/insights/" + query) is var a ? (query, a.Status, a.Code) : default);
+        foreach (var (query, code) in new[] { ("landing/seen?type=XNOT", "unknown-type"), ("landing/seen?type=", "unknown-type"), ("plan/seen?type=" + longId, "unknown-type"), ("landing/seen?type=XTWN&type=XNOT", "unknown-type"),
+            ("told/seen?type=XTWN", "unknown-choice") })
+            Assert.Equal((query, HttpStatusCode.BadRequest, code), await Ask(host, "/api/insights/answer/" + query, HttpMethod.Post) is var a ? (query, a.Status, a.Code) : default);
         Assert.Equal(HttpStatusCode.NotFound, (await Ask(host, "/api/insights/answer/flaps?range=20")).Status);
         // A set: the whole of it is written once more for the address. A type of none of the flights is refused as well as a part that is not known.
         foreach (var set in new[] { null, "", "type=XNOT", "reg=XNOT", "flaps=1", "last=20;last=20", "last=20;wind=9", "from=XEXA' OR 1=1", "type=" + longId, "last=20&wind=2" })
@@ -360,12 +363,16 @@ public sealed class InsightsHostTests : IDisposable
         var rows = (await View(host)).GetProperty("answers").GetProperty("answers").EnumerateArray().ToList();
         var answered = rows.Where(r => r.GetProperty("state").GetString() == "answered").Select(r => r.GetProperty("id").GetString()!).ToList();
         Assert.Contains("landing", answered);
+        var own = rows.Single(r => r.GetProperty("id").GetString() == "landing").GetProperty("type").GetString()!;
         for (var i = 0; i < 1000; i++)
         {
-            var id = rows[i % rows.Count].GetProperty("id").GetString()!;
-            // What a page sends along is not read: the type is the answer's own.
-            using var response = await host.Http.PostAsync($"/api/insights/answer/{id}/seen?type=X{i}", new StringContent("{ nonsense " + i, Encoding.UTF8, "application/json"));
-            Assert.Equal(answered.Contains(id) ? HttpStatusCode.OK : HttpStatusCode.Conflict, response.StatusCode);
+            var row = rows[i % rows.Count];
+            var id = row.GetProperty("id").GetString()!;
+            // Without a type, with the answer's own, and with one that is not in the book. What else a page sends along is not read.
+            var typed = row.GetProperty("type").ValueKind == JsonValueKind.String;
+            var type = (i / rows.Count % 3) switch { 1 when typed => "?type=" + Uri.EscapeDataString(own), 2 => "?type=X" + i, _ => "" };
+            using var response = await host.Http.PostAsync($"/api/insights/answer/{id}/seen{type}", new StringContent("{ nonsense " + i, Encoding.UTF8, "application/json"));
+            Assert.Equal((id, type, type.EndsWith("X" + i) ? HttpStatusCode.BadRequest : answered.Contains(id) ? HttpStatusCode.OK : HttpStatusCode.Conflict), (id, type, response.StatusCode));
         }
         // And the disk is not written a thousand times.
         Assert.InRange(presses.Written, answered.Count, 100);

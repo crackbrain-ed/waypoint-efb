@@ -283,17 +283,21 @@ public sealed partial class FlightSession
     private static readonly TimeSpan SeenAgain = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Keeps when an answer was opened, for the whole book and not for one device. The type is the one the answer is of, never one a
-    /// page sent, so there is one row for each question and type of the book at most.
+    /// Keeps when an answer was opened, for the whole book and not for one device. Only a type of the book is taken, so there is one
+    /// row for each question and type of it at most.
     /// </summary>
-    public (CommandResult Result, SeenView? View) SeeAnswer(string id, DateTimeOffset now, TimeZoneInfo zone)
+    /// <param name="type">Null: the one flown last.</param>
+    public (CommandResult Result, SeenView? View) SeeAnswer(string id, DateTimeOffset now, TimeZoneInfo zone, string? type = null)
     {
         try
         {
             var store = _recorder.Store;
             var held = store.LoadCoaching();
             var (rows, _, unread) = Book(zone, ScoreDraft.Current);
-            if (Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(held)) is not { } answer) return (CommandResult.UnknownAnswer, null);
+            var choice = new AnswerChoice(type);
+            if (!Core.Insights.Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
+            if (IsUnknown(type, rows, unread)) return (CommandResult.UnknownType, null);
+            if (Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(held), choice) is not { } answer) return (CommandResult.UnknownAnswer, null);
             // Without an answer there is no page that was opened.
             if (answer.State != Answers.Answered) return (CommandResult.AnswerNotYet, null);
             var topic = Answers.SeenTopic(id, answer.Type);

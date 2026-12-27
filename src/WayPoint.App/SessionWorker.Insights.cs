@@ -61,12 +61,13 @@ public sealed partial class SessionWorker
         return await Command((s, _) => s.AnswersFor(type, Zone));
     }
 
-    public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id)
+    public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id, string? type)
     {
         if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        if (!Split.Fits(id, new(type))) return (CommandResult.UnknownChoice, null);
         await LookAtBook();
         await LookAtLandings();
-        return await Command((s, now) => s.SeeAnswer(id, now, Zone));
+        return await Command((s, now) => s.SeeAnswer(id, now, Zone, type));
     }
 
     /// <summary>One track at a time is held in memory for the pages, however many ask.</summary>

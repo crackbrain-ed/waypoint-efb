@@ -242,16 +242,26 @@ public sealed class FirstPageValuesTests : IDisposable
         Session(store).WorkOutBook();
         for (var i = 0; i < 60; i++)
             store.SaveMetrics("f" + i, store.LoadMetrics("f" + i).Select(m => m.Key == "landing.g" ? m with { Value = i < 20 ? 1.6 : 1.2, Reason = null, Confidence = Confidence.Measured } : m).ToList());
+        var type = View(Session(store)).Answers.Type!;
+        // Flown last on another type: the answer of the one before is opened by its name.
+        DebriefSessionTests.Store(store, "other", -1, title: "Example Other", type: "XQAD");
         var session = Session(store);
-        AnswerView Landing(FlightSession of) => View(of).Answers.Answers.Single(a => a.Id == "landing");
+        AnswerView Landing(FlightSession of)
+        {
+            of.WorkOutBook();
+            return of.AnswersFor(type, TimeZoneInfo.Utc).View!.Answers.Single(a => a.Id == "landing");
+        }
         Assert.True(Landing(session).Changed);
-        Assert.Equal(CommandResult.Ok, session.SeeAnswer("landing", At(3000), TimeZoneInfo.Utc).Result);
+        Assert.Equal((CommandResult.Ok, new SeenView("landing", "XQAD", At(3000))), session.SeeAnswer("landing", At(3000), TimeZoneInfo.Utc));
+        Assert.True(Landing(session).Changed);
+        Assert.Equal((CommandResult.Ok, new SeenView("landing", type, At(3000))), session.SeeAnswer("landing", At(3000), TimeZoneInfo.Utc, type));
         Assert.Equal((false, true), (Landing(session).Changed, Landing(session).ChangedOn is not null));
         // The time is in the flight file: a program started again knows it.
         Assert.False(Landing(Session(store)).Changed);
 
         // The page of an older flight, the first with the higher G, is as it was when its flight was the newest.
         var page = session.OpenFlightPage("f19", TimeZoneInfo.Utc).Page!.WorkOut();
+        store.Discard("other");
         for (var i = 0; i < 19; i++) store.Discard("f" + i);
         var then = View(Session(store));
         Assert.Equal(("f19", Usual.Touchdown, Usual.Touchdown), (then.Last!.Id, page.Usual.StoodOut, page.Flight.StoodOut));

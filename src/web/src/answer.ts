@@ -156,8 +156,8 @@ export const getFlightSet = (set: string) => request<FlightSetView>(`/api/insigh
 export const getFlightPage = (flightId: string) => request<FlightPage>(`/api/insights/flight/${encodeURIComponent(flightId)}`);
 /** Asked after the page of the flight, not with it: it is the larger answer. */
 export const getFlightMoments = (flightId: string) => request<FlightMoments>(`/api/insights/flight/${encodeURIComponent(flightId)}/moments`);
-/** The page of an answer was opened. Only for one that is `answered`: the core refuses the others and keeps nothing. */
-export const postSeen = (id: QuestionId) => post<Seen>(`/api/insights/answer/${id}/seen`);
+/** The page of an answer was opened, for this type or the one flown last. Only for one that is `answered`: the core refuses the others and keeps nothing. */
+export const postSeen = (id: QuestionId, type?: string) => post<Seen>(`/api/insights/answer/${id}/seen${type === undefined ? '' : `?type=${encodeURIComponent(type)}`}`);
 /** `version` is the goals as the page showed them: the core refuses a save over ones it has since changed. */
 export const postGoals = (goals: GoalChoice[], version: string) => post<Coaching>('/api/insights/goals', { goals, version });
 export const postMute = (topic: MuteTopic, forGood: boolean) => post<Coaching>('/api/insights/mutes', { topic, forGood });

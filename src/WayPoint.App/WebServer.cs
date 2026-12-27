@@ -783,8 +783,8 @@ public static class WebServer
         app.MapGet("/api/insights/answers", async (string? type) => Told(await worker.AnswersAsync(type), "wayPoint can't read the flight file."));
         app.MapGet("/api/insights/answer/{id}", async (string id, string? type, string? range, string? split) =>
             Told(await worker.AnswerPageAsync(id, new(type, range, split)), "wayPoint can't read the flight file."));
-        // The one that writes: when the answer was opened, and nothing the request brings along.
-        app.MapPost("/api/insights/answer/{id}/seen", async (string id) => Told(await worker.AnswerSeenAsync(id), cantSave));
+        // The one that writes: when the answer was opened, for a type of the book. Nothing else the request brings along is read.
+        app.MapPost("/api/insights/answer/{id}/seen", async (string id, string? type) => Told(await worker.AnswerSeenAsync(id, type), cantSave));
         app.MapGet("/api/insights/flight/{id}", async (string id, CancellationToken gone) =>
             Told(await worker.FlightPageAsync(id, gone), "wayPoint can't read the flight file."));
         app.MapGet("/api/insights/flight/{id}/moments", async (string id, CancellationToken gone) =>
