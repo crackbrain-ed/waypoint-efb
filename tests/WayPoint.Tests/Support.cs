@@ -26,7 +26,7 @@ internal static class Registries
     /// <summary>The ways to fly wayPoint ships.</summary>
     public static ScenarioTable Ways { get; } = WayPoint.App.Services.Ways;
 
-    /// <summary>For plugins with nothing to wait for: a busy PC uses up none of the time they are given.</summary>
+    // For plugins with nothing to wait for: a busy PC uses up none of the time they are given.
     public static TimeProvider Standing { get; } = new ManualClock();
 
     public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
