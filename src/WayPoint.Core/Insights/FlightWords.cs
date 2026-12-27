@@ -182,7 +182,7 @@ public static class FlightWords
         aroundMin is { } n && Whole(n) > 0 ? $" The go-around's {Whole(n)} min are not counted." : "";
 
     /// <summary>A stored value no flight can have is damage, and says nothing.</summary>
-    private static bool Sane(double value) => Math.Abs(value) < 100_000;
+    internal static bool Sane(double value) => Math.Abs(value) < 100_000;
 
     private static int Whole(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 }

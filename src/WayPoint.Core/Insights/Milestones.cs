@@ -7,7 +7,7 @@ public static class Milestones
     public static IReadOnlyList<Milestone> From(IReadOnlyList<BookRow> rows)
     {
         List<(int Flight, int Rank, Milestone Milestone)> found = [];
-        var landed = new HashSet<string>();
+        var firsts = FirstLandings(rows, 0, []).ToDictionary(f => f.Id);
         var types = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var minutes = 0d;
         var scored = 0;
@@ -16,7 +16,7 @@ public static class Milestones
         {
             var row = rows[i];
             if (i == 0) found.Add((i, 0, new("firstFlight", row.Date, From: row.Flight.Departure, To: row.To)));
-            if (row.To is { } code && landed.Add(code)) found.Add((i, 2, new("firstLanding", row.Date, Code: code, Value: row.Rate)));
+            if (firsts.TryGetValue(row.Flight.Id, out var first)) found.Add((i, 2, new("firstLanding", row.Date, Code: first.Code, Value: row.Rate)));
             if (row.Aircraft is { } type && types.Add(type))
                 found.Add((i, 3, new("firstType", row.Date, Type: type, Code: row.Flight.Registration)));
             if (IsFlightsMark(i + 1)) found.Add((i, 1, new("flights", row.Date, Count: i + 1)));
@@ -46,6 +46,33 @@ public static class Milestones
         Streak("stableStreak", r => r.Stable1000 == true);
 
         return found.OrderByDescending(f => f.Flight).ThenByDescending(f => f.Rank).Select(f => f.Milestone).ToList();
+    }
+
+    /// <summary>The first recorded landing at each airport, oldest first, with what may have been there before it.</summary>
+    /// <param name="counted">The sessions brought in, without those that are recorded flights.</param>
+    public static IReadOnlyList<FirstLanding> FirstLandings(IReadOnlyList<BookRow> rows, int unreadable, IReadOnlyList<CountedSession> counted)
+    {
+        // When a session first named an airport, and when one first did not say where it landed: that can have been anywhere.
+        Dictionary<string, DateTimeOffset> named = [];
+        DateTimeOffset? anywhere = null;
+        foreach (var session in counted.OrderBy(c => c.Imported.Session.Start))
+        {
+            foreach (var code in session.Codes) named.TryAdd(code, session.Imported.Session.Start);
+            if (session.To is null) anywhere ??= session.Imported.Session.Start;
+        }
+
+        List<FirstLanding> firsts = [];
+        HashSet<string> landed = [];
+        // More flights can't be read than rows say of the one after them: one can lie before the first row.
+        var unknown = unreadable > rows.Count(r => r.UnreadableAfter);
+        foreach (var row in rows)
+        {
+            if (row.To is { } code && landed.Add(code))
+                firsts.Add(new(row.Flight.Id, row.Date, code,
+                    anywhere < row.Flight.At || (named.TryGetValue(code, out var since) && since < row.Flight.At), unknown));
+            unknown |= row.To is null || row.UnreadableAfter;
+        }
+        return firsts;
     }
 
     public static NextMilestone? Next(IReadOnlyList<BookRow> rows)

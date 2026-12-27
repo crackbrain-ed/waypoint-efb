@@ -57,6 +57,10 @@ public static class InsightsRules
     public const int StreakFrom = 5;
     /// <summary>Flights in the logbook before the run is told.</summary>
     public const int RunFlights = 3;
+    /// <summary>Flights in the logbook before there are marks, and the step of its round numbers.</summary>
+    public const int MarkFlights = 5, RoundFlights = 50;
+    /// <summary>Landings on one type in a year before their middle is told.</summary>
+    public const int MiddleLandings = 5;
     public const double PushbackMinutes = 45;
     public const double DescentMinutes = 2;
     /// <summary>Within this of the planned or typed destination a flight ended there.</summary>
