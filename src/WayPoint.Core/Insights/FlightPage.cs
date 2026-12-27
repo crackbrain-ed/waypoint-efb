@@ -52,7 +52,8 @@ public static class FlightPage
         double? Shown(string measure) => Usual.Value(row, measure, BookRow.CentrelineTold);
         string? Why(string key) => row.Flight.WaitsFor(key) ? null : Answers.Why(row, key);
         var (point, side) = (Shown(Usual.Point), LogbookQueries.SideOf(row, BookRow.CentrelineTold));
-        // Each flight is judged by the ones before it: those after it change nothing.
+        // Each flight is judged by the ones before it: those after it change nothing but one thing. That a scenery lies beside wayPoint's
+        // data is seen only with several landings there, and then holds for the old ones too: their centreline is no longer told, and their score goes without it.
         var usual = Usual.Of(rows.Take(at + 1).ToList(), BookRow.CentrelineTold)[^1];
         var account = LogbookQueries.Account(row);
         return new(LogbookQueries.Row(row, usual), usual, account, row.Landing, row.Score, row.Flight.Gates,

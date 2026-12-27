@@ -24,7 +24,8 @@ const whyOf = (reason: Reason | null) => (reason ? REASON_WORDS[reason] : LATER)
 /** Where the way back leads, by its name. */
 export const backTo = ({ tab, key }: Sub): string => key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
 
-/** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. */
+/** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. Only a scenery
+ * that several landings show to lie beside wayPoint's data takes the centreline from the old ones too, here as in the debrief and the logbook. */
 export function flightHero({ flight: row, usual, account }: FlightPage, d: Debrief | null, view: Insights): LastFlight {
   const at = view.logbook.findIndex((r) => r.id === row.id), types = new Set(view.logbook.slice(Math.max(at, 0)).map((r) => r.aircraft)).size;
   return heroOf({ row, d, last: { usual, account } }, { band: view.band, types, waiting: view.waiting }, dayOf(row.date));
@@ -57,8 +58,8 @@ function weatherLine(id: string, name: string, told: ToldSide, met: ToldSide): L
   return met.value ? { ...base, text: 'not told, came' } : { ...base, text: 'none told, none came', quiet: true };
 }
 function runwayLine({ place: { runway, planned, pointReason }, wind }: FlightPage): Line {
-  const noPlan = !planned && (wind.reason === 'noPlan' || wind.reason === 'planUnread') && wind.reason;
-  return { id: 'runway', name: 'Runway in the plan', text: !planned && !runway ? unknown : `${planned ?? unknown}, ${runway ? `landed on ${runway}` : 'the one landed on not known'}`, ...(noPlan || (!runway && pointReason) ? notesOf(noPlan, !runway && pointReason) : {}) };
+  const noPlan = !planned && (wind.reason === 'noPlan' || wind.reason === 'planUnread') && wind.reason, notes = [noPlan ? whyOf(noPlan) : !planned && 'The plan names no runway.', !runway && pointReason && whyOf(pointReason)].filter(Boolean);
+  return { id: 'runway', name: 'Runway in the plan', text: !planned && !runway ? unknown : `${planned ?? unknown}, ${runway ? `landed on ${runway}` : 'the one landed on not known'}`, ...(notes.length && { note: [...new Set(notes)].join(' ') }) };
 }
 export const toldRows = (page: FlightPage): Line[] => {
   const { weather: w, place: { across, acrossReason } } = page;

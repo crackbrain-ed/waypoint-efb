@@ -112,9 +112,8 @@ public static class ToldAndMet
     private static (ToldSide Told, ToldSide Met, IReadOnlyList<RoughAir> Stretches) Rough(IReadOnlyList<TrackRow> rows, Timeline timeline, IReadOnlyList<StageRow> stages,
         BriefingRecord? briefing, PlanSummary? plan, string noPlan, DateTimeOffset? takeOff, DateTimeOffset? landed, FinalApproach? final, string noTouchdown)
     {
-        var approach = stages.FirstOrDefault(s => s.Stage == FlightStage.Approach) is { } row ? row.At ?? row.NoticedAt : (DateTimeOffset?)null;
-        var air = new Air(rows, timeline, approach);
-        var gate = final?.Crossing(ApproachFt) is { } crossing ? final.Points[crossing].Row.At : (DateTimeOffset?)null;
+        var air = new Air(rows, timeline, ApproachOf(stages));
+        var gate = GateOf(final);
         var begins = Begins(rows, timeline, takeOff);
 
         var whole = takeOff is null ? Reasons.NoTakeOff : landed is null ? noTouchdown : final is null ? Reasons.NotRecorded
@@ -124,8 +123,7 @@ public static class ToldAndMet
 
         if (briefing?.Rough is { } stretch)
         {
-            var from = begins > stretch.From ? begins.Value : stretch.From;
-            var to = (gate ?? landed) is { } end && end < stretch.To ? end : stretch.To;
+            var (from, to) = Within(stretch, begins, gate, landed);
             return (ToldSide.Yes, In(from, to), stretches);
         }
         // Told of, on this plan or on one before it, and the aircraft was never seen there.
@@ -172,13 +170,21 @@ public static class ToldAndMet
     }
 
     /// <summary>The strongest second of the rough air that was told, one that no turn and no pull explains. Null: there is none.</summary>
-    /// <param name="approach">When the first approach began.</param>
-    public static TrackRow? Strongest(IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, RoughStretch told, PlanSummary plan, DateTimeOffset? takeOff, DateTimeOffset? approach)
+    public static TrackRow? Strongest(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, RoughStretch told, PlanSummary plan)
     {
         var timeline = new Timeline(rows, events);
-        var from = Begins(rows, timeline, takeOff) is { } begins && begins > told.From ? begins : told.From;
-        return ByRoute(new Air(rows, timeline, approach).Between(from, told.To), plan).MaxBy(r => r.Sample.PeakG);
+        var view = FlightFigures.From(rows, flight.Stages).View(flight);
+        var (from, to) = Within(told, Begins(rows, timeline, view.TakeOffAt), GateOf(view.Touchdown is { } contact ? FinalApproach.From(rows, contact.At) : null), view.LandedAt);
+        return ByRoute(new Air(rows, timeline, ApproachOf(flight.Stages)).Between(from, to), plan).MaxBy(r => r.Sample.PeakG);
     }
+
+    /// <summary>When the first approach began.</summary>
+    private static DateTimeOffset? ApproachOf(IReadOnlyList<StageRow> stages) => stages.FirstOrDefault(s => s.Stage == FlightStage.Approach) is { } row ? row.At ?? row.NoticedAt : null;
+    /// <summary>When the last 1,000 ft began.</summary>
+    private static DateTimeOffset? GateOf(FinalApproach? final) => final?.Crossing(ApproachFt) is { } crossing ? final.Points[crossing].Row.At : null;
+    /// <summary>The part of the stretch that is looked at: after the take-off, and before the last 1,000 ft or, where these are not known, the landing.</summary>
+    private static (DateTimeOffset From, DateTimeOffset To) Within(RoughStretch told, DateTimeOffset? begins, DateTimeOffset? gate, DateTimeOffset? landed) =>
+        (begins > told.From ? begins.Value : told.From, (gate ?? landed) is { } end && end < told.To ? end : told.To);
 
     /// <summary>The take-off itself is over.</summary>
     private static DateTimeOffset? Begins(IReadOnlyList<TrackRow> rows, Timeline timeline, DateTimeOffset? takeOff) =>

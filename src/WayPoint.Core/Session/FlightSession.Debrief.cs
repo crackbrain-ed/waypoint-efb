@@ -51,8 +51,7 @@ public sealed partial class FlightSession
             var briefing = store.LoadBriefing(id);
             // The line says what the flight's page says.
             var rough = briefing?.Rough is not { } told ? null : metrics.FirstOrDefault(m => m.Key == MetricKeys.MetRough)?.Value is not { } came || plan is null ? null
-                : new RoughCame(came == 1, came != 1 ? null : ToldAndMet.Strongest(rows, store.LoadEvents(id), told, plan, FlightFigures.Times(flight.Stages).TakeOff,
-                    flight.Stages.FirstOrDefault(s => s.Stage == Stages.FlightStage.Approach) is { } a ? a.At ?? a.NoticedAt : null));
+                : new RoughCame(came == 1, came != 1 ? null : ToldAndMet.Strongest(flight, rows, store.LoadEvents(id), told, plan));
             return (CommandResult.Ok, debrief with
             {
                 Figures = figures with

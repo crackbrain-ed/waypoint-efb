@@ -57,6 +57,11 @@ test("risk 4: the figure, its line and its mark are of one value, and the place 
   assert.ok(Math.abs((dot - at('1,000')) / (at('2,000') - at('1,000')) - 1.1) < 0.02);
   assert.match(text(page, 'fl.runway'), /About 2,100 ft past the threshold, about 10 ft right of the centreline\./);
   assert.match(text(page, 'fl.usual'), /about 2,100 ft/);
+  end(); await settle();
+  // A plan that has no runway says so.
+  const last = flightViews.last();
+  if (typeof last.page === 'object' && 'place' in last.page) last.page.place.planned = null;
+  assert.match(text(await open(last), 'fl.told'), /not known, landed on 24\s*The plan names no runway\./);
 });
 
 test('one part of the score is open, the one that lost most, and a press opens another; one that was not counted says why always', async () => {
