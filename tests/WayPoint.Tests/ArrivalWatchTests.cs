@@ -120,13 +120,17 @@ public sealed class ArrivalWatchTests
     {
         Look("B", Old);
         Look("C", New);
-        Assert.Equal("Information D: runway 24L, was 06R. QNH 1001, was 1009.", Look("D", "LANDING RUNWAY 24L. QNH 1001."));
+        Assert.Equal("Information D: runway still 24L. QNH 1001, was 1009.", Look("D", "LANDING RUNWAY 24L. QNH 1001."));
         Assert.Single(Alerts);
         // The runway can't be read here: nothing is said of it.
         Assert.Equal("Information E: QNH 1000, was 1001.", Look("E", "QNH 1000."));
         Assert.Single(Alerts);
-        Assert.Equal("Information F: runway 06R, was 24L. QNH 1000, was 1001.", Look("F", "LANDING RUNWAY 06R. QNH 1000."));
+        Assert.Equal("Information F: runway 06R, was 24L. QNH still 1000.", Look("F", "LANDING RUNWAY 06R. QNH 1000."));
         Assert.Equal("Information G: runway 24L, was 06R. QNH 1002, was 1000.", Look("G", "LANDING RUNWAY 24L. QNH 1002."));
+        Assert.Equal("Information H: runway 06R, was 24L. QNH still 1002.", Look("H", "LANDING RUNWAY 06R. QNH 1002."));
+        Assert.Equal("Information I: runway still 06R. QNH 1003, was 1002.", Look("I", "LANDING RUNWAY 06R. QNH 1003."));
+        // Nothing changes: no alert of its own.
+        Assert.StartsWith("Information I: ", Look("J", "LANDING RUNWAY 06R. QNH 1003."), StringComparison.Ordinal);
         Assert.Single(Alerts);
     }
 
@@ -139,17 +143,98 @@ public sealed class ArrivalWatchTests
     }
 
     [Fact]
-    public void What_one_letter_leaves_out_is_compared_with_the_last_that_was_read_while_that_is_fresh()
+    public void What_one_letter_leaves_out_is_compared_with_the_last_that_was_read()
     {
         Look("B", Old);
         Assert.Equal("Information C: QNH 1009, was 1013.", Look("C", "QNH 1009."));
         // The runway comes with the next read of the same letter.
-        Assert.Equal("Information C: runway 24L, was 06R. QNH 1009, was 1013.", Look("C", New));
+        Assert.Equal("Information C: runway 24L, was 06R. QNH still 1009.", Look("C", New));
         Assert.Single(Alerts);
-        for (var i = 0; i < 5; i++) Look("D", "QNH 1009.");
-        // By now nobody can tell what it was.
-        Look("E", Old);
-        Assert.Equal("Information E: QNH 1013, was 1009.", Assert.Single(Alerts).Body);
+        // For minutes it can't be read: it stays the last one that was.
+        for (var i = 0; i < 12; i++) Look("D", "LANDING RUNWAY 24L AND RIGHT. QNH 1009.");
+        Assert.Equal("Information E: runway 06R, was 24L. QNH still 1009.", Look("E", "LANDING RUNWAY 06R. QNH 1009."));
+        Assert.Single(Alerts);
+    }
+
+    [Fact]
+    public void A_runway_first_read_without_its_side_is_replaced_by_the_whole_one()
+    {
+        Look("B", "LANDING RUNWAY 24.");
+        Assert.Null(Look("C", "LANDING RUNWAY 24L."));
+        Assert.Equal("Information D: runway 06R, was 24L.", Look("D", "LANDING RUNWAY 06R."));
+    }
+
+    /// <summary>Held back, as in a critical phase that begins with it, it was not shown: the next one still says what it was.</summary>
+    [Fact]
+    public void A_part_that_was_never_shown_keeps_what_it_was()
+    {
+        Hidden("B", Old);
+        Hidden("C", "LANDING RUNWAY 24L. QNH 1013.");
+        Assert.Null(_alerts.View(quiet: true));
+        Hidden("D", New);
+        Assert.Equal("Information D: runway 24L, was 06R. QNH 1009, was 1013.", Alerts[0].Body);
+        Assert.Equal("Information E: runway still 24L. QNH 1008, was 1009.", Look("E", "LANDING RUNWAY 24L. QNH 1008."));
+    }
+
+    private void Hidden(string letter, string text, bool quiet = false, int after = 15)
+    {
+        _t += after;
+        var found = new AtisFound(true, letter, null, text, At(_t));
+        var arrival = AirportWeather.At("XEXA", found, null, null, null, null, At(_t));
+        _watch.Look("XEXA", Station, found, arrival.Source == "atis" ? arrival.Report : null, S.Cruise, quiet, Fresh, At(_t));
+    }
+
+    /// <summary>Against a plain model: the last value of each part, and what the alert held says of it.</summary>
+    [Fact]
+    public void In_random_order_every_change_is_told_and_none_that_was_not()
+    {
+        var random = new Random(116);
+        var changes = 0;
+        for (var run = 0; run < 200; run++)
+        {
+            var alerts = new FlightAlerts();
+            var watch = new ArrivalWatch(alerts);
+            var last = new Dictionary<string, (string Value, char Letter)>();
+            var told = new Dictionary<string, (string Was, string Now, bool Shown)>();
+            string? body = null;
+            var letter = 'B';
+            for (var step = 0; step < 40; step++)
+            {
+                var gap = random.Next(25) == 0;
+                _t += gap ? 75 : 15;
+                if (random.Next(3) == 0) letter = (char)('A' + random.Next(26));
+                var quiet = random.Next(6) == 0;
+                var read = new Dictionary<string, string>();
+                if (random.Next(4) > 0) read["runway"] = random.Next(2) == 0 ? "24L" : "06R";
+                if (random.Next(4) > 0) read["QNH"] = random.Next(2) == 0 ? "1009" : "1013";
+                var text = $"{(read.TryGetValue("runway", out var r) ? $"LANDING RUNWAY {r}." : "LANDING RUNWAY 24L AND RIGHT.")} {(read.TryGetValue("QNH", out var q) ? $"QNH {q}." : "")}";
+                var found = new AtisFound(true, letter.ToString(), null, text, At(_t));
+                watch.Look("XEXA", Station, found, WeatherReader.Read(text), S.Cruise, quiet, Fresh, At(_t));
+
+                if (gap) last.Clear();
+                var now = new Dictionary<string, (string Was, string Now, bool Shown)>();
+                foreach (var (part, value) in read)
+                {
+                    var known = last.TryGetValue(part, out var was);
+                    if (known && was.Letter != letter && quiet) continue;
+                    if (known && was.Letter != letter && was.Value != value) now[part] = (was.Value, value, false);
+                    last[part] = (value, letter);
+                }
+                if (now.Count > 0)
+                {
+                    changes++;
+                    foreach (var (part, value) in read)
+                        if (told.TryGetValue(part, out var before) && before.Now == value) now.TryAdd(part, before);
+                    told = now;
+                    body = $"Information {letter}: {string.Join(". ", new[] { "runway", "QNH" }.Where(told.ContainsKey).Select(p =>
+                        told[p].Shown ? $"{p} still {told[p].Now}" : $"{p} {told[p].Now}, was {told[p].Was}"))}.";
+                }
+                if (random.Next(3) == 0) continue;
+                Assert.Equal(body, alerts.View(false)?.Single().Body);
+                foreach (var part in told.Keys.ToList()) told[part] = told[part] with { Shown = true };
+            }
+        }
+        Assert.InRange(changes, 500, 8000);
     }
 
     [Theory]
