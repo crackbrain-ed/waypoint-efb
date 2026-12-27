@@ -1,14 +1,14 @@
 // Where landings came down on their runway: the words and the points of the drawing. The feet are the core's; a place it worked out from the
 // recording is "about", and one it can't tell is not drawn. Without its centreline it is a line across the runway.
 import { dayText, plural } from '../../insights.ts';
-import type { Insights, LogRow } from '../../state.ts';
+import type { AirportStats, Insights, LandingWord, LogRow, PageFlight } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { touchOf } from './touch.ts';
 
 const NONE = 'not known', RATED = 'or in your band';
 export const runwayWords = {
   title: 'On the runway', words: {
-    threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] as [string, string], beyond: 'Beyond the drawing:',
+    threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] as [string, string], beyond: 'Beyond the drawing:', more: ['and', 'more'] as [string, string],
     together: { of: 'One of', place: 'landings on this place.', spot: 'landings drawn on this spot.', next: 'Press it for the next one.', enter: 'Enter opens this one.' },
   },
   head: ['Flight', 'Place', 'Touchdown'] as [string, string, string], empty: 'No landing has a place on its runway.', open: 'Open this flight',
@@ -25,12 +25,33 @@ function placeSay(past: number | null, side: number | null, exact: boolean | nul
 /** Where a flight landed, also when that is not where its plan went. */
 export const landedAt = (row: LogRow) => row.to ?? row.landedAt;
 
-/** The drawing of these landings, given from the newest to the oldest. Null: none of them has a place on its runway. `beside`: the runways whose scenery lies beside wayPoint's data; there nothing is said of the centreline. */
-export function onRunway(rows: readonly LogRow[], view: Insights, beside: (row: LogRow) => boolean = () => false) {
+/** A landing to be drawn: `end` is where it was, `side` is null where nothing may be said of the centreline. */
+export interface LandedOn { id: string; date: string; from: string | null; end: string | null; runway: string | null; past: number | null; side: number | null; exact: boolean | null; g: number | null; word: LandingWord | null; rate: number | null }
+/** One of the logbook. `beside`: the scenery of its runway lies beside wayPoint's data; there nothing is said of the centreline. */
+export const landedOn = (row: LogRow, view: Insights, beside = false): LandedOn => ({ ...row, end: landedAt(row), past: pastOf(row, view), side: beside ? null : row.side });
+/** "22 Dec, XEXB to XEXA". */
+export const flightName = ({ date, from, end }: Pick<LandedOn, 'date' | 'from' | 'end'>, today: string) => [dayText(date, today), from && end ? `${from} to ${end}` : end].filter(Boolean).join(', ');
+
+const besideAt = ({ airports }: Insights, end: string | null, runway: string | null): NonNullable<AirportStats['runways']>['runways'][number] | undefined =>
+  airports.airports.find((a) => a.code === end)?.runways?.runways.find((r) => r.runway === runway && r.sceneryBeside);
+const MOST = 3;
+/** The runways whose scenery lies beside wayPoint's data, each by its name: "24", or "24 at XEXB". `landings`: how many of those shown it is about. Null without one. */
+export const besideSay = (names: readonly string[], landings?: number): string | null => {
+  const some = names.slice(0, MOST), left = names.length - some.length, all = left ? [...some, `${left} more`] : some;
+  return all.length ? `The scenery of runway ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ` : ''}${all.at(-1)} doesn't fit wayPoint's data, so nothing is said of the centreline there${landings === undefined ? '' : `, at ${plural(landings, 'landing')}`}.` : null;
+};
+/** The same for these flights, wherever they landed. The airport's own page tells it by the core's count of its runways, and so does this. */
+export function besideOf(flights: readonly PageFlight[], view: Insights): string | null {
+  const rows = new Map(view.logbook.map((r) => [r.id, r])), names = flights.flatMap(({ id }) => { const row = rows.get(id), end = row ? landedAt(row) : null; return row && besideAt(view, end, row.runway) ? [`${row.runway} at ${end}`] : []; });
+  return besideSay([...new Set(names)], names.length);
+}
+
+/** The drawing of these landings, given from the newest to the oldest. Null: none of them has a place on its runway. */
+export function onRunway(rows: readonly LandedOn[], view: Pick<Insights, 'today' | 'band'>) {
   const landings = rows.map((row) => {
-    const past = pastOf(row, view), side = beside(row) ? null : row.side, touch = touchOf(row, view.band), end = landedAt(row);
+    const { past, side, runway } = row, touch = touchOf(row, view.band);
     return {
-      id: row.id, name: [dayText(row.date, view.today), row.from && end ? `${row.from} to ${end}` : end, row.runway && `runway ${row.runway}`].filter(Boolean).join(', '), past, side,
+      id: row.id, name: [flightName(row, view.today), runway && `runway ${runway}`].filter(Boolean).join(', '), past, side,
       touch: touch && (touch.held ? 'soft' as const : 'firm' as const), place: placeSay(past, side, row.exact), figure: touch ? [`${touch.figure} ${touch.unit}`, touch.rate].filter(Boolean).join(', ') : 'not recorded',
     };
   }).reverse();

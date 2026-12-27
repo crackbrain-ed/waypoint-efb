@@ -22,6 +22,7 @@ const COLUMNS: Record<string, string> = {
   '.wl-page-insights-focus__presses': 'the presses under a goal, alone in their row',
   '.wl-page-insights__read': 'a sign and its words',
   '.wl-page-insights-airports__values': 'values as wide as their words, alone in their row',
+  '.wl-page-insights__figures': 'values as wide as their words, alone in their row',
   '.wl-page-logbook__lead': 'a figure and the sentence on its line, alone in their row',
   '.wl-page-logbook__facts': 'values as wide as their words, alone in their row',
   '.wl-page-logbook__reading': 'the ring and its words, alone in their row',
