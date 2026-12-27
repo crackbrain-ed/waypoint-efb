@@ -41,6 +41,7 @@ export const live = {
   firstAppNotice: (s: Snapshot) => s.appNotices?.[0]?.key,
   backupNotice: (s: Snapshot) => s.backup,
   update: (s: Snapshot) => s.update,
+  appUpdates: (s: Snapshot) => s.appUpdates,
   crashedLastTime: (s: Snapshot) => s.crashedLastTime,
   showTips: (s: Snapshot) => s.look?.showTips,
   wallpaper: (s: Snapshot) => s.wallpaper,

@@ -15,6 +15,9 @@ public enum EventKind
     [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
 }
 
+/// <summary>What interrupts a flight. A pause is an event of the flight, and never a row of its own.</summary>
+public enum GapKind { Away, NoContact, Paused }
+
 public enum RecorderState { Idle, Recording, Waiting, Failed }
 
 /// <summary>What the session needs to carry on after a restart, beyond the columns.</summary>
@@ -208,6 +211,8 @@ public sealed record StoredFlight
 
     /// <summary>Filled when loaded and kept up to date by the session; rows are written through batches.</summary>
     public List<StageRow> Stages { get; init; } = [];
+    /// <summary>Its times away from the network and without contact with the sim. Replaced whole on a change, as <see cref="External"/> is.</summary>
+    public IReadOnlyList<GapRow> Gaps { get; set; } = [];
     public long NextSampleSeq { get; set; }
     public long NextStageSeq { get; set; }
     public long NextEventSeq { get; set; }
@@ -215,6 +220,10 @@ public sealed record StoredFlight
 
 public sealed record TrackRow(long Seq, DateTimeOffset At, bool Paused, int Segment, SimSample Sample);
 public sealed record StageRow(long Seq, FlightStage? Stage, DateTimeOffset? At, StageBasis Basis, DateTimeOffset NoticedAt, int Segment);
+/// <param name="To">Null while it lasts. A flight that is over has none open: the file ends it at the last sample.</param>
+/// <param name="Stage">The stage at its start; null when it can't be told.</param>
+/// <param name="Segment">Of a loss of contact: the segment recorded after it, so it goes where those rows go.</param>
+public sealed record GapRow(GapKind Kind, DateTimeOffset From, DateTimeOffset? To, FlightStage? Stage, int Segment);
 public sealed record EventRow(long Seq, DateTimeOffset At, EventKind Kind, string? Detail, int Segment);
 
 public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Samples, IReadOnlyList<StageRow> Stages, IReadOnlyList<EventRow> Events)
@@ -225,6 +234,8 @@ public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Sa
     public bool Replace { get; init; }
     /// <summary>Set when the flight's external records, checks or asks are to be written with the rest.</summary>
     public NetworkRows? Network { get; init; }
+    /// <summary>Set when the flight's stretches are to be written with the rest: they replace those in the file.</summary>
+    public IReadOnlyList<GapRow>? Gaps { get; init; }
 }
 
 /// <summary>A segment of an interrupted flight that becomes a flight of its own.</summary>

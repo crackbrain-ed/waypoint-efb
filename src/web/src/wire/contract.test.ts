@@ -79,12 +79,14 @@ test('risk 4: a field that is gone from the pinned answers fails part 1', () => 
 test('every reader is in a row of the maps, or tells a press how it stands', () => {
   const used = new Set<ReaderId>([...rows.flatMap(([, r]) => r.reads), ...acts.flatMap(([, r]) => [...r.reads, ...r.steps.flatMap((s) => s.by ?? [])])]);
   const forPresses: ReaderId[] = ['live.closingRound', 'live.trackerRound', 'live.askCountdownRound', 'live.firstAppNotice', 'live.flightId', 'live.mayStepAway', 'live.mayCancel', 'live.figuresBrief', 'lock.here', 'live.simHasFlight', 'live.closed'];
-  assert.deepEqual(everyReader.map(([id]) => id).filter((id) => !used.has(id) && !forPresses.includes(id)), []);
+  // Fly's line about the apps (P1) draws it: then it comes off here.
+  const awaited: ReaderId[] = ['live.appUpdates'];
+  assert.deepEqual(everyReader.map(([id]) => id).filter((id) => !used.has(id) && !forPresses.includes(id)), awaited);
 });
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker stillConnected update backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs',
+  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker stillConnected update appUpdates backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs',
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
@@ -213,6 +215,7 @@ const pageUnion = (name: string) => unionOf(pageTypes, name) ?? [];
 const typed: [name: string, page: string[], file: string][] = [
   ['FlightStage', pageUnion('StageId'), 'Stages/FlightStage.cs'],
   ['AskId', pageUnion('AskId'), 'Plans/PlanFlow.cs'],
+  ['AppVerdict', texts(fieldsOf(pageTypes, 'AppRow')?.get('verdict')), 'Apps/AppUpdates.cs'],
   ['SimState', texts(fieldsOf(pageTypes, 'Snapshot.sim')?.get('state')), 'Session/Snapshot.cs'],
   ['ValueState', texts(fieldsOf(pageTypes, 'Value')?.get('state')), 'Session/Snapshot.cs'],
   ['AwayStep', texts(fieldsOf(pageTypes, 'AwayView')?.get('step')), 'NetworkClient/AwayRule.cs'],
@@ -293,6 +296,8 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
+    '/api/apps/updates/later': 'its press comes with the line on Fly (P1)',
+    '/api/apps/updates/skip': 'its press comes with the row in Flows (P2)',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));

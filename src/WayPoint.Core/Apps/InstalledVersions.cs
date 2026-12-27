@@ -24,6 +24,7 @@ public sealed class InstalledVersions : IAsyncDisposable
     private Task _loop = Task.CompletedTask;
     private volatile bool _begun, _looked = true;
     private volatile IReadOnlyDictionary<string, string?> _all = new Dictionary<string, string?>();
+    private volatile IReadOnlySet<string> _gone = new HashSet<string>();
     private IReadOnlyList<AppPlace> _places = [];
     private Dictionary<string, Kept> _kept = [];
 
@@ -37,7 +38,10 @@ public sealed class InstalledVersions : IAsyncDisposable
     /// </summary>
     public IReadOnlyDictionary<string, string?> All => _all;
 
-    /// <summary><see cref="All"/> is another one than before. Raised on the thread of the readings.</summary>
+    /// <summary>The ids of the apps whose program was not there at the last look. One can still have a version: the uninstall list may name it.</summary>
+    public IReadOnlySet<string> Gone => _gone;
+
+    /// <summary><see cref="All"/> or <see cref="Gone"/> is another one than before. Raised on the thread of the readings.</summary>
     public event Action? Changed;
 
     public void Start()
@@ -80,17 +84,19 @@ public sealed class InstalledVersions : IAsyncDisposable
             }
             var ways = _ways();
             Dictionary<string, Kept> kept = [];
+            HashSet<string> gone = [];
             foreach (var app in _places)
             {
                 // One that opens meanwhile ends the look; the first minute after it goes on.
                 if (_flightOpen()) return;
                 ct.ThrowIfCancellationRequested();
                 kept[app.Id] = Tried(app, ways.Find(app.Id));
+                if (!_apps.IsThere(app.Program)) gone.Add(app.Id);
             }
             _kept = kept;
             var all = kept.ToDictionary(k => k.Key, k => k.Value.Text);
-            if (all.Count == _all.Count && all.All(a => _all.TryGetValue(a.Key, out var before) && before == a.Value)) return;
-            _all = all;
+            if (all.Count == _all.Count && all.All(a => _all.TryGetValue(a.Key, out var before) && before == a.Value) && gone.SetEquals(_gone)) return;
+            (_all, _gone) = (all, gone);
             Changed?.Invoke();
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { _log($"App versions: the installed ones were not read ({e.GetType().Name})."); }
