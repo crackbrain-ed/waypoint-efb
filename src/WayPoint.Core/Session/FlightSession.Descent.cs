@@ -15,9 +15,9 @@ public sealed partial class FlightSession
     {
         if (_flight is not { Status: FlightStatus.Open } flight) return;
         var place = PlaceOnRoute(now);
-        // The sim's speed is in its own time, which may run faster than the pilot's. The minutes and the time told are the pilot's:
+        // The sim's speed is in its own time, which may run faster or slower than the pilot's. The minutes and the time told are the pilot's:
         // "about" is the real time in UTC, on the clock the pages count their own "about" from.
-        var minutes = place?.TodMinutes / Math.Max(1, _sample?.SimRate ?? 1);
+        var minutes = place?.TodMinutes / (_sample?.SimRate is > 0 and var rate ? rate : 1);
         // Nobody went away when the connection ended by itself.
         (_descentWatch ??= new(Alerts)).Look(Plan?.Picked?.RequestId, minutes, minutes is { } left ? now.AddMinutes(left) : null, _detector?.Stage,
             OffNetworkAway && AwayOf(flight) is { Unasked: false },
