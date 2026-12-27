@@ -82,6 +82,8 @@ export function placeFrom(kept: unknown): Sub | null {
   if (!tab) return null;
   const more = Object.entries({ key, q, flight, set, page }).filter(([, value]) => value !== undefined);
   if (!more.length) return { tab };
+  // The goal has no name, a year has its own.
+  if (tab === 'you' && page === 'year' && more.length === 2 && typeof key === 'string' && /^\d{4}$/.test(key)) return { tab, key, page };
   if (more.length > 1) return null;
   // Any type the book has: whether it is there is for the page to see.
   if (typeof key === 'string' && key.length <= 64 && listOf(tab) !== tab) return { tab, key };

@@ -1,4 +1,4 @@
-// The gallery's scene of the form, the focus and what is next is the page's: its data are the page's words, and both draw the same.
+// The gallery's scene of the form and the focus is the page's: its data are the page's words, and both draw the same.
 //   UPDATE_SCENES=1 node --test src/pages/logbook/formScene.test.ts      writes the data anew; then renew the pictures (npm run test:gallery)
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -37,7 +37,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/insights-form.tsx');
   const plain = (e: Element) => e.outerHTML.replace(/(id="|(labelledby|describedby|controls)="|for=")[^"]*/g, '$1').split(/(?=<)/);
-  const parts = () => [...document.querySelectorAll('[aria-labelledby="form"], [aria-labelledby="focus"], [aria-labelledby="next"], .wl-popover')].map(plain);
+  const parts = () => [...document.querySelectorAll('[aria-labelledby="form"], [aria-labelledby="focus"], .wl-popover')].map(plain);
   for (const name of Object.keys(now)) {
     const one = sheets[name], first = one ? one.view() : (formViews[name as keyof typeof formViews] ?? formViews.full)();
     let reads = 0;
@@ -56,7 +56,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
     const root = createRoot(document.body.appendChild(document.createElement('div')));
     act(() => root.render(createElement(Scene, { view: name })));
     if (one && !document.querySelector('.wl-popover')) press(page, 'ins.focus.change');
-    assert.equal(drawn.length, one ? 4 : 3, name);
+    assert.equal(drawn.length, one ? 3 : 2, name);
     assert.deepEqual(parts(), drawn, name);
     act(() => root.unmount());
   }

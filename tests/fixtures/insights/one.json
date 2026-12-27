@@ -1340,7 +1340,8 @@
               "value": null,
               "counted": 1,
               "of": 1
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0

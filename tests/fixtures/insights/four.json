@@ -1986,7 +1986,8 @@
               "value": null,
               "counted": 4,
               "of": 4
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0

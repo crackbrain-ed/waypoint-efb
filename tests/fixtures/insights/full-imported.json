@@ -6431,7 +6431,8 @@
               "value": null,
               "counted": 2,
               "of": 2
-            }
+            },
+            "waits": false
           },
           {
             "type": "XQUD",
@@ -6444,7 +6445,8 @@
               "value": null,
               "counted": 1,
               "of": 1
-            }
+            },
+            "waits": false
           },
           {
             "type": "XTWN",
@@ -6457,7 +6459,8 @@
               "value": null,
               "counted": 1,
               "of": 1
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0
@@ -6633,7 +6636,8 @@
               "value": 180,
               "counted": 23,
               "of": 23
-            }
+            },
+            "waits": false
           },
           {
             "type": "XTRI",
@@ -6646,7 +6650,8 @@
               "value": 185,
               "counted": 9,
               "of": 10
-            }
+            },
+            "waits": false
           },
           {
             "type": "XQUD",
@@ -6659,7 +6664,8 @@
               "value": null,
               "counted": 3,
               "of": 3
-            }
+            },
+            "waits": false
           }
         ],
         "noType": 0

@@ -229,9 +229,13 @@ test('Back from an airport a stamp has opened goes on at the stamp, also when th
   end();
 });
 
-test('Back from a flight finds the airport as it was: the whole list, the height and the focus', async () => {
+for (const width of [1304, 354]) test(`Back from a flight finds the airport as it was, ${width} wide: the whole list, the height and the focus`, async (t) => {
+  const own = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
+  Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });
+  t.after(() => Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', own));
   const { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }, { debrief: async () => loadDebrief('example') }), rows = () => page.all('[data-v="ap.one.landings"] [data-press="ap.landing"]') as HTMLElement[];
   page.click(page.find('[data-press="ap.landings.all"]'));
+  assert.equal(page.all('[data-v="ap.one.landings"] table').length, width > 700 ? 1 : 0);
   const count = rows().length, last = rows().at(-1)!;
   page.find('main').scrollTop = 340;
   last.focus();
