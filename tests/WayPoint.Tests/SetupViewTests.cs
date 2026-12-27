@@ -33,7 +33,7 @@ public sealed class SetupViewTests
         const string atmos = @"C:\ExampleApps\REX\Atmos.exe";
         pc.Put(atmos, "REX Atmos Core");
         pc.Listed.Add(new("REX Atmos Core", atmos, ""));
-        var parts = new AppsParts(pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), clock);
+        var parts = new AppsParts(pc, pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), clock);
         var apps = new AppsService(parts, setup, new FixedProgramDetector(Support.Programs));
         await apps.ScanAsync();
         await setup.ClosingAsync(true, setup.View().Version);

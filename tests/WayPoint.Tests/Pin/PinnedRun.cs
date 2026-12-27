@@ -123,7 +123,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins, new(DataFolder, Note)) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
-        var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, detector, Note);
+        var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Pc, Programs, Clock), setup, detector, Note);
         // The lists, the events and the past of the pilot are at the first plugins of the ways to fly, as in Program.
         var pilots = guests is null ? null : new PluginPages(Pages, () => plugins);
         var on = guests is null ? Support.OnVatsim : FlightNetwork.Flown(plugins, plugins.Scenarios.Pilots.Network!);

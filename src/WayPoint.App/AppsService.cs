@@ -6,10 +6,11 @@ using WayPoint.Core.Starting;
 namespace WayPoint.App;
 
 /// <summary>The Windows parts of the pilot's apps, or their stand-ins.</summary>
+/// <param name="Versions">Where the installed versions are read.</param>
 /// <param name="Programs">Whether the sim and the five tools run.</param>
 /// <param name="Clock">Real time, never the replay's: the waits are the pilot's.</param>
 public sealed record AppsParts(
-    IAppSources Sources, IAppFiles Files, IAppWatch Watch, IAppStarter Starter, IAppCloser Closer, IAppPicker Picker,
+    IAppSources Sources, IAppFiles Files, IAppWatch Watch, IAppStarter Starter, IAppCloser Closer, IAppPicker Picker, IAppVersions Versions,
     IProgramWatch Programs, TimeProvider Clock);
 
 /// <param name="State">missing, startedBySim, running, notRunning or cantTell.</param>
@@ -35,13 +36,14 @@ public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, D
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
 /// out, never by a path.
 /// </summary>
-public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null)
+public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null) : IInstalledApps
 {
     private const string Own = "own";
     private readonly KnownApps _known = detector.Programs.Known;
     private readonly object _gate = new();
     private Task? _scanning;
-    private ScanResult? _scan;
+    private volatile ScanResult? _scan;
+    private volatile IReadOnlyList<AppRecord> _records = [];
     private IReadOnlyDictionary<string, (string Name, string Path)> _listed = new Dictionary<string, (string, string)>();
     private (string Id, string Name, string Path)? _browsed;
     private int _browsing;
@@ -49,6 +51,12 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     public AppsParts Parts => parts;
 
     public ScanResult? LastScan => _scan;
+
+    public bool Scanned => _scan is not null;
+
+    public IReadOnlyList<AppRecord> Records => _records;
+
+    public event Action? Looked;
 
     public IReadOnlyList<PilotApp> Stored => setup.Settings.Apps ?? [];
 
@@ -66,9 +74,27 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     private void Scan()
     {
-        try { _scan = AppScan.Join(AppScan.Read(parts.Sources), _known, parts.Sources, Rules()); }
+        try
+        {
+            var facts = AppScan.Read(parts.Sources);
+            _records = facts.Installed;
+            _scan = AppScan.Join(facts, _known, parts.Sources, Rules());
+        }
         // A part that can't be read never fails the page.
         catch (Exception e) { log?.Invoke($"Looking for apps failed: {e.GetType().Name}"); _scan ??= ScanResult.Empty with { SimListReadable = false }; }
+        Looked?.Invoke();
+    }
+
+    /// <summary>The apps that can have a row, each with the path its row goes by.</summary>
+    public IReadOnlyList<AppPlace> Places()
+    {
+        var stored = Stored;
+        return
+        [
+            .. stored.Select(a => new AppPlace(a.Id, a.Path, _known.Find(a.Id))),
+            .. (_scan?.Found ?? []).Where(f => f.Known is not null && !stored.Any(a => a.Id == f.Id || SamePath(a.Path, f.Path))).Select(f => new AppPlace(f.Id, f.Path, f.Known)),
+            .. _known.Apps.Select(a => a.Tool is { } tool && detector.Executable(tool) is { } path ? new AppPlace(a.Id, path, a) : null).OfType<AppPlace>(),
+        ];
     }
 
     public AppsView View(bool onThisPc)
@@ -228,7 +254,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                 added = new(id, app.Name, app.Path, hash, true, KeptMoment(change.Moment ?? _known.Find(id)?.Moment ?? AppMoment.OnStart), false, options);
             }
         }
-        return Told(await setup.AppsAsync(s =>
+        var result = Told(await setup.AppsAsync(s =>
         {
             var apps = s.Apps ?? [];
             if (apps.All(a => a.Id != id)) apps = added is null ? apps : [.. apps, added];
@@ -243,6 +269,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             return change.Moment is { } to and not AppMoment.WithWayPoint && apps.Any(a => a.Id == id)
                 ? detector.Programs.Order.ToSide(next, id, to == AppMoment.SimRuns) : next;
         }, shown));
+        if (result == AppResult.Ok && added is not null) Looked?.Invoke();
+        return result;
     }
 
     /// <summary>
@@ -259,6 +287,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         if (_scan is { } scan) _scan = scan with { Found = scan.Found.Where(f => !SamePath(f.Path, app.Path)).ToList() };
         _listed = _listed.Where(a => !SamePath(a.Value.Path, app.Path)).ToDictionary(a => a.Key, a => a.Value);
         if (_browsed is { } browsed && SamePath(browsed.Path, app.Path)) _browsed = null;
+        Looked?.Invoke();
         log?.Invoke("An app you added was forgotten.");
         return result;
     }

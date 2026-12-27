@@ -16,7 +16,7 @@ internal sealed class InventedPc
     public FixedApps Pc { get; } = new(WayPoint.App.Services.KnownApps);
     public CountingWatch Programs { get; } = new();
     public ManualClock Clock { get; } = new();
-    public AppsParts Parts => new(Pc, Pc, Pc, Pc, Pc, Pc, Programs, Clock);
+    public AppsParts Parts => new(Pc, Pc, Pc, Pc, Pc, Pc, Pc, Programs, Clock);
 
     /// <summary>The run of a flight on the same clock. Active Sky runs, so it holds nothing.</summary>
     public StartingParts Starting
