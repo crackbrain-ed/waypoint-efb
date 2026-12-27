@@ -31,6 +31,8 @@ public static class InsightsRules
     public const double DescentMinutes = 2;
     /// <summary>Within this of the planned or typed destination a flight ended there.</summary>
     public const double ArrivedNm = 10;
+    /// <summary>A plan whose off blocks is farther than this from the flight's own is of another day.</summary>
+    public const double SamePlanHours = 12;
     public const int CaughtDays = 30;
     public const int MuteDays = 30;
 }
