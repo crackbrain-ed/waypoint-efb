@@ -21,8 +21,8 @@ const VIEWS: Record<string, [name: string, evening: Shown, pressed?: EveningSlip
   long: ['9:00 h of air time: only the first and the last time have room', slip(LONG)],
   late: ['Dispatch was pressed after the planned off blocks', slip({ plan: [-20, 12, 105, 5], flown: [15, 14, 101, 6] })],
   broken: ['off blocks and a piece of the way are not known', broken()],
-  air: ['the aircraft is moved along the evening, with what was so there', { ...evening, mark: LATE_DOWN, ...along(130, false) }],
-  ground: ['the aircraft on the ground, and a part that is opened', { ...evening, ...along(70, true), children: <p>Example of what is inside.</p> }, 'out'],
+  air: ['the aircraft on the way', { ...evening, mark: LATE_DOWN, ...along(130, false) }],
+  ground: ['on the ground, with a part opened', { ...evening, ...along(70, true), children: null }, 'out'],
   empty: ['nothing of the evening is known', unknown()],
 };
 export const views = Object.keys(VIEWS);

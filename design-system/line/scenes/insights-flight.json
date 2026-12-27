@@ -15204,7 +15204,7 @@
         "to": 5
        },
        "outside": true,
-       "said": "Outside your usual: 16 of your last 20 on this type started down between 4 min early and 5 min late."
+       "said": "Outside your usual: 16 of your last 20 started down between 4 min early and 5 min late."
       },
       {
        "id": "speed",
@@ -15238,7 +15238,7 @@
         "to": 21
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type were between 5 and 21 kt over the touchdown speed there."
+       "said": "Inside your usual: 16 of your last 20 were between 5 and 21 kt over the touchdown speed there."
       },
       {
        "id": "touchdown",
@@ -15272,7 +15272,7 @@
         "to": 1.42
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type were between 1.19 and 1.42 G."
+       "said": "Inside your usual: 16 of your last 20 were between 1.19 and 1.42 G."
       },
       {
        "id": "point",
@@ -15306,7 +15306,7 @@
         "to": 2200
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type came down about 1,100 to 2,200 ft past the threshold."
+       "said": "Inside your usual: 16 of your last 20 came down about 1,100 to 2,200 ft past the threshold."
       },
       {
        "id": "centreline",
@@ -15340,7 +15340,7 @@
         "to": 30
        },
        "outside": false,
-       "said": "Inside your usual: 18 of your last 20 on this type were about 0 to 30 ft off it."
+       "said": "Inside your usual: 18 of your last 20 were about 0 to 30 ft off it."
       },
       {
        "id": "airTime",
@@ -15414,7 +15414,229 @@
      "value": "airTime"
     },
     "chosen": {
-     "last": null,
+     "last": {
+      "title": "Air time without wind, the last 20 and this one",
+      "head": [
+       "Flight",
+       "Air time without wind"
+      ],
+      "points": [
+       {
+        "id": "f-first",
+        "value": -1,
+        "inBand": true,
+        "name": "1 Jun 2025",
+        "figure": "−1 min",
+        "said": "1 Jun 2025, XEXA to XEXB: −1 min.",
+        "strong": "−1 min"
+       },
+       {
+        "id": "f19",
+        "value": 2,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "+2 min",
+        "said": "18 Oct 2025, XEXA to XEXB: +2 min.",
+        "strong": "+2 min"
+       },
+       {
+        "id": "f18",
+        "value": -3,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "−3 min",
+        "said": "20 Oct 2025, XEXB to XEXA: −3 min.",
+        "strong": "−3 min"
+       },
+       {
+        "id": "f17",
+        "value": 0,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "as planned",
+        "said": "25 Oct 2025, XEXA to XEXB: as planned.",
+        "strong": "as planned"
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "+5 min",
+        "said": "1 Nov 2025, XEXB to XEXA: +5 min.",
+        "strong": "+5 min"
+       },
+       {
+        "id": "f15",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "+1 min",
+        "said": "2 Nov 2025, XEXA to XEXB: +1 min.",
+        "strong": "+1 min"
+       },
+       {
+        "id": "f14",
+        "value": -5,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "−5 min",
+        "said": "8 Nov 2025, XEXB to XEXA: −5 min.",
+        "strong": "−5 min"
+       },
+       {
+        "id": "f13",
+        "value": 3,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "+3 min",
+        "said": "9 Nov 2025, XEXA to XEXB: +3 min.",
+        "strong": "+3 min"
+       },
+       {
+        "id": "f12",
+        "value": -2,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "−2 min",
+        "said": "15 Nov 2025, XEXB to XEXA: −2 min.",
+        "strong": "−2 min"
+       },
+       {
+        "id": "f11",
+        "value": 0,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "as planned",
+        "said": "21 Nov 2025, XEXA to XEXB: as planned.",
+        "strong": "as planned"
+       },
+       {
+        "id": "f10",
+        "value": 4,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "+4 min",
+        "said": "23 Nov 2025, XEXB to XEXA: +4 min.",
+        "strong": "+4 min"
+       },
+       {
+        "id": "f9",
+        "value": -1,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "−1 min",
+        "said": "29 Nov 2025, XEXA to XEXB: −1 min.",
+        "strong": "−1 min"
+       },
+       {
+        "id": "f8",
+        "value": 7,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "+7 min",
+        "said": "6 Dec 2025, XEXB to XEXA: +7 min.",
+        "strong": "+7 min"
+       },
+       {
+        "id": "f7",
+        "value": 2,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "+2 min",
+        "said": "7 Dec 2025, XEXA to XEXB: +2 min.",
+        "strong": "+2 min"
+       },
+       {
+        "id": "f6",
+        "value": -3,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "−3 min",
+        "said": "13 Dec 2025, XEXB to XEXA: −3 min.",
+        "strong": "−3 min"
+       },
+       {
+        "id": "f5",
+        "value": 1,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "+1 min",
+        "said": "14 Dec 2025, XEXA to XEXB: +1 min.",
+        "strong": "+1 min"
+       },
+       {
+        "id": "f4",
+        "value": -4,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "−4 min",
+        "said": "19 Dec 2025, XEXB to no airport: −4 min.",
+        "strong": "−4 min"
+       },
+       {
+        "id": "f3",
+        "value": 0,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "as planned",
+        "said": "20 Dec 2025, XEXD to XEXA: as planned.",
+        "strong": "as planned"
+       },
+       {
+        "id": "f2",
+        "value": 3,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "+3 min",
+        "said": "27 Dec 2025, XEXB to XEXA: +3 min.",
+        "strong": "+3 min"
+       },
+       {
+        "id": "f1",
+        "value": -2,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "−2 min",
+        "said": "2 Jan, XEXA to XEXC: −2 min.",
+        "strong": "−2 min"
+       },
+       {
+        "id": "f0",
+        "value": 1,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "+1 min",
+        "said": "10 Jan, XEXB to XEXA: +1 min.",
+        "strong": "+1 min"
+       }
+      ],
+      "scale": {
+       "from": -5.72,
+       "to": 7.72
+      },
+      "side": [
+       {
+        "at": 4,
+        "text": "+4 min"
+       },
+       {
+        "at": -3,
+        "text": "−3 min"
+       }
+      ],
+      "goal": {
+       "from": -3,
+       "to": 4
+      },
+      "label": "Air time without wind, the last 20 and this one: 21 flights.",
+      "signs": {
+       "in": "a flight",
+       "newest": "this flight",
+       "none": "not known",
+       "goal": "your usual"
+      }
+     },
      "open": "Open this flight",
      "ask": "How good is the plan?",
      "back": "Back to what was different"
@@ -16140,6 +16362,11 @@
    },
    "choices": [
     {
+     "id": "f2",
+     "text": "27 Dec 2025, XEXB to XEXA",
+     "group": "Same route"
+    },
+    {
      "id": "f6",
      "text": "13 Dec 2025, XEXB to XEXA",
      "group": "Same route"
@@ -16165,24 +16392,19 @@
      "group": "Same route"
     },
     {
-     "id": "f16",
-     "text": "1 Nov 2025, XEXB to XEXA",
-     "group": "Same route"
-    },
-    {
      "id": "f3",
      "text": "20 Dec 2025, XEXD to XEXA",
      "group": "Same landing"
     }
    ],
-   "chosen": "f6",
+   "chosen": "f2",
    "beside": {
     "names": [
      "10 Jan 2026",
-     "13 Dec 2025"
+     "27 Dec 2025"
     ],
     "heights": {
-     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 13 Dec 2025 the dotted one.",
+     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 27 Dec 2025 the dotted one.",
      "own": {
       "name": "10 Jan 2026",
       "points": [
@@ -16323,7 +16545,7 @@
       ]
      },
      "other": {
-      "name": "13 Dec 2025",
+      "name": "27 Dec 2025",
       "points": [
        {
         "minute": -101,
@@ -18088,7 +18310,7 @@
      "unit": "G, a good landing",
      "landing": false
     },
-    "say": "Inside your usual: 16 of your last 20 on this type were between 1.19 and 1.42 G.",
+    "say": "Inside your usual: 16 of your last 20 were between 1.19 and 1.42 G.",
     "noSlip": null,
     "notes": [
      {
@@ -18147,7 +18369,7 @@
         "to": 5
        },
        "outside": true,
-       "said": "Outside your usual: 16 of your last 20 on this type started down between 4 min early and 5 min late."
+       "said": "Outside your usual: 16 of your last 20 started down between 4 min early and 5 min late."
       },
       {
        "id": "speed",
@@ -18181,7 +18403,7 @@
         "to": 21
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type were between 5 and 21 kt over the touchdown speed there."
+       "said": "Inside your usual: 16 of your last 20 were between 5 and 21 kt over the touchdown speed there."
       },
       {
        "id": "touchdown",
@@ -18215,7 +18437,7 @@
         "to": 1.42
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type were between 1.19 and 1.42 G."
+       "said": "Inside your usual: 16 of your last 20 were between 1.19 and 1.42 G."
       },
       {
        "id": "point",
@@ -18249,7 +18471,7 @@
         "to": 2200
        },
        "outside": false,
-       "said": "Inside your usual: 16 of your last 20 on this type came down about 1,100 to 2,200 ft past the threshold."
+       "said": "Inside your usual: 16 of your last 20 came down about 1,100 to 2,200 ft past the threshold."
       },
       {
        "id": "centreline",
@@ -18283,7 +18505,7 @@
         "to": 30
        },
        "outside": false,
-       "said": "Inside your usual: 18 of your last 20 on this type were about 0 to 30 ft off it."
+       "said": "Inside your usual: 18 of your last 20 were about 0 to 30 ft off it."
       },
       {
        "id": "airTime",
@@ -18358,74 +18580,92 @@
     },
     "chosen": {
      "last": {
-      "title": "Touchdown, the last 16 and this one",
+      "title": "Touchdown, the last 20 and this one",
       "head": [
        "Flight",
        "Touchdown"
       ],
       "points": [
        {
-        "id": "f19",
-        "value": 1.28,
+        "id": "f-first",
+        "value": 1.29,
         "inBand": true,
-        "name": "18 Oct 2025",
-        "figure": "1.28 G",
-        "said": "18 Oct 2025, XEXA to XEXB: 1.28 G.",
-        "strong": "1.28 G"
+        "name": "1 Jun 2025",
+        "figure": "1.29 G",
+        "said": "1 Jun 2025, XEXA to XEXB: 1.29 G.",
+        "strong": "1.29 G"
        },
        {
-        "id": "f17",
+        "id": "f19",
+        "value": 1.42,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "1.42 G",
+        "said": "18 Oct 2025, XEXA to XEXB: 1.42 G.",
+        "strong": "1.42 G"
+       },
+       {
+        "id": "f18",
         "value": 1.22,
         "inBand": true,
-        "name": "25 Oct 2025",
+        "name": "20 Oct 2025",
         "figure": "1.22 G",
-        "said": "25 Oct 2025, XEXA to XEXB: 1.22 G.",
+        "said": "20 Oct 2025, XEXB to XEXA: 1.22 G.",
         "strong": "1.22 G"
        },
        {
+        "id": "f17",
+        "value": 1.23,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "1.23 G",
+        "said": "25 Oct 2025, XEXA to XEXB: 1.23 G.",
+        "strong": "1.23 G"
+       },
+       {
         "id": "f16",
-        "value": 1.56,
+        "value": 1.57,
         "inBand": true,
         "name": "1 Nov 2025",
-        "figure": "1.56 G",
-        "said": "1 Nov 2025, XEXB to XEXA: 1.56 G.",
-        "strong": "1.56 G"
+        "figure": "1.57 G",
+        "said": "1 Nov 2025, XEXB to XEXA: 1.57 G.",
+        "strong": "1.57 G"
        },
        {
         "id": "f15",
-        "value": 1.21,
+        "value": 1.33,
         "inBand": true,
         "name": "2 Nov 2025",
-        "figure": "1.21 G",
-        "said": "2 Nov 2025, XEXA to XEXB: 1.21 G.",
-        "strong": "1.21 G"
+        "figure": "1.33 G",
+        "said": "2 Nov 2025, XEXA to XEXB: 1.33 G.",
+        "strong": "1.33 G"
        },
        {
         "id": "f14",
-        "value": 1.17,
+        "value": 1.24,
         "inBand": true,
         "name": "8 Nov 2025",
-        "figure": "1.17 G",
-        "said": "8 Nov 2025, XEXB to XEXA: 1.17 G.",
-        "strong": "1.17 G"
+        "figure": "1.24 G",
+        "said": "8 Nov 2025, XEXB to XEXA: 1.24 G.",
+        "strong": "1.24 G"
        },
        {
         "id": "f13",
-        "value": 1.38,
+        "value": 1.3,
         "inBand": true,
         "name": "9 Nov 2025",
-        "figure": "1.38 G",
-        "said": "9 Nov 2025, XEXA to XEXB: 1.38 G.",
-        "strong": "1.38 G"
+        "figure": "1.30 G",
+        "said": "9 Nov 2025, XEXA to XEXB: 1.30 G.",
+        "strong": "1.30 G"
        },
        {
         "id": "f12",
-        "value": 1.19,
+        "value": 1.31,
         "inBand": true,
         "name": "15 Nov 2025",
-        "figure": "1.19 G",
-        "said": "15 Nov 2025, XEXB to XEXA: 1.19 G.",
-        "strong": "1.19 G"
+        "figure": "1.31 G",
+        "said": "15 Nov 2025, XEXB to XEXA: 1.31 G.",
+        "strong": "1.31 G"
        },
        {
         "id": "f11",
@@ -18438,75 +18678,93 @@
        },
        {
         "id": "f10",
-        "value": 1.31,
+        "value": 1.19,
         "inBand": true,
         "name": "23 Nov 2025",
-        "figure": "1.31 G",
-        "said": "23 Nov 2025, XEXB to XEXA: 1.31 G.",
-        "strong": "1.31 G"
+        "figure": "1.19 G",
+        "said": "23 Nov 2025, XEXB to XEXA: 1.19 G.",
+        "strong": "1.19 G"
        },
        {
         "id": "f9",
-        "value": 1.3,
+        "value": 1.38,
         "inBand": true,
         "name": "29 Nov 2025",
-        "figure": "1.30 G",
-        "said": "29 Nov 2025, XEXA to XEXB: 1.30 G.",
-        "strong": "1.30 G"
+        "figure": "1.38 G",
+        "said": "29 Nov 2025, XEXA to XEXB: 1.38 G.",
+        "strong": "1.38 G"
+       },
+       {
+        "id": "f8",
+        "value": 1.17,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "1.17 G",
+        "said": "6 Dec 2025, XEXB to XEXA: 1.17 G.",
+        "strong": "1.17 G"
        },
        {
         "id": "f7",
-        "value": 1.24,
+        "value": 1.21,
         "inBand": true,
         "name": "7 Dec 2025",
-        "figure": "1.24 G",
-        "said": "7 Dec 2025, XEXA to XEXB: 1.24 G.",
-        "strong": "1.24 G"
+        "figure": "1.21 G",
+        "said": "7 Dec 2025, XEXA to XEXB: 1.21 G.",
+        "strong": "1.21 G"
        },
        {
         "id": "f6",
-        "value": 1.33,
+        "value": 1.56,
         "inBand": true,
         "name": "13 Dec 2025",
-        "figure": "1.33 G",
-        "said": "13 Dec 2025, XEXB to XEXA: 1.33 G.",
-        "strong": "1.33 G"
+        "figure": "1.56 G",
+        "said": "13 Dec 2025, XEXB to XEXA: 1.56 G.",
+        "strong": "1.56 G"
        },
        {
         "id": "f5",
-        "value": 1.57,
-        "inBand": true,
-        "name": "14 Dec 2025",
-        "figure": "1.57 G",
-        "said": "14 Dec 2025, XEXA to XEXB: 1.57 G.",
-        "strong": "1.57 G"
-       },
-       {
-        "id": "f4",
-        "value": 1.23,
-        "inBand": true,
-        "name": "19 Dec 2025",
-        "figure": "1.23 G",
-        "said": "19 Dec 2025, XEXB to no airport: 1.23 G.",
-        "strong": "1.23 G"
-       },
-       {
-        "id": "f3",
         "value": 1.22,
         "inBand": true,
-        "name": "20 Dec 2025",
+        "name": "14 Dec 2025",
         "figure": "1.22 G",
-        "said": "20 Dec 2025, XEXD to XEXA: 1.22 G.",
+        "said": "14 Dec 2025, XEXA to XEXB: 1.22 G.",
         "strong": "1.22 G"
        },
        {
+        "id": "f4",
+        "value": 1.28,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "1.28 G",
+        "said": "19 Dec 2025, XEXB to no airport: 1.28 G.",
+        "strong": "1.28 G"
+       },
+       {
+        "id": "f3",
+        "value": 1.35,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "1.35 G",
+        "said": "20 Dec 2025, XEXD to XEXA: 1.35 G.",
+        "strong": "1.35 G"
+       },
+       {
+        "id": "f2",
+        "value": 1.12,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "1.12 G",
+        "said": "27 Dec 2025, XEXB to XEXA: 1.12 G.",
+        "strong": "1.12 G"
+       },
+       {
         "id": "f1",
-        "value": 1.29,
+        "value": 1.26,
         "inBand": true,
         "name": "2 Jan",
-        "figure": "1.29 G",
-        "said": "2 Jan, XEXA to XEXC: 1.29 G.",
-        "strong": "1.29 G"
+        "figure": "1.26 G",
+        "said": "2 Jan, XEXA to XEXC: 1.26 G.",
+        "strong": "1.26 G"
        },
        {
         "id": "f0",
@@ -18519,8 +18777,8 @@
        }
       ],
       "scale": {
-       "from": 1.146,
-       "to": 1.594
+       "from": 1.0930000000000002,
+       "to": 1.597
       },
       "side": [
        {
@@ -18536,7 +18794,7 @@
        "from": 1.19,
        "to": 1.42
       },
-      "label": "Touchdown, the last 16 and this one: 17 flights.",
+      "label": "Touchdown, the last 20 and this one: 21 flights.",
       "signs": {
        "in": "a flight",
        "newest": "this flight",
@@ -19270,6 +19528,11 @@
    },
    "choices": [
     {
+     "id": "f2",
+     "text": "27 Dec 2025, XEXB to XEXA",
+     "group": "Same route"
+    },
+    {
      "id": "f6",
      "text": "13 Dec 2025, XEXB to XEXA",
      "group": "Same route"
@@ -19295,24 +19558,19 @@
      "group": "Same route"
     },
     {
-     "id": "f16",
-     "text": "1 Nov 2025, XEXB to XEXA",
-     "group": "Same route"
-    },
-    {
      "id": "f3",
      "text": "20 Dec 2025, XEXD to XEXA",
      "group": "Same landing"
     }
    ],
-   "chosen": "f6",
+   "chosen": "f2",
    "beside": {
     "names": [
      "10 Jan 2026",
-     "13 Dec 2025"
+     "27 Dec 2025"
     ],
     "heights": {
-     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 13 Dec 2025 the dotted one.",
+     "label": "The heights of both flights, by the time to the landing. 10 Jan 2026 is the full line, 27 Dec 2025 the dotted one.",
      "own": {
       "name": "10 Jan 2026",
       "points": [
@@ -19453,7 +19711,7 @@
       ]
      },
      "other": {
-      "name": "13 Dec 2025",
+      "name": "27 Dec 2025",
       "points": [
        {
         "minute": -101,

@@ -111,15 +111,18 @@ test('what is pressed stays where it is on the screen when something opens or cl
   // A layout of its own: jsdom has none. What opened stands over the values, and the page can not scroll above its top.
   let scroll = 0;
   Object.defineProperty(main, 'scrollTop', { configurable: true, get: () => scroll, set: (to: number) => { scroll = Math.max(0, to); } });
-  const high = () => Math.max(300 + (landing.querySelector('.wl-page-insights__explored') ? 250 : 0), parseFloat((landing as HTMLElement).style.minHeight) || 0);
+  const high = () => Math.max(300 + (landing.querySelector('.wl-page-insights__explored') ? 250 : 0) - (page.text('.wl-lead-value').startsWith('6') ? 40 : 0), parseFloat((landing as HTMLElement).style.minHeight) || 0);
   landing.getBoundingClientRect = () => ({ height: high() }) as DOMRect;
   const top = (value: string) => page.find(`[data-press="ins.last.value"][value="${value}"]`).getBoundingClientRect().top;
   for (const [i, b] of page.all('[data-press="ins.last.value"]').entries()) b.getBoundingClientRect = () => ({ top: high() + i * 44 - scroll }) as DOMRect;
   const before = top('point');
   page.click(page.find('[data-press="ins.last.value"][value="point"]'));
-  assert.deepEqual([top('point'), scroll], [before, 250]);
+  assert.deepEqual([top('point'), scroll], [before, 290]);
+  // At the top of the page nothing is left to scroll: what became shorter keeps its height.
+  scroll = 0;
+  const at = top('descent');
   page.click(page.find('[data-press="ins.last.value"][value="descent"]'));
-  assert.equal(scroll, 250);
+  assert.deepEqual([top('descent'), scroll], [at, 0]);
 });
 
 test('Insights asks for the page of the flight when a part is opened, not before, and the sum needs none', async () => {

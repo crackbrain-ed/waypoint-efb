@@ -6,7 +6,7 @@
   /* What a press on a value opens, and what is inside a part of the evening. */
   .wl-page-insights__explored { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-2); }
   .wl-page-insights__usual .wl-page-insights__explored { padding: var(--wl-space-3) 0; }
-  .wl-page-insights__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--wl-size-label), 1fr)); gap: 0 var(--wl-space-6); }
+  .wl-page-insights__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--wl-size-label), 1fr)); justify-items: start; gap: 0 var(--wl-space-6); }
   .wl-page-insights__inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); max-width: var(--wl-size-read); padding: var(--wl-space-2) 0 var(--wl-space-4); }
   .wl-page-insights__piece { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; gap: 0 var(--wl-space-4); padding: var(--wl-space-2) 0; border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
   .wl-page-insights__usual { min-width: 0; }
