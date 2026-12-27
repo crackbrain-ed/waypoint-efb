@@ -23,6 +23,8 @@
   <!-- The apps wayPoint only starts and closes: names and moments, no plugin. -->
   <ItemGroup>
     <EmbeddedResource Include="Apps\known-apps.json" LogicalName="Apps/known-apps.json" />
+    <!-- How the version of some of them is read and compared. -->
+    <EmbeddedResource Include="Apps\app-version-ways.json" LogicalName="Apps/app-version-ways.json" />
   </ItemGroup>
   <!-- The products' names a report may hold. Made by tools/report/words.mjs from the program's own sentences. -->
   <ItemGroup>
