@@ -39,5 +39,7 @@
   "The landing rate and G, once you taxi in.",
   "Top of descent",
   "5 minutes before the plan's top of descent.",
+  "Arrival changed",
+  "A new ATIS at your destination with another runway or QNH.",
   "Shown only when the wayPoint window is not in front."
 ]
