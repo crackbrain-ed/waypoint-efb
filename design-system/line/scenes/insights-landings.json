@@ -4266,7 +4266,7 @@
           {
            "before": "",
            "text": "17",
-           "name": "17, show these flights",
+           "name": "17, show these flights: XTWN, 10 kt across and more",
            "n": 17,
            "set": "type=XTWN;wind=2"
           }
@@ -4293,7 +4293,7 @@
           {
            "before": "",
            "text": "13",
-           "name": "13, show these flights",
+           "name": "13, show these flights: XTWN, under 5 kt across",
            "n": 13,
            "set": "type=XTWN;wind=0"
           }
@@ -4884,7 +4884,7 @@
           {
            "before": "",
            "text": "44",
-           "name": "44, show these flights",
+           "name": "44, show these flights: XTWN, 10 kt across and more",
            "n": 44,
            "set": "type=XTWN;wind=2"
           }
@@ -4912,7 +4912,7 @@
           {
            "before": "",
            "text": "35",
-           "name": "35, show these flights",
+           "name": "35, show these flights: XTWN, under 5 kt across",
            "n": 35,
            "set": "type=XTWN;wind=0"
           }

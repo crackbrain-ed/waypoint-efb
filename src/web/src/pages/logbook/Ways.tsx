@@ -22,5 +22,5 @@ export const drawnWays = (text: string | undefined, ways: readonly Way[] = []) =
 /** Under a drawing, for what is chosen there. */
 export function ShowWays({ ways = [] }: { ways?: readonly Shown[] }) {
   const open = useContext(WayContext);
-  return ways.map(({ text, n, set }) => <Button kind="link" beside press="fs.open" onPress={() => open(set, n)} key={set}>{text}</Button>);
+  return ways.map(({ text, name, n, set }) => <Button kind="link" beside press="fs.open" name={name} onPress={() => open(set, n)} key={set}>{text}</Button>);
 }

@@ -26,13 +26,9 @@ const MOST_LETTERS = 12;
 /** Two or three side by side on a phone have room for so many letters each; a sign takes the room of three, and so does its check. */
 const FITS = { 2: 15, 3: 10 };
 
-/** Every option is seen before the press. A press or an arrow takes the option it is on, never "the next one". */
-export function Choice({ options, value, label, press, onPick, boxed = false, small = false, busy = false, disabled = false }: ChoiceProps) {
-  if (options.length < 2 || options.length > 3) throw new RangeError(`choice-of-${options.length}`);
-  const long = options.find((o) => [...o.text].length > MOST_LETTERS);
-  if (long) throw new RangeError(`choice-too-long-${long.id}`);
+type OptionsProps = Omit<ChoiceProps, 'options'> & { options: readonly Option[]; look: string };
+function Options({ options, value, label, press, onPick, boxed = false, small = false, busy = false, disabled = false, look }: OptionsProps) {
   const name = useName(label), signs = options.some((o) => o.icon);
-  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', boxed && 'wl-choice--box', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
   const entry = options.find((o) => o.id === value && !o.disabled) ?? options.find((o) => !o.disabled);
   return (
     <div className={look} role="radiogroup" {...name} aria-busy={busy || undefined} aria-disabled={disabled || undefined}
@@ -54,3 +50,15 @@ export function Choice({ options, value, label, press, onPick, boxed = false, sm
     </div>
   );
 }
+
+/** Every option is seen before the press. A press or an arrow takes the option it is on, never "the next one". */
+export function Choice({ options, value, label, press, onPick, boxed = false, small = false, busy = false, disabled = false }: ChoiceProps) {
+  if (options.length < 2 || options.length > 3) throw new RangeError(`choice-of-${options.length}`);
+  const long = options.find((o) => [...o.text].length > MOST_LETTERS);
+  if (long) throw new RangeError(`choice-too-long-${long.id}`);
+  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', boxed && 'wl-choice--box', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
+  return <Options {...{ options, value, label, press, onPick, boxed, small, busy, disabled, look }} />;
+}
+
+/** All in one line, also more and longer ones: `LineOrBox` draws it where the line has room. */
+export const ChoiceLine = (props: Pick<ChoiceProps, 'value' | 'label' | 'press' | 'onPick'> & { options: readonly Option[] }) => <Options {...props} look="wl-choice wl-choice--line" />;

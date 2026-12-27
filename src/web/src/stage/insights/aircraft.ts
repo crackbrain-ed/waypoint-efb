@@ -9,7 +9,7 @@ import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { landedAt } from './onRunway.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
-import { having, wayTo, type Way } from './ways.ts';
+import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 export const words = {
   rates: 'How you land each type', types: 'Your types', meaning: 'What the words mean', airframes: 'Airframes', fuel: 'Fuel burn against plan', back: 'Aircraft', all: 'Show all',
@@ -108,7 +108,7 @@ interface Cell { text: string; ways?: Way[]; under?: string; quiet?: boolean; st
 const cell = (text: string, under = ''): Cell => ({ text, under: under || undefined }), quiet = (text: string): Cell => ({ text, quiet: true });
 const blockCell = ({ blockMinutes }: Pick<TypeCard, 'blockMinutes'>) => (blockMinutes.value === null ? quiet(NONE) : cell(blockText(blockMinutes.value), untold(blockMinutes)));
 const countCell = ({ flights, sets }: { flights: number; sets?: { flights?: string } | null }): Cell => ({ ...cell(formatNumber(flights)), ...having(wayTo(sets, 'flights', flights)) });
-const stableWays = ({ stable, sets }: TypeCard): Way[] => [...wayTo(sets, 'stable.stable', stable.stable), ...wayTo(sets, 'stable.judged', stable.judged, `${stable.stable} of `)];
+const stableWays = ({ stable, sets }: TypeCard): Way[] => [...wayTo(sets, 'stable.stable', stable.stable), ...countedFor('stable at 1,000 ft', wayTo(sets, 'stable.judged', stable.judged, `${stable.stable} of `))];
 const rateCell = ({ rate }: Pick<TypeCard, 'rate'>) => (rate.value === null ? quiet(NONE) : cell(`${numberText(rate.value)} ft/min`, untold(rate)));
 const dayCell = (day: string, view: Insights) => cell(whole(dayText(day, view.today)));
 
@@ -203,7 +203,7 @@ function figuresOf(view: Insights, type: TypeCard): TypeFigure[] {
     ...(shown === null ? [{ id: 'landing', label: 'Median landing', ...byRate, ...(touch && { unit: `ft/min, ${touch.word}` }), note: list(touch && 'G not recorded', touch && untold(rate)) || undefined }]
       : [{ id: 'landing', label: 'Median landing', figure: shown, unit: `G, ${wordOf(Number(shown), type.limit.g)}`, note: missing(g, 'G') || undefined }, { id: 'rate', label: 'Median landing rate', ...byRate, note: (rate.value !== null && untold(rate)) || undefined }]),
     { id: 'block', label: 'Block time', ...(blockMinutes.value === null ? { sign: NONE } : { figure: blockText(blockMinutes.value) }), note: (blockMinutes.value !== null && untold(blockMinutes)) || undefined },
-    { id: 'landings', label: 'Landings', figure: formatNumber(type.flights), ways: wayTo(type.sets, 'flights', type.flights) },
+    { id: 'landings', label: 'Landings', figure: formatNumber(type.flights), ways: countedFor('landings', wayTo(type.sets, 'flights', type.flights)) },
     { id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}`, ways: stableWays(type), note: stable.cantTell ? `${stable.cantTell} not judged` : undefined } : { sign: judged }) },
   ];
 }

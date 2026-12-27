@@ -532,7 +532,7 @@
           {
            "before": "",
            "text": "21",
-           "name": "21, show these flights",
+           "name": "21, show these flights: XTWN, XX-AAA",
            "n": 21,
            "set": "type=XTWN;reg=XX-AAA"
           }
@@ -574,7 +574,7 @@
           {
            "before": "",
            "text": "13",
-           "name": "13, show these flights",
+           "name": "13, show these flights: XTWN, XX-AAB",
            "n": 13,
            "set": "type=XTWN;reg=XX-AAB"
           }
@@ -614,7 +614,7 @@
           {
            "before": "",
            "text": "9",
-           "name": "9, show these flights",
+           "name": "9, show these flights: XPRP, XX-BBA",
            "n": 9,
            "set": "type=XPRP;reg=XX-BBA"
           }
@@ -653,7 +653,7 @@
           {
            "before": "",
            "text": "3",
-           "name": "3, show these flights",
+           "name": "3, show these flights: XTRI, XX-CCA",
            "n": 3,
            "set": "type=XTRI;reg=XX-CCA"
           }
@@ -1155,7 +1155,7 @@
           {
            "before": "",
            "text": "9",
-           "name": "9, show these flights",
+           "name": "9, show these flights: AT76, XX-BBA",
            "n": 9,
            "set": "type=AT76;reg=XX-BBA"
           }
@@ -1194,7 +1194,7 @@
           {
            "before": "",
            "text": "3",
-           "name": "3, show these flights",
+           "name": "3, show these flights: B77W, XX-CCA",
            "n": 3,
            "set": "type=B77W;reg=XX-CCA"
           }
@@ -1264,7 +1264,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAA",
            "n": 2,
            "set": "type=B738;reg=XX-AAA"
           }
@@ -1303,7 +1303,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAB",
            "n": 2,
            "set": "type=B738;reg=XX-AAB"
           }
@@ -1342,7 +1342,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAC",
            "n": 2,
            "set": "type=B738;reg=XX-AAC"
           }
@@ -1381,7 +1381,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAD",
            "n": 2,
            "set": "type=B738;reg=XX-AAD"
           }
@@ -1420,7 +1420,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAE",
            "n": 2,
            "set": "type=B738;reg=XX-AAE"
           }
@@ -1459,7 +1459,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAF",
            "n": 2,
            "set": "type=B738;reg=XX-AAF"
           }
@@ -1498,7 +1498,7 @@
           {
            "before": "",
            "text": "2",
-           "name": "2, show these flights",
+           "name": "2, show these flights: B738, XX-AAG",
            "n": 2,
            "set": "type=B738;reg=XX-AAG"
           }
@@ -1839,7 +1839,7 @@
           {
            "before": "",
            "text": "8",
-           "name": "8, show these flights",
+           "name": "8, show these flights: XTWN, XX-AAA",
            "n": 8,
            "set": "type=XTWN;reg=XX-AAA"
           }
@@ -1878,7 +1878,7 @@
           {
            "before": "",
            "text": "6",
-           "name": "6, show these flights",
+           "name": "6, show these flights: XPRP, XX-BBA",
            "n": 6,
            "set": "type=XPRP;reg=XX-BBA"
           }
@@ -1917,7 +1917,7 @@
           {
            "before": "",
            "text": "4",
-           "name": "4, show these flights",
+           "name": "4, show these flights: XTWN, XX-AAB",
            "n": 4,
            "set": "type=XTWN;reg=XX-AAB"
           }
@@ -2025,7 +2025,7 @@
           {
            "before": "",
            "text": "1",
-           "name": "1, show this flight",
+           "name": "1, show this flight: XTWN",
            "n": 1,
            "set": "type=XTWN"
           }
@@ -2047,7 +2047,7 @@
           {
            "before": "0 of ",
            "text": "1",
-           "name": "1, show this flight",
+           "name": "1, show this flight: XTWN, the last 20, for stable at 1,000 ft",
            "n": 1,
            "set": "type=XTWN;last=20"
           }
@@ -2073,7 +2073,7 @@
           {
            "before": "",
            "text": "1",
-           "name": "1, show this flight",
+           "name": "1, show this flight: XTWN, XX-QAA",
            "n": 1,
            "set": "type=XTWN;reg=XX-QAA"
           }
@@ -2519,7 +2519,7 @@
           {
            "before": "",
            "text": "21",
-           "name": "21, show these flights",
+           "name": "21, show these flights: XTWN, XX-AAA",
            "n": 21,
            "set": "type=XTWN;reg=XX-AAA"
           }
@@ -2560,7 +2560,7 @@
           {
            "before": "",
            "text": "13",
-           "name": "13, show these flights",
+           "name": "13, show these flights: XTWN, XX-AAB",
            "n": 13,
            "set": "type=XTWN;reg=XX-AAB"
           }
@@ -2802,7 +2802,7 @@
           {
            "before": "",
            "text": "3",
-           "name": "3, show these flights",
+           "name": "3, show these flights: XTRI, XX-CCA",
            "n": 3,
            "set": "type=XTRI;reg=XX-CCA"
           }
@@ -3131,7 +3131,7 @@
           {
            "before": "",
            "text": "8",
-           "name": "8, show these flights",
+           "name": "8, show these flights: XTWN, XX-AAA",
            "n": 8,
            "set": "type=XTWN;reg=XX-AAA"
           }
@@ -3169,7 +3169,7 @@
           {
            "before": "",
            "text": "4",
-           "name": "4, show these flights",
+           "name": "4, show these flights: XTWN, XX-AAB",
            "n": 4,
            "set": "type=XTWN;reg=XX-AAB"
           }
@@ -3240,7 +3240,7 @@
      {
       "before": "",
       "text": "4",
-      "name": "4, show these flights",
+      "name": "4, show these flights: XTWN",
       "n": 4,
       "set": "type=XTWN"
      }
@@ -3272,7 +3272,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: XTWN, for landings",
         "n": 4,
         "set": "type=XTWN"
        }
@@ -3286,14 +3286,14 @@
        {
         "before": "",
         "text": "3",
-        "name": "3, show these flights",
+        "name": "3, show these flights: XTWN, the last 20, stable at 1,000 ft",
         "n": 3,
         "set": "type=XTWN;last=20;app=stable"
        },
        {
         "before": "3 of ",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: XTWN, the last 20, for stable at 1,000 ft",
         "n": 4,
         "set": "type=XTWN;last=20"
        }
@@ -3338,7 +3338,7 @@
           {
            "before": "",
            "text": "3",
-           "name": "3, show these flights",
+           "name": "3, show these flights: XTWN, XX-QAA",
            "n": 3,
            "set": "type=XTWN;reg=XX-QAA"
           }
@@ -3376,7 +3376,7 @@
           {
            "before": "",
            "text": "1",
-           "name": "1, show this flight",
+           "name": "1, show this flight: XTWN, XX-QAB",
            "n": 1,
            "set": "type=XTWN;reg=XX-QAB"
           }

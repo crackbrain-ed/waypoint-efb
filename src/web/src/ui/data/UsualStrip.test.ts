@@ -108,3 +108,9 @@ test('several earlier values beyond the strip are told as earlier flights', () =
   const before = [...Array.from({ length: 18 }, (_, i) => i * 100), 30000, -9000], row: UsualRow = { ...first, name: 'Past the threshold', value: 24000, figure: 'about 24,000 ft', say: (v) => `${v} ft`, before, usual: { from: 100, to: 1600 } };
   assert.equal(far(show([row])), 'Beyond the strip: Past the threshold, this flight about 24,000 ft, earlier flights 30000 ft, -9000 ft.');
 });
+
+test('a value that was never recorded stands beside the others without a strip', () => {
+  const place = show([first, { ...first, id: 'speed', name: 'Speed at 1,000 ft', value: null, before: [], usual: null, figure: 'not recorded' }]);
+  assert.equal(place.querySelectorAll('li.wl-usual-strip').length, 2);
+  assert.equal(place.querySelectorAll('svg.wl-usual-strip__strip').length, 1);
+});

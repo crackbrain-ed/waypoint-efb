@@ -5,10 +5,11 @@ import { dayText, plural } from '../../insights.ts';
 import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, Pair, PlaceNote, SincePicked } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { isAnswered, questionOf } from './answers.ts';
+import { goalNames, lower } from './conditions.ts';
 import { gateOf, type GateSaid } from './last20.ts';
 import { EVENING_AIM, lateBy, measures } from './measures.ts';
 import { GOOD } from './touch.ts';
-import { wayTo, type Way } from './ways.ts';
+import { countedFor, wayTo, type Way } from './ways.ts';
 
 export const words = {
   title: 'For the next flight', change: 'Change', make: 'Make it my goal', open: 'Open this flight', back: 'Insights',
@@ -28,13 +29,13 @@ const toGo = (flights: number) => `${plural(flights, 'flight')} to go`;
 
 /** The seven goals in the order of the page: the name, the aim, and the question whose page has more of it. The limits are the core's (InsightsRules.cs). */
 const goals: Record<GoalId, { name: string; aim: string; q: Question }> = {
-  descent: { name: "Start down on the plan's point", aim: '2 min around it', q: 'descent' },
-  stable: { name: 'Stable at 1,000 ft', aim: 'all parts inside the gate', q: 'stable' },
-  touchdown: { name: 'Touchdown', aim: `${GOOD.to} G or less`, q: 'landing' },
-  rate: { name: 'Landing rate', aim: 'in a band', q: 'landing' },
-  threshold: { name: 'Past the threshold', aim: '2,500 ft or less', q: 'runway' },
-  centreline: { name: 'Off the centreline', aim: '20 ft or less', q: 'runway' },
-  pushback: { name: 'Dispatch to off blocks', aim: `${EVENING_AIM} min or less`, q: 'evening' },
+  descent: { name: goalNames.descent, aim: '2 min around it', q: 'descent' },
+  stable: { name: goalNames.stable, aim: 'all parts inside the gate', q: 'stable' },
+  touchdown: { name: goalNames.touchdown, aim: `${GOOD.to} G or less`, q: 'landing' },
+  rate: { name: goalNames.rate, aim: 'in a band', q: 'landing' },
+  threshold: { name: goalNames.threshold, aim: '2,500 ft or less', q: 'runway' },
+  centreline: { name: goalNames.centreline, aim: '20 ft or less', q: 'runway' },
+  pushback: { name: goalNames.pushback, aim: `${EVENING_AIM} min or less`, q: 'evening' },
 };
 const ORDER = Object.keys(goals) as GoalId[];
 const bandText = ({ from, to }: Band) => `${from} to ${to} ft/min`;
@@ -142,16 +143,17 @@ function missedSay({ id, type, flights, misses }: GoalView, view: Insights): str
   return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : view.types.length > 1 ? ' over all your types' : ''}${side}.`;
 }
 
-const missedWays = ({ sets, misses }: GoalView): Way[] => (misses ? [...wayTo(sets, 'misses.missed', misses.missed, 'Missed on '), ...wayTo(sets, 'misses.judged', misses.judged, `Missed on ${misses.missed || 'none'} of `)] : []);
+const forGoal = (id: GoalId, ways: Way[]) => countedFor(lower(goalNames[id]), ways);
+const missedWays = ({ id, sets, misses }: GoalView): Way[] => (misses ? [...wayTo(sets, 'misses.missed', misses.missed, 'Missed on '), ...forGoal(id, wayTo(sets, 'misses.judged', misses.judged, `Missed on ${misses.missed || 'none'} of `))] : []);
 /** The numbers of the core's sentence on what goes with a goal. */
 function linkWays({ first, second, sets }: Pair): Way[] {
   const late = 'late: stable at 1,000 ft on ', others = 'All others: on ';
   return [...wayTo(sets, 'first.met', first.met, late), ...wayTo(sets, 'first.count', first.count, `${late}${first.met} of `), ...wayTo(sets, 'second.met', second.met, others), ...wayTo(sets, 'second.count', second.count, `${others}${second.met} of `)];
 }
 /** And of its two counts since a goal was picked. */
-function sinceWays({ since, before, sets }: SincePicked): Way[] {
+function sinceWays(id: GoalId, { since, before, sets }: SincePicked): Way[] {
   const now = 'Missed on ', then = 'Before: on ';
-  return [...wayTo(sets, 'since.missed', since.missed, now), ...wayTo(sets, 'since.judged', since.judged, `${now}${since.missed} of `), ...wayTo(sets, 'before.missed', before.missed, then), ...wayTo(sets, 'before.judged', before.judged, `${then}${before.missed} of `)];
+  return [...wayTo(sets, 'since.missed', since.missed, now), ...forGoal(id, wayTo(sets, 'since.judged', since.judged, `${now}${since.missed} of `)), ...wayTo(sets, 'before.missed', before.missed, then), ...forGoal(id, wayTo(sets, 'before.judged', before.judged, `${then}${before.missed} of `))];
 }
 
 /** The goal under which stands what goes with it: the first of the two the core's sentence speaks of. */
@@ -165,7 +167,7 @@ function goalSay(goal: GoalView, view: Insights): GoalSay {
   const place = goal.try?.kind === 'place' ? [placeSay(goal.try)] : [];
   return {
     id, name, lines: [...counted, ...place, ...(since && misses ? [since.words] : [])],
-    ways: [[...missedWays(goal), ...(linked ? linkWays(view.answers.goesWith!.pair) : [])], ...counted.slice(1).map(() => []), ...place.map(() => []), ...(since && misses ? [sinceWays(since)] : [])],
+    ways: [[...missedWays(goal), ...(linked ? linkWays(view.answers.goesWith!.pair) : [])], ...counted.slice(1).map(() => []), ...place.map(() => []), ...(since && misses ? [sinceWays(id, since)] : [])],
     quiet: out ? `${plural(out, 'flight')} can't be judged and ${out === 1 ? 'is' : 'are'} not counted.` : null,
     drawing: drawingOf(goal, view), ask: isAnswered(view, q) ? { q, text: questionOf(q) } : null, make: chosen ? null : { id, from, to },
   };

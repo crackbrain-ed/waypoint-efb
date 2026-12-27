@@ -15,7 +15,7 @@ import { runway } from './answers/runway.ts';
 import { stable } from './answers/stable.ts';
 import { told } from './answers/told.ts';
 import { wind } from './answers/wind.ts';
-import { flightsWaited, typeName, type QuestionWords } from './answers/words.ts';
+import { capital, flightsWaited, times, typeName, type QuestionWords } from './answers/words.ts';
 import { measuredBy } from './measured.ts';
 import { whyNot } from './slip.ts';
 import { wayTo, type Way } from './ways.ts';
@@ -75,13 +75,15 @@ const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 
 /** A number and its unit stay on one line. */
 const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
 /** The numbers of the title that open their flights: each by the words its question has before it. */
+/** "once" and "twice" are the number itself. */
+const inWords = (n: number, first = false) => (n > 2 ? undefined : first ? capital(times(n)) : times(n));
 function titleWays(answer: Answer): Way[] {
   const { sets, count, of } = answer;
   if (answer.state !== 'answered') return [];
   if (answer.id === 'landing') return [...(count === of ? [] : wayTo(sets, 'count', count, 'in the middle of ')), ...wayTo(sets, 'of', of, 'your last ')];
   if (answer.id === 'stable') {
     const { stable, notAt500, goneAround } = answer.values as AnswerValues['stable'], at = `${stable} of ${count} times. `;
-    return [...wayTo(sets, 'values.stable', stable), ...wayTo(sets, 'count', count, `${stable} of `), ...wayTo(sets, 'values.notAt500', notAt500, at), ...wayTo(sets, 'values.goneAround', goneAround, 'Gone around ')];
+    return [...wayTo(sets, 'values.stable', stable), ...wayTo(sets, 'count', count, `${stable} of `), ...wayTo(sets, 'values.notAt500', notAt500, at, inWords(notAt500, true)), ...wayTo(sets, 'values.goneAround', goneAround, 'Gone around ', inWords(goneAround))];
   }
   if (answer.id === 'descent') {
     const { within, late } = answer.values as AnswerValues['descent'], at = 'of the plan on ';

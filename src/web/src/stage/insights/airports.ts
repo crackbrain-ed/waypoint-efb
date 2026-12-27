@@ -10,7 +10,7 @@ import { measuredBy } from './measured.ts';
 import { besideSay, landedAt, landedOn, onRunway, pastOf, runwayWords } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
-import { having, wayTo, type Way } from './ways.ts';
+import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 /** What the core's list has of an airport: its name on one line, its country and where it lies. Null: it is not in it, or the answer is not here yet. */
 export interface Info { name: string | null; country: string | null; lat: number | null; lon: number | null }
@@ -234,7 +234,7 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
   const held = landing?.by === 'g' ? list(landing.rate ? `${landing.rate}${untold(a.rate) && ` (${untold(a.rate)})`}` : 'landing rate not recorded', median, untold(a.g)) : list('G not recorded', median, untold(a.rate));
   return [
     { id: 'g', label: 'Median landing', ...(landing ? { figure: landing.figure, unit: list(landing.unit, landing.word), note: held } : { sign: none }) },
-    a.stable.judged ? { id: 'stable', label: 'Stable by 1,000 ft', figure: `${a.stable.stable} of ${a.stable.judged}`, ways: [...wayTo(a.sets, 'stable.stable', a.stable.stable), ...wayTo(a.sets, 'stable.judged', a.stable.judged, `${a.stable.stable} of `)], note: list('approaches here', a.stable.cantTell > 0 && `${a.stable.cantTell} not judged`) } : { id: 'stable', label: 'Stable by 1,000 ft', sign: !a.visits || view.withoutValues ? none : shareText(a.stable) },
+    a.stable.judged ? { id: 'stable', label: 'Stable by 1,000 ft', figure: `${a.stable.stable} of ${a.stable.judged}`, ways: [...wayTo(a.sets, 'stable.stable', a.stable.stable), ...countedFor('stable at 1,000 ft', wayTo(a.sets, 'stable.judged', a.stable.judged, `${a.stable.stable} of `))], note: list('approaches here', a.stable.cantTell > 0 && `${a.stable.cantTell} not judged`) } : { id: 'stable', label: 'Stable by 1,000 ft', sign: !a.visits || view.withoutValues ? none : shareText(a.stable) },
     { id: 'taxi', label: 'Taxi in, median', ...(a.taxiIn.value === null ? { sign: none } : { figure: `${Math.round(a.taxiIn.value)}`, unit: 'min' }), note: list(timed(a.taxiOut.value, 'out'), leftOut(a)) },
     runwaysOf(a, view), acrossOf(a, view),
   ].filter((f): f is AirportFigure => f !== null);

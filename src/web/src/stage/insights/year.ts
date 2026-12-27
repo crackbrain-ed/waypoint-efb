@@ -3,14 +3,14 @@
 import { blockText, dayText, firstLandings, hoursText, monthWord, plural, routeText, RUN_RULE, shareText } from '../../insights.ts';
 import type { Chapter, ChapterYear, Figure, Insights, Most } from '../../state.ts';
 import { yearsToldOf, type NameOf } from '../logbook.ts';
+import { MONTH_NAMES as MONTHS } from './conditions.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
-import { showOf, wayTo, type Way } from './ways.ts';
+import { countedFor, showOf, wayTo, type Way } from './ways.ts';
 
 export const words = {
   story: 'Month by month', allMonths: 'Show all months', marks: 'Your marks', how: 'How this is measured', back: 'You', byMonth: 'Air time by month',
 };
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NONE = 'Not recorded';
 const lower = (text: string) => `${text[0].toLowerCase()}${text.slice(1)}`;
 
@@ -141,7 +141,7 @@ export function yearOf(view: Insights, key?: string) {
     shown: Object.fromEntries(view.chapters.months.filter((m) => m.year === year.year).map((m) => [`${m.year}-${String(m.month).padStart(2, '0')}`, showOf(m.sets, m.flights)])),
     touchdown: { name: 'Touchdown, middle of the year', types: touchdownsOf(told, view), ...(noType > 0 && { note: `${plural(noType, 'flight')} without a type ${noType === 1 ? 'is' : 'are'} not in it` }) },
     last: [
-      { id: 'stable', name: 'Stable at 1,000 ft', ways: [...wayTo(year.sets, 'stable.stable', stable.stable), ...wayTo(year.sets, 'stable.judged', stable.judged, `${stable.stable} of `)], value: stable.judged ? `${stable.stable} of ${stable.judged}` : view.withoutValues ? NOT_WORKED_OUT : shareText(stable), ...(stable.judged > 0 && stable.cantTell > 0 && { note: `${stable.cantTell} not judged` }) },
+      { id: 'stable', name: 'Stable at 1,000 ft', ways: [...wayTo(year.sets, 'stable.stable', stable.stable), ...countedFor('stable at 1,000 ft', wayTo(year.sets, 'stable.judged', stable.judged, `${stable.stable} of `))], value: stable.judged ? `${stable.stable} of ${stable.judged}` : view.withoutValues ? NOT_WORKED_OUT : shareText(stable), ...(stable.judged > 0 && stable.cantTell > 0 && { note: `${stable.cantTell} not judged` }) },
       { id: 'before', name: 'Before off blocks, all evenings', value: waits(before.value) ?? (before.value! < 60 ? blockText(before.value!) : plural(Math.round(before.value! / 60), 'hour')), ...(before.value !== null && over && { note: over }) },
     ] as Fact[],
     how: {

@@ -180,7 +180,7 @@ States: on, off, busy or disabled. Where: Flows, Settings.
 
 ### Choice
 
-Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox.
+Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox, or `LineOrBox`, which puts them in one line where it has room.
 
 States: chosen, not chosen, being saved, disabled, small. Where: Fly, Settings.
 

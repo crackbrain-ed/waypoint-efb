@@ -1,12 +1,15 @@
 // The flights behind a number: the conditions of a set in words and as choices, its middles beside the others, and what is drawn of it. The core
 // says which flights a set holds (Insights/FlightSet.cs); here a set is only read, written anew with another condition, and told.
 import { dayText, numberText, plural } from '../../insights.ts';
-import type { AnswerFigure, FlightSetView, GoalId, Insights, LogRow, MeasureId } from '../../state.ts';
-import { MONTHS as MONTH_NAMES } from './year.ts';
+import type { AnswerFigure, FlightSetView, Insights, LogRow, MeasureId } from '../../state.ts';
+import { capital, fixed, lower, told, typeName, type Conditions, type SetKey } from './conditions.ts';
 import { flownRoute } from '../logbook.ts';
-import { drawn as asGoal, goalName, NOT_WORKED_OUT } from './focus.ts';
+import { drawn as asGoal, NOT_WORKED_OUT } from './focus.ts';
 import { TOGETHER } from './landings.ts';
 import { lateBy, measures } from './measures.ts';
+
+export { conditionsOf, setOf, withOne } from './conditions.ts';
+export type { Conditions, SetKey } from './conditions.ts';
 
 export const words = {
   choose: 'Choose flights', any: 'Any', none: 'No flight like this', all: 'Show all flights', title: 'These flights', one: 'The flight', show: 'Show', open: 'Open this flight',
@@ -17,77 +20,6 @@ export const list = { close: 'Close', reading: '', none: 'Nothing matches.', mos
 
 /** The book may have changed between the page that was left and this one: both numbers are said. */
 export const pressedSay = (pressed: number, now: number) => (pressed === now ? null : `You pressed ${numberText(pressed)}. Your flights have been read again since then, and now it is ${numberText(now)}.`);
-
-// ---- The conditions
-
-/** In the order the core writes them in. */
-const KEYS = ['type', 'since', 'before', 'last', 'reg', 'from', 'to', 'route', 'rwy', 'year', 'month', 'day', 'wd', 'hour', 'eve', 'len', 'wind', 'down', 'app', 'word', 'missed'] as const;
-export type SetKey = typeof KEYS[number];
-export type Conditions = Partial<Record<SetKey, string>>;
-
-/** Null: it is none. Whether each value is known is the core's to say. */
-export function conditionsOf(set: string): Conditions | null {
-  const all: Conditions = {};
-  for (const part of set.split(';')) {
-    const [name, value, more] = part.split('='), key = KEYS.find((k) => k === name);
-    if (!key || !value || more !== undefined || key in all) return null;
-    try { all[key] = decodeURIComponent(value); } catch { return null; }
-  }
-  return all;
-}
-/** Empty without a condition. */
-export const setOf = (conditions: Conditions): string => KEYS.flatMap((key) => (conditions[key] === undefined ? [] : [`${key}=${encodeURIComponent(conditions[key]!)}`])).join(';');
-/** With another value for one condition, or without it. A runway is one of its airport, and goes with it. */
-export const withOne = (conditions: Conditions, key: SetKey, value: string | null): Conditions => {
-  const rest = { ...conditions };
-  delete rest[key];
-  if (key === 'to') delete rest.rwy;
-  return value === null ? rest : { ...rest, [key]: value };
-};
-
-const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const clock = (hour: number) => `${String(hour % 24).padStart(2, '0')}:00`;
-/** The day of a moment, by this device's own clock as the pilot reads it. */
-const dayAt = (moment: string, today: string) => { const at = new Date(Number(moment)); return dayText([at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-'), today); };
-
-/** What can be chosen of the four conditions that have fixed values: in its list, and in a sentence. */
-const fixed: Record<'app' | 'down' | 'word' | 'wind', Record<string, readonly [text: string, said: string]>> = {
-  app: { stable: ['Stable at 1,000 ft', 'stable at 1,000 ft'], un: ['Not stable at 1,000 ft', 'not stable at 1,000 ft'], un5: ['Not stable at 500 ft', 'not stable at 500 ft'], ga: ['Gone around', 'gone around'] },
-  down: {
-    on: ['At most 2 min off', 'started down at most 2 min off the plan'], late: ['More than 2 min late', 'started down more than 2 min late'], early: ['More than 2 min early', 'started down more than 2 min early'],
-    off: ['More than 2 min off', 'started down more than 2 min off the plan'], notlate: ['Not late', 'not started down late'],
-  },
-  word: { soft: ['Soft', 'a soft landing'], good: ['Good', 'a good landing'], firm: ['Firm', 'a firm landing'], hard: ['Hard', 'a hard landing'] },
-  wind: { 0: ['Under 5 kt', 'under 5 kt across'], 1: ['5 to 9 kt', '5 to 9 kt across'], 2: ['10 kt and more', '10 kt across and more'] },
-};
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const typeName = ({ types }: Insights, key: string) => types.find((t) => t.key === key)?.name ?? key;
-
-/** One condition in a sentence. A value nobody knows stands as it is: the core has refused it then. */
-function saidOf(key: SetKey, value: string, view: Insights): string {
-  switch (key) {
-    case 'type': return typeName(view, value);
-    case 'since': return `since ${dayAt(value, view.today)}`;
-    case 'before': return `before ${dayAt(value, view.today)}`;
-    case 'last': return `the last ${value}`;
-    case 'reg': return value;
-    case 'from': return `from ${value}`;
-    case 'to': return `to ${value}`;
-    case 'route': return `${value.replace('-', ' and ')}, both ways`;
-    case 'rwy': return `runway ${value}`;
-    case 'year': return value;
-    case 'month': return `${MONTH_NAMES[Number(value.slice(5)) - 1]} ${value.slice(0, 4)}`;
-    case 'day': return dayText(value, view.today);
-    case 'wd': return `started on a ${DAYS[Number(value)]}`;
-    case 'hour': return `started from ${clock(Number(value))} to ${clock(Number(value) + 1)}`;
-    case 'eve': return value === '1' ? 'started from 18:00 on' : 'started before 18:00';
-    case 'len': return value === '1' ? '2 hours in the air and more' : 'under 2 hours in the air';
-    case 'missed': return `goal missed: ${lower(goalName({ id: value as GoalId, from: null, to: null }))}`;
-    default: return fixed[key][value]?.[1] ?? value;
-  }
-}
-const told = (conditions: Conditions, view: Insights) => KEYS.flatMap((key) => (conditions[key] === undefined ? [] : [{ key, said: saidOf(key, conditions[key]!, view) }]));
 
 // ---- The six choices
 
@@ -111,7 +43,8 @@ export function pickersOf(conditions: Conditions, view: Insights): Picker[] {
   });
 }
 /** Under so many flights there is nothing to choose from. */
-export const PICKERS_FROM = 5;
+const PICKERS_FROM = 5;
+export const hasPickers = ({ logbook }: Insights) => logbook.length >= PICKERS_FROM;
 /** A list of more than these has a field to find one by. */
 export const SEARCH_FROM = 12;
 
@@ -122,14 +55,14 @@ export interface SetHead {
   title: string;
   /** All conditions in one sentence. */
   lead: string;
-  /** Those no choice stands for, each to be taken away by itself. */
+  /** Those no choice stands for, each to be taken away by itself: all of them while there are no choices. */
   loose: { key: SetKey; text: string; name: string }[];
 }
 export const headOf = (count: number | null, conditions: Conditions, view: Insights): SetHead => {
   const all = told(conditions, view);
   return {
     title: count === null ? words.yours : count ? plural(count, 'flight') : words.none, lead: all.length ? `${capital(all.map((c) => c.said).join(', '))}.` : '',
-    loose: all.filter(({ key }) => !(key in PICKED)).map(({ key, said }) => ({ key, text: capital(said), name: `Take away: ${said}` })),
+    loose: all.filter(({ key }) => !hasPickers(view) || !(key in PICKED)).map(({ key, said }) => ({ key, text: capital(said), name: `Take away: ${said}` })),
   };
 };
 
@@ -160,7 +93,7 @@ export function middlesOf({ count, type, these, others }: FlightSetView, rows: r
   const beside = others && others.count >= ENOUGH ? others : null;
   return {
     facts: figures.map(({ id, label, of, say }) => {
-      const own = these[of], other = beside?.[of], known = own.value !== null && own.count >= ENOUGH, there = other && other.value !== null && other.count >= ENOUGH ? say(other.value, other.count) : null;
+      const own = these[of], other = beside?.[of], known = own.value !== null, there = other && other.value !== null ? say(other.value, other.count) : null;
       const left = known && own.count < own.of && of !== 'stable' ? `over ${own.count} of ${own.of}` : null, compared = known && other ? `the others ${there ? [there.figure, there.unit].filter(Boolean).join(' ') : lower(without(other))}` : null;
       return { id, label, ...(known ? say(own.value!, own.count) : { sign: capital(without(own)) }), ...((left || compared) && { under: [left, compared].filter(Boolean).join(', ') }) };
     }),

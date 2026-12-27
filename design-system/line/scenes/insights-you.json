@@ -60,7 +60,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: January 2026",
         "n": 4,
         "set": "month=2026-01"
        }
@@ -75,7 +75,7 @@
        {
         "before": "",
         "text": "9",
-        "name": "9, show these flights",
+        "name": "9, show these flights: December 2025",
         "n": 9,
         "set": "month=2025-12"
        }
@@ -90,7 +90,7 @@
        {
         "before": "",
         "text": "5",
-        "name": "5, show these flights",
+        "name": "5, show these flights: November 2025",
         "n": 5,
         "set": "month=2025-11"
        }
@@ -105,7 +105,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: October 2025",
         "n": 4,
         "set": "month=2025-10"
        }
@@ -120,7 +120,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: September 2025",
         "n": 4,
         "set": "month=2025-09"
        }
@@ -135,7 +135,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: August 2025",
         "n": 4,
         "set": "month=2025-08"
        }
@@ -150,7 +150,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: July 2025",
         "n": 4,
         "set": "month=2025-07"
        }
@@ -165,7 +165,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: June 2025",
         "n": 4,
         "set": "month=2025-06"
        }
@@ -180,7 +180,7 @@
        {
         "before": "",
         "text": "2",
-        "name": "2, show these flights",
+        "name": "2, show these flights: May 2025",
         "n": 2,
         "set": "month=2025-05"
        }
@@ -307,14 +307,14 @@
       {
        "before": "",
        "text": "14",
-       "name": "14, show these flights",
+       "name": "14, show these flights: the last 20, stable at 1,000 ft",
        "n": 14,
        "set": "last=20;app=stable"
       },
       {
        "before": "14 of ",
        "text": "20",
-       "name": "20, show these flights",
+       "name": "20, show these flights: the last 20",
        "n": 20,
        "set": "last=20"
       }
@@ -671,6 +671,7 @@
      "2025-05-15": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 15 May 2025",
        "n": 1,
        "set": "day=2025-05-15"
       }
@@ -678,6 +679,7 @@
      "2025-05-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 May 2025",
        "n": 1,
        "set": "day=2025-05-22"
       }
@@ -685,6 +687,7 @@
      "2025-06-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Jun 2025",
        "n": 1,
        "set": "day=2025-06-03"
       }
@@ -692,6 +695,7 @@
      "2025-06-10": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 10 Jun 2025",
        "n": 1,
        "set": "day=2025-06-10"
       }
@@ -699,6 +703,7 @@
      "2025-06-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Jun 2025",
        "n": 1,
        "set": "day=2025-06-18"
       }
@@ -706,6 +711,7 @@
      "2025-06-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Jun 2025",
        "n": 1,
        "set": "day=2025-06-25"
       }
@@ -713,6 +719,7 @@
      "2025-07-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Jul 2025",
        "n": 1,
        "set": "day=2025-07-04"
       }
@@ -720,6 +727,7 @@
      "2025-07-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Jul 2025",
        "n": 1,
        "set": "day=2025-07-12"
       }
@@ -727,6 +735,7 @@
      "2025-07-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Jul 2025",
        "n": 1,
        "set": "day=2025-07-19"
       }
@@ -734,6 +743,7 @@
      "2025-07-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Jul 2025",
        "n": 1,
        "set": "day=2025-07-26"
       }
@@ -741,6 +751,7 @@
      "2025-08-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Aug 2025",
        "n": 1,
        "set": "day=2025-08-03"
       }
@@ -748,6 +759,7 @@
      "2025-08-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Aug 2025",
        "n": 1,
        "set": "day=2025-08-12"
       }
@@ -755,6 +767,7 @@
      "2025-08-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Aug 2025",
        "n": 1,
        "set": "day=2025-08-19"
       }
@@ -762,6 +775,7 @@
      "2025-08-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Aug 2025",
        "n": 1,
        "set": "day=2025-08-26"
       }
@@ -769,6 +783,7 @@
      "2025-09-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Sep 2025",
        "n": 1,
        "set": "day=2025-09-04"
       }
@@ -776,6 +791,7 @@
      "2025-09-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Sep 2025",
        "n": 1,
        "set": "day=2025-09-11"
       }
@@ -783,6 +799,7 @@
      "2025-09-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Sep 2025",
        "n": 1,
        "set": "day=2025-09-19"
       }
@@ -790,6 +807,7 @@
      "2025-09-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Sep 2025",
        "n": 1,
        "set": "day=2025-09-27"
       }
@@ -797,6 +815,7 @@
      "2025-10-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Oct 2025",
        "n": 1,
        "set": "day=2025-10-04"
       }
@@ -804,6 +823,7 @@
      "2025-10-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Oct 2025",
        "n": 1,
        "set": "day=2025-10-11"
       }
@@ -811,6 +831,7 @@
      "2025-10-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Oct 2025",
        "n": 1,
        "set": "day=2025-10-18"
       }
@@ -818,6 +839,7 @@
      "2025-10-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Oct 2025",
        "n": 1,
        "set": "day=2025-10-25"
       }
@@ -825,6 +847,7 @@
      "2025-11-01": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 1 Nov 2025",
        "n": 1,
        "set": "day=2025-11-01"
       }
@@ -832,6 +855,7 @@
      "2025-11-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Nov 2025",
        "n": 1,
        "set": "day=2025-11-08"
       }
@@ -839,6 +863,7 @@
      "2025-11-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Nov 2025",
        "n": 1,
        "set": "day=2025-11-14"
       }
@@ -846,6 +871,7 @@
      "2025-11-21": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 21 Nov 2025",
        "n": 1,
        "set": "day=2025-11-21"
       }
@@ -853,6 +879,7 @@
      "2025-11-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Nov 2025",
        "n": 1,
        "set": "day=2025-11-27"
       }
@@ -860,6 +887,7 @@
      "2025-12-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Dec 2025",
        "n": 1,
        "set": "day=2025-12-03"
       }
@@ -867,6 +895,7 @@
      "2025-12-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Dec 2025",
        "n": 1,
        "set": "day=2025-12-08"
       }
@@ -874,6 +903,7 @@
      "2025-12-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Dec 2025",
        "n": 1,
        "set": "day=2025-12-14"
       }
@@ -881,6 +911,7 @@
      "2025-12-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Dec 2025",
        "n": 1,
        "set": "day=2025-12-19"
       }
@@ -889,6 +920,7 @@
      "2025-12-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 Dec 2025",
        "n": 1,
        "set": "day=2025-12-22"
       }
@@ -896,6 +928,7 @@
      "2025-12-25": [
       {
        "text": "Show 2 flights",
+       "name": "Show 2 flights: 25 Dec 2025",
        "n": 2,
        "set": "day=2025-12-25"
       }
@@ -903,6 +936,7 @@
      "2025-12-28": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 28 Dec 2025",
        "n": 1,
        "set": "day=2025-12-28"
       }
@@ -910,6 +944,7 @@
      "2025-12-31": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 31 Dec 2025",
        "n": 1,
        "set": "day=2025-12-31"
       }
@@ -917,6 +952,7 @@
      "2026-01-02": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 2 Jan 2026",
        "n": 1,
        "set": "day=2026-01-02"
       }
@@ -925,6 +961,7 @@
      "2026-01-05": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 5 Jan 2026",
        "n": 1,
        "set": "day=2026-01-05"
       }
@@ -932,6 +969,7 @@
      "2026-01-07": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 7 Jan 2026",
        "n": 1,
        "set": "day=2026-01-07"
       }
@@ -940,6 +978,7 @@
      "2026-01-09": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 9 Jan 2026",
        "n": 1,
        "set": "day=2026-01-09"
       }
@@ -963,11 +1002,13 @@
      "h14": [
       {
        "text": "Show 1 flight from 14:00",
+       "name": "Show 1 flight from 14:00: started from 14:00 to 15:00",
        "n": 1,
        "set": "hour=14"
       },
       {
        "text": "Show 3 flights from 15:00",
+       "name": "Show 3 flights from 15:00: started from 15:00 to 16:00",
        "n": 3,
        "set": "hour=15"
       }
@@ -975,11 +1016,13 @@
      "h16": [
       {
        "text": "Show 6 flights from 16:00",
+       "name": "Show 6 flights from 16:00: started from 16:00 to 17:00",
        "n": 6,
        "set": "hour=16"
       },
       {
        "text": "Show 6 flights from 17:00",
+       "name": "Show 6 flights from 17:00: started from 17:00 to 18:00",
        "n": 6,
        "set": "hour=17"
       }
@@ -987,11 +1030,13 @@
      "h18": [
       {
        "text": "Show 11 flights from 18:00",
+       "name": "Show 11 flights from 18:00: started from 18:00 to 19:00",
        "n": 11,
        "set": "hour=18"
       },
       {
        "text": "Show 6 flights from 19:00",
+       "name": "Show 6 flights from 19:00: started from 19:00 to 20:00",
        "n": 6,
        "set": "hour=19"
       }
@@ -999,6 +1044,7 @@
      "h20": [
       {
        "text": "Show 6 flights from 20:00",
+       "name": "Show 6 flights from 20:00: started from 20:00 to 21:00",
        "n": 6,
        "set": "hour=20"
       }
@@ -1007,6 +1053,7 @@
      "d0": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Monday",
        "n": 3,
        "set": "wd=0"
       }
@@ -1014,6 +1061,7 @@
      "d1": [
       {
        "text": "Show 4 flights",
+       "name": "Show 4 flights: started on a Tuesday",
        "n": 4,
        "set": "wd=1"
       }
@@ -1021,6 +1069,7 @@
      "d2": [
       {
        "text": "Show 5 flights",
+       "name": "Show 5 flights: started on a Wednesday",
        "n": 5,
        "set": "wd=2"
       }
@@ -1028,6 +1077,7 @@
      "d3": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Thursday",
        "n": 7,
        "set": "wd=3"
       }
@@ -1035,6 +1085,7 @@
      "d4": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Friday",
        "n": 7,
        "set": "wd=4"
       }
@@ -1042,6 +1093,7 @@
      "d5": [
       {
        "text": "Show 10 flights",
+       "name": "Show 10 flights: started on a Saturday",
        "n": 10,
        "set": "wd=5"
       }
@@ -1049,6 +1101,7 @@
      "d6": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Sunday",
        "n": 3,
        "set": "wd=6"
       }
@@ -2187,7 +2240,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: January 2026",
         "n": 4,
         "set": "month=2026-01"
        }
@@ -2202,7 +2255,7 @@
        {
         "before": "",
         "text": "9",
-        "name": "9, show these flights",
+        "name": "9, show these flights: December 2025",
         "n": 9,
         "set": "month=2025-12"
        }
@@ -2217,7 +2270,7 @@
        {
         "before": "",
         "text": "5",
-        "name": "5, show these flights",
+        "name": "5, show these flights: November 2025",
         "n": 5,
         "set": "month=2025-11"
        }
@@ -2232,7 +2285,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: October 2025",
         "n": 4,
         "set": "month=2025-10"
        }
@@ -2247,7 +2300,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: September 2025",
         "n": 4,
         "set": "month=2025-09"
        }
@@ -2262,7 +2315,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: August 2025",
         "n": 4,
         "set": "month=2025-08"
        }
@@ -2277,7 +2330,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: July 2025",
         "n": 4,
         "set": "month=2025-07"
        }
@@ -2292,7 +2345,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: June 2025",
         "n": 4,
         "set": "month=2025-06"
        }
@@ -2307,7 +2360,7 @@
        {
         "before": "",
         "text": "2",
-        "name": "2, show these flights",
+        "name": "2, show these flights: May 2025",
         "n": 2,
         "set": "month=2025-05"
        }
@@ -2473,14 +2526,14 @@
       {
        "before": "",
        "text": "14",
-       "name": "14, show these flights",
+       "name": "14, show these flights: the last 20, stable at 1,000 ft",
        "n": 14,
        "set": "last=20;app=stable"
       },
       {
        "before": "14 of ",
        "text": "20",
-       "name": "20, show these flights",
+       "name": "20, show these flights: the last 20",
        "n": 20,
        "set": "last=20"
       }
@@ -2816,6 +2869,7 @@
      "2025-05-15": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 15 May 2025",
        "n": 1,
        "set": "day=2025-05-15"
       }
@@ -2823,6 +2877,7 @@
      "2025-05-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 May 2025",
        "n": 1,
        "set": "day=2025-05-22"
       }
@@ -2830,6 +2885,7 @@
      "2025-06-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Jun 2025",
        "n": 1,
        "set": "day=2025-06-03"
       }
@@ -2837,6 +2893,7 @@
      "2025-06-10": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 10 Jun 2025",
        "n": 1,
        "set": "day=2025-06-10"
       }
@@ -2844,6 +2901,7 @@
      "2025-06-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Jun 2025",
        "n": 1,
        "set": "day=2025-06-18"
       }
@@ -2851,6 +2909,7 @@
      "2025-06-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Jun 2025",
        "n": 1,
        "set": "day=2025-06-25"
       }
@@ -2858,6 +2917,7 @@
      "2025-07-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Jul 2025",
        "n": 1,
        "set": "day=2025-07-04"
       }
@@ -2865,6 +2925,7 @@
      "2025-07-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Jul 2025",
        "n": 1,
        "set": "day=2025-07-12"
       }
@@ -2872,6 +2933,7 @@
      "2025-07-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Jul 2025",
        "n": 1,
        "set": "day=2025-07-19"
       }
@@ -2879,6 +2941,7 @@
      "2025-07-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Jul 2025",
        "n": 1,
        "set": "day=2025-07-26"
       }
@@ -2886,6 +2949,7 @@
      "2025-08-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Aug 2025",
        "n": 1,
        "set": "day=2025-08-03"
       }
@@ -2893,6 +2957,7 @@
      "2025-08-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Aug 2025",
        "n": 1,
        "set": "day=2025-08-12"
       }
@@ -2900,6 +2965,7 @@
      "2025-08-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Aug 2025",
        "n": 1,
        "set": "day=2025-08-19"
       }
@@ -2907,6 +2973,7 @@
      "2025-08-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Aug 2025",
        "n": 1,
        "set": "day=2025-08-26"
       }
@@ -2914,6 +2981,7 @@
      "2025-09-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Sep 2025",
        "n": 1,
        "set": "day=2025-09-04"
       }
@@ -2921,6 +2989,7 @@
      "2025-09-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Sep 2025",
        "n": 1,
        "set": "day=2025-09-11"
       }
@@ -2928,6 +2997,7 @@
      "2025-09-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Sep 2025",
        "n": 1,
        "set": "day=2025-09-19"
       }
@@ -2935,6 +3005,7 @@
      "2025-09-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Sep 2025",
        "n": 1,
        "set": "day=2025-09-27"
       }
@@ -2942,6 +3013,7 @@
      "2025-10-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Oct 2025",
        "n": 1,
        "set": "day=2025-10-04"
       }
@@ -2949,6 +3021,7 @@
      "2025-10-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Oct 2025",
        "n": 1,
        "set": "day=2025-10-11"
       }
@@ -2956,6 +3029,7 @@
      "2025-10-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Oct 2025",
        "n": 1,
        "set": "day=2025-10-18"
       }
@@ -2963,6 +3037,7 @@
      "2025-10-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Oct 2025",
        "n": 1,
        "set": "day=2025-10-25"
       }
@@ -2970,6 +3045,7 @@
      "2025-11-01": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 1 Nov 2025",
        "n": 1,
        "set": "day=2025-11-01"
       }
@@ -2977,6 +3053,7 @@
      "2025-11-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Nov 2025",
        "n": 1,
        "set": "day=2025-11-08"
       }
@@ -2984,6 +3061,7 @@
      "2025-11-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Nov 2025",
        "n": 1,
        "set": "day=2025-11-14"
       }
@@ -2991,6 +3069,7 @@
      "2025-11-21": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 21 Nov 2025",
        "n": 1,
        "set": "day=2025-11-21"
       }
@@ -2998,6 +3077,7 @@
      "2025-11-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Nov 2025",
        "n": 1,
        "set": "day=2025-11-27"
       }
@@ -3005,6 +3085,7 @@
      "2025-12-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Dec 2025",
        "n": 1,
        "set": "day=2025-12-03"
       }
@@ -3012,6 +3093,7 @@
      "2025-12-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Dec 2025",
        "n": 1,
        "set": "day=2025-12-08"
       }
@@ -3019,6 +3101,7 @@
      "2025-12-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Dec 2025",
        "n": 1,
        "set": "day=2025-12-14"
       }
@@ -3026,6 +3109,7 @@
      "2025-12-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Dec 2025",
        "n": 1,
        "set": "day=2025-12-19"
       }
@@ -3033,6 +3117,7 @@
      "2025-12-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 Dec 2025",
        "n": 1,
        "set": "day=2025-12-22"
       }
@@ -3040,6 +3125,7 @@
      "2025-12-25": [
       {
        "text": "Show 2 flights",
+       "name": "Show 2 flights: 25 Dec 2025",
        "n": 2,
        "set": "day=2025-12-25"
       }
@@ -3047,6 +3133,7 @@
      "2025-12-28": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 28 Dec 2025",
        "n": 1,
        "set": "day=2025-12-28"
       }
@@ -3054,6 +3141,7 @@
      "2025-12-31": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 31 Dec 2025",
        "n": 1,
        "set": "day=2025-12-31"
       }
@@ -3061,6 +3149,7 @@
      "2026-01-02": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 2 Jan 2026",
        "n": 1,
        "set": "day=2026-01-02"
       }
@@ -3068,6 +3157,7 @@
      "2026-01-05": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 5 Jan 2026",
        "n": 1,
        "set": "day=2026-01-05"
       }
@@ -3075,6 +3165,7 @@
      "2026-01-07": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 7 Jan 2026",
        "n": 1,
        "set": "day=2026-01-07"
       }
@@ -3082,6 +3173,7 @@
      "2026-01-09": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 9 Jan 2026",
        "n": 1,
        "set": "day=2026-01-09"
       }
@@ -3105,11 +3197,13 @@
      "h14": [
       {
        "text": "Show 1 flight from 14:00",
+       "name": "Show 1 flight from 14:00: started from 14:00 to 15:00",
        "n": 1,
        "set": "hour=14"
       },
       {
        "text": "Show 3 flights from 15:00",
+       "name": "Show 3 flights from 15:00: started from 15:00 to 16:00",
        "n": 3,
        "set": "hour=15"
       }
@@ -3117,11 +3211,13 @@
      "h16": [
       {
        "text": "Show 6 flights from 16:00",
+       "name": "Show 6 flights from 16:00: started from 16:00 to 17:00",
        "n": 6,
        "set": "hour=16"
       },
       {
        "text": "Show 6 flights from 17:00",
+       "name": "Show 6 flights from 17:00: started from 17:00 to 18:00",
        "n": 6,
        "set": "hour=17"
       }
@@ -3129,11 +3225,13 @@
      "h18": [
       {
        "text": "Show 11 flights from 18:00",
+       "name": "Show 11 flights from 18:00: started from 18:00 to 19:00",
        "n": 11,
        "set": "hour=18"
       },
       {
        "text": "Show 6 flights from 19:00",
+       "name": "Show 6 flights from 19:00: started from 19:00 to 20:00",
        "n": 6,
        "set": "hour=19"
       }
@@ -3141,6 +3239,7 @@
      "h20": [
       {
        "text": "Show 6 flights from 20:00",
+       "name": "Show 6 flights from 20:00: started from 20:00 to 21:00",
        "n": 6,
        "set": "hour=20"
       }
@@ -3148,6 +3247,7 @@
      "d0": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Monday",
        "n": 3,
        "set": "wd=0"
       }
@@ -3155,6 +3255,7 @@
      "d1": [
       {
        "text": "Show 4 flights",
+       "name": "Show 4 flights: started on a Tuesday",
        "n": 4,
        "set": "wd=1"
       }
@@ -3162,6 +3263,7 @@
      "d2": [
       {
        "text": "Show 5 flights",
+       "name": "Show 5 flights: started on a Wednesday",
        "n": 5,
        "set": "wd=2"
       }
@@ -3169,6 +3271,7 @@
      "d3": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Thursday",
        "n": 7,
        "set": "wd=3"
       }
@@ -3176,6 +3279,7 @@
      "d4": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Friday",
        "n": 7,
        "set": "wd=4"
       }
@@ -3183,6 +3287,7 @@
      "d5": [
       {
        "text": "Show 10 flights",
+       "name": "Show 10 flights: started on a Saturday",
        "n": 10,
        "set": "wd=5"
       }
@@ -3190,6 +3295,7 @@
      "d6": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Sunday",
        "n": 3,
        "set": "wd=6"
       }
@@ -4153,7 +4259,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: January 2026",
         "n": 4,
         "set": "month=2026-01"
        }
@@ -4168,7 +4274,7 @@
        {
         "before": "",
         "text": "9",
-        "name": "9, show these flights",
+        "name": "9, show these flights: December 2025",
         "n": 9,
         "set": "month=2025-12"
        }
@@ -4183,7 +4289,7 @@
        {
         "before": "",
         "text": "5",
-        "name": "5, show these flights",
+        "name": "5, show these flights: November 2025",
         "n": 5,
         "set": "month=2025-11"
        }
@@ -4198,7 +4304,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: October 2025",
         "n": 4,
         "set": "month=2025-10"
        }
@@ -4213,7 +4319,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: September 2025",
         "n": 4,
         "set": "month=2025-09"
        }
@@ -4228,7 +4334,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: August 2025",
         "n": 4,
         "set": "month=2025-08"
        }
@@ -4243,7 +4349,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: July 2025",
         "n": 4,
         "set": "month=2025-07"
        }
@@ -4258,7 +4364,7 @@
        {
         "before": "",
         "text": "4",
-        "name": "4, show these flights",
+        "name": "4, show these flights: June 2025",
         "n": 4,
         "set": "month=2025-06"
        }
@@ -4273,7 +4379,7 @@
        {
         "before": "",
         "text": "2",
-        "name": "2, show these flights",
+        "name": "2, show these flights: May 2025",
         "n": 2,
         "set": "month=2025-05"
        }
@@ -4362,14 +4468,14 @@
       {
        "before": "",
        "text": "14",
-       "name": "14, show these flights",
+       "name": "14, show these flights: the last 20, stable at 1,000 ft",
        "n": 14,
        "set": "last=20;app=stable"
       },
       {
        "before": "14 of ",
        "text": "20",
-       "name": "20, show these flights",
+       "name": "20, show these flights: the last 20",
        "n": 20,
        "set": "last=20"
       }
@@ -4705,6 +4811,7 @@
      "2025-05-15": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 15 May 2025",
        "n": 1,
        "set": "day=2025-05-15"
       }
@@ -4712,6 +4819,7 @@
      "2025-05-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 May 2025",
        "n": 1,
        "set": "day=2025-05-22"
       }
@@ -4719,6 +4827,7 @@
      "2025-06-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Jun 2025",
        "n": 1,
        "set": "day=2025-06-03"
       }
@@ -4726,6 +4835,7 @@
      "2025-06-10": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 10 Jun 2025",
        "n": 1,
        "set": "day=2025-06-10"
       }
@@ -4733,6 +4843,7 @@
      "2025-06-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Jun 2025",
        "n": 1,
        "set": "day=2025-06-18"
       }
@@ -4740,6 +4851,7 @@
      "2025-06-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Jun 2025",
        "n": 1,
        "set": "day=2025-06-25"
       }
@@ -4747,6 +4859,7 @@
      "2025-07-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Jul 2025",
        "n": 1,
        "set": "day=2025-07-04"
       }
@@ -4754,6 +4867,7 @@
      "2025-07-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Jul 2025",
        "n": 1,
        "set": "day=2025-07-12"
       }
@@ -4761,6 +4875,7 @@
      "2025-07-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Jul 2025",
        "n": 1,
        "set": "day=2025-07-19"
       }
@@ -4768,6 +4883,7 @@
      "2025-07-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Jul 2025",
        "n": 1,
        "set": "day=2025-07-26"
       }
@@ -4775,6 +4891,7 @@
      "2025-08-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Aug 2025",
        "n": 1,
        "set": "day=2025-08-03"
       }
@@ -4782,6 +4899,7 @@
      "2025-08-12": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 12 Aug 2025",
        "n": 1,
        "set": "day=2025-08-12"
       }
@@ -4789,6 +4907,7 @@
      "2025-08-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Aug 2025",
        "n": 1,
        "set": "day=2025-08-19"
       }
@@ -4796,6 +4915,7 @@
      "2025-08-26": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 26 Aug 2025",
        "n": 1,
        "set": "day=2025-08-26"
       }
@@ -4803,6 +4923,7 @@
      "2025-09-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Sep 2025",
        "n": 1,
        "set": "day=2025-09-04"
       }
@@ -4810,6 +4931,7 @@
      "2025-09-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Sep 2025",
        "n": 1,
        "set": "day=2025-09-11"
       }
@@ -4817,6 +4939,7 @@
      "2025-09-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Sep 2025",
        "n": 1,
        "set": "day=2025-09-19"
       }
@@ -4824,6 +4947,7 @@
      "2025-09-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Sep 2025",
        "n": 1,
        "set": "day=2025-09-27"
       }
@@ -4831,6 +4955,7 @@
      "2025-10-04": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 4 Oct 2025",
        "n": 1,
        "set": "day=2025-10-04"
       }
@@ -4838,6 +4963,7 @@
      "2025-10-11": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 11 Oct 2025",
        "n": 1,
        "set": "day=2025-10-11"
       }
@@ -4845,6 +4971,7 @@
      "2025-10-18": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 18 Oct 2025",
        "n": 1,
        "set": "day=2025-10-18"
       }
@@ -4852,6 +4979,7 @@
      "2025-10-25": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 25 Oct 2025",
        "n": 1,
        "set": "day=2025-10-25"
       }
@@ -4859,6 +4987,7 @@
      "2025-11-01": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 1 Nov 2025",
        "n": 1,
        "set": "day=2025-11-01"
       }
@@ -4866,6 +4995,7 @@
      "2025-11-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Nov 2025",
        "n": 1,
        "set": "day=2025-11-08"
       }
@@ -4873,6 +5003,7 @@
      "2025-11-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Nov 2025",
        "n": 1,
        "set": "day=2025-11-14"
       }
@@ -4880,6 +5011,7 @@
      "2025-11-21": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 21 Nov 2025",
        "n": 1,
        "set": "day=2025-11-21"
       }
@@ -4887,6 +5019,7 @@
      "2025-11-27": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 27 Nov 2025",
        "n": 1,
        "set": "day=2025-11-27"
       }
@@ -4894,6 +5027,7 @@
      "2025-12-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Dec 2025",
        "n": 1,
        "set": "day=2025-12-03"
       }
@@ -4901,6 +5035,7 @@
      "2025-12-08": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 8 Dec 2025",
        "n": 1,
        "set": "day=2025-12-08"
       }
@@ -4908,6 +5043,7 @@
      "2025-12-14": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 14 Dec 2025",
        "n": 1,
        "set": "day=2025-12-14"
       }
@@ -4915,6 +5051,7 @@
      "2025-12-19": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 19 Dec 2025",
        "n": 1,
        "set": "day=2025-12-19"
       }
@@ -4922,6 +5059,7 @@
      "2025-12-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 Dec 2025",
        "n": 1,
        "set": "day=2025-12-22"
       }
@@ -4929,6 +5067,7 @@
      "2025-12-25": [
       {
        "text": "Show 2 flights",
+       "name": "Show 2 flights: 25 Dec 2025",
        "n": 2,
        "set": "day=2025-12-25"
       }
@@ -4936,6 +5075,7 @@
      "2025-12-28": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 28 Dec 2025",
        "n": 1,
        "set": "day=2025-12-28"
       }
@@ -4943,6 +5083,7 @@
      "2025-12-31": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 31 Dec 2025",
        "n": 1,
        "set": "day=2025-12-31"
       }
@@ -4950,6 +5091,7 @@
      "2026-01-02": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 2 Jan 2026",
        "n": 1,
        "set": "day=2026-01-02"
       }
@@ -4957,6 +5099,7 @@
      "2026-01-05": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 5 Jan 2026",
        "n": 1,
        "set": "day=2026-01-05"
       }
@@ -4964,6 +5107,7 @@
      "2026-01-07": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 7 Jan 2026",
        "n": 1,
        "set": "day=2026-01-07"
       }
@@ -4971,6 +5115,7 @@
      "2026-01-09": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 9 Jan 2026",
        "n": 1,
        "set": "day=2026-01-09"
       }
@@ -4994,11 +5139,13 @@
      "h14": [
       {
        "text": "Show 1 flight from 14:00",
+       "name": "Show 1 flight from 14:00: started from 14:00 to 15:00",
        "n": 1,
        "set": "hour=14"
       },
       {
        "text": "Show 3 flights from 15:00",
+       "name": "Show 3 flights from 15:00: started from 15:00 to 16:00",
        "n": 3,
        "set": "hour=15"
       }
@@ -5006,11 +5153,13 @@
      "h16": [
       {
        "text": "Show 6 flights from 16:00",
+       "name": "Show 6 flights from 16:00: started from 16:00 to 17:00",
        "n": 6,
        "set": "hour=16"
       },
       {
        "text": "Show 6 flights from 17:00",
+       "name": "Show 6 flights from 17:00: started from 17:00 to 18:00",
        "n": 6,
        "set": "hour=17"
       }
@@ -5018,11 +5167,13 @@
      "h18": [
       {
        "text": "Show 11 flights from 18:00",
+       "name": "Show 11 flights from 18:00: started from 18:00 to 19:00",
        "n": 11,
        "set": "hour=18"
       },
       {
        "text": "Show 6 flights from 19:00",
+       "name": "Show 6 flights from 19:00: started from 19:00 to 20:00",
        "n": 6,
        "set": "hour=19"
       }
@@ -5030,6 +5181,7 @@
      "h20": [
       {
        "text": "Show 6 flights from 20:00",
+       "name": "Show 6 flights from 20:00: started from 20:00 to 21:00",
        "n": 6,
        "set": "hour=20"
       }
@@ -5037,6 +5189,7 @@
      "d0": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Monday",
        "n": 3,
        "set": "wd=0"
       }
@@ -5044,6 +5197,7 @@
      "d1": [
       {
        "text": "Show 4 flights",
+       "name": "Show 4 flights: started on a Tuesday",
        "n": 4,
        "set": "wd=1"
       }
@@ -5051,6 +5205,7 @@
      "d2": [
       {
        "text": "Show 5 flights",
+       "name": "Show 5 flights: started on a Wednesday",
        "n": 5,
        "set": "wd=2"
       }
@@ -5058,6 +5213,7 @@
      "d3": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Thursday",
        "n": 7,
        "set": "wd=3"
       }
@@ -5065,6 +5221,7 @@
      "d4": [
       {
        "text": "Show 7 flights",
+       "name": "Show 7 flights: started on a Friday",
        "n": 7,
        "set": "wd=4"
       }
@@ -5072,6 +5229,7 @@
      "d5": [
       {
        "text": "Show 10 flights",
+       "name": "Show 10 flights: started on a Saturday",
        "n": 10,
        "set": "wd=5"
       }
@@ -5079,6 +5237,7 @@
      "d6": [
       {
        "text": "Show 3 flights",
+       "name": "Show 3 flights: started on a Sunday",
        "n": 3,
        "set": "wd=6"
       }
@@ -6042,7 +6201,7 @@
        {
         "before": "",
         "text": "2",
-        "name": "2, show these flights",
+        "name": "2, show these flights: June 2025",
         "n": 2,
         "set": "month=2025-06"
        }
@@ -6057,7 +6216,7 @@
        {
         "before": "",
         "text": "2",
-        "name": "2, show these flights",
+        "name": "2, show these flights: May 2025",
         "n": 2,
         "set": "month=2025-05"
        }
@@ -6128,14 +6287,14 @@
       {
        "before": "",
        "text": "3",
-       "name": "3, show these flights",
+       "name": "3, show these flights: the last 20, stable at 1,000 ft",
        "n": 3,
        "set": "last=20;app=stable"
       },
       {
        "before": "3 of ",
        "text": "4",
-       "name": "4, show these flights",
+       "name": "4, show these flights: the last 20",
        "n": 4,
        "set": "last=20"
       }
@@ -6226,6 +6385,7 @@
      "2025-05-15": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 15 May 2025",
        "n": 1,
        "set": "day=2025-05-15"
       }
@@ -6233,6 +6393,7 @@
      "2025-05-22": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 22 May 2025",
        "n": 1,
        "set": "day=2025-05-22"
       }
@@ -6240,6 +6401,7 @@
      "2025-06-03": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 3 Jun 2025",
        "n": 1,
        "set": "day=2025-06-03"
       }
@@ -6247,6 +6409,7 @@
      "2025-06-10": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 10 Jun 2025",
        "n": 1,
        "set": "day=2025-06-10"
       }
@@ -6271,11 +6434,13 @@
      "h16": [
       {
        "text": "Show 1 flight from 16:00",
+       "name": "Show 1 flight from 16:00: started from 16:00 to 17:00",
        "n": 1,
        "set": "hour=16"
       },
       {
        "text": "Show 1 flight from 17:00",
+       "name": "Show 1 flight from 17:00: started from 17:00 to 18:00",
        "n": 1,
        "set": "hour=17"
       }
@@ -6283,11 +6448,13 @@
      "h18": [
       {
        "text": "Show 1 flight from 18:00",
+       "name": "Show 1 flight from 18:00: started from 18:00 to 19:00",
        "n": 1,
        "set": "hour=18"
       },
       {
        "text": "Show 1 flight from 19:00",
+       "name": "Show 1 flight from 19:00: started from 19:00 to 20:00",
        "n": 1,
        "set": "hour=19"
       }
@@ -6297,6 +6464,7 @@
      "d1": [
       {
        "text": "Show 2 flights",
+       "name": "Show 2 flights: started on a Tuesday",
        "n": 2,
        "set": "wd=1"
       }
@@ -6305,6 +6473,7 @@
      "d3": [
       {
        "text": "Show 2 flights",
+       "name": "Show 2 flights: started on a Thursday",
        "n": 2,
        "set": "wd=3"
       }
@@ -6774,7 +6943,7 @@
        {
         "before": "",
         "text": "1",
-        "name": "1, show this flight",
+        "name": "1, show this flight: January 2026",
         "n": 1,
         "set": "month=2026-01"
        }
@@ -6845,7 +7014,7 @@
       {
        "before": "0 of ",
        "text": "1",
-       "name": "1, show this flight",
+       "name": "1, show this flight: the last 20",
        "n": 1,
        "set": "last=20"
       }
@@ -6915,6 +7084,7 @@
      "2026-01-09": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 9 Jan 2026",
        "n": 1,
        "set": "day=2026-01-09"
       }
@@ -6939,6 +7109,7 @@
      "h16": [
       {
        "text": "Show 1 flight from 17:00",
+       "name": "Show 1 flight from 17:00: started from 17:00 to 18:00",
        "n": 1,
        "set": "hour=17"
       }
@@ -6952,6 +7123,7 @@
      "d4": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: started on a Friday",
        "n": 1,
        "set": "wd=4"
       }
@@ -7231,7 +7403,7 @@
        {
         "before": "",
         "text": "1",
-        "name": "1, show this flight",
+        "name": "1, show this flight: January 2026",
         "n": 1,
         "set": "month=2026-01"
        }
@@ -7345,6 +7517,7 @@
      "2026-01-09": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: 9 Jan 2026",
        "n": 1,
        "set": "day=2026-01-09"
       }
@@ -7369,6 +7542,7 @@
      "h16": [
       {
        "text": "Show 1 flight from 17:00",
+       "name": "Show 1 flight from 17:00: started from 17:00 to 18:00",
        "n": 1,
        "set": "hour=17"
       }
@@ -7382,6 +7556,7 @@
      "d4": [
       {
        "text": "Show 1 flight",
+       "name": "Show 1 flight: started on a Friday",
        "n": 1,
        "set": "wd=4"
       }
@@ -8158,7 +8333,7 @@
     {
      "before": "",
      "text": "36",
-     "name": "36, show these flights",
+     "name": "36, show these flights: 2025",
      "n": 36,
      "set": "year=2025"
     }
@@ -8290,7 +8465,7 @@
       {
        "before": "XQAA and XQAB, ",
        "text": "13",
-       "name": "13, show these flights",
+       "name": "13, show these flights: XQAA and XQAB, both ways, 2025",
        "n": 13,
        "set": "route=XQAA-XQAB;year=2025"
       }
@@ -8301,6 +8476,7 @@
     "2025-12": [
      {
       "text": "Show 9 flights",
+      "name": "Show 9 flights: December 2025",
       "n": 9,
       "set": "month=2025-12"
      }
@@ -8308,6 +8484,7 @@
     "2025-11": [
      {
       "text": "Show 5 flights",
+      "name": "Show 5 flights: November 2025",
       "n": 5,
       "set": "month=2025-11"
      }
@@ -8315,6 +8492,7 @@
     "2025-10": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: October 2025",
       "n": 4,
       "set": "month=2025-10"
      }
@@ -8322,6 +8500,7 @@
     "2025-09": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: September 2025",
       "n": 4,
       "set": "month=2025-09"
      }
@@ -8329,6 +8508,7 @@
     "2025-08": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: August 2025",
       "n": 4,
       "set": "month=2025-08"
      }
@@ -8336,6 +8516,7 @@
     "2025-07": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: July 2025",
       "n": 4,
       "set": "month=2025-07"
      }
@@ -8343,6 +8524,7 @@
     "2025-06": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: June 2025",
       "n": 4,
       "set": "month=2025-06"
      }
@@ -8350,6 +8532,7 @@
     "2025-05": [
      {
       "text": "Show 2 flights",
+      "name": "Show 2 flights: May 2025",
       "n": 2,
       "set": "month=2025-05"
      }
@@ -8383,14 +8566,14 @@
       {
        "before": "",
        "text": "24",
-       "name": "24, show these flights",
+       "name": "24, show these flights: 2025, stable at 1,000 ft",
        "n": 24,
        "set": "year=2025;app=stable"
       },
       {
        "before": "24 of ",
        "text": "36",
-       "name": "36, show these flights",
+       "name": "36, show these flights: 2025, for stable at 1,000 ft",
        "n": 36,
        "set": "year=2025"
       }
@@ -8440,7 +8623,7 @@
     {
      "before": "",
      "text": "18",
-     "name": "18, show these flights",
+     "name": "18, show these flights: 2025",
      "n": 18,
      "set": "year=2025"
     }
@@ -8571,7 +8754,7 @@
       {
        "before": "XQAA and XQAB, ",
        "text": "7",
-       "name": "7, show these flights",
+       "name": "7, show these flights: XQAA and XQAB, both ways, 2025",
        "n": 7,
        "set": "route=XQAA-XQAB;year=2025"
       }
@@ -8582,6 +8765,7 @@
     "2025-10": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: October 2025",
       "n": 4,
       "set": "month=2025-10"
      }
@@ -8589,6 +8773,7 @@
     "2025-09": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: September 2025",
       "n": 4,
       "set": "month=2025-09"
      }
@@ -8596,6 +8781,7 @@
     "2025-07": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: July 2025",
       "n": 4,
       "set": "month=2025-07"
      }
@@ -8603,6 +8789,7 @@
     "2025-06": [
      {
       "text": "Show 4 flights",
+      "name": "Show 4 flights: June 2025",
       "n": 4,
       "set": "month=2025-06"
      }
@@ -8610,6 +8797,7 @@
     "2025-05": [
      {
       "text": "Show 2 flights",
+      "name": "Show 2 flights: May 2025",
       "n": 2,
       "set": "month=2025-05"
      }
@@ -8638,14 +8826,14 @@
       {
        "before": "",
        "text": "12",
-       "name": "12, show these flights",
+       "name": "12, show these flights: 2025, stable at 1,000 ft",
        "n": 12,
        "set": "year=2025;app=stable"
       },
       {
        "before": "12 of ",
        "text": "18",
-       "name": "18, show these flights",
+       "name": "18, show these flights: 2025, for stable at 1,000 ft",
        "n": 18,
        "set": "year=2025"
       }
