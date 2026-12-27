@@ -178,9 +178,10 @@ public sealed record CoachingView(
     string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
     IReadOnlyList<MutedView> Muted);
 /// <param name="Chosen">False for wayPoint's own pick.</param>
+/// <param name="Type">The type whose flights are counted. Null: all flights.</param>
 /// <param name="Last">The last five flights it can be judged on, oldest first.</param>
 /// <param name="Unjudged">The flights passed over to find them, which can't be judged.</param>
 public sealed record GoalView(
-    string Id, bool Chosen, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
+    string Id, bool Chosen, string? Type, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
 /// <param name="Until">Null: for good.</param>
 public sealed record MutedView(string Topic, DateOnly? Until);

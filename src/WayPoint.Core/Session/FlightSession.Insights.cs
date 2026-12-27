@@ -95,7 +95,7 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>Whether a landing's centreline counts. Nothing says yet that a runway's scenery does not fit the list, so each does.</summary>
+    /// <summary>Whether a landing's centreline counts: each one does.</summary>
     private static bool CentrelineTold(BookRow row) => true;
 
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];

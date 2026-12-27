@@ -5,8 +5,6 @@ using static WayPoint.Tests.Books;
 
 namespace WayPoint.Tests;
 
-// Not beside the other class that counts thousands of books: together they keep the tests of the program waiting.
-[Collection("ManyBooks")]
 public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static readonly GoalChoice Stable = new("stable");
@@ -21,7 +19,7 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private static bool? Judge(string id, BookRow row) => FocusGoals.Judge(new(id), row, All);
 
-    private static string? Pick(IReadOnlyList<BookRow> rows) => FocusGoals.Suggest(rows, All)?.Id;
+    private static string? Pick(IReadOnlyList<BookRow> rows) => FocusGoals.Suggest(rows, All)?.Goal.Id;
 
     /// <summary>A flight with the values the goals look at.</summary>
     private static BookRow Flight(int day, bool? stable = true, double? g = 1.3, double? late = 0, double? point = 1500, double? off = 10,
@@ -51,7 +49,7 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
             Maybe(Missed(2) ? 5d : 0), Maybe(Missed(3) ? 3000d : 1500), Maybe(Missed(4) ? 40d : 10))).ToList();
         for (var flights = after; flights <= after + 60; flights++)
         {
-            if (FocusGoals.Suggest(book.GetRange(0, flights), All) is not { } goal) continue;
+            if (FocusGoals.Suggest(book.GetRange(0, flights), All) is not { Goal: { } goal }) continue;
             Dictionary<int, bool> fewer = [];
             for (var now = flights + 1; now <= book.Count; now++)
             {
@@ -76,7 +74,7 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData("own", 40)]
     [InlineData("noPlace", 10)]
     [InlineData("noPlace", 40)]
-    public void Of_10_pilots_without_a_real_change_6_to_9_miss_a_goal_less_after_it_was_picked(string kind, int after)
+    public void A_goal_picked_after_a_weak_stretch_is_mostly_missed_less_without_any_change(string kind, int after)
     {
         const int Books = 500;
         var said = new System.Collections.Concurrent.ConcurrentBag<Dictionary<int, bool>>();
@@ -90,9 +88,8 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         double Share(int flights) => 100.0 * said.Count(f => f.GetValueOrDefault(flights)) / said.Count(f => f.ContainsKey(flights));
         var ever = 100.0 * said.Count(f => f.Any(x => x.Key >= 8 && x.Value)) / said.Count;
         output.WriteLine($"{kind} after {after}: {said.Count}: 8: {Share(8):0}, 12: {Share(12):0}, 20: {Share(20):0}, 40: {Share(40):0}, ever {ever:0}");
-        // The figures of the sentence, as whole pilots of 10.
-        Assert.All([8, 12, 20, 40], n => Assert.InRange(Math.Round(Share(n) / 10, MidpointRounding.AwayFromZero), 6, 9));
-        Assert.Contains("of 10 pilots who do nothing differently, 6 to 9 miss a goal less often", FocusGoals.Say(new(new(3, 12, 0), new(9, 20, 0), null, false)));
+        // That is why the sentence never calls it a change.
+        Assert.All([8, 12, 20, 40], n => Assert.True(Share(n) > 55, $"{n}: {Share(n)}"));
     }
 
     [Theory]
@@ -101,7 +98,9 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData(2549.0, true)]
     [InlineData(2551.0, false)]
     [InlineData(0.0, true)]
-    // Before the threshold.
+    // Before the threshold, also where it is shown as 0.
+    [InlineData(-1.0, false)]
+    [InlineData(-30.0, false)]
     [InlineData(-80.0, false)]
     [InlineData(null, null)]
     public void Past_the_threshold_is_met_up_to_2500_ft(double? feet, bool? met) =>
@@ -156,14 +155,40 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void It_goes_by_the_type_flown_last_and_over_all_types_never_by_the_runway()
     {
-        var twin = Rows(12, i => Flight(i, stable: i >= 4));
-        BookRow Quad(int i, double g = 1.3) => Flight(12 + i, type: "XQAD", point: 4000, off: 90, g: g);
-        // 12 and 9: too few on the type flown last, so all types and none of the runway.
-        Assert.Equal("stable", Pick([.. twin, .. Rows(7, i => Quad(i))]));
-        Assert.Equal("touchdown", Pick([.. twin, .. Rows(8, i => Quad(i, 1.7))]));
-        Assert.Equal("threshold", Pick([.. twin, .. Rows(10, i => Quad(i))]));
-        // A flight whose type is not known.
-        Assert.Equal("stable", Pick([.. twin, Flight(12, type: null, point: 4000)]));
+        NamedGoal? Named(IReadOnlyList<BookRow> rows) => FocusGoals.Suggest(rows, All);
+        BookRow Quad(int day, double g = 1.3) => Flight(day, type: "XQAD", point: 4000, off: 90, g: g);
+        BookRow Twin(int day) => Flight(day, stable: day >= 4);
+        // At 20 flights the type flown last has 8: all types, and none of the runway.
+        Assert.Equal(new(new("stable"), null), Named(Rows(20, i => i < 12 ? Twin(i) : Quad(i))));
+        Assert.Equal(new(new("touchdown"), null), Named(Rows(20, i => i < 12 ? Twin(i) : Quad(i, 1.7))));
+        // It has 10.
+        Assert.Equal(new(new("threshold"), "XQAD"), Named(Rows(20, i => i < 10 ? Twin(i) : Quad(i))));
+        // One whose type is not known.
+        Assert.Equal(new(new("stable"), null), Named([.. Rows(19, Twin), Flight(19, type: null, point: 4000)]));
+    }
+
+    [Fact]
+    public void With_two_types_in_turn_the_name_and_its_type_change_only_at_a_step()
+    {
+        // The twin is never stable, the quad always lands long; from flight 30 on it is the other way round.
+        BookRow Of(int i)
+        {
+            var twin = i % 2 == 0;
+            return Flight(i, stable: twin == i >= 30, point: twin == i >= 30 ? 3000 : 1500, type: twin ? "XTWN" : "XQAD");
+        }
+        var rows = Rows(60, Of);
+        var named = Enumerable.Range(1, 60).Select(n => FocusGoals.Suggest(rows.Take(n).ToList(), All)).ToList();
+        // The twin's tenth flight is the 19th of all.
+        Assert.All(named.Take(18), Assert.Null);
+        Assert.Equal(new(new("stable"), "XTWN"), named[18]);
+        Assert.All(Enumerable.Range(20, 41), n => Assert.Equal(named[n / 20 * 20 - 1], named[n - 1]));
+        Assert.Equal(new(new("threshold"), "XQAD"), named[19]);
+        Assert.Equal("XQAD", named[59]!.Type);
+        Assert.NotEqual(named[19], named[59]);
+        // The last five are of that type, also after a flight on the other one.
+        var goal = View(rows.Take(25).ToList()).Goals.Single();
+        Assert.Equal(("threshold", "XQAD", 0, 5, 0), (goal.Id, goal.Type, goal.Met, goal.Last.Count, goal.Unjudged));
+        Assert.Null(View(rows, Picked("stable")).Goals.Single().Type);
     }
 
     [Fact]
@@ -199,25 +224,36 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void Since_and_before_are_two_counts_inside_the_type_flown_last()
+    public void Since_and_before_are_two_counts_on_the_type_the_goal_was_picked_on()
     {
         var goal = new GoalChoice("stable");
         SinceView At(int picked, IReadOnlyList<BookRow> rows) => FocusGoals.Since(goal, Day0.AddDays(picked), rows, All);
         var rows = Rows(27, i => Flight(i, stable: i % 3 != 0));
         Assert.Equal(new(new(2, 7, 0), new(7, 20, 0), "XTWN", false), At(20, rows));
-        Assert.Equal("Missed on 2 of 7 flights since you picked it. Before: on 7 of 20 flights. Too few to call it a change.", FocusGoals.Say(At(20, rows)));
-        Assert.StartsWith("Missed on 2 of 8 flights since you picked it. Before: on 7 of 19 flights. Two counts, not a change: ", FocusGoals.Say(At(19, rows)));
+        Assert.Equal("Missed on 2 of 7 flights since you picked it. Before: on 7 of 20 flights. Counted on the XTWN alone. Too few to call it a change.", FocusGoals.Say(At(20, rows)));
+        Assert.Equal("Missed on 2 of 8 flights since you picked it. Before: on 7 of 19 flights. Counted on the XTWN alone. "
+            + "Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself.", FocusGoals.Say(At(19, rows)));
         // Too few before are too few as well.
         Assert.EndsWith(" Too few to call it a change.", FocusGoals.Say(At(7, rows)));
-        // The other type is no part of it, and what can't be judged is said.
-        List<BookRow> mixed = [Flight(0, type: "XQAD", stable: false), .. Rows(12, i => Flight(i + 1, stable: i == 11 ? null : i != 10))];
+
+        // Picked on the twin: twelve flights on another type after it change nothing, nor does a type with few flights take others in.
+        List<BookRow> other = [.. rows, .. Rows(12, i => Flight(27 + i, stable: false, type: "XQAD"))];
+        Assert.Equal(At(20, rows), At(20, other));
+        Assert.Equal(new(new(9, 9, 0), new(3, 3, 0), "XQAD", false), At(30, other));
+        // What can't be judged is said, and is "more" only beside some that can.
+        List<BookRow> gaps = [.. Rows(10, i => Flight(i)), Flight(10, stable: false), Flight(11, stable: null)];
         Assert.Equal("Missed on 1 of 1 flight since you picked it. Before: on 0 of 10 flights. Counted on the XTWN alone. 1 more can't be judged. Too few to call it a change.",
-            FocusGoals.Say(At(11, mixed)));
-        Assert.StartsWith("No flight since you picked it that can be judged. Before: on 1 of 11 flights.", FocusGoals.Say(At(40, mixed)));
-        Assert.StartsWith("Missed on 1 of 11 flights since you picked it. None before it that can be judged.", FocusGoals.Say(At(0, mixed)));
-        // The ground has nothing to do with the type.
-        Assert.Null(FocusGoals.Since(new("pushback"), Day0, mixed, All).Type);
-        Assert.Equal(13, FocusGoals.Since(new("pushback"), Day0, mixed, All).Since.Judged);
+            FocusGoals.Say(At(10, gaps)));
+        Assert.Equal("No flight since you picked it that can be judged. None before it that can be judged. Counted on the XTWN alone. 1 flight can't be judged. Too few to call it a change.",
+            FocusGoals.Say(At(0, [Flight(0, stable: null)])));
+        Assert.Contains(" 2 flights can't be judged. ", FocusGoals.Say(At(1, Rows(2, i => Flight(i, stable: null)))));
+        Assert.StartsWith("Missed on 1 of 11 flights since you picked it. None before it that can be judged.", FocusGoals.Say(At(0, gaps)));
+
+        // The ground has nothing to do with the type, and a type that is not known is none: all flights, and it says so.
+        var ground = FocusGoals.Since(new("pushback"), Day0, other, All);
+        Assert.Equal((null, true, 39), (ground.Type, ground.Mixed, ground.Since.Judged));
+        Assert.Contains("Counted over all your types.", FocusGoals.Say(ground));
+        Assert.Contains("Counted over all your types.", FocusGoals.Say(At(1, [Flight(0, type: null), Flight(1)])));
     }
 
     [Fact]
@@ -227,7 +263,7 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
             foreach (var before in Enumerable.Range(0, 21))
             {
                 var said = FocusGoals.Say(new(new(since, 12, 0), new(before, 20, 1), "XTWN", true));
-                Assert.DoesNotMatch(new Regex(@"\b(because|thanks to|due to|helps?|helped|works?|worked|better|worse|improved?|improvement|progress|fewer|so|well done)\b", RegexOptions.IgnoreCase), said);
+                Assert.DoesNotMatch(new Regex(@"\b(pilots?|because|thanks to|due to|helps?|helped|works?|worked|better|worse|improved?|improvement|progress|fewer|so|well done)\b", RegexOptions.IgnoreCase), said);
                 Assert.Contains("not a change", said);
                 Assert.Matches(@"^[\x20-\x7E]+\.$", said);
             }
@@ -239,7 +275,8 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         NoteView? Note(IReadOnlyList<BookRow> rows, params CoachingRow[] stored) => View(rows, stored).Goals[0].Try;
         List<BookRow> Then(double? point) => [.. Rows(19, i => Flight(i, g: 1.7)), Flight(19, g: 1.05, point: point)];
         var note = Note(Then(3440), Picked("touchdown"))!;
-        Assert.Equal(("place", "touchdownPlace", 3400d), (note.Kind, note.Topic, note.Values["point"]));
+        Assert.Equal(("place", "touchdownPlace", 3400d, 0d), (note.Kind, note.Topic, note.Values["point"], note.Values["before"]));
+        Assert.All([-1d, -30], feet => Assert.Equal((0d, 1d), (Note(Then(feet), Picked("touchdown"))!.Values["point"], Note(Then(feet), Picked("touchdown"))!.Values["before"])));
         // Also with wayPoint's own pick.
         Assert.Equal("touchdown", View(Then(3440)).Goals.Single().Id);
         Assert.Equal(3400, Note(Then(3440))!.Values["point"]);

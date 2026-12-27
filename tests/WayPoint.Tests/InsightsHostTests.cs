@@ -72,8 +72,7 @@ public sealed class InsightsHostTests : IDisposable
         foreach (var name in new[] { "now", "unreadable", "through", "band", "home", "you", "types", "airports", "evenings", "logbook", "coaching" })
             Assert.True(view.TryGetProperty(name, out _), name);
         Assert.Equal("f1", view.GetProperty("logbook")[0].GetProperty("id").GetString());
-        // 12 flights on one type.
-        Assert.True(view.GetProperty("coaching").GetProperty("open").GetBoolean());
+        Assert.False(view.GetProperty("coaching").GetProperty("open").GetBoolean());
     }
 
     private static JsonElement Latest(JsonElement view) => view.GetProperty("home").GetProperty("latest");

@@ -5,7 +5,6 @@ using static WayPoint.Tests.Books;
 namespace WayPoint.Tests;
 
 /// <summary>Two groups of flights side by side, and what changed.</summary>
-[Collection("ManyBooks")]
 public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static readonly string[] Measures =

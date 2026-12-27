@@ -799,7 +799,7 @@
      "id": "unpicked",
      "name": "wayPoint can't pick a goal yet",
      "notes": [
-      "No goal was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change."
+      "None of the goals wayPoint picks by itself was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change."
      ]
     }
    ]

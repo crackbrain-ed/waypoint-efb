@@ -340,7 +340,7 @@ details
 device
 did
 didn't
-differently
+difference
 differs
 digits
 disabled
@@ -681,7 +681,6 @@ millibars
 min
 minute
 minutes
-miss
 missing
 model
 models
@@ -1038,6 +1037,7 @@ stopped
 stored
 storms
 streak
+stretch
 stuck
 submit
 submits

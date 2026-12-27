@@ -16,10 +16,12 @@ public static class CoachNotes
 
     /// <summary>
     /// What goes with a goal of the touchdown: where on the runway it was, so that a soft landing far down it is not all
-    /// that is seen. Null: the place can't be told.
+    /// that is seen. It says whether that was before the threshold also where the feet are rounded to none. Null: the place can't
+    /// be told.
     /// </summary>
     public static NoteView? Place(BookRow row) =>
-        Usual.Value(row, Usual.Point, _ => true) is { } feet ? Note("place", "touchdownPlace", values: [("point", feet)]) : null;
+        row.Flight.Metric(MetricKeys.LandingPoint) is { } raw && Usual.Value(row, Usual.Point, _ => true) is { } feet
+            ? Note("place", "touchdownPlace", values: [("point", feet), ("before", raw < 0 ? 1 : 0)]) : null;
 
     /// <param name="history">Earlier flights on the type, newest first, without tonight's.</param>
     /// <param name="muted">Topics that give no note; the next of the same kind is tried.</param>

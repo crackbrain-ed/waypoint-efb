@@ -18,20 +18,20 @@ export const words = {
 export const NO_SECOND = 'none';
 
 /** Beside a goal of the touchdown, so that a soft landing far down the runway is not all that is seen. */
-function placeSay({ values: { point } }: PlaceNote): string {
-  if (point === 0) return 'Your last touchdown was close to the threshold.';
-  return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${point > 0 ? 'past' : 'before'} the threshold.`;
+function placeSay({ values: { point, before } }: PlaceNote): string {
+  if (point === 0) return before ? 'Your last touchdown was just before the threshold.' : 'Your last touchdown was just past the threshold.';
+  return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${before ? 'before' : 'past'} the threshold.`;
 }
 
 /** One or two goals, or why there is none. */
 export function goalsSay(coaching: Coaching): GoalSay[] {
   if (!coaching.open) return [{ id: 'closed', name: 'No goal yet', count: 'Goals after 10 flights on one type, or 20 in all', notes: ['wayPoint needs to know your own range before it suggests one. Nothing to set up.'] }];
-  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['No goal was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change.'] }];
+  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['None of the goals wayPoint picks by itself was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change.'] }];
   return coaching.goals.map((goal) => {
-    const { last, met, unjudged } = goal;
+    const { last, met, unjudged, type } = goal, on = type ? ` on the ${type}` : '';
     return {
       id: goal.id, name: goalName(goal),
-      count: !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}` : `Not yet in your last ${last.length}`,
+      count: !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}${on}` : `Not yet in your last ${last.length}${on}`,
       notes: [...(unjudged > 0 ? [`${plural(unjudged, 'flight')} can't be judged and ${unjudged === 1 ? 'is' : 'are'} not counted.`] : []), ...(goal.try ? [goal.try.kind === 'place' ? placeSay(goal.try) : noteText(goal.try).line] : [])],
     };
   });
