@@ -58,7 +58,7 @@ public static class Usual
             var onType = type is null ? 0 : flights.GetValueOrDefault(type);
             var measures = Measures.Select(m =>
             {
-                var value = m.Id == Centreline && !centrelineTold(row) ? null : Shown(m.Of(row), m.Step);
+                var value = ValueOf(m, row, centrelineTold);
                 IReadOnlyList<double> before = m.OneType && type is null ? [] : values.GetValueOrDefault(Key(m, type))?.ToList() ?? [];
                 var usual = RangeOf(before);
                 return new MeasureView(m.Id, value, before, usual,
@@ -79,6 +79,21 @@ public static class Usual
         }
         return views;
     }
+
+    /// <summary>One measure of each flight it is compared over, in their order, as it is shown. Null: can't tell.</summary>
+    /// <param name="type">The flights of this type alone, for a measure that is compared inside one.</param>
+    internal static IReadOnlyList<(BookRow Row, double? Value)> Values(IReadOnlyList<BookRow> rows, string measure, string? type, Func<BookRow, bool> centrelineTold)
+    {
+        var m = Measures.Single(x => x.Id == measure);
+        return rows.Where(r => !m.OneType || (type is not null && r.Aircraft == type)).Select(r => (r, ValueOf(m, r, centrelineTold))).ToList();
+    }
+
+    /// <summary>The middle of a measure's values, as it is shown. Null for none.</summary>
+    internal static double? Middle(IEnumerable<double> values, string measure) =>
+        Shown(LogbookQueries.Median(values), Measures.Single(m => m.Id == measure).Step);
+
+    private static double? ValueOf(Measure measure, BookRow row, Func<BookRow, bool> centrelineTold) =>
+        measure.Id == Centreline && !centrelineTold(row) ? null : Shown(measure.Of(row), measure.Step);
 
     /// <summary>The values without the lowest and the highest, two of each once the window is full. Null under 10.</summary>
     private static UsualRange? RangeOf(IReadOnlyList<double> values)
