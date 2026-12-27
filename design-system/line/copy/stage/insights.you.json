@@ -48,7 +48,7 @@
     "says": "{} only filed, imported from {network}",
     "reads": "{} only filed, imported from VATSIM"
   },
-  "Landings before 1.0.16 are scored on 3 parts, later ones on 5.",
+  "Before 1.0.16 the place on the runway did not count in the landing score.",
   "Usual, last 10",
   "Not yet",
   "best landing score",

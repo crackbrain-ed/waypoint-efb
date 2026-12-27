@@ -158,7 +158,7 @@ public class LogbookQueriesTests
         }
         Assert.Equal((false, false), Said(10, _ => "old"));
         Assert.Equal((false, false), Said(10, _ => "placed"));
-        // Later landings whose place can't be told have 3 parts too: "later ones on 5" would not be true of them.
+        // Later landings whose place can't be told are scored like the older ones: nothing to say.
         Assert.Equal((false, false), Said(10, i => i < 5 ? "old" : "unplaced"));
         Assert.Equal((true, true), Said(10, i => i < 9 ? "old" : "placed"));
         // The best is of all landings, the median line of the last 20 and the four before them.

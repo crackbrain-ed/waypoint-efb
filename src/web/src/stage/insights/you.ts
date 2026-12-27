@@ -101,7 +101,7 @@ export function figuresOf(view: Insights): Figure[] {
 }
 
 /** Said where a best score or a median goes over landings of both kinds, and only there. */
-const TWO_KINDS = 'Landings before 1.0.16 are scored on 3 parts, later ones on 5.';
+const TWO_KINDS = 'Before 1.0.16 the place on the runway did not count in the landing score.';
 
 // ---- Every landing
 

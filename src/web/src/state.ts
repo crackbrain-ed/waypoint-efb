@@ -1182,7 +1182,7 @@ export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRo
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
 export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean; g: number | null; word: LandingWord | null }
-/** `bestMixed`: the best score is of landings scored on 3 parts, from before 1.0.16, and later ones that count the place. */
+/** `bestMixed`: the best score is of landings from before 1.0.16, whose place on the runway did not count, and later ones that count it. */
 export interface TrendView { points: TrendPoint[]; of: number; bestMixed: boolean }
 export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
 export interface InsightMilestone {

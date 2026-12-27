@@ -43,11 +43,18 @@ public static partial class RunwayMatch
     private const double ShortestTrackFt = 10;
     /// <summary>A way on the ground has to be this long to say which way it went, and is followed for so many seconds.</summary>
     private const double RollFt = 200, RollSeconds = 5;
+    /// <summary>An aircraft that touched down beside the centreline is steered back first: only what comes after says which way the runway goes.</summary>
+    private const double SettledSeconds = 4;
     /// <summary>
-    /// How far the list may disagree with itself or with the roll: its length and the distance of its two positions, its heading and
-    /// their line, that line and the way on the ground. Beyond it one of them is wrong, and nothing says which.
+    /// How far the list may disagree with itself: its length and the distance of its two positions, its heading and their line. Beyond it
+    /// one of them is wrong. Where heading and line disagree, the settled roll says whether it is the line: it is off by more than
+    /// <see cref="RollOffDeg"/>, towards the heading.
     /// </summary>
     private const double LengthOffFt = 300, HeadingOffDeg = 2, RollOffDeg = 3;
+    /// <summary>A distance shorter than the length by about the displaced thresholds: the positions are the thresholds, not where the runway begins.</summary>
+    private const double ThresholdFt = 150;
+    /// <summary>A longer step over the contact has room for a float or a bounce that no sample shows: no point then.</summary>
+    private const double PointSeconds = 1.5;
     /// <summary>
     /// The gear and the tyres give by up to this between the contact and the first sample on the ground, and nothing says by how much.
     /// </summary>
@@ -96,10 +103,9 @@ public static partial class RunwayMatch
 
         var ends = runways.Near(lat, lon, NearNm);
         if (ends.Count == 0) return (null, Reasons.NoRunwayData);
-        var roll = Rolled(rows, timeline, at);
         if (spoiled is not null)
         {
-            if (roll is not { } rolled) return (null, spoiled);
+            if (Rolled(rows, timeline, at) is not { } rolled) return (null, spoiled);
             flown = rolled;
         }
         else if (step < ShortestTrackFt) return (null, Reasons.NoRunwayMatch);
@@ -120,14 +126,22 @@ public static partial class RunwayMatch
         if (spoiled is not null) return (On(null, spoiled), null);
         var slow = (air!.IndicatedSpeedKt ?? ground.IndicatedSpeedKt) is { } kt ? kt < SlowestKt : speed < SlowestKt * FeetPerSecondPerKt;
         if (slow || Soft().IsMatch(end.Surface ?? "")) return (On(null, Reasons.NoPlaceHere), null);
-        if (roll is not { } way) return (On(null, Reasons.PlaceUnsure), null);
-        // The list draws the runway where the aircraft did not roll.
-        if (Math.Abs(Geo.TurnDeg(strip.HeadingDeg, Degrees(way.East, way.North))) > RollOffDeg) return (On(null, Reasons.RunwayUnsure), null);
+        // A landing's own drift never blames a list that agrees with itself: its place stays, however far off it is.
+        var agrees = end.TrueHeading is { } heading ? Math.Abs(Geo.TurnDeg(heading, strip.HeadingDeg)) <= HeadingOffDeg : (bool?)null;
+        if (agrees == false && Rolled(rows, timeline, at, SettledSeconds) is { } way)
+        {
+            var settled = Degrees(way.East, way.North);
+            var off = Math.Abs(Geo.TurnDeg(settled, strip.HeadingDeg));
+            if (off > RollOffDeg && off > Math.Abs(Geo.TurnDeg(settled, end.TrueHeading!.Value))) return (On(null, Reasons.RunwayUnsure), null);
+        }
         // The threshold, the length or both are wrong. The line between the two positions can be right all the same, if the heading says so too.
-        var doubtful = end.LengthFt is { } length && Math.Abs(length - strip.LengthFt) > LengthOffFt;
-        if (doubtful && !(end.TrueHeading is { } told && Math.Abs(Geo.TurnDeg(told, strip.HeadingDeg)) <= HeadingOffDeg))
-            return (On(null, Reasons.RunwayUnsure), null);
-        if (Contact(before > 0 ? rows[before - 1] : null, rows[before], ground, touchdown.RateFpm, step / speed, timeline) is not var (from, to))
+        var shorter = end.LengthFt - strip.LengthFt;
+        var lengthOff = Math.Abs(shorter ?? 0) > LengthOffFt;
+        if (lengthOff && agrees != true) return (On(null, Reasons.RunwayUnsure), null);
+        var doubtful = lengthOff || (shorter > ThresholdFt && FromThresholds(end, ends, shorter.Value));
+        var duration = step / speed;
+        var wide = Math.Max(duration, timeline.Seconds(rows[before].At, rows[at].At)) > PointSeconds;
+        if ((wide ? (0, duration) : Contact(before > 0 ? rows[before - 1] : null, rows[before], ground, touchdown.RateFpm, duration, timeline)) is not var (from, to))
             return (On(null, Reasons.PlaceUnsure), null);
 
         // The contact is between two points of the way, and a place is told where it is right for both of them.
@@ -137,27 +151,41 @@ public static partial class RunwayMatch
             return strip.Place(air.Latitude!.Value + (lat - air.Latitude!.Value) * share, air.Longitude!.Value + Geo.TurnDeg(air.Longitude!.Value, lon) * share);
         }
         var (first, last, displaced) = (After(from), After(to), end.DisplacedFt ?? 0);
-        var point = doubtful ? null : Between(first.Along - displaced, last.Along - displaced, PointStepFt, AboutAlongFt);
-        var off = Between(first.Across, last.Across, CentrelineStepFt, AboutAcrossFt);
-        return (On(point is null && off is null ? null : new(point, off, Exact: false),
-            doubtful ? Reasons.RunwayUnsure : point is null || off is null ? Reasons.PlaceUnsure : null), null);
+        var point = doubtful || wide ? null : Between(first.Along - displaced, last.Along - displaced, PointStepFt, AboutAlongFt);
+        var across = Between(first.Across, last.Across, CentrelineStepFt, AboutAcrossFt);
+        return (On(point is null && across is null ? null : new(point, across, Exact: false),
+            doubtful ? Reasons.RunwayUnsure : point is null || across is null ? Reasons.PlaceUnsure : null), null);
     }
 
-    /// <summary>The way on the ground right after the contact, as far as the samples there carry it. Null: not far enough to have a direction.</summary>
-    private static (double East, double North)? Rolled(IReadOnlyList<TrackRow> rows, Timeline timeline, int at)
+    /// <summary>
+    /// The list's length is longer than its two positions are apart by about what its thresholds are displaced: both of them, or the one of
+    /// this end. Taken off once more, the displacement would tell the point too short.
+    /// </summary>
+    private static bool FromThresholds(RunwayEnd end, IReadOnlyList<RunwayEnd> ends, double shorterFt)
+    {
+        var own = end.DisplacedFt ?? 0;
+        var both = own + (ends.FirstOrDefault(e => e.Airport == end.Airport && (e.Lat, e.Lon, e.FarLat, e.FarLon) == (end.FarLat, end.FarLon, end.Lat, end.Lon))?.DisplacedFt ?? 0);
+        return new[] { own, both }.Any(d => d > 0 && Math.Abs(shorterFt - d) <= ThresholdFt);
+    }
+
+    /// <summary>The way on the ground after the contact, as far as the samples there carry it. Null: not far enough to have a direction.</summary>
+    /// <param name="after">Seconds after the contact from which on it is looked at.</param>
+    private static (double East, double North)? Rolled(IReadOnlyList<TrackRow> rows, Timeline timeline, int at, double after = 0)
     {
         var (first, last) = (rows[at], rows[at]);
+        var (from, until) = (first.At.AddSeconds(after), first.At.AddSeconds(FaultSeconds));
         (double East, double North)? far = null;
         if (first.Paused || first.Sample.Slew == true) return null;
         foreach (var row in rows.Skip(at + 1))
         {
             if (row.Paused || row.Sample is not { OnGround: true, Latitude: { } lat, Longitude: { } lon } || row.Sample.Slew == true
-                || row.At > first.At.AddSeconds(far is null ? FaultSeconds : RollSeconds)
+                || row.At > until || (far is not null && row.At > first.At.AddSeconds(RollSeconds))
                 || timeline.Seconds(last.At, row.At) is var seconds && seconds > StepSeconds) return far;
             var step = Length(From(last.Sample.Latitude!.Value, last.Sample.Longitude!.Value, lat, lon));
             // At a raised sim rate the aircraft goes that much farther in a second.
             if (Math.Max(last.Sample.GroundSpeedKt ?? 0, row.Sample.GroundSpeedKt ?? 0) * FeetPerSecondPerKt * seconds
                 * Math.Max(1, Math.Max(last.Sample.SimRate ?? 1, row.Sample.SimRate ?? 1)) + PointStepFt < step) return far;
+            if (first.At < from) { first = last = row; continue; }
             var way = From(first.Sample.Latitude!.Value, first.Sample.Longitude!.Value, lat, lon);
             if (Length(way) >= RollFt) far = way;
             last = row;

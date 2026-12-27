@@ -26,7 +26,7 @@ public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, F
     public DebriefView? Latest { get; init; }
     /// <summary>The soft or good landings in a row, by <see cref="Milestones.TouchdownRun"/>. Null below 3 flights.</summary>
     public RunView? Run { get; init; }
-    /// <summary>The scores and their medians hold landings scored on 3 parts, from before 1.0.16, and later ones that count the place.</summary>
+    /// <summary>The scores and their medians hold landings from before 1.0.16, whose place on the runway did not count, and later ones that count it.</summary>
     public bool ScoresMixed { get; init; }
 }
 /// <param name="Now">Up to the newest flight.</param>
@@ -81,7 +81,7 @@ public sealed record RateView(Figure Last10, double? First10, double? RangeFrom,
 /// <param name="Of">Flights the chart is over.</param>
 public sealed record TrendView(IReadOnlyList<TrendPoint> Points, int Of)
 {
-    /// <summary>The best landing score was found among landings scored on 3 parts, from before 1.0.16, and later ones that count the place.</summary>
+    /// <summary>The best landing score was found among landings from before 1.0.16, whose place on the runway did not count, and later ones that count it.</summary>
     public bool BestMixed { get; init; }
 }
 public sealed record TrendPoint(string Id, DateOnly Date, double Rate, bool InBand, double? Median, bool Latest, bool Best)

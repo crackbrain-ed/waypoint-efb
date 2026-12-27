@@ -162,14 +162,11 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         return (worst, told, of);
     }
 
-    /// <summary>The recorder samples once a second. Two seconds is the longest step a place is worked out over.</summary>
+    /// <summary>The recorder samples once a second.</summary>
     [Theory]
     [InlineData(100, 1, 95)]
     [InlineData(140, 1, 80)]
     [InlineData(160, 1, 65)]
-    [InlineData(100, 2, 60)]
-    [InlineData(140, 2, 40)]
-    [InlineData(160, 2, 30)]
     public void Risk_1_the_place_is_within_150_ft_whatever_the_gear_gives(double kt, int every, int percent)
     {
         foreach (var gives in new[] { 0, 0.5, 1, 2 })
@@ -179,6 +176,19 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
             Assert.True(worst <= 150, $"{gives} ft: {worst:0} ft");
             Assert.True(100d * told / of >= percent, $"{gives} ft: only {told} of {of} told");
         }
+    }
+
+    [Fact]
+    public void Risk_1_no_point_is_told_over_a_step_of_more_than_a_second_and_a_half()
+    {
+        for (var phase = 0.02; phase < 1; phase += 0.07)
+        {
+            var m = Told(Land(West, 1300, 14, phase: phase, every: 2), List(West));
+            Assert.Equal((240d, null, "placeUnsure"), (Value(m, "landing.runway"), m["landing.point"].Value, m["landing.point"].Reason));
+            Assert.Equal(10, Value(m, "landing.centreline"));
+        }
+        // It held off: the last sample in the air says nothing of where it came down.
+        Assert.Null(Told(Land(West, 1300, phase: 0.1, every: 2, change: (i, s) => i < 0 ? s with { VerticalSpeedFpm = -30, HeightAboveGroundFt = 12 } : s), List(West))["landing.point"].Value);
     }
 
     [Fact]
@@ -371,16 +381,67 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         Assert.Equal((centreline ? 20 : null, centreline ? null : "runwayUnsure"), (m["landing.centreline"].Value, m["landing.centreline"].Reason));
     }
 
-    [Fact]
-    public void Risk_3_a_roll_beside_the_line_of_the_list_has_no_place()
+    /// <summary>The runway turned about the contact of <see cref="West"/>: its positions, with the heading of the real one or its own.</summary>
+    private static Strip Turned(double by, double? heading = null)
     {
-        static Strip Turned(double by) { var on = Off(West.Lat, West.Lon, West.Heading, 1300, 0); var start = Off(on.Lat, on.Lon, West.Heading + by, -1300, 0); return West with { Lat = start.Lat, Lon = start.Lon, Heading = West.Heading + by }; }
-        Assert.Equal(1300, Value(Told(Land(West, 1300), List(Turned(2))), "landing.point"));
+        var on = Off(West.Lat, West.Lon, West.Heading, 1300, 0);
+        var start = Off(on.Lat, on.Lon, West.Heading + by, -1300, 0);
+        return West with { Lat = start.Lat, Lon = start.Lon, Heading = West.Heading + by, SaidHeading = heading };
+    }
+
+    [Fact]
+    public void Risk_3_a_line_that_the_heading_and_the_roll_both_contradict_has_no_place()
+    {
+        Assert.Equal(1300, Value(Told(Land(West, 1300), List(Turned(2.5, West.Heading))), "landing.point"));
         foreach (var by in new[] { 4, -4, 15 })
         {
-            var m = Told(Land(West, 1300), List(Turned(by)));
+            var m = Told(Land(West, 1300), List(Turned(by, West.Heading)));
             Assert.Equal((240d, null, "runwayUnsure", null), (Value(m, "landing.runway"), m["landing.point"].Value, m["landing.point"].Reason, m["landing.centreline"].Value));
         }
+        // The heading alone is wrong: the roll goes along the line.
+        Assert.Equal(1300, Value(Told(Land(West, 1300), List(West with { SaidHeading = 215 })), "landing.point"));
+    }
+
+    [Theory]
+    // Displaced here, displaced at the other end, the length the list says for positions 9,000 ft apart, whether the point is told.
+    [InlineData(200, 0, 9200, false)]
+    [InlineData(200, 0, 9000, true)]
+    [InlineData(140, 150, 9290, false)]
+    [InlineData(1000, 0, 9200, true)]
+    [InlineData(0, 0, 9200, true)]
+    public void Risk_3_no_point_where_the_positions_are_the_displaced_thresholds(double here, double there, double said, bool told)
+    {
+        var fields = (West with { Said = said, Displaced = here }).Row.Split('\t');
+        fields[^1] = there.ToString(CultureInfo.InvariantCulture);
+        var m = Told(Land(West, 1500, 20), RunwayDirectoryTests.Read(string.Join('\t', fields)));
+        Assert.Equal((told, told ? null : "runwayUnsure"), (m["landing.point"].Value is not null, m["landing.point"].Reason));
+        Assert.Equal((240d, 20d), (Value(m, "landing.runway"), Value(m, "landing.centreline")));
+    }
+
+    [Fact]
+    public void Risk_5_a_bad_landing_never_scores_higher_because_its_own_drift_took_its_place_away()
+    {
+        // The touch is so far beside the centreline, and it is steered back within three seconds, or not at all.
+        static Flown Steered(double right, double back, double onward) => Land(West, 1300, right, change: (i, s) =>
+        {
+            if (i < 0) return s;
+            var t = i + 0.5;
+            var (lat, lon) = Off(West.Lat, West.Lon, West.Heading, 1300 + 140 * KtToFps * t - 1.5 * KtToFps * t * t, right * (1 - back * Math.Min(1, t / 3)) + onward * t);
+            return s with { Latitude = lat, Longitude = lon };
+        });
+        static (int Number, int Counted) Score(Dictionary<string, Metric> m) => FlightScores.From([.. m.Values],
+            new(3, Roles.Of(Tools.VamsysOffline), true, "XTWN", PlaceCounts: true), ScoreDraft.Current).Landing is { Number: { } n } landing ? (n, landing.Counted) : default;
+        var straight = Score(Told(Land(West, 1300), List(West)));
+        foreach (var strip in new[] { West, West with { SaidHeading = 215 }, West with { SaidHeading = 262 } })
+            foreach (var flown in new[] { Steered(-70, 1, 0), Steered(70, 1, 0), Steered(-70, 0, 0), Steered(-60, 0, -16), Land(West, 1300, -70, crab: -14) })
+            {
+                var m = Told(flown, List(strip));
+                Assert.InRange(Value(m, "landing.point"), 1150, 1450);
+                Assert.True(Math.Abs(Value(m, "landing.centreline")) >= 50);
+                // Both parts count, as they do for the straight one, and it has fewer points.
+                Assert.Equal(straight.Counted, Score(m).Counted);
+                Assert.True(Score(m).Number < straight.Number, $"{Score(m)} against {straight}");
+            }
     }
 
     [Fact]

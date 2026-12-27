@@ -89,7 +89,7 @@ public static class LogbookQueries
         return shown > 0 && Mixed(rows.Where(r => r.Landing.Number is not null).TakeLast(shown + InsightsRules.ShortWindow - 1));
     }
 
-    /// <summary>Landing scores of both kinds: from before 1.0.16, on 3 parts, and later ones in which the place counts.</summary>
+    /// <summary>Landing scores of both kinds: from before 1.0.16, when the place did not count, and later ones in which it does.</summary>
     private static bool Mixed(IEnumerable<BookRow> scored)
     {
         var parts = scored.SelectMany(r => r.Landing.Parts).Where(p => p.Id is "aiming" or "centreline").ToList();

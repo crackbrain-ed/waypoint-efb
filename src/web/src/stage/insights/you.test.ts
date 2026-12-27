@@ -145,8 +145,8 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.match(`${next!.name}, ${next!.when}`, /^\d+ hours, \d+ hours? to go$/);
 });
 
-test('landings scored on 3 parts beside ones on 5 are said where a best score or the median goes over both, and only there', () => {
-  const says = 'Landings before 1.0.16 are scored on 3 parts, later ones on 5.', all = (v: Parameters<typeof scoresOf>[0]) => [scoresOf(v).sub, milestonesOf(v).sub, landingsOf(v).notes.join(' ')].map((s) => s.includes(says));
+test('landings whose place did not count beside ones whose place does are said where a best score or the median goes over both, and only there', () => {
+  const says = 'Before 1.0.16 the place on the runway did not count in the landing score.', all = (v: Parameters<typeof scoresOf>[0]) => [scoresOf(v).sub, milestonesOf(v).sub, landingsOf(v).notes.join(' ')].map((s) => s.includes(says));
   assert.deepEqual(all(youViews.full()), [false, false, false]);
   assert.deepEqual(all(change('full', (v) => { v.home.scoresMixed = true; })), [true, false, false]);
   assert.deepEqual(all(change('full', (v) => { v.you.trend.bestMixed = true; })), [false, true, true]);
