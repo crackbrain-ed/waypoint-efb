@@ -427,8 +427,7 @@ public sealed partial class FlightSession
 
     private static AwayAtc? FirstHere(AtcAheadView? atc) => atc?.Here.Select(h => new AwayAtc(h.Callsign, h.Frequency)).FirstOrDefault();
 
-    private double? TopOfDescentMinutes(DateTimeOffset now) => Plan?.Picked is { } plan && LoadedSample(now) is { } sample
-        ? (PlanRoute.Place(plan, sample.Latitude, sample.Longitude, sample.GroundSpeedKt, now) as RoutePlace)?.TodMinutes : null;
+    private double? TopOfDescentMinutes(DateTimeOffset now) => PlaceOnRoute(now)?.TodMinutes;
 
     /// <summary>The command of the connect press, after the observer connection ended if there is one.</summary>
     private ClientCommand? ConnectTurn(ClientState link, DateTimeOffset now)
