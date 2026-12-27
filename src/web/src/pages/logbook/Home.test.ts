@@ -112,7 +112,7 @@ test('imported flights alone show their hours, the panel and the start button, a
   end();
 });
 
-test('a hard landing has its word, and no tone or word of a fault', async () => {
+test('risk 6: a hard landing has its word, and no tone or word of a fault', async () => {
   const { page, end } = await open(landed('hard', 1.92, 640)), hero = page.find('.wl-page-insights__last');
   assert.match(text(page, 'ins.last.lead'), /1\.92.*hard landing/);
   assert.doesNotMatch(hero.textContent!, /damage|inspection|unsafe/i);
