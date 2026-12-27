@@ -94,6 +94,11 @@ public static class InsightsRules
     public const double DirectLeavesOutNm = 60;
     /// <summary>How many of the plan's points with a wind have to be passed before its wind is set beside the one met. First value.</summary>
     public const double WindPassedShare = 0.8;
+    /// <summary>The newest flights a set may be cut to, and the most signs it may be written in.</summary>
+    public static readonly IReadOnlyList<int> SetLasts = [Last, 50];
+    public const int SetLength = 400;
+    /// <summary>A Start from this hour on is one of the evening, and a flight this long in the air is a long one.</summary>
+    public const int EveningHour = 18, LongAirMinutes = 120;
     public const int CaughtDays = 30;
     public const int MuteDays = 30;
 }

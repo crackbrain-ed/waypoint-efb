@@ -34,6 +34,16 @@ public sealed partial class SessionWorker
         return (result, view);
     }
 
+    /// <summary>The flights behind a number.</summary>
+    /// <param name="written">The set as the request has it. One that is not known to its last part is refused before anything is read.</param>
+    public async Task<(CommandResult Result, FlightSetView? View)> FlightSetAsync(string? written)
+    {
+        if (FlightSet.Read(written) is not { } set) return (CommandResult.UnknownSet, null);
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, _) => s.FlightsOf(set, Zone));
+    }
+
     /// <summary>What the page of an answer draws. No track is read for it.</summary>
     public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id)
     {
