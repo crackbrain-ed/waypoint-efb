@@ -1,0 +1,9 @@
+[
+  "Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.",
+  "Where on the runway do I come down?",
+  "{value} ft {value} the threshold",
+  "{value} off the centreline",
+  "Too few of your last landings can be told.",
+  "about",
+  "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft."
+]

@@ -1,5 +1,6 @@
 // What the top of Insights is drawn from in its tests, its scene and the check of the maps: the invented flights of the Logbook with a debrief.
 import type { Account, AccountPart, Debrief, Insights, Measure, MeasureId, UsualOfFlight } from '../state.ts';
+import { answer, answered, pair, withOne } from './answerViews.ts';
 import { slip } from '../ui/gallery/slip.ts';
 import { historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { load, loadDebrief, loadInsights } from './snapshots.ts';
@@ -67,22 +68,27 @@ export function latest(change: (d: Debrief) => void = () => {}, more: Partial<In
   record(d, flown);
   change(d);
   view.you = { ...view.you, calendar: { ...view.you.calendar, days: daysOf(view.logbook.map((r) => r.date)) } };
-  return { ...view, last: { id: d.id, usual: usualOf(VALUES, 'descent'), account: accountOf(flown) }, home: { ...view.home, latest: d, run: { now: 16, longest: 16 } } };
+  return answered({ ...view, last: { id: d.id, usual: usualOf(VALUES, 'descent'), account: accountOf(flown) }, home: { ...view.home, latest: d, run: { now: 16, longest: 16 } } });
 }
 /** The same with other values, and what stood out of them. */
 const beside = (view: Insights, usual: UsualOfFlight, account: Partial<Account> = {}): Insights => ({ ...view, last: { ...view.last!, usual, account: { ...view.last!.account, ...account } } });
 /** Only the first `flights` of the book. */
-const few = (flights: number): Insights => { const view = latest(); return beside({ ...view, flights, logbook: view.logbook.slice(0, flights), home: { ...view.home, run: null } }, usualOf(VALUES, null, flights - 1)); };
+const few = (flights: number): Insights => { const view = latest(); return beside(answered({ ...view, flights, logbook: view.logbook.slice(0, flights), home: { ...view.home, run: null } }), usualOf(VALUES, null, flights - 1)); };
 export const onlyGround = (): Insights => beside(latest(() => {}, {}, { ...EVENING, down: 2 }), usualOf({ ...INSIDE, pushback: 64 }, 'pushback'));
 export const nothing = (change: (d: Debrief) => void = () => {}): Insights => beside(latest(change, {}, USUAL), usualOf(INSIDE, null));
 export const first = () => few(1);
 export const three = () => few(3);
-export const fast = (): Insights => beside(latest(() => {}, {}, USUAL), usualOf({ ...INSIDE, speed: 27 }, 'speed'));
+/** The crosswind and the night are apart, but no farther than chance may have them. */
+export function fast(): Insights {
+  const view = beside(latest(() => {}, {}, USUAL), usualOf({ ...INSIDE, speed: 27 }, 'speed')), type = view.answers.type;
+  return withOne(withOne(view, answer('wind', { type, values: { centreline: pair([8, 40], [12, 10], 'mayBeChance') } })), answer('night', { type, values: { touchdown: pair([8, 1.25], [12, 1.18], 'mayBeChance'), centreline: pair([8, 20], [12, 10], 'not'), difference: 'mayBeChance' } }));
+}
 /** Twelve older flights are still to be worked out by their runway: the core gives no usual from half of them. */
 export function waiting(): Insights {
   const usual = usualOf(VALUES, null, 40, { waits: true, counted: 5 });
   usual.measures = usual.measures.map((m) => (m.id === 'point' || m.id === 'centreline' ? { ...m, usual: null, outside: null } : m));
-  return { ...beside(latest(), usual), waiting: 12, withoutValues: 0 };
+  const view = beside(latest(), usual), left = { type: view.answers.type, state: 'waiting' as const, count: 0, toGo: 12 };
+  return { ...withOne(withOne(view, answer('runway', left)), answer('wind', left)), waiting: 12, withoutValues: 0 };
 }
 export function landed(word: 'firm' | 'hard', g: number, rate: number): Insights {
   const view = beside(latest((d) => { d.notes = d.notes.filter((n) => n.kind === 'try'); }, {}, USUAL), usualOf({ ...INSIDE, touchdown: g }, 'touchdown'));
@@ -93,7 +99,7 @@ export function landed(word: 'firm' | 'hard', g: number, rate: number): Insights
 export function withoutG(): Insights {
   const view = beside(latest(() => {}, {}, USUAL), usualOf({ ...INSIDE, touchdown: null }, null));
   Object.assign(view.logbook[0], { g: null, word: null, gReason: 'notRecorded', rate: 220 });
-  return view;
+  return withOne(view, answer('runway', { type: view.answers.type, state: 'cantTell', count: 0, reason: 'sceneryBeside' }));
 }
 /** The first flight, without a plan. */
 export function noPlan(): Insights {
@@ -111,7 +117,7 @@ export function odd(): Insights {
   const view = latest();
   Object.assign(view.logbook[0], { aircraft: '<b>XTWN</b> & "Example" <i>Aircraft Type 40', to: null, toReason: 'noAirport' });
   const [before, out, air, back] = view.last!.account.parts, lost = { shown: null, reason: 'noAirport' as const, inside: [] };
-  return beside(view, view.last!.usual, { atStand: null, parts: [before, out, { ...air, ...lost }, { ...back, ...lost }] });
+  return beside(answered(view), view.last!.usual, { atStand: null, parts: [before, out, { ...air, ...lost }, { ...back, ...lost }] });
 }
 const at = (insights: Insights): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
 const GAP = [after(120), after(135)];

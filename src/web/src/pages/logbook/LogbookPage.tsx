@@ -62,9 +62,9 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     if (last && book.depth < last.depth) at.querySelector('main')!.scrollTop = 0;
     if (last?.part !== entry.id && (document.activeElement ?? document.body) === document.body) title()?.focus();
   });
-  // Until the page of a place is made, a press opens its tab.
+  // While a place has no page a press opens its tab.
   const down = (to: Sub) => {
-    if (!isDown(to) || !partFor(to)) return book.onSub({ tab: to.tab });
+    if (!isDown(placeIn(view, to))) return book.onSub({ tab: to.tab });
     book.kept.left = leftAt(page.current!);
     book.down(to);
   };
@@ -77,8 +77,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, up, from, open, start, network, approaches, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, network, approaches, history, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, up, from, open, start, network, approaches, answerPage, seen, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, network, approaches, answerPage, seen, history, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>

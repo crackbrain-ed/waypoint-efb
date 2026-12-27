@@ -9,6 +9,7 @@ import { fly } from './fly.ts';
 import { logbook } from './logbook.ts';
 import { logbookAircraft } from './logbook.aircraft.ts';
 import { logbookAirports } from './logbook.airports.ts';
+import { logbookAnswers } from './logbook.answers.ts';
 import { logbookApproach } from './logbook.approach.ts';
 import { logbookEvenings } from './logbook.evenings.ts';
 import { logbookFocus } from './logbook.focus.ts';
@@ -22,7 +23,7 @@ import { settings } from './settings.ts';
 
 export const presses = {
   ...fly, ...events, ...flight, ...pages, ...plugins, ...settings,
-  ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
+  ...logbook, ...logbookHome, ...logbookAnswers, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type Presses = typeof presses;
 export type PressId = keyof Presses;

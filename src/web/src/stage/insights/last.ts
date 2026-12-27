@@ -5,6 +5,7 @@ import { homeNotes } from '../../insightsHome.ts';
 import type { Debrief, ImportedView, Insights, LogRow, Measure } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute } from '../logbook.ts';
+import { changedRule } from './answers.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, stripOf, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
@@ -101,6 +102,7 @@ export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
   measure: measuredBy(view, 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
     + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. '
+    + `${changedRule} `
     + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
     + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

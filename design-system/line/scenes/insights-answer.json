@@ -1,0 +1,68 @@
+{
+ "words": {
+  "back": "Insights",
+  "unread": "This answer can't be read now.",
+  "again": "Try again",
+  "how": "How this is measured"
+ },
+ "drawn": {
+  "answer": {
+   "question": "How do I touch down?",
+   "title": "1.23 G in the middle of your last 20.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G is not proven against one. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   }
+  },
+  "long": {
+   "question": "How good is the plan?",
+   "title": "Air time within 5 min of the plan on 13 of 20 flights with the <b>XTWN</b> & \"Example\" <i>Aircraft Type 40.",
+   "how": {
+    "title": "How good is the plan?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. Fuel is left out until the sim's reading is proven for your aircraft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   }
+  },
+  "reading": {
+   "question": "How do I touch down?",
+   "title": "1.23 G in the middle of your last 20.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G is not proven against one. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "reading": "Reading your logbook…"
+  },
+  "unread": {
+   "question": "How do I touch down?",
+   "title": "1.23 G in the middle of your last 20.",
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G is not proven against one. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "unread": "wayPoint can't read the flight file."
+  }
+ }
+}

@@ -568,6 +568,12 @@ Airports you have been to, with city and date. Use them for the newest airports.
 
 States: home, visited, no city drawing. Where: Logbook.
 
+### AnswerList
+
+Questions with their answers, one per row. Use it where the flights answer a question. A row with an answer opens its page, one without says what it waits for or why. Not for flights; that is the FlightList.
+
+States: answered, changed, waiting, can't tell. Where: Logbook.
+
 ### FlightList
 
 Your flights, one per row. Use it to find and open a flight. G comes first, ft/min and its word after it. Not to compare them; that is a chart.

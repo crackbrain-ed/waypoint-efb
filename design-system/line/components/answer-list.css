@@ -1,0 +1,9 @@
+/* AnswerList: Questions with their answers, one per row. */
+@layer wl-components {
+  .wl-answer-list { border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-answer-list__row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--wl-space-5); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); color: var(--wl-color-muted); font: var(--wl-type-control); overflow-wrap: anywhere; }
+  .wl-answer-list__row--opens { grid-template-columns: minmax(0, 1fr) auto; }
+  .wl-answer-list__row--opens:hover { background: var(--wl-color-raised); }
+  .wl-answer-list__question { display: block; font: var(--wl-type-label); }
+  .wl-answer-list__row--opens .wl-answer-list__answer { color: var(--wl-color-text); font: var(--wl-type-control-strong); }
+}
