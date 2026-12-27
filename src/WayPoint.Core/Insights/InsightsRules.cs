@@ -18,12 +18,16 @@ public static class InsightsRules
     /// <summary>Flights in each of two groups before they are put side by side.</summary>
     public const int GroupFlights = 8;
     /// <summary>
-    /// Points of 100 between two shares before the first page says it. With 25, one in seven books of 28 flights without
-    /// any link had the sentence by chance; with 40 it is under one in thirty.
+    /// Points of 100 between two shares before the first page says it. This and the numbers of a change are set by one aim:
+    /// of 100 pilots who look after each of 100 flights where nothing changed and nothing goes together, about 5 at most
+    /// ever read one of these sentences.
     /// </summary>
-    public const int GroupPoints = 40;
-    /// <summary>A change is this many in a row on one side of the middle of those before them.</summary>
-    public const int ChangedRun = 8, ChangedBefore = 20, ChangedFrom = ChangedRun + ChangedBefore;
+    public const int GroupPoints = 42;
+    /// <summary>
+    /// A change: at least <see cref="ChangedCount"/> of the last values are each beyond <see cref="ChangedBeyond"/> of those
+    /// before them, all on the same side.
+    /// </summary>
+    public const int ChangedLast = 20, ChangedBefore = 40, ChangedFrom = ChangedLast + ChangedBefore, ChangedCount = 16, ChangedBeyond = 30;
     /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
     public const double CrosswindFrom = 10, CrosswindUnder = 5;
     /// <summary>Night is the sun more than this many degrees under the horizon.</summary>
