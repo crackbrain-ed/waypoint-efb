@@ -38,6 +38,9 @@ export function check(view = 'descent'): string[] {
   if (pressed !== (['descent', 'empty'].includes(view) ? 0 : 1)) wrong.push(`${pressed} parts are pressed`);
   if (filled !== (['descent', 'empty', 'sum'].includes(view) ? 0 : 1)) wrong.push(`${filled} parts are filled`);
   for (const part of document.querySelectorAll('.wl-evening-slip__part')) for (const word of part.children) { const own = document.createRange(); own.selectNodeContents(word); if (own.getBoundingClientRect().right > part.getBoundingClientRect().right + 1) wrong.push(`"${word.textContent}" touches the next part`); }
+  // With the sum or without it, the rule over the parts goes to the right edge: 12 px are the air behind the last one.
+  const parts = document.querySelector('.wl-evening-slip__parts')!, last = parts.lastElementChild!.getBoundingClientRect().right;
+  if (Math.abs(parts.getBoundingClientRect().right - last - (innerWidth > 700 ? 12 : 0)) > 1) wrong.push('the parts end before the right edge');
   if (view === 'focus' && document.activeElement?.getAttribute('value') !== 'out') wrong.push('Tab does not go from part to part');
   return wrong;
 }
