@@ -309,7 +309,7 @@ html:not(.js) .bar {
   width: min(47vw, 900px);
 }
 h1 {
-  font-size: clamp(34px, 3.15vw, 62px);
+  font-size: clamp(36px, 3.6vw, 70px);
 }
 h1 img {
   display: inline-block;
@@ -477,11 +477,6 @@ html:not(.js) .pressit {
   padding: 9px 10px 7px;
   cursor: pointer;
   text-align: left;
-}
-.steps time {
-  display: block;
-  font-size: .88em;
-  opacity: .85;
 }
 .steps button:hover {
   border-color: var(--paper);
@@ -1074,9 +1069,6 @@ html:not(.js) .pressit {
     padding: 7px 2px 5px;
     font-size: 13px;
   }
-  .steps time {
-    display: none;
-  }
   .seat {
     position: relative;
     height: min(37svh, 150vw);
@@ -1661,15 +1653,6 @@ html:not(.js) .onglass {
   .item.line {
     grid-column: 1/-1;
   }
-  .rest .item:last-child {
-    grid-column: 1/-1;
-    display: flex;
-    gap: 4vw;
-    align-items: baseline;
-  }
-  .rest .item:last-child p {
-    margin: 0;
-  }
 }
 @media (min-width: 1040px) and (max-width: 1299px) {
   .flows .tablet {
@@ -2109,5 +2092,31 @@ html:not(.js) .when {
 @media (min-width: 1500px) and (min-height: 941px) and (max-height: 1120px) {
   .said {
     margin-top: 46px;
+  }
+}
+#next {
+  background: var(--yellow);
+}
+#next:hover {
+  background: var(--paper);
+}
+@media (max-width: 719px) {
+  .said {
+    min-height: 192px;
+  }
+}
+.free {
+  margin-bottom: 12px;
+}
+@media (min-width: 1040px) {
+  .said {
+    gap: 16px;
+  }
+  .steps {
+    gap: 4px;
+  }
+  .steps button {
+    padding-inline: 7px;
+    font-size: .86em;
   }
 }
