@@ -2,6 +2,7 @@
 import type { ClosingView, Snapshot } from '../state.ts';
 import { unsaved } from './missingViews.ts';
 import { load } from './snapshots.ts';
+import type { ScenarioId } from '../viewModel.ts';
 
 const tracker = { id: 'own.1', name: 'Example Tracker' }, weather = { id: 'own.2', name: 'Example Weather' };
 export const start = (more: Partial<Snapshot> = {}): Snapshot => ({ ...load('app-changed-start'), appNotices: undefined, ...more } as Snapshot);
@@ -14,16 +15,23 @@ export const noBackup = { backup: { state: 'failed', why: 'noRoom', flight: 'XAM
 export const damaged = { backup: { state: 'damaged', at: '2026-01-09T20:00:00Z', flights: 12 } } as unknown as Partial<Snapshot>;
 const update = (state: string, more: object = {}) => ({ update: { state, version: '1.2.0', inApp: true, prompt: true, ...more } }) as unknown as Partial<Snapshot>;
 export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true, inApp: false }), byHand = update('newer', { inApp: false });
+/** Newer versions of so many invented apps, in this flow. */
+export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
+  const apps = [['Tracker', '1.4.0', '1.4.2'], ['Weather', '4.1.3', '4.1.4'], ['Charts', '2.9', '3.0'], ['Traffic', '26.1', '26.2'], ['Camera', '8.0.1', '8.1.0']].slice(0, many)
+    .map(([name, installed, newest], n) => ({ id: `own.${n + 1}`, name: `Example ${name}`, installed, newest, told: false }));
+  return { appUpdates: { apps, flows: { [flow]: apps.map((a) => a.id) } } };
+};
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
 type Where = 'pc' | 'device';
-export interface Standing { told: Snapshot; lost?: boolean; place?: Where; page?: 'start' | 'settings'; /** What is pressed to open its list. */ opens?: string }
+export interface Standing { told: Snapshot; lost?: boolean; place?: Where; page?: 'start' | 'settings'; /** The flow chosen on Fly, where it is not the one flown last. */ scenario?: ScenarioId; /** What is pressed to open its list. */ opens?: string }
 /** The lines over the head, by the view of their scene. */
 export const standing: Record<string, Standing> = {
   lost: { told: start(), lost: true }, 'lost-unsaved': { told: unsaved(start()), lost: true }, count: { told: start(closing('countdown', [], 30)) }, held: { told: start(closing('held')) },
   closing: { told: start(closing('closing', working)), opens: 'line.apps' }, left: { told: start(closing('left', leftOpen)) },
   app: { told: start(changed) }, 'app-phone': { told: start(changed), place: 'device' }, failed: { told: start(failed) }, backup: { told: start(noBackup) }, damaged: { told: start(damaged) },
   newer: { told: start(newer) }, notThrough: { told: start(notThrough) }, byHand: { told: start(byHand) }, installing: { told: start(installing) }, ready: { told: start(ready) }, crash: { told: start(crashed) },
+  apps: { told: start(appsOut(5)) }, 'apps-phone': { told: start(appsOut(3)), place: 'device' }, 'apps-several': { told: start({ ...changed, ...appsOut(2), ...crashed }), opens: 'line.more' },
   several: { told: start({ ...changed, ...noBackup, ...closing('closing', working), ...newer, ...crashed }), opens: 'line.more' }, clock: { told: start(), opens: 'head.time' },
 };
 

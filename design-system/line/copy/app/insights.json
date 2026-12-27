@@ -31,6 +31,8 @@
   "Soft or good touchdown",
   "Landing rate {from} to {to} ft/min",
   "Top of descent within 2 min of plan",
+  "Touchdown up to 2,500 ft past the threshold",
+  "Touchdown within 20 ft of the centreline",
   "Off blocks within 45 min of Dispatch",
   "Through {day}",
   "First flight in your logbook",

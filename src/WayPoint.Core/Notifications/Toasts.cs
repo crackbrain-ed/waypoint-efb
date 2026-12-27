@@ -21,6 +21,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
     public bool Silent { get; init; }
     /// <summary>The title on a card in the sim, where it is another: a card is not drawn anew every second.</summary>
     public string? CardTitle { get; init; }
+    /// <summary>As the alert says it: on the network again.</summary>
+    public bool Connected { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }
@@ -83,7 +85,7 @@ public sealed class ToastRules
 
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _shown = [];
-    private const string LockedMessages = "alert-messages";
+    public const string LockedMessages = "alert-messages";
     private bool _looked;
 
     /// <param name="locked">A PIN is set and no screen is unlocked: of the messages only their number is told.</param>
@@ -121,7 +123,10 @@ public sealed class ToastRules
         return changes;
     }
 
-    private static bool Allowed(ToastKind kind, NotificationSettings on) => kind switch
+    /// <summary>A controller's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
+    public static bool HasWords(ToastKind kind, string tag) => kind == ToastKind.AtcMessage && tag != LockedMessages;
+
+    public static bool Allowed(ToastKind kind, NotificationSettings on) => kind switch
     {
         ToastKind.NeedsYou => on.NeedsYou,
         ToastKind.Countdown => on.Countdown,
@@ -177,7 +182,7 @@ public sealed class ToastRules
         }
         foreach (var alert in flight.Alerts ?? [])
             yield return new($"alert-{flight.Id}-{alert.Id}", alert.Kind, Clip(alert.Title, TitleLength), Clip(alert.Body, BodyLength),
-                [new("Open wayPoint", ToastPress.OpenAction)]);
+                [new("Open wayPoint", ToastPress.OpenAction)]) { Connected = alert.Connected };
     }
 
     /// <summary>The ask's title, then what waits for it when that still fits. A line that says what the pilot has to do stands alone.</summary>

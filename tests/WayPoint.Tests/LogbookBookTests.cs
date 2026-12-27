@@ -134,6 +134,33 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal(before, Held());
     }
 
+    [Fact]
+    public void Risk_1_the_goals_of_a_book_of_1_0_14_are_the_same_two_and_are_judged_as_before()
+    {
+        // 8, 7 and 7 flights on three types, and a goal of the landing rate with its own band.
+        CoachingRow[] goals = [new("goal", "rate", At(5), null, 150, 250), new("goal", "touchdown", At(6), null, null, null)];
+        using (var rig = new Rig(_folder))
+        {
+            for (var day = 21; day >= 0; day--)
+                DebriefSessionTests.Store(rig.Store, "f" + day, day, type: new[] { "XTWN", "XQAD", "XTRI" }[day % 3], change: s => s with { PeakG = day is 1 or 3 ? 1.6 : 1.3 });
+            rig.Store.SaveCoaching("goal", goals);
+            rig.Query(OldBooks.Back(10));
+        }
+        using var store = FlightStore.Open(_folder.Db);
+        var session = Session(store);
+
+        var coaching = View(session).Coaching;
+
+        Assert.True(coaching.Open);
+        Assert.Equal([("rate", true, 150d, 250d), ("touchdown", true, null, null)], coaching.Goals.Select(g => (g.Id, g.Chosen, g.From, g.To)));
+        Assert.Equal([[true, true, true, true, true], [true, false, true, false, true]], coaching.Goals.Select(g => g.Last));
+        Assert.Equal(goals, store.LoadCoaching());
+        // Another second goal leaves the first with its band and its moment.
+        var (result, saved) = session.SaveGoals([new("rate", 150, 250), new("descent")], coaching.Version, At(4000), TimeZoneInfo.Utc);
+        Assert.Equal((CommandResult.Ok, "rate", "descent"), (result, saved!.Goals[0].Id, saved.Goals[1].Id));
+        Assert.Equal([goals[0], new("goal", "descent", At(4000), null, null, null)], store.LoadCoaching());
+    }
+
     [Theory]
     [InlineData(1.9, null)]
     [InlineData(1.3, 6)]

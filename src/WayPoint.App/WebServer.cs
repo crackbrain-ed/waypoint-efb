@@ -56,6 +56,9 @@ public static class WebServer
         /// <summary>The card "In the sim's tablet"; none in a test that leaves it out.</summary>
         public TabletService? Tablet { get; init; }
 
+        /// <summary>The cards the app in the sim asks for; none in a test that leaves it out.</summary>
+        public SimCards? Cards { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
 
@@ -162,7 +165,7 @@ public static class WebServer
     }
 
     /// <summary>The tablet's version of the page: on this PC only, and open while locked, as the start page is.</summary>
-    private static void TabletFiles(WebApplication app, Where where, string folder)
+    private static void TabletFiles(WebApplication app, Where where, string folder, SimCards? cards)
     {
         if (where == Where.Device)
         {
@@ -175,6 +178,8 @@ public static class WebServer
             context.Response.Headers.CacheControl = "no-store";
             return Results.NoContent();
         }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
+        PcOnlyRoute(app.MapGet("/tablet/cards", (HttpContext context) => CardRoute.Answer(context, cards))
+            .WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
         app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
         {
             if (Directory.Exists(folder))
@@ -295,7 +300,7 @@ public static class WebServer
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
 
-        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")));
+        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")), parts.Cards);
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);

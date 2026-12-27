@@ -1,5 +1,5 @@
 // The lines about wayPoint itself over the head of every page: a lost core, a countdown, the apps that close, an app or a backup that needs
-// the pilot, the run before, and a newer wayPoint. Pure, like the stages: what is asked, when and in which order is today's.
+// the pilot, the run before, a newer wayPoint, and newer versions of the pilot's apps. Pure, like the stages: what is asked, when and in which order is today's.
 import { backupWords } from '../backupWords.ts';
 import type { PageId } from '../page.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
@@ -18,7 +18,7 @@ export interface LinePress { label: string; press: string; args?: object; href?:
 /** An app that is being closed, or was left open with why. One that has closed is not told any more. */
 export interface LineApp { label: string; text: string }
 export interface AroundLine {
-  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update';
+  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps';
   /** Its rows in the maps. */
   wire?: string; act?: 'act.closing' | 'act.update';
   tone: 'plain' | 'caution'; icon: string;
@@ -31,13 +31,15 @@ export interface AroundLine {
   actions: LinePress[];
   apps?: LineApp[];
 }
-export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The page is on its way, so nothing of it says that the settings can't be read. */ waits?: boolean }
+export interface AroundPage { lost: boolean; place: Place; page: PageId; /** The sim's tablet, which updates nothing: its page says nothing of a newer wayPoint. */ tablet?: boolean; /** The flow chosen on Fly; without one nothing is said of its apps. */ scenario?: string | null; /** The page is on its way, so nothing of it says that the settings can't be read. */ waits?: boolean }
 
 /** The words of a line. */
 export const lineText = ({ title, body }: Pick<AroundLine, 'title' | 'body'>): string => both(title, body);
 const both = (title: string, body?: string) => (body ? `${title}${/[.?]$/.test(title) ? '' : '.'} ${body}` : title);
 const caution = { tone: 'caution', icon: 'needs-you' } as const;
 const ON_THE_PC = 'Answer on the PC.';
+/** So many apps are named in the line about their newer versions; the others are a figure. */
+const NAMED = 3;
 
 /** An app of the pilot's brings its own name. */
 const called = ({ id, name }: ClosingView['tools'][number]): string => name ?? nameOf(id);
@@ -117,6 +119,21 @@ function update(s: Snapshot, place: Place): AroundLine | null {
   };
 }
 
+/** On Start alone: the apps of the chosen flow with a newer version, but for those the pilot said "Not now" to. Nothing of a flight waits for it. */
+function apps(s: Snapshot, { place, tablet, scenario }: AroundPage): AroundLine | null {
+  const told = live.appUpdates(s);
+  if (!told || !scenario || live.flightId(s)) return null;
+  const flow = Object.hasOwn(told.flows, scenario) ? told.flows[scenario] : [], newer = flow.flatMap((id) => told.apps.filter((a) => a.id === id && !a.told));
+  if (!newer.length) return null;
+  const [first] = newer, more = newer.length - NAMED, names = newer.slice(0, NAMED).map((a) => (more > 0 ? a.name : `${a.name} ${a.newest}`));
+  return {
+    id: 'apps', wire: 'apps.line', tone: 'plain', icon: 'info',
+    ...(newer.length === 1 ? { title: `${first.name} ${first.newest} is out`, body: `You have ${first.installed}.` }
+      : { title: more > 0 ? `Newer versions are out: ${names.join(', ')} and ${more} more.` : `Newer versions are out: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.` }),
+    actions: [...(place === 'pc' && !tablet ? [{ label: 'Show in Flows', press: 'fly.apps.show', args: { scenario, app: first.id } }] : []), { label: 'Not now', press: 'fly.apps.later', args: { scenario } }],
+  };
+}
+
 /** An open flight's own sentence says that it is not saved. One that was interrupted has no such sentence, and no line of a backup. */
 function recorder(s: Snapshot, { page }: AroundPage): AroundLine[] {
   if (page === 'flight' && !interrupted(s)) return [];
@@ -137,8 +154,9 @@ const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
   if (at.lost) return at.page === 'flight' ? [] : lostLines(s);
-  const start = at.page === 'start';
+  // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
+  const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
-    ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(start ? [update(s, at.place) ?? (at.place === 'pc' ? null : named(s)), crash(s)] : NEWS.includes(at.page) ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

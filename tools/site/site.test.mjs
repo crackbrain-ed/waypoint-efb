@@ -15,7 +15,7 @@ const files = readdirSync(docs, { recursive: true, withFileTypes: true }).filter
 const page = read('docs/index.html'), css = read('docs/site.css'), readme = read('README.md');
 const scripts = Object.fromEntries(files.filter((f) => f.endsWith('.js')).map((f) => [f, read(`docs/${f}`)]));
 
-const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`, HOME = 'https://crackbrain-ed.github.io/waypoint-efb/', MAIL = 'waypoint@nano-box.net';
+const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`, NEWEST = `${PROJECT}/releases/latest`, HOME = 'https://crackbrain-ed.github.io/waypoint-efb/', MAIL = 'waypoint@nano-box.net';
 /** The text with `put` in place of `is`, which has to be there: a fault that was not planted proves nothing. */
 const plant = (text, is, put) => { assert.ok(text.includes(is), `nothing to plant at: ${is}`); return text.replace(is, () => put); };
 const parsed = (html) => new JSDOM(html).window.document;
@@ -30,9 +30,9 @@ function wrongLinks(html) {
   if (zip.length !== 1) wrong.push(`the portable zip: ${zip.length}`);
   for (const { to, says } of links) {
     if (/Download/.test(says) && to !== `${LATEST}-Setup.exe`) wrong.push(`a button "Download" to ${to}`);
-    if (![`${LATEST}-Setup.exe`, `${LATEST}-Portable.zip`, PROJECT, `mailto:${MAIL}`].includes(to) && !(/^#\w+$/.test(to) && html.includes(`id="${to.slice(1)}"`))) wrong.push(`not a known place: ${to}`);
+    if (![`${LATEST}-Setup.exe`, `${LATEST}-Portable.zip`, PROJECT, NEWEST, `mailto:${MAIL}`].includes(to) && !(/^#\w+$/.test(to) && html.includes(`id="${to.slice(1)}"`))) wrong.push(`not a known place: ${to}`);
   }
-  for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) if (address !== PROJECT && !address.startsWith(`${LATEST}-`) && ![HOME, `${HOME}img/og.jpg`].includes(address)) wrong.push(`another address: ${address}`);
+  for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) if (address !== PROJECT && address !== NEWEST && !address.startsWith(`${LATEST}-`) && ![HOME, `${HOME}img/og.jpg`].includes(address)) wrong.push(`another address: ${address}`);
   // One address to write to, in the last section, which says where it leads.
   if (`${links.filter((l) => /^mailto:/i.test(l.to) || l.says.includes('@')).map((l) => `${l.to} ${l.says}`)}` !== `mailto:${MAIL} ${MAIL}`) wrong.push('the contact address');
   if (!parsed(html).querySelector(`main > section:last-of-type a[href="mailto:${MAIL}"]`)) wrong.push('the contact address is not in the last section');
@@ -132,8 +132,17 @@ test('the download buttons and the zip lead to the release, and no address leads
   assert.deepEqual(wrongLinks(page), []);
   for (const [is, put] of [
     [`${LATEST}-Setup.exe`, `${PROJECT}/releases/download/v1/wayPointEFB-win-Setup.exe`], [`${LATEST}-Setup.exe`, 'https://github.com.example.test/Setup.exe'], [`${LATEST}-Portable.zip`, `${PROJECT}-other/a.zip`],
-    [`href="${PROJECT}"`, 'href="https://github.com/someone/waypoint-efb"'], [`href="${PROJECT}"`, `href="${PROJECT}/../other"`], [`href="${PROJECT}"`, 'href="javascript:void 0"'], [`href="${PROJECT}"`, 'href="//example.test/"'], ['href="#top"', 'href="#gone"'], [`mailto:${MAIL}`, 'mailto:someone@example.test'], [`>${MAIL}<`, '>someone@example.test<'], ['</main>', '<p>http://example.test/a</p></main>'],
+    [`href="${PROJECT}"`, 'href="https://github.com/someone/waypoint-efb"'], [`href="${PROJECT}"`, `href="${PROJECT}/../other"`], [`href="${PROJECT}"`, 'href="javascript:void 0"'], [`href="${PROJECT}"`, 'href="//example.test/"'], ['href="#top"', 'href="#gone"'], [`href="${NEWEST}"`, `href="${PROJECT}/releases/tag/v1"`], [`mailto:${MAIL}`, 'mailto:someone@example.test'], [`>${MAIL}<`, '>someone@example.test<'], ['</main>', '<p>http://example.test/a</p></main>'],
   ]) assert.ok(wrongLinks(plant(page, is, put)).length, `${put} is not seen`);
+});
+
+test('the version beside the download names one number, its day in words and the newest release', () => {
+  const [a, ...more] = parsed(page).querySelectorAll('[data-version]'), day = a.parentElement.querySelector('time');
+  assert.equal(more.length, 0);
+  assert.match(a.dataset.version, /^\d+\.\d+\.\d+$/);
+  assert.match(a.textContent.replace(`Version ${a.dataset.version}`, '='), /^=(?:, build [2-9])?$/);
+  assert.equal(a.getAttribute('href'), NEWEST);
+  assert.equal(day.textContent, new Date(`${day.dateTime}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
 });
 
 test('the small print on vAMSYS and the note on the unsigned download keep their words, beside the download', () => {

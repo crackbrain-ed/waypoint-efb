@@ -24,7 +24,7 @@ public sealed class ConnectTakenBackTests
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
 
     /// <summary>Holds the scripted client's command after the last look at the switch, right before it goes out.</summary>
-    private sealed class HeldSend
+    internal sealed class HeldSend
     {
         private readonly TaskCompletionSource _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly ManualResetEventSlim _go = new();

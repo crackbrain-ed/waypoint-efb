@@ -216,13 +216,13 @@ public sealed class SwitchedOffTests
         Assert.Empty(run.VPilot.Sent);
     }
 
-    /// <summary>A time away: what is asked of vPilot is the pilot's at once, and not said to have failed half a minute later.</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task VPilot_switched_off_while_the_pilot_is_away_is_connected_by_hand(bool pressedBefore)
+    /// <summary>
+    /// Connected in cruise, and the connection ended. The program does no round of its own: a look at VATSIM of its own would
+    /// let "I'm back" connect at once, before the test's next step.
+    /// </summary>
+    private static async Task<VPilotHostTests.Run> Away()
     {
-        await using var run = await VPilotHostTests.Run.Start();
+        var run = await VPilotHostTests.Run.Start(rounds: new ManualClock());
         await Tick(run.Host);
         await run.Filed();
         await run.Turns(1);
@@ -232,25 +232,103 @@ public sealed class SwitchedOffTests
         run.Vatsim.Connected = run.Vatsim.Filed;
         await run.Sim(1450);
         await run.Turns(1);
-        var says = (string step) => VPilotHostTests.Until(async () =>
-            (await run.Host.State()).GetProperty("flight").TryGetProperty("away", out var away) && away.GetProperty("step").GetString() == step);
         run.VPilot.Say(new VPilotState.Disconnected());
         await run.Turns(1);
-        await says("away");
+        await Says(run, "away");
         run.Vatsim.Connected = null;
+        return run;
+    }
 
+    private static Task Says(VPilotHostTests.Run run, string step) => VPilotHostTests.Until(async () =>
+        (await run.Host.State()).GetProperty("flight").TryGetProperty("away", out var away) && away.GetProperty("step").GetString() == step);
+
+    /// <summary>"I'm back", and the look at VATSIM that lets it connect.</summary>
+    private static async Task Back(VPilotHostTests.Run run)
+    {
+        await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        await run.Sim(1500);
+        await run.Host.PollNetwork();
+    }
+
+    /// <summary>A time away: what is asked of vPilot is the pilot's at once, and not said to have failed half a minute later.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task VPilot_switched_off_while_the_pilot_is_away_is_connected_by_hand(bool pressedBefore)
+    {
+        await using var run = await Away();
         if (!pressedBefore) await Tick(run.Host, without: "vpilot");
         await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        // Nothing has looked at VATSIM since the press, so nothing can be sent before the tick is gone.
         if (pressedBefore) await Tick(run.Host, without: "vpilot");
         await run.Sim(1500);
         await run.Host.PollNetwork();
         await run.Turns(1);
-        await says("connectByHand");
+        await Says(run, "connectByHand");
         await run.Turns(5);
         Assert.Empty(run.VPilot.Sent);
         await Tick(run.Host);
         await run.Turns(5);
         Assert.Empty(run.VPilot.Sent);
+    }
+
+    /// <summary>The other order: the connect of "I'm back" went out before the tick was gone. It stays the only one.</summary>
+    [Fact]
+    public async Task VPilot_switched_off_after_the_connect_of_a_return_is_sent_nothing_more()
+    {
+        await using var run = await Away();
+        run.VPilot.Silent = true;
+        await Back(run);
+        for (var i = 0; i < 20 && run.VPilot.Sent.Count == 0; i++) await run.Turns(1);
+        Assert.Equal([true], run.VPilot.Sent.Select(c => c.Connect));
+        await Tick(run.Host, without: "vpilot");
+        await run.Turns(20);
+        await Tick(run.Host);
+        await run.Turns(20);
+        Assert.Single(run.VPilot.Sent);
+    }
+
+    /// <summary>
+    /// The connect of a return, and the one asked again after a refusal, held after the last look at the switch and right before
+    /// it goes out. The tick or the switch goes, the page is answered, and only then the client goes on: nothing is sent.
+    /// </summary>
+    [Theory]
+    [InlineData("back", "tools")]
+    [InlineData("back", "vpilot/connect")]
+    [InlineData("refused", "tools")]
+    [InlineData("refused", "vpilot/connect")]
+    public async Task VPilot_switched_off_while_a_connect_is_about_to_go_out_is_sent_nothing_after_the_answer(string way, string step)
+    {
+        await using var run = way == "back" ? await Away() : await VPilotHostTests.Run.Start(rounds: new ManualClock());
+        if (way == "refused")
+        {
+            await Tick(run.Host);
+            run.VPilot.Answer = VPilotAnswer.SimNotReady;
+            await run.Filed();
+            for (var i = 0; i < 20 && run.VPilot.Sent.Count == 0; i++) await run.Turns(1);
+        }
+        var before = run.VPilot.Sent.Count;
+        Assert.Equal(way == "back" ? 0 : 1, before);
+        var send = new ConnectTakenBackTests.HeldSend(run, Capability.Connect);
+        try
+        {
+            if (way == "back") await Back(run);
+            await send.Reached();
+            Assert.Equal(before, run.VPilot.Sent.Count);
+            await WindowPressTakenBackTests.Saved(run.Host, step,
+                version => step == "tools" ? new { ticked = All.Where(t => t != "vpilot"), version } : new { on = false, version }, async () =>
+                {
+                    await send.GoOn();
+                    Assert.Equal(before, run.VPilot.Sent.Count);
+                });
+        }
+        finally { send.Release(); }
+        await run.Turns(5);
+        if (way == "back") await Says(run, "connectByHand");
+        else IsOpen(await run.Ask("connect"));
+        await (step == "tools" ? Tick(run.Host) : run.Host.Setup("vpilot/connect", new { on = true }));
+        await run.Turns(40);
+        Assert.Equal(before, run.VPilot.Sent.Count);
     }
 
     /// <summary>What would ask vPilot again by itself is over too.</summary>

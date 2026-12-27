@@ -7,8 +7,12 @@ public static class InsightsRules
 
     /// <summary>Completed flights before a trend is drawn, and the told values it needs.</summary>
     public const int TrendFlights = 5, TrendValues = 2;
-    /// <summary>Completed flights before a goal.</summary>
-    public const int GoalFlights = 20;
+    /// <summary>Flights before a goal: on one type, or completed ones in all, whichever comes first.</summary>
+    public const int GoalTypeFlights = 10, GoalFlights = 20;
+    /// <summary>Misses in the last 20 flights before wayPoint names a goal by itself.</summary>
+    public const int GoalMisses = 3;
+    /// <summary>The two goals of the place on the runway, in feet, both met at the figure itself. No rule sets them.</summary>
+    public const double GoalPointFeet = 2500, GoalCentrelineFeet = 20;
     /// <summary>Told values before the pilot's own range and first against last.</summary>
     public const int RangeValues = 20;
     /// <summary>The newest values before a flight that say what is usual, and the fewest that can.</summary>

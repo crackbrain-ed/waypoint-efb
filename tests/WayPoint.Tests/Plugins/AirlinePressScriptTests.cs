@@ -26,6 +26,9 @@ public sealed class AirlinePressScriptTests
     private static string Never(string script) => Assert.Single(Regex.Matches(script, @"var NEVER = [^\n]*;")).Value;
     private static string Click(string script) => Bare(Assert.Single(Regex.Matches(script, @"var click = function \([^)]*\) \{[\s\S]*?\n\s*\};")).Value);
 
+    /// <summary>The one place where the mouse goes down and up: the list of the jumpseat takes an airport then, as seen on 27 December 2026.</summary>
+    private const string Mouse = "['mousedown', 'mouseup'].forEach(function (type) { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true })); });";
+
     /// <summary>Point 4: each script has the whole list of what is never pressed and the one function that clicks, word for word as in 1.0.12, and no other way to press.</summary>
     [Theory]
     [MemberData(nameof(Files))]
@@ -37,8 +40,17 @@ public sealed class AirlinePressScriptTests
         Assert.Contains("NEVER.test(nameOf(el)) || NEVER.test(el.textContent || '') || NEVER.test(el.value || '')", Click(script));
         Assert.Contains("cancel|rebook", Never(script));
         Assert.Single(Regex.Matches(script, @"\.click\b"));
+        if (file == "jumpseat")
+        {
+            // On the one wanted option alone, behind the same list of what is never pressed.
+            Assert.Single(Regex.Matches(script, @"\bmouse\("));
+            Assert.Contains("found.length === 1 && mouse(found[0]) && click(found[0])", script);
+            Assert.Equal(Click(script).Replace("var click", "var mouse").Replace("el.click();", Mouse), Bare(Assert.Single(Regex.Matches(script, @"var mouse = function \([^)]*\) \{[\s\S]*?\n\s*\};")).Value));
+            Assert.Equal(2, script.Split(Mouse).Length);
+            script = script.Replace(Mouse, "");
+        }
         // No other way to press, to leave the page or to send anything, and no secret is read.
-        foreach (var no in new[] { "submit(", "requestSubmit", "MouseEvent", "'click'", "\"click\"", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "location.href", "location.assign", "location.replace",
+        foreach (var no in new[] { "submit(", "requestSubmit", "MouseEvent", "mousedown", "mouseup", "pointerup", "'click'", "\"click\"", "fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "location.href", "location.assign", "location.replace",
             "history.", "window.open", "eval(", "new Function", "innerHTML", "document.cookie", "localStorage", "sessionStorage", "password.value", "postMessage" })
             Assert.DoesNotContain(no, script);
     }
@@ -56,6 +68,8 @@ public sealed class AirlinePressScriptTests
             "switch" => ["if (command.do !== 'pick' || performance.timeOrigin !== command.origin || location.pathname !== command.path) return { done: false };"],
             // The lists are read by another script now.
             "booking" => ["if (command.do !== 'look') {"],
+            // What the real list needed, as seen on 27 December 2026.
+            "jumpseat" => ["var mouse = function (el) {", Mouse, "search.dispatchEvent(new FocusEvent('focus'));", "return { done: found.length === 1 && mouse(found[0]) && click(found[0]) };"],
             _ => [],
         }, fresh.Where(l => l != "function (command) {"));
     }
@@ -75,7 +89,7 @@ public sealed class AirlinePressScriptTests
             rest = Regex.Replace(rest, @"//[^\n]*", "");
             // The jumpseat's box has a button of this name, which is known there so that a box with any other is left alone.
             Assert.DoesNotMatch(@"click\([^)]*CANCEL", rest);
-            if (file == "jumpseat") rest = rest.Replace("CANCEL = 'Cancel', ", "").Replace("SUBMIT, CANCEL, CLOSE]", "").Replace("name !== CANCEL", "");
+            if (file == "jumpseat") rest = rest.Replace("CANCEL = 'Cancel', ", "").Replace("SUBMIT, CANCEL, CLOSE]", "").Replace("name !== CANCEL", "").Replace(Mouse, "");
             Assert.DoesNotMatch("(?i)cancel|rebook|delete booking|change booking|edit booking", rest);
         }
         Assert.DoesNotContain(Capability.All, c => Regex.IsMatch(c, "(?i)cancel|change|rebook|delete"));

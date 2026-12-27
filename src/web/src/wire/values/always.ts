@@ -70,6 +70,7 @@ export const always = {
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },
   'backup.notice': { shows: 'A failed or damaged backup', reads: ['live.backupNotice'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'update.line': { shows: 'A newer version', reads: ['live.update'], shape: ['update.updateLine'], missing: 'hide', pace: 'step' },
+  'apps.line': { shows: 'The apps of the chosen flow with a newer version', reads: ['live.appUpdates'], page: 'the flow chosen on Fly', shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'crash.ask': { shows: 'That wayPoint crashed last time', reads: ['live.crashedLastTime', 'live.offer'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'lock.card': { shows: 'Locked, the seconds to wait, the asks that wait', reads: ['lock.locked', 'lock.waitSeconds', 'lock.asksWaiting'], shape: ['pages/around/Lock.tsx'], missing: 'never', pace: 'snap' },
   tips: { shows: 'The line that says what a place is for', reads: ['live.showTips'], shape: ['tips.places'], missing: 'never', pace: 'step' },

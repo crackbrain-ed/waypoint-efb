@@ -70,7 +70,9 @@ public sealed class ProgramList
     /// <summary>The sim's id. No plugin may have it.</summary>
     public const string Sim = "msfs2024";
 
-    private const string SimProcess = "FlightSimulator2024", OwnProcess = "WayPoint.App";
+    /// <summary>The sim's process.</summary>
+    public const string SimProcess = "FlightSimulator2024";
+    private const string OwnProcess = "WayPoint.App";
 
     /// <summary>The processes no plugin may name as its program's: the sim's and wayPoint's own.</summary>
     public static IReadOnlyList<string> Reserved { get; } = [SimProcess, OwnProcess];

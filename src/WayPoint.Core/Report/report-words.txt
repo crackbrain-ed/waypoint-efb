@@ -8,6 +8,7 @@ Bringing
 Bypassed
 Cancel
 Cancelling
+Card
 Community
 Complete
 Connecting
@@ -37,6 +38,7 @@ Logged
 MSFS
 Microsoft
 Minimise
+Missed
 Networks
 Operate
 Orchestrate
@@ -105,6 +107,7 @@ airports
 airspace
 all
 allow
+alone
 along
 already
 also
@@ -214,6 +217,7 @@ button
 buttons
 by
 cache
+call
 called
 calling
 calls
@@ -338,6 +342,7 @@ details
 device
 did
 didn't
+difference
 differs
 digits
 disabled
@@ -571,6 +576,7 @@ jpg
 js
 json
 jsonl
+judged
 jumpseat
 jumpseating
 keep
@@ -1034,6 +1040,7 @@ stopped
 stored
 storms
 streak
+stretch
 stuck
 submit
 submits

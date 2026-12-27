@@ -46,7 +46,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     openedAnew: { words: 'vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', presses: [] },
     elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },
-    notOffered: { words: `vAMSYS offers no jumpseat to ${to}. ${airline} may not serve it.`, presses: [{ does: 'another', words: 'Another airport' }, { does: 'look', words: 'Open vAMSYS' }] },
+    notOffered: { words: `wayPoint did not find ${to} in vAMSYS's list of airports for a jumpseat.`, presses: [{ does: 'another', words: 'Another airport' }, { does: 'look', words: 'Open vAMSYS' }] },
     several: { words: `vAMSYS shows more than one ${to}. Pick it in the window and press Submit there.`, presses: [look, read] },
     bookingOpen: { words: 'You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.', presses: [read, look] },
     noButton: { words: `vAMSYS shows no Jumpseat button. ${airline} may not offer jumpseats.`, presses: [read, look] },
