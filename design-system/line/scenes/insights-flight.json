@@ -12936,7 +12936,16 @@
        "id": "middle",
        "name": "At XEXB, the middle",
        "text": "13 min",
-       "under": "of 14 flights"
+       "under": "of 14 flights",
+       "ways": [
+        {
+         "before": "of ",
+         "text": "14",
+         "name": "14, show these flights: the earlier ones, from XEXB",
+         "n": 14,
+         "set": "before=1768025040000;from=XEXB"
+        }
+       ]
       },
       {
        "id": "longest",

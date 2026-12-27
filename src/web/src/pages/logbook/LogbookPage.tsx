@@ -12,9 +12,10 @@ import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { missing } from '../around/NoPage.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
-import { isDown, markedFor, partFor, placeIn, type TabEntry } from './tab.ts';
+import { isDown, markedFor, partFor, placeIn, type TabEntry, type TabProps } from './tab.ts';
 import { usePart } from './usePart.ts';
 import { useView } from './useView.ts';
+import { WayContext } from './Ways.tsx';
 
 const PANEL = 'logbook-part', TABS = Object.entries(tabNames).map(([id, text]) => ({ id, text }));
 
@@ -40,7 +41,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const view = read?.unread ? null : read;
   const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
-  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
+  // Another set in the place of the open one is the same page: what was pressed on it keeps the focus.
+  const id = `${book.depth} ${sub.set === undefined ? keyOf(sub) : 'set'}`, asked = useRef<TabProps['asked']>(null), was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
   useLayoutEffect(() => () => growing.current?.disconnect(), []);
   useLayoutEffect(() => {
     const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = (last !== null || !!kept.away) && (under || !!left);
@@ -83,9 +85,11 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   // While a place has no page a press opens its tab.
   const down = (to: Sub) => {
     if (!isDown(placeIn(view, to))) return book.onSub({ tab: to.tab });
+    asked.current = null;
     book.kept.left = leftAt(page.current!);
     book.down(to);
   };
+  const openSet = (set: string, n: number) => { down({ tab: 'logbook', set }); asked.current = { set, n }; };
   // The page is there again as it was left once the debrief is closed.
   const open = (flight: string) => { Object.assign(book.kept, { left: leftAt(page.current!), away: true }); book.open(flight); };
   const plan = book.plan && ((from: string, to: string) => {
@@ -101,8 +105,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, moments, debrief, answerPage, seen, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, moments, debrief, answerPage, seen, history, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, moments, debrief, answerPage, flightSet, seen, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, moments, debrief, answerPage, flightSet, seen, history, asked: asked.current, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>
@@ -111,7 +115,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
           {unread}
           {/* Until the flights are read every part says the same. */}
           {waiting && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={waiting.rests ? 'plain' : 'working'} icon="logbook" work={!lost}>{waiting.says}</Sentence><p className="wl-page-logbook__quiet">{waiting.left}</p></div>}
-          {view ? Part ? <Part {...props} key={id} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
+          {view ? Part ? <WayContext.Provider value={openSet}><Part {...props} key={id} /></WayContext.Provider> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
         </div>
       </AppShell>
     </div>

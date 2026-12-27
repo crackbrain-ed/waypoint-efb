@@ -7,12 +7,12 @@
   "{} of the {} min",
   "Which airport it was is not known, so no other flight stands beside it.",
   "At {}, the middle",
-  "of {} of the {}",
-  "Show {}",
   "Longest there",
   "Your flights there before this one. {}",
   "The wind",
   "The rest",
   "There was a go-around, so the minutes are not cut into wind and the rest.",
-  "The minutes are not cut into wind and the rest. {}"
+  "The minutes are not cut into wind and the rest. {}",
+  "of",
+  "of {} of the"
 ]

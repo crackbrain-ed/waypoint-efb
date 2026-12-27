@@ -14,8 +14,7 @@ const { stepWords } = await source('/src/stage/insights/evenings.ts') as typeof 
 const { skylineOf } = await source('/src/ui/lib/skyline.ts') as typeof import('../ui/lib/skyline.ts');
 const city = (code: string | null) => code && skylineOf(code).replace('sky-', '');
 
-/** `isSet`: the page of a set is there. */
-export function drawnTop(of: (pressed: MeasureId | null) => LastFlight, from: Parameters<typeof insideOf>[1] | null, { minutes, page, pressed = {}, isSet }: { minutes: Minutes; page: FlightPage | null; pressed?: Pressed; isSet: boolean }) {
+export function drawnTop(of: (pressed: MeasureId | null) => LastFlight, from: Parameters<typeof insideOf>[1] | null, { minutes, page, pressed = {} }: { minutes: Minutes; page: FlightPage | null; pressed?: Pressed }) {
   const { ends, slip, strip, stands, chosen, id, ...last } = of(pressed.value ?? null), part = slip && pressed.part, first = of(null);
   const told = typeof minutes === 'object' && 'rows' in minutes ? minutes : null, places = told && slip ? placesOf(told, slip) : [];
   const { now, at } = slip ? standing(slip.moments, places, part || stands) : { now: -1, at: stands }, here = places[now];
@@ -29,7 +28,7 @@ export function drawnTop(of: (pressed: MeasureId | null) => LastFlight, from: Pa
       ...(says && { moves: { from: places[0].at, to: places.at(-1)!.at, now, name: minuteWords.control, words: says.words } }),
       ...(!told && { state: minutes === 'reading' ? { reading: minuteWords.reading } : { unread: minuteWords.unread, second: (minutes as { refused: string }).refused, again: minuteWords.again } }),
     } }),
-    ...(inside && { inside: { steps: inside.steps && { ...stepWords, ...inside.steps }, notes: inside.notes, rows: inside.rows.map(({ way, ...r }) => ({ ...r, ...(way && isSet && { way: way.text }) })) } }),
+    ...(inside && { inside: { steps: inside.steps && { ...stepWords, ...inside.steps }, notes: inside.notes, rows: inside.rows } }),
   };
 }
 

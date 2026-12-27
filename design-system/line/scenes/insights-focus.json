@@ -15,6 +15,24 @@
     "lines": [
      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
     ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "12",
+       "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
+       "n": 12,
+       "set": "type=XTWN;last=20;missed=descent"
+      },
+      {
+       "before": "Missed on 12 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      }
+     ]
+    ],
     "quiet": null,
     "drawing": {
      "kind": "dots",
@@ -246,6 +264,82 @@
      "Missed on 12 of 20 flights, 8 of them late. Started down more than 2 min late: stable at 1,000 ft on 26 of 63 flights. All others: on 104 of 116. Counted over 2 of your 3 types.",
      "Missed on 5 of 9 flights since you picked it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself."
     ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "12",
+       "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
+       "n": 12,
+       "set": "type=XTWN;last=20;missed=descent"
+      },
+      {
+       "before": "Missed on 12 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      },
+      {
+       "before": "late: stable at 1,000 ft on ",
+       "text": "26",
+       "name": "26, show these flights: XTWN, started down more than 2 min late, stable at 1,000 ft",
+       "n": 26,
+       "set": "type=XTWN;down=late;app=stable"
+      },
+      {
+       "before": "late: stable at 1,000 ft on 26 of ",
+       "text": "63",
+       "name": "63, show these flights: XTWN, started down more than 2 min late",
+       "n": 63,
+       "set": "type=XTWN;down=late"
+      },
+      {
+       "before": "All others: on ",
+       "text": "104",
+       "name": "104, show these flights: XTWN, not started down late, stable at 1,000 ft",
+       "n": 104,
+       "set": "type=XTWN;down=notlate;app=stable"
+      },
+      {
+       "before": "All others: on 104 of ",
+       "text": "116",
+       "name": "116, show these flights: XTWN, not started down late",
+       "n": 116,
+       "set": "type=XTWN;down=notlate"
+      }
+     ],
+     [
+      {
+       "before": "Missed on ",
+       "text": "5",
+       "name": "5, show these flights: XTWN, the later ones, goal missed: start down on the plan's point",
+       "n": 5,
+       "set": "type=XTWN;since=1765000000000;missed=descent"
+      },
+      {
+       "before": "Missed on 5 of ",
+       "text": "9",
+       "name": "9, show these flights: XTWN, the later ones, for start down on the plan's point",
+       "n": 9,
+       "set": "type=XTWN;since=1765000000000"
+      },
+      {
+       "before": "Before: on ",
+       "text": "7",
+       "name": "7, show these flights: XTWN, the earlier ones, the last 20, goal missed: start down on the plan's point",
+       "n": 7,
+       "set": "type=XTWN;before=1765000000000;last=20;missed=descent"
+      },
+      {
+       "before": "Before: on 7 of ",
+       "text": "11",
+       "name": "11, show these flights: XTWN, the earlier ones, the last 20, for start down on the plan's point",
+       "n": 11,
+       "set": "type=XTWN;before=1765000000000;last=20"
+      }
+     ]
+    ],
     "quiet": null,
     "drawing": {
      "kind": "dots",
@@ -473,6 +567,54 @@
      "Missed on 8 of 20 flights. The aim is all parts inside the gate.",
      "Missed on 2 of 3 flights since you picked it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change."
     ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "8",
+       "name": "8, show these flights: XTWN, the last 20, goal missed: stable at 1,000 ft",
+       "n": 8,
+       "set": "type=XTWN;last=20;missed=stable"
+      },
+      {
+       "before": "Missed on 8 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for stable at 1,000 ft",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      }
+     ],
+     [
+      {
+       "before": "Missed on ",
+       "text": "2",
+       "name": "2, show these flights: XTWN, the later ones, goal missed: start down on the plan's point",
+       "n": 2,
+       "set": "type=XTWN;since=1765000000000;missed=descent"
+      },
+      {
+       "before": "Missed on 2 of ",
+       "text": "3",
+       "name": "3, show these flights: XTWN, the later ones, for stable at 1,000 ft",
+       "n": 3,
+       "set": "type=XTWN;since=1765000000000"
+      },
+      {
+       "before": "Before: on ",
+       "text": "6",
+       "name": "6, show these flights: XTWN, the earlier ones, the last 20, goal missed: start down on the plan's point",
+       "n": 6,
+       "set": "type=XTWN;before=1765000000000;last=20;missed=descent"
+      },
+      {
+       "before": "Before: on 6 of ",
+       "text": "17",
+       "name": "17, show these flights: XTWN, the earlier ones, the last 20, for stable at 1,000 ft",
+       "n": 17,
+       "set": "type=XTWN;before=1765000000000;last=20"
+      }
+     ]
+    ],
     "quiet": null,
     "drawing": {
      "kind": "gates",
@@ -651,6 +793,24 @@
     "name": "Dispatch to off blocks",
     "lines": [
      "Missed on 6 of 20 flights. The aim is 45 min or less."
+    ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "6",
+       "name": "6, show these flights: XTWN, the last 20, goal missed: dispatch to off blocks",
+       "n": 6,
+       "set": "type=XTWN;last=20;missed=pushback"
+      },
+      {
+       "before": "Missed on 6 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for dispatch to off blocks",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      }
+     ]
     ],
     "quiet": null,
     "drawing": {
@@ -874,6 +1034,25 @@
      "Missed on 2 of 18 flights. The aim is 1.5 G or less.",
      "Your last touchdown was about 2,100 ft past the threshold."
     ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "2",
+       "name": "2, show these flights: XTWN, the last 20, goal missed: touchdown",
+       "n": 2,
+       "set": "type=XTWN;last=20;missed=touchdown"
+      },
+      {
+       "before": "Missed on 2 of ",
+       "text": "18",
+       "name": "18, show these flights: XTWN, the last 20, for touchdown",
+       "n": 18,
+       "set": "type=XTWN;last=20"
+      }
+     ],
+     []
+    ],
     "quiet": "2 flights can't be judged and are not counted.",
     "drawing": {
      "kind": "dots",
@@ -1082,6 +1261,24 @@
     "name": "Landing rate",
     "lines": [
      "Missed on 7 of 19 flights. The aim is 150 to 250 ft/min."
+    ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "7",
+       "name": "7, show these flights: XTWN, the last 20, goal missed: landing rate",
+       "n": 7,
+       "set": "type=XTWN;last=20;missed=rate"
+      },
+      {
+       "before": "Missed on 7 of ",
+       "text": "19",
+       "name": "19, show these flights: XTWN, the last 20, for landing rate",
+       "n": 19,
+       "set": "type=XTWN;last=20"
+      }
+     ]
     ],
     "quiet": "1 flight can't be judged and is not counted.",
     "drawing": {
@@ -1304,6 +1501,24 @@
     "lines": [
      "Missed on 2 of 20 flights. The aim is 2,500 ft or less."
     ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "2",
+       "name": "2, show these flights: XTWN, the last 20, goal missed: past the threshold",
+       "n": 2,
+       "set": "type=XTWN;last=20;missed=threshold"
+      },
+      {
+       "before": "Missed on 2 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for past the threshold",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      }
+     ]
+    ],
     "quiet": null,
     "drawing": {
      "kind": "dots",
@@ -1512,6 +1727,24 @@
     "name": "Off the centreline",
     "lines": [
      "Missed on 5 of 20 flights. The aim is 20 ft or less."
+    ],
+    "ways": [
+     [
+      {
+       "before": "Missed on ",
+       "text": "5",
+       "name": "5, show these flights: XTWN, the last 20, goal missed: off the centreline",
+       "n": 5,
+       "set": "type=XTWN;last=20;missed=centreline"
+      },
+      {
+       "before": "Missed on 5 of ",
+       "text": "20",
+       "name": "20, show these flights: XTWN, the last 20, for off the centreline",
+       "n": 20,
+       "set": "type=XTWN;last=20"
+      }
+     ]
     ],
     "quiet": null,
     "drawing": {
@@ -1734,6 +1967,9 @@
     "lines": [
      "Not known yet. The aim is 2 min around it."
     ],
+    "ways": [
+     []
+    ],
     "quiet": "20 flights can't be judged and are not counted.",
     "drawing": null,
     "make": null,
@@ -1757,6 +1993,10 @@
     "lines": [
      "Counted once your flights are worked out: 12 flights to go.",
      "The aim is 2,500 ft or less."
+    ],
+    "ways": [
+     [],
+     []
     ],
     "quiet": null,
     "drawing": null,

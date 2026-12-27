@@ -25,7 +25,7 @@ export const whyOf = (reason: Reason | null) => (reason ? REASON_WORDS[reason] :
 
 const dayOfFlight = (book: Insights['logbook'], id: string) => { const row = book.find((r) => r.id === id); return row && dayOf(row.date); };
 /** Where the way back leads, by its name; to a flight that this one was opened from, by its day. */
-export const backTo = ({ tab, key, flight }: Sub, book: Insights['logbook'] = []): string => (flight && dayOfFlight(book, flight)) ?? key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
+export const backTo = ({ tab, key, set, flight }: Sub, book: Insights['logbook'] = []): string => (flight && dayOfFlight(book, flight)) ?? (set ? 'These flights' : null) ?? key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
 
 /** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. Only a scenery
  * that several landings show to lie beside wayPoint's data takes the centreline from the old ones too, here as in the debrief and the logbook. */

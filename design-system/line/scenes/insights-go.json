@@ -3,6 +3,15 @@
   "kind": "before",
   "title": "Before you go: XEXA to XEXC",
   "sub": "5 landings there in 40 flights with wayPoint.",
+  "ways": [
+   {
+    "before": "",
+    "text": "5",
+    "name": "5, show these flights: to XEXC",
+    "n": 5,
+    "set": "to=XEXC"
+   }
+  ],
   "note": null,
   "lines": [
    {
@@ -13,7 +22,8 @@
    {
     "id": "runways",
     "name": "Runway",
-    "says": "24L on 4 of 5 landings, 06R on 1."
+    "says": "24L on 4 of 5 landings, 06R on 1.",
+    "ways": []
    },
    {
     "id": "taxiIn",
@@ -23,7 +33,8 @@
    {
     "id": "stable",
     "name": "At 1,000 ft",
-    "says": "Stable at 1,000 ft on 4 of 5 landings."
+    "says": "Stable at 1,000 ft on 4 of 5 landings.",
+    "ways": []
    },
    {
     "id": "airTime",
@@ -75,12 +86,14 @@
   "kind": "before",
   "title": "Before you go: XEXA to XEXB",
   "sub": "Sampleville International",
+  "ways": [],
   "note": null,
   "lines": [
    {
     "id": "been",
     "name": "The airport",
-    "says": "First time for you."
+    "says": "First time for you.",
+    "ways": []
    }
   ]
  },
@@ -88,6 +101,15 @@
   "kind": "before",
   "title": "Before you go: XEXC",
   "sub": "5 landings there in 40 flights with wayPoint. 2 other flights may have been there. 1 more can't be read, or was not recorded to the end.",
+  "ways": [
+   {
+    "before": "",
+    "text": "5",
+    "name": "5, show these flights: to XEXC",
+    "n": 5,
+    "set": "to=XEXC"
+   }
+  ],
   "note": "Still being worked out: 3 flights. Until then nothing is said of what is usual there.",
   "lines": [
    {

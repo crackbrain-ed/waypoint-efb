@@ -11,7 +11,6 @@ import { drawnTop, inOrder } from '../../testing/topScene.ts';
 after(close);
 const flight = await source('/src/stage/insights/flight.ts') as typeof import('../../stage/insights/flight.ts');
 const besides = await source('/src/stage/insights/beside.ts') as typeof import('../../stage/insights/beside.ts');
-const { isMade } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
 function drawnOf(one: FlightCase) {
@@ -19,7 +18,7 @@ function drawnOf(one: FlightCase) {
   const from = { back: flight.backTo({ tab: 'logbook' }) };
   if (page === 'reading') return { ...from, head: flight.flightHead(view, id), reading: readingWords('logbook') };
   if (page === 'gone' || 'refused' in page) return { ...from, head: flight.flightHead(view, id), ...(page === 'gone' ? { none: goneError().message } : { unread: page.refused }) };
-  const last = drawnTop((value) => flight.flightHero(page, d, view, value), page, { minutes: minutesFor(one), page, pressed, isSet: isMade({ tab: 'logbook', set: 'x' }) });
+  const last = drawnTop((value) => flight.flightHero(page, d, view, value), page, { minutes: minutesFor(one), page, pressed });
   return {
     ...from, head: last.head, before: !!page.before, after: !!page.after, last,
     told: flight.toldRows(page), score: flight.scoreOf(page, d), runway: flight.runwayOf(page, view), gaps: flight.gapsOf(page), real: flight.realOf(page), how: flight.howFlight(page, view), choices: besides.choicesOf(page),

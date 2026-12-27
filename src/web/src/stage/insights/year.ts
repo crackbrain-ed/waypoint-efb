@@ -3,13 +3,14 @@
 import { blockText, dayText, firstLandings, hoursText, monthWord, plural, routeText, RUN_RULE, shareText } from '../../insights.ts';
 import type { Chapter, ChapterYear, Figure, Insights, Most } from '../../state.ts';
 import { yearsToldOf, type NameOf } from '../logbook.ts';
+import { MONTH_NAMES as MONTHS } from './conditions.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
+import { countedFor, showOf, wayTo, type Way } from './ways.ts';
 
 export const words = {
   story: 'Month by month', allMonths: 'Show all months', marks: 'Your marks', how: 'How this is measured', back: 'You', byMonth: 'Air time by month',
 };
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NONE = 'Not recorded';
 const lower = (text: string) => `${text[0].toLowerCase()}${text.slice(1)}`;
 
@@ -24,7 +25,7 @@ const leftOut = (unreadable: number, of: 'month' | 'year') => unreadable > 0 && 
 const some = (notes: (string | false | null)[]): string[] => notes.filter((n): n is string => !!n);
 
 /** A line of the marks and of a year: its name, what it was, and beside that the day. `flight`: the one it was. */
-export interface Fact { id: string; name: string; value: string; when?: string; note?: string; flight?: string }
+export interface Fact { id: string; name: string; value: string; ways?: Way[]; when?: string; note?: string; flight?: string }
 
 const flownBy = { longest: (route: string, value: number) => `${route}, ${clock(value)}`, across: (_: string, value: number, to: string | null) => `${value} kt${to ? ` at ${to}` : ''}`, ahead: (route: string, value: number) => `${value} kt on average, ${route}` };
 type Kind = keyof typeof flownBy;
@@ -40,7 +41,7 @@ function factOf(id: Kind, name: string, most: Most, today: string | null, withG 
 
 // ---- Month by month
 
-export interface Month { id: string; name: string; lead: string; say: string }
+export interface Month { id: string; name: string; lead: string; ways: Way[]; say: string }
 /** The newest of them stand there. */
 const NEWEST = 4;
 
@@ -56,7 +57,7 @@ function monthOf(m: Chapter, nameOf: NameOf): Month {
   return {
     id: `${m.year}-${m.month}`, name: `${MONTHS[m.month! - 1]} ${m.year}`,
     lead: value === null ? `${flights}, air time ${lower(m.waiting ? NOT_WORKED_OUT : NONE)}.` : `${flights}, ${clock(value)} air time${counted < of ? ` on ${counted} of them` : ''}.`,
-    say: some([firstsSay(m, 3, nameOf), inMonth('Longest', 'longest', m.longest), inMonth('Most wind across', 'across', m.across)]).join(' '),
+    ways: wayTo(m.sets, 'flights', m.flights), say: some([firstsSay(m, 3, nameOf), inMonth('Longest', 'longest', m.longest), inMonth('Most wind across', 'across', m.across)]).join(' '),
   };
 }
 const firstsSay = ({ firstLandings: firsts }: Chapter, most: number, nameOf: NameOf) => (firsts.length ? `${firstLandings(firsts.map((f) => placeOf(f.code, nameOf)), most)}.` : null);
@@ -127,17 +128,20 @@ export function yearOf(view: Insights, key?: string) {
   const waits = (value: number | null) => (value === null ? (year.waiting ? NOT_WORKED_OUT : NONE) : null), over = overOf(before), airOver = overOf(airMinutes);
   const rows: Fact[] = [
     factOf('longest', 'Longest', year.longest, null), factOf('across', 'Most wind across', year.across, null),
-    { id: 'route', name: 'Most flown', value: route ? `${route.a === route.b ? `${route.a} and back` : `${route.a} and ${route.b}`}, ${route.flights} times` : year.routed ? 'No route more than once' : NONE, ...(route && route.asOften > 0 && { note: `${plural(route.asOften, 'other route')} as often` }) },
+    { id: 'route', name: 'Most flown', value: route ? `${route.a === route.b ? `${route.a} and back` : `${route.a} and ${route.b}`}, ${route.flights} times` : year.routed ? 'No route more than once' : NONE, ...(route && { ways: wayTo(year.sets, 'route.flights', route.flights, `${route.a} and ${route.a === route.b ? 'back' : route.b}, `) }), ...(route && route.asOften > 0 && { note: `${plural(route.asOften, 'other route')} as often` }) },
   ];
   if (year.across.flight && !year.across.waits) rows[1].value += `, ${dayOf(year.across.flight.date)}`;
   return {
     when: now ? `${year.year}, to ${dayText(year.through, today)}` : `${year.year}`,
     title: airMinutes.value === null ? plural(year.flights, 'flight') : `${plural(year.flights, 'flight')}, ${plural(Math.round(airMinutes.value / 60), 'hour')} of air time`,
+    ways: wayTo(year.sets, 'flights', year.flights),
     say: firstsYear(year, view), notes: some([airMinutes.value === null ? `Air time ${lower(waits(null)!)}.` : airOver && `Air time ${airOver}.`, year.firstLandings.some((f) => f.earlierUnknown) && UNSURE, leftOut(view.chapters.unreadable, 'year')]),
     ...chartOf(told, today), rows,
+    /** The flights of each month of the drawing. */
+    shown: Object.fromEntries(view.chapters.months.filter((m) => m.year === year.year).map((m) => [`${m.year}-${String(m.month).padStart(2, '0')}`, showOf(m.sets, m.flights)])),
     touchdown: { name: 'Touchdown, middle of the year', types: touchdownsOf(told, view), ...(noType > 0 && { note: `${plural(noType, 'flight')} without a type ${noType === 1 ? 'is' : 'are'} not in it` }) },
     last: [
-      { id: 'stable', name: 'Stable at 1,000 ft', value: stable.judged ? `${stable.stable} of ${stable.judged}` : view.withoutValues ? NOT_WORKED_OUT : shareText(stable), ...(stable.judged > 0 && stable.cantTell > 0 && { note: `${stable.cantTell} not judged` }) },
+      { id: 'stable', name: 'Stable at 1,000 ft', ways: [...wayTo(year.sets, 'stable.stable', stable.stable), ...countedFor('stable at 1,000 ft', wayTo(year.sets, 'stable.judged', stable.judged, `${stable.stable} of `))], value: stable.judged ? `${stable.stable} of ${stable.judged}` : view.withoutValues ? NOT_WORKED_OUT : shareText(stable), ...(stable.judged > 0 && stable.cantTell > 0 && { note: `${stable.cantTell} not judged` }) },
       { id: 'before', name: 'Before off blocks, all evenings', value: waits(before.value) ?? (before.value! < 60 ? blockText(before.value!) : plural(Math.round(before.value! / 60), 'hour')), ...(before.value !== null && over && { note: over }) },
     ] as Fact[],
     how: {

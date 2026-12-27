@@ -14,7 +14,7 @@ import { settingsViews } from '../testing/settingsViews.ts';
 after(close);
 const scenesOf = async (file: string) => ((await import(`../testing/covered/${file}.ts`)) as { default: () => Promise<Scene[]> }).default();
 const drawn = (markup: string) => { const root = document.createElement('div'); root.innerHTML = markup; return root as unknown as Element; };
-const parts = ['logbook', ...['home', 'you', 'aircraft', 'airports', 'evenings', 'approach', 'form', 'passport'].map((tab) => `logbook.${tab}`)];
+const parts = ['logbook', ...['home', 'you', 'aircraft', 'airports', 'evenings', 'approach', 'form', 'passport', 'answers', 'go', 'set'].map((tab) => `logbook.${tab}`)];
 
 test('V1b.3: Events, Flows, the first start, the Logbook and Insights have no press twice, no sentence twice, and no sentence that names a press which is not there', async () => {
   let looked = 0;

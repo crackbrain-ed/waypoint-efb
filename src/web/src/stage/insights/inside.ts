@@ -7,13 +7,14 @@ import { stepsOf } from './evenings.ts';
 import { alongText, unknown, whyOf } from './flight.ts';
 import { lateBy, measures, signed } from './measures.ts';
 import { NAMES, partsOf, whyNot, type PartId } from './slip.ts';
+import { having, wayTo, type Way } from './ways.ts';
 
 export const insideWords = { unread: "The flights beside it can't be read now.", again: 'Try again', few: 'too few to say', all: 'Over all aircraft.' };
 /** From so many evenings on a step has its middle, and from so many flights a taxi (Insights/InsightsRules.cs). */
 const MIDDLE_FROM = 8;
 
-/** `way`: to the flights that `n` counts. */
-export interface InsideRow { id: string; name: string; text: string; under?: string; way?: { text: string; n: number; set: string } }
+/** `ways`: from a number in `under` to its flights. */
+export interface InsideRow { id: string; name: string; text: string; under?: string; ways?: Way[] }
 export interface Inside { steps: ReturnType<typeof stepsOf> | null; rows: InsideRow[]; notes: string[] }
 
 const minutes = (n: number | null) => (n === null ? unknown : `${formatNumber(n)} min`);
@@ -27,12 +28,11 @@ function beforeOf(account: Account, page: FlightPage | null): Inside {
 function taxiOf(part: AccountPart, pushback: number | null, there: TaxiInside | null): Inside {
   const rows: InsideRow[] = pushback === null || part.took === null ? [] : [{ id: 'pushback', name: 'Pushback', text: `${pushback} of the ${part.took} min` }];
   if (!there) return { steps: null, rows, notes: [] };
-  const { airport, plan, middle: { value, count, of, toGo }, longest, sets } = there, set = sets?.['middle.of'];
+  const { airport, plan, middle: { value, count, of, toGo }, longest, sets } = there, counted = count === of ? 'of ' : `of ${count} of the `;
   rows.push({ id: 'plan', name: 'Plan', text: minutes(plan), ...(plan === null && part.reason && { under: whyNot(part.reason) }) });
   if (airport === null) return { steps: null, rows, notes: ['Which airport it was is not known, so no other flight stands beside it.'] };
   rows.push({
-    id: 'middle', name: `At ${airport}, the middle`, text: value !== null ? minutes(value) : toGo ? 'still to come' : insideWords.few, under: count === of ? `of ${plural(of, 'flight')}` : `of ${count} of the ${plural(of, 'flight')}`,
-    ...(set && of > 0 && { way: { text: `Show ${plural(of, 'flight')}`, n: of, set } }),
+    id: 'middle', name: `At ${airport}, the middle`, text: value !== null ? minutes(value) : toGo ? 'still to come' : insideWords.few, under: `${counted}${plural(of, 'flight')}`, ...having(wayTo(sets, 'middle.of', of, counted)),
   });
   if (longest !== null) rows.push({ id: 'longest', name: 'Longest there', text: minutes(longest) });
   return { steps: null, rows, notes: [toGo ? toCome(toGo) : `Your flights there before this one. ${insideWords.all}`] };

@@ -6,6 +6,7 @@ import { Facts } from './Facts.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
+import { ShowWays, Ways } from './Ways.tsx';
 
 export default function Year({ view, sub, up, down }: TabProps) {
   // The codes alone: a dozen names would be a paragraph.
@@ -17,13 +18,13 @@ export default function Year({ view, sub, up, down }: TabProps) {
       <section aria-labelledby="year" data-v="year.top">
         <div><Button kind="link" icon="chevron-left" press="year.back" onPress={up}>{words.back}</Button></div>
         <p className="wl-page-insights-you__quiet">{year.when}</p>
-        <h2 className="wl-page-insights-you__top" id="year" tabIndex={-1}>{year.title}</h2>
+        <h2 className="wl-page-insights-you__top" id="year" tabIndex={-1}><Ways text={year.title} ways={year.ways} /></h2>
         {year.say && <p className="wl-page-insights-you__say">{year.say}</p>}
         {year.notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}
       </section>
       <section className="wl-page-insights__section" aria-labelledby="year-months">
         <h2 className="wl-page-insights-you__title" id="year-months">{words.byMonth}</h2>
-        <div data-v="year.months"><Bars {...chart} pick={{ value: chart.columns.some((c) => c.id === picked) ? picked! : first, press: 'year.month', onPick: pick }} /></div>
+        <div data-v="year.months"><Bars {...chart} pick={{ value: chart.columns.some((c) => c.id === picked) ? picked! : first, press: 'year.month', onPick: pick, way: (id) => <ShowWays ways={year.shown[id]} /> }} /></div>
       </section>
       <ul className="wl-page-insights-you__lines wl-page-insights-you__year" id="year-lines" data-v="year.lines">
         <Facts facts={year.rows} onOpen={openFlight} />

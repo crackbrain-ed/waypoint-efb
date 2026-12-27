@@ -13,6 +13,7 @@ import { Steps } from './EveningParts.tsx';
 import { isMade, type TabProps } from './tab.ts';
 import { useKept, useReading } from './useKept.ts';
 import { useRead } from './useRead.ts';
+import { Ways } from './Ways.tsx';
 
 export type Wire = 'ins.last' | 'fl';
 
@@ -27,7 +28,7 @@ export function Explored({ chosen, wire, id, down }: { chosen: Chosen; wire: Wir
   );
 }
 /** From a pressed value to its question, and back. */
-export function Ways({ chosen: { ask }, wire, different, back, down }: { chosen: Chosen; wire: Wire; /** Something was different on it. */ different: boolean; back: () => void } & Pick<TabProps, 'down'>) {
+export function Onward({ chosen: { ask }, wire, different, back, down }: { chosen: Chosen; wire: Wire; /** Something was different on it. */ different: boolean; back: () => void } & Pick<TabProps, 'down'>) {
   return (
     <div className="wl-page-insights__ways">
       {ask && isMade({ tab: 'home', q: ask.q }) && <Button kind="link" start press={`${wire}.ask`} onPress={() => down({ tab: 'home', q: ask.q })}>{ask.text}<Icon name="chevron-right" size={18} /></Button>}
@@ -38,7 +39,7 @@ export function Ways({ chosen: { ask }, wire, different, back, down }: { chosen:
 
 const never = () => new Promise<never>(() => {});
 /** `page`: the page of the flight, where it is there already. Else it is read once a part is opened. */
-export function Inside({ part, wire, id, of, page: given, newest, flightPage, lost, down }: { part: PartId | 'stand' | null; wire: Wire; id: string; of: Parameters<typeof insideOf>[1]; page?: FlightPage; newest: string } & Pick<TabProps, 'flightPage' | 'lost' | 'down'>): ReactNode {
+export function Inside({ part, wire, id, of, page: given, newest, flightPage, lost }: { part: PartId | 'stand' | null; wire: Wire; id: string; of: Parameters<typeof insideOf>[1]; page?: FlightPage; newest: string } & Pick<TabProps, 'flightPage' | 'lost'>): ReactNode {
   const asked = useRef(false);
   asked.current ||= !given && part !== null && needsPage(part);
   const wanted = asked.current, { told, failed, again } = useRead(useCallback(() => (wanted ? flightPage(id) : never()), [wanted, flightPage, id]), newest);
@@ -53,7 +54,7 @@ export function Inside({ part, wire, id, of, page: given, newest, flightPage, lo
         <dl>{rows.map((r) => (
           <div className="wl-page-insights__piece" key={r.id}>
             <dt className="wl-page-logbook__quiet">{r.name}</dt>
-            <dd><b>{r.text}</b>{r.under && <> <span className="wl-page-logbook__quiet">{r.under}</span></>}{r.way && isMade({ tab: 'logbook', set: r.way.set }) && <> <Button kind="link" beside press={`${wire}.flights`} onPress={() => down({ tab: 'logbook', set: r.way!.set })}>{r.way.text}</Button></>}</dd>
+            <dd><b>{r.text}</b>{r.under && <> <span className="wl-page-logbook__quiet"><Ways text={r.under} ways={r.ways} /></span></>}</dd>
           </div>
         ))}</dl>
       )}

@@ -8,6 +8,7 @@ import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import type { TabProps } from './tab.ts';
 import { useGoals } from './useGoals.ts';
 import { useKept } from './useKept.ts';
+import { Ways } from './Ways.tsx';
 
 const OPEN = { text: words.open, press: 'ins.focus.open' };
 
@@ -39,7 +40,7 @@ export default function Focus({ view, lost, actions, again, change, down }: TabP
         <div className="wl-page-insights-focus__goal" key={goal.id}>
           <div data-v="ins.focus">
             <h3 className="wl-page-insights-focus__name">{goal.name}</h3>
-            {goal.lines.map((text) => <p className="wl-page-insights-focus__lead" key={text}>{text}</p>)}
+            {goal.lines.map((text, n) => <p className="wl-page-insights-focus__lead" key={text}><Ways text={text} ways={goal.ways[n]} /></p>)}
             {goal.quiet && <p className="wl-page-insights-focus__quiet">{goal.quiet}</p>}
             {why && i === 0 && <Sentence tone="failed" icon="failed">{why}</Sentence>}
             <div className="wl-page-insights-focus__presses">

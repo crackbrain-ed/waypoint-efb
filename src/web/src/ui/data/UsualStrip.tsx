@@ -49,7 +49,7 @@ const upright = (kind: string, x: string, half: number, key?: number): ReactNode
 const beyond = (kind: 'before' | 'newest', way: number, size: number): ReactNode => (
   <svg x={way > 0 ? '100%' : '0%'} overflow="visible" key={`${kind}${way}`}><path className="wl-usual-strip__beyond" data-kind={kind} d={outward(way * -size, 12, { x: way, y: 0 }, size)} /></svg>
 );
-const isSlim = (row: UsualRow) => { const { usual, low, high } = scaleOf(row); return usual !== null && (high === low || (usual.to - usual.from) / (high - low) < WIDE / 100); };
+const isSlim = (row: UsualRow) => { if (!hasUsual(row)) return false; const { usual, low, high } = scaleOf(row); return usual !== null && (high === low || (usual.to - usual.from) / (high - low) < WIDE / 100); };
 const hasUsual = ({ before, usual }: UsualRow) => usual !== null && before.length >= USUAL_FROM;
 
 /** The scale of a row, and what lies beyond it. */

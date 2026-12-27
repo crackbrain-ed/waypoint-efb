@@ -145,6 +145,11 @@ test('Insights asks for the page of the flight when a part is opened, not before
   await pressTop(page, 'ins.last', { part: 'in' });
   assert.deepEqual(asked, ['f0']);
   assert.match(page.text('[data-v="ins.last.inside"]'), /At XEXA, the middle6 min/);
+  // The number leads to the flights it counts.
+  assert.equal(page.text('[data-v="ins.last.inside"] [data-press="fs.open"]').startsWith('14'), true);
+  page.click(page.find('[data-v="ins.last.inside"] [data-press="fs.open"]'));
+  await settle();
+  assert.equal(new URLSearchParams(window.location.search).get('set'), pageOf(one.insights)!.inside.taxiIn.sets!['middle.of']);
 });
 
 test('risk 1: another flight begins without the choice of the one before', async () => {

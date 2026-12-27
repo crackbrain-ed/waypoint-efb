@@ -19,7 +19,6 @@ const log = await source('/src/stage/logbook.ts') as typeof import('../../stage/
 const hist = await source('/src/stage/history.ts') as typeof import('../../stage/history.ts');
 const home = await source('/src/stage/insights/last.ts') as typeof import('../../stage/insights/last.ts');
 const { groupsOf, words: answerWords } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
-const { isMade } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts');
 const { airportLine } = await source('/src/airports.ts') as typeof import('../../airports.ts');
 const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === code));
 
@@ -29,7 +28,7 @@ function drawnOf({ told, insights: view, history, pressed, ...given }: LogbookVi
   const last = home.lastFlight(view), { imported } = view;
   if (last) {
     const working = log.waitingSay(view, log.isRecording(told)) ?? undefined;
-    const top = drawnTop((value) => home.lastFlight(view, value)!, view.last, { minutes: minutesIn({ told, insights: view, history, ...given }), page: pageOf(view), pressed, isSet: isMade({ tab: 'logbook', set: 'x' }) });
+    const top = drawnTop((value) => home.lastFlight(view, value)!, view.last, { minutes: minutesIn({ told, insights: view, history, ...given }), page: pageOf(view), pressed });
     return { working, last: { ...top, presses: { flight: home.lastWords.flight, open: home.lastWords.open } }, focus: drawnFocus(view), answers: { title: answerWords.title, groups: groupsOf(view) }, go: drawnGo(view, false), how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };

@@ -338,3 +338,17 @@ test('what was read stands under the rows with its press; a row is found by a na
   assert.ok(button.querySelector('.wl-working-ring'));
   end();
 });
+
+test('where one line has room for all options they stand in it, each a press; else the box with its list', async () => {
+  const LineOrBox = await part('form/SelectBox', 'LineOrBox'), seven = ['Start of descent', 'Speed at 1,000 ft', 'Touchdown', 'Past the threshold', 'Off the centreline', 'Air time without wind', 'Dispatch to off blocks'].map((text, i) => ({ id: `${i}`, text }));
+  const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth'), picked: string[] = [];
+  const at = (width: number) => { Object.defineProperty(HTMLElement.prototype, 'clientWidth', { get: () => width, configurable: true }); return draw(h(LineOrBox, { label: 'Show', placeholder: '', options: seven, words, press: 'pick', value: seven[2], onPick: (id: string) => { picked.push(id); } })).place; };
+  try {
+    const radios = [...at(1112).querySelectorAll('[role="radio"]')];
+    assert.deepEqual(radios.map((r) => [r.textContent, r.getAttribute('aria-checked')]), seven.map(({ text }) => [text, `${text === 'Touchdown'}`]));
+    click(radios[4]);
+    assert.deepEqual(picked, ['4']);
+    const narrow = at(880);
+    assert.deepEqual([narrow.querySelectorAll('[role="radio"]').length, narrow.querySelector('.wl-select-box')!.textContent], [0, 'Show Touchdown']);
+  } finally { if (own) Object.defineProperty(HTMLElement.prototype, 'clientWidth', own); else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth; }
+});

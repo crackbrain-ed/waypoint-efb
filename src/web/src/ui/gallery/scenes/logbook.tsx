@@ -7,6 +7,7 @@ import { Dialog } from '../../overlay/Dialog.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { Last20Part, type Last20Data } from '../last20Part.tsx';
 import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, type HowWords, type Offer } from '../bookParts.tsx';
+import { PickersPart, type PickersData } from '../setPart.tsx';
 
 /** The Logbook on its flights, from data that was worked out once. pages/logbook/logbookScene.test.ts holds the data to the page. */
 interface Drawn {
@@ -15,14 +16,14 @@ interface Drawn {
   landings?: Last20Data;
   first?: string;
   start?: string;
-  flights?: { count: string; copy: string; left: string | null; rows: FlightInColumns[]; columns: NonNullable<FlightListProps['columns']>; more?: string; how: HowFacts & { link: string } };
+  flights?: { count: string; copy: string; left: string | null; rows: FlightInColumns[]; columns: NonNullable<FlightListProps['columns']>; more?: string; pickers: PickersData['pickers'] | null; how: HowFacts & { link: string } };
   imported?: { name: string; rows: ListedFlight[] };
   offer?: Offer;
   previewed?: boolean;
   broughtIn?: BroughtIn;
   dialog?: { title: string; body: string; keep: string; remove: string };
 }
-const { frame, measured, foot, drawn } = data as unknown as { frame: BookFrame; measured: HowWords; foot: string[]; drawn: Record<string, Drawn> };
+const { frame, measured, choices, foot, drawn } = data as unknown as { frame: BookFrame; measured: HowWords; choices: Omit<PickersData, 'pickers'>; foot: string[]; drawn: Record<string, Drawn> };
 
 export const views = Object.keys(drawn);
 /** Every view is measured at every size. The pictures of the main one, its upper half and its list, are kept at all, of the others wide, narrow and on a phone. */
@@ -52,6 +53,7 @@ export default function Scene({ view = 'flights' }: { view?: string }) {
       {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={working.rests ? 'plain' : 'working'} icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
       {first && <div className="wl-page-logbook__group"><Sentence>{first}</Sentence>{begin}</div>}
       {landings && <Last20Part {...landings} />}
+      {flights?.pickers && <PickersPart {...choices} pickers={flights.pickers} />}
       {flights && (
         <section className="wl-page-insights__section" aria-labelledby="flights">
           <div className="wl-page-insights__head">

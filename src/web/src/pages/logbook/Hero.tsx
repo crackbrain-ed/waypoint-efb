@@ -12,7 +12,7 @@ import { EveningSlip, type EveningSlipProps } from '../../ui/data/EveningSlip.ts
 import { UsualStrip } from '../../ui/data/UsualStrip.tsx';
 import { usePhone } from '../../ui/lib/phone.ts';
 import { skylineOf } from '../../ui/lib/skyline.ts';
-import { Explored, Inside, Ways, type Wire } from './Explored.tsx';
+import { Explored, Inside, Onward, type Wire } from './Explored.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
 import { useRead } from './useRead.ts';
@@ -65,7 +65,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
         {last?.say && <div data-v={`${wire}.say`}><Sentence>{last.say}</Sentence></div>}
         {!phone && explored}
         {children}
-        {last?.chosen && <Ways chosen={last.chosen} wire={wire} different={of(null)!.lead.landing === false && !!from?.usual.stoodOut} back={back} down={down} />}
+        {last?.chosen && <Onward chosen={last.chosen} wire={wire} different={of(null)!.lead.landing === false && !!from?.usual.stoodOut} back={back} down={down} />}
       </div>
       {last?.strip && (
         <div className="wl-page-insights__usual" data-v={`${wire}.usual`}>
@@ -90,7 +90,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
                   )}
                 </>
               ) }}>
-              <Inside part={part} wire={wire} id={id} of={from!} page={page} newest={newest} flightPage={flightPage} lost={lost} down={down} key={id} />
+              <Inside part={part} wire={wire} id={id} of={from!} page={page} newest={newest} flightPage={flightPage} lost={lost} key={id} />
             </EveningSlip>
           ) : <p>{last.noSlip}</p>}
           {slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}

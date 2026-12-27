@@ -8,7 +8,7 @@ import { EveningSteps, type EveningStepsProps } from '../data/EveningSteps.tsx';
 import { TrendLine, type TrendLineProps } from '../data/TrendLine.tsx';
 import { UsualStrip, type UsualStripProps } from '../data/UsualStrip.tsx';
 import { usePhone } from '../lib/phone.ts';
-import { nothing } from './bookParts.tsx';
+import { nothing, Numbers, type Way } from './bookParts.tsx';
 
 /** The top of a flight as it was worked out once, with what is pressed on it (testing/topScene.ts). */
 export interface HeroData {
@@ -19,7 +19,7 @@ export interface HeroData {
   slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
   part?: NonNullable<EveningSlipProps['value']>;
   now?: { values: SlipNow['values']; ground: boolean; says: string[]; moves?: { from: number; to: number; now: number; name: string; words: string }; state?: { reading: string } | { unread: string; second: string; again: string } };
-  inside?: { steps: EveningStepsProps | null; rows: { id: string; name: string; text: string; under?: string; way?: string }[]; notes: string[] };
+  inside?: { steps: EveningStepsProps | null; rows: { id: string; name: string; text: string; under?: string; ways?: Way[] }[]; notes: string[] };
   notes: { kind: string; name: string; text: string }[];
 }
 
@@ -29,7 +29,7 @@ const Explored = ({ chosen: { last, open }, id, wire }: { chosen: NonNullable<He
     <TrendLine {...last} form="dots" label={() => last.label} value={id} press={`${wire}.dots.pick`} onPick={nothing} onOpen={nothing} open={{ text: open, press: `${wire}.dots.open` }} stays={id} />
   </div>
 );
-const Ways = ({ chosen: { ask, back }, wire }: { chosen: NonNullable<HeroData['chosen']>; wire: string }) => (
+const Onward = ({ chosen: { ask, back }, wire }: { chosen: NonNullable<HeroData['chosen']>; wire: string }) => (
   <div className="wl-page-insights__ways">
     {ask && <Button kind="link" start press={`${wire}.ask`} onPress={nothing}>{ask}<Icon name="chevron-right" size={18} /></Button>}
     <Button kind="link" start press={`${wire}.different`} onPress={nothing}>{back}</Button>
@@ -42,7 +42,7 @@ const Inside = ({ inside: { steps, rows, notes }, wire }: { inside: NonNullable<
       <dl>{rows.map((r) => (
         <div className="wl-page-insights__piece" key={r.id}>
           <dt className="wl-page-logbook__quiet">{r.name}</dt>
-          <dd><b>{r.text}</b>{r.under && <> <span className="wl-page-logbook__quiet">{r.under}</span></>}{r.way && <> <Button kind="link" beside press={`${wire}.flights`} onPress={nothing}>{r.way}</Button></>}</dd>
+          <dd><b>{r.text}</b>{r.under && <> <span className="wl-page-logbook__quiet"><Numbers text={r.under} ways={r.ways} /></span></>}</dd>
         </div>
       ))}</dl>
     )}
@@ -62,7 +62,7 @@ export function HeroPart({ last, head, wire, headId, own, children }: { last?: H
         {last?.say && <div data-v={`${wire}.say`}><Sentence>{last.say}</Sentence></div>}
         {!phone && explored}
         {children}
-        {last?.chosen && <Ways chosen={last.chosen} wire={wire} />}
+        {last?.chosen && <Onward chosen={last.chosen} wire={wire} />}
       </div>
       {strip && <div className="wl-page-insights__usual" data-v={`${wire}.usual`}><UsualStrip signs={strip.signs} note={strip.note} rows={strip.rows.map((r) => ({ ...r, say: () => '' }))} pick={{ value: strip.value, press: `${wire}.value`, label: strip.label, onPick: nothing }} under={phone && explored} /></div>}
       {last && (

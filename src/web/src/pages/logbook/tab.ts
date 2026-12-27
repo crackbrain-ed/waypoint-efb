@@ -7,12 +7,14 @@ import { gathered, type PageProps, type Part } from '../registry.ts';
 
 export type Changed = Partial<Insights> | ((now: Insights) => Partial<Insights>);
 /** What every part gets: the flights as they were read, and the ways out of it. */
-export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'moments' | 'debrief' | 'answerPage' | 'seen' | 'history'> {
+export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'moments' | 'debrief' | 'answerPage' | 'flightSet' | 'seen' | 'history'> {
   view: Insights;
   /** The type or the airport that is shown. */
   code?: string;
   /** The place itself: a page under a tab reads its question, its flight or its set here. */
   sub: Sub;
+  /** The number that led to a set, as it stood on the page before. */
+  asked: { set: string; n: number } | null;
   /** Reads the flights again: after a change that every figure counts. */
   again: () => void;
   /** Takes a changed part of the view, as the answer to a goal that was saved gives it. A part that rests on the view is made from the newest. */

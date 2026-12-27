@@ -64,5 +64,6 @@
   "Nothing of it was kept that can be set side by side.",
   "Not compared on this flight.",
   "{} Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. {}{}",
-  "This flight, {}"
+  "This flight, {}",
+  "These flights"
 ]
