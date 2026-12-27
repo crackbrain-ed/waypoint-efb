@@ -1,0 +1,218 @@
+# Makes app-versions.json, the list of the newest versions, once a day and puts it on the branch app-versions.
+# That branch is the switch: while it does not exist, a run ends green and does nothing. tools/app-versions/README.md says how it is made.
+# tools/app-versions/workflow.test.mjs runs the scripts below and pins who may do what.
+name: App versions
+
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# One run after the other, never two at once.
+concurrency:
+  group: app-versions
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REPOSITORY: https://github.com/crackbrain-ed/waypoint-efb
+  GIT_TERMINAL_PROMPT: 0
+
+jobs:
+  # Reads foreign answers, so it can write nothing.
+  read:
+    if: github.repository == 'crackbrain-ed/waypoint-efb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      on: ${{ steps.old.outputs.on }}
+      base: ${{ steps.old.outputs.base }}
+      list: ${{ steps.new.outputs.list }}
+      failed: ${{ steps.new.outputs.failed }}
+    steps:
+      - name: Fetch the list of the day before
+        id: old
+        run: |
+          found=0
+          git ls-remote --exit-code --heads "$REPOSITORY" refs/heads/app-versions > /dev/null || found=$?
+          # 2 is git's word for "reached, and no such branch". Anything else but 0 is a failed fetch.
+          if [ "$found" = 2 ]; then
+            echo "The branch app-versions does not exist, so this job is switched off."
+            exit 0
+          fi
+          if [ "$found" != 0 ]; then
+            echo "The repository could not be asked for its branch."
+            exit 1
+          fi
+          git init --quiet --bare "$RUNNER_TEMP/branch"
+          cd "$RUNNER_TEMP/branch"
+          git fetch --quiet --depth 1 "$REPOSITORY" refs/heads/app-versions
+          base=$(git rev-parse FETCH_HEAD)
+          # Only a branch that was read and holds no list makes a first run.
+          entry=$(git ls-tree "$base" app-versions.json)
+          first=true
+          if [ -n "$entry" ]; then
+            git show "$base:app-versions.json" > "$RUNNER_TEMP/old.json"
+            first=false
+          fi
+          printf 'on=true\nbase=%s\nfirst=%s\n' "$base" "$first" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the reader
+        if: steps.old.outputs.on == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          sparse-checkout: tools/app-versions
+          persist-credentials: false
+
+      - name: Test the reader
+        if: steps.old.outputs.on == 'true'
+        run: node --test tools/app-versions/read.test.mjs
+
+      - name: Read the sources
+        if: steps.old.outputs.on == 'true'
+        id: new
+        env:
+          FIRST: ${{ steps.old.outputs.first }}
+          # The job's own short-lived token. It can only read.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          how=(--old "$RUNNER_TEMP/old.json")
+          if [ "$FIRST" = true ]; then how=(--first-run); fi
+          node tools/app-versions/read.mjs --out "$RUNNER_TEMP/new.json" "${how[@]}" > "$RUNNER_TEMP/failed.txt"
+          cat "$RUNNER_TEMP/failed.txt"
+          list=$(node -p 'JSON.stringify(JSON.parse(fs.readFileSync(process.argv[1], "utf8")))' "$RUNNER_TEMP/new.json")
+          failed=$(tr '\n' ',' < "$RUNNER_TEMP/failed.txt")
+          printf 'list=%s\nfailed=%s\n' "$list" "$failed" >> "$GITHUB_OUTPUT"
+
+  # Can write, so it runs nothing but what stands here, and believes nothing the first job hands over.
+  write:
+    needs: read
+    if: needs.read.outputs.on == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Check the list
+        shell: node {0}
+        env:
+          LIST: ${{ needs.read.outputs.list }}
+        run: |
+          const { writeFileSync } = require('node:fs');
+
+          // The same rules as isList in tools/app-versions/read.mjs, and the size wayPoint takes.
+          const SIZE_LIMIT = 64 * 1024;
+          const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+          const holds = (value, ...keys) => isObject(value) && Object.keys(value).sort().join() === keys.sort().join();
+          const isDay = (day) => typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day);
+          const isVersion = (version) => typeof version === 'string' && version.length <= 24 && /^\d{1,9}(\.\d{1,9})*$/.test(version);
+          const isHigher = (a, b) => {
+            const [left, right] = [a, b].map((version) => version.split('.').map(Number));
+            for (let i = 0; i < Math.max(left.length, right.length); i++) {
+              if ((left[i] ?? 0) !== (right[i] ?? 0)) return (left[i] ?? 0) > (right[i] ?? 0);
+            }
+            return false;
+          };
+          const isApp = ([id, app], made) => /^[a-z0-9]{1,40}$/i.test(id) && holds(app, 'version', 'seen')
+            && Array.isArray(app.seen) && app.seen.length >= 1 && app.seen.length <= 10
+            && app.seen.every((entry, i) => holds(entry, 'version', 'day') && isVersion(entry.version) && isDay(entry.day) && entry.day <= made
+              && (i === 0 || (isHigher(entry.version, app.seen[i - 1].version) && app.seen[i - 1].day <= entry.day)))
+            && app.seen.at(-1).version === app.version;
+          const isList = (list) => holds(list, 'made', 'apps') && isDay(list.made) && isObject(list.apps)
+            && Object.keys(list.apps).length > 0 && Object.entries(list.apps).every((app) => isApp(app, list.made));
+
+          let text = null;
+          try {
+            const list = JSON.parse(process.env.LIST);
+            if (isList(list)) text = `${JSON.stringify(list, null, 2)}\n`;
+          } catch { /* What can't be read is no list. */ }
+          if (text === null || Buffer.byteLength(text) > SIZE_LIMIT) {
+            console.log('What the first job handed over is not a list. Nothing is written.');
+            process.exit(1);
+          }
+          writeFileSync(`${process.env.RUNNER_TEMP}/app-versions.json`, text);
+
+      - name: Put it on the branch
+        env:
+          BASE: ${{ needs.read.outputs.base }}
+          TOKEN: ${{ github.token }}
+          # git asks this for the password, for github.com alone. The token is in no command and in no file.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f'
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          git init --quiet --bare "$RUNNER_TEMP/branch"
+          cd "$RUNNER_TEMP/branch"
+          git fetch --quiet --depth 1 "$REPOSITORY" refs/heads/app-versions
+          base=$(git rev-parse FETCH_HEAD)
+          if [ "$base" != "$BASE" ]; then
+            echo "The branch changed while the sources were read. Nothing is written."
+            exit 1
+          fi
+          # The new commit is the old one with this one file changed. No file of the branch is ever laid out here.
+          git read-tree "$base"
+          blob=$(git hash-object -w "$RUNNER_TEMP/app-versions.json")
+          git update-index --add --cacheinfo "100644,$blob,app-versions.json"
+          tree=$(git write-tree)
+          before=$(git rev-parse "$base^{tree}")
+          if [ "$tree" = "$before" ]; then
+            echo "The list is the same."
+            exit 0
+          fi
+          commit=$(git commit-tree "$tree" -p "$base" -m "App versions: the list of the day")
+          git push --quiet "$REPOSITORY" "$commit:refs/heads/app-versions"
+
+      - name: Open an issue for a source that failed
+        shell: node {0}
+        env:
+          FAILED: ${{ needs.read.outputs.failed }}
+          ISSUES: https://api.github.com/repos/crackbrain-ed/waypoint-efb/issues
+          TOKEN: ${{ github.token }}
+        run: |
+          // The ids and the reasons of tools/app-versions/read.mjs. Whatever else was handed over is dropped.
+          const IDS = ['any2gsx', 'simtoolkitpro', 'fsltl'];
+          const REASONS = ['notReached', 'tooLarge', 'noVersion', 'misfit', 'redirect'];
+          const failed = new Map();
+          for (const line of process.env.FAILED.split(',')) {
+            const [id, reason, ...more] = line.split(' ');
+            if (!more.length && IDS.includes(id) && REASONS.includes(reason)) failed.set(id, reason);
+          }
+
+          async function ask(address, body) {
+            const answer = await fetch(address, {
+              method: body ? 'POST' : 'GET',
+              headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${process.env.TOKEN}`, 'user-agent': 'wayPoint app versions' },
+              body: body && JSON.stringify(body),
+              redirect: 'error',
+              signal: AbortSignal.timeout(20_000),
+            });
+            if (!answer.ok) throw new Error();
+            return answer.json();
+          }
+
+          async function open() {
+            if (!failed.size) return;
+            // Only issues this job opened count, so nobody can keep one away by a title of their own.
+            const there = await ask(`${process.env.ISSUES}?state=open&creator=github-actions%5Bbot%5D&per_page=100`);
+            for (const [id, reason] of failed) {
+              const title = `App versions: ${id} could not be read`;
+              if (there.some((issue) => issue.title === title)) continue;
+              await ask(process.env.ISSUES, { title, body: `The reason: ${reason}. The list keeps what it knew of this app. How a source is repaired stands in tools/app-versions/README.md.` });
+            }
+          }
+
+          // The list is written by now, so the run stays green.
+          open().catch(() => console.log('An issue could not be opened.'));
