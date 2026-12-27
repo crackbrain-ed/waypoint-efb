@@ -124,6 +124,11 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         Assert.Equal((Answers.CantTell, id == "wind" ? Answers.SceneryBeside : Reasons.NotRecorded), Untold(8));
         Assert.Equal((Answers.Waiting, null), Untold(7));
+        // The wind of no landing is known: no group ever fills. One that is known, or fewer flights, and it waits.
+        (string, string?, int?) Windless(int flights, int known) =>
+            One(id, Book(flights, d => Flight(d, (key, d < known ? 0 : null)))) is var a ? (a.State, a.Reason, a.Need) : default;
+        Assert.Equal(id == "wind" ? (Answers.CantTell, Reasons.NotRecorded, null) : (Answers.Waiting, null, 8), Windless(8, 0));
+        Assert.All([Windless(7, 0), Windless(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
     }
 
     [Fact]
@@ -317,7 +322,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var rows = Book(70, d => Flight(d, ("landing.g", d < 40 ? 1.2 : 1.6), ("flight.airTime", d < 40 ? 48 : 58)));
         var ended = rows[59].Flight.OnBlocks!.Value;
         AnswerView At(string id, DateTimeOffset? opened, IReadOnlyList<BookRow>? of = null, string type = "XTWN") =>
-            All(of ?? rows, opened is { } at ? new Dictionary<(string Id, string? Type), DateTimeOffset> { [(id, type)] = at } : NeverSeen).Answers.Single(a => a.Id == id);
+            All(of ?? rows, opened is { } at ? Answers.Seen([new("goal", id, ended, null, null, null), new(Answers.SeenKind, Answers.SeenTopic(id, type), at, null, null, null)]) : NeverSeen).Answers.Single(a => a.Id == id);
         var change = Assert.Single(At("landing", null).Changes);
         Assert.Equal((Usual.Touchdown, true, "f59", true), (change.Measure, change.Over, change.Since, change.New));
         Assert.True(At("landing", ended.AddMinutes(-1)).Changed);

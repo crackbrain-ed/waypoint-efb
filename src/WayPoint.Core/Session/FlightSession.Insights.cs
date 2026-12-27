@@ -4,6 +4,15 @@ using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Session;
 
+/// <summary>The page of a flight whose track is still to be read, a part at a time. <see cref="WorkOut"/> then runs beside the session.</summary>
+public sealed record FlightPageWork(string FlightId, Func<IReadOnlyList<TrackRow>?, FlightPageView> With)
+{
+    internal List<TrackRow> Rows { get; } = [];
+    /// <summary>Its track is damaged: the page is told without it.</summary>
+    internal bool Unreadable { get; set; }
+    public FlightPageView WorkOut() => With(Unreadable ? null : Rows);
+}
+
 /// <summary>
 /// The logbook behind the Insights pages: completed flights of this source only.
 /// </summary>
@@ -15,18 +24,17 @@ public sealed partial class FlightSession
         {
             var draft = ScoreDraft.Current;
             var (rows, completed, unread) = Book(zone, draft);
-            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft, BookRow.CentrelineTold);
+            var held = _recorder.Store.LoadCoaching();
+            var coaching = FocusGoals.View(rows, completed, held, now, zone, draft, BookRow.CentrelineTold);
             return (CommandResult.Ok, LogbookQueries.View(rows, completed, completed - rows.Count - unread, coaching, now, zone, draft,
                 _recorder.Store.LoadImported(_source), unread, new(Places, NextFlight(rows), _recorder.Store.LoadCutOff(_source),
-                    SimTells(StateAt(now)) ? _standing : null, NeverOpened)));
+                    SimTells(StateAt(now)) ? _standing : null, Answers.Seen(held))));
         }
         catch (StoreException)
         {
             return (CommandResult.StoreUnavailable, null);
         }
     }
-
-    private static readonly Dictionary<(string, string?), DateTimeOffset> NeverOpened = [];
 
     private (int Airports, Airports.AirportDirectory? Directory, PlacesFlown Held)? _places;
     /// <summary>It remembers what it looked up, so it is kept until the airports it goes by change.</summary>
@@ -63,22 +71,24 @@ public sealed partial class FlightSession
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];
 
     /// <summary>
-    /// Reads up to <paramref name="max"/> approaches the last ten still need, newest first. A flight from before
+    /// Reads up to <paramref name="max"/> approaches the last ones still need, newest first. A flight from before
     /// version 10 gets its points from its samples, in a step of its own; one that can't be read is left out.
     /// </summary>
-    public (CommandResult Result, bool More) FillApproaches(int max)
+    /// <param name="on">The flights they are of, as <see cref="FlightsOn"/> has them. Null: every flight.</param>
+    /// <param name="count">How many are drawn.</param>
+    public (CommandResult Result, bool More) FillApproaches(int max, IReadOnlyList<string>? on = null, int count = InsightsRules.Approaches)
     {
         try
         {
             var (store, drawn, read) = (_recorder.Store, 0, 0);
-            foreach (var id in store.LoadCompleted(_source).Reverse().Select(f => f.Id))
+            foreach (var id in on ?? store.LoadCompleted(_source).Reverse().Select(f => f.Id))
             {
                 if (id == OpenToChange || !_approaches.TryGetValue(id, out var held))
                 {
                     if (read++ == max) return (CommandResult.Ok, true);
                     held = _approaches[id] = ReadApproach(store, id);
                 }
-                if (held is { Points.Count: > 0 } && !_unreadableFlights.Contains(id) && ++drawn == InsightsRules.Approaches) break;
+                if (held is { Points.Count: > 0 } && !_unreadableFlights.Contains(id) && ++drawn == count) break;
             }
             return (CommandResult.Ok, false);
         }
@@ -88,22 +98,39 @@ public sealed partial class FlightSession
         }
     }
 
+    /// <summary>The ids of the flights on a type, the newest first. While flights are still to be read a type may be theirs, so none is refused.</summary>
+    public (CommandResult Result, IReadOnlyList<string>? Ids) FlightsOn(string type, TimeZoneInfo zone)
+    {
+        try
+        {
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            var on = rows.Where(r => r.Aircraft == type).Select(r => r.Flight.Id).Reverse().ToList();
+            return on.Count == 0 && unread == 0 ? (CommandResult.UnknownType, null) : (CommandResult.Ok, on);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
     /// <summary>The approaches read so far: <see cref="FillApproaches"/> goes before it.</summary>
-    public (CommandResult Result, ApproachesView? View) Approaches(TimeZoneInfo zone)
+    /// <param name="type">Those of this type alone. Null: of every flight.</param>
+    public (CommandResult Result, ApproachesView? View) Approaches(TimeZoneInfo zone, string? type = null, int count = InsightsRules.Approaches)
     {
         try
         {
             List<FlownApproach> drawn = [];
             var leftOut = 0;
-            foreach (var row in Book(zone, ScoreDraft.Current).Rows.Reverse())
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            foreach (var row in rows.Reverse().Where(r => type is null || r.Aircraft == type))
             {
                 if (!_approaches.TryGetValue(row.Flight.Id, out var read)) continue;
                 if (read is not { Points.Count: > 0 } a) { leftOut++; continue; }
                 drawn.Add(new(row.Flight.Id, row.Date, row.Flight.Departure, row.To, row.Aircraft, a.TouchdownSpeedKt, row.Stable1000, row.Stable500,
                     a.FlapsReason, a.GearReason, a.Points));
-                if (drawn.Count == InsightsRules.Approaches) break;
+                if (drawn.Count == count) break;
             }
-            return (CommandResult.Ok, new(drawn, leftOut));
+            return (CommandResult.Ok, new(drawn, leftOut) { Unread = unread });
         }
         catch (StoreException)
         {
@@ -192,5 +219,104 @@ public sealed partial class FlightSession
         {
             return (CommandResult.StoreUnavailable, null);
         }
+    }
+
+    /// <summary>What the page of an answer draws, from the book as it is held.</summary>
+    public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone)
+    {
+        try
+        {
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            return Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching())) is { } answer
+                ? (CommandResult.Ok, AnswerPages.Of(answer, rows, BookRow.CentrelineTold)) : (CommandResult.UnknownAnswer, null);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>A second opening within this of the one kept writes nothing: it would tell nothing new, and a press costs the disk nothing.</summary>
+    private static readonly TimeSpan SeenAgain = TimeSpan.FromMinutes(1);
+
+    /// <summary>
+    /// Keeps when an answer was opened, for the whole book and not for one device. The type is the one the answer is of, never one a
+    /// page sent, so there is one row for each question and type of the book at most.
+    /// </summary>
+    public (CommandResult Result, SeenView? View) SeeAnswer(string id, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            var held = store.LoadCoaching();
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            if (Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(held)) is not { } answer) return (CommandResult.UnknownAnswer, null);
+            // Without an answer there is no page that was opened.
+            if (answer.State != Answers.Answered) return (CommandResult.AnswerNotYet, null);
+            var topic = Answers.SeenTopic(id, answer.Type);
+            var seen = held.Where(r => r.Kind == Answers.SeenKind).ToList();
+            if (seen.FirstOrDefault(r => r.Topic == topic) is { } before && now >= before.At && now - before.At < SeenAgain) return (CommandResult.Ok, new(id, answer.Type, before.At));
+            store.SaveCoaching(Answers.SeenKind, [.. seen.Where(r => r.Topic != topic), new(Answers.SeenKind, topic, now, null, null, null)]);
+            return (CommandResult.Ok, new(id, answer.Type, now));
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>
+    /// The page of a flight of the book without what its track says: see <see cref="ReadTrackOf(FlightPageWork)"/>. An id that is not in
+    /// the book is looked up nowhere else.
+    /// </summary>
+    public (CommandResult Result, FlightPageWork? Page) OpenFlightPage(string id, TimeZoneInfo zone)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            var ids = store.LoadCompleted(_source).Select(f => f.Id).Where(f => !_unreadableFlights.Contains(f)).ToList();
+            if (!ids.Contains(id)) return (CommandResult.NoFlight, null);
+            // While the book is still being read it goes before the others.
+            if (id != OpenToChange && !_book.ContainsKey(id) && ReadForBook(id) is { } read)
+            {
+                _book[id] = read;
+                _bookVersion++;
+                if (read.PlanUnread) _bookListed = false;
+            }
+            var (rows, _, _) = Book(zone, ScoreDraft.Current);
+            var at = rows.ToList().FindIndex(r => r.Flight.Id == id);
+            if (at < 0 || store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
+            var plan = PlanOf(flight, store.LoadPlan(id));
+            var (events, since) = (store.LoadEvents(id), store.LoadSince(FlightStore.Since1016));
+            // The flights beside it may still be to be read: their ids are known.
+            ids.RemoveAll(_unreadableFlights.Contains);
+            var place = ids.IndexOf(id);
+            var page = FlightPage.Of(rows, at, plan.Plan, plan.Unread, RealTableView.Of(store.LoadTwin(id))) with
+            {
+                Before = place > 0 ? ids[place - 1] : null, After = place + 1 < ids.Count ? ids[place + 1] : null,
+            };
+            return (CommandResult.Ok, new(id, track => FlightPage.With(page, flight, plan.Plan, track, events, since)));
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>Reads the next part of its track, also while a flight is recorded. Again: there is more. Later: the flight file can't be used.</summary>
+    public BookTurn ReadTrackOf(FlightPageWork page)
+    {
+        try
+        {
+            var part = _recorder.Store.LoadTrack(page.FlightId, page.Rows.Count == 0 ? long.MinValue : page.Rows[^1].Seq, RowsATurn);
+            page.Rows.AddRange(part);
+            return part.Count < RowsATurn ? BookTurn.Work : BookTurn.Again;
+        }
+        catch (StoreException e) when (IsOfFlight(e))
+        {
+            page.Unreadable = true;
+            return BookTurn.Done;
+        }
+        catch (StoreException) { return BookTurn.Later; }
     }
 }

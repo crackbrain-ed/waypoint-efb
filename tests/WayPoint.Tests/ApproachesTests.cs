@@ -73,17 +73,18 @@ public sealed class ApproachesTests : IDisposable
     private static FlightSession Session(IFlightStore store, List<string>? log = null) =>
         new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log is null ? null : log.Add, plugins: SimBriefPlugged.Quiet);
 
-    private static ApproachesView Read(FlightSession session)
+    private static ApproachesView Read(FlightSession session, string? type = null, int count = InsightsRules.Approaches)
     {
+        session.WorkOutBook();
+        var on = type is null ? null : session.FlightsOn(type, TimeZoneInfo.Utc).Ids;
         for (var turns = 0; ; turns++)
         {
             Assert.True(turns < 30);
-            var (result, more) = session.FillApproaches(2);
+            var (result, more) = session.FillApproaches(2, on, count);
             Assert.Equal(CommandResult.Ok, result);
             if (!more) break;
         }
-        session.WorkOutBook();
-        var (told, view) = session.Approaches(TimeZoneInfo.Utc);
+        var (told, view) = session.Approaches(TimeZoneInfo.Utc, type, count);
         Assert.Equal(CommandResult.Ok, told);
         return view!;
     }
@@ -102,6 +103,24 @@ public sealed class ApproachesTests : IDisposable
         Assert.NotNull(store.LoadApproach("f9"));
         Assert.Null(store.LoadApproach("f11"));
         Assert.Equal(view.Approaches[3].Points, Read(Session(store)).Approaches[3].Points);
+    }
+
+    [Fact]
+    public void The_approaches_of_one_type_are_the_newest_of_it_as_many_as_asked()
+    {
+        using var store = QuickStore.Open(_folder.Db);
+        for (var i = 0; i < 25; i++) DebriefSessionTests.Store(store, $"f{i}", i, title: i % 2 == 0 ? "Example Twin" : "Example Jet", type: i % 2 == 0 ? "XTWN" : "XJET");
+        var session = Session(store);
+        Assert.Equal(Enumerable.Range(0, 10).Select(i => $"f{i * 2}"), Read(session, "XTWN").Approaches.Select(a => a.Id));
+        // The others of the ten newest flights were not read for it.
+        Assert.Null(store.LoadApproach("f1"));
+        Assert.Equal(Enumerable.Range(0, 12).Select(i => $"f{i * 2 + 1}"), Read(session, "XJET", 20).Approaches.Select(a => a.Id));
+        Assert.Equal(20, Read(session, count: 20).Approaches.Count);
+        Assert.Equal((CommandResult.UnknownType, null), session.FlightsOn("xtwn", TimeZoneInfo.Utc));
+        // While flights are still to be read a type may be theirs: nothing is refused, and it is said that there may be more.
+        var fresh = Session(store);
+        Assert.Equal(CommandResult.Ok, fresh.FlightsOn("XNOT", TimeZoneInfo.Utc).Result);
+        Assert.Equal(5, Session(store).Approaches(TimeZoneInfo.Utc, "XTWN").View!.Unread);
     }
 
     /// <summary>One flight whose samples can't be read.</summary>

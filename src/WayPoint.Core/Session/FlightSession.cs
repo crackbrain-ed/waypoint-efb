@@ -17,7 +17,7 @@ public enum CommandResult
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
-    PlanUnread, OpenedJustNow,
+    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>

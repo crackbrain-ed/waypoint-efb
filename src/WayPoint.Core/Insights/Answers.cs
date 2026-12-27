@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using WayPoint.Core.Network;
+using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Insights;
 
@@ -109,6 +110,10 @@ public sealed record RouteAnswer(string Departure, string Arrival, int? Times, d
 /// <param name="Middle">Of the same step, over <paramref name="MiddleOf"/> of the last 20 evenings before. Null under 8.</param>
 public sealed record EveningAnswer(string Step, int Minutes, int Evening, double? Middle, int? MiddleOf) : AnswerValues;
 
+/// <param name="Middle">Null under 8 evenings.</param>
+/// <param name="Of">The evenings among the 20 before on which the step is known.</param>
+public sealed record StepMiddle(string Id, double? Middle, int Of);
+
 /// <param name="Of100">Of 100 minutes in the air of which it is known, those with ATC online where the aircraft was. It says nothing of a contact.</param>
 public sealed record AtcAnswer(int Of100) : AnswerValues;
 
@@ -137,6 +142,18 @@ public static class Answers
         ("atc", Evening, ["N5"]),
     ];
 
+    /// <summary>It is the id of one of the questions, letter for letter.</summary>
+    public static bool Has(string id) => Questions.Any(q => q.Id == id);
+
+    /// <summary>The kind of the rows that say when an answer was opened last: one for each question and type.</summary>
+    public const string SeenKind = "seen";
+    /// <summary>The topic of such a row: the question, and behind a line the type it was answered for.</summary>
+    public static string SeenTopic(string id, string? type) => type is null ? id : $"{id}|{type}";
+
+    /// <summary>When each answer was opened last, as <see cref="Of"/> asks it.</summary>
+    public static IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> Seen(IReadOnlyList<CoachingRow> rows) =>
+        rows.Where(r => r.Kind == SeenKind).ToDictionary(r => r.Topic.Split('|', 2) is [var id, var type] ? (id, type) : (r.Topic, (string?)null), r => r.At);
+
     private static readonly string[] AirTimeKeys = ["flight.airTime", "flight.airTimePlan"];
     private static readonly string[] WindKeys = [MetricKeys.WindPassed, "flight.airTime", "flight.airTimeExpected", "flight.tailwind", "flight.tailwindPlan"];
     private static readonly string[] ToldKeys = [MetricKeys.ToldStorm, MetricKeys.MetStorm, MetricKeys.ToldRough, MetricKeys.MetRough];
@@ -148,10 +165,29 @@ public static class Answers
     public static AnswersView Of(IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold,
         IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
     {
+        var (type, one) = Asked(rows, unread, centrelineTold, seen);
+        return new(type, Questions.Select(one).ToList(), unread > 0 ? null : Together.DescentLink(rows));
+    }
+
+    /// <summary>One of them, as <see cref="Of"/> gives it. Null: there is no such question.</summary>
+    public static AnswerView? One(string id, IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold,
+        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen) =>
+        Questions.FirstOrDefault(q => q.Id == id) is { Id: not null } question ? Asked(rows, unread, centrelineTold, seen).One(question) : null;
+
+    /// <summary>The type the flying questions are of, and its flights: the one flown last.</summary>
+    internal static (string? Type, IReadOnlyList<BookRow> On) OnType(IReadOnlyList<BookRow> rows)
+    {
         var type = rows.LastOrDefault(r => r.Aircraft is not null)?.Aircraft;
         // Two flights whose type is not known may be of two types: then only the last one is told.
-        var on = type is null ? rows.TakeLast(1).ToList() : rows.Where(r => r.Aircraft == type).ToList();
+        return (type, type is null ? rows.TakeLast(1).ToList() : rows.Where(r => r.Aircraft == type).ToList());
+    }
+
+    private static (string? Type, Func<(string Id, string Group, IReadOnlyList<string> Sources), AnswerView> One) Asked(IReadOnlyList<BookRow> rows, int unread,
+        Func<BookRow, bool> centrelineTold, IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
+    {
+        var (type, on) = OnType(rows);
         var last20 = on.TakeLast(InsightsRules.Last).ToList();
+        return (type, One);
 
         AnswerView One((string Id, string Group, IReadOnlyList<string> Sources) q)
         {
@@ -177,7 +213,6 @@ public static class Answers
             };
             return answer.State == Answered ? answer with { Changes = Changes(q.Id, rows, type, centrelineTold, seen.TryGetValue((q.Id, answer.Type), out var opened) ? opened : null) } : answer;
         }
-        return new(type, Questions.Select(One).ToList(), unread > 0 ? null : Together.DescentLink(rows));
     }
 
     /// <summary>
@@ -248,6 +283,9 @@ public static class Answers
     private static AnswerView Wind(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold)
     {
         var pair = Together.CrosswindAndCentreline(on, type, centrelineTold);
+        // Without the wind of any landing no group ever fills: it would wait for ever.
+        if (type is not null && on.Count >= InsightsRules.GroupFlights && ToGo(on, [MetricKeys.LandingCrosswind]) == 0 && on.All(r => Together.WindAcross(r) is null))
+            return Not(none, Why(on[^1], MetricKeys.LandingCrosswind));
         return Pair(none, on, pair, [MetricKeys.LandingCentreline, MetricKeys.LandingCrosswind], new WindAnswer(pair),
             r => Together.WindAcross(r) is not { } wind || (wind < InsightsRules.CrosswindFrom && wind >= InsightsRules.CrosswindUnder) ? null : wind >= InsightsRules.CrosswindFrom,
             r => Usual.Value(r, Usual.Centreline, centrelineTold) is not null ? null
@@ -282,11 +320,11 @@ public static class Answers
     }
 
     /// <summary>The air time against the plan's in whole minutes, as it is shown.</summary>
-    private static double? OffPlan(BookRow r, string flown = "flight.airTime", string plan = "flight.airTimePlan") =>
+    internal static double? OffPlan(BookRow r, string flown = "flight.airTime", string plan = "flight.airTimePlan") =>
         r.Flight.Metric(flown) - r.Flight.Metric(plan) is { } off ? Whole(off) : null;
 
     /// <summary>The plan's wind is of its whole route and the one met of what was flown. Null: still to come, or can't tell.</summary>
-    private static bool WindCompares(BookRow r) => r.Flight.Metric(MetricKeys.WindPassed) >= InsightsRules.WindPassedShare;
+    internal static bool WindCompares(BookRow r) => r.Flight.Metric(MetricKeys.WindPassed) >= InsightsRules.WindPassedShare;
 
     private static AnswerView AgainstPlan(AnswerView none, IReadOnlyList<BookRow> rows) =>
         Over(none, rows, AirTimeKeys, r => OffPlan(r) is not null, r => Why(r, AirTimeKeys), (told, alone) =>
@@ -338,25 +376,33 @@ public static class Answers
 
     private static AnswerView LastEvening(AnswerView none, IReadOnlyList<BookRow> rows)
     {
-        // Only a flight with a Dispatch and an off blocks after it has an evening.
-        var evenings = rows.Where(r => Evenings.Minutes(r.Flight) is not null).TakeLast(InsightsRules.Last + 1).ToList();
-        if (evenings.Count == 0) return Not(none, Reasons.NoTimes);
-        var last = EveningAccount.Of(evenings[^1]);
-        static AccountPart Step(AccountView account, string id) => account.Steps.Single(s => s.Id == id);
-        if (last is not { Largest: { } largest, Evening: { } minutes }) return Not(none, Reasons.NoTimes);
-
-        // What is not told apart is another thing on an evening whose services were read.
-        var served = Step(last, EveningAccount.Services).Shown is not null;
-        var before = evenings.SkipLast(1).Select(EveningAccount.Of)
-            .Where(a => !served || largest is not (EveningAccount.Services or Evenings.Unknown) || Step(a, EveningAccount.Services).Shown is not null)
-            .Select(a => (double?)Step(a, largest).Shown).OfType<double>().ToList();
-        var enough = before.Count >= InsightsRules.StepEvenings;
+        if (StepsOf(rows) is not ({ } row, { } last, { } steps) || last is not { Largest: { } largest, Evening: { } minutes }) return Not(none, Reasons.NoTimes);
+        var before = steps.Single(s => s.Id == largest);
+        var enough = before.Middle is not null;
         return none with
         {
-            State = Answered, Alone = !enough, Flight = evenings[^1].Flight.Id, Count = enough ? before.Count : 1,
-            Values = new EveningAnswer(largest, Step(last, largest).Shown!.Value, minutes,
-                enough ? Whole(LogbookQueries.Median(before)!.Value) : null, enough ? before.Count : null),
+            State = Answered, Alone = !enough, Flight = row.Flight.Id, Count = enough ? before.Of : 1,
+            Values = new EveningAnswer(largest, last.Steps.Single(s => s.Id == largest).Shown!.Value, minutes, before.Middle, enough ? before.Of : null),
         };
+    }
+
+    /// <summary>The newest evening, and each of its steps over the 20 evenings before it. Null: no flight has an evening.</summary>
+    internal static (BookRow Row, AccountView Account, IReadOnlyList<StepMiddle> Steps)? StepsOf(IReadOnlyList<BookRow> rows)
+    {
+        // Only a flight with a Dispatch and an off blocks after it has an evening.
+        var evenings = rows.Where(r => Evenings.Minutes(r.Flight) is not null).TakeLast(InsightsRules.Last + 1).ToList();
+        if (evenings.Count == 0) return null;
+        static int? Shown(AccountView account, string id) => account.Steps.Single(s => s.Id == id).Shown;
+        var last = EveningAccount.Of(evenings[^1]);
+        // What is not told apart is another thing on an evening whose services were read.
+        var served = Shown(last, EveningAccount.Services) is not null;
+        var before = evenings.SkipLast(1).Select(EveningAccount.Of).ToList();
+        return (evenings[^1], last, last.Steps.Select(s =>
+        {
+            var told = before.Where(a => !served || s.Id is not (EveningAccount.Services or Evenings.Unknown) || Shown(a, EveningAccount.Services) is not null)
+                .Select(a => (double?)Shown(a, s.Id)).OfType<double>().ToList();
+            return new StepMiddle(s.Id, told.Count >= InsightsRules.StepEvenings ? Whole(LogbookQueries.Median(told)!.Value) : null, told.Count);
+        }).ToList());
     }
 
     private static AnswerView Atc(AnswerView none, IReadOnlyList<BookRow> rows)
@@ -374,7 +420,7 @@ public static class Answers
     }
 
     /// <summary>The spans from take-off to landing alone.</summary>
-    private static (TimeSpan Online, TimeSpan Known) InTheAir(LogbookFlight flight) =>
+    internal static (TimeSpan Online, TimeSpan Known) InTheAir(LogbookFlight flight) =>
         flight is not { TakeOff: { } off, Landed: { } on, Atc.Count: > 0 } ? default
             : AtcAlong.Times([.. flight.Atc.Where(s => s.To > off && s.From < on).Select(s => s with { From = s.From > off ? s.From : off, To = s.To < on ? s.To : on })]);
 
@@ -416,7 +462,7 @@ public static class Answers
     }
 
     /// <param name="measure">Whose steps the middle is shown in. Null: in whole numbers.</param>
-    private static AnswerFigure Figure(IReadOnlyList<BookRow> rows, bool alone, Func<BookRow, double?> of, string? measure, params string[] keys)
+    internal static AnswerFigure Figure(IReadOnlyList<BookRow> rows, bool alone, Func<BookRow, double?> of, string? measure, params string[] keys)
     {
         var toGo = ToGo(rows, keys);
         var values = rows.Where(r => !r.Flight.WaitsFor(keys)).Select(of).OfType<double>().ToList();
@@ -426,11 +472,11 @@ public static class Answers
 
     private static AnswerView Not(AnswerView none, string reason) => none with { State = CantTell, Reason = reason };
 
-    private static int ToGo(IReadOnlyList<BookRow> rows, IReadOnlyList<string> keys) => rows.Count(r => r.Flight.WaitsFor(keys));
+    internal static int ToGo(IReadOnlyList<BookRow> rows, IReadOnlyList<string> keys) => rows.Count(r => r.Flight.WaitsFor(keys));
 
-    private static string Why(BookRow row, params IReadOnlyList<string> keys) =>
+    internal static string Why(BookRow row, params IReadOnlyList<string> keys) =>
         keys.Select(k => row.Flight.Metrics.FirstOrDefault(m => m.Key == k)).FirstOrDefault(m => m?.Value is null)?.Reason ?? Reasons.NotRecorded;
 
     // Adding zero turns a minus zero into zero.
-    private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero) + 0.0;
+    internal static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero) + 0.0;
 }

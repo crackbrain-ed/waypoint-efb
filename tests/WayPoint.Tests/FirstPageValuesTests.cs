@@ -200,6 +200,23 @@ public sealed class FirstPageValuesTests : IDisposable
     }
 
     [Fact]
+    public void An_answer_that_changed_is_no_longer_marked_once_it_was_opened()
+    {
+        using var store = QuickStore.Open(_folder.Db);
+        for (var i = 0; i < 60; i++) DebriefSessionTests.Store(store, "f" + i, i);
+        Session(store).WorkOutBook();
+        for (var i = 0; i < 60; i++)
+            store.SaveMetrics("f" + i, store.LoadMetrics("f" + i).Select(m => m.Key == "landing.g" ? m with { Value = i < 20 ? 1.6 : 1.2, Reason = null, Confidence = Confidence.Measured } : m).ToList());
+        var session = Session(store);
+        AnswerView Landing(FlightSession of) => View(of).Answers.Answers.Single(a => a.Id == "landing");
+        Assert.True(Landing(session).Changed);
+        Assert.Equal(CommandResult.Ok, session.SeeAnswer("landing", At(3000), TimeZoneInfo.Utc).Result);
+        Assert.Equal((false, true), (Landing(session).Changed, Landing(session).ChangedOn is not null));
+        // The time is in the flight file: a program started again knows it.
+        Assert.False(Landing(Session(store)).Changed);
+    }
+
+    [Fact]
     public void Risk_3_nothing_of_the_person_is_in_the_answer()
     {
         const string id = "900000777", name = "Example Pilotname", account = "example-account";
@@ -221,10 +238,21 @@ public sealed class FirstPageValuesTests : IDisposable
                 """);
         store.SaveImported("real", "VATSIM", [new(id + "-1", "XMP9", At(-900000), At(-890000), "XEXC", "XEXD")], At(0));
 
-        var view = View(Session(store));
+        var session = Session(store);
+        var view = View(session);
         Assert.Equal((12, 1), (view.Flights, view.Imported!.Sessions));
-        var text = JsonSerializer.Serialize(view, Snapshot.Json);
-        Assert.All([id, name, account, "XEXB_TWR"], secret => Assert.DoesNotContain(secret, text));
+        // The pages behind it are held to the same.
+        List<object> answers = [view];
+        foreach (var question in Answers.Questions)
+            answers.Add(session.AnswerPage(question.Id, TimeZoneInfo.Utc).View!);
+        var (_, open) = session.OpenFlightPage("f0", TimeZoneInfo.Utc);
+        while (session.ReadTrackOf(open!) is BookTurn.Again) { }
+        var page = open!.WorkOut();
+        Assert.Equal((null, "f1", true), (page.After, page.Before, page.Gaps is not null));
+        answers.Add(page);
+        foreach (var text in answers.Select(a => JsonSerializer.Serialize(a, Snapshot.Json)))
+            Assert.All([id, name, account], secret => Assert.DoesNotContain(secret, text));
+        Assert.DoesNotContain("XEXB_TWR", JsonSerializer.Serialize(view, Snapshot.Json));
         // Where the aircraft was is no finer than the globe draws it.
         Assert.All(view.Airports.Places, p => Assert.Equal((Math.Round(p.Lat, 2), Math.Round(p.Lon, 2)), (p.Lat, p.Lon)));
     }
