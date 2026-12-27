@@ -2,31 +2,29 @@
 
 One row for each app. A source is read only when its row allows it. Everything here was read once, on 27 Dec 2026, with a plain client name and no account.
 
-The verdict is one of three, written exactly so: `ok` (may be read), `ok, waits for question 1` (nothing found against it, but it is a page and must not be read until the owner has said yes to reading pages), `no` (must not be read). Only a cell that is exactly `ok` lets the reader run a source.
+The verdict is one of three, written exactly so: `ok` (may be read), `ok, waits for question 1` (nothing found against it, but it is a page: it waits for the owner's yes to reading pages and must not be read before), `no` (must not be read). Only a cell that is exactly `ok` lets the reader run a source.
 
 | id | verdict | address that is read | robots.txt | terms | read on | what they say about reading by a program |
 |---|---|---|---|---|---|---|
 | vpilot | ok, waits for question 1 | https://vpilot.rosscarlson.dev/Download | https://vpilot.rosscarlson.dev/robots.txt (none, 404) | https://vpilot.rosscarlson.dev/vPilotEULA.txt | 2026-12-27 | The licence covers the program and its documentation and says nothing about reading the site by a program; the site has no terms of its own. |
-| any2gsx | ok | https://raw.githubusercontent.com/Fragtality/Any2GSX/refs/heads/master/Installer/Payload/version.json | https://raw.githubusercontent.com/robots.txt (none, 404) | https://raw.githubusercontent.com/Fragtality/Any2GSX/master/LICENSE.txt and GitHub's, below | 2026-12-27 | The project is under the MIT licence, which allows copying; GitHub's rules do not forbid it in words, see the doubt below. |
+| any2gsx | ok | https://api.github.com/repos/Fragtality/Any2GSX/contents/Installer/Payload/version.json?ref=master | https://api.github.com/robots.txt (none, 404) | https://raw.githubusercontent.com/Fragtality/Any2GSX/master/LICENSE.txt and GitHub's, below | 2026-12-27 | The project is under the MIT licence, which allows copying; GitHub allows reading through its API within its API Terms, see below. |
 | gsx | no | https://www.fsdreamteam.com/couatl_liveupdate_notes.html | https://www.fsdreamteam.com/robots.txt | no terms found | 2026-12-27 | Read literally, robots.txt closes the whole site to every client ("Disallow: /"); it looks like a slip of the maker's, see below. No terms were found. |
 | activeSky | ok, waits for question 1 | https://hifisimtech.com/downloads/ | https://hifisimtech.com/robots.txt | no terms found | 2026-12-27 | robots.txt closes only /wp-admin/; the site has a privacy and a cookie policy and neither speaks of reading by a program. |
 | volanta | no | https://api.volanta.app/api/v1/ClientUpdate/latest.yml | https://api.volanta.app/robots.txt | https://volanta.app/terms/ and https://orbxstudios.com/eula/ | 2026-12-27 | Reading by a program is not named, but the site's materials are for "personal, non-commercial use only" and may not be copied or passed on, which a public list made every day does not fit. |
-| simtoolkitpro | ok | https://github.com/simtoolkitpro/stkp-client-releases/releases/latest | https://github.com/robots.txt | no terms found; GitHub's, below | 2026-12-27 | robots.txt leaves this address open; the maker has no terms and the project no licence; GitHub's rules do not forbid it in words, see the doubt below. |
+| simtoolkitpro | ok | https://api.github.com/repos/simtoolkitpro/stkp-client-releases/releases/latest | https://api.github.com/robots.txt (none, 404) | no terms found; GitHub's, below | 2026-12-27 | No terms of the maker were found and the project has no licence; GitHub allows reading through its API within its API Terms, see below. |
 | fsuipc7 | ok, waits for question 1 | https://fsuipc.com/ | https://fsuipc.com/robots.txt | no terms found | 2026-12-27 | robots.txt closes only /wp-admin/; the site has no terms. |
-| fsltl | ok | https://github.com/FSLiveTrafficLiveries/FSLTL_Injector_Releases/releases/latest | https://github.com/robots.txt | https://fslivetrafficliveries.com/ (its part "Copyright"); GitHub's, below | 2026-12-27 | robots.txt leaves this address open; the maker forbids passing on the programs, models and liveries and says nothing about reading; the project has no licence; GitHub's rules as above. |
+| fsltl | ok | https://api.github.com/repos/FSLiveTrafficLiveries/FSLTL_Injector_Releases/releases/latest | https://api.github.com/robots.txt (none, 404) | https://fslivetrafficliveries.com/ (its part "Copyright"); GitHub's, below | 2026-12-27 | The maker forbids passing on the programs, models and liveries and says nothing about reading; the project has no licence; GitHub allows reading through its API within its API Terms, see below. |
 
 ## GitHub's own rules (any2gsx, simtoolkitpro, fsltl)
 
-Read: [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies).
+The three are read through GitHub's API, one request a day for each, without an account or a token. No download address is ever read.
 
-- They forbid excessive automated bulk activity, spam and the misuse of personal data. Three requests a day are none of these.
-- **The doubt:** section 7 of the Acceptable Use Policies counts any automated extraction as scraping, and names two uses of such information that are allowed: research and archives. A version list is neither. The section does not say that every other use is forbidden, so the verdict is `ok`. Section 6 also forbids to copy or exploit a portion of the service without permission. Someone who reads these more strictly has to change all three rows to `no`.
-- The head of github.com's robots.txt asks whoever wants to crawl GitHub to contact them first. The reader follows no links and asks for one known address for each project.
+Read: [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), Section H (API Terms), and [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies).
 
-**Closed by github.com's robots.txt for a general client:** `/*/*/download/*` and `/*/raw/`. So:
-
-- The one hop to SimToolkitPro's `latest.yml` that the plan allows (L2.3) is not used: both of its addresses (`/releases/download/...` and `/releases/latest/download/...`) are closed. It is not needed either: the latest release leads to the tag `v1.3.6`, which holds the version.
-- Any2GSX's file is read from raw.githubusercontent.com only, never through `github.com/.../raw/...`.
+- Section H speaks against abuse and too frequent requests, and forbids sharing tokens to get round the limits and using the API for spam or for selling personal data. Three requests a day are none of these.
+- Section 7 of the Acceptable Use Policies says that collecting information through the API is not scraping.
+- The same section lists the uses that are allowed, research and archives, for information "regardless of" how it was obtained, the API included; a version list is neither, and apart from spam and selling personal data the section forbids no other use in words.
+- Section 6 forbids to copy or exploit a portion of the service without GitHub's permission. It does not speak of the API.
 
 ## GSX's robots.txt
 
