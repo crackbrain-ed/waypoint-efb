@@ -383,7 +383,7 @@
     "vpilot C:\\ExampleTools\\vpilot\\vPilot.exe"
   ],
   "closing": null,
-  "backups": {"waypoint-20260110T104715Z-v11.sqlite":[{"flight":"{flight}","status":"completed"}]},
+  "backups": {"waypoint-20260110T104715Z-v12.sqlite":[{"flight":"{flight}","status":"completed"}]},
   "outsideCalls": {
     "SimBrief: GET www.simbrief.com/api/xml.fetcher.php?username={pilot}&json=v2&client=wayPoint-0.0.0": 1,
     "AdsbLol: POST api.adsb.lol/api/0/routeset": 1,

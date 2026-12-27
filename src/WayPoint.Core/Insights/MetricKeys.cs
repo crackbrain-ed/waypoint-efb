@@ -16,6 +16,8 @@ public static class MetricKeys
     public const string LandingCrosswind = "landing.crosswind", LandingHeadwind = "landing.headwind";
     /// <summary>1: the place is the sim's own. 0: it is worked out from the track, so it is "about".</summary>
     public const string LandingExact = "landing.exact";
+    /// <summary>The sun over the horizon at the landing in degrees, from the sim's own time.</summary>
+    public const string LandingSunHeight = "landing.sunHeight";
     /// <summary>The indicated speed at the wheel contact, in knots.</summary>
     public const string LandingSpeed = "landing.speed";
 }
