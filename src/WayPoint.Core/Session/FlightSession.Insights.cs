@@ -85,7 +85,7 @@ public sealed partial class FlightSession
         {
             var draft = ScoreDraft.Current;
             var (rows, completed) = Book(zone, draft);
-            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft);
+            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft, CentrelineTold);
             return (CommandResult.Ok, LogbookQueries.View(rows, completed, completed - rows.Count, coaching, now, zone, draft,
                 _recorder.Store.LoadImported(_source)));
         }
@@ -94,6 +94,9 @@ public sealed partial class FlightSession
             return (CommandResult.StoreUnavailable, null);
         }
     }
+
+    /// <summary>Whether a landing's centreline counts: each one does.</summary>
+    private static bool CentrelineTold(BookRow row) => true;
 
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];
 
@@ -200,12 +203,12 @@ public sealed partial class FlightSession
         IReadOnlyList<GoalChoice> goals, string? version, DateTimeOffset now, TimeZoneInfo zone)
     {
         if (!FocusGoals.IsValid(goals)) return (CommandResult.BadGoal, null);
-        return Coaching(now, zone, (store, completed) =>
+        return Coaching(now, zone, (store, open) =>
         {
-            if (completed < InsightsRules.GoalFlights) return CommandResult.GoalsNotYet;
-            if (FocusGoals.Version(store.LoadCoaching()) != version) return CommandResult.CoachingChanged;
-            store.SaveCoaching("goal", goals.Select(g => new CoachingRow("goal", g.Id!, now, null,
-                g.Id == FocusGoals.Rate ? g.From : null, g.Id == FocusGoals.Rate ? g.To : null)).ToList());
+            if (!open) return CommandResult.GoalsNotYet;
+            var held = store.LoadCoaching();
+            if (FocusGoals.Version(held) != version) return CommandResult.CoachingChanged;
+            store.SaveCoaching("goal", FocusGoals.Rows(goals, held, now));
             return CommandResult.Ok;
         });
     }
@@ -229,16 +232,16 @@ public sealed partial class FlightSession
         });
     }
 
-    private (CommandResult, CoachingView?) Coaching(DateTimeOffset now, TimeZoneInfo zone, Func<IFlightStore, int, CommandResult> change)
+    private (CommandResult, CoachingView?) Coaching(DateTimeOffset now, TimeZoneInfo zone, Func<IFlightStore, bool, CommandResult> change)
     {
         try
         {
             var store = _recorder.Store;
             var draft = ScoreDraft.Current;
             var (rows, completed) = Book(zone, draft);
-            var result = change(store, completed);
+            var result = change(store, FocusGoals.IsOpen(rows, completed));
             return result == CommandResult.Ok
-                ? (result, FocusGoals.View(rows, completed, store.LoadCoaching(), now, zone, draft))
+                ? (result, FocusGoals.View(rows, completed, store.LoadCoaching(), now, zone, draft, CentrelineTold))
                 : (result, null);
         }
         catch (StoreException)

@@ -9,3 +9,6 @@ export interface FlowView {
   pick: (picked: ScenarioId, online: boolean) => void;
 }
 export const FlowContext = createContext<FlowView>({ scenario: 'justFly', pick: () => {} });
+
+/** The form before a flight says here which flow it has, and null when it goes. The lines over the head name the apps of that one. */
+export const FormFlowContext = createContext<(scenario: ScenarioId | null) => void>(() => {});

@@ -3,7 +3,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
-import { flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
+import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
 import { placeLine } from '../../stage/placeLine.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -30,8 +30,8 @@ export default function FlowsPage(props: PageProps) {
   const flow = model && flowOf(model), head = flowHead(scenario), flight = openFlight(told);
 
   useEffect(() => {
-    if (!opening?.line || !flow) return;
-    const { step, app, row } = lineAt(flow, opening.line);
+    if (!(opening?.line || opening?.app) || !flow) return;
+    const { step, app, row } = opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
     setOpen({ step: step ?? null, app: app ?? null });
     apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [`[data-step="${step}"]>[aria-expanded]`] : []), '[data-press="flows.kind"]'], true);
     onOpened();

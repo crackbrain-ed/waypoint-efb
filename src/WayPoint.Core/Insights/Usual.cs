@@ -88,6 +88,10 @@ public static class Usual
         return rows.Where(r => !m.OneType || (type is not null && r.Aircraft == type)).Select(r => (r, ValueOf(m, r, centrelineTold))).ToList();
     }
 
+    /// <summary>One measure of one flight, as it is shown. Null: can't tell.</summary>
+    internal static double? Value(BookRow row, string measure, Func<BookRow, bool> centrelineTold) =>
+        ValueOf(Measures.Single(m => m.Id == measure), row, centrelineTold);
+
     /// <summary>The middle of a measure's values, as it is shown. Null for none.</summary>
     internal static double? Middle(IEnumerable<double> values, string measure) =>
         Shown(LogbookQueries.Median(values), Measures.Single(m => m.Id == measure).Step);

@@ -79,9 +79,7 @@ test('risk 4: a field that is gone from the pinned answers fails part 1', () => 
 test('every reader is in a row of the maps, or tells a press how it stands', () => {
   const used = new Set<ReaderId>([...rows.flatMap(([, r]) => r.reads), ...acts.flatMap(([, r]) => [...r.reads, ...r.steps.flatMap((s) => s.by ?? [])])]);
   const forPresses: ReaderId[] = ['live.closingRound', 'live.trackerRound', 'live.askCountdownRound', 'live.firstAppNotice', 'live.flightId', 'live.mayStepAway', 'live.mayCancel', 'live.figuresBrief', 'lock.here', 'live.simHasFlight', 'live.closed'];
-  // Fly's line about the apps (P1) draws it: then it comes off here.
-  const awaited: ReaderId[] = ['live.appUpdates'];
-  assert.deepEqual(everyReader.map(([id]) => id).filter((id) => !used.has(id) && !forPresses.includes(id)), awaited);
+  assert.deepEqual(everyReader.map(([id]) => id).filter((id) => !used.has(id) && !forPresses.includes(id)), []);
 });
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
@@ -296,7 +294,6 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
-    '/api/apps/updates/later': 'its press comes with the line on Fly (P1)',
     '/api/apps/updates/skip': 'its press comes with the row in Flows (P2)',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };

@@ -8,6 +8,8 @@ namespace WayPoint.Core.Session;
 public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string Body, DateTimeOffset At,
     [property: System.Text.Json.Serialization.JsonIgnore] bool Loud = false)
 {
+    /// <summary>Of <see cref="ToastKind.OffNetwork"/>: the flight is on the network again. Its card in the sim is not the red one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool Connected { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => Id;
 }
@@ -23,6 +25,9 @@ public sealed class FlightAlerts
     {
         if (_held.All(a => a.Id != alert.Id)) _held.Add(alert);
     }
+
+    /// <summary>It is held, and was shown.</summary>
+    public bool Told(string id) => _told.Contains(id);
 
     /// <summary>No longer true: its notification goes too.</summary>
     public void Drop(string id) => Forget(a => a.Id == id);

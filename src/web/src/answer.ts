@@ -414,6 +414,9 @@ export const tabletCalls: TabletCalls = {
   folder: () => post('/api/tablet/folder'),
 };
 
+/** "Not now" at the line about newer versions of the apps of a flow. It hides that line until the next start of wayPoint, or until a newer version is out. */
+export const postAppsLater = (scenario: string) => post<Snapshot>('/api/apps/updates/later', { scenario });
+
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
 export type UpdatePress = 'check' | 'later' | 'install';
 export const postUpdate = (what: UpdatePress) => post<UpdateView>(`/api/update/${what}`);

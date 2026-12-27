@@ -1,6 +1,7 @@
 // The page: the frame with its places, the page registered for where the pilot is, and the parts around every page.
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
+import { FormFlowContext } from '../flowView.ts';
 import type { OwnPage, PageId } from '../page.ts';
 import { LONGEST } from '../startPicture.ts';
 import { flightOf, ownEnded } from '../stage/debrief/flight.ts';
@@ -10,6 +11,7 @@ import { useStep } from '../ui/lib/moves.ts';
 import { inStep, LADDER, ladder, lineClock } from '../ui/line/lineClock.ts';
 import { Ground } from '../ui/shell/AppShell.tsx';
 import { NavRail } from '../ui/shell/NavRail.tsx';
+import type { ScenarioId } from '../viewModel.ts';
 import type { Actions } from '../wire/actions.ts';
 import { placeOf } from '../wire/place.ts';
 import { useFront } from './fly/front.ts';
@@ -103,7 +105,7 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   }, [page, actions]);
 
   const [ending, onEnding] = useState<Ending | null>(null);
-  const front = useFront(told);
+  const front = useFront(told), [formFlow, setFormFlow] = useState<ScenarioId | null>(null);
   const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, place: placeOf(lock), pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
 
   // Before the core has told anything, and in the first steps, there is no other place to go to.
@@ -115,8 +117,8 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const without = (why: 'failed' | 'late') => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />;
   const props: PageProps = { ...common, nav, last, front, onEnding, instead: without('failed') };
   return (
-    <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} actions={actions} />}>
-      <Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} />
+    <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} />}>
+      <FormFlowContext.Provider value={setFormFlow}><Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} /></FormFlowContext.Provider>
       {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>

@@ -4197,6 +4197,7 @@
       {
         "id": "stable",
         "chosen": false,
+        "type": "XTRI",
         "from": null,
         "to": null,
         "last": [

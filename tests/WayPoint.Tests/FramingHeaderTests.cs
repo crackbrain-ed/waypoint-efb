@@ -78,8 +78,8 @@ public sealed class FramingHeaderTests
         host.Routes().SelectMany(r => r.Methods.DefaultIfEmpty("GET").Select(m => (m, Regex.Replace(r.Pattern, @"\{[^}]+\}", "x"))))
             .OrderBy(r => r.Item2 == "/api/lock/now").ToList();
 
-    /// <summary>The lock's own state, the unlocking, and the small app's question.</summary>
-    private const int Open = 3;
+    /// <summary>The lock's own state, the unlocking, and the small app's two questions.</summary>
+    private const int Open = 4;
 
     /// <summary>Calls every route. Gives those without the two headers, or the tablet's one on the PC, and how many the lock refused.</summary>
     private static async Task<(List<string> Without, int Locked)> CallAll(HttpClient client, List<(string Method, string Path)> routes, bool pc = false)
@@ -92,7 +92,7 @@ public sealed class FramingHeaderTests
             if (method == "POST") request.Content = JsonContent.Create(new { });
             using var answer = await client.SendAsync(request);
             if (answer.StatusCode == HttpStatusCode.Unauthorized) locked++;
-            if (!(pc && path == "/tablet/here" ? ForTheTablet(answer) : Strict(answer))) without.Add($"{method} {path} {(int)answer.StatusCode}");
+            if (!(pc && path is "/tablet/here" or "/tablet/cards" ? ForTheTablet(answer) : Strict(answer))) without.Add($"{method} {path} {(int)answer.StatusCode}");
         }
         return (without, locked);
     }

@@ -1225,9 +1225,11 @@ export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
 }
-export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback';
+export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback' | 'threshold' | 'centreline';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
-export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
+/** The place of the last touchdown, beside a goal of the touchdown: feet past the threshold. */
+export interface PlaceNote { kind: 'place'; topic: 'touchdownPlace'; values: { point: number; before: number }; history: null; count: null; ofLast: null }
+export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
 export interface Coaching {
   version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];

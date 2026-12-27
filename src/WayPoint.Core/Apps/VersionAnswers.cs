@@ -4,9 +4,10 @@ using System.Text.Json;
 namespace WayPoint.Core.Apps;
 
 /// <summary>
-/// The pilot's two answers to a newer version, by the app's id: "Not now" and "Not this version". Both hold over a restart. A file
-/// that can't be understood counts as empty and is written anew with the next answer. One that can't be read now is left alone and
-/// read again later; the answers given meanwhile are put to it then. The log says neither an app nor a version.
+/// The pilot's two answers to a newer version, by the app's id: "Not now" and "Not this version". "Not now" holds until the
+/// next start and is never written. "Not this version" is kept in a file. One that can't be understood counts as empty and is written
+/// anew with the next answer. One that can't be read now is left alone and read again later; the answers given meanwhile are put to it
+/// then. The log says neither an app nor a version.
 /// </summary>
 public sealed class VersionAnswers(string folder, Action<string> log)
 {
@@ -14,35 +15,48 @@ public sealed class VersionAnswers(string folder, Action<string> log)
     private const int MaxBytes = 64 * 1024;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private sealed record Held(ImmutableDictionary<string, string> Later, ImmutableDictionary<string, string> Skip)
-    {
-        public static Held Nothing { get; } = new(ImmutableDictionary<string, string>.Empty, ImmutableDictionary<string, string>.Empty);
-    }
+    /// <summary>What the file holds.</summary>
+    private sealed record Held(ImmutableDictionary<string, string> Skip);
 
+    private static readonly ImmutableDictionary<string, string> None = ImmutableDictionary<string, string>.Empty;
     private readonly object _gate = new();
-    private Held? _held;
+    private volatile ImmutableDictionary<string, string> _later = None;
+    private ImmutableDictionary<string, string>? _skip;
     private bool _unread;
-    private readonly List<Func<Held, Held>> _since = [];
+    /// <summary>Given while the file could not be read.</summary>
+    private ImmutableDictionary<string, string> _since = None;
 
     private string Path_ => Path.Combine(folder, FileName);
 
-    /// <summary>The version the pilot said "Not now" to; null for none.</summary>
-    public string? Later(string id) => Kept().Later.GetValueOrDefault(id);
+    /// <summary>The version the pilot said "Not now" to since the start; null for none.</summary>
+    public string? Later(string id) => _later.GetValueOrDefault(id);
 
     /// <summary>The version the pilot wants to hear nothing of; null for none.</summary>
-    public string? LeftOut(string id) => Kept().Skip.GetValueOrDefault(id);
+    public string? LeftOut(string id) => Kept().GetValueOrDefault(id);
 
-    public void SayLater(IEnumerable<KeyValuePair<string, string>> versions) => Change(h => h with { Later = h.Later.SetItems(versions) });
+    public void SayLater(IEnumerable<KeyValuePair<string, string>> versions)
+    {
+        lock (_gate) _later = _later.SetItems(versions);
+    }
 
-    public void Leave(string id, string version) => Change(h => h with { Skip = h.Skip.SetItem(id, version) });
-
-    // The first use reads it: that is after the first reading of a version, so no start waits for it.
-    private Held Kept()
+    public void Leave(string id, string version)
     {
         lock (_gate)
         {
-            if (_held is null) Load();
-            return _held!;
+            Reload();
+            _skip = Kept().SetItem(id, version);
+            if (_unread) _since = _since.SetItem(id, version);
+            else Write();
+        }
+    }
+
+    // The first use reads it: that is after the first reading of a version, so no start waits for it.
+    private ImmutableDictionary<string, string> Kept()
+    {
+        lock (_gate)
+        {
+            if (_skip is null) Load();
+            return _skip!;
         }
     }
 
@@ -63,24 +77,24 @@ public sealed class VersionAnswers(string folder, Action<string> log)
     {
         if (Read() is not { } read)
         {
-            (_held, _unread) = (_held ?? Held.Nothing, true);
+            (_skip, _unread) = (_skip ?? None, true);
             return;
         }
-        (_held, _unread) = (_since.Aggregate(read, (held, to) => to(held)), false);
-        if (_since.Count == 0) return;
-        _since.Clear();
+        (_skip, _unread) = (read.SetItems(_since), false);
+        if (_since.IsEmpty) return;
+        _since = None;
         Write();
     }
 
     /// <summary>Null when it can't be read now.</summary>
-    private Held? Read()
+    private ImmutableDictionary<string, string>? Read()
     {
         try
         {
             var file = new FileInfo(Path_);
-            if (!file.Exists) return Held.Nothing;
-            if (file.Length <= MaxBytes && JsonSerializer.Deserialize<Held>(File.ReadAllText(Path_), Json) is { Later: { } later, Skip: { } skip }
-                && !later.Values.Concat(skip.Values).Contains(null!)) return new(later, skip);
+            if (!file.Exists) return None;
+            if (file.Length <= MaxBytes && JsonSerializer.Deserialize<Held>(File.ReadAllText(Path_), Json) is { Skip: { } skip }
+                && !skip.Values.Contains(null!)) return skip;
             log("App versions: your answers were not understood and begin anew.");
         }
         catch (JsonException) { log("App versions: your answers were not understood and begin anew."); }
@@ -89,18 +103,7 @@ public sealed class VersionAnswers(string folder, Action<string> log)
             if (!_unread) log($"App versions: your answers could not be read ({e.GetType().Name}).");
             return null;
         }
-        return Held.Nothing;
-    }
-
-    private void Change(Func<Held, Held> to)
-    {
-        lock (_gate)
-        {
-            Reload();
-            _held = to(Kept());
-            if (_unread) _since.Add(to);
-            else Write();
-        }
+        return None;
     }
 
     private void Write()
@@ -109,7 +112,7 @@ public sealed class VersionAnswers(string folder, Action<string> log)
         try
         {
             Directory.CreateDirectory(folder);
-            File.WriteAllText(Path_ + ".tmp", JsonSerializer.Serialize(_held, Json));
+            File.WriteAllText(Path_ + ".tmp", JsonSerializer.Serialize(new Held(_skip!), Json));
             File.Move(Path_ + ".tmp", Path_, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log($"App versions: your answer was not kept ({e.GetType().Name})."); }

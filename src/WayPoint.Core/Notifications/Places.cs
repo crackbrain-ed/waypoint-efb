@@ -57,6 +57,10 @@ public static class Places
 /// <summary>A notification as a card in the sim. The tag is the notification's own.</summary>
 public sealed record SimCard(string Tag, ToastKind Kind, string Title, string Text)
 {
+    /// <summary>Windows tells it too, so it never goes there a second time.</summary>
+    public bool InWindows { get; init; }
+    /// <summary>On the network again: a card of its own look, and no red one.</summary>
+    public bool Connected { get; init; }
     /// <summary>Title and text may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }
@@ -66,6 +70,10 @@ public interface ICardSender
 {
     void Show(SimCard card);
     void Hide(string tag);
+    /// <summary>The tags of the cards that were not seen in the sim and must go to Windows after all. A red one is named until it is <see cref="Sent"/>.</summary>
+    IReadOnlyList<string> Late() => [];
+    /// <summary>Windows has it now.</summary>
+    void Sent(string tag) { }
 }
 
 public static class Cards
@@ -76,7 +84,7 @@ public static class Cards
         ToastKind.Countdown => Ending(toast.Body, "Stop it in wayPoint."),
         ToastKind.NeedsYou => Ending(toast.Body, "Open wayPoint."),
         _ => toast.Body,
-    });
+    }) { Connected = toast.Connected };
 
     /// <summary>The sentence is never cut; what stands before it is.</summary>
     private static string Ending(string text, string sentence)
