@@ -26,7 +26,7 @@ const signed = (n: number) => { const whole = Math.round(n); return `${whole > 0
 /** What the drawing writes of a value. */
 export const written = {
   step: (position: number) => ({ text: `Flaps position ${position}`, short: `F${position}` }),
-  say: { nm: (at: number) => `${at.toFixed(2)} NM`, height: (feet: number) => `${signed(feet)} ft`, speed: (knots: number) => `${signed(knots)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  say: { nm: (at: number) => `${at.toFixed(2)} NM`, height: (feet: number) => `${signed(feet)} ft`, speed: (knots: number) => `${signed(knots)} kt`, down: 'down', up: 'up', none: 'Not recorded', beyond: 'Beyond the drawing, at the farthest:', far: (who: string, value: string, at: string) => `${who} ${value} at ${at}` },
 };
 
 /**

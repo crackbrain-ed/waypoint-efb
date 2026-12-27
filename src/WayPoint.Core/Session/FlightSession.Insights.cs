@@ -61,13 +61,15 @@ public sealed partial class FlightSession
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return null;
-            var plan = PlanOf(flight, store.LoadPlan(id));
+            var record = store.LoadPlan(id);
+            var plan = PlanOf(flight, record);
             if (plan.Unread && waits is not null && !_keptPlans.RestingFor(ReaderOf(Scenarios.Of(flight.Start))))
             {
                 waits = true;
                 return null;
             }
-            return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), MetricsOf(flight, kept: plan), store.LoadEvents(id), store.LoadNetwork(id), Scenarios.Of(flight.Start)) with { PlanUnread = plan.Unread };
+            return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), MetricsOf(flight, kept: plan), store.LoadEvents(id), store.LoadNetwork(id), Scenarios.Of(flight.Start),
+                record?.PickedAt, store.LoadSince(FlightStore.Since1016)) with { PlanUnread = plan.Unread };
         }
         catch (StoreException e) when (e.Code == "store-unreadable")
         {
