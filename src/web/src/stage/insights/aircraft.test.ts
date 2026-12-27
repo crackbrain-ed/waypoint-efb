@@ -96,8 +96,8 @@ test('E12: the tab has the airframes of every type, and each stands where its ne
   Object.assign(first, { to: null, landedAt: 'XEXE' });
   assert.equal(standing('XX-AAB'), 'XEXE');
   Object.assign(first, { to: null, landedAt: null });
-  assert.equal(standing('XX-AAB'), 'not known');
-  assert.equal(standing('No registration recorded'), 'not known', 'nobody knows that they are one aircraft');
+  assert.equal(standing('XX-AAB'), 'not\u00a0known');
+  assert.equal(standing('No registration recorded'), 'not\u00a0known', 'nobody knows that they are one aircraft');
 });
 
 test('the last 20 on the type: a gap stays one, the usual starts with the fifth, and few flights have the words', () => {

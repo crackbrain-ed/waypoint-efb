@@ -5349,7 +5349,7 @@
       {
         "id": "wind",
         "group": "flying",
-        "state": "waiting",
+        "state": "cantTell",
         "type": "XTRI",
         "count": 0,
         "of": 12,
@@ -5361,28 +5361,10 @@
         ],
         "alone": false,
         "flight": null,
-        "need": 8,
+        "need": null,
         "toGo": 0,
-        "reason": null,
-        "values": {
-          "centreline": {
-            "first": {
-              "id": "across",
-              "count": 0,
-              "met": null,
-              "middle": null
-            },
-            "second": {
-              "id": "calm",
-              "count": 0,
-              "met": null,
-              "middle": null
-            },
-            "waits": false,
-            "difference": null,
-            "enough": false
-          }
-        },
+        "reason": "noRunwayData",
+        "values": null,
         "changed": false,
         "changedOn": null
       },

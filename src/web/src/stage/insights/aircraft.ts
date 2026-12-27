@@ -121,7 +121,7 @@ export const typeRows = (view: Insights) => view.types.map((t) => {
   return {
     id: t.key, name: nameOf(t), type: t.name, under: limitWords(t.limit),
     cells: [
-      cell(formatNumber(t.flights)), blockCell(t), waits ?? (t.g.value === null ? quiet(NONE) : { ...cell(`${t.g.value.toFixed(2)} G`, missing(t.g, 'G')), strong: true }), waits ?? rateCell(t),
+      cell(formatNumber(t.flights)), blockCell(t), waits ?? (t.g.value === null ? quiet(NONE) : { ...cell(`${t.g.value.toFixed(2)} G`, whole(missing(t.g, 'G'))), strong: true }), waits ?? rateCell(t),
       waits ?? (stable.judged ? cell(`${stable.stable} of ${stable.judged}`, stable.cantTell ? `${stable.cantTell} not judged` : '') : quiet(shareText(stable))), dayCell(t.lastFlown, view),
     ],
   };
@@ -140,8 +140,8 @@ export function airframesOf(view: Insights, types: readonly TypeCard[]) {
       return {
         id: `${type.key} ${a.registration ?? '-'}`, name: a.registration ?? 'No registration recorded', ...(types.length > 1 && { beside: nameOf(type) }),
         cells: [
-          cell(formatNumber(a.flights)), blockCell(a), waits ?? (g === null ? quiet(NONE) : { ...cell(`${g.toFixed(2)} G`, missing({ counted: gs.length, of: a.flights }, 'G')), strong: true }), waits ?? rateCell(a),
-          quiet(UNKNOWN), dayCell(a.lastFlown, view), end === null ? quiet(UNKNOWN) : cell(end),
+          cell(formatNumber(a.flights)), blockCell(a), waits ?? (g === null ? quiet(NONE) : { ...cell(`${g.toFixed(2)} G`, whole(missing({ counted: gs.length, of: a.flights }, 'G'))), strong: true }), waits ?? rateCell(a),
+          quiet(whole(UNKNOWN)), dayCell(a.lastFlown, view), end === null ? quiet(whole(UNKNOWN)) : cell(end),
         ],
       };
     }),
