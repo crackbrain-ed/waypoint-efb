@@ -10,7 +10,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { GroupRows } from '../../ui/data/GroupRows.tsx';
 import { Choice, type ChoiceProps } from '../../ui/form/Choice.tsx';
-import { SelectBox } from '../../ui/form/SelectBox.tsx';
+import { LineOrBox, SelectBox } from '../../ui/form/SelectBox.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
 import { Ways } from './Ways.tsx';
@@ -63,7 +63,7 @@ export function AnswerSplit({ id, view, sub, asked, now, failed, lost, again, on
   return (
     <section className="wl-page-insights__section" aria-labelledby="split">
       <h2 className="wl-page-logbook__title" id="split">{split.title}</h2>
-      <div className="wl-page-insights-answer__type"><SelectBox label={words.split} placeholder="" value={chosen} options={options} words={list} press="ins.answer.split" onPick={(next) => onPick({ split: next })} /></div>
+      <LineOrBox label={words.split} placeholder="" value={chosen} options={options} words={list} press="ins.answer.split" onPick={(next) => onPick({ split: next })} />
       {failed && <Failed failed={failed} lost={lost} again={again} quiet />}
       <div className="wl-page-insights-answer__groups" ref={groups} data-v="ins.answer.groups" aria-busy={now === 'reading' || undefined}>
         <p className="wl-page-insights__sub" aria-live="polite">{now === 'told' ? what : stillSplit(id as SplitQuestion, asked, view, now)}</p>

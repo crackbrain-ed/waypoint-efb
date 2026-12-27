@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { readingWords } from '../../reading.ts';
 import { questionOf } from '../../stage/insights/answers.ts';
 import { backTo } from '../../stage/insights/flight.ts';
-import { conditionsOf, FIRST_MEASURE, headOf, leftSay, list, measureOf, measureOptions, middlesOf, pointsOf, pressedSay, setOf, withOne, words, type SetKey } from '../../stage/insights/set.ts';
+import { conditionsOf, FIRST_MEASURE, hasPickers, headOf, leftSay, list, measureOf, measureOptions, middlesOf, pointsOf, pressedSay, setOf, withOne, words, type SetKey } from '../../stage/insights/set.ts';
 import type { FlightSetView, Insights, LogRow } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
-import { SelectBox } from '../../ui/form/SelectBox.tsx';
+import { LineOrBox } from '../../ui/form/SelectBox.tsx';
 import { Listed } from './Listed.tsx';
 import { SetPickers } from './SetPickers.tsx';
 import type { TabProps } from './tab.ts';
@@ -24,7 +24,7 @@ function Drawn({ rows, view, measure, onMeasure, onOpen }: { rows: readonly LogR
   const [picked, pick] = useKept('fs.flight', ''), id = measureOf(view, measure), drawn = pointsOf(rows, id, view), options = measureOptions(view), chart = typeof drawn === 'string' ? null : drawn;
   return (
     <section className="wl-page-insights__section" aria-label={words.show}>
-      <div className="wl-page-insights-set__show"><SelectBox label={words.show} placeholder="" value={options.find((o) => o.id === id)} options={options} words={list} press="fs.measure" onPick={onMeasure} /></div>
+      <LineOrBox label={words.show} placeholder="" value={options.find((o) => o.id === id)} options={options} words={list} press="fs.measure" onPick={onMeasure} />
       <div data-v="fs.points">
         {chart ? <TrendLine {...chart.chart} label={() => chart.label} value={picked} press="fs.point" onPick={pick} onOpen={onOpen} open={{ text: words.open, press: 'fs.landing' }} /> : <p className="wl-page-insights__empty">{drawn as string}</p>}
         {chart?.note && <p className="wl-page-insights__sub">{chart.note}</p>}
@@ -90,7 +90,7 @@ export default function FlightSet({ view, sub, lost, asked, up, from, down, besi
         )}
         {answer && leftSay(answer).map((n) => <p className="wl-page-insights__sub" data-v="fs.left" key={n}>{n}</p>)}
       </div>
-      {answer?.count === 0 && all}
+      {(answer?.count === 0 || !hasPickers(view)) && all}
       {rows.length > 1 && <Drawn rows={rows} view={view} measure={measure} onMeasure={setMeasure} onOpen={open} />}
       {rows.length > 0 && <Listed view={view} flights={rows} title={rows.length > 1 ? words.title : words.one} down={down} key={shown!.of} />}
     </>

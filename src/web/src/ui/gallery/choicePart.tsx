@@ -1,7 +1,7 @@
 import { Button } from '../base/Button.tsx';
 import { GroupRows, type GroupRow } from '../data/GroupRows.tsx';
 import { Choice, type ChoiceProps } from '../form/Choice.tsx';
-import { SelectBox, type SelectOption } from '../form/SelectBox.tsx';
+import { LineOrBox, SelectBox, type SelectOption } from '../form/SelectBox.tsx';
 import { nothing, Numbers, type Way } from './bookParts.tsx';
 
 /** What is chosen over an answer and its flights in groups, from data that was worked out once. pages/logbook/answerScene.test.ts holds them to the page. */
@@ -27,7 +27,7 @@ export const ChoicesPart = ({ type, range, of, list }: ChoicesData & { list: Lis
 export const SplitPart = ({ title, by, what, rows, signs, more, notes, list }: SplitData & { list: ListWords }) => (
   <section className="wl-page-insights__section" aria-labelledby="split">
     <h2 className="wl-page-logbook__title" id="split">{title}</h2>
-    <PickBox {...by} list={list} press="ins.answer.split" />
+    <LineOrBox label={by.label} placeholder="" value={by.options.find((o) => o.id === by.value)} options={by.options} words={{ ...list, count: String }} press="ins.answer.split" onPick={nothing} />
     <div className="wl-page-insights-answer__groups" data-v="ins.answer.groups"><p className="wl-page-insights__sub" aria-live="polite">{what}</p><GroupRows rows={rows.map(({ count, ...row }) => ({ ...row, count: <Numbers text={count.text} ways={count.ways} /> }))} signs={signs ?? undefined} /></div>
     {more && <div><Button kind="quiet" press="ins.answer.airframes" onPress={nothing}>{more}</Button></div>}
     {notes.map((n) => <p className="wl-page-insights__sub" key={n}>{n}</p>)}

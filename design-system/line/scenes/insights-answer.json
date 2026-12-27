@@ -139,7 +139,7 @@
         {
          "before": "",
          "text": "73",
-         "name": "73, show these flights",
+         "name": "73, show these flights: XTWN, to XEXA, for the split by airport",
          "n": 73,
          "set": "type=XTWN;to=XEXA"
         }
@@ -160,7 +160,7 @@
         {
          "before": "",
          "text": "28",
-         "name": "28, show these flights",
+         "name": "28, show these flights: XTWN, to XEXD, for the split by airport",
          "n": 28,
          "set": "type=XTWN;to=XEXD"
         }
@@ -181,7 +181,7 @@
         {
          "before": "",
          "text": "17",
-         "name": "17, show these flights",
+         "name": "17, show these flights: XTWN, to XEXB, for the split by airport",
          "n": 17,
          "set": "type=XTWN;to=XEXB"
         }
@@ -202,7 +202,7 @@
         {
          "before": "",
          "text": "14",
-         "name": "14, show these flights",
+         "name": "14, show these flights: XTWN, to XEXE, for the split by airport",
          "n": 14,
          "set": "type=XTWN;to=XEXE"
         }
@@ -223,7 +223,7 @@
         {
          "before": "",
          "text": "11",
-         "name": "11, show these flights",
+         "name": "11, show these flights: XTWN, to XEXC, for the split by airport",
          "n": 11,
          "set": "type=XTWN;to=XEXC"
         }
@@ -343,7 +343,7 @@
         {
          "before": "",
          "text": "29",
-         "name": "29, show these flights",
+         "name": "29, show these flights: XTWN, the last 50, under 5 kt across, for the split by wind across",
          "n": 29,
          "set": "type=XTWN;last=50;wind=0"
         }
@@ -395,7 +395,7 @@
         {
          "before": "",
          "text": "12",
-         "name": "12, show these flights",
+         "name": "12, show these flights: XTWN, the last 50, 5 to 9 kt across, for the split by wind across",
          "n": 12,
          "set": "type=XTWN;last=50;wind=1"
         }
@@ -429,7 +429,7 @@
         {
          "before": "",
          "text": "7",
-         "name": "7, show these flights",
+         "name": "7, show these flights: XTWN, the last 50, 10 kt across and more, for the split by wind across",
          "n": 7,
          "set": "type=XTWN;last=50;wind=2"
         }
@@ -537,7 +537,7 @@
         {
          "before": "",
          "text": "31",
-         "name": "31, show these flights",
+         "name": "31, show these flights: XTWN, XX-AAA, for the split by airframe",
          "n": 31,
          "set": "type=XTWN;reg=XX-AAA"
         }
@@ -591,7 +591,7 @@
         {
          "before": "",
          "text": "12",
-         "name": "12, show these flights",
+         "name": "12, show these flights: XTWN, XX-AAC, for the split by airframe",
          "n": 12,
          "set": "type=XTWN;reg=XX-AAC"
         }
@@ -626,7 +626,7 @@
         {
          "before": "",
          "text": "24",
-         "name": "24, show these flights",
+         "name": "24, show these flights: XTWN, XX-AAE, for the split by airframe",
          "n": 24,
          "set": "type=XTWN;reg=XX-AAE"
         }
@@ -673,7 +673,7 @@
         {
          "before": "",
          "text": "8",
-         "name": "8, show these flights",
+         "name": "8, show these flights: XTWN, XX-AAF, for the split by airframe",
          "n": 8,
          "set": "type=XTWN;reg=XX-AAF"
         }
@@ -704,7 +704,7 @@
         {
          "before": "",
          "text": "17",
-         "name": "17, show these flights",
+         "name": "17, show these flights: XTWN, XX-AAH, for the split by airframe",
          "n": 17,
          "set": "type=XTWN;reg=XX-AAH"
         }
@@ -741,7 +741,7 @@
         {
          "before": "",
          "text": "3",
-         "name": "3, show these flights",
+         "name": "3, show these flights: XTWN, XX-AAI, for the split by airframe",
          "n": 3,
          "set": "type=XTWN;reg=XX-AAI"
         }
@@ -768,7 +768,7 @@
         {
          "before": "",
          "text": "5",
-         "name": "5, show these flights",
+         "name": "5, show these flights: XTWN, XX-AAJ, for the split by airframe",
          "n": 5,
          "set": "type=XTWN;reg=XX-AAJ"
         }
@@ -797,7 +797,7 @@
         {
          "before": "",
          "text": "9",
-         "name": "9, show these flights",
+         "name": "9, show these flights: XTWN, XX-AAK, for the split by airframe",
          "n": 9,
          "set": "type=XTWN;reg=XX-AAK"
         }

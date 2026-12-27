@@ -19,13 +19,14 @@ export interface Opening { before: string; text: string; name: string }
 export function openingsIn<Way extends Opening>(text: string, ways: readonly Way[]): (string | Way)[] {
   const out: (string | Way)[] = [];
   let rest = 0;
-  // A number may keep its unit on its line by a space that does not break.
-  const plain = text.replaceAll('\u00a0', ' ');
+  // A number may keep its unit on its line by a space that does not break, and a large one may stand with its commas or without.
+  const places = [...text].flatMap((sign, i) => (sign === ',' && /\d$/.test(text.slice(0, i)) && /^\d{3}(?!\d)/.test(text.slice(i + 1)) ? [] : [i])), bare = (t: string) => t.replaceAll('\u00a0', ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1'), plain = bare(text);
   for (const way of ways) {
-    const found = way.before ? plain.indexOf(way.before + way.text) : plain.startsWith(way.text) ? 0 : -1, from = found + way.before.length, end = from + way.text.length;
-    if (found < 0 || from < rest || /^(\d|[,.]\d)/.test(plain.slice(end))) continue;
+    const before = bare(way.before), number = bare(way.text), found = before ? plain.indexOf(before + number) : plain.startsWith(number) ? 0 : -1, last = found + before.length + number.length;
+    const from = places[found + before.length], end = places[last - 1] + 1;
+    if (found < 0 || from < rest || /^(\d|[,.]\d)/.test(plain.slice(last))) continue;
     if (from > rest) out.push(text.slice(rest, from));
-    out.push(way);
+    out.push({ ...way, text: text.slice(from, end) });
     rest = end;
   }
   if (rest < text.length || !out.length) out.push(text.slice(rest));

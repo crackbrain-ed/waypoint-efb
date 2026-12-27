@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
-import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
+import { act, clipboard, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { pageFor } from '../../testing/answerViews.ts';
 import { openLine } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
@@ -15,6 +15,7 @@ import { landingCases } from '../../testing/landingViews.ts';
 import { openLanding } from '../../testing/landingPages.ts';
 import { openSet } from '../../testing/openBook.ts';
 import { LATE, setViews, sideOf, type SetCase } from '../../testing/setViews.ts';
+import type { SetKey } from '../../stage/insights/set.ts';
 import type { ApproachesView, FlightSetView, Insights } from '../../state.ts';
 
 Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
@@ -34,6 +35,7 @@ async function openAt(at: string, view: Insights, flightSet: (set: string) => Pr
   await long();
   return line.page;
 }
+const { csvOf } = await source('/src/stage/insights/csv.ts') as typeof import('../../stage/insights/csv.ts');
 const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')];
 const doors = (page: Page) => page.all('[data-press="fs.open"]'), title = (page: Page) => page.all('#logbook-part h2')[0]?.textContent ?? '', press = async (page: Page, on: Element) => { (on as HTMLElement).focus(); page.click(on); await long(); };
 const numberIn = (text: string) => Number(/(?:^|Show )([\d,]+)/.exec(text)![1].replaceAll(',', ''));
@@ -129,7 +131,6 @@ test('risk 1: under 8 flights nothing is a middle and nothing stands beside anot
     return { values: line.page.all('.wl-value').length, text: line.page.text('[data-v="fs.middles"]') };
   };
   for (const others of [7, 8, 40]) assert.deepEqual(await facts(7, others), { values: 0, text: '7 flights: too few for a middle.' });
-  // The core may say a middle of fewer: the page does not take it.
   const few = await facts(8, 7);
   assert.equal(few.values, 3);
   assert.doesNotMatch(few.text, /others/);
@@ -152,16 +153,16 @@ test('risk 2: three steps down from a number and back, by the page and by the br
     await press(page, door);
     const flights = title(page);
     assert.equal(numberIn(flights), numberIn(words!));
-    page.click(page.find('[data-press="fs.measure"]'));
-    page.click(options().find((o) => o.textContent!.startsWith('Start of descent'))!);
-    const drawn = page.text('[data-press="fs.measure"]');
-    assert.match(drawn, /Start of descent/);
+    const drawn = () => page.text('[data-press="fs.measure"][aria-checked="true"]');
+    page.click(page.all('[data-press="fs.measure"]').find((o) => o.textContent === 'Start of descent')!);
+    assert.equal(drawn(), 'Start of descent');
     main.scrollTop = 200;
     const row = page.find('[data-press="log.open"]');
     await press(page, row);
     assert.match(window.location.search, /&flight=/);
+    assert.equal(page.text('[data-press="fl.back"]'), 'These flights');
     await up('fl.back');
-    assert.deepEqual([title(page), page.text('[data-press="fs.measure"]'), main.scrollTop], [flights, drawn, 200], by);
+    assert.deepEqual([title(page), drawn(), main.scrollTop], [flights, 'Start of descent', 200], by);
     assert.ok(document.activeElement === page.find('[data-press="log.open"]'), by);
     await up('fs.back');
     assert.deepEqual([page.all('#you').length, said(), main.scrollTop, document.activeElement!.textContent], [1, day, 400, words], by);
@@ -203,11 +204,50 @@ test('each condition is chosen and taken away by itself, the others stay, and th
   assert.equal(page.all('#set').length, 0);
 });
 
-test('an address with a set that wayPoint does not know says so, and leads to all flights', async () => {
-  for (const set of ['type=XTWN;flaps=1', 'nothing', 'type=%25zz']) {
+test('an address with a set that wayPoint does not know says so, and leads to all flights', async (t) => {
+  // East of UTC the last moment of the year 9999 is in the year 10000.
+  const zone = process.env.TZ, last = '253402300799999';
+  process.env.TZ = 'Pacific/Auckland';
+  t.after(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
+  assert.equal(new Date(Number(last)).getFullYear(), 10000);
+  const huge = '9'.repeat(19), bad: Record<SetKey, string> = {
+    type: '%25zz', since: 'abc', before: '-1', last: 'abc', reg: '%25', from: 'abc', to: 'abc', route: 'XEXA', rwy: '99', year: '0', month: '2026-13', day: '2026-13-45', wd: '7', hour: '24', eve: '2', len: 'x', wind: '3', down: 'constructor', app: 'zzz', word: 'zzz', missed: 'zzz',
+  };
+  for (const set of ['type=XTWN;flaps=1', 'nothing', 'day=abc', `since=${last}`, `before=${last}`, ...Object.entries(bad).flatMap(([key, value]) => [`${key}=${value}`, `${key}=${huge}`])]) {
     const page = await openAt(`Flights&set=${encodeURIComponent(set)}`, loadInsights('full'), answersFor(loadInsights('full'), {}));
     assert.equal(title(page), "wayPoint can't show these flights", set);
     await press(page, page.find('[data-press="fs.all"]'));
     assert.deepEqual([window.location.search, page.all('#set').length], ['?p=logbook&tab=Flights', 0], set);
   }
+});
+
+test('under five flights there is no choice, but every condition is there to be taken away, and so are all of them', async () => {
+  const view = loadInsights('four'), { page } = { page: await openAt(`Flights&set=${encodeURIComponent('type=XTWN;last=20;down=late')}`, view, async (set) => setOf(set, [view.logbook[0].id])) };
+  const loose = () => page.all('[data-press="fs.off"]').map((b) => b.textContent);
+  assert.deepEqual([page.all('[data-press="fs.pick"]').length, loose()], [0, ['XTWN', 'The last 20', 'Started down more than 2 min late']]);
+  await press(page, page.button('Take away: started down more than 2 min late'));
+  assert.deepEqual([loose(), window.location.search], [['XTWN', 'The last 20'], `?p=logbook&tab=Flights&set=${encodeURIComponent('type=XTWN;last=20')}`]);
+  await press(page, page.find('[data-press="fs.all"]'));
+  assert.equal(window.location.search, '?p=logbook&tab=Flights');
+});
+
+test('the copy of a set holds its flights and no other of the book', async () => {
+  const view = loadInsights('full'), these = [view.logbook[1], view.logbook[4], view.logbook[30]];
+  const page = await openAt('Flights&set=year%3D2025', view, async (set) => setOf(set, these.map((r) => r.id)));
+  clipboard.text = null;
+  await press(page, page.button('Copy as CSV'));
+  assert.ok(clipboard.text === csvOf(view, these));
+  assert.equal(clipboard.text!.trim().split(/\r?\n/).length, 4);
+});
+
+test('a 0 is plain text; a number in a word and one of a thousand and more open their flights', async () => {
+  const view = loadInsights('full'), answer = view.answers.answers.find((a) => a.id === 'stable')!;
+  Object.assign(answer, { state: 'answered', alone: false, count: 1067, of: 1067, sets: { count: 'last=100', 'values.stable': 'app=stable', 'values.notAt500': 'app=un5', 'values.goneAround': 'app=ga' } });
+  Object.assign(answer.values, { stable: 0, notAt500: 1, goneAround: 2 });
+  const page = await openAt('Insights&q=stable', view, async (set) => setOf(set, view.logbook.slice(0, 2).map((r) => r.id)));
+  assert.equal(title(page).replaceAll('\u00a0', ' '), '0 of 1067 times. Once still not stable at 500 ft, and landed. Gone around twice.');
+  const inTitle = page.all('#logbook-part h2')[0].querySelectorAll('[data-press="fs.open"]');
+  assert.deepEqual([...inTitle].map((d) => d.textContent), ['1067', 'Once', 'twice']);
+  await press(page, inTitle[2]);
+  assert.deepEqual([title(page), window.location.search], ['2 flights', '?p=logbook&tab=Flights&set=app%3Dga']);
 });

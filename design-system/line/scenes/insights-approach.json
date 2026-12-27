@@ -522,7 +522,7 @@
          {
           "before": "",
           "text": "73",
-          "name": "73, show these flights",
+          "name": "73, show these flights: XTWN, to XEXA, for the split by airport",
           "n": 73,
           "set": "type=XTWN;to=XEXA"
          }
@@ -543,7 +543,7 @@
          {
           "before": "",
           "text": "28",
-          "name": "28, show these flights",
+          "name": "28, show these flights: XTWN, to XEXD, for the split by airport",
           "n": 28,
           "set": "type=XTWN;to=XEXD"
          }
@@ -564,7 +564,7 @@
          {
           "before": "",
           "text": "17",
-          "name": "17, show these flights",
+          "name": "17, show these flights: XTWN, to XEXB, for the split by airport",
           "n": 17,
           "set": "type=XTWN;to=XEXB"
          }
@@ -585,7 +585,7 @@
          {
           "before": "",
           "text": "14",
-          "name": "14, show these flights",
+          "name": "14, show these flights: XTWN, to XEXE, for the split by airport",
           "n": 14,
           "set": "type=XTWN;to=XEXE"
          }
@@ -606,7 +606,7 @@
          {
           "before": "",
           "text": "11",
-          "name": "11, show these flights",
+          "name": "11, show these flights: XTWN, to XEXC, for the split by airport",
           "n": 11,
           "set": "type=XTWN;to=XEXC"
          }

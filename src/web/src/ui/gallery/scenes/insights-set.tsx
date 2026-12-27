@@ -6,7 +6,7 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { Value } from '../../base/Value.tsx';
 import { FlightList, type FlightInColumns, type FlightListProps } from '../../data/FlightList.tsx';
 import { TrendLine, type TrendLineProps } from '../../data/TrendLine.tsx';
-import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
+import { LineOrBox, type SelectOption } from '../../form/SelectBox.tsx';
 import { apart } from '../apart.ts';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { nothing } from '../bookParts.tsx';
@@ -72,7 +72,7 @@ export default function Scene({ view = 'late' }: { view?: string }) {
       {none && all}
       {points && (
         <section className="wl-page-insights__section" aria-label={words.show}>
-          <div className="wl-page-insights-set__show"><SelectBox label={words.show} placeholder="" value={points.measure} options={points.options} words={{ ...choices.list, count: String }} press="fs.measure" onPick={nothing} /></div>
+          <LineOrBox label={words.show} placeholder="" value={points.measure} options={points.options} words={{ ...choices.list, count: String }} press="fs.measure" onPick={nothing} />
           <div data-v="fs.points">
             {chart ? <TrendLine {...chart.chart} label={() => chart.label} value={picked} press="fs.point" onPick={pick} onOpen={nothing} open={{ text: words.open, press: 'fs.landing' }} /> : <p className="wl-page-insights__empty">{points.empty}</p>}
             {chart?.note && <p className="wl-page-insights__sub">{chart.note}</p>}

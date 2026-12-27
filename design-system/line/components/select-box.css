@@ -24,6 +24,7 @@
   .wl-select-box[data-chosen] .wl-select-box__value { white-space: normal; }
   .wl-select-box[data-chosen="false"] .wl-select-box__value { font: var(--wl-type-lead); }
   .wl-select-box:disabled { background: none; color: var(--wl-color-muted); }
+  .wl-select-box__alone { max-width: calc(var(--wl-size-hit) * 7); }
   .wl-select-box--small { min-height: var(--wl-size-hit); }
   .wl-select-box__panel { display: flex; flex-direction: column; min-height: 0; }
   .wl-select-box__explain { padding: var(--wl-space-2) var(--wl-space-3); color: var(--wl-color-muted); font: var(--wl-type-label); }

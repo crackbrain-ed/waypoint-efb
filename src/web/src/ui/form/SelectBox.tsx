@@ -4,7 +4,9 @@ import { Button } from '../base/Button.tsx';
 import { Icon } from '../base/Icon.tsx';
 import { WorkingRing } from '../base/WorkingRing.tsx';
 import { usePhone } from '../lib/phone.ts';
+import { useWidth } from '../lib/width.ts';
 import { Popover } from '../overlay/Popover.tsx';
+import { ChoiceLine } from './Choice.tsx';
 import { RowName } from './rowName.ts';
 
 /** The sign of a service, before its name: one of the page's signs, or an app's own. */
@@ -253,5 +255,20 @@ export function SelectBox(props: SelectBoxProps) {
       </button>
       {up && <List {...props} box={box} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** The px a letter and the air around an option take in a line, a little more than they need. */
+const LETTER = 8.15, OPTION_AIR = 17;
+/** All options beside each other where one line has room for them, else a box with its list. */
+export function LineOrBox(props: SelectBoxProps & { onPick: (id: string) => void }) {
+  const { options, label, value, press, onPick } = props, [place, width] = useWidth<HTMLDivElement>();
+  const room = options.reduce((sum, { text }) => sum + text.length * LETTER + OPTION_AIR, 0);
+  return (
+    <div ref={place}>
+      {width !== null && width >= room
+        ? <><div className="wl-choice__label" aria-hidden="true">{label}</div><ChoiceLine options={options.map(({ id, text }) => ({ id, text }))} value={value?.id ?? null} label={label} press={press} onPick={onPick} /></>
+        : <div className="wl-select-box__alone"><SelectBox {...props} /></div>}
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Row } from '../../form/Row.tsx';
-import { SelectBox, type SelectBoxProps, type SelectOption } from '../../form/SelectBox.tsx';
+import { LineOrBox, SelectBox, type SelectBoxProps, type SelectOption } from '../../form/SelectBox.tsx';
 import { inWindow, Opens } from '../Opens.tsx';
 import { State } from '../State.tsx';
 
@@ -10,6 +10,7 @@ const AIRCRAFT: SelectOption[] = [
 const AIRLINES: SelectOption[] = [
   { id: 'a', text: 'Example Air', second: 'the airline\'s own site', icon: 'ticket', group: 'Your airlines' }, { id: 'b', text: 'Example Cargo', second: 'the airline\'s own site', icon: 'ticket', group: 'Your airlines', disabled: 'signed out' },
   { id: 'c', text: 'My own route', second: 'the planner', icon: 'route', group: 'Without an airline' }];
+const SEVEN = ['Start of descent', 'Speed at 1,000 ft', 'Touchdown', 'Past the threshold', 'Off the centreline', 'Air time without wind', 'Dispatch to off blocks'].map((text) => ({ id: text, text }));
 const LONG = 'EXAMPLE PROFILE WITH A VERY LONG NAME THAT DOES NOT FIT INTO ITS BOX';
 const common = { placeholder: 'Choose', words, press: 'example', onPick: () => {}, options: AIRCRAFT, label: 'Aircraft' };
 const search = { hint: 'Registration or type' }, chosen = { id: 'a', text: 'XX-AAA', second: 'XTWN' };
@@ -22,11 +23,12 @@ const OPEN: Record<string, Partial<SelectBoxProps>> = {
   refused: { label: 'Alternate', options: [], search: { hint: 'Four letters' }, empty: 'Type an airport.', free: { check: () => 'Four letters, like XEXC.', onTake: () => {} } },
   long: { label: 'Profile', value: { id: 'l', text: LONG }, options: [{ id: 'l', text: LONG, second: `${LONG}, ${LONG}`, note: 'a long note at the right' }, { id: 'd', text: 'Default' }] },
 };
-export const views = ['states', 'conditions', ...Object.keys(OPEN)];
+export const views = ['states', 'conditions', 'line', ...Object.keys(OPEN)];
 
 export default function Scene({ view = 'states' }: { view?: string }) {
   const open = OPEN[view];
   if (open) return <div style={{ padding: 32, maxWidth: 300 }}><Opens typed={view === 'refused' ? 'XE' : undefined}><SelectBox {...common} {...open} /></Opens></div>;
+  if (view === 'line') return <div style={{ padding: 32 }}><LineOrBox {...common} label="Show" options={SEVEN} value={SEVEN[5]} /></div>;
   if (view === 'conditions') return <div className="g-states"><State name="a condition: any, and one that is set"><div className="g-row"><SelectBox {...common} label="Approach" value={{ text: 'Any' }} chosen={false} /><SelectBox {...common} label="Start of descent" value={{ text: 'More than 2 min late' }} chosen /></div></State></div>;
   return (
     <div className="g-states">
@@ -45,6 +47,9 @@ export default function Scene({ view = 'states' }: { view?: string }) {
 export function check(view = 'states'): string[] {
   const wrong: string[] = [];
   for (const box of document.querySelectorAll('.wl-select-box')) if (box.getBoundingClientRect().right > innerWidth) wrong.push('a box leaves the window');
+  const line = document.querySelector('.wl-choice--line'), row = line?.getBoundingClientRect();
+  if (row && [...line!.children].some((o) => o.getBoundingClientRect().right > row.right || o.scrollWidth > o.clientWidth + 1)) wrong.push('an option leaves its line');
+  if (row && row.right > innerWidth) wrong.push('the line leaves the window');
   if (!OPEN[view]) return wrong;
   wrong.push(...inWindow(innerWidth <= 700 ? '.wl-bottom-sheet' : '.wl-popover'));
   const list = document.querySelector('.wl-select-box__list')!, on = list.querySelector('[aria-selected="true"]'), at = list.getBoundingClientRect();

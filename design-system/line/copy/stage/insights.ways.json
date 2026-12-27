@@ -1,5 +1,6 @@
 [
-  "{}, show {}",
+  "{}, show {}: {}",
+  "{}, for {}",
   "these flights",
   "Show {}{}"
 ]

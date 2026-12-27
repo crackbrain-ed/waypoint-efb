@@ -1,12 +1,12 @@
 // The flights of an answer in groups, each with its value. Of many splits one always finds something by chance, so values and counts stand side by side:
 // no group is named before another, no difference is told and none is marked.
 import { numberText, plural } from '../../insights.ts';
-import type { Asked, Insights, SplitGroup } from '../../state.ts';
+import type { Asked, Insights, SplitBy, SplitGroup } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { byText, ofSay } from './choice.ts';
 import { lateBy } from './measures.ts';
-import { conditionSay } from './set.ts';
-import { having, wayTo, type Way } from './ways.ts';
+import { conditionSay } from './conditions.ts';
+import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 export type SplitQuestion = 'landing' | 'runway' | 'stable' | 'descent';
 export const words = { title: 'Split', others: 'All other airports', none: 'no flight', few: 'too few to say', toGo: 'not worked out yet', noValue: 'not recorded', each: 'a flight', middle: 'the middle, from 8 flights on' };
@@ -30,13 +30,13 @@ export interface SplitRow {
 }
 const leastMost = (values: readonly number[], say: (value: number) => string) => { const [from, to] = [Math.min(...values), Math.max(...values)].map(say); return from === to ? `${from} each.` : `From ${from} to ${to}.`; };
 
-function rowOf(id: SplitQuestion, by: string, { id: value, count, middle, values, sets }: SplitGroup, view: Insights): SplitRow {
+function rowOf(id: SplitQuestion, by: SplitBy, { id: value, count, middle, values, sets }: SplitGroup, view: Insights): SplitRow {
   const { say } = VALUES[id], told = middle.value === null ? null : say(middle.value, middle.count);
   const name = value === null ? words.others : conditionSay(by, value, view), row = { id: value ?? '', name: name.charAt(0).toUpperCase() + name.slice(1) };
   if (!count) return { ...row, count: { text: words.none }, figure: '', quiet: true };
   const less = id !== 'stable' && middle.count > 0 && middle.count < count ? `, ${numberText(middle.count)} with a value` : '';
   return {
-    ...row, count: { text: `${plural(count, 'flight')}${less}`, ...having(wayTo(sets, 'count', count)) },
+    ...row, count: { text: `${plural(count, 'flight')}${less}`, ...having(countedFor(`the split by ${byText(by)}`, wayTo(sets, 'count', count))) },
     ...(told === null ? { figure: middle.toGo ? words.toGo : middle.count ? words.few : words.noValue, quiet: true as const } : { figure: told }),
     ...(id === 'stable' ? middle.value !== null && { share: { count: middle.value, of: middle.count } } : values.length > 0 && { values: { each: values, middle: middle.value, said: leastMost(values, (v) => say(v, 1)) } }),
   };

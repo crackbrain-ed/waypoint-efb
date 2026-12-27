@@ -805,14 +805,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -1974,14 +1974,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -3139,14 +3139,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -5713,14 +5713,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -6885,14 +6885,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -8079,14 +8079,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -9245,14 +9245,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -10411,14 +10411,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -12121,14 +12121,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -14218,14 +14218,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }
@@ -14885,14 +14885,14 @@
        {
         "before": "Missed on ",
         "text": "12",
-        "name": "12, show these flights",
+        "name": "12, show these flights: XTWN, the last 20, goal missed: start down on the plan's point",
         "n": 12,
         "set": "type=XTWN;last=20;missed=descent"
        },
        {
         "before": "Missed on 12 of ",
         "text": "20",
-        "name": "20, show these flights",
+        "name": "20, show these flights: XTWN, the last 20, for start down on the plan's point",
         "n": 20,
         "set": "type=XTWN;last=20"
        }

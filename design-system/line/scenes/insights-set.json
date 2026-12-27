@@ -4291,6 +4291,7 @@
    "title": "No flight like this",
    "lead": "XTWN, 10 kt across and more, started down more than 2 min late, a hard landing.",
    "loose": [],
+   "none": true,
    "pickers": [
     {
      "key": "type",
@@ -4466,8 +4467,7 @@
    "middles": null,
    "left": [],
    "points": null,
-   "flights": null,
-   "none": true
+   "flights": null
   },
   "unknown": {
    "title": "wayPoint can't show these flights",

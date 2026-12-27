@@ -21,11 +21,11 @@ function drawnOf({ insights: view, set: of, view: told }: SetCase) {
   const conditions = set.conditionsOf(of);
   if (told === 'unknown' || !conditions) return { title: set.words.cant, lead: set.words.cantWhy, cant: true, pickers: null, loose: [], middles: null, left: [], points: null, flights: null };
   const there = typeof told === 'string' || 'refused' in told ? null : told, { title, lead, loose } = set.headOf(there && there.count, conditions, view);
-  const base = { title, lead, loose, pickers: drawnPickers(conditions, view), middles: null, left: [], points: null, flights: null };
+  const base = { title, lead, loose, none: there?.count === 0 || !set.hasPickers(view) || undefined, pickers: drawnPickers(conditions, view), middles: null, left: [], points: null, flights: null };
   if (!there) return told === 'reading' ? { ...base, reading: readingWords('logbook') } : { ...base, unread: (told as { refused: string }).refused };
   const rows = view.logbook.filter((r) => there.ids.includes(r.id)), options = set.measureOptions(view), drawn = set.pointsOf(rows, set.FIRST_MEASURE, view);
   return {
-    ...base, none: there.count === 0 || undefined, middles: set.middlesOf(there, rows, conditions, view), left: set.leftSay(there),
+    ...base, middles: set.middlesOf(there, rows, conditions, view), left: set.leftSay(there),
     points: rows.length > 1 ? { measure: options.find((o) => o.id === set.FIRST_MEASURE), options, ...(typeof drawn === 'string' ? { empty: drawn } : { drawn }) } : null,
     flights: rows.length ? { title: rows.length > 1 ? set.words.title : set.words.one, rows: log.flightRows(view, nameOf, log.FIRST, rows), more: rows.length > log.FIRST ? log.list.more : null } : null,
   };

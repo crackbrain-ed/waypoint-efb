@@ -13,7 +13,8 @@ import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 import { showOf, wayTo, type Shown, type Way } from './ways.ts';
-import { marksOf, MONTHS, storyOf } from './year.ts';
+import { MONTH_NAMES as MONTHS } from './conditions.ts';
+import { marksOf, storyOf } from './year.ts';
 
 export type Measure = ReturnType<typeof measuredBy>;
 interface How { title: string; measure: Measure }

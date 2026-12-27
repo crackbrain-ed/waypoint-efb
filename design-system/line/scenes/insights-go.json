@@ -7,7 +7,7 @@
    {
     "before": "",
     "text": "5",
-    "name": "5, show these flights",
+    "name": "5, show these flights: to XEXC",
     "n": 5,
     "set": "to=XEXC"
    }
@@ -105,7 +105,7 @@
    {
     "before": "",
     "text": "5",
-    "name": "5, show these flights",
+    "name": "5, show these flights: to XEXC",
     "n": 5,
     "set": "to=XEXC"
    }
