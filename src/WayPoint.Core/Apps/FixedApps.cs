@@ -20,13 +20,24 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     {
         foreach (var name in known.Apps.Where(a => a.Example).Select(a => a.Name))
         {
-            var path = $@"C:\ExampleApps\{name}\{name.Replace(" ", "")}.exe";
+            var path = PathOf(name);
             _files[path] = name;
             Listed.Add(new(name, path, ""));
         }
         var extra = @"C:\ExampleApps\Example Tool\ExampleTool.exe";
         _files[extra] = "Example Tool";
         Listed.Add(new("Example Tool", extra, ""));
+    }
+
+    private static string PathOf(string name) => $@"C:\ExampleApps\{name}\{name.Replace(" ", "")}.exe";
+
+    /// <summary>Gives the invented programs a version.</summary>
+    /// <param name="tool">Where the program of a plugin is.</param>
+    /// <param name="version">By the app's id; null for one that says nothing.</param>
+    public void Say(KnownApps known, Func<string, string?> tool, Func<string, string?> version)
+    {
+        foreach (var app in known.Apps)
+            if (version(app.Id) is { } text && (app.Tool is { } its ? tool(its) : PathOf(app.Name)) is { } path) Versions[path] = text;
     }
 
     public List<AppShortcut> Listed { get; } = [];
@@ -144,7 +155,7 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     /// <summary>The program stands for whatever file the version is in.</summary>
     public AppVersionFile? Find(AppVersionWay? way, string program)
     {
-        lock (_lock) return _files.TryGetValue(program, out var content) ? new(program, content.Length, default) : null;
+        lock (_lock) return _files.TryGetValue(program, out var content) ? new(program, content.Length, default) : Versions.ContainsKey(program) ? new(program, 0, default) : null;
     }
 
     public string? Read(AppVersionWay? way, AppVersionFile file) => Versions.GetValueOrDefault(file.Path);
