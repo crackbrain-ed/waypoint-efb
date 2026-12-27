@@ -77,11 +77,13 @@ const styles = ({ flat, hides, whole }) => ['* { caret-color: transparent !impor
 
 /** In the page: does one thing of `presses`; false while what it needs is not there. */
 function act(what) {
-  const { press, wait, text, row, type, bytes } = typeof what === 'string' ? { press: what } : what;
+  const { press, wait, see, text, row, type, bytes } = typeof what === 'string' ? { press: what } : what;
   const within = row === undefined ? document : document.getElementById(row)?.closest('.wl-row');
-  const one = [...within?.querySelectorAll(press ?? wait) ?? []].find((e) => (text === undefined || e.textContent.trim() === text) && (row === undefined || (e.closest('.wl-row') === within && e.tagName !== 'INPUT')));
-  if (!one || (!wait && one.disabled)) return false;
+  const one = [...within?.querySelectorAll(press ?? wait ?? see) ?? []].find((e) => (text === undefined || e.textContent.trim() === text) && (row === undefined || (e.closest('.wl-row') === within && e.tagName !== 'INPUT')));
+  if (!one || (!wait && !see && one.disabled)) return false;
   if (wait) return true;
+  // A list that opens as the page still scrolls to its button is closed by that: `see` ends once the page stands.
+  if (see) { one.scrollIntoView({ block: 'nearest' }); requestAnimationFrame(() => requestAnimationFrame(() => { one.heldSeen = true; })); return !!one.heldSeen; }
   if (type !== undefined) {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(one), 'value').set.call(one, type);
     one.dispatchEvent(new Event('input', { bubbles: true }));

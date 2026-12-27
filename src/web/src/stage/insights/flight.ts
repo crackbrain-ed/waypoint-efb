@@ -1,7 +1,7 @@
 // The page of one flight: its top as on Insights, what was told and what came, the landing in parts and on the runway, its pauses, and the
 // real flight. The core judges it by the flights before it (Insights/FlightPage.cs); what can't be told says why.
 import type { Sub } from '../../book.ts';
-import { REASON_WORDS, scorePanel } from '../../score.ts';
+import { pointsText, REASON_WORDS, whyOf as partWhy } from '../../score.ts';
 import type { Debrief, FlightPage, Gap, Insights, Part, PartId, Reason, Score, ToldSide } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
 import { formatNumber, formatTime, shortDate } from '../../wire/format.ts';
@@ -11,19 +11,21 @@ import { measuredBy } from './measured.ts';
 import { USUAL_RULE } from './measures.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
-const unknown = 'not known', LATER = 'Not worked out yet.', NONE_KEPT = 'not kept';
+export const unknown = 'not known', LATER = 'Not worked out yet.';
+const NONE_KEPT = 'not kept';
 export const words = {
   title: 'Flight', unread: "This flight can't be read now.", again: 'Try again', open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
   told: 'Told and met', runway: 'On the runway', gaps: 'Pauses and lost contact', real: 'The real flight', table: ['Value', 'You', 'Real flight'] as [string, string, string],
   parts: 'The parts of the landing score', partsHead: ['Part', 'Points', 'Why'] as [string, string, string],
 };
 /** With its year always: a year later it reads as it does today. */
-const dayOf = (date: string) => `${shortDate(`${date}T00:00:00Z`)} ${date.slice(0, 4)}`;
+export const dayOf = (date: string) => `${shortDate(`${date}T00:00:00Z`)} ${date.slice(0, 4)}`;
 /** Why something is missing. Without a reason it is still to come. */
-const whyOf = (reason: Reason | null) => (reason ? REASON_WORDS[reason] : LATER);
+export const whyOf = (reason: Reason | null) => (reason ? REASON_WORDS[reason] : LATER);
 
-/** Where the way back leads, by its name. */
-export const backTo = ({ tab, key, set }: Sub): string => (set ? 'These flights' : null) ?? key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
+const dayOfFlight = (book: Insights['logbook'], id: string) => { const row = book.find((r) => r.id === id); return row && dayOf(row.date); };
+/** Where the way back leads, by its name; to a flight that this one was opened from, by its day. */
+export const backTo = ({ tab, key, set, flight }: Sub, book: Insights['logbook'] = []): string => (flight && dayOfFlight(book, flight)) ?? (set ? 'These flights' : null) ?? key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
 
 /** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. Only a scenery
  * that several landings show to lie beside wayPoint's data takes the centreline from the old ones too, here as in the debrief and the logbook. */
@@ -82,10 +84,10 @@ export interface ScoreTold {
 const NO_TOTAL = 'A score starts with your fourth flight on a type.';
 const noneText = ({ state, of, parts }: Score) => (state === 'partsOnly' ? NO_TOTAL : parts.some((p) => p.points === null && p.reason === null) ? LATER : `None of the ${of} parts could be measured.`);
 export function scoreOf({ landing, score }: FlightPage, d: Debrief | null): ScoreTold {
-  const whys = d ? scorePanel(d, landing).parts.map((p) => p.why) : [], lost = (p: Part) => p.max - (p.points ?? p.max);
-  const parts = landing.parts.map((p, i) => {
-    const why = p.points === null ? whyOf(p.reason) : whys[i];
-    return { id: p.id, name: PARTS[p.id] ?? p.id, got: p.points, max: p.max, points: p.points === null ? null : formatNumber(p.points), of: `of ${p.max}`, ...(why && { why }) };
+  const lost = (p: Part) => p.max - (p.points ?? p.max);
+  const parts = landing.parts.map((p) => {
+    const why = p.points === null ? whyOf(p.reason) : d ? partWhy(d, p, true) : '';
+    return { id: p.id, name: PARTS[p.id] ?? p.id, got: p.points, max: p.max, points: p.points === null ? null : pointsText({ points: p.points, max: p.max }), of: `of ${p.max}`, ...(why && { why }) };
   });
   const told = landing.parts.filter((p) => p.points !== null), scored = score.state === 'scored';
   return {

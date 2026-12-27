@@ -5,7 +5,7 @@ import type { AircraftView } from './aircraftViews.ts';
 import { directory, type AirportsCase } from './airportsViews.ts';
 import { openAnswer } from './answerPages.ts';
 import type { ApproachCase, DescentCase } from './approachViews.ts';
-import { act, source, window } from './dom.ts';
+import { act, document, source, window, type Page } from './dom.ts';
 import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
@@ -66,12 +66,21 @@ export async function openDescent({ insights, page: given }: DescentCase, option
   return line;
 }
 
+/** Another flight put beside the open one, from the list. */
+export async function chooseBeside(page: Page, id: string) {
+  page.click(page.find('.wl-select-box[data-press="fl.beside.pick"]'));
+  await settle();
+  page.click(document.querySelector<HTMLElement>(`[role="option"][id$="-${id}"]`)!);
+  for (let i = 0; i < 4; i++) await settle();
+}
+
 /** The page of a flight, by its address: the Logbook opens on it. */
 export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {
   window.history.replaceState(null, '', `/?p=logbook&tab=Flights&flight=${one.id}`);
   const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
   await settle();
+  if (one.atBeside && one.other && typeof one.page === 'object' && 'beside' in one.page && [...one.page.beside.sameRoute, ...one.page.beside.sameLanding][0].id !== one.other.id) await chooseBeside(page, one.other.id);
   return line;
 }
 
