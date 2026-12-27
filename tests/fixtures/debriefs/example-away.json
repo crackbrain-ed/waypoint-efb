@@ -1508,6 +1508,12 @@
       "confidence": "measured",
       "reason": null
     },
+    "landing.speed": {
+      "value": 130,
+      "unit": "kt",
+      "confidence": "measured",
+      "reason": null
+    },
     "landing.runway": {
       "value": null,
       "unit": "code",
@@ -1716,6 +1722,12 @@
       "value": 20.5,
       "unit": "min",
       "confidence": "planned",
+      "reason": null
+    },
+    "descent.level": {
+      "value": 0,
+      "unit": "min",
+      "confidence": "computed",
       "reason": null
     },
     "flight.level": {
