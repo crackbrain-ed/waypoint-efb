@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import type { SetupView } from '../../state.ts';
+import type { SetupView, Snapshot } from '../../state.ts';
 import { close, document, shownSection, type Page } from '../../testing/dom.ts';
 import { twoWeathers } from '../../testing/covered/flows.ts';
 import { type } from '../../testing/flows.ts';
 import { dialog, openFlowsPage, row, step, tick } from '../../testing/flowsLine.ts';
-import { change, flowsSetup, flowsViews, plugOff, type FlowsView } from '../../testing/flowsViews.ts';
+import { change, flowsSetup, flowsViews, plugOff, versions, type FlowsView } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
 after(close);
@@ -511,5 +511,176 @@ test('a setup that could not be read is told, and is read again; without the cor
   await press('.wl-page-flows__problem [data-press="set.read"]');
   await tick();
   assert.equal(page.all('.wl-step-list__step').length, 6);
+  told.end();
+});
+
+// ---- Newer versions of the apps (P2)
+
+test('risk P2-R1, P2-R3: the opened row has the maker\'s page as a link the browser follows, and the word on the row has no sign', async () => {
+  const told = await openFlowsPage(flowsViews.version()), { page, sent } = told, chat = row(page, 'Example Client');
+  const link = chat.querySelector<HTMLAnchorElement>('[data-press="flows.app.page"]')!;
+  assert.deepEqual([link.tagName, link.textContent, link.getAttribute('href'), link.target, link.rel], ['A', "Open Example Client's page", 'https://example.com/client', '_blank', 'noreferrer']);
+  assert.equal(chat.querySelectorAll('a').length, 1);
+  const word = chat.querySelector('.wl-app-rows__name .wl-app-rows__state')!;
+  assert.deepEqual([word.textContent, word.hasAttribute('data-tone'), word.querySelectorAll('svg').length], ['3.12.2 is out', false, 0]);
+  assert.deepEqual(sent, []);
+  told.end();
+});
+
+test('a name and a version are text', async () => {
+  const view = flowsViews.versionOn(), bad = '<img src=x onerror=alert(1)>';
+  versions(view.view, { charts: { name: bad, newest: '<b>2</b>', version: '<i>1</i>' } });
+  const told = await openFlowsPage(view), { page } = told;
+  assert.match(step(page, 'start').textContent!, /<b>2<\/b> is out\. wayPoint does not install it\./);
+  assert.equal(step(page, 'start').querySelectorAll('img, b, i').length, 0);
+  told.end();
+});
+
+test('risk P2-R2: a phone has the word on the row, and no link and no "Not this version", opened or not', async () => {
+  // Also where the core's answer held a page, or said the apps can be changed.
+  for (const canChange of [false, true]) {
+    const view = { ...flowsViews.version(), device: true, app: undefined };
+    view.view.apps!.canChange = canChange;
+    const told = await openFlowsPage(view), { page, press } = told;
+    for (const id of ['', ...page.all('[data-opens]').map((a) => a.dataset.opens!)]) {
+      if (id) await press(`[data-opens="${id}"]`);
+      assert.equal(page.all('[data-press="flows.app.skip"], [data-press="flows.app.page"]').length, 0, id);
+    }
+    assert.equal(row(page, 'Example Client').querySelector('.wl-app-rows__name .wl-app-rows__state')!.textContent, '3.12.2 is out');
+    told.end();
+  }
+});
+
+test('"Not this version" names the app alone; the word goes with the answer, and both versions and the page stay', async () => {
+  const told = await openFlowsPage(flowsViews.version()), { page, sent, holds } = told, words = () => page.all('.wl-app-rows__name .wl-app-rows__state').map((e) => e.textContent);
+  assert.deepEqual(words(), ['4.1.4 is out', '3.12.2 is out', '1.20.1 is out']);
+  page.click(page.find('[aria-label="Not this version: Example Client 3.12.2"]'));
+  await tick();
+  assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/apps/updates/skip', { id: 'chat' }]);
+  assert.equal(words().length, 3, 'not before the core has it');
+  const view = structuredClone(holds.view);
+  versions(view, { chat: { verdict: 'leftOut' } });
+  holds.view = view;
+  await sent.at(-1)!.answer(view);
+  await tick();
+  assert.deepEqual(words(), ['4.1.4 is out', '1.20.1 is out']);
+  const chat = row(page, 'Example Client');
+  assert.match(chat.textContent!, /Version3\.12\.13\.12\.2 is out\. wayPoint does not install it\./);
+  assert.deepEqual([chat.querySelectorAll('[data-press="flows.app.skip"]').length, chat.querySelectorAll('[data-press="flows.app.page"]').length], [0, 1]);
+  assert.ok(document.activeElement === chat.querySelector('[data-opens="chat"]'), 'the focus is at its row');
+  told.end();
+});
+
+test('a refused "Not this version" is told at its row, and the word stays', async () => {
+  const told = await openFlowsPage(flowsViews.version()), { page, sent } = told;
+  page.click(page.find('[data-press="flows.app.skip"]'));
+  await tick();
+  await sent.at(-1)!.answer(refuse('The core says no.'), 409);
+  await tick();
+  assert.match(row(page, 'Example Client').querySelector('.wl-app-rows__more')!.textContent!, /The core says no\./);
+  assert.equal(page.all('[data-press="flows.app.skip"]').length, 1);
+  told.end();
+});
+
+test('risk P2-R4: the rows are read again when what is out has changed and when a flight begins, and not with every snapshot', async () => {
+  const view = flowsViews.line();
+  view.snapshot.flight = null;
+  const told = await openFlowsPage({ ...view, step: 'start' }), { page, holds } = told, reads = () => holds.reads.filter((r) => r === 'setup').length, before = reads();
+  const words = () => page.all('.wl-app-rows__name .wl-app-rows__state').map((e) => e.textContent);
+  const give = async (more: object) => { page.update({ ...view.snapshot, ...more } as Snapshot); await tick(); await tick(); };
+  await give({ now: '2026-12-21T10:00:01Z' });
+  assert.deepEqual([reads(), words()], [before, []]);
+  holds.view = flowsViews.version().view;
+  const appUpdates = { flows: { vamsysVatsim: ['chat'] }, apps: [{ id: 'chat', name: 'Example Client', installed: '3.12.1', newest: '3.12.2', told: false }] };
+  await give({ appUpdates });
+  assert.deepEqual([reads(), words()], [before + 1, ['4.1.4 is out', '3.12.2 is out', '1.20.1 is out']]);
+  await give({ appUpdates: structuredClone(appUpdates) });
+  assert.equal(reads(), before + 1);
+  page.update({ ...load('cruise'), setup: view.snapshot.setup });
+  assert.deepEqual(words(), [], 'at once, before the setup is read');
+  await tick();
+  assert.equal(reads(), before + 2);
+  told.end();
+});
+
+// ---- The project on GitHub of an app added by hand (H2)
+
+const projectOf = (page: Awaited<ReturnType<typeof openFlowsPage>>['page']) => page.find('#app-x-1-project').closest('li')!;
+const typedIn = (page: Awaited<ReturnType<typeof openFlowsPage>>['page']) => page.find<HTMLInputElement>('input[data-press="flows.app.project"]');
+const saveProject = '[data-press="flows.app.project"]:not(input)';
+
+test('risk H2-R1: the field is drawn with its note, for a screen reader too', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page } = told, note = projectOf(page).querySelector('.wl-row__note')!;
+  assert.equal(typedIn(page).value, 'example/moving-map');
+  assert.match(note.textContent!, /GitHub sees that this PC follows it/);
+  assert.ok(typedIn(page).getAttribute('aria-describedby')!.split(' ').includes(note.id));
+  const link = row(page, 'Example Moving Map').querySelector<HTMLAnchorElement>('[data-press="flows.app.page"]')!;
+  assert.deepEqual([link.textContent, link.getAttribute('href')], ['Open its project on GitHub', 'https://github.com/example/moving-map/releases/latest']);
+  told.end();
+});
+
+test('risk H2-R2: a phone has no field for the project, opened or not', async () => {
+  for (const canChange of [false, true]) {
+    const view = { ...flowsViews.project(), device: true, app: undefined };
+    view.view.apps!.canChange = canChange;
+    const told = await openFlowsPage(view), { page, press } = told;
+    for (const id of ['', ...page.all('[data-opens]').map((a) => a.dataset.opens!)]) {
+      if (id) await press(`[data-opens="${id}"]`);
+      assert.equal(page.all('[data-press="flows.app.project"]').length, 0, id);
+      assert.doesNotMatch(step(page, 'start').textContent!, /GitHub|example\/moving-map/);
+    }
+    told.end();
+  }
+});
+
+test('a project is saved once, says that it is being saved, and the row tells at once what can\'t be compared', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page, sent, press } = told;
+  type(typedIn(page), ' https://github.com/example/other-map ');
+  await press(saveProject);
+  assert.deepEqual(said(told), ['apps/project', { id: 'x-1', project: 'https://github.com/example/other-map' }]);
+  assert.match(projectOf(page).textContent!, /Saving$/);
+  page.click(page.find(saveProject));
+  typedIn(page).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await tick();
+  assert.equal(sent.length, 1, 'a second press does nothing');
+  await saved(told, (v) => versions(v, { 'x-1': { project: 'example/other-map', verdict: 'cantTell', newest: undefined, page: undefined, unmatched: true } }));
+  assert.equal(typedIn(page).value, 'example/other-map');
+  assert.match(projectOf(page).textContent!, /Saved$/);
+  assert.match(row(page, 'Example Moving Map').textContent!, /Version2\.3\.0wayPoint can't compare this project's versions with the program's\./);
+  // Empty and saved: it is forgotten.
+  type(typedIn(page), '');
+  await press(saveProject);
+  assert.deepEqual(said(told), ['apps/project', { id: 'x-1', project: '' }]);
+  await saved(told, (v) => versions(v, { 'x-1': { project: '', unmatched: undefined } }));
+  assert.deepEqual([typedIn(page).value, typedIn(page).placeholder], ['', 'owner/project']);
+  told.end();
+});
+
+test('a refused project is told at its field, and what was typed stays', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page, sent, press } = told;
+  for (const [code, says, status] of [['bad-project', 'That is not a project on GitHub. Type it as owner/project.', 400], ['too-many-projects', 'wayPoint asks about 10 projects at most. Clear one first.', 409]] as const) {
+    type(typedIn(page), `typed ${code}`);
+    await press(saveProject);
+    await sent.at(-1)!.answer({ error: { code, message: says } }, status);
+    await tick();
+    await tick();
+    assert.equal(projectOf(page).querySelector('.wl-text-field__error')!.textContent, says);
+    assert.deepEqual([typedIn(page).value, typedIn(page).getAttribute('aria-invalid')], [`typed ${code}`, 'true']);
+  }
+  told.end();
+});
+
+test('what is typed for the project stays while the rows are read again', async () => {
+  const view = flowsViews.project(), told = await openFlowsPage(view), { page, holds } = told, reads = () => holds.reads.filter((r) => r === 'setup').length, before = reads();
+  type(typedIn(page), 'example/half-ty');
+  const next = structuredClone(holds.view);
+  versions(next, { 'x-1': { newest: '2.5.0' } });
+  holds.view = next;
+  page.update({ ...view.snapshot, appUpdates: { flows: { vamsysVatsim: ['x-1'] }, apps: [{ id: 'x-1', name: 'Example Moving Map', installed: '2.3.0', newest: '2.5.0', told: false }] } } as unknown as Snapshot);
+  await tick();
+  await tick();
+  assert.equal(reads(), before + 1);
+  assert.match(row(page, 'Example Moving Map').textContent!, /2\.5\.0 is out/);
+  assert.equal(typedIn(page).value, 'example/half-ty');
   told.end();
 });

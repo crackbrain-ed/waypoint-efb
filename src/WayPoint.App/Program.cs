@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.AspNetCore.Builder;
 using WayPoint.App;
 using WayPoint.Core.Airports;
+using WayPoint.Core.Apps;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
@@ -201,6 +202,11 @@ internal static class Program
                 () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSites.Latest));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
+            var appVersions = AppUpdatesService.ListOf(services.AppVersions, setup, hub, options.DataFolder, TimeProvider.System, log.Write);
+            // Whatever its switch in Settings says: a row shows the installed version with it off too.
+            var installedVersions = new InstalledVersions(services.Apps.Versions, apps, () => Services.AppVersionWays, () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
+            var appProjects = AppUpdatesService.ProjectsOf(services.AppProjects, setup, hub, installedVersions, options.DataFolder, TimeProvider.System, log.Write);
+            var appUpdates = new AppUpdatesService(apps, setup, hub, appVersions, installedVersions, () => Services.AppVersionWays, options.DataFolder, TimeProvider.System, log.Write, appProjects);
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? new WindowsResetCopyPlace(post) : new BesideResetCopyPlace(options.DataFolder);
             var resetting = new ResetService(reset, copyPlace, () => hub.Latest.Flight is not null,
@@ -223,6 +229,9 @@ internal static class Program
             worker.Start();
             realWorld.Start();
             updater.Start();
+            appVersions.Start();
+            installedVersions.Start();
+            appProjects.Start();
             tablet.Start();
             var awake = new KeepAwakeService(hub, () => setup.Settings.KeepAwake, services.KeepAwake, log.Write);
             awake.Start();
@@ -279,6 +288,10 @@ internal static class Program
             awake.DisposeAsync().AsTask().GetAwaiter().GetResult();
             // Before the worker, whose channel a stopping read still posts to.
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            appVersions.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            appProjects.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            installedVersions.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            appUpdates.DisposeAsync().AsTask().GetAwaiter().GetResult();
             tablet.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
             RealWorldService.EndAsync(backups, realWorld).GetAwaiter().GetResult();

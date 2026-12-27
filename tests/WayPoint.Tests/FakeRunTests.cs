@@ -418,11 +418,13 @@ public sealed class WiringTests : IDisposable
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
+        // Neither wayPoint's own version nor a project is asked for, and the list of the apps' versions is the example's own.
+        Assert.True(s.Latest is null && s.AppProjects is null && s.AppVersions is WayPoint.Core.Apps.ExampleVersions);
         // One watch for all, so a started program is seen.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Same(s.Watch, s.StartingWatch);
         // The pilot's apps are invented too.
-        Assert.All(new object[] { s.Apps.Sources, s.Apps.Files, s.Apps.Watch, s.Apps.Starter, s.Apps.Closer, s.Apps.Picker },
+        Assert.All(new object[] { s.Apps.Sources, s.Apps.Files, s.Apps.Watch, s.Apps.Starter, s.Apps.Closer, s.Apps.Picker, s.Apps.Versions },
             x => Assert.IsType<WayPoint.Core.Apps.FixedApps>(x));
         Assert.Same(s.Watch, s.Apps.Programs);
         // The package for the sim's tablet is held in memory, and no window asks for a folder.
@@ -444,6 +446,9 @@ public sealed class WiringTests : IDisposable
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);
+        Assert.IsType<WayPoint.Core.Updates.AppVersionsFile>(s.AppVersions);
+        Assert.IsType<WayPoint.Core.Apps.ProjectReleases>(s.AppProjects);
+        Assert.IsType<WindowsAppVersions>(s.Apps.Versions);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Null(s.FakePage);
@@ -616,7 +621,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
+        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppVersions|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
 
     /// <summary>Behind the files of <see cref="PluginPc.Local"/>, which is the real PC's.</summary>
     [Fact]
@@ -723,6 +728,10 @@ public sealed class WiringTests : IDisposable
         Assert.DoesNotContain(Sources(), s => System.Text.RegularExpressions.Regex.IsMatch(s.Text, @"Settings\.(SimTablet|CommunityFolder)\b"));
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(f => f.Name == "WindowsAppSources.cs").Text);
+        // The installed versions, risk K3-R1: files are opened for reading, others may write them meanwhile, and nothing is started.
+        foreach (var file in new[] { "WindowsAppVersions.cs", "InstalledVersions.cs", "IAppVersions.cs" })
+            Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy|Open|Replace|Set)|StreamWriter|FileMode\.(?!Open\b)|FileAccess\.(?!Read\b)|FileShare\.(?!ReadWrite \| FileShare\.Delete|Delete)|Directory\.(Create|Delete|Move)|Process|DllImport|LibraryImport",
+                Sources().Single(f => f.Name == file).Text);
         // vPilot's API is named in the one file of the plugin that uses it, and only the plugin's project references it.
         Only(@"RossCarlson", "Plugin.cs");
         Only(@"vPilot\.(Plugin|Core|dll|exe)|LocalApplicationData[^;\n]*vPilot");

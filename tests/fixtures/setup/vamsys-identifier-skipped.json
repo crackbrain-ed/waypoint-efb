@@ -104,6 +104,9 @@
     "closeToTray": true,
     "startWithWindows": false
   },
+  "appVersions": {
+    "on": true
+  },
   "callMe": null,
   "wallpaper": {
     "picture": null,

@@ -16,6 +16,7 @@ import type { Step, StepsWords } from '../../line/StepsUnder.tsx';
 import type { LinePicture } from '../../line/geometry.ts';
 import { Line } from '../../line/Line.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
+import { Banner, type BannerProps } from '../../shell/Banner.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail, type Place } from '../../shell/NavRail.tsx';
 import { NetState, type NetStateProps } from '../../shell/NetState.tsx';
@@ -34,13 +35,15 @@ import scenes from '../../../../../../design-system/line/scenes/before.json';
 /**
  * The page before a flight, from data that was worked out once: `first` with nothing chosen, `ready`, `craft`, `flights` and `ways` with a list
  * open, `noFlight` for an airport the airline has no flight to, `own`, `plan`, `free`, `off` with a plugin off, `device` on a phone. The cases
- * before Dispatch have a view each, from `signedOut` to `same`, and `recent` has the last flights under the first screen.
+ * before Dispatch have a view each, from `signedOut` to `same`; `apps` and those after it have the line about newer versions of the apps, and `recent` has the last flights under the first screen.
  * pages/fly/beforeScene.test.ts holds the data to the page.
  */
 interface Box { id: string; label: string; press: string; wire: string; notes?: string; icon?: string; value?: { id: string; text: string; second?: string; unit?: string }; placeholder: string; options: SelectOption[]; explain?: string; search?: string; first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] }; free?: string; need?: true; disabled?: true; empty?: string; again?: { text?: string; link?: string; press: string; name: string } }
 interface Under { key: string; text: string; wire?: string; work?: true; tone?: string; atc?: true; links: Link[] }
 interface Link { press: string; text: string; icon?: string; disabled?: true; args?: object; href?: string; name?: string }
 interface Drawn {
+  /** The line over the head, where one stands there. */
+  banner?: Omit<BannerProps, 'actions'> & { actions: { text: string; press: string }[] };
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
     first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string; tag?: string } | null; title: string | null; case: { id: string; wire?: string; press: Link | null } | null; act: string | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
@@ -50,7 +53,7 @@ interface Drawn {
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[]; link: string; events: Record<'from' | 'to', EventLineProps['event'] | null>;
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'accountPlan', 'unknownWay', 'same', 'jumpSeveral', 'jumpPage', 'jumpNoWindow', 'jumpLimit', 'noFlights', 'jumpNoFlights', 'jumpLongName', 'bookedLimit', 'bookedSignedOut', 'signedOutFlights', 'asksFlights', 'limitFlights', 'signedOutCraft', 'limitCraft', 'reading', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'offAirline', 'off', 'device'];
+export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'accountPlan', 'unknownWay', 'same', 'jumpSeveral', 'jumpPage', 'jumpNoWindow', 'jumpLimit', 'noFlights', 'jumpNoFlights', 'jumpLongName', 'bookedLimit', 'bookedSignedOut', 'signedOutFlights', 'asksFlights', 'limitFlights', 'signedOutCraft', 'limitCraft', 'reading', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'eventsJump', 'offAirline', 'off', 'device', 'apps', 'appsOne', 'appsPhone', 'appsThree'];
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -60,7 +63,7 @@ function Drawing({ box: { search, free, again, notes, wire, id, first, ...box } 
 }
 
 export default function Scene({ view = 'first' }: { view?: string }) {
-  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps, link, events } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
+  const { places, place, open, header: { from, to, free, ...header }, net, form, line, label, list, between, airports, sky: skies, recent, activity, steps, link, events, banner } = all[view], { sentence, dispatch, way, nets, set, ideas } = form;
   const sky = skies && skies[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(airports, true), its = form.case, small = steps && steps[phone ? 'phone' : 'wide'];
   // The rows are under the first screen: their picture is of the page scrolled to its end.
   useEffect(() => {
@@ -80,16 +83,20 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
   const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
   const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
+  const linked = (l: Link) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>);
   const under = ({ key, text, wire, work, tone, links }: Under) => (
     <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
       {work && <WorkingRing icon="search" work />}{tone && <Icon name="needs-you" size={18} />}{text && <span role={work ? 'status' : undefined} data-v={wire}>{text}</span>}
-      {links.length > 0 && <span className="wl-page-before__links">{links.map((l) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>))}</span>}
+      {links.length > 0 && <span className="wl-page-before__links">{links.map(linked)}</span>}
     </div>
   );
   const beside = (!!nets && form.boxes.length === 4) || undefined, atc = form.lines.filter((l) => l.atc).map(under);
+  // On a phone the links alone that come first stand in the row of the link to the events.
+  const notes = form.lines.filter((l) => !l.atc), until = notes.findIndex((l) => l.text), joined = phone && !form.nothingSet ? notes.slice(0, until < 0 ? notes.length : until) : [];
   const drawn = (
     <div className="wl-root">
       <AppShell title="Fly" place={place} nav={<NavRail places={places} value="fly" onPick={none} press="nav.place" label="Places" mark="wayPoint" more={moreInBar} />} sky={sky ? <SkyGround colors={[sky.left, sky.middle, sky.right]} ground={sky.tone} {...over} /> : undefined}
+        banner={banner && <Banner {...banner} actions={banner.actions.map((a) => ({ ...a, onPress: none }))} />}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
@@ -109,9 +116,9 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           set: <>
             <div className="wl-page-before__under" data-beside={beside}>
               {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : link} press="evt.open" onEvents={none} /></div>}
-              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" onPress={none}>{link}</Button></span></div>}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-row data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" onPress={none}>{link}</Button>{joined.flatMap((l) => l.links).map(linked)}</span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
-              {form.lines.filter((l) => !l.atc).map(under)}
+              {notes.slice(joined.length).map(under)}
               {!beside && atc}
             </div>
             {beside && atc}

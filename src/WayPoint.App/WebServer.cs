@@ -421,7 +421,7 @@ public static class WebServer
                 : !plugin.Usable ? Failure(409, "not-in-use", plugin.NotUsed!) : Answer(await worker.SignInAsync(site))).WithMetadata(new OpensWindow());
         if (setup is not null) SetupRoutes(app, parts, setup);
         if (history is not null) HistoryRoutes.Map(app, history);
-        if (apps is not null) AppRoutes(app, apps, worker);
+        if (apps is not null) AppRoutes(app, apps, worker, hub, setup);
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
@@ -556,7 +556,10 @@ public static class WebServer
     private sealed record MoveBody(string? Scenario, string? Id, bool? Up, string? Version);
     /// <param name="Forget">Forget the app; nothing else may be asked with it.</param>
     private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version, bool? Forget = null);
+    private sealed record ProjectBody(string? Id, string? Project, string? Version);
     private sealed record NoticeBody(bool? Start);
+    private sealed record LaterBody(string? Scenario);
+    private sealed record LeaveBody(string? Id);
 
     private static IResult AppRefusal(AppResult result) => result switch
     {
@@ -564,6 +567,9 @@ public static class WebServer
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
         AppResult.NoOptions => Failure(400, "no-options", "Only an app you added has start options. Nothing was changed."),
         AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
+        AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
+        AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
+        AppResult.TooManyProjects => Failure(409, "too-many-projects", $"wayPoint asks about {AppProjects.Most} projects at most. Clear one first."),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
@@ -573,7 +579,7 @@ public static class WebServer
         _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
     };
 
-    private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker)
+    private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker, SnapshotHub hub, SetupService? setup)
     {
         PcOnlyRoute(app.MapGet("/api/apps/choices", async (string? from) =>
             from is "installed" or "running" ? Results.Json(await apps.ChoicesAsync(from), Snapshot.Json) : BadRequest()));
@@ -584,6 +590,18 @@ public static class WebServer
         }).WithMetadata(new OpensWindow()));
         PcOnlyRoute(app.MapPost("/api/apps/notices/{key}", async (string key, HttpRequest request) =>
             await Body<NoticeBody>(request) is { Start: { } start } ? Answer(await worker.AnswerAppAsync(key, start)) : BadRequest()));
+        if (setup is null) return;
+        // "Not now" hides a line that a phone shows too, and changes nothing else.
+        app.MapPost("/api/apps/updates/later", async (HttpRequest request) =>
+        {
+            if (await Body<LaterBody>(request) is not { Scenario: { } scenario }) return BadRequest();
+            if (!setup.Programs.Scenarios.Has(scenario)) return Refusal(CommandResult.UnknownScenario);
+            apps.Updates?.Later(scenario);
+            return Results.Json(hub.Latest, Snapshot.Json);
+        });
+        PcOnlyRoute(app.MapPost("/api/apps/updates/skip", async (HttpRequest request) =>
+            await Body<LeaveBody>(request) is not { Id: { } id } ? BadRequest()
+                : apps.Updates?.Skip(id) == true ? new SetupAnswer(setup, apps) : AppRefusal(AppResult.UnknownApp)));
     }
 
     private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
@@ -624,6 +642,12 @@ public static class WebServer
                 var result = body.Forget == true ? await apps.ForgetAsync(id, body.Version) : await apps.ChangeAsync(id, change, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
+            PcOnlyRoute(app.MapPost("/api/setup/apps/project", async (HttpRequest request) =>
+            {
+                if (await Body<ProjectBody>(request) is not { Id: { } id, Project: { } project } body) return BadRequest();
+                var result = await apps.ProjectAsync(id, project, body.Version);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+            }));
         }
         IResult Told(SetupResult result) => SetupAnswers.Told(setup, apps, result);
         Task<IResult> Applied(SetupResult result) => SetupAnswers.Applied(parts, setup, result);
@@ -640,6 +664,9 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
             await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray ?? body.StartWithWindows) is not null
                 ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray, body.StartWithWindows)) : BadRequest()), "Window settings are changed on the PC.");
+        PcOnlyRoute(app.MapPost("/api/setup/app-versions", async (HttpRequest request) =>
+            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.AppVersionsAsync(on, body.Version)) : BadRequest()),
+            "Whether wayPoint tells you about newer versions is changed on the PC.");
         const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
         {

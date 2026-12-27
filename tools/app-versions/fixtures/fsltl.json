@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/FSLiveTrafficLiveries/FSLTL_Injector_Releases/releases/342352203",
+  "html_url": "https://github.com/FSLiveTrafficLiveries/FSLTL_Injector_Releases/releases/tag/2.1.2",
+  "tag_name": "2.1.2",
+  "name": "Injector 2.1.2",
+  "draft": false,
+  "prerelease": false,
+  "assets": [
+    {
+      "name": "modules.json",
+      "browser_download_url": "https://github.com/FSLiveTrafficLiveries/FSLTL_Injector_Releases/releases/download/2.1.2/modules.json"
+    }
+  ]
+}

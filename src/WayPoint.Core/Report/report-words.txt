@@ -8,6 +8,7 @@ Bringing
 Bypassed
 Cancel
 Cancelling
+Clear
 Community
 Complete
 Connecting
@@ -170,6 +171,8 @@ basis
 be
 becoming
 before
+begin
+begins
 begun
 being
 belongs
@@ -679,6 +682,7 @@ move
 moved
 moves
 ms
+msi
 much
 must
 mute
@@ -752,6 +756,7 @@ out
 outside
 over
 own
+owner
 package
 packages
 page
@@ -761,12 +766,14 @@ params
 parked
 parking
 part
+parts
 pass
 passengers
 password
 past
 paste
 path
+pattern
 paused
 pc
 pdf
@@ -809,6 +816,7 @@ prefiles
 prefilled
 prefix
 prepare
+prerelease
 press
 pressed
 presses
@@ -824,6 +832,8 @@ program
 program's
 programs
 progress
+project
+projects
 proven
 provider
 public
@@ -1036,6 +1046,7 @@ takes
 tap
 taxi
 tell
+tells
 temperature
 tempo
 tendency
@@ -1152,6 +1163,7 @@ variables
 varied
 version
 version's
+versions
 view
 visibility
 wait

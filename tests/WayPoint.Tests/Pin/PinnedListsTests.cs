@@ -57,7 +57,7 @@ public sealed class PinnedListsTests
             "https://data.vatsim.net/v3/vatsim-data.json", "https://data.vatsim.net/v3/afv-atis-data.json", "https://api.vatsim.net/v2/members/1/flightplans",
             "https://my.vatsim.net/api/v2/events/latest", "https://auth.vatsim.net/", "https://fr24api.flightradar24.com/api/usage",
             "https://api.adsb.lol/v2/callsign/WPT101", "https://aviationweather.gov/api/data/taf", $"https://{PinnedRun.Site}/",
-            WayPoint.Core.Updates.LatestFile.Address.AbsoluteUri, "https://github.com/", "https://release-assets.githubusercontent.com/file",
+            WayPoint.Core.Updates.LatestFile.Address.AbsoluteUri, WayPoint.Core.Updates.AppVersionsFile.Address.AbsoluteUri, "https://api.github.com/repos/example/tool/releases/latest", "https://api.github.com/", "https://github.com/", "https://release-assets.githubusercontent.com/file",
             "https://objects.githubusercontent.com/file", "https://identity.api.navigraph.com/", "https://example.com/",
         ];
         PinnedFile.Check("outside-limits", new JsonObject
@@ -223,7 +223,7 @@ public sealed class PinnedListsTests
         string[] names =
         [
             "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json", "aircraft.json", "vatsim-events.json",
-            "pegasus-report.json", "waypoint.sqlite", "waypoint.sqlite-wal", WayPoint.Core.Outside.OutsideCalls.FileName, WayPoint.Core.Booking.BookingPressFile.FileName, .. FolderReset.SettingsParts.Where(p => p.EndsWith(".json")),
+            "pegasus-report.json", "waypoint.sqlite", "waypoint.sqlite-wal", WayPoint.Core.Outside.OutsideCalls.FileName, WayPoint.Core.Booking.BookingPressFile.FileName, WayPoint.Core.Updates.AppVersionsFile.FileName, .. FolderReset.SettingsParts.Where(p => p.EndsWith(".json")),
             "wallpapers/one.jpg", "window-profile/Cookies", "app-profile/Local State", "replay/settings.json",
             "backups/waypoint-20260110T100000Z-v10.sqlite", "logs/waypoint.log", FolderReset.Marker,
         ];

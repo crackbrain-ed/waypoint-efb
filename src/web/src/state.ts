@@ -633,6 +633,8 @@ export interface SetupView extends SetupBrief {
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
   /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. "Start with Windows", absent from one: off. */
   window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean; startWithWindows?: boolean };
+  /** "Tell me about newer versions of my apps". `made`: the day of the list, absent while there is none; `tooOld`: it says nothing any more; `projects`: GitHub is asked about at least one project the pilot named, absent when not. Absent from a core before 1.0.16: on. */
+  appVersions?: { on: boolean; made?: string; tooOld?: boolean; projects?: boolean };
   /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
   callMe?: string | null;
   /** "Your apps". */
@@ -647,6 +649,31 @@ export interface AppRow {
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
   /** The start options, empty for none; only for an app the pilot added, on the PC. */
   options?: string;
+  /** The project on GitHub as owner/name, empty for none; only for an app the pilot added, on the PC. */
+  project?: string;
+  /** The versions of that project can't be compared with the program's; only on the PC. Absent when not, and while nothing is said. */
+  unmatched?: boolean;
+  /** The installed version as it is shown; absent when it was not read, or not looked at yet. */
+  version?: string;
+  /** Absent while nothing is said: before the first look, while a flight is open, and with the switch off. */
+  verdict?: 'newer' | 'leftOut' | 'same' | 'cantTell';
+  /** Only with `newer` and `leftOut`. */
+  newest?: string;
+  /** wayPoint can compare this app's version, and has looked for it. Absent when not. */
+  listed?: boolean;
+  /** With `cantTell`: it could be compared, but its installed version was not read or is none wayPoint knows. Absent when not. */
+  unread?: boolean;
+  /** What the app does by itself about a newer version, where its maker says so. */
+  saysItself?: 'asksAtStart' | 'showsIt';
+  /** The maker's page; only on the PC. */
+  page?: string;
+}
+
+/** The apps with a newer version. `flows`: by scenario, the ids of its flow in its order, with or without a newer version. */
+export interface AppUpdates {
+  /** `told`: the pilot said "Not now" to this version. */
+  apps: { id: string; name: string; installed: string; newest: string; told: boolean }[];
+  flows: Record<string, string[]>;
 }
 
 /** `canChange` is false away from the PC. */
@@ -1017,6 +1044,8 @@ export interface Snapshot {
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
+  appUpdates?: AppUpdates;
   /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */
   backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */

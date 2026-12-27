@@ -1,17 +1,19 @@
 // wayPoint itself: its version and the update, the report, the two resets, and the pages about it.
 import { DOWNLOAD, updateWords } from '../update.ts';
-import type { Snapshot } from '../state.ts';
+import type { SetupView, Snapshot } from '../state.ts';
 import { BUILD, VERSION } from '../version.ts';
-import { formatTime } from '../wire/format.ts';
+import { formatTime, shortDate } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
-import { live, reset as readReset } from '../wire/select.ts';
-import { PC_ONLY, pcRow, saidOnce, unreadRow, type OutLink, type RowPress, type SettingRow, type Where } from './settings.ts';
+import { live, reset as readReset, setup } from '../wire/select.ts';
+import { orUnread, PC_ONLY, pcRow, saidOnce, switchRow, unreadRow, type OutLink, type RowPress, type SettingRow, type Where } from './settings.ts';
 
 export type ResetView = Parameters<typeof readReset.allowed>[0];
 export type ResetKind = 'settings' | 'everything';
 export const VERSION_ROW = 'waypoint-version';
 export interface WaypointTold {
   s: Snapshot;
+  /** Null until the settings are read. */
+  view: SetupView | null;
   where: Where;
   reset: ResetView | null;
   why: string | null;
@@ -40,6 +42,16 @@ function versionRow({ s, where, early }: WaypointTold): SettingRow {
   };
 }
 
+/** Whether wayPoint tells of newer versions of the pilot's apps, and of which day its list is. Without a list there is no line about one. */
+function appVersionsRows({ s, view, where }: WaypointTold): SettingRow[] {
+  const key = 'waypoint-appVersions', label = 'Tell me about newer versions of my apps';
+  if (where === 'tablet') return [pcRow(key, label)];
+  if (!view) return [];
+  const { on = true, made, tooOld, projects } = setup.appVersions(view) ?? {};
+  const row = switchRow({ key, label, note: `wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. ${projects ? 'GitHub is asked only about the projects you named in Flows.' : 'Nothing about your apps is sent.'}`, on, press: 'set.appVersions', mayPress: where === 'pc' });
+  return orUnread(s, [made ? { ...row, more: tooOld ? `List of ${shortDate(made)}, too old to use.` : `List of ${shortDate(made)}.` } : row]);
+}
+
 const RESETS: readonly { kind: ResetKind; label: string; text: string; note: string }[] = [
   { kind: 'settings', label: 'Reset settings', text: 'Reset', note: 'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.' },
   { kind: 'everything', label: 'Erase everything', text: 'Erase', note: 'The same, plus the logbook, its backups, recorded flights and logs.' },
@@ -64,6 +76,7 @@ function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
 export function waypointRows(told: WaypointTold, about: { links: OutLink[]; legal: string }): SettingRow[] {
   return saidOnce([
     versionRow(told),
+    ...appVersionsRows(told),
     { key: 'waypoint-report', label: 'Problems and ideas', control: { kind: 'button', press: 'report.open', args: { kind: 'problem' }, text: 'Report a problem' }, links: [{ press: 'report.open', args: { kind: 'idea' }, text: 'Suggest an improvement' }] },
     ...resetRows(told),
     { key: 'waypoint-pages', label: '', outs: about.links },

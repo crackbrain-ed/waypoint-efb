@@ -37,6 +37,15 @@ public sealed record ClientSetup(bool On, string State,
 /// <summary>The settings "Keep wayPoint on top", "Keep the PC awake during a flight", "Close to the tray" and "Start with Windows".</summary>
 public sealed record WindowSetup(bool OnTop, bool KeepAwake, bool CloseToTray, bool StartWithWindows);
 
+/// <summary>The setting "Tell me about newer versions of my apps", and the list wayPoint has.</summary>
+/// <param name="Made">The day the list was made, in UTC; null while there is none.</param>
+/// <param name="TooOld">It is too old to be used.</param>
+/// <param name="Projects">GitHub is asked about at least one project the pilot named; never which.</param>
+public sealed record AppVersionsSetup(bool On,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateOnly? Made = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool TooOld = false,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Projects = false);
+
 /// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
 /// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
 public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, bool PlainInFlight, bool ShowAircraft, IReadOnlyList<string> Own,
@@ -89,6 +98,7 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
     [System.Text.Json.Serialization.JsonPropertyName(OldNames.Client)]
     public required ClientSetup Client { get; init; }
     public required WindowSetup Window { get; init; }
+    public required AppVersionsSetup AppVersions { get; init; }
     /// <summary>What wayPoint calls the pilot. The server takes it out of every answer that is not for wayPoint's own window.</summary>
     public string? CallMe { get; init; }
     public required WallpaperSetup Wallpaper { get; init; }
@@ -167,6 +177,19 @@ public sealed class SetupService
 
     /// <summary>Set once the real-world service exists (it needs the settings first): the account as last read, never blocking.</summary>
     public Func<RealAccountView>? RealWorld { get; set; }
+
+    /// <summary>Set once the list of newer versions has its reader: the day it was made and whether it is too old, or null while there is none.</summary>
+    public Func<(DateOnly Made, bool TooOld)?>? VersionList { get; set; }
+
+    /// <summary>
+    /// Whether wayPoint fetches the list of newer versions and tells of them. No while the settings can't be read: the pilot may have
+    /// it off, and nothing goes out on a guess.
+    /// </summary>
+    public bool TellsVersions => _loaded && Settings.AppVersions;
+
+    /// <summary>The projects the pilot named, by the app's id: read from the settings each time.</summary>
+    public IReadOnlyList<(string App, WayPoint.Core.Apps.AppProject Project)> Projects =>
+        [.. (Settings.Apps ?? []).Select(a => (a.Id, Project: WayPoint.Core.Apps.AppProject.Of(a, Programs.Known))).Where(a => a.Project is not null).Select(a => (a.Id, a.Project!))];
 
     /// <summary>Where wayPoint's companion of the client stands, as last looked. A run that installs nothing says ready.</summary>
     public CompanionState Plugin { get; set; }
@@ -294,6 +317,7 @@ public sealed class SetupService
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake, s.CloseToTray, s.StartWithWindows),
+            AppVersions = VersionList?.Invoke() is { } list ? new(s.AppVersions, list.Made, list.TooOld, Projects.Count > 0) : new(s.AppVersions, Projects: Projects.Count > 0),
             CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
@@ -550,6 +574,9 @@ public sealed class SetupService
 
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
+
+    /// <summary>"Tell me about newer versions of my apps". Off, nothing is fetched and nothing told, from this save on.</summary>
+    public Task<SetupResult> AppVersionsAsync(bool on, string? shown) => FromPage(shown, s => s with { AppVersions = on });
 
     /// <summary>The pilot's press on the card "In the sim's tablet"; null once a Remove is done.</summary>
     internal Task<SetupResult> SimTabletAsync(bool? on) => FromCore(s => OfThisPc(s) with { SimTablet = on });

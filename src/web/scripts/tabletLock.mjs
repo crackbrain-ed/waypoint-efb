@@ -48,6 +48,7 @@ const PC = [
   ['your apps', press('plg.folder')],
   ['update wayPoint', press('update.press', 'update.page')],
   ['the window', press('set.window.onTop', 'set.window.keepAwake', 'set.window.closeToTray', 'set.window.startWithWindows')],
+  ['whether newer versions of the apps are told', press('set.appVersions')],
   ['the sound of the notifications', press('set.notify.sound')],
   ['the app in the sim\'s tablet', press('set.tablet.add', 'set.tablet.remove', 'set.tablet.folder', 'set.tablet.read')],
   ['a file window', 'input[type="file"]'],

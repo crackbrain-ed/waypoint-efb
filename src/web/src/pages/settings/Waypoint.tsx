@@ -23,8 +23,9 @@ export function Waypoint(group: GroupProps) {
     const out = await going;
     if (out.end === 'refused' && out.code === 'too-early') setEarly(limitOf({ limit: out.says, limitSeconds: out.waitSeconds }));
   };
-  const press = (_: string, id: string, args: Record<string, unknown>) => {
+  const press = (key: string, id: string, args: Record<string, unknown>, value?: unknown) => {
     switch (id) {
+      case 'set.appVersions': return void held.save(key, ({ view: { version } }) => send(id, { version, on: value === true }));
       case 'update.press': return void update(args.press as ArgsOf<'update.press'>[0]['press']);
       case 'report.open': return report(args.kind as Parameters<typeof report>[0]);
       case 'set.reset.read': return read();
@@ -51,7 +52,7 @@ export function Waypoint(group: GroupProps) {
   const erase = asks === 'everything', outline = asks && view?.[asks];
   return (
     <div data-v="set.rows" data-act={at === 'sent' ? 'act.backup' : undefined}>
-      <RowGroup title="wayPoint"><SetRows group={group} rows={waypointRows({ s: told, where, reset: view, why, early: waits }, about)} onPress={press} /></RowGroup>
+      <RowGroup title="wayPoint"><SetRows group={group} rows={waypointRows({ s: told, view: held.view, where, reset: view, why, early: waits }, about)} onPress={press} /></RowGroup>
       {asks && view && outline && (
         <ResetAsk title={`${resetTitle(asks)}?`} says={resetSays(asks)} lists={[{ title: 'Goes', lines: outline.goes }, { title: 'Stays', lines: outline.stays }, { title: 'Never touched', lines: outline.untouched }]}
           copy={{ on: copy, label: 'Save a copy first', note: "A zip of wayPoint's data folder, in a place you choose. Window sign-ins and the logbook's backups are left out.", press: 'set.reset.copy', onPress: setCopy }}

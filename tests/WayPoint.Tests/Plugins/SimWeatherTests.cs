@@ -136,7 +136,7 @@ public sealed class SimWeatherTests : IDisposable
         var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         pc.Put(Atmos, "REX Atmos");
         pc.Listed.Add(new("REX Atmos", Atmos, ""));
-        var apps = new AppsService(new(pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), TimeProvider.System), setup, detector);
+        var apps = new AppsService(new(pc, pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), TimeProvider.System), setup, detector);
         await apps.ScanAsync();
         return (setup, apps, pc);
     }

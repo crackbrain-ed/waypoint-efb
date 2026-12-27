@@ -173,6 +173,8 @@ export type SetupPost =
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean } | { closeToTray: boolean } | { startWithWindows: boolean }]
+  /** Whether wayPoint tells of newer versions of the pilot's apps. */
+  | ['app-versions', { on: boolean }]
   /** Windows' sound with the notifications. */
   | ['notifications/sound', { on: boolean }]
   /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
@@ -193,6 +195,8 @@ export type SetupPost =
   | ['apps/scan', Record<string, never>?]
   /** One change of one app. `forget` goes alone, and only for an app the pilot added. */
   | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string; forget?: true }]
+  /** The project on GitHub of an app the pilot added, as typed; empty forgets it. */
+  | ['apps/project', { id: string; project: string }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
   | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
@@ -411,6 +415,12 @@ export const tabletCalls: TabletCalls = {
   remove: () => post('/api/tablet/remove'),
   folder: () => post('/api/tablet/folder'),
 };
+
+/** "Not now" at the line about newer versions of the apps of a flow. It hides that line until the next start of wayPoint, or until a newer version is out. */
+export const postAppsLater = (scenario: string) => post<Snapshot>('/api/apps/updates/later', { scenario });
+
+/** "Not this version" at an app's row in Flows: it is told of again when a higher one is out. Only on the PC. */
+export const postAppSkip = (id: string) => post<SetupView>('/api/apps/updates/skip', { id });
 
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
 export type UpdatePress = 'check' | 'later' | 'install';

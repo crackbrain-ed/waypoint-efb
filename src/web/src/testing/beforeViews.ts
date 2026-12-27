@@ -4,6 +4,7 @@ import type { EventFilter, EventsView } from '../events.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
 import { wholeCatalogue } from './plugins.ts';
 import { loadSetup } from './snapshots.ts';
+import { appsOut } from './standingViews.ts';
 import { entry, planned } from './start.ts';
 
 export const NOW = '2026-06-10T09:50:00Z';
@@ -88,6 +89,8 @@ export const switchedOff = off;
 const flown = { ...booked, registration: 'XX-AAA' };
 /** The core's word on something of the view, put into what it told. */
 const told = (view: BeforeView, more: Partial<Snapshot>): BeforeView => { Object.assign(view.snapshot, more); return view; };
+/** Newer versions of the pilot's apps. The core tells of them only while no flight is there. */
+export const withApps = (view: BeforeView, updates: Partial<Snapshot>): BeforeView => told(view, { ...updates, flight: null });
 const inSim = (view: BeforeView): BeforeView => told(view, { sim: { ...view.snapshot.sim, state: 'running', flightLoaded: true, mainMenu: false } });
 /** The airline has the pilot at XEXD, and the aircraft stands at XEXA. */
 export const away = (lists: Partial<AirlineLists> = {}): BeforeView => ({ ...inSim(before('vamsysVatsim')), lists: airlineLists({ from: 'XEXD', flights: [flight('XEXC', 'XAMPLE4', '10:40', '0:50', { from: 'XEXD' })], fleet: null, ...lists }) });
@@ -154,9 +157,16 @@ export const beforeViews = {
   plan: () => before('simbriefVatsim', { to: 'XEXB', planId: 'p1' }, { plan: { id: 'p1', from: 'XEXA', to: 'XEXB', madeAt: '2026-06-10T09:12:00Z', callsign: 'XAMPLE1', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T10:15:00Z', blockMinutes: 41 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }),
   free: () => before('justFly'),
   events: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), events: events() }),
+  // MSFS is off, so the way to a jumpseat stands beside the link to the events.
+  eventsJump: () => { const v = before('vamsysVatsim', flown); return { ...told(v, { sim: { ...v.snapshot.sim, state: 'off', flightLoaded: false } }), events: manyEvents() }; },
   offAirline: () => off(before('vamsysVatsim', flown), ['vamsys']),
   off: () => off(before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), ['vatsim']),
   device: () => ({ ...before('vamsysVatsim'), device: true as const }),
+  apps: () => withApps(before('vamsysVatsim', flown), appsOut(2, 'vamsysVatsim')),
+  appsOne: () => withApps(before('vamsysVatsim', flown), appsOut(1, 'vamsysVatsim')),
+  appsPhone: () => ({ ...withApps(before('vamsysVatsim', flown), appsOut(2, 'vamsysVatsim')), device: true as const }),
+  // As long as the line gets.
+  appsThree: () => ({ ...withApps(before('vamsysVatsim', flown), appsOut(3, 'vamsysVatsim')), device: true as const }),
 } satisfies Record<string, () => BeforeView>;
 
 /** What the core answers to each read of the page. */

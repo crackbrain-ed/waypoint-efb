@@ -23,6 +23,8 @@ export interface FlowTold {
   scenario: ScenarioId;
   /** The rows whose steps of "Where do I find it?" are open. */
   open: ReadonlySet<string>;
+  /** The first start: it says nothing of versions. */
+  noVersions?: boolean;
 }
 export type StepId = 'book' | 'plan' | 'file' | 'start' | 'connect' | 'report';
 interface Mark { text: string; tone?: 'caution'; wire?: 'plg.off' }
@@ -119,6 +121,9 @@ export function openFlight(s: Snapshot): string | null {
   if (!status || !['open', 'interrupted'].includes(status) || !(live.start(s) || live.active(s))) return null;
   return askQueue(s, null, null).current?.title ?? 'A flight is open';
 }
+
+/** What the rows of the apps say of newer versions goes by this: they are read again once it has changed. */
+export const versionsOut = (s: Snapshot) => JSON.stringify([live.appUpdates(s), !!live.flightId(s)]);
 
 const toAccount = (id: string, text: string): RowPress => ({ press: 'plg.toAccount', args: { plugin: id }, text, name: `${text}: ${nameOf(id)}` });
 const toPlugins = (id: string, text: string, name: string): RowPress => ({ press: 'plg.toPlugins', args: { plugin: id }, text, name: `${text}: ${name}` });
@@ -246,6 +251,31 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
     return [...(tick ? [{ key: `app-${id}-start`, label: 'Start it', control: { kind: 'switch', press: 'flows.startTool.start', args: { id }, name: `Start ${name}`, on: tick.start } }] satisfies SettingRow[] : []), ...closes(id, name)];
   };
   const locate = (id: string, name: string): SettingRow[] => (canChange ? [{ key: `app-${id}-locate`, label: running.missing, control: { kind: 'button', press: 'flows.add.open', args: {}, text: 'Locate', name: `Locate ${name}` } }] : []);
+  // While a flight is open nothing is said of a newer one, also before the setup is read again.
+  const verdictOf = (a: AppRow | undefined) => (told.noVersions || live.flightId(s) ? undefined : a?.verdict);
+  const outOfApp = (a: AppRow | undefined): Mark | undefined => (verdictOf(a) === 'newer' && a!.newest ? { text: `${a!.newest} is out` } : undefined);
+  /** The installed version, and what there is to say of a newer one. Nothing of one whose file is gone. */
+  const version = (a: AppRow | undefined, name: string): SettingRow[] => {
+    if (!canChange || told.noVersions || !a || a.state === 'missing') return [];
+    const { id, version: installed, newest, page } = a, verdict = verdictOf(a), key = `app-${id}-version`, row: SettingRow = { key, label: 'Version', state: installed };
+    if ((verdict === 'newer' || verdict === 'leftOut') && newest) {
+      const out = `${newest} is out. wayPoint does not install it.`, itself = a.saysItself && (a.saysItself === 'asksAtStart' ? `${name} asks about it when it starts.` : `${name} shows it by itself.`);
+      return [{
+        ...row,
+        // An address of the web alone is a link: anything else would run in the page.
+        ...(page && /^https:\/\//i.test(page) && { under: [{ key: `${key}-page`, label: '', outs: [{ url: page, words: a.project ? 'Open its project on GitHub' : `Open ${name}'s page`, press: 'flows.app.page' }] }] }),
+        ...(verdict === 'leftOut' ? { note: out } : {
+          note: itself ? `${out} ${itself}` : out,
+          // wayPoint starts it only while its file is the approved one, else it asks. Its own five have no such check, and what the sim starts wayPoint does not start.
+          more: a.on && !a.tool && a.state !== 'startedBySim' ? 'After an update wayPoint asks once before it starts it again: its file has changed.' : undefined,
+          control: { kind: 'button', press: 'flows.app.skip', args: { id }, text: 'Not this version', name: `Not this version: ${name} ${newest}` },
+        }),
+      }];
+    }
+    if (a.unmatched && !live.flightId(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the program's." }];
+    if (verdict === 'cantTell' && a.unread) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't tell if a newer one is out." }];
+    return installed ? [{ ...row, note: verdict === 'same' ? 'No newer version is out.' : undefined }] : [];
+  };
   /** One weather app at a time. */
   const swap = (): SettingRow[] => {
     const all = (groups.find((g) => g.id === 'weather')?.apps ?? []).filter((a) => a.state !== 'missing'), sky = starting.on ? starting.tools.find((t) => roleOf(t.id) === 'weather' && t.start)?.id : undefined;
@@ -256,9 +286,10 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const mine = (a: AppRow & { group: string }): FlowApp => {
     const { id, name } = a, at = `app-${id}`, missing = a.state === 'missing';
-    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : undefined, notes: [], way: null, says: missing && canChange ? [] : [running[a.state]], rows: [] };
+    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : outOfApp(a), notes: [], way: null, says: missing && canChange ? [] : [running[a.state]], rows: [] };
     if (!canChange) return { ...base, word: a.on ? 'On' : 'Off', says: [...base.says, ON_THE_PC] };
     return { ...base, press: 'flows.app.on', rows: [
+      ...version(a, name),
       ...(missing ? locate(id, name) : []),
       ...(a.on ? [
         { key: `${at}-moment`, label: 'When it starts', wide: true, control: { kind: 'box', press: 'flows.app.moment', args: { id }, value: a.moment, hint: 'Choose', options: moments, close: 'Close', none: 'None fits' } },
@@ -267,20 +298,24 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
           note: `Words this app needs after its name. Most apps need none. Example: ${OPTIONS_EXAMPLE.app}'s ${OPTIONS_EXAMPLE.file} needs ${OPTIONS_EXAMPLE.needs} here, and starts before MSFS.`,
           control: { kind: 'field', press: 'flows.app.options', args: { id }, type: 'text', value: a.options, text: 'Save', name: `Save: start options of ${name}`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
       ] satisfies SettingRow[] : []),
+      // The field never stands without its note: it tells what the request shows. A core before the project says nothing of one.
+      ...(a.group === 'own' && a.project !== undefined && !told.noVersions ? [{ key: `${at}-project`, label: 'Its project on GitHub', wide: true,
+        note: 'For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.',
+        control: { kind: 'field', press: 'flows.app.project', args: { id }, type: 'text', value: a.project, hint: 'owner/project', text: 'Save', name: `Save: project of ${name} on GitHub`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
       ...(a.group === 'own' ? [{ key: `${at}-forget`, label: 'Added by you', note: a.on ? 'Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.' : undefined,
         control: { kind: 'button', press: 'flows.app.forget', args: { id, name }, text: 'Forget this app', name: `Forget this app: ${name}` } }] satisfies SettingRow[] : []),
     ] };
   };
   const tool = (line: FlowLine): FlowApp => {
     const { id } = line, name = nameOf(id), role = roleOf(id), missing = line.state === 'missing', found = rowOf.get(id);
-    const base: FlowApp = { id, name, on: false, state: missing && !line.pluginOut ? NOT_FOUND : undefined, notes: [], way: wayOf(line, name), says: found && !missing ? [running[found.state]] : [], rows: [] };
-    if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [], rows: ticks(id, name) };
-    if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [], rows: ticks(id, name) };
+    const base: FlowApp = { id, name, on: false, state: missing ? (line.pluginOut ? undefined : NOT_FOUND) : outOfApp(found), notes: [], way: wayOf(line, name), says: found && !missing ? [running[found.state]] : [], rows: [] };
+    if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [], rows: [...version(found, name), ...ticks(id, name)] };
+    if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [], rows: [...version(found, name), ...ticks(id, name)] };
     if (missing) return { ...base, word: 'Not started', rows: [...locate(id, name), ...ticks(id, name), ...(role === 'client' || role === 'tracker' ? help(id, `app-${id}`, told) : [])] };
     // It comes with the sim: nobody starts it.
-    if (!line.place) return { ...base, word: 'With the sim', says: [...base.says, ended(line.does)], rows: closes(id, name) };
+    if (!line.place) return { ...base, word: 'With the sim', says: [...base.says, ended(line.does)], rows: [...version(found, name), ...closes(id, name)] };
     const on = role === 'tracker' ? !!starting.tools.find((t) => t.id === id)?.start && starting.on : line.control?.on === true;
-    const rows = [...(line.control?.kind === 'swap' && canChange ? swap() : []), ...closes(id, name)];
+    const rows = [...version(found, name), ...(line.control?.kind === 'swap' && canChange ? swap() : []), ...closes(id, name)];
     return tablet ? { ...base, on, word: on ? 'On' : 'Off', says: [...base.says, ON_THE_PC] } : { ...base, on, press: 'flows.startTool.start', rows };
   };
 
@@ -355,6 +390,11 @@ export function lineAt(flow: Flow, id: string): { step?: StepId; app?: string; r
   const role = roleOf(id), step = (Object.keys(jobs) as (keyof typeof jobs)[]).find((one) => jobs[one] === role);
   if (step && flow.steps.some((one) => one.id === step)) return { step };
   if (role === 'realFlights') return { row: 'flow-real' };
-  const app = flow.steps.find((one) => one.id === 'start')?.apps?.find((one) => one.id === id);
-  return app ? { step: 'start', app: id } : {};
+  const at = appAt(flow, id);
+  return at.app ? at : {};
+}
+/** An app in "Start your apps", also one that has a step of its own. The step alone where the app is not in it. */
+export function appAt(flow: Flow, id: string): { step?: StepId; app?: string; row?: string } {
+  const start = flow.steps.find((one) => one.id === 'start');
+  return start ? { step: 'start', ...(start.apps?.some((one) => one.id === id) && { app: id }) } : {};
 }

@@ -55,13 +55,13 @@ public sealed class PinnedFlightFileTests
         var clock = new ManualClock();
         clock.Advance(TimeSpan.FromDays(400));
         // Everything else in the data folder carries the marker.
-        var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}");
+        var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}", $"example/{Marker}");
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], Planner = PlannerId.Parse(Marker) }));
         Assert.True(RealSources.Slot(folder.Path, new FakeProtector(), _ => { }).Save(SecretKey.Parse(Marker + Marker)!));
         Assert.True(ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!.Save(new(Marker, "WPT101", true)));
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
-            "simbrief-profiles.json", "simbrief-airframes.json", "vamsys-airport.json", JumpseatPressFile.FileName, BookingPressFile.FileName, "settings.unreadable.json", "pegasus-report.json",
+            "simbrief-profiles.json", "simbrief-airframes.json", "vamsys-airport.json", JumpseatPressFile.FileName, BookingPressFile.FileName, WayPoint.Core.Updates.AppVersionsFile.FileName, "settings.unreadable.json", "pegasus-report.json",
             "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", "logs/waypoint.log.old",
             // The example flights' own folder stands in the data folder itself.
             "replay/settings.json", FolderReset.Marker];

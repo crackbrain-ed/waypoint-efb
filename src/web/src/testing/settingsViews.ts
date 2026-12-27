@@ -74,8 +74,10 @@ export const settingsViews: Record<string, () => SettingsView> = {
   phone: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ addresses: [{ address: '192.168.0.20', name: 'Wi-Fi', preferred: true }, { address: '192.168.0.21', name: 'Ethernet', preferred: false }], firewall: 'likely-blocked', fix: FIX }) }) }),
   pin: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ url: null, address: null }) }), opens: [['pin', 'set.pin.open', 'Change']], area: 'change' }),
   logbook: () => make({ to: 'Logbook', others: others({ tablet: { state: 'failed', wanted: true, unsure: false, reason: 'Access is denied.' }, backup: backupNow({ upgrade: true, notice: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } }) }) }),
-  waypoint: () => make({ to: 'wayPoint', snapshot: updating() }),
+  waypoint: () => make({ to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: true, made: '2026-01-01' } } }),
+  waypointProjects: () => make({ to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: true, made: '2026-01-01', projects: true } } }),
   topOnDevice: () => make({ device: true, to: undefined }),
   phoneOnDevice: () => make({ device: true, to: 'Phone and tablet', others: withPin() }),
-  waypointInFlight: () => make({ to: 'wayPoint', snapshot: { ...updating(), flight: snapshot().flight }, others: others({ reset: resetNow(false) }) }),
+  waypointOnDevice: () => make({ device: true, to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: false, made: '2026-01-01' } } }),
+  waypointInFlight: () => make({ to: 'wayPoint', view: { ...view(), appVersions: { on: true, made: '2025-12-14', tooOld: true } }, snapshot: { ...updating(), flight: snapshot().flight }, others: others({ reset: resetNow(false) }) }),
 };

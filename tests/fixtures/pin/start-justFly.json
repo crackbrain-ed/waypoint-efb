@@ -25,6 +25,7 @@
     "pegasus": {"on":false,"submit":false,"asks":[]},
     "vPilot": {"on":false,"state":"ready"},
     "window": {"onTop":false,"keepAwake":true,"closeToTray":true,"startWithWindows":false},
+    "appVersions": {"on":true},
     "callMe": null,
     "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
     "notifications": {
@@ -138,7 +139,7 @@
         {
           "id": "own",
           "title": "Added by you",
-          "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"running","options":"set"}]
+          "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"running","options":"set","project":""}]
         }
       ]
     },

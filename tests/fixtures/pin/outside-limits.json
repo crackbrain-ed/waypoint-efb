@@ -15,7 +15,9 @@
     {"site":"AdsbLol","name":"adsb.lol","gapSeconds":1,"perHour":500,"perDay":500},
     {"site":"WayPoint","name":"GitHub","gapSeconds":60,"perHour":6,"perDay":24},
     {"site":"WayPointFile","name":"GitHub","gapSeconds":1,"perHour":24,"perDay":96},
-    {"site":"RealWeather","name":"aviationweather.gov","gapSeconds":1,"perHour":24,"perDay":96}
+    {"site":"RealWeather","name":"aviationweather.gov","gapSeconds":1,"perHour":24,"perDay":96},
+    {"site":"AppVersions","name":"GitHub","gapSeconds":60,"perHour":2,"perDay":8},
+    {"site":"AppProject","name":"GitHub","gapSeconds":5,"perHour":12,"perDay":24}
   ],
   "addresses": {
     "https://www.simbrief.com/api/xml.fetcher.php": "SimBrief",
@@ -31,6 +33,9 @@
     "https://aviationweather.gov/api/data/taf": "RealWeather",
     "https://airline.example/": "refused",
     "https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/latest.json": "WayPoint",
+    "https://raw.githubusercontent.com/crackbrain-ed/waypoint-efb/app-versions/app-versions.json": "AppVersions",
+    "https://api.github.com/repos/example/tool/releases/latest": "AppProject",
+    "https://api.github.com/": "refused",
     "https://github.com/": "WayPointFile",
     "https://release-assets.githubusercontent.com/file": "WayPointFile",
     "https://objects.githubusercontent.com/file": "WayPointFile",

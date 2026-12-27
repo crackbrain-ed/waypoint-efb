@@ -5,13 +5,14 @@ import { act, close, document, source, window, type Page } from '../../testing/d
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { openFirst, openView, STALE, stops, tick } from '../../testing/firstLine.ts';
 import { firstViews, ticked, without } from '../../testing/firstViews.ts';
+import { newer, versions } from '../../testing/flowsViews.ts';
 import { row } from '../../testing/flowsLine.ts';
 import { differentPin, newPin } from '../../testing/pins.ts';
 import { type } from '../../testing/flows.ts';
 import type { SetupView } from '../../state.ts';
 
 after(close);
-const { askedOf } = await source('/src/stage/first.ts') as typeof import('../../stage/first.ts');
+const { appsOf, askedOf } = await source('/src/stage/first.ts') as typeof import('../../stage/first.ts');
 const { learn, roleOf } = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const { nameOf } = await source('/src/wire/names.ts') as typeof import('../../wire/names.ts');
 const NAME = 'What should wayPoint call you?', WAYS = 'How do you fly?', AIRLINE = "Your airline's site", PLANNER = 'Your Example Plans name', NETWORK = 'Your ExNet ID', PIN = 'A PIN';
@@ -101,6 +102,17 @@ test('every app that was found stands there with its switch, what it does and ho
   await next();
   assert.deepEqual([title(), core.posts.length], [NAME, 2], 'what is saved is not sent again');
   end();
+});
+
+test('nothing is said of versions here: the apps stand as they do without a newer one', () => {
+  const drawn = (said: boolean) => {
+    const { snapshot, view, catalogue } = firstViews.apps(), one = newer('1.0', '1.1', 'https://example.com/app');
+    learn(catalogue);
+    if (said) versions(view, { chat: one, load: one, charts: one, wx: { version: '1.0', verdict: 'same', listed: true } });
+    return appsOf({ s: { ...snapshot, flight: null }, view, catalogue, lost: false, place: 'pc', tablet: false, open: new Set() });
+  };
+  assert.ok(drawn(true).some((a) => a.id === 'chat'));
+  assert.equal(JSON.stringify(drawn(true)), JSON.stringify(drawn(false)));
 });
 
 test('while the apps are still looked for it says so and the pilot can go on; what is found comes in', async () => {

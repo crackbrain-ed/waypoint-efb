@@ -1,6 +1,7 @@
 [
   "airline.address: string",
   "airlineSkipped: yes or no",
+  "appVersions: yes or no",
   "apps[].close: yes or no",
   "apps[].id: string",
   "apps[].moment: string",
@@ -8,6 +9,7 @@
   "apps[].on: yes or no",
   "apps[].options: string",
   "apps[].path: string",
+  "apps[].project: string",
   "apps[].sha256: string",
   "backUp: yes or no",
   "bookForMe: yes or no",

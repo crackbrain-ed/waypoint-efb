@@ -19,7 +19,7 @@ import flows from '../../../../../../design-system/line/scenes/flows.json';
 /**
  * The Flows page, from data that was worked out once: `line` as it opens, `booking` with the pilot's own booking, `apps` with the found apps,
  * `app` with one of them open, `add` with "Add an app", `report`, `off` with three plugins off, `marks` with what is not set up or not found, `free` without a
- * network, `device` on a phone. pages/flows/flowsScene.test.ts holds the data to the page.
+ * network, `device` on a phone, `version` with newer versions of the apps and one of them open, `versionOn` with one the pilot switched on, `project` with the project of an added app, `projectOdd` with a long one that can't be compared, `versionDevice` on a phone. pages/flows/flowsScene.test.ts holds the data to the page.
  */
 type App = Omit<ListedApp, 'link' | 'more' | 'open'> & { says: string[]; rows: Setting[]; link?: SettingPress };
 type Step = Omit<ListedStep, 'link' | 'open' | 'children'> & { says: string[]; rows: Setting[]; apps?: App[]; link?: SettingPress; fix?: SettingPress };
@@ -30,12 +30,12 @@ interface Drawn {
   step?: string; app?: string; found?: { id: string; name: string }[];
 }
 const all = flows as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device'];
+export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device', 'version', 'versionOn', 'project', 'projectOdd', 'versionDevice'];
 /** On a phone the change stands below the edge: its picture would be that of `line`. */
-export const kept: Record<string, [number, number][]> = { report: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]] };
+export const kept: Record<string, [number, number][]> = { report: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]], versionDevice: [[390, 844], [800, 1280]] };
 
 const texts = (list: string[]) => list.map((text) => <p className="wl-page-flows__text" key={text}>{text}</p>);
-const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list} words={{ saving: 'Saving', saved: 'Saved' }} onPress={none} link={(l) => <a className="wl-button wl-button--link" data-press="acct.find" href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} /></ul>;
+const rows = (list: Setting[]) => list.length > 0 && <ul><SettingRows rows={list} words={{ saving: 'Saving', saved: 'Saved' }} onPress={none} link={(l) => <a className="wl-button wl-button--link" data-press={l.press ?? 'acct.find'} href={`https://${l.url}`} target="_blank" rel="noreferrer">{l.words}</a>} /></ul>;
 const link = (l?: SettingPress) => l && { text: l.text, name: l.name, press: l.press, onPress: none };
 
 export default function Scene({ view = 'line' }: { view?: string }) {

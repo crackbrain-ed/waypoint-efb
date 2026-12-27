@@ -94,7 +94,7 @@ const usable = ({ s, catalogue }: FirstTold, view: SetupView, id: string) => com
 
 /** The apps that are on this PC, each as Flows has it, with what it does for a flight. They have no order here. */
 export function appsOf(at: FirstTold): FlowApp[] {
-  const view = asFound(at.view), all = flowOf({ ...at, view, scenario: SCENARIO.airlineOnline }).steps.find((step) => step.id === 'start')?.apps ?? [], seen = found(view);
+  const view = asFound(at.view), all = flowOf({ ...at, view, scenario: SCENARIO.airlineOnline, noVersions: true }).steps.find((step) => step.id === 'start')?.apps ?? [], seen = found(view);
   // One that comes with the sim and is not ticked is here for its switch: without one it is left out, as Flows does.
   const idle = (id: string) => comesWithSim(id) && !setup.tools(view).some((t) => t.id === id && t.ticked) && !usable(at, view, id);
   return all.filter((app) => app.state?.text !== 'Not found' && !idle(app.id)).map((app) => {

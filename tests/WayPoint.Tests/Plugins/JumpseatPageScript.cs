@@ -197,6 +197,27 @@ internal static class JumpseatPageScript
         }
         """;
 
+    /// <summary>
+    /// The same with what the real list needed, as seen on 27 December 2026: its field hears of the focus, and the one wanted option gets the
+    /// mouse before its click. Each look, step and press of today is compared with this.
+    /// </summary>
+    public static readonly string Mended = Put(Put(Put(Source,
+        "search.focus();", "search.focus(); search.dispatchEvent(new FocusEvent('focus'));"),
+        "found.length === 1 && click(found[0])", "found.length === 1 && mouse(found[0]) && click(found[0])"),
+        "// Every click goes through here.", """
+        var mouse = function (el) {
+          if (!el || NEVER.test(nameOf(el)) || NEVER.test(el.textContent || '') || NEVER.test(el.value || '')) return false;
+          ['mousedown', 'mouseup'].forEach(function (type) { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true })); });
+          return true;
+        };
+        """);
+
+    private static string Put(string script, string find, string put)
+    {
+        Assert.Equal(2, script.Split(find).Length);
+        return script.Replace(find, put);
+    }
+
     public static JumpseatLook? Parse(string json)
     {
         try

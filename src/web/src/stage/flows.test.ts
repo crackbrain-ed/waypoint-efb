@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { close, source } from '../testing/dom.ts';
-import { change, flowsCatalogue, flowsSetup, flowsViews } from '../testing/flowsViews.ts';
+import type { AppRow } from '../state.ts';
+import { change, flowsCatalogue, flowsSetup, flowsViews, plugOff, versions } from '../testing/flowsViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { pressesIn, sameTwice } from '../testing/onceInAView.ts';
 import { load, loadSetup } from '../testing/snapshots.ts';
@@ -195,4 +196,137 @@ test('a line of a plugin is found again: its step, its app or its row; and an op
   assert.equal(openFlight(load('start-empty')), null);
   assert.ok(openFlight(load('cruise')));
   assert.ok(flowsViews.line());
+});
+
+// ---- The row "Version" and the word on the row (P2)
+
+const WAITS = "wayPoint can't tell if a newer one is out.", OUT = '1.1 is out. wayPoint does not install it.', AGAIN = 'After an update wayPoint asks once before it starts it again: its file has changed.', PAGE = 'https://example.com/app';
+const ground = () => ({ ...load('start-empty'), flight: null });
+/** An app, a tool with a switch and one that comes with the sim, each with what the core says of its version. */
+const saying = (said: Partial<AppRow>, more: Partial<FlowTold> = {}) => {
+  const view = flowsSetup();
+  versions(view, { 'x-1': said, charts: said, chat: said, load: said });
+  const f = flow({ s: ground(), view, ...more });
+  return Object.fromEntries(['x-1', 'charts', 'chat', 'load'].map((id) => { const one = app(f, id); return [id, { state: one.state, rows: one.rows, row: one.rows.find((r) => r.label === 'Version') }]; }));
+};
+const newer = { version: '1.0', newest: '1.1', verdict: 'newer', listed: true, page: PAGE } as const;
+
+test('the row "Version" says what the core judged, and is the first of its app', () => {
+  for (const [id, { row, rows }] of Object.entries(saying(newer))) {
+    assert.ok(rows[0] === row, id);
+    assert.deepEqual([row!.state, row!.note, row!.more, row!.control?.kind === 'button' && row!.control.text], ['1.0', OUT, id === 'x-1' ? AGAIN : undefined, 'Not this version'], id);
+    assert.deepEqual(row!.under![0].outs, [{ url: PAGE, words: `Open ${{ 'x-1': 'Example Moving Map', charts: 'Example Charts', chat: 'Example Client', load: 'Example Loader' }[id]}'s page`, press: 'flows.app.page' }], id);
+  }
+  assert.equal((saying(newer).chat.row!.control as { name: string }).name, 'Not this version: Example Client 1.1');
+  assert.equal(saying({ ...newer, saysItself: 'asksAtStart' }).chat.row!.note, `${OUT} Example Client asks about it when it starts.`);
+  assert.equal(saying({ ...newer, saysItself: 'showsIt' }).chat.row!.note, `${OUT} Example Client shows it by itself.`);
+  const plain = (said: Partial<AppRow>, more?: Partial<FlowTold>) => { const { row } = saying(said, more)['x-1']; return row && [row.state, row.note, row.more, row.control, row.under?.length]; };
+  assert.deepEqual(plain({ ...newer, verdict: 'leftOut', saysItself: 'showsIt' }), ['1.0', OUT, undefined, undefined, 1]);
+  assert.deepEqual(plain({ version: '1.1', verdict: 'same', listed: true, page: PAGE }), ['1.1', 'No newer version is out.', undefined, undefined, undefined]);
+  assert.deepEqual(plain({ version: '1.0-x', verdict: 'cantTell', listed: true, unread: true, page: PAGE }), ['1.0-x', WAITS, undefined, undefined, undefined]);
+  assert.deepEqual(plain({ verdict: 'cantTell', listed: true, unread: true }), ['not read', WAITS, undefined, undefined, undefined]);
+  // Ahead of the list, or a list that is too old; the switch off.
+  assert.deepEqual(plain({ version: '2.0', verdict: 'cantTell', listed: true, page: PAGE }), ['2.0', undefined, undefined, undefined, undefined]);
+  assert.deepEqual(plain({ version: '2.0', listed: true }), ['2.0', undefined, undefined, undefined, undefined]);
+  for (const nothing of [{}, { verdict: 'cantTell' }, { verdict: 'cantTell', listed: true }] as Partial<AppRow>[]) assert.equal(plain(nothing), undefined);
+});
+
+test('that wayPoint asks after an update is said only of an app it starts itself', () => {
+  for (const [state, says] of [['running', AGAIN], ['notRunning', AGAIN], ['cantTell', AGAIN], ['startedBySim', undefined]] as const) assert.equal(saying({ ...newer, state })['x-1'].row!.more, says, state);
+  assert.equal(saying({ ...newer, on: false })['x-1'].row!.more, undefined);
+});
+
+test('risk P2-R1: the link leads to the page of the view and nowhere else, and only over https', () => {
+  for (const page of [undefined, '', 'http://example.com/app', 'javascript:alert(1)//https://example.com', '//example.com', ' https://example.com']) {
+    for (const verdict of ['newer', 'leftOut'] as const) assert.equal(saying({ ...newer, verdict, page }).chat.row!.under, undefined, page);
+  }
+  const { row } = saying({ ...newer, newest: 'https://example.org/x', version: 'https://example.org/y' }).chat;
+  assert.deepEqual(row!.under!.flatMap((u) => u.outs!.map((o) => o.url)), [PAGE]);
+});
+
+test('risk P2-R2: a phone and the tablet have the word on the row and nothing else of it', () => {
+  for (const more of [{ place: 'device' }, { tablet: true }] as Partial<FlowTold>[]) {
+    for (const [id, { state, row, rows }] of Object.entries(saying(newer, more))) {
+      assert.deepEqual([state, row], [{ text: '1.1 is out' }, undefined], id);
+      assert.doesNotMatch(JSON.stringify(rows), /flows\.app\.(skip|page)/);
+    }
+  }
+});
+
+test('risk P2-R3: the word has no tone, and "Not found" and the marks of a plugin come first and stand alone', () => {
+  for (const { state } of Object.values(saying(newer))) assert.deepEqual(state, { text: '1.1 is out' });
+  const view = flowsSetup(), c = flowsCatalogue();
+  versions(view, { 'x-1': { ...newer, state: 'missing' }, chat: newer, track: newer, wx: newer });
+  change(view, 'x-1', { state: 'missing' });
+  change(view, 'wx', { state: 'missing' });
+  plugOff({ view, catalogue: c }, 'track');
+  plugOff({ view, catalogue: c }, 'chat');
+  const f = flow({ s: ground(), view, catalogue: c }), at = (id: string) => app(f, id);
+  for (const id of ['x-1', 'wx']) assert.deepEqual([at(id).state, at(id).rows.some((r) => r.label === 'Version')], [{ text: 'Not found', tone: 'caution' }, false], id);
+  for (const id of ['track', 'chat']) assert.deepEqual([at(id).state, at(id).rows[0].label], [{ text: 'plugin off', wire: 'plg.off' }, 'Version'], id);
+});
+
+test('risk P2-R4: without a newer version there is no word, an app of no table has no sentence, and during a flight there is the number alone', () => {
+  for (const said of [{ verdict: 'same' }, { verdict: 'cantTell' }, { verdict: 'cantTell', unread: true }, { verdict: 'leftOut', newest: '1.1' }, {}] as Partial<AppRow>[]) {
+    for (const [id, { state }] of Object.entries(saying({ version: '1.0', listed: true, ...said }))) assert.equal(state, undefined, `${id}, ${said.verdict}`);
+  }
+  assert.deepEqual(saying({ version: '4.5.6', verdict: 'cantTell' })['x-1'].row, { key: 'app-x-1-version', label: 'Version', state: '4.5.6', note: undefined });
+  // Also while the page still holds the setup of before the flight.
+  for (const said of [newer, { version: '1.0', verdict: 'same', listed: true }, { ...newer, verdict: 'leftOut' }] as Partial<AppRow>[]) {
+    for (const [id, { state, row }] of Object.entries(saying(said, { s: load('cruise') }))) assert.deepEqual([state, row!.state, row!.note, row!.more, row!.control, row!.under], [undefined, '1.0', undefined, undefined, undefined, undefined], id);
+  }
+});
+
+test('newer versions change neither the count of the apps nor their order, and the first start says nothing of them', () => {
+  const now = saying(newer), view = flowsSetup();
+  versions(view, { 'x-1': newer, charts: newer, chat: newer, load: newer });
+  const [was, is] = [flow({ s: ground() }), flow({ s: ground(), view })];
+  assert.deepEqual([step(is, 'start').by, step(is, 'start').apps!.map((a) => [a.id, a.part])], [step(was, 'start').by, step(was, 'start').apps!.map((a) => [a.id, a.part])]);
+  assert.ok(now.charts.row, 'one that is off has it too');
+  // The field of the project is about newer versions too.
+  const bare = flowsSetup();
+  versions(bare, { 'x-1': { project: undefined } });
+  assert.equal(JSON.stringify(flow({ s: ground(), view, noVersions: true })), JSON.stringify(flow({ s: ground(), view: bare })));
+});
+
+// ---- The project on GitHub of an app added by hand (H2)
+
+const PROJECT = 'https://github.com/example/moving-map/releases/latest', APART = "wayPoint can't compare this project's versions with the program's.";
+const field = (rows: { key: string }[]) => rows.find((r) => r.key.endsWith('-project')) as import('./settings.ts').SettingRow | undefined;
+
+test('risk H2-R1: the field of the project stands only with the note of what GitHub sees, at an app added by hand alone, on or off', () => {
+  // Added by hand and on as the setup has it, then switched off.
+  for (const more of [{}, { on: false }]) {
+    for (const [id, { rows }] of Object.entries(saying({ ...more, project: 'example/moving-map' }))) {
+      const row = field(rows);
+      if (id !== 'x-1') { assert.equal(row, undefined, id); continue; }
+      assert.match(row!.note!, /asks GitHub about this project once a day, and GitHub sees that this PC follows it\. Empty: nothing is asked\./);
+      assert.deepEqual([row!.label, row!.control!.kind === 'field' && [row!.control!.value, row!.control!.hint, row!.control!.press]], ['Its project on GitHub', ['example/moving-map', 'owner/project', 'flows.app.project']]);
+      assert.equal(rows.at(-1)!.key, 'app-x-1-forget');
+      assert.ok(rows.at(-2) === row, 'right before "Forget this app"');
+    }
+  }
+});
+
+test('risk H2-R2: a phone, the tablet and the first start have no field for the project, also where the answer held one', () => {
+  for (const more of [{ place: 'device' }, { tablet: true }, { noVersions: true }] as Partial<FlowTold>[]) {
+    assert.doesNotMatch(JSON.stringify(saying({ project: 'example/moving-map' }, more)), /moving-map|GitHub|flows\.app\.project/, JSON.stringify(more));
+  }
+  // A core that knows nothing of projects.
+  assert.equal(field(saying({ project: undefined })['x-1'].rows), undefined);
+});
+
+test('versions that can\'t be compared are told at once in the row "Version", also without a number, and not during a flight', () => {
+  const said = { version: '2.3.0', verdict: 'cantTell', listed: true, unmatched: true, project: 'example/moving-map' } as const, plain = (one: Partial<AppRow>, more?: Partial<FlowTold>) => { const { row } = saying(one, more)['x-1']; return row && [row.state, row.note]; };
+  assert.deepEqual(plain(said), ['2.3.0', APART]);
+  assert.deepEqual(plain({ ...said, version: undefined, unread: true }), ['not read', APART]);
+  assert.deepEqual(plain({ ...said, unmatched: undefined }), ['2.3.0', undefined]);
+  assert.deepEqual(plain(said, { s: load('cruise') }), ['2.3.0', undefined]);
+});
+
+test('the link of an app with a project names GitHub and leads to the page of the view', () => {
+  for (const verdict of ['newer', 'leftOut'] as const) {
+    const { row } = saying({ ...newer, verdict, page: PROJECT, project: 'example/moving-map' })['x-1'];
+    assert.deepEqual(row!.under![0].outs, [{ url: PROJECT, words: 'Open its project on GitHub', press: 'flows.app.page' }]);
+  }
 });

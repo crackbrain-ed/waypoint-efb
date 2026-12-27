@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { BackupNotice, UpdateView } from '../../state.ts';
 import type { TabletView } from '../../answer.ts';
+import { BUILD } from '../../version.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
@@ -48,7 +49,7 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
     ...[...noteSettings, ...flightNotes].flatMap(({ title, help }) => [title, help]).filter((words) => !/VATSIM|Pegasus/.test(words)), noteFoot, 'How they look in Windows', 'Keep wayPoint on top', 'Keep the PC awake during a flight',
     'From Dispatch until 30 minutes after you park. The screen may still turn off.', 'Open wayPoint on my phone or tablet', 'Open this on the phone', 'Signed-in phones and tablets', 'Sign out all', 'Current PIN', 'New PIN', '4 to 8 digits.', 'Repeat the PIN',
     'Lock after', 'Back up after every completed flight', 'A backup holds the same as your logbook', 'It stays on this PC and is never sent.', 'Open the folder', 'Reset settings', 'Erase everything',
-    'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.', 'The same, plus the logbook, its backups, recorded flights and logs.', 'Report a problem', 'Suggest an improvement', 'MIT licence', 'build 1',
+    'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.', 'The same, plus the logbook, its backups, recorded flights and logs.', 'Report a problem', 'Suggest an improvement', 'MIT licence', `build ${BUILD}`,
   ];
   assert.deepEqual(today.filter((words) => !text.includes(words)), []);
   end();
@@ -66,12 +67,13 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
 
 test('a switch of the window or of a notification goes through its route with the version, and turns when the core says so', async () => {
   const { holds, sent, press, on, text, end } = await open();
-  delete holds.view.window.closeToTray; delete holds.view.notifications.sound; delete holds.view.window.startWithWindows;
+  delete holds.view.appVersions; delete holds.view.window.closeToTray; delete holds.view.notifications.sound; delete holds.view.window.startWithWindows;
   assert.equal(on('window-startWithWindows'), 'false', 'a core that does not name it has it off');
-  for (const key of ['notify-wrongAltimeter', 'window-closeToTray', 'notify-sound']) assert.equal(on(key), 'true', `a core that does not name ${key} has it on`);
+  for (const key of ['notify-wrongAltimeter', 'window-closeToTray', 'notify-sound', 'waypoint-appVersions']) assert.equal(on(key), 'true', `a core that does not name ${key} has it on`);
   for (const [key, id, url, body] of [
     ['window-onTop', 'set.window.onTop', '/api/setup/window', { on: !holds.view.window.onTop }], ['window-keepAwake', 'set.window.keepAwake', '/api/setup/window', { keepAwake: !holds.view.window.keepAwake }],
     ['window-closeToTray', 'set.window.closeToTray', '/api/setup/window', { closeToTray: false }], ['window-startWithWindows', 'set.window.startWithWindows', '/api/setup/window', { startWithWindows: true }], ['notify-sound', 'set.notify.sound', '/api/setup/notifications/sound', { on: false }],
+    ['waypoint-appVersions', 'set.appVersions', '/api/setup/app-versions', { on: false }],
     ['notify-wrongAltimeter', 'set.notify', '/api/setup/notifications', { wrongAltimeter: false }], ['notify-needsYou', 'set.notify', '/api/setup/notifications', { needsYou: false }],
   ] as const) {
     const was = on(key);
@@ -99,7 +101,7 @@ test('risk 3 and 9: a phone changes only the notifications and the look, reads n
   assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
   // V1f.12: the phone has wayPoint open already. The address stays for another one; the code for a camera is on the PC.
   assert.match(text('phone-address'), /^Open this on another phone or tablethttp:\/\/192\.168\.0\.20:48800/);
-  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'waypoint-appVersions', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
   assert.match(text('pin-after'), /15 minutes/);
   end();
 });
@@ -360,6 +362,46 @@ test('the version: a check that comes too early waits, an update is put in on th
   const latest = await open({}, { update: { state: 'latest' }, flying: true });
   assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
   latest.end();
+});
+
+test('the newer versions of the apps: the day of the list, that it is too old, and no such line without a list', async () => {
+  const { holds, press, sent, text, on, end } = await open();
+  const told = async (appVersions: object) => {
+    holds.view = { ...holds.view, appVersions: { on: true, ...appVersions } };
+    await press('waypoint-appVersions', 'set.appVersions');
+    await sent.pop()!.answer(holds.view);
+    await tick();
+    return text('waypoint-appVersions');
+  };
+  const says = 'Nothing about your apps is sent.';
+  assert.doesNotMatch(await told({}), /List of/);
+  assert.ok((await told({ made: '2026-12-26' })).includes(`${says}List of 26 Dec.`));
+  assert.ok((await told({ made: '2026-12-01', tooOld: true })).includes(`${says}List of 1 Dec, too old to use.`));
+  assert.ok((await told({ on: false, made: '2026-12-26' })).includes('List of 26 Dec.'));
+  assert.equal(on('waypoint-appVersions'), 'false');
+  end();
+});
+
+test('risk H2-R3: with a project saved the row says who is asked, and without one that nothing is sent', async () => {
+  const { holds, press, sent, text, end } = await open();
+  for (const [projects, says, not] of [[true, 'GitHub is asked only about the projects you named in Flows.', 'Nothing about your apps is sent.'], [undefined, 'Nothing about your apps is sent.', 'the projects you named'], [false, 'Nothing about your apps is sent.', 'the projects you named']] as const) {
+    holds.view = { ...holds.view, appVersions: { on: true, projects } };
+    await press('waypoint-appVersions', 'set.appVersions');
+    await sent.pop()!.answer(holds.view);
+    await tick();
+    const told = text('waypoint-appVersions');
+    assert.deepEqual([told.includes(says), told.includes(not)], [true, false], String(projects));
+  }
+  end();
+});
+
+test('K5-R2: a phone sees how the newer versions of the apps stand, and has no switch there', async () => {
+  const { snapshot, view, catalogue, others: all } = settingsViews.waypointOnDevice();
+  const { page, row, text, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others: all }, lock: { here: 'device', pinSet: true } });
+  assert.match(text('waypoint-appVersions'), /^Tell me about newer versions of my appsOff.*List of 1 Jan\./);
+  assert.ok(onlyOnPc(row('waypoint-appVersions')));
+  assert.equal(page.all('[data-press="set.appVersions"]').length, 0);
+  end();
 });
 
 test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {

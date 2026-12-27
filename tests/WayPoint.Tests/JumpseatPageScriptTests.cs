@@ -15,6 +15,10 @@ public sealed class JumpseatPageScriptTests
     public void It_has_one_click_a_list_of_what_is_never_clicked_and_reads_no_secret()
     {
         Assert.Single(Regex.Matches(VamsysPages.Jumpseat, @"\.click\(\)"));
+        // The mouse goes down and up in one place, on the option alone.
+        Assert.Equal(["mousedown", "mouseup"], Regex.Matches(VamsysPages.Jumpseat, "'(mouse[a-z]+|click|dblclick|touch[a-z]+|pointerup)'").Select(m => m.Groups[1].Value));
+        Assert.Single(Regex.Matches(VamsysPages.Jumpseat, "MouseEvent"));
+        Assert.Equal(["found[0]"], Regex.Matches(VamsysPages.Jumpseat, @"\bmouse\(([^()]*)\)").Select(m => m.Groups[1].Value));
         Assert.Contains("/cancel|rebook|pirep|claim|book|create|delete/i", VamsysPages.Jumpseat);
         foreach (var secret in new[] { "document.cookie", "localStorage", "sessionStorage", "password.value", "fetch(", "XMLHttpRequest" })
             Assert.DoesNotContain(secret, VamsysPages.Jumpseat);
@@ -56,8 +60,11 @@ public sealed class JumpseatPageScriptTests
             .Replace("{here}", "XEXB").Replace("{more}", "").Replace("Select an option", "XEXA / XEA - Example Field");
         Assert.True(find == "" || html.Contains(find), find);
         if (find != "") html = html.Replace(find, put);
-        return $"<!doctype html>{Header}<button>Jumpseat</button><button>Jumpseat to XEXA</button><button>Cancel Booking</button>{html}<script>window.clicks = []; document.addEventListener('click', function (e) {{ clicks.push(e.target.textContent); }}, true);</script>";
+        return $"<!doctype html>{Header}<button>Jumpseat</button><button>Jumpseat to XEXA</button><button>Cancel Booking</button>{html}<script>window.clicks = []; document.addEventListener('click', function (e) {{ clicks.push(e.target.textContent); }}, true); {Heard}</script>";
     }
+
+    /// <summary>The page hears the mouse too: with a click it is never expected.</summary>
+    private const string Heard = "['mousedown', 'mouseup'].forEach(function (t) { document.addEventListener(t, function (e) { clicks.push(t + ' ' + e.target.textContent); }, true); });";
 
     /// <summary>What is changed in the box, and whether it may still be pressed.</summary>
     private static readonly Dictionary<string, (string Html, bool Presses)> Boxes = new()
@@ -103,6 +110,50 @@ public sealed class JumpseatPageScriptTests
     [Collection(WebView2Tests.Jumpseat)]
     public sealed class InTheBrowser
     {
+        private const string Listed = "XEXD / XEXA - Example Coast Airport", Wanted = "XEXA / XEA - Example Field";
+
+        /// <summary>The list open, with these airports.</summary>
+        private static string Open(params string[] airports) =>
+            Box("aria-expanded=\"false\"", "aria-expanded=\"true\"").Replace("id=\"down\" hidden", "id=\"down\"")
+                .Replace("role=\"listbox\">", "role=\"listbox\">" + string.Concat(airports.Select(a => $"<div role=\"option\">{a}</div>")))
+                .Replace(Heard, Heard + " document.querySelector('#find').addEventListener('focus', function () { clicks.push('focus'); });");
+
+        [RuntimeFact]
+        public async Task The_mouse_goes_down_on_the_one_wanted_airport_alone()
+        {
+            using var ui = new UiThread();
+            using var folder = new TempFolder(browser: true);
+            var lists = new Dictionary<string, (string Html, bool Takes)>
+            {
+                ["wanted"] = (Open(Listed, Wanted), true),
+                ["none"] = (Open(Listed), false),
+                ["two"] = (Open(Wanted, Wanted), false),
+                ["never"] = (Open(Listed, "XEXA / Cancel Booking"), false),
+            };
+            await using var pages = await LocalPages.Start(path => lists.GetValueOrDefault(path).Html ?? "<p>none</p>");
+            using var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true);
+            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : ({VamsysPages.Jumpseat})(c); }}";
+            var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
+            foreach (var (name, (_, takes)) in lists)
+            {
+                async Task<string> Ask(string command)
+                {
+                    for (var i = 0; i < 600; i++, await Task.Delay(50))
+                        if (await window.AskAsync(command, acts: false) is { Json: { } json } answer && answer.Address.AbsolutePath == "/" + name) return json;
+                    throw new TimeoutException(name);
+                }
+                window.Go(new Uri(pages.Origin, "/" + name));
+                var look = VamsysPages.JumpseatOf(await Ask(JumpseatCommand.Look(JumpseatStepsTests.Ask)))!;
+                Assert.True(PageSaid.Done(await Ask(JumpseatCommand.Act("search", JumpseatStepsTests.Ask, look))), name);
+                // The field hears of the focus also in a window that has none, and nothing is pressed for it.
+                Assert.Matches("""^\["focus"(,"focus")?\]$""", await Ask("""{"do":"clicks"}"""));
+                Assert.Equal((name, takes), (name, PageSaid.Done(await Ask(JumpseatCommand.Act("choose", JumpseatStepsTests.Ask, look)))));
+                var heard = JsonSerializer.Deserialize<string[]>(await Ask("""{"do":"clicks"}"""))!.Where(h => h != "focus");
+                Assert.Equal(takes ? ["mousedown " + Wanted, "mouseup " + Wanted, Wanted] : [], heard);
+            }
+            ui.Run(() => { host.Dispose(); return 0; });
+        }
+
         [RuntimeFact]
         public async Task Submit_is_pressed_in_the_known_box_alone_and_nothing_else_ever()
         {

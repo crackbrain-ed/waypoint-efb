@@ -6,7 +6,7 @@ namespace WayPoint.Core.Apps;
 public sealed record AppShortcut(string Name, string Target, string Arguments);
 
 /// <summary>An entry of the uninstall list.</summary>
-public sealed record AppRecord(string? DisplayName, string? DisplayIcon, string? InstallLocation);
+public sealed record AppRecord(string? DisplayName, string? DisplayIcon, string? InstallLocation, string? DisplayVersion = null);
 
 /// <summary>A process with a visible window.</summary>
 public sealed record AppProcess(string Name, string Path);

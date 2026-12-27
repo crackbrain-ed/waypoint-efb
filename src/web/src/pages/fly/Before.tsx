@@ -80,6 +80,8 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   const eventsLink = linkWords(fly.events, fly.served, flight, eventTexts(form.lines));
   // Who controls stands under the network where that is the fifth in the boxes' row.
   const beside = (!!nets && form.boxes.length === BESIDE) || undefined, atc = form.lines.filter((l) => l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />);
+  // On a phone the links alone that come first stand in the row of the link to the events.
+  const notes = form.lines.filter((l) => !l.atc), until = notes.findIndex((l) => l.text), joined = phone && !form.nothingSet ? notes.slice(0, until < 0 ? notes.length : until) : [];
   return (
     <div className="wl-root" data-act={form.act ?? undefined}>
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
@@ -101,9 +103,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
               {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : eventsLink} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
               {/* On a phone it stands beside the link to a plan, so that Dispatch is in the first screen. */}
-              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{eventsLink}</Button></span></div>}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-row data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{eventsLink}</Button>{joined.flatMap((l) => l.links).map((l) => <LineLink key={l.text} link={l} onPress={held.press} />)}</span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
-              {form.lines.filter((l) => !l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
+              {notes.slice(joined.length).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
               {!beside && atc}
             </div>
             {beside && atc}
