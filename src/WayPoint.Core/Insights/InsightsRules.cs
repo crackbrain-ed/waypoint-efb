@@ -15,6 +15,19 @@ public static class InsightsRules
     public const int UsualWindow = 20, UsualFrom = 10;
     /// <summary>Values left out of the usual at each end: while there are fewer than the window holds, and with all of it.</summary>
     public const int UsualDrop = 1, UsualDropFull = 2;
+    /// <summary>Flights in each of two groups before they are put side by side.</summary>
+    public const int GroupFlights = 8;
+    /// <summary>
+    /// Points of 100 between two shares before the first page says it. With 25, one in seven books of 28 flights without
+    /// any link had the sentence by chance; with 40 it is under one in thirty.
+    /// </summary>
+    public const int GroupPoints = 40;
+    /// <summary>A change is this many in a row on one side of the middle of those before them.</summary>
+    public const int ChangedRun = 8, ChangedBefore = 20, ChangedFrom = ChangedRun + ChangedBefore;
+    /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
+    public const double CrosswindFrom = 10, CrosswindUnder = 5;
+    /// <summary>Night is the sun more than this many degrees under the horizon.</summary>
+    public const double NightSunUnder = 6;
     /// <summary>Earlier scored flights before one is called the best.</summary>
     public const int BestNeedsEarlier = 3;
     /// <summary>The rolling medians of a trend: over rates, and over scores and evenings.</summary>
