@@ -55,7 +55,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
                 read = read with
                 {
                     Apps = apps.Where(a => a is { Id.Length: > 0, Name: not null, Path.Length: > 0, Sha256.Length: > 0 })
-                        .Select(a => a.Options is null ? a with { Options = "" } : a).ToList(),
+                        .Select(a => a.Options is null || a.Project is null ? a with { Options = a.Options ?? "", Project = a.Project ?? "" } : a).ToList(),
                 };
             if (read is { Scenarios: not null, Tools: not null }
                 && (read.Planner is null || !string.IsNullOrEmpty(read.Planner.Value))

@@ -50,6 +50,19 @@ public sealed class VersionAnswers(string folder, Action<string> log)
         }
     }
 
+    /// <summary>The app was forgotten, or is compared with another project now: what the pilot said to its versions says nothing any more.</summary>
+    public void Drop(string id)
+    {
+        lock (_gate)
+        {
+            Reload();
+            (_later, _since) = (_later.Remove(id), _since.Remove(id));
+            if (!Kept().ContainsKey(id)) return;
+            _skip = _skip!.Remove(id);
+            if (!_unread) Write();
+        }
+    }
+
     // The first use reads it: that is after the first reading of a version, so no start waits for it.
     private ImmutableDictionary<string, string> Kept()
     {

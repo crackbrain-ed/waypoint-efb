@@ -48,7 +48,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
     private static readonly string[] Own =
     [
         "settings.json", "settings.unreadable.json", "pin.dat", "devices.dat", "window.json", "wallpapers", SecretSlots.Folder, "window-profile", "app-profile",
-        Booking.JumpseatPressFile.FileName, Apps.VersionAnswers.FileName,
+        Booking.JumpseatPressFile.FileName, Apps.VersionAnswers.FileName, Apps.AppProjects.FileName,
     ];
 
     private (IReadOnlyList<PluginManifest> Read, IReadOnlyList<string> Unread)? _declared;
@@ -59,9 +59,10 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
     public IReadOnlyList<string> SettingsParts =>
         [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>wayPoint's own files that are called as a plugin's might be, so no plugin may declare one. All but the pilot's answers stay with the logbook. Windows tells no letter case apart.</summary>
+    /// <summary>wayPoint's own files that are called as a plugin's might be, so no plugin may declare one. All but the pilot's answers and projects stay with the logbook. Windows tells no letter case apart.</summary>
     internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.Equals(Booking.BookingPressFile.FileName, StringComparison.OrdinalIgnoreCase)
         || file.Equals(Updates.AppVersionsFile.FileName, StringComparison.OrdinalIgnoreCase) || file.Equals(Apps.VersionAnswers.FileName, StringComparison.OrdinalIgnoreCase)
+        || file.Equals(Apps.AppProjects.FileName, StringComparison.OrdinalIgnoreCase)
         || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a network's public events are kept in, behind its id.</summary>

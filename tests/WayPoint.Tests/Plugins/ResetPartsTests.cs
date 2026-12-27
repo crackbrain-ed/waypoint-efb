@@ -12,10 +12,10 @@ namespace WayPoint.Tests.Plugins;
 /// <summary>K25: what a reset takes of the plugins comes from what they declare, whatever has become of them.</summary>
 public sealed class ResetPartsTests : IDisposable
 {
-    /// <summary>The setup of 1.0.12, name by name, and the pilot's answers to newer versions of their apps.</summary>
+    /// <summary>The setup of 1.0.12, name by name, and the pilot's answers to newer versions of their apps and the projects they named.</summary>
     private static readonly string[] Of1012 =
     [
-        "app-profile", "app-versions-told.json", "devices.dat", "fr24.dat", "jumpseat.json", "keys", "pin.dat", "settings.json", "settings.unreadable.json", "simbrief-airframes.json",
+        "app-profile", "app-projects.json", "app-versions-told.json", "devices.dat", "fr24.dat", "jumpseat.json", "keys", "pin.dat", "settings.json", "settings.unreadable.json", "simbrief-airframes.json",
         "simbrief-profiles.json", "vamsys-airport.json", "wallpapers", "window-profile", "window.json",
     ];
 
@@ -145,6 +145,7 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("booking-presses.json", "booking")]
     [InlineData("app-versions.json", "app")]
     [InlineData("app-versions-told.json", "app")]
+    [InlineData("app-projects.json", "app")]
     // Windows tells no letter case apart.
     [InlineData("oUtside-calls.json", "oUtside")]
     [InlineData("exAmple-one.json")]

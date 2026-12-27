@@ -27,9 +27,10 @@ public sealed record AppUpdatesView(IReadOnlyList<AppUpdate> Apps, IReadOnlyDict
 /// asked for only once an app was looked at, so not on the way to the first page.
 /// </summary>
 /// <param name="on">The pilot's switch.</param>
+/// <param name="project">The project the pilot named for an app that is in no table; null for one without.</param>
 /// <param name="time">Real time: the waits are days of the pilot's.</param>
 public sealed class AppUpdates(KnownApps known, Func<AppVersionWays> ways, Func<AppVersionList?> list, Func<IReadOnlyDictionary<string, string?>> installed,
-    VersionAnswers answers, Func<bool> on, TimeProvider time)
+    VersionAnswers answers, Func<bool> on, TimeProvider time, Func<string, ProjectKnown?>? project = null)
 {
     /// <summary>In UTC, as the days of the list are.</summary>
     public DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
@@ -39,10 +40,10 @@ public sealed class AppUpdates(KnownApps known, Func<AppVersionWays> ways, Func<
     public AppVersionSaid? Of(string id, bool quiet)
     {
         if (!installed().TryGetValue(id, out var text) || known.Find(id) is { NoVersion: true }) return null;
-        var way = ways().Find(id);
+        var (way, listed) = Against(id);
         var shown = VersionText.Of(way is null ? text : VersionCompare.Shown(way, text));
         if (quiet || !on()) return new(shown, null, null, way);
-        var said = Judge(way, text);
+        var said = Judge(way, text, listed);
         return new(shown, said.Verdict, said.Newest, way, way is not null && VersionCompare.Unread(way, text));
     }
 
@@ -51,7 +52,7 @@ public sealed class AppUpdates(KnownApps known, Func<AppVersionWays> ways, Func<
     public IReadOnlyList<AppUpdate> Newer(Func<string, string?> name)
     {
         var all = installed();
-        if (all.Count == 0 || list() is null || !on()) return [];
+        if (all.Count == 0 || list() is null && project is null || !on()) return [];
         var found = new List<AppUpdate>();
         foreach (var id in all.Keys)
             if (Of(id, quiet: false) is { Verdict: AppVerdict.Newer, Newest: { } newest, Version: { } version, Way: { } way } && name(id) is { } called)
@@ -59,9 +60,13 @@ public sealed class AppUpdates(KnownApps known, Func<AppVersionWays> ways, Func<
         return found;
     }
 
-    private (AppVerdict Verdict, string? Newest) Judge(AppVersionWay? way, string? text)
+    /// <summary>How this app is compared, and with what.</summary>
+    private (AppVersionWay? Way, AppVersionList? List) Against(string id) =>
+        known.Find(id) is null && project?.Invoke(id) is { } own ? (own.Way, own.List) : (ways().Find(id), list());
+
+    private (AppVerdict Verdict, string? Newest) Judge(AppVersionWay? way, string? text, AppVersionList? all)
     {
-        var (all, today) = (list(), Today);
+        var today = Today;
         var said = VersionCompare.Judge(way, text, all, today);
         if (said.Answer != VersionAnswer.Newer) return (said.Answer == VersionAnswer.Same ? AppVerdict.Same : AppVerdict.CantTell, null);
         var leftOut = answers.LeftOut(way!.Id) is { } version && VersionCompare.Judge(way, text, all, today, version).Answer != VersionAnswer.Newer;
