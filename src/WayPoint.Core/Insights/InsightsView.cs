@@ -225,16 +225,17 @@ public sealed record MapPlace(string Code, double Lat, double Lon, int Flights);
 /// <param name="Median">Of the last 20 told; counted and of are over every flight.</param>
 public sealed record EveningsView(EveningView? Last, IReadOnlyList<EveningBar> Bars, Figure Median, CaughtView Caught);
 /// <summary>Start to pushback of one flight; pieces are minutes from Start and add up to <paramref name="Minutes"/>.</summary>
+/// <param name="Middles">Of the steps of <paramref name="Account"/>, as on the page of the evening's question.</param>
 public sealed record EveningView(
     string Id, DateOnly Date, DateTimeOffset Start, DateTimeOffset Pushback, double Minutes, IReadOnlyList<Piece> Pieces,
-    IReadOnlyList<double> NewPlanAt);
-/// <param name="Kind">waypoint, pilot, tool or unknown; from <see cref="EveningAccount"/> also services.</param>
+    IReadOnlyList<double> NewPlanAt, AccountView Account, IReadOnlyList<StepMiddle> Middles);
+/// <param name="Kind">waypoint, pilot, tool, services or unknown.</param>
 public sealed record Piece(string Kind, double From, double To)
 {
     /// <summary>Which step of wayPoint's own it was: book, plan or file, by the press that is stored. Null for the other kinds.</summary>
     public string? Step { get; init; }
 }
-public sealed record EveningBar(DateOnly Date, double Minutes, double? Median, bool Latest);
+public sealed record EveningBar(string Id, DateOnly Date, double Minutes, double? Median, bool Latest);
 public sealed record CaughtView(int Catches, int Days, IReadOnlyList<CaughtItem> Items);
 /// <param name="What">A check's id, or planRead for a newer plan.</param>
 public sealed record CaughtItem(DateOnly Date, string What, string? Note, bool StillSo);

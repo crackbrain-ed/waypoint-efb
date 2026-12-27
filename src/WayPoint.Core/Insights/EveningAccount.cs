@@ -40,7 +40,11 @@ public sealed record ServiceLength(StandService Service, int? Minutes, int? Runs
 /// <param name="NewPlanAt">When a newer plan was read, in minutes from Dispatch.</param>
 public sealed record AccountView(
     IReadOnlyList<AccountPart> Parts, int? AtStand, int? Evening, IReadOnlyList<AccountPart> Steps, IReadOnlyList<ServiceLength> Services,
-    string? Largest, int? Pushback, IReadOnlyList<double> NewPlanAt);
+    string? Largest, int? Pushback, IReadOnlyList<double> NewPlanAt)
+{
+    /// <summary>Two of the services with a length ran at the same time.</summary>
+    public bool ServicesOverlap { get; init; }
+}
 
 /// <summary>
 /// The minutes between the plan and the stand, cut into parts that add up, and the time before off blocks cut into its steps.
@@ -82,7 +86,7 @@ public static class EveningAccount
         var evening = Evenings.Minutes(flight) is { } minutes ? Round(minutes) : (int?)null;
         var steps = evening is { } all ? StepsOf(flight, all) : [];
         return new(parts, atStand, evening, steps, AtTheStand.Select(s => LengthOf(flight, s)).ToList(),
-            steps.Where(s => s.Shown > 0).MaxBy(s => s.Shown)?.Id, PushbackOf(flight), Evenings.NewPlans(flight));
+            steps.Where(s => s.Shown > 0).MaxBy(s => s.Shown)?.Id, PushbackOf(flight), Evenings.NewPlans(flight)) { ServicesOverlap = Overlap(flight) };
     }
 
     /// <summary>The pieces of <see cref="Evenings.Split"/>, with the services cut out of the time not told apart. No other piece changes.</summary>
@@ -123,6 +127,12 @@ public static class EveningAccount
     /// <summary>What the loading program says of its phases is no service.</summary>
     private static List<ServiceRow> RunsOf(LogbookFlight flight, StandService service) =>
         flight.Services.Where(r => r.Source == ServiceSource.Handling && r.Service == service).ToList();
+
+    private static bool Overlap(LogbookFlight flight)
+    {
+        var runs = AtTheStand.Where(s => LengthOf(flight, s).Minutes is not null).SelectMany(s => RunsOf(flight, s)).ToList();
+        return runs.Any(a => runs.Any(b => a.Service != b.Service && a.From < b.To && b.From < a.To));
+    }
 
     private static ServiceLength LengthOf(LogbookFlight flight, StandService service)
     {

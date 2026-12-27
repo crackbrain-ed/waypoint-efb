@@ -268,9 +268,10 @@ public sealed class EveningAccountTests
         var view = Of(Row(Boarding(10, 30), Catering(15, 23), Fuel(20, 32)));
         Assert.Equal([0, 0, 22, 0, 18], Shown(view.Steps));
         Assert.Equal([(StandService.Boarding, 20), (StandService.Fuel, 12), (StandService.Catering, 8)], view.Services.Select(s => (s.Service, s.Minutes!.Value)));
-        Assert.Equal((EveningAccount.Services, 15), (view.Largest, view.AtStand));
+        Assert.Equal((EveningAccount.Services, 15, true), (view.Largest, view.AtStand, view.ServicesOverlap));
         // Two that touch and two apart.
-        Assert.Equal(20, Step(Of(Row(Boarding(10, 20), Fuel(20, 25), Catering(30, 35))), EveningAccount.Services));
+        view = Of(Row(Boarding(10, 20), Fuel(20, 25), Catering(30, 35)));
+        Assert.Equal((20, false), (Step(view, EveningAccount.Services), view.ServicesOverlap));
     }
 
     [Fact]

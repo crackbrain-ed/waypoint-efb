@@ -383,11 +383,10 @@ public static class LogbookQueries
         var told = rows.Where(r => Evenings.Minutes(r.Flight) is not null).ToList();
         var minutes = told.Select(r => Evenings.Minutes(r.Flight)!.Value).ToList();
         var medians = Rolling(minutes, InsightsRules.ShortWindow);
-        var bars = told.Select((r, i) => new EveningBar(r.Date, minutes[i], medians[i], i == told.Count - 1))
+        var bars = told.Select((r, i) => new EveningBar(r.Flight.Id, r.Date, minutes[i], medians[i], i == told.Count - 1))
             .TakeLast(InsightsRules.Last).ToList();
-        var last = told.Count == 0 ? null : told[^1];
-        return new(last is null ? null : new(last.Flight.Id, last.Date, last.Flight.StartAt!.Value, last.Flight.OffBlocks!.Value,
-                minutes[^1], Evenings.Split(last.Flight), Evenings.NewPlans(last.Flight)),
+        return new(Answers.StepsOf(rows) is not ({ } last, { } account, { } middles) ? null : new(last.Flight.Id, last.Date, last.Flight.StartAt!.Value, last.Flight.OffBlocks!.Value,
+                minutes[^1], EveningAccount.Split(last.Flight), Evenings.NewPlans(last.Flight), Account(account), middles),
             bars, new(Median(minutes.TakeLast(InsightsRules.Last)), told.Count, rows.Count), Evenings.Caught(rows, today, zone));
     }
 }
