@@ -344,6 +344,8 @@ public class PhoneHostTests
             ["/api/setup/window"] = "Window settings are changed on the PC.",
             ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
+            ["/api/setup/notifications/where"] = "Where the notifications appear is changed on the PC.",
+            ["/api/setup/notifications/test"] = "A test of the notifications is sent on the PC.",
             ["/api/setup/fr24"] = "The Flightradar24 key is changed on the PC.",
             ["/api/setup/fr24/remove"] = "The Flightradar24 key is changed on the PC.",
         };

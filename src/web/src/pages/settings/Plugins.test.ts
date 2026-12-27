@@ -389,7 +389,7 @@ test('a lost connection asks nothing and keeps the rows; both are read when it i
   assert.equal(page.all('.wl-page-settings__problem').length, 0);
   page.update(s);
   await tick();
-  assert.deepEqual(holds.reads.slice(reads).sort(), ['backup', 'phone', 'pin', 'plugins', 'reset', 'setup', 'tablet']);
+  assert.deepEqual(holds.reads.slice(reads).sort(), ['backup', 'notify', 'phone', 'pin', 'plugins', 'reset', 'setup', 'tablet']);
   end();
 });
 

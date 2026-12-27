@@ -86,7 +86,7 @@ public sealed class SimCardRouteTests
 
     [Fact]
     public void Every_kind_that_can_be_a_card_has_its_word() =>
-        Assert.Equal("needsYou countdown flightDone atcMessage offNetwork wrongAltimeter away atcAhead atcOnline landing topOfDescent arrivalChanged standReady",
+        Assert.Equal("needsYou countdown flightDone test atcMessage offNetwork wrongAltimeter away atcAhead atcOnline landing topOfDescent arrivalChanged standReady",
             string.Join(' ', Enum.GetValues<ToastKind>().Except([ToastKind.Update, ToastKind.Tray]).Select(k => CardDeck.Look(new("a", k, "", "")))));
 
     /// <summary>N2-R1 and N2-R2.</summary>

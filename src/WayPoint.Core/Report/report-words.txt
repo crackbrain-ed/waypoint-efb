@@ -129,6 +129,7 @@ anything
 anyway
 anywhere
 app
+appear
 applies
 approach
 approaches
@@ -1065,6 +1066,7 @@ tells
 temperature
 tempo
 tendency
+test
 text
 texts
 than

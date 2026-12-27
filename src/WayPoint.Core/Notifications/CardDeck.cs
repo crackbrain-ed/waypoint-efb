@@ -87,6 +87,9 @@ public sealed class CardDeck(long first = 1)
         return [.. list.Select(h => new CardView(h.Id, Look(h.Card), h.Card.Title, h.Card.Text))];
     }
 
+    /// <summary>The card with this tag was given out.</summary>
+    public bool Fetched(string tag) => _held.Exists(h => h.Card.Tag == tag && h.Fetched);
+
     public bool Alive(TimeSpan now) => now - _asked <= Waits;
 
     /// <summary>A card given out now stays on the screen. After a break the app may be a new one, so the time counts anew.</summary>

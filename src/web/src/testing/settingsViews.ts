@@ -69,6 +69,8 @@ export const settingsViews: Record<string, () => SettingsView> = {
   aircraft: () => make({ to: 'Aircraft' }),
   device: () => make({ device: true, to: 'Plugins' }),
   top: () => make({ to: undefined }),
+  notify: () => make({ to: 'Notifications', others: others({ notify: { state: 'ready' } }) }),
+  notifyOnDevice: () => make({ device: true, to: 'Notifications' }),
   samples: () => make({ to: 'In flight', opens: [['notify-samples', 'set.notify.samples']] }),
   phoneOff: () => make({ to: 'Phone and tablet', opens: [['phone-on', 'set.pin.open']], area: 'phone' }),
   phone: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ addresses: [{ address: '192.168.0.20', name: 'Wi-Fi', preferred: true }, { address: '192.168.0.21', name: 'Ethernet', preferred: false }], firewall: 'likely-blocked', fix: FIX }) }) }),

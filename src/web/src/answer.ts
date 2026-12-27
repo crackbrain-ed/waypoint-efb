@@ -1,4 +1,4 @@
-import type { BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -177,6 +177,8 @@ export type SetupPost =
   | ['app-versions', { on: boolean }]
   /** Windows' sound with the notifications. */
   | ['notifications/sound', { on: boolean }]
+  /** Where the notifications appear. */
+  | ['notifications/where', { where: NotifyWhere }]
   /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
   | ['name', { name: string }]
   | ['charts', { on: boolean }]
@@ -196,7 +198,7 @@ export type SetupPost =
   /** One change of one app. `forget` goes alone, and only for an app the pilot added. */
   | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string; forget?: true }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
-  | ['notifications', Partial<SetupView['notifications']>]
+  | ['notifications', Partial<Omit<SetupView['notifications'], 'sound' | 'where'>>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
   | ['wallpapers/remove', { id: string }]
   /** The token is sent once and never kept by the page. */
@@ -412,6 +414,15 @@ export const tabletCalls: TabletCalls = {
   add: () => post('/api/tablet/add'),
   remove: () => post('/api/tablet/remove'),
   folder: () => post('/api/tablet/folder'),
+};
+
+/** Whether MSFS can show a notification now, and if not, why. */
+export interface NotifySim { state: 'ready' | 'settling' | 'silent' | 'noFlight' | 'notRunning' | 'cantTell' | 'add' | 'missing' | 'adds' | 'updates' }
+/** Where the test really went. */
+export interface NotifySent { windows: boolean; sim: boolean }
+export const notifyCalls = {
+  sim: () => request<NotifySim>('/api/setup/notifications/sim'),
+  test: () => post<NotifySent>('/api/setup/notifications/test'),
 };
 
 /** "Not now" at the line about newer versions of the apps of a flow. It hides that line until the next start of wayPoint, or until a newer version is out. */
