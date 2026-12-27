@@ -131,9 +131,9 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         static int Of(string runway) => int.Parse(runway.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The same runways by their numbers, and each side told before is still there.</summary>
+    /// <summary>As many runways as before, and each is the same one or has only got its side.</summary>
     private static bool SideAdded(IReadOnlyList<string> was, IReadOnlyList<string> now) =>
-        was.Select(r => r[..2]).ToHashSet().SetEquals(now.Select(r => r[..2])) && was.Where(r => r.Length == 3).All(now.Contains);
+        was.Count == now.Count && was.All(w => w.Length == 3 ? now.Contains(w) : now.Any(n => n.StartsWith(w, StringComparison.Ordinal)));
 
     /// <summary>One alert at a time: what the one before told and still holds goes into the new one.</summary>
     private void Tell(string icao, string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed, IReadOnlyList<string>? runways, Qnh? qnh, DateTimeOffset at, DateTimeOffset now)

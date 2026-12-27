@@ -224,6 +224,9 @@ public sealed class ArrivalWatchTests
     [InlineData("24", "24L", null)]
     [InlineData("24", "06L", "Information C: runway 06L, was 24.")]
     [InlineData("24 AND 27", "24L AND 09", "Information C: runways 24L and 09, was 24 and 27.")]
+    [InlineData("24L", "24L AND 24R", "Information C: runways 24L and 24R, was 24L.")]
+    [InlineData("06R", "06L AND 06R", "Information C: runways 06L and 06R, was 06R.")]
+    [InlineData("24L AND 24R", "24L", "Information C: runway 24L, was 24L and 24R.")]
     [InlineData("24 AND 25L", "24L AND 25R", "Information C: runways 24L and 25R, was 24 and 25L.")]
     public void Only_a_side_that_was_added_is_no_change(string was, string now, string? body)
     {
@@ -265,6 +268,8 @@ public sealed class ArrivalWatchTests
             var told = new Dictionary<string, (string? Was, string Now, bool Shown)>();
             string? body = null;
             var letter = 'B';
+            string[] runways = ["24L", "24L AND 24R", "06R", "06L AND 06R"];
+            static string Named(string part, string value) => $"{part}{(value.Contains(" AND ", StringComparison.Ordinal) ? "s" : "")}";
             for (var step = 0; step < 40; step++)
             {
                 var gap = random.Next(25) == 0;
@@ -272,7 +277,7 @@ public sealed class ArrivalWatchTests
                 if (random.Next(3) == 0) letter = (char)('A' + random.Next(26));
                 var quiet = random.Next(6) == 0;
                 var read = new Dictionary<string, string>();
-                if (random.Next(4) > 0) read["runway"] = random.Next(2) == 0 ? "24L" : "06R";
+                if (random.Next(4) > 0) read["runway"] = runways[random.Next(runways.Length)];
                 if (random.Next(4) > 0) read["QNH"] = $"{1009 + random.Next(5)}";
                 var text = $"{(read.TryGetValue("runway", out var r) ? $"LANDING RUNWAY {r}." : "LANDING RUNWAY 24L AND RIGHT.")} {(read.TryGetValue("QNH", out var q) ? $"QNH {q}." : "")}";
                 var found = new AtisFound(true, letter.ToString(), null, text, At(_t));
@@ -300,7 +305,7 @@ public sealed class ArrivalWatchTests
                         if (told.TryGetValue(part, out var before) && before.Now == value) now.TryAdd(part, before);
                     told = now;
                     body = $"Information {letter}: {string.Join(". ", new[] { "runway", "QNH" }.Where(told.ContainsKey).Select(p =>
-                        told[p].Shown ? $"{p} still {told[p].Now}" : $"{p} {told[p].Now}{(told[p].Was is { } was ? $", was {was}" : "")}"))}.";
+                        told[p].Shown ? $"{Named(p, told[p].Now)} still {told[p].Now}" : $"{Named(p, told[p].Now)} {told[p].Now}{(told[p].Was is { } was ? $", was {was}" : "")}"))}.".Replace(" AND ", " and ", StringComparison.Ordinal);
                 }
                 if (random.Next(3) == 0) continue;
                 Assert.Equal(body, alerts.View(false)?.Single().Body);
