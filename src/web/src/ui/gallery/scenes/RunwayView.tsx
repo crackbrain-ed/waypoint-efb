@@ -1,0 +1,28 @@
+import { RunwayView, type RunwayLanding } from '../../data/RunwayView.tsx';
+import { apart } from '../apart.ts';
+import { landing, LANDINGS, RUNWAY } from '../measures.ts';
+import { State } from '../State.tsx';
+
+const VIEWS: Record<string, [name: string, landings: readonly RunwayLanding[]][]> = {
+  twenty: [['the last landings', LANDINGS]],
+  one: [['one landing', LANDINGS.slice(-1)], ['one firm landing', [landing(0, 1700, -20, 1.72)]]],
+  far: [['one before the threshold, one very far along, one far off, and one without its touchdown', [landing(0, -200, 10, 1.3), landing(1, 9400, -10, 1.6), landing(2, 1500, 150, 1.2), landing(3, 1400, 0, null), landing(4, 1600, -10, 1.7)]]],
+  alike: [['all on one place, the newest without one', [...[0, 1, 2, 3].map((i) => landing(i, 1500, 0, 1.2)), landing(4, null, null, 1.3)]], ['none', []]],
+};
+export const views = Object.keys(VIEWS), stillAlike = true;
+const BOTH: [number, number][] = [[1280, 800], [390, 844]];
+export const kept = { twenty: BOTH, one: BOTH, far: BOTH, alike: BOTH.slice(0, 1) };
+
+export default function Scene({ view = 'twenty' }: { view?: string }) {
+  return <div style={{ maxWidth: 1160, padding: '8px 18px' }}>{VIEWS[view].map(([name, landings]) => <State name={name} key={name}><div style={{ width: '100%' }}><RunwayView {...RUNWAY} landings={landings} /></div></State>)}</div>;
+}
+
+/** Every touchdown lies whole on the runway that is drawn, and each drawing says how much larger sideways is. */
+export function check(view = 'twenty'): string[] {
+  const wrong = apart(), points = document.querySelectorAll('svg.wl-chart .wl-chart__dot'), wanted = VIEWS[view].flatMap(([, all]) => all).filter((l) => l.past !== null).length;
+  if (points.length !== wanted) wrong.push(`${points.length} touchdowns, not ${wanted}`);
+  for (const p of points) { const at = p.getBoundingClientRect(), room = p.closest('svg')!.querySelector('rect.wl-runway-view__ground')!.getBoundingClientRect(); if (at.left < room.left || at.right > room.right || at.top < room.top || at.bottom > room.bottom) wrong.push('a touchdown stands beside the runway'); }
+  const said = [...document.querySelectorAll('.wl-runway-view__larger')];
+  if (said.length !== document.querySelectorAll('svg.wl-chart').length || !said.every((s) => /drawn \d+(\.\d)? times larger/.test(s.textContent!))) wrong.push('a drawing does not say how much larger sideways is');
+  return wrong;
+}

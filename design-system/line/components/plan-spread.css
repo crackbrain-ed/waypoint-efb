@@ -1,0 +1,6 @@
+/* PlanSpread: Minutes against the plan, a point for each flight. */
+@layer wl-components {
+  /* Flights on the same minute lie on each other and are darker for it; one alone still has its contrast. */
+  .wl-plan-spread__each { opacity: .75; }
+  .wl-plan-spread__middle { stroke: var(--wl-color-text); stroke-width: calc(var(--wl-size-line) - var(--wl-size-hair)); }
+}

@@ -538,6 +538,30 @@ One evening from Dispatch to on stand, yours under the plan. Use it for one flig
 
 States: a part filled, what stood out as a stretch or a point on the way, nothing pressed, can't tell. Where: Logbook.
 
+### UsualStrip
+
+The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
+
+States: inside, outside, too few for a usual, can't tell. Where: Logbook.
+
+### TwoCounts
+
+Groups side by side, each as a count and a bar. Use it to put two groups of flights next to each other. It says what goes together, never why. Not for one share alone; that is a sentence.
+
+States: some, all, none. Where: Logbook.
+
+### PlanSpread
+
+Minutes against the plan, a point for each flight. Use it to show how far flights are from their plan, a row for each measure. Not for one evening; that is the EveningSlip.
+
+States: last flight, each flight, the middle, can't tell. Where: Logbook.
+
+### RunwayView
+
+The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
+
+States: soft or good, firm or hard, the newest, touchdown not told. Where: Logbook.
+
 ### Stamps
 
 Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.
