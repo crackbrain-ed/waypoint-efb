@@ -368,7 +368,7 @@ public sealed class FlightStore : IFlightStore
                 // The transaction left the file as it was; a locked one throws, and is tried again.
                 catch (SqliteException e) when (e.SqliteErrorCode is not (5 or 6))
                 {
-                    log?.Invoke($"The flight file could not be brought up to date, so it stays without what the newer version keeps: {e.Message}");
+                    log?.Invoke($"The flight file could not be brought up to date, so it stays without what this wayPoint adds: {e.Message}");
                     BringTo(Works);
                 }
             return store;

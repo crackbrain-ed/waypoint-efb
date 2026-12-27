@@ -49,7 +49,7 @@ const SIM: Record<ReturnType<typeof reader.sim>, string> = {
   add: 'MSFS: add wayPoint to the tablet first',
   missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
   adds: 'MSFS: close MSFS once, wayPoint then adds its app',
-  updates: 'MSFS: close MSFS once, wayPoint then updates its app',
+  updates: 'MSFS: close MSFS once, wayPoint then replaces its app',
 };
 /** Windows' own settings hide them all; the core says the same of a test that went nowhere (NotifyRoutes.cs). */
 const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
