@@ -23,7 +23,7 @@ const ROWS: Record<string, string> = {
   Plugins: 'plugin-site plugin-plans plugin-live plugin-real plugin-sky plugin-load plugin-track plugin-wx plugin-chat plugin-xtwn plugin-own-xjet plugin-yours.2 own-profiles',
   'Phone and tablet': 'phone-on pin tablet-app',
   Logbook: 'backup-on backup-folder history',
-  wayPoint: 'waypoint-version waypoint-report reset-settings reset-everything (reset-never) (waypoint-pages) (waypoint-legal)',
+  wayPoint: 'waypoint-version waypoint-appVersions waypoint-report reset-settings reset-everything (reset-never) (waypoint-pages) (waypoint-legal)',
 };
 /** What a phone and a tablet have in their place. Where several rows are changed on the PC only, the line that says so stands over them. */
 const OVER = '(over)', ON_DEVICE: Record<string, string> = {

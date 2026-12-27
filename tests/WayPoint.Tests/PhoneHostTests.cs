@@ -342,6 +342,7 @@ public class PhoneHostTests
             ["/api/settings/phone"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
+            ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
             ["/api/setup/fr24"] = "The Flightradar24 key is changed on the PC.",
             ["/api/setup/fr24/remove"] = "The Flightradar24 key is changed on the PC.",
@@ -356,7 +357,12 @@ public class PhoneHostTests
         // Still on, still serving, the PIN unchanged; the GET is open to the phone.
         Assert.NotNull(host.PhoneListener.Serving);
         Assert.True(host.Lock.PinHeld);
-        Assert.True(host.Setup.Settings is { KeepAwake: true, CloseToTray: true, StartWithWindows: false, Notifications: null or { Sound: true } });
+        Assert.True(host.Setup.Settings is { KeepAwake: true, CloseToTray: true, StartWithWindows: false, AppVersions: true, Notifications: null or { Sound: true } });
+        // One that is off is not switched on from there either.
+        await host.Setup.AppVersionsAsync(false, host.Setup.Version);
+        using (var on = await Send(phone, HttpMethod.Post, "/api/setup/app-versions", device, new { on = true, version = host.Setup.Version }))
+            Assert.Equal(HttpStatusCode.Forbidden, on.StatusCode);
+        Assert.False(host.Setup.Settings.AppVersions);
         var view = await Json(await Send(phone, HttpMethod.Get, "/api/settings/phone", device));
         Assert.Equal("device", view.GetProperty("here").GetString());
         Assert.NotEmpty(pc);
