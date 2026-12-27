@@ -35,6 +35,7 @@ export const REASON_WORDS: Record<Reason, string> = {
   noRunwayMatch: "wayPoint can't tell the runway of this landing.",
   noPlaceHere: 'The place is not told on grass, on water or for a helicopter.',
   placeUnsure: "The recording doesn't show it closely enough.",
+  runwayUnsure: "wayPoint's data of this runway doesn't fit together.",
   before1016: 'Not counted for flights before 1.0.16.',
 };
 

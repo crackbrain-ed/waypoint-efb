@@ -33,14 +33,15 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
 
     /// <summary>A runway of the airport XEXA: where its first end is, and its true heading.</summary>
     private sealed record Strip(string Name, string Other, double Lat, double Lon, double Heading, double Length = 9000,
-        double? Displaced = null, string Surface = "ASP", string Airport = "XEXA", string Width = "150")
+        double? Displaced = null, string Surface = "ASP", string Airport = "XEXA", string Width = "150",
+        double? Said = null, double? SaidHeading = null)
     {
         public string Row
         {
             get
             {
                 var far = Off(Lat, Lon, Heading, Length, 0);
-                return string.Join('\t', Airport, N(Length), Width, Surface, Name, N(Lat), N(Lon), N(Heading), Displaced is { } d ? N(d) : "",
+                return string.Join('\t', Airport, N(Said ?? Length), Width, Surface, Name, N(Lat), N(Lon), N(SaidHeading ?? Heading), Displaced is { } d ? N(d) : "",
                     Other, N(far.Lat), N(far.Lon), N((Heading + 180) % 360), "");
             }
         }
@@ -352,6 +353,61 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
     [Fact]
     public void A_name_on_the_wrong_end_of_its_runway_is_not_told() =>
         NoPlace("noRunwayMatch", Land(West, 1300), List(West with { Name = "06", Other = "24" }));
+
+    [Theory]
+    // The length the list says, its heading, whether each part of the place is told: the positions are 9,000 ft apart at 238.4 degrees.
+    [InlineData(9290, 238.4, true, true)]
+    [InlineData(8710, 215, true, true)]
+    [InlineData(9310, 238.4, false, true)]
+    [InlineData(8690, 240, false, true)]
+    [InlineData(7000, 242, false, false)]
+    [InlineData(12000, 215, false, false)]
+    public void Risk_3_a_length_that_does_not_fit_the_positions_leaves_the_point_out_and_with_the_heading_the_centreline_too(
+        double said, double heading, bool point, bool centreline)
+    {
+        var m = Told(Land(West, 1300, 20), List(West with { Said = said, SaidHeading = heading }));
+        Assert.Equal((240, true, true), (Value(m, "landing.runway"), m["landing.crosswind"].Value is not null, m["landing.headwind"].Value is not null));
+        Assert.Equal((point ? 1300 : null, point ? null : "runwayUnsure"), (m["landing.point"].Value, m["landing.point"].Reason));
+        Assert.Equal((centreline ? 20 : null, centreline ? null : "runwayUnsure"), (m["landing.centreline"].Value, m["landing.centreline"].Reason));
+    }
+
+    [Fact]
+    public void Risk_3_a_roll_beside_the_line_of_the_list_has_no_place()
+    {
+        static Strip Turned(double by) { var on = Off(West.Lat, West.Lon, West.Heading, 1300, 0); var start = Off(on.Lat, on.Lon, West.Heading + by, -1300, 0); return West with { Lat = start.Lat, Lon = start.Lon, Heading = West.Heading + by }; }
+        Assert.Equal(1300, Value(Told(Land(West, 1300), List(Turned(2))), "landing.point"));
+        foreach (var by in new[] { 4, -4, 15 })
+        {
+            var m = Told(Land(West, 1300), List(Turned(by)));
+            Assert.Equal((240d, null, "runwayUnsure", null), (Value(m, "landing.runway"), m["landing.point"].Value, m["landing.point"].Reason, m["landing.centreline"].Value));
+        }
+    }
+
+    [Fact]
+    public void Risk_3_the_shipped_list_gives_a_point_only_on_a_runway_whose_length_fits_its_positions()
+    {
+        // Every runway of the file with its first line, found by its data and never by a name written here.
+        var shipped = RunwayDirectory.Shipped();
+        Assert.True(shipped.Count > 10_000, $"{shipped.Count} runways");
+        using var packed = typeof(RunwayDirectory).Assembly.GetManifestResourceStream(RunwayDirectory.Resource)!;
+        using var text = new StreamReader(new System.IO.Compression.GZipStream(packed, System.IO.Compression.CompressionMode.Decompress));
+        var codes = text.ReadToEnd().Split('\n').Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split('\t')[0]).Distinct();
+        (RunwayEnd End, double Off)? agrees = null, disagrees = null;
+        foreach (var code in codes)
+        {
+            // One hard runway alone at its airport, so nothing else can be the reason.
+            if (shipped.Ends(code) is not { Count: 2 } ends || ends[0] is not { LengthFt: { } length, DisplacedFt: null, Surface: "ASP" } end) continue;
+            var off = Math.Abs(length - Geo.DistanceNm(end.Lat, end.Lon, end.FarLat, end.FarLon) * FeetPerNm);
+            if (length < 4000 || Math.Abs(Geo.TurnDeg(Heading(end), int.Parse(end.Name[..2], CultureInfo.InvariantCulture) * 10)) > 60) continue;
+            if (off < 100) agrees ??= (end, off);
+            if (off > 320) disagrees ??= (end, off);
+        }
+        static double Heading(RunwayEnd e) => (Geo.BearingDeg(e.Lat, e.Lon, e.FarLat, e.FarLon) + 360) % 360;
+        Dictionary<string, Metric> On(RunwayEnd e) => Told(Land(new(e.Name, "", e.Lat, e.Lon, Heading(e)), 1300), shipped);
+        var (good, bad) = (On(agrees!.Value.End), On(disagrees!.Value.End));
+        Assert.Equal((RunwayMatch.Code(agrees.Value.End.Name), 1300), (Value(good, "landing.runway"), Value(good, "landing.point")));
+        Assert.Equal((RunwayMatch.Code(disagrees.Value.End.Name), null, "runwayUnsure"), (Value(bad, "landing.runway"), bad["landing.point"].Value, bad["landing.point"].Reason));
+    }
 
     [Fact]
     public void A_runway_across_the_date_line_is_a_runway()
