@@ -10,7 +10,7 @@ import { AtcPart, DotsPart, StepsPart, type AtcData, type AtcWords, type DotsDat
 /** The pages of two questions: where the minutes before off blocks go, and how much of the way had ATC online. pages/logbook/eveningScene.test.ts holds the data and the drawing to the page. */
 interface Drawn { question: string; answer: string; how: HowFacts; evening?: { steps: StepsData; title: string; chart?: DotsData }; atc?: AtcData }
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
-const { words, drawn } = data as unknown as { words: EveningWords & AtcWords & Record<'back' | 'how' | 'last', string>; drawn: Record<string, Drawn> };
+const { words, drawn } = data as unknown as { words: EveningWords & AtcWords & Record<"back" | "how" | "last" | "fact", string>; drawn: Record<string, Drawn> };
 
 /** From their lower end. */
 const down: Record<string, true> = { 'evening foot': true, 'atc foot': true }, of = (view: string) => view.replace(/ foot$/, '');
@@ -37,7 +37,7 @@ export default function Scene({ view = 'evening' }: { view?: string }) {
           <h2 className="wl-page-insights__answer" id="answer" aria-describedby="answer-question" tabIndex={-1}>{answer}</h2>
         </div>
       </section>
-      {evening && <section className="wl-page-insights__section" aria-labelledby="evening"><h2 className="wl-page-logbook__title" id="evening">{words.last}</h2><StepsPart {...evening.steps} words={words} key={view} /></section>}
+      {evening && <section className="wl-page-insights__section" aria-labelledby="evening"><div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="evening">{words.last}</h2><p className="wl-page-insights__sub">{words.fact}</p></div><StepsPart {...evening.steps} words={words} key={view} /></section>}
       {evening?.chart && <section className="wl-page-insights__section" aria-labelledby="evening-bars"><h2 className="wl-page-logbook__title" id="evening-bars">{evening.title}</h2><DotsPart {...evening.chart} words={words} key={view} /></section>}
       {atc && <AtcPart {...atc} words={words} key={view} />}
       <div data-v="ins.answer.how"><How {...how} said={{ ...measured, link: words.how }} /></div>

@@ -361,12 +361,12 @@ public sealed class EveningAccountTests
     [Fact]
     public void Without_a_service_the_step_cant_be_told_and_its_minutes_stay_not_told_apart()
     {
-        foreach (var services in new ServiceRow[][] { [], [Boarding(10, null)], [Pushback(39, 44)], [new(ServiceSource.Loading, null, At(1d), At(20d), "Loads")] })
+        foreach (var (services, why) in new (ServiceRow[], string)[] { ([], Reasons.NotRecorded), ([Boarding(10, null)], EveningAccount.NoEnd), ([Boarding(null, 30)], Reasons.NoTimes), ([Pushback(39, 44)], Reasons.NotRecorded), ([new(ServiceSource.Loading, null, At(1d), At(20d), "Loads")], Reasons.NotRecorded) })
             foreach (var old in new[] { false, true })
             {
                 var view = Of(With(Row(services), f => f with { ServicesNotKept = old }));
                 Assert.Equal([0, 0, null, 0, 40], Shown(view.Steps));
-                Assert.Equal(old ? EveningAccount.NotKept : Reasons.NotRecorded, view.Steps[2].Reason);
+                Assert.Equal(old ? EveningAccount.NotKept : why, view.Steps[2].Reason);
                 Assert.Equal(Evenings.Unknown, view.Largest);
                 Assert.All(view.Services, s => Assert.Null(s.Minutes));
             }

@@ -56,7 +56,7 @@ export default function Evenings({ view, start, down }: TabProps) {
             ))}
           </ul>
         </Section>
-        <div className="wl-page-logbook__narrow"><Rhythm view={view} /></div>
+        <Rhythm view={view} />
       </div>
     </>
   );

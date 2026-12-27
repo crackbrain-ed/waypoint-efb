@@ -9,5 +9,5 @@ const log = await source('/src/stage/logbook.ts') as typeof import('../stage/log
 export const said = { words, lineWords, open: words.open, steps: stepWords, dots: dotWords, measured, first: log.words.first, start: log.words.none };
 export function drawnEvenings(view: Insights) {
   const tab = eveningsOf(view), chart = tab?.bars.chart;
-  return { left: log.leftOut(view), tab: tab && { ...tab, bars: { ...tab.bars, chart: chart && { ...chart, label: dotsLabel(chart.points.length) } } }, ...(tab && { rhythm: rhythm(view) }) };
+  return { left: log.leftOut(view), tab: tab && { ...tab, bars: { ...tab.bars, chart: chart && { ...chart, label: dotsLabel(chart.points.length) } } }, ...(tab && rhythm(view) && { rhythm: rhythm(view) }) };
 }

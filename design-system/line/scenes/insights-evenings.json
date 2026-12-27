@@ -6,6 +6,8 @@
   "open": "Open this flight",
   "notKept": "Not kept before 1.0.16.",
   "notRead": "No service was read on this evening.",
+  "noEnd": "A service was read, its end can't be told.",
+  "notWhole": "A service was read, not from its start to its end.",
   "fact": "A fact about your evenings, not part of any score."
  },
  "lineWords": {
@@ -163,7 +165,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -668,7 +670,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1173,7 +1175,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1694,7 +1696,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2088,7 +2090,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2616,7 +2618,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2649,85 +2651,6 @@
        "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
-     }
-    }
-   },
-   "rhythm": {
-    "title": "Your rhythm",
-    "says": "No flights this week. XTWN flown 214 days ago.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "value": 0,
-       "figure": "No flights"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "value": 0,
-       "figure": "No flights"
-      }
-     ],
-     "marked": {
-      "id": "w0"
      }
     }
    }
@@ -2845,7 +2768,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2880,86 +2803,6 @@
       }
      }
     }
-   },
-   "rhythm": {
-    "title": "Your rhythm",
-    "says": "1 flight this week, 1 h 19 min. XTWN flown 1 day ago.",
-    "bars": {
-     "label": "Flights a week over the last 10 weeks",
-     "head": [
-      "Week",
-      "Flights"
-     ],
-     "none": "before your first flight",
-     "columns": [
-      {
-       "id": "w9",
-       "name": "9 weeks ago",
-       "foot": "9 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w8",
-       "name": "8 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w7",
-       "name": "7 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w6",
-       "name": "6 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w5",
-       "name": "5 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w4",
-       "name": "4 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w3",
-       "name": "3 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w2",
-       "name": "2 weeks ago",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w1",
-       "name": "Last week",
-       "value": null,
-       "figure": "Before your first flight"
-      },
-      {
-       "id": "w0",
-       "name": "This week",
-       "foot": "this week",
-       "over": "1",
-       "value": 1,
-       "figure": "1 flight"
-      }
-     ],
-     "marked": {
-      "id": "w0"
-     }
-    }
    }
   },
   "no evening": {
@@ -2981,7 +2824,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }

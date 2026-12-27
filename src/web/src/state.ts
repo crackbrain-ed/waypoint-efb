@@ -1286,7 +1286,7 @@ export interface Measure { id: MeasureId; value: number | null; before: number[]
 /** `onType`: flights on its type before it. `counted`: the measures that have a value and a usual. With `ready` false or `waits` true a null `stoodOut` says nothing yet. */
 export interface UsualOfFlight { onType: number; ready: boolean; counted: number; stoodOut: MeasureId | null; measures: Measure[]; waits: boolean }
 /** Whole minutes, longer than planned is plus; `inside` cuts the air into the wind, the rest and a pause, and `whole` says why it is not cut. */
-export interface AccountPart { id: string; shown: number | null; reason: Reason | 'planReadLate' | 'planOfAnotherDay' | 'endedElsewhere' | 'noAirport' | null; took: number | null; inside: AccountPart[]; whole: Reason | 'goAround' | null }
+export interface AccountPart { id: string; shown: number | null; reason: Reason | 'noEnd' | 'planReadLate' | 'planOfAnotherDay' | 'endedElsewhere' | 'noAirport' | null; took: number | null; inside: AccountPart[]; whole: Reason | 'goAround' | null }
 /** The minutes between the plan and the stand in parts that add up to `atStand`, and those before off blocks in steps that add up to `evening`. */
 export interface Account {
   parts: AccountPart[]; atStand: number | null; evening: number | null; steps: AccountPart[];

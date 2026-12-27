@@ -65,6 +65,8 @@ public static class EveningAccount
     public const string GoAround = "goAround";
     /// <summary>The flight is from before the times of the services were kept.</summary>
     public const string NotKept = "notKept";
+    /// <summary>A service was seen to begin, and none was seen from start to end.</summary>
+    public const string NoEnd = "noEnd";
 
     private const double Second = 1.0 / 60;
     private static readonly string[] StepOrder = [Evenings.WayPoint, Evenings.Tool, Services, Evenings.Pilot, Evenings.Unknown];
@@ -145,9 +147,11 @@ public static class EveningAccount
     private static IReadOnlyList<AccountPart> StepsOf(LogbookFlight flight, int all)
     {
         var minutes = Split(flight).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Sum(p => p.To - p.From));
-        var read = AtTheStand.Any(s => RunsOf(flight, s).Any(r => r.Length is not null));
+        var runs = AtTheStand.SelectMany(s => RunsOf(flight, s)).ToList();
+        var read = runs.Any(r => r.Length is not null);
+        var why = flight.ServicesNotKept ? NotKept : runs.Any(r => r is { From: not null, To: null }) ? NoEnd : runs.Count > 0 ? Reasons.NoTimes : Reasons.NotRecorded;
         var steps = StepOrder.Select(id => id == Services && !read
-            ? CantTell(id, flight.ServicesNotKept ? NotKept : Reasons.NotRecorded)
+            ? CantTell(id, why)
             : Told(id, minutes.GetValueOrDefault(id))).ToList();
         var whole = InWhole(steps.Where(s => s.Minutes is not null).ToList(), all).ToDictionary(s => s.Id);
         return steps.Select(s => whole.GetValueOrDefault(s.Id, s)).ToList();

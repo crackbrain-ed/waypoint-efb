@@ -1,13 +1,13 @@
 // The evenings: how long it takes from Dispatch to off blocks, where the time of the last one went, and what the checks caught. The times and
 // the median are the core's, the words are today's (insights.ts). None of it is a score, and nothing here praises or warns.
 import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText, untold } from '../../insights.ts';
-import type { Account, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
+import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
 import { measuredBy } from './measured.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', fact: 'A fact about your evenings, not part of any score.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, its end can't be told.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
 export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
 export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };
@@ -24,6 +24,8 @@ const SHARES = { tool: 'waiting for a tool', services: 'of services at the stand
 /** The core's whole minutes, which add up to the evening. */
 const sharesOf = ({ steps }: Account): string => Object.entries(SHARES).flatMap(([id, text]) => { const shown = steps.find((s) => s.id === id)?.shown; return shown ? [`${formatNumber(shown)} min ${text}`] : []; }).join(', ');
 
+/** Why the services have no minutes. */
+const whyNone = (reason: AccountPart['reason']) => (reason === 'notKept' ? words.notKept : reason === 'noEnd' ? words.noEnd : reason === 'noTimes' ? words.notWhole : words.notRead);
 const SERVICES: Record<string, string> = { boarding: 'boarding', fuel: 'fuel', catering: 'catering' };
 /** Each service has its own length: they are never added up. */
 function servicesSay({ services, servicesOverlap }: Account): string {
@@ -48,7 +50,7 @@ export function stepsOf(account: Account, middles: readonly StepMiddle[]) {
   const middleOf = (id: string) => middles.find((m) => m.id === id)?.middle ?? null, all = account.steps, most = Math.max(1, ...all.flatMap((s) => (s.shown === null ? [] : [s.shown, middleOf(s.id) ?? 0])));
   return {
     rows: all.map(({ id, shown, reason }) => {
-      const middle = shown === null ? null : middleOf(id), under = id !== 'services' ? null : shown !== null ? servicesSay(account) : reason === 'notKept' ? words.notKept : words.notRead;
+      const middle = shown === null ? null : middleOf(id), under = id !== 'services' ? null : shown !== null ? servicesSay(account) : whyNone(reason);
       return {
         id, name: STEP_NAMES[id] ?? PIECE_WORDS.unknown, ...(under && { under }), figure: shown === null ? CANT_TELL : `${formatNumber(shown)} min`,
         ...(middle !== null && { beside: `, the middle ${formatNumber(middle)}`, mark: middle / most }), ...(shown !== null && { bar: shown / most }),
@@ -124,7 +126,7 @@ export function eveningsOf(view: Insights) {
   if (!view.flights) return null;
   return {
     top: topOf(view),
-    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that.") } },
+    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out.") } },
     bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5.') } },
     caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'A check that found a difference before off blocks, and each newer plan that was read.') } },
   };

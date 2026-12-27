@@ -35,7 +35,7 @@ export function EveningSteps({ label, rows, sign, note }: EveningStepsProps) {
             <span>{name}</span> <span><b>{figure}</b>{beside && <span className="wl-evening-steps__middle">{beside}</span>}</span>{under && <> <span className="wl-evening-steps__under">{under}</span></>}
             {bar !== undefined && (
               <span className="wl-evening-steps__scale" aria-hidden="true">
-                <span className="wl-evening-steps__bar" style={{ width: share(bar) }} />
+                {bar > 0 && <span className="wl-evening-steps__bar" style={{ width: share(bar) }} />}
                 {mark !== undefined && <span className="wl-evening-steps__mark" style={{ left: share(mark) }} />}
               </span>
             )}

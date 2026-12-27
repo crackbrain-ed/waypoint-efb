@@ -8,7 +8,7 @@ export default function EveningAnswer({ page: { account, steps, evenings }, view
   return (
     <>
       <section className="wl-page-insights__section" aria-labelledby="evening">
-        <h2 className="wl-page-logbook__title" id="evening">{words.last}</h2>
+        <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="evening">{words.last}</h2><p className="wl-page-insights__sub">{words.fact}</p></div>
         <Steps {...stepsOf(account, steps)} />
       </section>
       {evenings.length > 1 && (

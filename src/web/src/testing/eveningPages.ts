@@ -33,4 +33,4 @@ function drawnOf({ insights, given: { answer: { id }, page } }: TwoCase) {
   const { account, steps, evenings: all } = page!, { title: dots, ...chart } = evenings.dotsOf(all, insights.today);
   return { ...base, evening: { steps: evenings.stepsOf(account, steps), title: dots, ...(all.length > 1 && { chart: { ...chart, label: evenings.dotsLabel(all.length) } }) } };
 }
-export const drawnTwo = () => ({ words: { back: 'Insights', how: words.how, last: evenings.words.last, open: evenings.words.open, steps: evenings.stepWords, dots: evenings.dotWords, lanes, positions }, drawn: Object.fromEntries(Object.entries(twoCases).map(([name, make]) => [name, drawnOf(make())])) });
+export const drawnTwo = () => ({ words: { back: 'Insights', how: words.how, last: evenings.words.last, fact: evenings.words.fact, open: evenings.words.open, steps: evenings.stepWords, dots: evenings.dotWords, lanes, positions }, drawn: Object.fromEntries(Object.entries(twoCases).map(([name, make]) => [name, drawnOf(make())])) });

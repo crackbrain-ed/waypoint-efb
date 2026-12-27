@@ -9,7 +9,7 @@ const steps = (minutes: (number | null)[], middles: (number | null)[], under?: s
 const none = [null, null, null, null, null];
 const VIEWS: Record<string, [name: string, rows: EveningStep[]][]> = {
   middles: [['with a middle, one at the end and one at the start', steps([6, 5, 31, 8, 14], [0, 7, 19, 8, 40], 'Boarding 18 min, fuel 9, catering 12. They overlap.')]],
-  few: [['one step without a middle, and one that can\'t be told', steps([6, 11, null, 6, 0], [5, 9, null, 7, null], 'Not kept before 1.0.16.')]],
+  few: [['one step without a middle, and one that can\'t be told', steps([6, 11, null, 6, 0], [5, null, null, 7, 4], 'Not kept before 1.0.16.')]],
   none: [['no middle yet', steps([2, 1, 0, 1, 1], none)]],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
@@ -25,6 +25,7 @@ export function check(view = 'middles'): string[] {
   if (drawn.length !== rows.length) wrong.push(`${drawn.length} rows, not ${rows.length}`);
   drawn.forEach((row, i) => {
     const room = row.getBoundingClientRect(), scale = row.querySelector('.wl-evening-steps__scale')?.getBoundingClientRect(), mark = row.querySelector('.wl-evening-steps__mark')?.getBoundingClientRect(), { mark: at } = rows[i];
+    if (Boolean(row.querySelector('.wl-evening-steps__bar')) !== (rows[i].bar ?? 0) > 0) wrong.push(`"${rows[i].name}": a bar too many or too few`);
     if (Boolean(mark) !== (at !== undefined)) wrong.push(`"${rows[i].name}": a mark too many or too few`);
     if (mark && scale && Math.abs((mark.left + mark.right) / 2 - scale.left - at! * scale.width) > 1) wrong.push(`"${rows[i].name}": its mark is not at its value`);
     if (mark && (mark.left < room.left - 0.5 || mark.right > room.right + 0.5)) wrong.push('a mark stands outside of its row');

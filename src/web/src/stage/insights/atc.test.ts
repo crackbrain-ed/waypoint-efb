@@ -13,7 +13,8 @@ const drawn = ({ insights, given }: ReturnType<typeof caseOf>) => atcDrawn(given
 test('risk 1: online is never said as a contact, and the measure says that it can\'t tell', () => {
   for (const [name, make] of Object.entries(atcCases)) {
     const one = make(), { question, title, how } = pageOf('atc', one.insights);
-    assert.doesNotMatch(JSON.stringify([question, title, drawn(one), lanes, positions]), /spoke|speak|talk|contact|called|helped|controlled|handled|worked|in touch|with you/i, name);
+    assert.doesNotMatch(JSON.stringify([question, title, drawn(one), lanes, positions]), /spoke|speak|talk|contact|called|heard|help|controlled|handled|worked|in touch|with you/i, name);
+    assert.match(how.measure.method, /That you were in it is only likely: the airspaces have no heights here\./);
     assert.match(how.measure.method, /Whether you spoke to it, wayPoint can't tell\./);
   }
 });

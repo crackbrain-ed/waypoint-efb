@@ -1,8 +1,9 @@
 // The tab Evenings in the page (H9): its parts, that nothing of it reads as a score, and what stands there with few evenings or none.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import { eveningsViews } from '../../testing/eveningsViews.ts';
+import { eveningCases, eveningsViews } from '../../testing/eveningsViews.ts';
 import { settle } from '../../testing/logbook.ts';
+import { openTwo } from '../../testing/eveningPages.ts';
 import { openEvenings } from '../../testing/openBook.ts';
 import { act, close, window, type Page } from '../../testing/dom.ts';
 
@@ -26,6 +27,12 @@ test('risk 1: the time is no score: it says so, and has neither a tone nor a gia
     assert.match(part(page, 'evening-bars'), /A fact about your evenings, not part of any score\./, name);
     assert.deepEqual([...new Set(page.all(`${all}[data-tone]`).map((e) => e.dataset.tone))], name === 'four' ? [] : ['muted'], name);
     assert.equal(page.all(`${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
+    end();
+  }
+  for (const [name, make] of Object.entries(eveningCases)) {
+    const { page, end } = await openTwo(make()), all = '.wl-page-insights__section ';
+    assert.match(part(page, 'evening'), /A fact about your evenings, not part of any score\./, name);
+    assert.equal(page.all(`${all}[data-tone], ${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
     end();
   }
 });
@@ -62,6 +69,7 @@ test('few evenings and none: the sentences of today, and no chart', async () => 
     assert.equal(page.all('[data-v="ev.bars"] .wl-chart').length, 0, name);
     assert.equal(page.all('[data-v="ev.last"] .wl-chart').length, line ? 1 : 0, name);
     assert.match(part(page, 'caught'), /Last 30 days: nothing to report\./, name);
+    assert.equal(heads(page).includes('Your rhythm'), name === 'no evening', name);
     if (!line) assert.match(part(page, 'evening'), /No flight from Dispatch to off blocks yet\./);
     end();
   }
