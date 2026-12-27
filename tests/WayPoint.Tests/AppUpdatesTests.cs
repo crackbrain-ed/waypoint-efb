@@ -274,6 +274,33 @@ public sealed class AppUpdatesTests
         Assert.Equal("newer", (await world.Said(Toolkit)).Verdict);
     }
 
+    /// <summary>The uninstall list still names it, so it has a version and a newer one.</summary>
+    [Fact]
+    public async Task An_app_whose_program_is_gone_is_of_no_flow_until_it_is_back()
+    {
+        const string id = "fsuipc7", path = @"C:\ExampleApps\FSUIPC7\FSUIPC7.exe";
+        var pc = new InventedPc();
+        pc.Pc.Put(path, "FSUIPC7");
+        pc.Pc.Listed.Add(new("FSUIPC7", path, ""));
+        pc.Pc.Records.Add(new("FSUIPC7 v7.5.10", null, null, "v7.5.10"));
+        await using var world = await World.Start(on: pc);
+        world.Source.Apps[id] = [("7.5.11", 10)];
+        await world.SwitchOn(id);
+        await world.Look();
+        Assert.Equal([id], await world.Line(Alone));
+
+        pc.Pc.Remove(path);
+        world.Clock.Advance(AppVersions.Again);
+        await Until(() => world.Installed.Gone.Contains(id));
+        await Until(() => !world.Host.Latest.AppUpdates!.Flows[Alone].Contains(id));
+        Assert.Empty(await world.Line(Alone));
+        Assert.Equal("7.5.10", (await world.Said(id)).Version);
+
+        pc.Pc.Put(path, "FSUIPC7");
+        world.Clock.Advance(AppVersions.Again);
+        await Until(() => world.Host.Latest.AppUpdates!.Flows[Alone].Contains(id));
+    }
+
     // K4-R1: a phone learns a path or a page, or anybody gets a way to open an address.
 
     [Fact]
@@ -442,6 +469,32 @@ public sealed class AppUpdatesTests
         Assert.All(world.Host.Latest.AppUpdates!.Apps, a => Assert.False(a.Told));
         await world.Host.Ok("/api/apps/updates/skip", new { id = Vpilot });
         Assert.Equal("3.12.2", JsonDocument.Parse(await File.ReadAllTextAsync(world.Told)).RootElement.GetProperty("skip").GetProperty(Vpilot).GetString());
+    }
+
+    [Fact]
+    public async Task Answers_that_can_not_be_read_now_are_not_lost_with_the_next_one()
+    {
+        using var folder = new TempFolder();
+        await using (var before = await World.Start(folder)) await before.Host.Ok("/api/apps/updates/skip", new { id = Vpilot });
+        await using var world = await World.Start(folder, bare: true);
+        var kept = await File.ReadAllTextAsync(world.Told);
+        using (new FileStream(world.Told, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await world.List.LookAsync(default);
+            world.Installed.Start();
+            world.Clock.Advance(AppVersions.First);
+            await Until(() => world.Host.Latest.AppUpdates is not null);
+            await world.Host.Ok("/api/apps/updates/skip", new { id = Toolkit });
+            Assert.Equal("leftOut", (await world.Said(Toolkit)).Verdict);
+        }
+        Assert.Equal(kept, await File.ReadAllTextAsync(world.Told));
+        // Within a minute both hold, and both are kept.
+        world.Clock.Advance(AppVersions.Again);
+        Assert.Equal([Traffic], world.Host.Latest.AppUpdates!.Apps.Select(a => a.Id));
+        Assert.Equal("leftOut", (await world.Said(Vpilot)).Verdict);
+        var skip = JsonDocument.Parse(await File.ReadAllTextAsync(world.Told)).RootElement.GetProperty("skip");
+        Assert.Equal(("3.12.2", "1.2.0"), (skip.GetProperty(Vpilot).GetString(), skip.GetProperty(Toolkit).GetString()));
+        Assert.Single(world.Host.Log, l => l.StartsWith("App versions: your answers could not be read", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Updates;
 
 namespace WayPoint.App;
@@ -38,10 +39,12 @@ public sealed class AppUpdatesService : IAsyncDisposable
         list.Changed += Look;
         installed.Changed += Look;
         setup.Changed += Look;
-        // The waits are days: a day that begins while wayPoint runs is one to look on.
+        // The waits are days: a day that begins while wayPoint runs is one to look on. Answers that could not be read are tried again.
         _timer = time.CreateTimer(_ =>
         {
-            if (_updates.Today != _day) Look();
+            if (_updates.Today == _day && !_answers.Unread) return;
+            _answers.Reload();
+            Look();
         }, null, AppVersions.Again, AppVersions.Again);
     }
 
@@ -51,9 +54,12 @@ public sealed class AppUpdatesService : IAsyncDisposable
     private AppUpdatesView? View()
     {
         if (_updates.Newer(_apps.NameOf) is not { Count: > 0 } newer) return null;
-        var own = _apps.Stored.Select(a => a.Id).ToHashSet();
+        var stored = _apps.Stored;
+        var own = stored.Select(a => a.Id).ToHashSet();
+        // Without its program an app starts nothing. The readings know which: no file is looked at here.
+        var facts = AppsFacts.None with { Apps = stored, Missing = _installed.Gone };
         var ways = _setup.Programs.Scenarios;
-        return new(newer, _setup.Flows().ToDictionary(f => f.Key, f => AppUpdates.OfFlow(f.Value, ways.Of(f.Key), own)));
+        return new(newer, _setup.Flows(facts).ToDictionary(f => f.Key, f => AppUpdates.OfFlow(f.Value, ways.Of(f.Key), own)));
     }
 
     private void Look()

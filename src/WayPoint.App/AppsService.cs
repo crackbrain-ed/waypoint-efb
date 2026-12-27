@@ -126,6 +126,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         Looked?.Invoke();
     }
 
+    public bool IsThere(string program) => parts.Sources.Exists(program);
+
     /// <summary>The apps that can have a row, each with the path its row goes by.</summary>
     public IReadOnlyList<AppPlace> Places()
     {
