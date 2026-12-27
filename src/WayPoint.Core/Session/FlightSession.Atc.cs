@@ -12,7 +12,8 @@ namespace WayPoint.Core.Session;
 
 /// <summary>
 /// What controllers send the pilot, the ATC online on the route, and a connection to the network that ended without wayPoint's
-/// doing. In memory only, but for the record of that end: it is a time away nobody asked for (FlightSession.Away.cs).
+/// doing. In memory only, but for the record of that end, a time away nobody asked for (FlightSession.Away.cs), and the ATC along
+/// the way (FlightSession.AtcAlong.cs).
 /// </summary>
 public sealed partial class FlightSession
 {
@@ -52,7 +53,9 @@ public sealed partial class FlightSession
     {
         if (now - _atcLookedAt < NetworkPace.Round) return;
         _atcLookedAt = now;
-        if (FlownOnNetwork is not { } flight || Network is not { } network || !network.Fresh(now)) return;
+        if (FlownOnNetwork is not { } flight || Network is not { } network) return;
+        KeepAtc(flight, network, now);
+        if (!network.Fresh(now)) return;
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
         var ahead = new AtcAhead(network.Atc, Plan?.Picked,
