@@ -496,13 +496,17 @@ public sealed class FlightStore : IFlightStore
     private List<StoredFlight> ReadFlights(string where, params (string, object?)[] parameters)
     {
         List<StoredFlight> flights = [];
-        using (var command = Command("SELECT * FROM flights " + where, null, parameters))
+        List<string> withGaps = [];
+        // Most flights have no gaps, so asking each for them would only cost time.
+        var has = _at < WithGaps ? "0" : "EXISTS (SELECT 1 FROM gaps WHERE flight_id = flights.id)";
+        using (var command = Command($"SELECT *, {has} AS has_gaps FROM flights {where}", null, parameters))
         using (var row = command.ExecuteReader())
         {
             while (row.Read())
             {
                 DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
                 var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
+                if ((long)row["has_gaps"] != 0) withGaps.Add((string)row["id"]);
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -523,6 +527,7 @@ public sealed class FlightStore : IFlightStore
             }
         }
         foreach (var flight in flights) ReadRows(flight);
+        if (withGaps.Count > 0) ReadGaps(flights, withGaps);
         return flights;
     }
 
@@ -547,21 +552,21 @@ public sealed class FlightStore : IFlightStore
         flight.NextSampleSeq = Next("track_samples");
         flight.NextStageSeq = Next("stage_changes");
         flight.NextEventSeq = Next("events");
-        flight.Gaps = ReadGaps(flight.Id);
     }
 
-    /// <summary>A damaged row is left out: it never costs the flight.</summary>
-    private IReadOnlyList<GapRow> ReadGaps(string id)
+    /// <summary>In one question for all of <paramref name="ids"/>. A damaged row is left out: it never costs the flight.</summary>
+    private void ReadGaps(IReadOnlyList<StoredFlight> flights, IReadOnlyList<string> ids)
     {
-        if (_at < WithGaps) return [];
-        List<GapRow> gaps = [];
-        using var command = Command("SELECT * FROM gaps WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
+        var gaps = ids.ToDictionary(id => id, _ => new List<GapRow>());
+        using var command = Command("SELECT * FROM gaps WHERE flight_id IN (SELECT value FROM json_each($ids)) ORDER BY flight_id, seq", null,
+            ("$ids", JsonSerializer.Serialize(ids)));
         using var row = command.ExecuteReader();
         while (row.Read())
             if (OldNames.Read<GapKind>(row["kind"] as string) is { } kind && row["from_at"] is long from && row["segment"] is long segment)
-                gaps.Add(new(kind, DateTimeOffset.FromUnixTimeMilliseconds(from),
+                gaps[(string)row["flight_id"]].Add(new(kind, DateTimeOffset.FromUnixTimeMilliseconds(from),
                     row["to_at"] is long to ? DateTimeOffset.FromUnixTimeMilliseconds(to) : null, OldNames.Read<FlightStage>(row["stage"] as string), (int)segment));
-        return gaps;
+        foreach (var flight in flights)
+            if (gaps.TryGetValue(flight.Id, out var own)) flight.Gaps = own;
     }
 
     private void WriteGaps(string id, IReadOnlyList<GapRow> gaps, SqliteTransaction tx)
