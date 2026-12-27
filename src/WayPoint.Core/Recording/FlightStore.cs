@@ -465,12 +465,18 @@ public sealed class FlightStore : IFlightStore
     {
         List<TrackRow> rows = [];
         using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
-        using var row = command.ExecuteReader();
-        while (row.Read())
+        using var reader = command.ExecuteReader();
+        // Thousands of rows of thirty columns: a column's place is looked up once, and each row is fetched once.
+        Dictionary<string, int> places = [];
+        for (var i = 0; i < reader.FieldCount; i++) places[reader.GetName(i)] = i;
+        var values = new object[reader.FieldCount];
+        object Value(string c) => places.TryGetValue(c, out var at) ? values[at] : reader[c];
+        while (reader.Read())
         {
-            double? Number(string c) => row[c] is DBNull ? null : (double)row[c];
-            bool? Flag(string c) => row[c] is DBNull ? null : (long)row[c] != 0;
-            var (running, known) = ((long)row["engines_running_mask"], (long)row["engines_known_mask"]);
+            reader.GetValues(values);
+            double? Number(string c) => Value(c) is DBNull ? null : (double)Value(c);
+            bool? Flag(string c) => Value(c) is DBNull ? null : (long)Value(c) != 0;
+            var (running, known) = ((long)Value("engines_running_mask"), (long)Value("engines_known_mask"));
             var sample = new SimSample
             {
                 Latitude = Number("latitude"), Longitude = Number("longitude"), AltitudeFt = Number("altitude_ft"),
@@ -478,17 +484,17 @@ public sealed class FlightStore : IFlightStore
                 IndicatedSpeedKt = Number("indicated_speed_kt"), GroundSpeedKt = Number("ground_speed_kt"),
                 VerticalSpeedFpm = Number("vertical_speed_fpm"), HeadingMagneticDeg = Number("heading_magnetic_deg"),
                 WindFromDeg = Number("wind_from_deg"), WindSpeedKt = Number("wind_speed_kt"), FuelKg = Number("fuel_kg"),
-                OnGround = row["on_ground"] is DBNull ? null : (long)row["on_ground"] != 0,
+                OnGround = Value("on_ground") is DBNull ? null : (long)Value("on_ground") != 0,
                 TouchdownVelocityFps = Number("touchdown_velocity_fps"), TouchdownPitchDeg = Number("touchdown_pitch_deg"),
                 TouchdownBankDeg = Number("touchdown_bank_deg"),
-                PeakG = Number("peak_g"), FlapsIndex = row["flaps_index"] is DBNull ? null : (int)(long)row["flaps_index"],
+                PeakG = Number("peak_g"), FlapsIndex = Value("flaps_index") is DBNull ? null : (int)(long)Value("flaps_index"),
                 GearDown = Flag("gear_down"), SimRate = Number("sim_rate"), Slew = Flag("slew"),
                 LocaliserNeedle = Number("nav_cdi"), GlideSlopeNeedle = Number("nav_gsi"), HasGlideSlope = Flag("nav_has_gs"),
                 EnginesRunning = Enumerable.Range(0, 4)
                     .Select(i => (known & (1 << i)) == 0 ? (bool?)null : (running & (1 << i)) != 0).ToArray(),
             };
-            rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
-                (long)row["paused"] != 0, (int)(long)row["segment"], sample));
+            rows.Add(new((long)Value("seq"), DateTimeOffset.FromUnixTimeMilliseconds((long)Value("at")),
+                (long)Value("paused") != 0, (int)(long)Value("segment"), sample));
         }
         return rows;
     }
