@@ -16,8 +16,8 @@ export async function openDebrief({ told, debrief, own, ...of }: DebriefView | U
     await settle();
     return line;
   }
-  const line = await openLogbook({ told, insights: twenty({}), history: historyAt() }, null, read);
-  line.page.click(line.page.all('[data-press="log.open"]')[0]);
+  const line = await openLogbook({ told, insights: twenty({}), history: historyAt() }, 'Insights', read);
+  line.page.click(line.page.find('[data-press="ins.last.open"]'));
   for (const end = Date.now() + 20_000; Date.now() < end && !line.page.all('.wl-app-shell__line > *').length;) await settle();
   return { ...line, end: () => { line.page.click(line.page.button('Fly')); line.end(); } };
 }

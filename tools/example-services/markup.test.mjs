@@ -85,7 +85,10 @@ test('the debrief is drawn without it', async (t) => {
   const { press } = await open(t, start, { insights: async () => insights, history: async () => brought, debrief: async () => debrief });
   await press('nav button', 'Logbook');
   await press('[role="tab"]', 'Flights');
-  await press('[data-press="log.open"]');
+  await until(() => document.querySelector('[data-press="log.open"]'));
+  shown();
+  await press('[role="tab"]', 'Insights');
+  await press('[data-press="ins.last.open"]');
   await until(() => document.querySelector('[data-v^="deb."]'));
   assert.ok(document.querySelector('[data-v^="deb."]'));
   await holds('WPT101', 'First landing at XEXB');

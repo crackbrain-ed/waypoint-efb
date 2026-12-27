@@ -18,6 +18,9 @@ function between(from: number, to: number, unit: string, less: string, more: str
   return from < 0 && to > 0 ? `between ${whole(from)} and ${whole(to)}` : `between ${size(from)} and ${size(to)} ${unit} ${from < 0 ? less : more}`;
 }
 
+/** The minutes on stand against the plan where they lead: the figure, and the words beside it. */
+export const standSay = (minutes: number): [string, string] => [`${Math.abs(minutes)}`, minutes ? `min ${minutes > 0 ? 'after' : 'before'} the plan on stand` : 'min off the plan on stand'];
+
 interface MeasureWords {
   name: string;
   /** Compared inside one type alone. */
@@ -70,6 +73,10 @@ export const measures: Record<MeasureId, MeasureWords> = {
     usual: (a, b) => `took ${a === b ? a : `${a} to ${b}`} min`,
   },
 };
+
+/** What is usual, on every page that says it. */
+export const USUAL_RULE = 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
+  + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.';
 
 /** "18 of your last 20 started down between 4 min early and 5 min late." With more than one type flown it says of which flights the 20 are. */
 export function countSay({ id, usual }: Measure, types: number, noun = ''): string | null {

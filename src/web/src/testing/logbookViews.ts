@@ -1,5 +1,5 @@
 // What the new Logbook is drawn from in its tests, its scenes and the check of the maps: invented flights, and the history in each of its states.
-import type { HistoryPreview, HistoryState, Insights, LogRow, Snapshot } from '../state.ts';
+import type { HistoryPreview, HistoryState, Insights, LogRow, MeasureId, Snapshot } from '../state.ts';
 import { load, loadInsights } from './snapshots.ts';
 
 export const historyAt = (more: Partial<HistoryState> = {}): HistoryState => ({ hasId: true, state: 'idle', read: null, total: null, problem: null, preview: null, kept: null, added: null, ...more });
@@ -28,17 +28,29 @@ export function twenty(more: Partial<Insights> = {}): Insights {
   return { ...view, now: '2026-01-10T09:50:00+00:00', today: '2026-01-10', flights: 20, unreadable: 1, logbook, types, home: { ...view.home, run: { now: 5, longest: 16 } }, ...more };
 }
 
+/** The same with what stood out on each: a measure, nothing, too few flights before it, and one still being worked out; and a diverted one. */
+export function told20(more: Partial<Insights> = {}): Insights {
+  const view = twenty(more), at = (id: MeasureId, value: number) => view.measures.map((m) => (m === id ? value : null));
+  const out: Record<number, Partial<LogRow>> = {
+    0: { stoodOut: 'descent', measures: at('descent', 6) }, 2: { stoodOut: 'waits', runwayToCome: true }, 3: { stoodOut: 'speed', measures: at('speed', 26) }, 5: { stoodOut: 'touchdown', measures: at('touchdown', 1.57), to: null, toReason: 'endedElsewhere', landedAt: 'XEXC', plannedTo: 'XEXB' },
+    6: { stoodOut: 'pushback', measures: at('pushback', 52) }, 7: { stoodOut: 'point', measures: at('point', 3100), exact: false }, 9: { stoodOut: 'airTime', measures: at('airTime', -7) }, 10: { stoodOut: 'tooFew', atStand: 7 }, 11: { stoodOut: 'tooFew', atStand: null },
+  };
+  view.logbook = view.logbook.map((r, i) => ({ ...r, stoodOut: 'nothing', measures: view.measures.map(() => null), atStand: null, plannedTo: null, runwayToCome: false, ...out[i] }));
+  return view;
+}
+
 export interface LogbookView { told: Snapshot; insights: Insights | 'reading' | { refused: string }; history: HistoryState; asks?: boolean }
 const told = () => load('vatsim-cruise');
 export const logbookViews = {
-  flights: () => ({ told: told(), insights: twenty(), history: historyAt() }),
-  foot: () => ({ told: told(), insights: twenty(), history: historyAt() }),
-  asking: () => ({ told: told(), insights: twenty(), history: historyAt(), asks: true }),
-  preview: () => ({ told: told(), insights: twenty({ imported: null, unreadable: 0 }), history: historyAt({ state: 'preview', preview: previewOf() }) }),
-  network: () => ({ told: told(), insights: twenty({ imported: null, unreadable: 0 }), history: historyAt({ state: 'reading', read: 120, total: 300 }) }),
+  flights: () => ({ told: told(), insights: told20(), history: historyAt() }),
+  list: () => ({ told: told(), insights: told20(), history: historyAt() }),
+  foot: () => ({ told: told(), insights: told20(), history: historyAt() }),
+  asking: () => ({ told: told(), insights: told20(), history: historyAt(), asks: true }),
+  preview: () => ({ told: told(), insights: told20({ imported: null, unreadable: 0 }), history: historyAt({ state: 'preview', preview: previewOf() }) }),
+  network: () => ({ told: told(), insights: told20({ imported: null, unreadable: 0 }), history: historyAt({ state: 'reading', read: 120, total: 300 }) }),
   none: () => ({ told: told(), insights: loadInsights('none'), history: historyAt() }),
   imported: () => ({ told: told(), insights: loadInsights('imported'), history: historyAt() }),
-  waiting: () => ({ told: told(), insights: twenty({ waiting: 214 }), history: historyAt() }),
+  waiting: () => ({ told: told(), insights: told20({ waiting: 214 }), history: historyAt() }),
   reading: () => ({ told: told(), insights: 'reading' as const, history: historyAt() }),
   unread: () => ({ told: told(), insights: { refused: "The logbook file can't be opened." }, history: historyAt() }),
 } satisfies Record<string, () => LogbookView>;

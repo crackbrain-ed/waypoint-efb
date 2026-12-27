@@ -11,22 +11,18 @@ import { load } from '../../testing/snapshots.ts';
 import { drawnForm } from '../../testing/formScene.ts';
 
 after(close);
-const { chart, last20, words: words20 } = await source('/src/stage/insights/last20.ts') as typeof import('../../stage/insights/last20.ts');
 
 test('the scene has the data of the page, and draws what the page draws', async () => {
   Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
-  const file = new URL('../../../../../design-system/line/scenes/insights-form.json', import.meta.url), { label, ...line } = chart;
-  const now = JSON.parse(JSON.stringify({
-    ...Object.fromEntries(Object.entries(formViews).map(([name, view]) => [name, drawnForm(view())])),
-    beside: { ...drawnForm(formViews.full()), last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(formViews.full())! } },
-  }));
+  const file = new URL('../../../../../design-system/line/scenes/insights-form.json', import.meta.url);
+  const now = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(formViews).map(([name, view]) => [name, drawnForm(view())]))));
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene } = await source('/src/ui/gallery/scenes/insights-form.tsx');
   const plain = (e: Element) => e.outerHTML.replace(/(id="|(labelledby|describedby|controls)="|for=")[^"]*/g, '$1').split(/(?=<)/);
   const parts = () => [...document.querySelectorAll('[aria-labelledby="form"]')].map(plain);
   for (const name of Object.keys(now)) {
-    const { end } = await openLogbook({ told: load('vatsim-cruise'), insights: (formViews[name as keyof typeof formViews] ?? formViews.full)(), history: historyAt() }, 'Insights'), drawn = parts();
+    const { end } = await openLogbook({ told: load('vatsim-cruise'), insights: formViews[name as keyof typeof formViews](), history: historyAt() }, 'Insights'), drawn = parts();
     end();
     document.body.innerHTML = '';
     const root = createRoot(document.body.appendChild(document.createElement('div')));
