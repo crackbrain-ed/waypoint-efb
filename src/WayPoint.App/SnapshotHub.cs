@@ -72,6 +72,22 @@ public sealed class SnapshotHub
         }
     }
 
+    private WayPoint.Core.Apps.AppUpdatesView? _appUpdates;
+
+    /// <summary>The pilot's apps with a newer version. Every snapshot without a flight carries it, and none with one.</summary>
+    public WayPoint.Core.Apps.AppUpdatesView? AppUpdates
+    {
+        get { lock (_gate) return _appUpdates; }
+        set
+        {
+            lock (_gate)
+            {
+                _appUpdates = value;
+                if (_latest is not null) Send(_latest);
+            }
+        }
+    }
+
     private bool _crashedLastTime;
 
     /// <summary>The run before this one crashed. Set at the start, and cleared for every screen by the pilot's answer on one.</summary>
@@ -91,7 +107,7 @@ public sealed class SnapshotHub
     private void Send(Snapshot snapshot)
     {
         if (_update is not null) snapshot = snapshot with { Update = _update };
-        snapshot = snapshot with { CrashedLastTime = _crashedLastTime, Backup = _backup };
+        snapshot = snapshot with { CrashedLastTime = _crashedLastTime, Backup = _backup, AppUpdates = snapshot.Flight is null ? _appUpdates : null };
         _latest = snapshot;
         foreach (var (channel, _, _) in _clients) channel.Writer.TryWrite(snapshot);
     }

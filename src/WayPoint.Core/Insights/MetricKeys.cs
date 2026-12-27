@@ -10,6 +10,10 @@ public static class MetricKeys
     public const string LandingPoint = "landing.point";
     /// <summary>Feet from the centreline, plus to the right of it.</summary>
     public const string LandingCentreline = "landing.centreline";
+    /// <summary>The wind across the runway in knots, plus from the left.</summary>
+    public const string LandingCrosswind = "landing.crosswind";
+    /// <summary>The sun over the horizon at the landing in degrees, from the sim's own time.</summary>
+    public const string LandingSunHeight = "landing.sunHeight";
     /// <summary>The indicated speed at the wheel contact, in knots.</summary>
     public const string LandingSpeed = "landing.speed";
 }
