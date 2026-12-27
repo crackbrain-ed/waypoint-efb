@@ -203,7 +203,7 @@ test('the pages of an answer and of a flight are typed as the core sends them, w
 
 test('the counts with a way to their flights have the names the core gives them', () => {
   const typed = [...pageTypes.matchAll(/\bSets<('[^>]*)>/g)].flatMap(([, names]) => parts(names, '|').map((n) => n.slice(1, -1)));
-  const given = under('src/WayPoint.Core/Insights/', /\.cs$/).flatMap((path) => [...file(path).matchAll(/\("([\w.]+)", (?:ways\.)?(?:To|to|Group|Met|Way|way)\b/g)].map(([, name]) => name));
+  const given = under('src/WayPoint.Core/Insights/', /\.cs$/).flatMap((path) => [...file(path).matchAll(/\("([\w.]+)", (?:ways\.)?(?:To|to|Group|Met|Way|way\w*)\b/g)].map(([, name]) => name));
   assert.deepEqual(sorted([...new Set(typed)]), sorted([...new Set(given)]));
 });
 

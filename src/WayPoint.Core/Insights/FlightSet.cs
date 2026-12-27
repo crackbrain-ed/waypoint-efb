@@ -14,7 +14,7 @@ public sealed record SetRules(Func<BookRow, bool> CentrelineTold, GoalChoice Rat
 
 /// <summary>The flights of a book as a set parts them, each list oldest first. A flight is in one of the four or was not looked at.</summary>
 /// <param name="Met">They meet every condition.</param>
-/// <param name="Others">Of the same type and the same last ones: they are known not to meet one. For a set of these two alone the older ones.</param>
+/// <param name="Others">Of the same type, the same time and the same last ones: they are known not to meet one. For a set of these alone the older ones.</param>
 /// <param name="CantTell">One of the values it asks for can't be told, and none of the others rules the flight out.</param>
 /// <param name="ToCome">The same, but the value is still being worked out.</param>
 public sealed record SetParts(IReadOnlyList<BookRow> Met, IReadOnlyList<BookRow> Others, IReadOnlyList<BookRow> CantTell, IReadOnlyList<BookRow> ToCome);
@@ -25,8 +25,10 @@ public sealed record SetParts(IReadOnlyList<BookRow> Met, IReadOnlyList<BookRow>
 /// </summary>
 public sealed partial class FlightSet
 {
-    /// <summary>In the order they are written. The first two are taken first, in this order.</summary>
-    private static readonly string[] Order = ["type", "last", "reg", "from", "to", "month", "day", "wd", "hour", "eve", "len", "wind", "down", "app", "word", "missed"];
+    /// <summary>In the order they are written. Those of <see cref="Window"/> are taken first, and the last ones from what these leave.</summary>
+    private static readonly string[] Order = ["type", "since", "before", "last", "reg", "from", "to", "route", "rwy", "year", "month", "day", "wd", "hour", "eve", "len", "wind", "down", "app", "word", "missed"];
+
+    private static readonly string[] Window = ["type", "since", "before"];
 
     /// <param name="Keys">The values of a flight it rests on. None: it is known as soon as the flight is read.</param>
     private sealed record Condition(string Key, string Value, Func<BookRow, SetRules, bool?> Of, IReadOnlyList<string> Keys)
@@ -35,6 +37,8 @@ public sealed partial class FlightSet
     }
 
     private readonly Condition? _type;
+    /// <summary>The time a set looks at: from one moment on, or before it.</summary>
+    private readonly IReadOnlyList<Condition> _time;
     private readonly int? _last;
     private readonly IReadOnlyList<Condition> _rest;
 
@@ -46,7 +50,8 @@ public sealed partial class FlightSet
         var sorted = conditions.OrderBy(c => Array.IndexOf(Order, c.Key)).ToList();
         _type = sorted.Find(c => c.Key == "type");
         _last = sorted.Find(c => c.Key == "last") is { } last ? int.Parse(last.Value, CultureInfo.InvariantCulture) : null;
-        _rest = sorted.Where(c => c.Key is not ("type" or "last")).ToList();
+        _time = sorted.Where(c => c.Key != "type" && Window.Contains(c.Key)).ToList();
+        _rest = sorted.Where(c => c.Key != "last" && !Window.Contains(c.Key)).ToList();
         Text = string.Join(";", sorted.Select(c => $"{c.Key}={Uri.EscapeDataString(c.Value)}"));
     }
 
@@ -65,8 +70,11 @@ public sealed partial class FlightSet
                 || Known(said.Groups[1].Value, Uri.UnescapeDataString(said.Groups[2].Value)) is not { } condition) return null;
             conditions.Add(condition);
         }
-        return new(conditions);
+        return Fits(conditions) ? new(conditions) : null;
     }
+
+    /// <summary>A runway is one of an airport: without it the name says nothing.</summary>
+    private static bool Fits(IReadOnlyList<Condition> conditions) => conditions.All(c => c.Key != "rwy") || conditions.Any(c => c.Key == "to");
 
     /// <summary>The set of these conditions. Null when a value is not known, or it is too long for an address.</summary>
     internal static FlightSet? Of(params IReadOnlyList<(string Key, string? Value)> conditions)
@@ -78,7 +86,7 @@ public sealed partial class FlightSet
             if (Known(key, value) is not { } condition) return null;
             known.Add(condition);
         }
-        return known.Count > 0 && new FlightSet(known) is { Text.Length: <= InsightsRules.SetLength } set ? set : null;
+        return known.Count > 0 && Fits(known) && new FlightSet(known) is { Text.Length: <= InsightsRules.SetLength } set ? set : null;
     }
 
     private static Condition? Known(string key, string value)
@@ -93,7 +101,15 @@ public sealed partial class FlightSet
             case "reg": return Same(r => r.Flight.Registration);
             case "last": return InsightsRules.SetLasts.Any(n => n.ToString(CultureInfo.InvariantCulture) == value) ? When(_ => true) : null;
             case "from": return KnownAirports.IsCode(value) ? Same(r => r.Flight.Departure) : null;
-            case "to": return KnownAirports.IsCode(value) ? Same(r => r.To) : null;
+            case "to": return KnownAirports.IsCode(value) ? Same(r => r.End) : null;
+            // Both directions. From an airport back to it is one, and is said with from and to.
+            case "route":
+                return value.Split('-') is [var a, var b] && KnownAirports.IsCode(a) && KnownAirports.IsCode(b) && string.CompareOrdinal(a, b) < 0
+                    ? When(r => Either(r.Flight.Departure, r.End, a, b)) : null;
+            case "rwy": return RunwayEnd().IsMatch(value) ? When(r => BeforeYouGo.RunwayOf(r) is { } on ? on == value : null, MetricKeys.LandingRunway) : null;
+            case "since": return Moment(value) is { } since ? When(r => r.Flight.At >= since) : null;
+            case "before": return Moment(value) is { } before ? When(r => r.Flight.At < before) : null;
+            case "year": return value.Length == 4 && Date(value + "-01-01") is { } year ? When(r => r.Date.Year == year.Year) : null;
             case "month": return Date(value + "-01") is { } month ? When(r => (r.Date.Year, r.Date.Month) == (month.Year, month.Month)) : null;
             case "day": return Date(value) is { } day ? When(r => r.Date == day) : null;
             case "wd": return Number(7) is { } weekday ? When(r => r.Began?.Weekday is { } on ? on == weekday : null) : null;
@@ -133,14 +149,32 @@ public sealed partial class FlightSet
         }
     }
 
+    [GeneratedRegex(@"\A(0[1-9]|[12][0-9]|3[0-6])[LCR]?\z")]
+    private static partial Regex RunwayEnd();
+
+    /// <summary>A flight between the two, whichever way. One airport that is neither of them rules it out, also when the other is not known.</summary>
+    private static bool? Either(string? from, string? to, string a, string b)
+    {
+        if ((from is not null && from != a && from != b) || (to is not null && to != a && to != b)) return false;
+        return from is null || to is null ? null : from != to;
+    }
+
+    /// <summary>A moment as a set has it: the milliseconds since 1970, as the flight file keeps it.</summary>
+    public static string Moment(DateTimeOffset at) => at.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
+
+    private static DateTimeOffset? Moment(string value) => long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var ms)
+        && ms is > 0 and <= 253_402_300_799_999 && ms.ToString(CultureInfo.InvariantCulture) == value ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+
     /// <summary>A type or a registration it names is in none of these flights.</summary>
     public bool NamesAnUnknown(IReadOnlyList<BookRow> book) =>
         new[] { _type }.Concat(_rest).OfType<Condition>().Any(c => c.Key is "type" or "reg" && !book.Any(r => c.Of(r, null!) == true));
 
-    /// <summary>The flights the type and the last ones leave, of which the rest is asked.</summary>
+    private bool InTime(BookRow row) => _time.All(c => c.Of(row, null!) == true);
+
+    /// <summary>The flights the type, the time and the last ones leave, of which the rest is asked.</summary>
     private IEnumerable<BookRow> Looked(IReadOnlyList<BookRow> book)
     {
-        var on = _type is null ? book : book.Where(r => _type.Of(r, null!) == true);
+        var on = _type is null && _time.Count == 0 ? book : book.Where(r => (_type is null || _type.Of(r, null!) == true) && InTime(r));
         return _last is { } last ? on.TakeLast(last) : on;
     }
 
@@ -163,11 +197,11 @@ public sealed partial class FlightSet
         }
         // One whose type is not known may be of the type that is asked for: of the last ones only when it is as new as they are.
         if (_type is not null)
-            foreach (var row in (looked.Count == _last ? book.SkipWhile(r => !ReferenceEquals(r, looked[0])) : book).Where(r => r.Aircraft is null && !_rest.Any(c => c.Meets(r, rules) == false)))
+            foreach (var row in (looked.Count == _last ? book.SkipWhile(r => !ReferenceEquals(r, looked[0])) : book).Where(r => r.Aircraft is null && InTime(r) && !_rest.Any(c => c.Meets(r, rules) == false)))
                 (row.Flight is { PlanUnread: true, PlanGivenUp: false } ? toCome : cantTell).Add(row);
         var types = met.Select(r => r.Aircraft).Distinct().ToList();
         // Types are never mixed: beside the flights of one stand those of the same alone.
-        return new(met, types is [{ } one] ? (_rest.Count > 0 ? others : book.Except(looked, ReferenceEqualityComparer.Instance).Cast<BookRow>()).Where(r => r.Aircraft == one).ToList() : [], cantTell, toCome);
+        return new(met, types is [{ } one] ? (_rest.Count > 0 ? others : book.TakeWhile(r => !ReferenceEquals(r, looked[0]))).Where(r => r.Aircraft == one).ToList() : [], cantTell, toCome);
     }
 }
 
@@ -187,6 +221,9 @@ public sealed class SetWays(IReadOnlyList<BookRow> book, SetRules rules)
         if (!_whole || counted.ToList() is not { Count: > 0 } flights || FlightSet.Of(conditions) is not { } set) return null;
         return set.In(book, rules).Select(r => r.Flight.Id).SequenceEqual(flights.Select(r => r.Flight.Id)) ? set.Text : null;
     }
+
+    /// <summary>The conditions of a route, both directions together. From an airport back to it is one direction.</summary>
+    internal static (string Key, string? Value)[] Route(string a, string b) => a == b ? [("from", a), ("to", b)] : [("route", a + "-" + b)];
 
     /// <summary>The two counts of a <see cref="StableShare"/> named "stable" over these flights. It has none while one of them waits.</summary>
     internal IEnumerable<(string Count, string? Set)> Stable(IReadOnlyList<BookRow> flights, params (string Key, string? Value)[] conditions) =>
@@ -237,7 +274,7 @@ public sealed record SetSide(int Count, AnswerFigure G, AnswerFigure Stable, Ans
 /// <param name="CantTell">Flights that are in neither, for a value it asks for can't be told.</param>
 /// <param name="ToCome">Flights of which it is not known yet: they are still being worked out. The newest first.</param>
 /// <param name="Type">The one type they are all on. Null: several, none, or one that is not known. Then nothing stands beside them.</param>
-/// <param name="Others">Of the same type and the same last ones those that do not meet the rest; for a set of these two alone the older ones.</param>
+/// <param name="Others">Of the same type, the same time and the same last ones those that do not meet the rest; for a set of these alone the older ones.</param>
 /// <param name="Unread">Flights of the book that are still to be read.</param>
 public sealed record FlightSetView(string Set, int? Count, IReadOnlyList<string> Ids, int CantTell, IReadOnlyList<string> ToCome, string? Type, SetSide? These, SetSide? Others, int Unread)
 {

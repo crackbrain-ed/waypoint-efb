@@ -342,16 +342,22 @@ public static class LogbookQueries
                 visits, counted.Count(c => c.From == code || c.To == code))
             {
                 G = Middle(landings, r => r.Touchdown.G, "landing.g"),
-                Runways = landings.Count > 0 && BookRow.Whole(landings, MetricKeys.LandingRunway) ? BeforeYouGo.Counted(landings) : null,
+                Runways = landings.Count > 0 && BookRow.Whole(landings, MetricKeys.LandingRunway) ? BeforeYouGo.Counted(landings, ways, code) : null,
                 Across = landings.Count > 0 ? Marks.Across(landings) : null,
-                Sets = CountSets.Of([("visits", ways.To(landings, ("to", code))), ("taxiOut.of", ways.To(departures, ("from", code))), .. ways.Stable(landings, ("to", code))]),
+                Sets = CountSets.Of([("visits", ways.To(landings, ("to", code))),
+                    .. !BookRow.Whole(landings, MetricKeys.LandingRunway) ? Array.Empty<(string, string?)>() :
+                    [
+                        ("runways.counted", ways.To(landings.Where(r => BeforeYouGo.RunwayOf(r) is not null), ("to", code))), ("runways.of", ways.To(landings, ("to", code))),
+                    ],
+                    ("taxiOut.of", ways.To(departures, ("from", code))), .. ways.Stable(landings, ("to", code))]),
             };
         }).OrderByDescending(a => a.Flights).ThenBy(a => a.Code, StringComparer.Ordinal).ToList();
 
         var routes = rows.Where(r => r.Flight.Departure is not null && r.To is not null)
             .GroupBy(r => string.CompareOrdinal(r.Flight.Departure, r.To) <= 0 ? (A: r.Flight.Departure!, B: r.To!) : (A: r.To!, B: r.Flight.Departure!))
             .Select(g => new RouteView(g.Key.A, g.Key.B, g.Count(), MedianOf(g.Select(r => r.BlockMinutes).ToList()),
-                MedianOf(g.Select(r => r.BlockMinutes - r.Flight.PlannedBlockMinutes).ToList()), Weight(g.Count()), g.Key.A == g.Key.B))
+                MedianOf(g.Select(r => r.BlockMinutes - r.Flight.PlannedBlockMinutes).ToList()), Weight(g.Count()), g.Key.A == g.Key.B)
+                { Sets = CountSets.Of(("flights", ways.To(g, SetWays.Route(g.Key.A, g.Key.B)))) })
             .OrderByDescending(r => r.Flights).ThenBy(r => r.A, StringComparer.Ordinal).ThenBy(r => r.B, StringComparer.Ordinal).ToList();
 
         var places = codes.Select(code =>

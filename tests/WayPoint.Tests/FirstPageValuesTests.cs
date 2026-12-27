@@ -83,7 +83,7 @@ public sealed class FirstPageValuesTests : IDisposable
             Assert.Equal((landing.Number, row.Side, beside ? Reasons.SceneryBeside : null), (page.Landing.Number, page.Place.Side, page.Place.SideReason));
         }
         var there = view.Airports.Airports.Single(a => a.Code == "XEXB").Runways!;
-        Assert.Equal(new RunwayCount("24L", flights) { SceneryBeside = beside }, Assert.Single(there.Runways));
+        Assert.Equal(new RunwayCount("24L", flights) { SceneryBeside = beside }, Assert.Single(there.Runways) with { Sets = null });
         Assert.Equal(between, there.Of - there.Counted);
 
         // While one more landing may still come on that end, what stood out is not said, and neither is a usual.
@@ -93,7 +93,7 @@ public sealed class FirstPageValuesTests : IDisposable
         store.SaveMetrics("lost", store.LoadMetrics("f4").Select(m => m with { Method = "metrics 1" }).ToList());
         var waiting = View(Session(store), worked: false);
         Assert.True(waiting.Last!.Usual.Waits);
-        Assert.Equal(new RunwayCount("24L", 5) { SceneryBeside = null }, Assert.Single(waiting.Airports.Airports.Single(a => a.Code == "XEXB").Runways!.Runways));
+        Assert.Equal(new RunwayCount("24L", 5) { SceneryBeside = null }, Assert.Single(waiting.Airports.Airports.Single(a => a.Code == "XEXB").Runways!.Runways) with { Sets = null });
         store.Discard("lost");
         store.SaveMetrics("f4", store.LoadMetrics("f4").Select(m => m with { Method = "metrics 1" }).ToList());
         Assert.True(View(Session(store), worked: false).Last!.Usual.Waits);

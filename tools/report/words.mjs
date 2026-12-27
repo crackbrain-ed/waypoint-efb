@@ -31,7 +31,7 @@ const DROP = [
   // In the plugins' manifests these are parts of folders and names of settings and variables, and no sentence has them.
   'bin', 'boarded', 'cargo', 'dat', 'identity', 'keys', 'pro',
   // The names of the conditions in a set of flights: two of them are first names, and no sentence has them.
-  'eve', 'ga', 'len', 'un', 'wd',
+  'eve', 'ga', 'len', 'rwy', 'un', 'wd',
   // The beginning of an address: only the plugins' own addresses have it.
   'www',
 ];

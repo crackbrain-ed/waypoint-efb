@@ -35,7 +35,7 @@ public sealed class FlightSetTests
         var metrics = new[]
         {
             Told("landing.g", Maybe(Math.Round(Any(1, 2), 3))), Told("landing.rate", Maybe(Near(80, 320))), Told("landing.point", Maybe(Near(-300, 4000))),
-            Told("landing.centreline", Maybe(Near(-60, 60))), Told("landing.crosswind", Maybe(Near(-16, 16))),
+            Told("landing.centreline", Maybe(Near(-60, 60))), Told("landing.crosswind", Maybe(Near(-16, 16))), Told("landing.runway", Maybe(new[] { 241, 60, 363 }[dice.Next(3)])),
             Told("flight.topOfDescent", Maybe(Near(95, 105))), Told("flight.topOfDescentPlan", 100), Told("flight.airTime", Maybe(Near(100, 140))),
             Told("flight.airTimePlan", 120), Told("approach.goArounds", Maybe(dice.Next(6) == 0 ? 1 : 0)),
         };
@@ -46,7 +46,8 @@ public sealed class FlightSetTests
                 At = at, FirstSampleAt = at, StartAt = gaps && dice.Next(8) == 0 ? null : at, OffBlocks = off, TakeOff = off.AddMinutes(8), Landed = off.AddMinutes(128), OnBlocks = off.AddMinutes(133),
                 Metrics = metrics, Gates = [new(1000, Gate(), null, []), new(500, Gate(), null, [])],
             },
-            Local = at.DateTime, SceneryBeside = gaps && dice.Next(10) == 0,
+            // Now and then it landed elsewhere than it was to.
+            LandedAt = row.To is null ? Text(fields[dice.Next(3)]) : null, Local = at.DateTime, SceneryBeside = gaps && dice.Next(10) == 0,
         };
     }
 
@@ -68,7 +69,12 @@ public sealed class FlightSetTests
             ("type", _) => row.Aircraft is { } type ? type == value : null,
             ("reg", _) => row.Flight.Registration is { } registration ? registration == value : null,
             ("from", _) => row.Flight.Departure is { } from ? from == value : null,
-            ("to", _) => row.To is { } to ? to == value : null,
+            ("to", _) => (row.To ?? row.LandedAt) is { } to ? to == value : null,
+            ("route", _) => row.Flight.Departure is { } a && (row.To ?? row.LandedAt) is { } b ? value == $"{a}-{b}" || value == $"{b}-{a}" : null,
+            ("rwy", _) => M("landing.runway") is { } code ? code == value switch { "24L" => 241, "06" => 60, "36R" => 363, _ => 0 } : null,
+            ("since", _) => row.Flight.At.ToUnixTimeMilliseconds() >= long.Parse(value),
+            ("before", _) => row.Flight.At.ToUnixTimeMilliseconds() < long.Parse(value),
+            ("year", _) => $"{row.Local.Year}" == value,
             ("month", _) => row.Local.ToString("yyyy-MM", CultureInfo.InvariantCulture) == value,
             ("day", _) => row.Local.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) == value,
             ("wd", _) => start is { } s ? new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }[int.Parse(value)] == s.DayOfWeek.ToString() : null,
@@ -99,7 +105,7 @@ public sealed class FlightSetTests
 
     private static readonly (string Key, string[] Values)[] Conditions =
     [
-        ("type", ["XTWN", OddType]), ("reg", ["X-EXMP", OddRegistration]), ("from", ["XEXA", "XEXB"]), ("to", ["XEXC", "XEXD"]), ("month", ["2026-03", "2026-05", "2025-03"]),
+        ("type", ["XTWN", OddType]), ("reg", ["X-EXMP", OddRegistration]), ("from", ["XEXA", "XEXB"]), ("to", ["XEXC", "XEXD"]), ("route", ["XEXA-XEXB", "XEXB-XEXC"]), ("year", ["2026", "2025"]), ("month", ["2026-03", "2026-05", "2025-03"]),
         ("day", ["2026-03-02", "2026-03-10"]), ("wd", ["0", "3", "6"]), ("hour", ["0", "18", "23"]), ("eve", ["0", "1"]), ("len", ["0", "1"]), ("wind", ["0", "1", "2"]),
         ("down", ["on", "late", "early", "off", "notlate"]), ("app", ["stable", "un", "un5", "ga"]), ("word", ["soft", "good", "firm", "hard"]), ("missed", [.. FocusGoals.Choices]),
     ];
@@ -125,6 +131,14 @@ public sealed class FlightSetTests
                         var meant = (last is { } n ? on.TakeLast(n) : on).Where(r => Meant(key, value, r) == true);
                         Assert.Equal((Write([.. written]), string.Join(" ", Ids(meant))), (Write([.. written]), string.Join(" ", Ids(Set(Write([.. written])).In(book, Rules)))));
                     }
+        // A runway is one of an airport, and the last ones before a moment are cut from what was before it.
+        var there = book.Where(r => Meant("to", "XEXB", r) == true && Meant("rwy", "24L", r) == true).ToList();
+        Assert.NotEmpty(there);
+        Assert.Equal(Ids(there), Ids(Set("rwy=24L;to=XEXB").In(book, Rules)));
+        var at = FlightSet.Moment(book[70].Flight.At);
+        var twins = book.Where(r => r.Aircraft == "XTWN").ToList();
+        Assert.Equal(Ids(twins.Where(r => Meant("before", at, r) == true).TakeLast(20)), Ids(Set($"last=20;before={at};type=XTWN").In(book, Rules)));
+        Assert.Equal(Ids(twins.Where(r => Meant("since", at, r) == true)), Ids(Set($"since={at};type=XTWN").In(book, Rules)));
         // Several at once, and it is written one way whatever the order was.
         var many = Write(("word", "good"), ("last", "50"), ("app", "stable"), ("type", "XTWN"));
         Assert.Equal(Ids(book.Where(r => r.Aircraft == "XTWN").TakeLast(50).Where(r => Meant("app", "stable", r) == true && Meant("word", "good", r) == true)), Ids(Set(many).In(book, Rules)));
@@ -134,7 +148,9 @@ public sealed class FlightSetTests
     private static List<JsonNode> Pages(IReadOnlyList<BookRow> book)
     {
         var now = book[^1].Flight.At.AddDays(1);
-        CoachingRow[] goals = [new("goal", Band.Id!, Day0, null, Band.From, Band.To), new("goal", FocusGoals.Descent, Day0, null, null, null)];
+        // Picked between two flights, and at the very moment one began.
+        var (between, began) = (book[book.Count / 2].Flight.At.AddMinutes(-5), book[book.Count / 3].Flight.At);
+        CoachingRow[] goals = [new("goal", Band.Id!, between, null, Band.From, Band.To), new("goal", FocusGoals.Descent, began, null, null, null), new("goal", FocusGoals.Pushback, began, null, null, null)];
         var coaching = FocusGoals.View(book, book.Count, goals, now, TimeZoneInfo.Utc, ScoreDraft.Current, BookRow.CentrelineTold);
         var view = LogbookQueries.View(book, book.Count, 0, coaching, now, TimeZoneInfo.Utc, ScoreDraft.Current,
             beside: new(new(AirportDirectory.Empty, new()), new("XEXA", "XEXB", "XTWN"), [], null, new Dictionary<(string, string?), DateTimeOffset>()));
@@ -167,7 +183,8 @@ public sealed class FlightSetTests
                     named.Add(name);
                     var conditions = set.Split(';').Select(c => c.Split('=')).Select(c => (Key: c[0], Value: Uri.UnescapeDataString(c[1]))).ToList();
                     // Counted once more, without a line of what counted them.
-                    var on = book.Where(r => conditions.Where(c => c.Key == "type").All(c => Meant(c.Key, c.Value, r) == true));
+                    string[] first = ["type", "since", "before"];
+                    var on = book.Where(r => conditions.Where(c => first.Contains(c.Key)).All(c => Meant(c.Key, c.Value, r) == true));
                     foreach (var last in conditions.Where(c => c.Key == "last")) on = on.TakeLast(int.Parse(last.Value));
                     var again = on.Count(r => conditions.Where(c => c.Key != "last").All(c => Meant(c.Key, c.Value, r) == true));
                     Assert.Equal((flights, seed, name, set, count), (flights, seed, name, set, again));
@@ -176,14 +193,15 @@ public sealed class FlightSetTests
             }
         Assert.Equal(
         [
-            "airframes flights", "airports stable.judged", "airports stable.stable", "airports taxiOut.of", "airports visits",
+            "airframes flights", "airports runways.counted", "airports runways.of", "airports stable.judged", "airports stable.stable", "airports taxiOut.of", "airports visits",
             "answer count", "answer of", "answer values.early", "answer values.goneAround", "answer values.late", "answer values.notAt500", "answer values.stable", "answer values.times", "answer values.within",
             "answers count", "answers of", "answers values.early", "answers values.goneAround", "answers values.late", "answers values.notAt500", "answers values.stable", "answers values.times", "answers values.within",
             "before been.landings", "before been.starts", "before stable.judged", "before stable.stable", "byHour flights", "byWeekday flights",
             "centreline first.count", "centreline second.count", "days flights", "descent first.count", "descent first.met", "descent second.count", "descent second.met",
-            "goals misses.judged", "goals misses.missed", "missed misses.judged", "missed misses.missed", "months flights", "months stable.judged", "months stable.stable", "named misses.judged", "named misses.missed",
+            "goals misses.judged", "goals misses.missed", "missed misses.judged", "missed misses.missed", "months flights", "months route.flights", "months stable.judged", "months stable.stable", "named misses.judged", "named misses.missed",
+            "routes flights", "runways landings", "since before.judged", "since before.missed", "since since.judged", "since since.missed",
             "stable first.count", "stable first.met", "stable second.count", "stable second.met", "touchdown first.count", "touchdown second.count",
-            "types flights", "types stable.judged", "types stable.stable", "you stable.judged", "you stable.stable",
+            "types flights", "types stable.judged", "types stable.stable", "year flights", "year route.flights", "year stable.judged", "year stable.stable", "you stable.judged", "you stable.stable",
         ], named.Order(StringComparer.Ordinal));
     }
 
@@ -226,6 +244,20 @@ public sealed class FlightSetTests
     [InlineData("last=020")]
     [InlineData("last=-20")]
     [InlineData("from=XEXA%27--")]
+    [InlineData("route=XEXB-XEXA")]
+    [InlineData("route=XEXA-XEXA")]
+    [InlineData("route=XEXA")]
+    [InlineData("route=XEXA-XEXB-XEXC")]
+    [InlineData("rwy=24L")]
+    [InlineData("to=XEXA;rwy=37")]
+    [InlineData("to=XEXA;rwy=6")]
+    [InlineData("to=XEXA;rwy=24l")]
+    [InlineData("since=0")]
+    [InlineData("since=2026-12-24")]
+    [InlineData("before=99999999999999999999")]
+    [InlineData("before=01766600000000")]
+    [InlineData("year=26")]
+    [InlineData("year=0000")]
     [InlineData("month=2026-13")]
     [InlineData("month=2026-1")]
     [InlineData("day=2026-02-30")]
@@ -280,6 +312,13 @@ public sealed class FlightSetTests
             Assert.All(parts, p => Assert.Empty(p.ToCome));
             Assert.Equal(Ids(book).Except(untold).Order(), parts.SelectMany(p => Ids(p.Met)).Order());
         }
+        // A runway of an airport, and a route with one end that can't be told.
+        var field = whole[0].To!;
+        var ends = new[] { "24L", "06", "36R" }.Select(e => Set($"to={field};rwy={e}").Part(book, Rules)).ToList();
+        Assert.All(ends, p => Assert.Equal(["landing.runway"], Ids(p.CantTell)));
+        Assert.Equal(book.Count(r => r.To == field) - 1, ends.Sum(p => p.Met.Count));
+        List<BookRow> noStart = [.. new[] { "XEXA", "XEXB", "XEXC" }.Select(to => Row(1, null, to))];
+        Assert.Equal((0, 2), Set("route=XEXA-XEXB").Part(noStart, Rules) is var way ? (way.Met.Count, way.CantTell.Count) : default);
         // Neither missed nor met.
         foreach (var (goal, untold) in new[] { ("stable", new[] { "gates" }), ("touchdown", ["landing.g"]), ("rate", ["landing.rate"]), ("descent", ["flight.topOfDescent"]),
             ("pushback", ["start"]), ("threshold", ["landing.point"]), ("centreline", ["landing.centreline", "beside"]) })

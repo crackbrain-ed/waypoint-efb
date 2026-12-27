@@ -214,7 +214,11 @@ public sealed record AirportView(
 /// <summary>Taxi in of one landing, and taxi out of the next departure from there before another landing there.</summary>
 public sealed record Visit(DateOnly Date, double? In, double? Out);
 /// <summary>Both directions together. <paramref name="Weight"/> is 1 to 4; a local flight has one code twice.</summary>
-public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local);
+public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 /// <summary>Its place as a globe draws it: to about a mile.</summary>
 public sealed record MapPlace(string Code, double Lat, double Lon, int Flights);
 
