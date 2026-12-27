@@ -27,8 +27,8 @@ public sealed class AppVersions : IAsyncDisposable
     public static readonly TimeSpan Every = TimeSpan.FromHours(6);
     /// <summary>How often it is seen whether a look is due: one that a flight or the switch put off comes this much later.</summary>
     public static readonly TimeSpan Again = TimeSpan.FromMinutes(1);
-    /// <summary>A newer version is told this many days after a version higher than the pilot's was first seen.</summary>
-    public const int WaitDays = 3;
+    /// <summary>A newer version is told this many days, by the date in UTC, after a version higher than the pilot's was first seen.</summary>
+    public const int WaitDays = 1;
     /// <summary>A list older than this says nothing.</summary>
     public const int OldAfterDays = 14;
 
