@@ -333,6 +333,7 @@ export const setup = {
   trafficLimit: (v: SetupView) => v.realWorld?.ceiling,
   trafficLeft: (v: SetupView) => v.realWorld?.left,
   window: (v: SetupView) => v.window,
+  appVersions: (v: SetupView) => v.appVersions,
   notifications: (v: SetupView) => v.notifications,
   charts: (v: SetupView) => v.chartsButton,
   picture: (v: SetupView) => v.wallpaper.picture,
