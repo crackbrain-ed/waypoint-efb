@@ -140,6 +140,7 @@
   "POST /api/update/later (this PC only)",
   "GET /api/wallpapers/{id}",
   "GET /api/wallpapers/{id}/thumb",
+  "GET /tablet/cards (this PC only) (also while locked)",
   "GET /tablet/here (this PC only) (also while locked)",
   "ANY /ws"
 ]
