@@ -8,12 +8,12 @@ import type { Insights } from '../../state.ts';
 after(close);
 const { formOf } = await source('/src/stage/insights/form.ts') as typeof import('./form.ts');
 const { formLines } = await source('/src/insightsHome.ts') as typeof import('../../insightsHome.ts');
-const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.word ?? '-'}${r.quiet ? ' (quiet)' : ''} | ${[r.before, r.value].filter(Boolean).join(' ')}${r.after}${r.tag ? ` [${r.tag}]` : ''}`);
+const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.word ?? '-'}${r.quiet ? ' (quiet)' : ''} | ${[r.before, r.value].filter(Boolean).join(' ')}${r.after}`);
 
-test('H3.2: six rows named as today, the landing in G with its rate, and the fuel of the plan', () => {
+test('H3.2: four rows named as today, the landing in G with its rate', () => {
   assert.deepEqual(said(formViews.full()), [
     'Approach | Steadier | Stable by 1,000 ft 8 of 9, was 6', 'Touchdown | In your aim | Landing 1.27 G, was 1.36. 185 ft/min, was 240', 'Descent | Closer | Descent 2 min off plan, was 6',
-    'Air time | As usual (quiet) | Air time 2 min off plan, was 3', 'Evening | Quicker | Off blocks after 24 min, was 31', 'Fuel | - | Trip fuel, last flight 3,100 kg [plan]',
+    'Evening | Quicker | Off blocks after 24 min, was 31',
   ]);
 });
 
@@ -42,7 +42,7 @@ test('risk 3: with 19 flights, 4 or one there is no "was", no word of change, no
 
 test('risk 4: a word that is no praise is quiet', () => {
   const words = formOf(formViews['less good']()).rows.filter((r) => r.word);
-  assert.deepEqual(words.map((r) => [r.word, r.quiet]), [['Less steady lately', true], ['Outside your aim', true], ['Further off lately', true], ['As usual', true], ['Slower lately', true]]);
+  assert.deepEqual(words.map((r) => [r.word, r.quiet]), [['Less steady lately', true], ['Outside your aim', true], ['Further off lately', true], ['Slower lately', true]]);
 });
 
 test('softer is not better: a softer or a harder median inside the aim has the same word, and the aim is judged as it is shown', () => {
@@ -57,7 +57,7 @@ test('what was not recorded says so, has no tape and no word, and is never a zer
   const view = formViews['not recorded']();
   view.you.rate = { ...view.you.rate, last10: { value: null, counted: 0, of: 10 }, first10: null };
   const { signs, rows } = formOf(view);
-  assert.deepEqual(rows.map((r) => [r.last, r.word, r.before, r.value, r.after]), Array.from({ length: 6 }, () => [null, undefined, 'Not recorded', '', '']));
+  assert.deepEqual(rows.map((r) => [r.last, r.word, r.before, r.value, r.after]), Array.from({ length: 4 }, () => [null, undefined, 'Not recorded', '', '']));
   assert.equal(signs.length, 2);
 });
 

@@ -90,8 +90,8 @@ public static class Chapters
 
     private static Figure AirTime(IReadOnlyList<BookRow> flights) => LogbookQueries.SumOf(flights.Select(r => r.Flight.Metric("flight.airTime")).ToList());
 
-    /// <summary>The two airports of a flight, whichever way it went. Null: one is not known.</summary>
-    private static (string A, string B)? Between(BookRow r) => r is not { Flight.Departure: { } from, To: { } to } ? null : string.CompareOrdinal(from, to) <= 0 ? (from, to) : (to, from);
+    /// <summary>The airport a flight began at and the one it landed at, whichever way it went. Null: one is not known.</summary>
+    private static (string A, string B)? Between(BookRow r) => r is not { Flight.Departure: { } from, End: { } to } ? null : string.CompareOrdinal(from, to) <= 0 ? (from, to) : (to, from);
 
     private static (MostFlown? Route, int Routed) Route(IReadOnlyList<BookRow> flights)
     {

@@ -20,5 +20,5 @@
   "Thunderstorms",
   "Rough air",
   "{said} {count} flights kept a briefing.",
-  "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept."
+  "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept."
 ]

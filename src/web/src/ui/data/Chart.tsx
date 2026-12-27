@@ -223,7 +223,7 @@ export function SideWords({ box, scale, words, lines }: { box: Box; scale: Pick<
   return words.map(({ at, text }) => {
     const y = yAt(at, scale, box);
     return (
-      <Fragment key={text}>
+      <Fragment key={at}>
         {lines && <line className="wl-chart__grid" x1={box.left} x2={box.right} y1={y} y2={y} />}
         <text className="wl-chart__word" x={box.left - 8} y={y + 5} textAnchor="end">{text}</text>
       </Fragment>

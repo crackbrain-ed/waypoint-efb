@@ -278,6 +278,12 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((Answers.Waiting, 1, 2), (first.State, first.Count, first.Need));
         var away = One("route", [.. rows, Flight(9) with { To = null, ToReason = "endedElsewhere" }]);
         Assert.Equal((Answers.CantTell, "endedElsewhere"), (away.State, away.Reason));
+        // It landed at another airport than the plan's: it is on the route to that one, and the plan of the other says nothing of it.
+        var diverted = rows[8] with { To = null, ToReason = "endedElsewhere", LandedAt = "XEXC" };
+        List<BookRow> two = [.. rows.Take(8), diverted];
+        var there = One("route", two);
+        Assert.Equal((2, new RouteAnswer("XEXA", "XEXC", 2, 58, 53, 53, 1)), (there.Count, there.Values));
+        Assert.Equal([("f3", "XEXC", 53d, 50d), ("f8", "XEXC", 58d, null)], Assert.IsType<RoutePage>(AnswerPages.Of(there, two, _ => true).Page).Flights.Select(f => (f.Id, f.To, f.Air, f.AirPlan)));
     }
 
     [Fact]

@@ -75,26 +75,6 @@
      "after": " off plan, was 6"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 2 min over your last 10.",
-     "last": 82.5,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "2 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -112,24 +92,6 @@
      "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -214,24 +176,6 @@
      "after": " off plan"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 1 min over your last 4.",
-     "last": 91.3888888888924,
-     "word": "In your aim",
-     "before": "Air time",
-     "value": "1 min",
-     "after": " off plan"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -247,23 +191,6 @@
      "word": "In your aim",
      "before": "Off blocks after",
      "value": "37 min",
-     "after": ""
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Not recorded",
-     "value": "",
      "after": ""
     }
    ]
@@ -361,26 +288,6 @@
      "after": " off plan, was 2"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 3 min over your last 10.",
-     "last": 74.16666666666666,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "3 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -399,24 +306,6 @@
      "before": "Off blocks after",
      "value": "1 h 06 min",
      "after": ", was 40"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -516,23 +405,6 @@
      "after": ""
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "last": null,
-     "before": "Not recorded",
-     "value": "",
-     "after": ""
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -545,23 +417,6 @@
      },
      "said": "",
      "last": null,
-     "before": "Not recorded",
-     "value": "",
-     "after": ""
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
      "before": "Not recorded",
      "value": "",
      "after": ""
@@ -665,26 +520,6 @@
      "after": " off plan, was 6"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 2 min over your last 10.",
-     "last": 82.5,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "2 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -702,24 +537,6 @@
      "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -813,26 +630,6 @@
      "after": " off plan, was 6"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 2 min over your last 10.",
-     "last": 82.5,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "2 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -850,24 +647,6 @@
      "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -1338,26 +1117,6 @@
      "after": " off plan, was 6"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 2 min over your last 10.",
-     "last": 82.5,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "2 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -1375,24 +1134,6 @@
      "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -1562,26 +1303,6 @@
      "after": " off plan, was 2"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 3 min over your last 10.",
-     "last": 74.16666666666666,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "3 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -1600,24 +1321,6 @@
      "before": "Off blocks after",
      "value": "1 h 06 min",
      "after": ", was 40"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },
@@ -1817,26 +1520,6 @@
      "after": " off plan, was 6"
     },
     {
-     "id": "air",
-     "name": "Air time",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Air time: 3 over your first 10 flights, 2 min over your last 10.",
-     "last": 82.5,
-     "first": 75.83333333333333,
-     "word": "As usual",
-     "quiet": true,
-     "before": "Air time",
-     "value": "2 min",
-     "after": " off plan, was 3"
-    },
-    {
      "id": "evening",
      "name": "Evening",
      "scale": {
@@ -1854,24 +1537,6 @@
      "before": "Off blocks after",
      "value": "24 min",
      "after": ", was 31"
-    },
-    {
-     "id": "fuel",
-     "name": "Fuel",
-     "last": null,
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 0,
-      "to": 0
-     },
-     "said": "",
-     "before": "Trip fuel, last flight",
-     "value": "3,100 kg",
-     "after": "",
-     "tag": "plan"
     }
    ]
   },

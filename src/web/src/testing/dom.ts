@@ -108,6 +108,7 @@ export interface Options {
   insights?: () => Promise<Insights>;
   approaches?: () => Promise<ApproachesView>;
   answerPage?: InsightsCalls['answerPage'];
+  flightPage?: InsightsCalls['flightPage'];
   seen?: InsightsCalls['seen'];
   saveGoals?: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute?: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
@@ -122,7 +123,7 @@ export interface Options {
   actions: Actions;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, answerPage, seen, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, answerPage, flightPage, seen, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -163,6 +164,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
     insights: insights ?? (() => never<Insights>()),
     approaches: approaches ?? (() => never<ApproachesView>()),
     answerPage: answerPage ?? (() => never<never>()),
+    flightPage: flightPage ?? (() => never<never>()),
     seen: seen ?? (() => never<never>()),
     saveGoals: (goals: GoalChoice[], version: string) => {
       coached.push(['goals', goals, version]);

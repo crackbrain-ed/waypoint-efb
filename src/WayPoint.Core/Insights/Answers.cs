@@ -102,6 +102,7 @@ public sealed record ToldAnswer(WeatherCounts Storm, WeatherCounts Rough) : Answ
 /// <param name="NotKnown">It can't be told whether it was told.</param>
 public sealed record WeatherCounts(int Told, int Came, int DidNotCome, int CantTell, int NoneTold, int CameNotTold, int NoneToldCantTell, int NotKnown);
 
+/// <param name="Arrival">Where it landed, also when the plan went to another airport.</param>
 /// <param name="Times">Null under 5 flights in the book.</param>
 /// <param name="Minutes">In the air this time. Null: can't tell.</param>
 /// <param name="From">The shortest and the longest air time before, over <paramref name="Before"/> flights that have one. With <see cref="AnswerView.Alone"/> both are of the one before alone.</param>
@@ -378,7 +379,7 @@ public static class Answers
     {
         var last = rows[^1];
         var same = SameRoute.UpTo(rows, last);
-        if (same.Count == 0) return Not(none, last.To is null ? last.ToReason ?? Reasons.NotRecorded : last.Flight.Departure is null ? "noAirport" : Reasons.NotRecorded);
+        if (same.Count == 0) return Not(none, last.End is null ? last.ToReason ?? Reasons.NotRecorded : last.Flight.Departure is null ? "noAirport" : Reasons.NotRecorded);
         none = none with { Type = last.Aircraft, Count = same.Count };
         if (same.Count < 2) return none with { Need = 2 };
         if (ToGo(same, ["flight.airTime"]) is > 0 and var toGo) return none with { ToGo = toGo };
@@ -388,12 +389,12 @@ public static class Answers
         var alone = rows.Count < InsightsRules.AnswerFlights;
         var before = same.SkipLast(1).TakeLast(alone ? 1 : same.Count).Select(Minutes).OfType<double>().ToList();
         if (Minutes(last) is null && before.Count == 0) return Not(none, Why(last, "flight.airTime"));
-        var way = alone ? null : ways.To(same, ("type", last.Aircraft), ("from", last.Flight.Departure), ("to", last.To));
+        var way = alone ? null : ways.To(same, ("type", last.Aircraft), ("from", last.Flight.Departure), ("to", last.End));
         return none with
         {
             Sets = CountSets.Of(("count", way), ("values.times", way)),
             State = Answered, Alone = alone, Flight = last.Flight.Id, Count = alone ? 1 : same.Count, Of = alone ? 1 : rows.Count,
-            Values = new RouteAnswer(last.Flight.Departure!, last.To!, alone ? null : same.Count, Minutes(last),
+            Values = new RouteAnswer(last.Flight.Departure!, last.End!, alone ? null : same.Count, Minutes(last),
                 before.Count == 0 ? null : before.Min(), before.Count == 0 ? null : before.Max(), before.Count),
         };
     }

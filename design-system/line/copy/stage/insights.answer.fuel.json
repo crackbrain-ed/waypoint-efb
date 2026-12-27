@@ -1,4 +1,6 @@
 [
-  "The sim's fuel reading is not proven for your aircraft yet.",
+  "wayPoint can't tell your aircraft's own fuel, and there is no plan's fuel of the last flight.",
+  "wayPoint can't tell your aircraft's own fuel, so the plan's fuel stands here: {} kg to burn on the last flight.",
+  "The plan's fuel to burn, from the flight plan. wayPoint can't tell your aircraft's own fuel, so the two are not set side by side.",
   "Do I burn what the plan says?"
 ]

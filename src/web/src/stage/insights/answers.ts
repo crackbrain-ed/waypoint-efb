@@ -36,7 +36,7 @@ const WHY: Partial<Record<NonNullable<Answer['reason']>, string>> = {
 export function answerSay(answer: Answer, view: Insights): string {
   const { say, waits, cantTell } = wordsFor(answer.id), { state, reason, toGo } = answer;
   if (state === 'answered') return say(answer as Parameters<typeof say>[0], view);
-  if (state === 'cantTell') return `Can't tell. ${cantTell ?? WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`;
+  if (state === 'cantTell') return `Can't tell. ${cantTell?.(view) ?? WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`;
   if (toGo) return `Your older flights are being worked out: ${plural(toGo, 'flight')} to go.`;
   return (waits ?? flightsWaited)(answer as AnswerOf<Question>, view);
 }

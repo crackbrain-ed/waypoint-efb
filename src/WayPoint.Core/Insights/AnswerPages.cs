@@ -84,7 +84,7 @@ public sealed record WeatherSides(ToldSide StormTold, ToldSide StormMet, ToldSid
 }
 
 public sealed record RoutePage(IReadOnlyList<RouteOn> Flights) : AnswerPage;
-/// <param name="Air">Whole minutes in the air, and what the plan had.</param>
+/// <param name="Air">Whole minutes in the air, and what the plan had: null, as the other two against it, where the plan went to another airport.</param>
 /// <param name="Wind">Along the way in knots: plus is from behind.</param>
 /// <param name="Descent">Minutes against the plan: plus is late.</param>
 /// <param name="Stand">On stand against the plan: plus is late.</param>
@@ -136,8 +136,9 @@ public static class AnswerPages
                 LogbookQueries.SideOf(r, centrelineTold), LogbookQueries.ExactOf(r))).ToList()),
             "plan" => Plan(last20),
             "told" => Weather(rows),
-            "route" => new RoutePage(SameRoute.UpTo(rows, rows[^1]).Select(r => new RouteOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Told(r, "flight.airTime"),
-                Told(r, "flight.airTimePlan"), Told(r, "flight.tailwind"), Usual.Value(r, Usual.Descent, centrelineTold), G(r, centrelineTold), r.Touchdown.Word,
+            // A plan for another airport is no plan for this route.
+            "route" => new RoutePage(SameRoute.UpTo(rows, rows[^1]).Select(r => new RouteOn(r.Flight.Id, r.Date, r.Flight.Departure, r.End, Told(r, "flight.airTime"),
+                r.To is null ? null : Told(r, "flight.airTimePlan"), Told(r, "flight.tailwind"), r.To is null ? null : Usual.Value(r, Usual.Descent, centrelineTold), G(r, centrelineTold), r.Touchdown.Word,
                 EveningAccount.Of(r).AtStand)).ToList()),
             "evening" => Evening(rows),
             "atc" => Atc(rows),
@@ -198,7 +199,7 @@ public static class AnswerPages
     private static ToldPage Weather(IReadOnlyList<BookRow> rows)
     {
         var last = rows.TakeLast(InsightsRules.Last).ToList();
-        return new(rows[^1].Flight.Id, last.Select(r => new ToldOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, WeatherSides.Of(r)))
+        return new(rows[^1].Flight.Id, last.Select(r => new ToldOn(r.Flight.Id, r.Date, r.Flight.Departure, r.End, WeatherSides.Of(r)))
             .Where(f => f.Weather is { StormTold.Value: 1 } or { StormMet.Value: 1 } or { RoughTold.Value: 1 } or { RoughMet.Value: 1 }).ToList(), last.Count);
     }
 

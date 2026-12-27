@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '../base/Button.tsx';
 import { Sentence } from '../base/Sentence.tsx';
-import { Tag } from '../base/Tag.tsx';
 import { ChartKey, type Signs } from '../data/Chart.tsx';
 import { FormTape, type FormTapeProps } from '../data/FormTape.tsx';
 import { SelectBox } from '../form/SelectBox.tsx';
@@ -10,7 +9,7 @@ import { nothing } from './bookParts.tsx';
 
 /** The form and the focus, from data that was worked out once. The tests of the scenes that draw them hold them to the page. */
 export interface FormData {
-  form: { title: string; signs: Signs; rows: (Omit<FormTapeProps, 'children'> & { id: string; before: string; value: string; after: string; tag?: string })[] };
+  form: { title: string; signs: Signs; rows: (Omit<FormTapeProps, 'children'> & { id: string; before: string; value: string; after: string })[] };
   focus: { title: string; change?: string; goals: { id: string; name: string; count?: string; notes: string[] }[] };
 }
 type Named = { id: string; text: string };
@@ -26,7 +25,7 @@ export const FormPart = ({ title, signs, rows }: FormData['form']) => (
     <section className="wl-page-insights__section" aria-labelledby="form">
       <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="form">{title}</h2></div>
       <ChartKey signs={signs} />
-      <ul className="wl-page-insights-form__rows" data-v="ins.form">{rows.map(({ id, before, value, after, tag, ...tape }) => <li key={id}><FormTape {...tape}>{before}{value && <> <b>{value}</b></>}{after}{tag && <> <Tag>{tag}</Tag></>}</FormTape></li>)}</ul>
+      <ul className="wl-page-insights-form__rows" data-v="ins.form">{rows.map(({ id, before, value, after, ...tape }) => <li key={id}><FormTape {...tape}>{before}{value && <> <b>{value}</b></>}{after}</FormTape></li>)}</ul>
     </section>
   </div>
 );

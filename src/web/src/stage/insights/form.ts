@@ -3,7 +3,6 @@
 import { untold } from '../../insights.ts';
 import { formLines, type FormLine } from '../../insightsHome.ts';
 import type { Insights } from '../../state.ts';
-import { formatNumber } from '../../wire/format.ts';
 
 export interface FormRow {
   id: string; name: string;
@@ -18,8 +17,6 @@ export interface FormRow {
   said: string;
   /** The sentence under the tape, around its figure. */
   before: string; value: string; after: string;
-  /** It is the plan's and was not flown. */
-  tag?: string;
 }
 export interface FormSigns { kind: 'before' | 'newest' | 'band'; text: string }
 export interface Form { signs: FormSigns[]; rows: FormRow[] }
@@ -50,14 +47,8 @@ function landingOf(view: Insights, byRate: FormLine): FormRow {
   };
 }
 
-/** What was burned is not measured: the plan's figure, and it says so. */
-function fuelOf(view: Insights): FormRow {
-  const burn = view.home.latest?.plan?.fuel.burnKg ?? null, base = { id: 'fuel', name: 'Fuel', last: null, scale: SHARE, aim: { from: 0, to: 0 }, said: '' };
-  return burn === null ? { ...base, before: words.none, value: '', after: '' } : { ...base, before: 'Trip fuel, last flight', value: `${formatNumber(burn)} kg`, after: '', tag: 'plan' };
-}
-
 export function formOf(view: Insights): Form {
-  const rows = [...formLines(view).map((line) => (line.id === 'touchdown' ? landingOf(view, line) : rowOf(line))), fuelOf(view)];
+  const rows = formLines(view).map((line) => (line.id === 'touchdown' ? landingOf(view, line) : rowOf(line)));
   return {
     signs: [
       ...(rows.some((r) => r.first !== undefined) ? [{ kind: 'before' as const, text: 'first 10 flights' }] : []),

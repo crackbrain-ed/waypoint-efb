@@ -11,7 +11,7 @@ export interface QuestionWords<Id extends QuestionId> {
   /** While flights are still to be flown for it. Left out where the general sentence does. */
   waits?: (answer: AnswerOf<Id>, view: Insights) => string;
   /** Why it can't be told, where it has more to say than the reason. */
-  cantTell?: string;
+  cantTell?: (view: Insights) => string;
   /** "How this is measured" on its page. */
   measure: string;
 }

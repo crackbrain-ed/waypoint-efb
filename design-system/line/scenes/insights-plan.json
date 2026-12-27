@@ -1,0 +1,2470 @@
+{
+ "words": {
+  "first": 10,
+  "all": "Show all",
+  "air": "Air time",
+  "unread": "The wind of this flight can't be read now.",
+  "again": "Try again",
+  "back": "Insights",
+  "how": "How this is measured"
+ },
+ "drawn": {
+  "plan": {
+   "question": "How good is the plan?",
+   "answer": "Air time within 5 min of the plan on 13 of 20 flights with the XTWN.",
+   "how": {
+    "title": "How good is the plan?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: wayPoint can't tell your aircraft's own fuel. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "plan": {
+    "title": "Against the plan, last 20 flights with this type",
+    "note": null,
+    "says": [
+     "9 of 20 flights were at most 2 min from the planned air time.",
+     "With the wind taken out it is 14."
+    ],
+    "open": {
+     "id": "f0",
+     "text": "Open the last flight"
+    },
+    "spread": {
+     "label": "Against the plan, last 20 flights with this type, in minutes.",
+     "words": {
+      "plan": "plan",
+      "unit": "min"
+     },
+     "head": [
+      "Measure",
+      "Last flight",
+      "Middle",
+      "Every flight"
+     ],
+     "none": "not known",
+     "signs": {
+      "last": "last flight",
+      "each": "each flight",
+      "middle": "the middle"
+     },
+     "empty": "None of it can be told against the plan.",
+     "rows": [
+      {
+       "id": "air",
+       "name": "Air time",
+       "flights": [
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 6,
+         "text": "6 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": -4,
+         "text": "4 min less"
+        },
+        {
+         "at": 9,
+         "text": "9 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": -7,
+         "text": "7 min less"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -3,
+         "text": "3 min less"
+        },
+        {
+         "at": 8,
+         "text": "8 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": -4,
+         "text": "4 min less"
+        }
+       ],
+       "middle": {
+        "at": 1,
+        "text": "1 min more"
+       }
+      },
+      {
+       "id": "taxiOut",
+       "name": "Taxi out",
+       "flights": [
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 6,
+         "text": "6 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 7,
+         "text": "7 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        }
+       ],
+       "middle": {
+        "at": 2,
+        "text": "2 min more"
+       }
+      },
+      {
+       "id": "taxiIn",
+       "name": "Taxi in",
+       "flights": [
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        }
+       ],
+       "middle": {
+        "at": 1,
+        "text": "1 min more"
+       }
+      },
+      {
+       "id": "offBlocks",
+       "name": "Off blocks",
+       "flights": [
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        {
+         "at": 8,
+         "text": "8 min late"
+        },
+        {
+         "at": -2,
+         "text": "2 min early"
+        },
+        {
+         "at": 12,
+         "text": "12 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 5,
+         "text": "5 min late"
+        },
+        {
+         "at": 22,
+         "text": "22 min late"
+        },
+        {
+         "at": 1,
+         "text": "1 min late"
+        },
+        {
+         "at": 6,
+         "text": "6 min late"
+        },
+        {
+         "at": -4,
+         "text": "4 min early"
+        },
+        {
+         "at": 9,
+         "text": "9 min late"
+        },
+        {
+         "at": 2,
+         "text": "2 min late"
+        },
+        {
+         "at": 15,
+         "text": "15 min late"
+        },
+        {
+         "at": 4,
+         "text": "4 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 7,
+         "text": "7 min late"
+        },
+        {
+         "at": 11,
+         "text": "11 min late"
+        },
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        {
+         "at": -1,
+         "text": "1 min early"
+        },
+        {
+         "at": 15,
+         "text": "15 min late"
+        }
+       ],
+       "middle": {
+        "at": 5,
+        "text": "5 min late"
+       }
+      },
+      {
+       "id": "stand",
+       "name": "On stand",
+       "flights": [
+        {
+         "at": 8,
+         "text": "8 min late"
+        },
+        {
+         "at": 11,
+         "text": "11 min late"
+        },
+        {
+         "at": 4,
+         "text": "4 min late"
+        },
+        {
+         "at": 13,
+         "text": "13 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 23,
+         "text": "23 min late"
+        },
+        {
+         "at": 23,
+         "text": "23 min late"
+        },
+        {
+         "at": 2,
+         "text": "2 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 5,
+         "text": "5 min late"
+        },
+        {
+         "at": 6,
+         "text": "6 min late"
+        },
+        {
+         "at": 18,
+         "text": "18 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        {
+         "at": 1,
+         "text": "1 min late"
+        },
+        {
+         "at": 15,
+         "text": "15 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        {
+         "at": 13,
+         "text": "13 min late"
+        },
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        }
+       ],
+       "middle": {
+        "at": 13,
+        "text": "13 min late"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "plan one": {
+   "question": "How good is the plan?",
+   "answer": "Air time 4 min under the plan on the last flight.",
+   "how": {
+    "title": "How good is the plan?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: wayPoint can't tell your aircraft's own fuel. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "plan": {
+    "title": "Against the plan",
+    "note": null,
+    "says": [
+     "4 min less than planned: wind −5, the rest +1."
+    ],
+    "open": {
+     "id": "f0",
+     "text": "Open this flight"
+    },
+    "spread": {
+     "label": "Against the plan, in minutes.",
+     "words": {
+      "plan": "plan",
+      "unit": "min"
+     },
+     "head": [
+      "Measure",
+      "Last flight",
+      "Middle",
+      "Every flight"
+     ],
+     "none": "not known",
+     "signs": {
+      "last": "last flight",
+      "each": "each flight",
+      "middle": "the middle"
+     },
+     "empty": "None of it can be told against the plan.",
+     "rows": [
+      {
+       "id": "air",
+       "name": "Air time",
+       "flights": [
+        {
+         "at": -4,
+         "text": "4 min less"
+        }
+       ],
+       "middle": null
+      },
+      {
+       "id": "taxiOut",
+       "name": "Taxi out",
+       "flights": [
+        {
+         "at": 2,
+         "text": "2 min more"
+        }
+       ],
+       "middle": null
+      },
+      {
+       "id": "taxiIn",
+       "name": "Taxi in",
+       "flights": [
+        {
+         "at": 1,
+         "text": "1 min more"
+        }
+       ],
+       "middle": null
+      },
+      {
+       "id": "offBlocks",
+       "name": "Off blocks",
+       "flights": [
+        {
+         "at": 15,
+         "text": "15 min late"
+        }
+       ],
+       "middle": null
+      },
+      {
+       "id": "stand",
+       "name": "On stand",
+       "flights": [
+        {
+         "at": 14,
+         "text": "14 min late"
+        }
+       ],
+       "middle": null
+      }
+     ]
+    }
+   }
+  },
+  "plan gaps": {
+   "question": "How good is the plan?",
+   "answer": "Air time within 5 min of the plan on 13 of 20 flights with the XTWN.",
+   "how": {
+    "title": "How good is the plan?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: wayPoint can't tell your aircraft's own fuel. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "plan": {
+    "title": "Against the plan, last 20 flights with this type",
+    "note": "Flights that can be told: Taxi in 17 of 20; Off blocks 19 of 20; On stand 16 of 20.",
+    "says": [
+     "9 of 20 flights were at most 2 min from the planned air time.",
+     "With the wind taken out it is 12 of the 17 whose wind can be compared."
+    ],
+    "open": {
+     "id": "f0",
+     "text": "Open the last flight"
+    },
+    "spread": {
+     "label": "Against the plan, last 20 flights with this type, in minutes.",
+     "words": {
+      "plan": "plan",
+      "unit": "min"
+     },
+     "head": [
+      "Measure",
+      "Last flight",
+      "Middle",
+      "Every flight"
+     ],
+     "none": "not known",
+     "signs": {
+      "last": "last flight",
+      "each": "each flight",
+      "middle": "the middle"
+     },
+     "empty": "None of it can be told against the plan.",
+     "rows": [
+      {
+       "id": "air",
+       "name": "Air time",
+       "flights": [
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 6,
+         "text": "6 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": -4,
+         "text": "4 min less"
+        },
+        {
+         "at": 9,
+         "text": "9 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": -7,
+         "text": "7 min less"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -3,
+         "text": "3 min less"
+        },
+        {
+         "at": 8,
+         "text": "8 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": -4,
+         "text": "4 min less"
+        }
+       ],
+       "middle": {
+        "at": 1,
+        "text": "1 min more"
+       }
+      },
+      {
+       "id": "taxiOut",
+       "name": "Taxi out",
+       "flights": [
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 6,
+         "text": "6 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 5,
+         "text": "5 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 7,
+         "text": "7 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": 3,
+         "text": "3 min more"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        }
+       ],
+       "middle": {
+        "at": 2,
+        "text": "2 min more"
+       }
+      },
+      {
+       "id": "taxiIn",
+       "name": "Taxi in",
+       "flights": [
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        null,
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": -2,
+         "text": "2 min less"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        null,
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        },
+        {
+         "at": 4,
+         "text": "4 min more"
+        },
+        {
+         "at": -1,
+         "text": "1 min less"
+        },
+        {
+         "at": 0,
+         "text": "as planned"
+        },
+        null,
+        {
+         "at": 2,
+         "text": "2 min more"
+        },
+        {
+         "at": 1,
+         "text": "1 min more"
+        }
+       ],
+       "middle": {
+        "at": 1,
+        "text": "1 min more"
+       }
+      },
+      {
+       "id": "offBlocks",
+       "name": "Off blocks",
+       "flights": [
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        {
+         "at": 8,
+         "text": "8 min late"
+        },
+        {
+         "at": -2,
+         "text": "2 min early"
+        },
+        {
+         "at": 12,
+         "text": "12 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 5,
+         "text": "5 min late"
+        },
+        {
+         "at": 22,
+         "text": "22 min late"
+        },
+        {
+         "at": 1,
+         "text": "1 min late"
+        },
+        {
+         "at": 6,
+         "text": "6 min late"
+        },
+        {
+         "at": -4,
+         "text": "4 min early"
+        },
+        {
+         "at": 9,
+         "text": "9 min late"
+        },
+        {
+         "at": 2,
+         "text": "2 min late"
+        },
+        {
+         "at": 15,
+         "text": "15 min late"
+        },
+        {
+         "at": 4,
+         "text": "4 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 7,
+         "text": "7 min late"
+        },
+        {
+         "at": 11,
+         "text": "11 min late"
+        },
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        {
+         "at": -1,
+         "text": "1 min early"
+        },
+        null
+       ],
+       "middle": {
+        "at": 4,
+        "text": "4 min late"
+       }
+      },
+      {
+       "id": "stand",
+       "name": "On stand",
+       "flights": [
+        {
+         "at": 8,
+         "text": "8 min late"
+        },
+        {
+         "at": 11,
+         "text": "11 min late"
+        },
+        {
+         "at": 4,
+         "text": "4 min late"
+        },
+        {
+         "at": 13,
+         "text": "13 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        null,
+        {
+         "at": 23,
+         "text": "23 min late"
+        },
+        {
+         "at": 2,
+         "text": "2 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        {
+         "at": 0,
+         "text": "on time"
+        },
+        {
+         "at": 5,
+         "text": "5 min late"
+        },
+        null,
+        {
+         "at": 18,
+         "text": "18 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        {
+         "at": 1,
+         "text": "1 min late"
+        },
+        {
+         "at": 15,
+         "text": "15 min late"
+        },
+        {
+         "at": 14,
+         "text": "14 min late"
+        },
+        null,
+        {
+         "at": 3,
+         "text": "3 min late"
+        },
+        null
+       ],
+       "middle": {
+        "at": 11,
+        "text": "11 min late"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "told": {
+   "question": "Did the briefing hold?",
+   "answer": "Thunderstorms told 6 times, 2 came, came 3 times without being told. Rough air told 14 times, 9 came, came 4 times without being told. 31 flights kept a briefing.",
+   "how": {
+    "title": "Did the briefing hold?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "told": {
+    "title": "Wind on the way, last flight",
+    "weather": {
+     "title": "Storms and rough air",
+     "table": {
+      "label": "Storms and rough air",
+      "head": [
+       "Flight",
+       "Storm at landing",
+       "Rough air on the way"
+      ],
+      "rows": [
+       {
+        "id": "f0",
+        "name": "10 Jan",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f2",
+        "name": "27 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told, did not come",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f5",
+        "name": "14 Dec 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "not told, came",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f6",
+        "name": "13 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, did not come",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f9",
+        "name": "29 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "not told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f12",
+        "name": "15 Nov 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told, came",
+          "strong": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f15",
+        "name": "2 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "told, did not come",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f18",
+        "name": "20 Oct 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       }
+      ],
+      "least": 560
+     },
+     "sub": "The answer counts all 31 flights that kept a briefing. Here are those of the last 20 with a storm or rough air, told or met."
+    },
+    "wind": {
+     "title": "Wind on the way, last flight",
+     "says": [
+      "Told 18 kt ahead, met 12 kt ahead. That gave 5 min back."
+     ],
+     "lines": {
+      "label": "Wind on the way, last flight, told and met.",
+      "words": {
+       "over": "behind",
+       "under": "ahead",
+       "unit": "kt",
+       "from": "XEXB",
+       "to": "541 NM"
+      },
+      "head": [
+       "Point",
+       "Told",
+       "Met"
+      ],
+      "signs": {
+       "told": "told in the plan",
+       "met": "met"
+      },
+      "empty": "The wind along the way can't be drawn.",
+      "points": [
+       {
+        "name": "XAAAA",
+        "nm": 6,
+        "told": -4,
+        "met": -2,
+        "toldText": "4 kt ahead",
+        "metText": "2 kt ahead"
+       },
+       {
+        "name": "XAAAB",
+        "nm": 41,
+        "told": -12,
+        "met": -6,
+        "toldText": "12 kt ahead",
+        "metText": "6 kt ahead"
+       },
+       {
+        "name": "TOC",
+        "nm": 96,
+        "told": -22,
+        "met": -13,
+        "toldText": "22 kt ahead",
+        "metText": "13 kt ahead"
+       },
+       {
+        "name": "XAAAC",
+        "nm": 188,
+        "told": -25,
+        "met": -16,
+        "toldText": "25 kt ahead",
+        "metText": "16 kt ahead"
+       },
+       {
+        "name": "XAAAD",
+        "nm": 290,
+        "told": -24,
+        "met": -19,
+        "toldText": "24 kt ahead",
+        "metText": "19 kt ahead"
+       },
+       {
+        "name": "XAAAE",
+        "nm": 377,
+        "told": -21,
+        "met": -14,
+        "toldText": "21 kt ahead",
+        "metText": "14 kt ahead"
+       },
+       {
+        "name": "TOD",
+        "nm": 452,
+        "told": -20,
+        "met": -12,
+        "toldText": "20 kt ahead",
+        "metText": "12 kt ahead"
+       },
+       {
+        "name": "XAAAF",
+        "nm": 508,
+        "told": -9,
+        "met": -7,
+        "toldText": "9 kt ahead",
+        "metText": "7 kt ahead"
+       },
+       {
+        "name": "XAAAG",
+        "nm": 541,
+        "told": -3,
+        "met": 2,
+        "toldText": "3 kt ahead",
+        "metText": "2 kt behind"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "told mixed": {
+   "question": "Did the briefing hold?",
+   "answer": "Thunderstorms told 6 times, 2 came, came 3 times without being told. Rough air told 14 times, 9 came, came 4 times without being told. 31 flights kept a briefing.",
+   "how": {
+    "title": "Did the briefing hold?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "told": {
+    "title": "Wind on the way, last flight",
+    "weather": {
+     "title": "Storms and rough air",
+     "table": {
+      "label": "Storms and rough air",
+      "head": [
+       "Flight",
+       "Storm at landing",
+       "Rough air on the way"
+      ],
+      "rows": [
+       {
+        "id": "f0",
+        "name": "10 Jan",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told, came",
+          "strong": true
+         },
+         {
+          "text": "not told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f1",
+        "name": "2 Jan",
+        "beside": "XEXA to XEXC",
+        "cells": [
+         {
+          "text": "told, did not come",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f2",
+        "name": "27 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told",
+          "under": "If it came can't be told. wayPoint couldn't read all of it."
+         },
+         {
+          "text": "not told",
+          "under": "If it came can't be told. wayPoint couldn't read all of it.",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f3",
+        "name": "20 Dec 2025",
+        "beside": "XEXD to XEXB",
+        "cells": [
+         {
+          "text": "came",
+          "under": "What was told was not kept.",
+          "strong": true
+         },
+         {
+          "text": "did not come",
+          "under": "What was told was not kept.",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f4",
+        "name": "19 Dec 2025",
+        "beside": "XEXB to not known",
+        "cells": [
+         {
+          "text": "not kept",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f5",
+        "name": "14 Dec 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "came",
+          "under": "What was told is not known. wayPoint couldn't read all of it.",
+          "strong": true
+         },
+         {
+          "text": "did not come",
+          "under": "What was told is not known. wayPoint couldn't read all of it.",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f6",
+        "name": "13 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "not known",
+          "under": "wayPoint couldn't read all of it. It was not kept with this flight.",
+          "quiet": true
+         },
+         {
+          "text": "told, did not come",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f7",
+        "name": "7 Dec 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "not known",
+          "under": "It is still being worked out.",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f8",
+        "name": "6 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told",
+          "under": "If it came can't be told. It is still being worked out."
+         },
+         {
+          "text": "came",
+          "under": "What was told is not known. It is still being worked out.",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f9",
+        "name": "29 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told",
+          "under": "If it came can't be told. The recording has a gap."
+         }
+        ]
+       },
+       {
+        "id": "f10",
+        "name": "23 Nov 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "not told, came",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f11",
+        "name": "21 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "told, came",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       }
+      ],
+      "least": 560
+     },
+     "sub": "The answer counts all 31 flights that kept a briefing. Here are those of the last 20 with a storm or rough air, told or met."
+    },
+    "wind": {
+     "title": "Wind on the way, last flight",
+     "says": [
+      "What was told and what was met are averages of different ways, so they are not set side by side."
+     ],
+     "lines": {
+      "label": "Wind on the way, last flight, told and met.",
+      "words": {
+       "over": "behind",
+       "under": "ahead",
+       "unit": "kt",
+       "from": "XEXB",
+       "to": "541 NM"
+      },
+      "head": [
+       "Point",
+       "Told",
+       "Met"
+      ],
+      "signs": {
+       "told": "told in the plan",
+       "met": "met"
+      },
+      "empty": "The wind along the way can't be drawn.",
+      "points": [
+       {
+        "name": "XAAAA",
+        "nm": 6,
+        "told": -4,
+        "met": -2,
+        "toldText": "4 kt ahead",
+        "metText": "2 kt ahead"
+       },
+       {
+        "name": "XAAAB",
+        "nm": 41,
+        "told": null,
+        "met": -6,
+        "toldText": "not known",
+        "metText": "6 kt ahead"
+       },
+       {
+        "name": "TOC",
+        "nm": 96,
+        "told": -22,
+        "met": -13,
+        "toldText": "22 kt ahead",
+        "metText": "13 kt ahead"
+       },
+       {
+        "name": "XAAAC",
+        "nm": 188,
+        "told": -25,
+        "met": -16,
+        "toldText": "25 kt ahead",
+        "metText": "16 kt ahead"
+       },
+       {
+        "name": "XAAAD",
+        "nm": 290,
+        "told": -24,
+        "met": null,
+        "toldText": "24 kt ahead",
+        "metText": "not known"
+       },
+       {
+        "name": "XAAAE",
+        "nm": 377,
+        "told": -21,
+        "met": null,
+        "toldText": "21 kt ahead",
+        "metText": "not known"
+       },
+       {
+        "name": "TOD",
+        "nm": 452,
+        "told": -20,
+        "met": -12,
+        "toldText": "20 kt ahead",
+        "metText": "12 kt ahead"
+       },
+       {
+        "name": "XAAAF",
+        "nm": 508,
+        "told": -9,
+        "met": -7,
+        "toldText": "9 kt ahead",
+        "metText": "7 kt ahead"
+       },
+       {
+        "name": "XAAAG",
+        "nm": 541,
+        "told": -3,
+        "met": 2,
+        "toldText": "3 kt ahead",
+        "metText": "2 kt behind"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "told unread": {
+   "question": "Did the briefing hold?",
+   "answer": "Thunderstorms told 6 times, 2 came, came 3 times without being told. Rough air told 14 times, 9 came, came 4 times without being told. 31 flights kept a briefing.",
+   "how": {
+    "title": "Did the briefing hold?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "told": {
+    "title": "Wind on the way, last flight",
+    "weather": {
+     "title": "Storms and rough air",
+     "table": null,
+     "sub": "The answer counts all 31 flights that kept a briefing. None of the last 20 is known to have had a storm or rough air, told or met."
+    },
+    "unread": "wayPoint can't read the flight file."
+   }
+  },
+  "told reading": {
+   "question": "Did the briefing hold?",
+   "answer": "Thunderstorms told 6 times, 2 came, came 3 times without being told. Rough air told 14 times, 9 came, came 4 times without being told. 31 flights kept a briefing.",
+   "how": {
+    "title": "Did the briefing hold?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "told": {
+    "title": "Wind on the way, last flight",
+    "weather": {
+     "title": "Storms and rough air",
+     "table": {
+      "label": "Storms and rough air",
+      "head": [
+       "Flight",
+       "Storm at landing",
+       "Rough air on the way"
+      ],
+      "rows": [
+       {
+        "id": "f0",
+        "name": "10 Jan",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f2",
+        "name": "27 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told, did not come",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f5",
+        "name": "14 Dec 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "not told, came",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f6",
+        "name": "13 Dec 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, did not come",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f9",
+        "name": "29 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "not told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f12",
+        "name": "15 Nov 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "told, came",
+          "strong": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       },
+       {
+        "id": "f15",
+        "name": "2 Nov 2025",
+        "beside": "XEXA to XEXB",
+        "cells": [
+         {
+          "text": "told, did not come",
+          "strong": true
+         },
+         {
+          "text": "none told, none came",
+          "quiet": true
+         }
+        ]
+       },
+       {
+        "id": "f18",
+        "name": "20 Oct 2025",
+        "beside": "XEXB to XEXA",
+        "cells": [
+         {
+          "text": "none told, none came",
+          "quiet": true
+         },
+         {
+          "text": "told, came",
+          "strong": true
+         }
+        ]
+       }
+      ],
+      "least": 560
+     },
+     "sub": "The answer counts all 31 flights that kept a briefing. Here are those of the last 20 with a storm or rough air, told or met."
+    },
+    "reading": "Reading your logbook…"
+   }
+  },
+  "route": {
+   "question": "The same route again?",
+   "answer": "XEXB to XEXA, 10 times. 1:41 this time, 1:40 to 1:46 before.",
+   "how": {
+    "title": "The same route again?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "route": {
+    "label": "The flights on this route",
+    "head": [
+     "Flight",
+     "Air time",
+     "Plan",
+     "Wind",
+     "Start of descent",
+     "Touchdown",
+     "On stand"
+    ],
+    "least": 760,
+    "rows": [
+     {
+      "id": "f0",
+      "name": "10 Jan",
+      "cells": [
+       {
+        "text": "1:41",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "12 kt ahead"
+       },
+       {
+        "text": "6 min late"
+       },
+       {
+        "text": "1.24 G",
+        "under": "good"
+       },
+       {
+        "text": "18 min late"
+       }
+      ]
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan",
+      "cells": [
+       {
+        "text": "1:44",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "20 kt ahead"
+       },
+       {
+        "text": "on the plan"
+       },
+       {
+        "text": "1.31 G",
+        "under": "good"
+       },
+       {
+        "text": "3 min early"
+       }
+      ]
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025",
+      "cells": [
+       {
+        "text": "1:40",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "6 kt behind"
+       },
+       {
+        "text": "2 min early"
+       },
+       {
+        "text": "1.18 G",
+        "under": "soft"
+       },
+       {
+        "text": "on time"
+       }
+      ]
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025",
+      "cells": [
+       {
+        "text": "1:46",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "31 kt ahead"
+       },
+       {
+        "text": "1 min late"
+       },
+       {
+        "text": "1.27 G",
+        "under": "good"
+       },
+       {
+        "text": "7 min late"
+       }
+      ]
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025",
+      "cells": [
+       {
+        "text": "1:43",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "15 kt ahead"
+       },
+       {
+        "text": "4 min late"
+       },
+       {
+        "text": "1.62 G",
+        "under": "firm"
+       },
+       {
+        "text": "12 min late"
+       }
+      ]
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025",
+      "cells": [
+       {
+        "text": "1:42",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "none"
+       },
+       {
+        "text": "on the plan"
+       },
+       {
+        "text": "1.22 G",
+        "under": "good"
+       },
+       {
+        "text": "2 min late"
+       }
+      ]
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025",
+      "cells": [
+       {
+        "text": "1:45",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "24 kt ahead"
+       },
+       {
+        "text": "8 min late"
+       },
+       {
+        "text": "1.35 G",
+        "under": "good"
+       },
+       {
+        "text": "on time"
+       }
+      ]
+     },
+     {
+      "id": "f7",
+      "name": "7 Dec 2025",
+      "cells": [
+       {
+        "text": "1:41",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "8 kt ahead"
+       },
+       {
+        "text": "1 min early"
+       },
+       {
+        "text": "1.29 G",
+        "under": "good"
+       },
+       {
+        "text": "5 min late"
+       }
+      ]
+     },
+     {
+      "id": "f8",
+      "name": "6 Dec 2025",
+      "cells": [
+       {
+        "text": "1:43",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "17 kt ahead"
+       },
+       {
+        "text": "2 min late"
+       },
+       {
+        "text": "1.20 G",
+        "under": "good"
+       },
+       {
+        "text": "6 min early"
+       }
+      ]
+     },
+     {
+      "id": "f9",
+      "name": "29 Nov 2025",
+      "cells": [
+       {
+        "text": "1:44",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "22 kt ahead"
+       },
+       {
+        "text": "on the plan"
+       },
+       {
+        "text": "1.41 G",
+        "under": "good"
+       },
+       {
+        "text": "9 min late"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "route gaps": {
+   "question": "The same route again?",
+   "answer": "XEXB to XEXA, 12 times. 1:41 this time, 1:40 to 1:46 before.",
+   "how": {
+    "title": "The same route again?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "route": {
+    "label": "The flights on this route",
+    "head": [
+     "Flight",
+     "Air time",
+     "Plan",
+     "Wind",
+     "Start of descent",
+     "Touchdown",
+     "On stand"
+    ],
+    "least": 760,
+    "rows": [
+     {
+      "id": "f0",
+      "name": "10 Jan",
+      "cells": [
+       {
+        "text": "1:41",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "12 kt ahead"
+       },
+       {
+        "text": "6 min late"
+       },
+       {
+        "text": "1.24 G",
+        "under": "good"
+       },
+       {
+        "text": "18 min late"
+       }
+      ]
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan",
+      "cells": [
+       {
+        "text": "1:44",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "20 kt ahead"
+       },
+       {
+        "text": "on the plan"
+       },
+       {
+        "text": "1.31 G",
+        "under": "good"
+       },
+       {
+        "text": "3 min early"
+       }
+      ]
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025",
+      "cells": [
+       {
+        "text": "1:40",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "not known",
+        "quiet": true
+       },
+       {
+        "text": "2 min early"
+       },
+       {
+        "text": "not known",
+        "quiet": true
+       },
+       {
+        "text": "on time"
+       }
+      ]
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025",
+      "cells": [
+       {
+        "text": "1:46",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "31 kt ahead"
+       },
+       {
+        "text": "1 min late"
+       },
+       {
+        "text": "1.27 G",
+        "under": "good"
+       },
+       {
+        "text": "7 min late"
+       }
+      ]
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025",
+      "cells": [
+       {
+        "text": "1:43",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "15 kt ahead"
+       },
+       {
+        "text": "4 min late"
+       },
+       {
+        "text": "1.62 G",
+        "under": "firm"
+       },
+       {
+        "text": "12 min late"
+       }
+      ]
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025",
+      "under": "planned to another airport",
+      "cells": [
+       {
+        "text": "1:42",
+        "strong": true
+       },
+       {
+        "text": "no plan",
+        "quiet": true
+       },
+       {
+        "text": "none"
+       },
+       {
+        "text": "no plan",
+        "quiet": true
+       },
+       {
+        "text": "1.22 G",
+        "under": "good"
+       },
+       {
+        "text": "no plan",
+        "quiet": true
+       }
+      ]
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025",
+      "cells": [
+       {
+        "text": "1:45",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "24 kt ahead"
+       },
+       {
+        "text": "8 min late"
+       },
+       {
+        "text": "1.35 G",
+        "under": "good"
+       },
+       {
+        "text": "on time"
+       }
+      ]
+     },
+     {
+      "id": "f7",
+      "name": "7 Dec 2025",
+      "cells": [
+       {
+        "text": "not known",
+        "quiet": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "8 kt ahead"
+       },
+       {
+        "text": "1 min early"
+       },
+       {
+        "text": "1.29 G",
+        "under": "good"
+       },
+       {
+        "text": "5 min late"
+       }
+      ]
+     },
+     {
+      "id": "f8",
+      "name": "6 Dec 2025",
+      "cells": [
+       {
+        "text": "1:43",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "17 kt ahead"
+       },
+       {
+        "text": "2 min late"
+       },
+       {
+        "text": "1.20 G",
+        "under": "good"
+       },
+       {
+        "text": "6 min early"
+       }
+      ]
+     },
+     {
+      "id": "f9",
+      "name": "29 Nov 2025",
+      "cells": [
+       {
+        "text": "1:44",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "22 kt ahead"
+       },
+       {
+        "text": "on the plan"
+       },
+       {
+        "text": "1.41 G",
+        "under": "good"
+       },
+       {
+        "text": "9 min late"
+       }
+      ]
+     },
+     {
+      "id": "f10",
+      "name": "23 Nov 2025",
+      "cells": [
+       {
+        "text": "1:42",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "11 kt ahead"
+       },
+       {
+        "text": "3 min late"
+       },
+       {
+        "text": "1.26 G",
+        "under": "good"
+       },
+       {
+        "text": "4 min late"
+       }
+      ]
+     },
+     {
+      "id": "f11",
+      "name": "21 Nov 2025",
+      "cells": [
+       {
+        "text": "1:46",
+        "strong": true
+       },
+       {
+        "text": "1:45"
+       },
+       {
+        "text": "29 kt ahead"
+       },
+       {
+        "text": "1 min late"
+       },
+       {
+        "text": "1.30 G",
+        "under": "good"
+       },
+       {
+        "text": "1 min late"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
