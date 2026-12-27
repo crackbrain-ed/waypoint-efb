@@ -7,10 +7,44 @@ public static class InsightsRules
 
     /// <summary>Completed flights before a trend is drawn, and the told values it needs.</summary>
     public const int TrendFlights = 5, TrendValues = 2;
-    /// <summary>Completed flights before a goal.</summary>
-    public const int GoalFlights = 20;
+    /// <summary>Flights before a goal: on one type, or completed ones in all, whichever comes first.</summary>
+    public const int GoalTypeFlights = 10, GoalFlights = 20;
+    /// <summary>Misses in the last 20 flights before wayPoint names a goal by itself.</summary>
+    public const int GoalMisses = 3;
+    /// <summary>The two goals of the place on the runway, in feet, both met at the figure itself. No rule sets them.</summary>
+    public const double GoalPointFeet = 2500, GoalCentrelineFeet = 20;
     /// <summary>Told values before the pilot's own range and first against last.</summary>
     public const int RangeValues = 20;
+    /// <summary>The newest values before a flight that say what is usual, and the fewest that can.</summary>
+    public const int UsualWindow = 20, UsualFrom = 10;
+    /// <summary>Values left out of the usual at each end: while there are fewer than the window holds, and with all of it.</summary>
+    public const int UsualDrop = 1, UsualDropFull = 2;
+    /// <summary>Flights in each of two groups before they are put side by side.</summary>
+    public const int GroupFlights = 8;
+    /// <summary>
+    /// Points of 100 between two shares before the first page says it. This and the numbers of a change are set by one aim:
+    /// of 100 pilots who look after each of 100 flights where nothing changed and nothing goes together, about 5 at most
+    /// ever read one of these sentences, whether they fly one type or several.
+    /// </summary>
+    public const int GroupPoints = 46;
+    /// <summary>
+    /// What the flights have to carry before that sentence: as much as two groups of 10 on one type. On each type it is the
+    /// product of its two groups over their sum, so 50 flights beside a single late one carry no more than about 1.
+    /// </summary>
+    public const double GroupCarries = 5;
+    /// <summary>Points between the two plain counts that sentence shows, the same way round. With less nobody would believe it.</summary>
+    public const int GroupShown = 25;
+    /// <summary>
+    /// A change: at least <see cref="ChangedCount"/> of the last values are each beyond <see cref="ChangedBeyond"/> of those
+    /// before them, all on the same side.
+    /// </summary>
+    public const int ChangedLast = 20, ChangedBefore = 40, ChangedFrom = ChangedLast + ChangedBefore, ChangedCount = 16, ChangedBeyond = 30;
+    /// <summary>Feet between two middles off the centreline before any sentence rests on them: the places carry no less.</summary>
+    public const double CentrelineFeet = 20;
+    /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
+    public const double CrosswindFrom = 10, CrosswindUnder = 5;
+    /// <summary>Night is the sun more than this many degrees under the horizon.</summary>
+    public const double NightSunUnder = 6;
     /// <summary>Earlier scored flights before one is called the best.</summary>
     public const int BestNeedsEarlier = 3;
     /// <summary>The rolling medians of a trend: over rates, and over scores and evenings.</summary>
@@ -27,6 +61,8 @@ public static class InsightsRules
     public const double DescentMinutes = 2;
     /// <summary>Within this of the planned or typed destination a flight ended there.</summary>
     public const double ArrivedNm = 10;
+    /// <summary>A plan whose off blocks is farther than this from the flight's own is of another day.</summary>
+    public const double SamePlanHours = 12;
     public const int CaughtDays = 30;
     public const int MuteDays = 30;
 }

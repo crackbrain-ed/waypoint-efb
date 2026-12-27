@@ -24,6 +24,7 @@ public sealed record SetupSettings(
     [property: OfPlugin, System.Text.Json.Serialization.JsonPropertyName(OldNames.PlanInBrowser)] bool PlanInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
+    bool AppVersions = true,
     bool CloseToTray = true,
     bool StartWithWindows = false,
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
@@ -35,6 +36,7 @@ public sealed record SetupSettings(
     // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
     // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
 
+    // AppVersions: wayPoint fetches the list of newer versions and tells of the pilot's apps. Read through SetupService.TellsVersions.
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CloseToTray: closing the window hides it and wayPoint runs on. Off, it ends wayPoint, unless something is under way.
     // StartWithWindows: wayPoint starts in the tray at sign-in. What Windows is told is never read from here, only whether it is on.

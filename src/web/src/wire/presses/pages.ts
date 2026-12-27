@@ -1,7 +1,7 @@
 // The presses of the other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts). Those of the setup send the version the page
 // showed with them: the core refuses a write over a setup it has since changed.
 import {
-  backupCalls, getAppChoices, postAppBrowse, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
+  backupCalls, getAppChoices, postAppBrowse, postAppSkip, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
 } from '../../answer.ts';
 import { SITE } from '../../oldNames.ts';
 import type { AppMoment, SetupView, WallpaperTint } from '../../state.ts';
@@ -48,6 +48,8 @@ export const pages = {
   'flows.app.close': { ...ofApps, on: 'Switch "Close it when MSFS closes" of an app', does: 'close the app afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'apps/app', { id, close }) },
   'flows.app.options': { ...ofApps, on: 'Field "Start options"', does: "the app's start options", kind: 'field', send: ({ version, id, options }: Shown & { id: string; options: string }) => postSetup(version, 'apps/app', { id, options }) },
   'flows.app.forget': { ...ofApps, on: '"Forget this app" at an added app, and its answer in the dialog', does: 'forget the app', send: ({ version, id }: Shown & { id: string }) => postSetup(version, 'apps/app', { id, forget: true }) },
+  'flows.app.skip': { ...ofApps, on: '"Not this version" in the row "Version" of an app', does: 'say nothing more of this version', send: ({ id }: { id: string }) => postAppSkip(id) },
+  'flows.app.page': { on: 'Link "Open {name}\'s page" under that row', does: "open the maker's page in the PC's browser", who: 'pc' },
   'flows.app.keep': { on: '"Keep it" in the dialog', does: 'close the dialog', who: 'pc' },
   'flows.scan': { ...ofApps, on: 'Button "Look again"', does: 'look for apps on this PC', works: 'act.scan', send: ({ version }: Shown) => postSetup(version, 'apps/scan') },
   'flows.add.open': { on: '"Add an app"; "Locate" at an app that is not found', does: 'open the dialog', who: 'pc' },
@@ -65,6 +67,7 @@ export const pages = {
   'set.window.startWithWindows': { ...ofApps, on: 'Switch "Start with Windows"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { startWithWindows: on }) },
   'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: Exclude<keyof SetupView['notifications'], 'sound'> }) => postSetup(version, 'notifications', { [which]: on }) },
   'set.notify.sound': { ...ofApps, on: 'Switch "Sound"', does: 'on or off', kind: 'switch', send: (on: On) => turn('notifications/sound', on) },
+  'set.appVersions': { ...ofApps, on: 'Switch "Tell me about newer versions of my apps"', does: 'on or off', kind: 'switch', send: (on: On) => turn('app-versions', on) },
   'set.name': { ...ofApps, on: 'Field "What wayPoint calls you", with Save', does: 'save the name', kind: 'field', send: ({ version, name }: Shown & { name: string }) => postSetup(version, 'name', { name }) },
   'set.bg.pick': { ...ofSetup, on: 'A thumbnail', does: 'the picture behind the page, or the sky', kind: 'choice', send: ({ version, picture }: Shown & { picture: string }) => postSetup(version, 'wallpaper', { picture }) },
   // Sent when the slider rests and when it is let go, so a second one may start while the first runs.

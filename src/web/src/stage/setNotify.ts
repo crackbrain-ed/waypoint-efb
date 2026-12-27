@@ -18,6 +18,9 @@ const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   atcOnline: ['ATC online or offline', 'A station on the rest of your route or at your airports comes or goes.'],
   atcMessages: ['ATC messages me', 'A controller writes to you, names your callsign or sends a SELCAL.'],
   away: ["While I'm away", 'After Step away: before top of descent and before ATC.'],
+  landing: ['Your landing', 'The landing rate and G, once you taxi in.'],
+  topOfDescent: ['Top of descent', "5 minutes before the plan's top of descent."],
+  arrivalChanged: ['Arrival changed', 'A new ATIS at your destination with another runway or QNH.'],
 };
 /** The one whose key has a product's name in it: it is the kind that has no words above. */
 const lost: [label: string, note: string] = ['Connection to {network} lost', 'The connection ended during a flight and wayPoint did not end it.'];

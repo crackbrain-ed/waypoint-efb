@@ -6,7 +6,8 @@ import { homedir, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildPackages, definition, needed } from './build.mjs';
+import { LOOKS, TONES } from './app/cards.js';
+import { buildPackages, cardIcons, definition, needed } from './build.mjs';
 
 const at = (path) => new URL(path, import.meta.url), read = (path) => readFileSync(at(path), 'utf8');
 const web = createRequire(fileURLToPath(at('../src/web/package.json')));
@@ -78,10 +79,26 @@ for (const [name, script, own] of [['app', text(`${APP}WayPointApp.js`), ['coui:
   assert.deepEqual(late, []);
   // That browser reads `!await x` wrongly.
   assert.doesNotMatch(script, /!\s*\(?await\b/);
-  assert.deepEqual(script.match(/\w+:\/\/[^"'`\s]*/g).sort().reverse(), ['http://127.0.0.1:9317', ...own]);
-  assert.deepEqual(script.match(/\d+\.\d+\.\d+\.\d+/g), ['127.0.0.1']);
+  assert.deepEqual(script.match(/\w+:\/\/[^"'`\s]*/g).sort().reverse(), [...(name === 'app' ? ['http://127.0.0.1:9317'] : []), 'http://127.0.0.1:9317', ...own]);
+  assert.deepEqual([...new Set(script.match(/\d+\.\d+\.\d+\.\d+/g))], ['127.0.0.1']);
+  assert.equal(script.split('/tablet/cards').length, name === 'app' ? 2 : 1, 'the app alone asks for the cards');
   assert.match(script, /PAGE = `\$\{WAYPOINT\}\/tablet\/`;\s+var HERE = `\$\{WAYPOINT\}\/tablet\/here`;/);
   assert.doesNotMatch(name === 'app' ? text(`${APP}WayPointApp.css`) : inBar(`${PANEL}.css`), /url\(|@import/);
+});
+
+test('each kind of card has a picture of its own colour, drawn in and never fetched; an icon drawn another way stops the build', () => {
+  const icons = cardIcons();
+  assert.deepEqual(Object.keys(icons), Object.keys(LOOKS));
+  for (const [look, [, tone]] of Object.entries(LOOKS)) {
+    const drawing = Buffer.from(icons[look], 'base64').toString('utf8');
+    assert.match(drawing, new RegExp(`^<svg xmlns="http://www\\.w3\\.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${TONES[tone][0]}" stroke-width="1\\.8"[^>]*>.*</svg>$`), look);
+    assert.doesNotMatch(drawing, /currentColor|href|url\(|<script|\son\w+=/, look);
+    assert.ok(text(`${APP}WayPointApp.js`).includes(icons[look]), look);
+  }
+  const folder = join(temp, 'icons');
+  mkdirSync(folder);
+  for (const [name] of Object.values(LOOKS)) writeFileSync(join(folder, `${name}.svg`), '<svg stroke="red"></svg>');
+  assert.throws(() => cardIcons(folder), /not drawn as the other/);
 });
 
 test('the panel\'s page loads the sim\'s own files it was seen to need, wayPoint\'s two, and nothing else', () => {

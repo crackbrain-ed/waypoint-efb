@@ -18,13 +18,15 @@ test('the app: its name, its icon and its style file, for every aircraft, asleep
   assert.equal(t.css.href, 'coui://html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.css');
   assert.equal(t.app.compatibleAircraftModels, undefined);
   assert.equal(t.app.SuspendMode, 0);
-  assert.equal(t.asked.length, 0, 'nothing is asked before the pilot opens it');
+  assert.equal(t.asked.length, 0, "nothing but the cards' question before the pilot opens it");
 });
 
 rules({
   built, make: (how) => tablet(built, how), HOLD, RELEASE, ways: ['onPause', 'onClose', 'destroy'],
   installed: [['trigger', 'EFB_APP_INSTALLED', 'wayPoint', 'WayPointApp', '1.0.3', '']],
-  plain: ['Coherent', 'Map', 'Object', 'Promise', 'clearInterval', 'document', 'fetch', 'msfssdk', 'setInterval', 'window'],
+  cards: true,
+  plain: ['Coherent', 'Map', 'Object', 'Promise', 'clearInterval', 'document', 'fetch', 'msfssdk', 'setInterval', 'window', 'RegisterViewListener', 'PopUp',
+    'Array', 'JSON', 'Number', 'Set'],
 });
 
 test('the sim\'s top strip stays free', () => {

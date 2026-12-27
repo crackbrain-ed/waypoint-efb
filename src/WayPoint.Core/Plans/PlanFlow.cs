@@ -169,6 +169,7 @@ public sealed partial class PlanFlow
     /// <summary>How often in a row it was asked and gave no answer. That many times nothing is made of it; then nothing is waited for.</summary>
     private int _unanswered;
     private const int WaitsFor = 2;
+    private readonly ServiceWatch _services = new();
     private bool _boardingDone, _refuelDone;
     /// <summary>The sim's fuel when the refuel was first seen called or running, and now.</summary>
     private double? _fuelAtRefuel, _fuelNow;
@@ -327,6 +328,7 @@ public sealed partial class PlanFlow
         (_sample, _flightLoaded) = (null, false);
         _tracking = false;
         (_handled, _unanswered) = (null, 0);
+        _services.Forget();
         (_boardingDone, _refuelDone) = (false, false);
         (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
@@ -418,6 +420,12 @@ public sealed partial class PlanFlow
         Advance(now, events);
         return new(events);
     }
+
+    /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
+    public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, _handled, at, asOf);
+
+    /// <summary>The same with what the loading program said last.</summary>
+    public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
 
     /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
     public void TicksTaken(IEnumerable<string> tools)

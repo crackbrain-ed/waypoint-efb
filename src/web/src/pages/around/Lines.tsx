@@ -1,11 +1,14 @@
 // The lines about wayPoint itself, over the head of every page. One shows at a time; the others are one press behind it, with their own
 // presses. They only send what the pilot presses: when something is closed, put in or asked is the core's rule.
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FlowContext } from '../../flowView.ts';
 import type { PageId } from '../../page.ts';
+import { PlacesContext } from '../../places.ts';
 import { lineText, linesOf, type AroundLine, type LinePress } from '../../stage/around.ts';
 import { useTools } from '../../tools.ts';
 import { ReportContext } from '../../useReport.ts';
 import { ToastContext } from '../../useToast.ts';
+import { switchesOf, type ScenarioId } from '../../viewModel.ts';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
 import { Banner, type BannerAction } from '../../ui/shell/Banner.tsx';
@@ -22,21 +25,20 @@ const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone
 const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
 
 /** That the settings can't be read, while a page is on its way. */
-export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions'>) {
+export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions' | 'scenario'>) {
   const line = linesOf(told, { lost, place, page, waits: true }).find((l) => l.id === 'settings');
   return line ? <Banner {...drawn(line)} actions={[]} /> : null;
 }
 
-export interface LinesProps { told: Told; lost: boolean; place: Place; page: PageId; actions: Actions }
+export interface LinesProps { told: Told; lost: boolean; place: Place; page: PageId; /** The flow chosen on Fly. */ scenario?: ScenarioId | null; actions: Actions }
 
-export function Lines({ told, lost, place, page, actions }: LinesProps) {
+export function Lines({ told, lost, place, page, scenario, actions }: LinesProps) {
   // The names in them come with the catalogue.
   useTools();
-  const running = useSyncExternalStore(actions.subscribe, actions.running), show = useContext(ToastContext), report = useContext(ReportContext);
+  const running = useSyncExternalStore(actions.subscribe, actions.running), show = useContext(ToastContext), report = useContext(ReportContext), flows = useContext(FlowContext), goTo = useContext(PlacesContext);
   useSyncExternalStore(actions.subscribe, () => COUNTDOWNS.map((id) => actions.refusal(id)?.says ?? '').join('\n'));
   const [answered, setAnswered] = useState(false), [open, setOpen] = useState<'lines' | 'apps' | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
-  // The tablet updates nothing, as today.
-  const asks = linesOf(told, { lost, place, page }).filter((l) => !(__TABLET__ && l.id === 'update')), crashed = asks.some((l) => l.id === 'crash');
+  const asks = linesOf(told, { lost, place, page, tablet: __TABLET__, scenario }), crashed = asks.some((l) => l.id === 'crash');
   // A page stays open over wayPoint's next start, and that one may follow a crash again.
   useEffect(() => { if (!crashed) setAnswered(false); }, [crashed]);
 
@@ -56,6 +58,13 @@ export function Lines({ told, lost, place, page, actions }: LinesProps) {
   const send = actions.press as (id: SentId, args?: unknown) => Promise<{ end: string }>;
   const go = async ({ press, args, href, done }: LinePress) => {
     if (href) return;
+    if (press === 'fly.apps.show') {
+      const to = args as { scenario: ScenarioId; app: string }, { kind, online } = switchesOf(to.scenario);
+      close();
+      // A free flight hides the network, and keeps the one that was chosen.
+      flows.pick(to.scenario, kind === 'free' ? !!flows.online : online);
+      return goTo('flows', { app: to.app });
+    }
     if (press === 'report.crash' || press === 'report.crashSeen') {
       setAnswered(true);
       if (press === 'report.crash') report.open('problem', true);

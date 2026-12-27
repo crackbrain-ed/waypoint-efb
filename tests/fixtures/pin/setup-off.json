@@ -23,6 +23,7 @@
   "pegasus": {"on":false,"submit":false,"asks":[]},
   "vPilot": {"on":false,"state":"ready"},
   "window": {"onTop":false,"keepAwake":false,"closeToTray":false,"startWithWindows":true},
+  "appVersions": {"on":false},
   "callMe": null,
   "wallpaper": {"picture":null,"strength":45,"tint":"theme","plainInFlight":false,"showAircraft":true,"own":[],"panelOpacity":100,"showTips":true,"reduceMotion":false},
   "notifications": {
@@ -36,7 +37,11 @@
     "offVatsim": false,
     "away": false,
     "wrongAltimeter": true,
-    "sound": false
+    "sound": false,
+    "landing": true,
+    "topOfDescent": true,
+    "arrivalChanged": true,
+    "standReady": true
   },
   "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
   "flows": {

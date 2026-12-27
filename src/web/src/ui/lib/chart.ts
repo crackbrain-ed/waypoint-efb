@@ -31,6 +31,27 @@ export const slotAt = (x: number, n: number, box: Pick<Box, 'left' | 'right'>) =
 /** Where a value stands on a tape or a bar, from 0 to 1 and never beyond. A scale may run from high to low. */
 export const shareOf = (value: number, scale: Pick<Scale, 'from' | 'to'> = { from: 0, to: 1 }) => Math.min(1, Math.max(0, (value - scale.from) / (scale.to - scale.from) || 0));
 
+/** The sign of what lies beyond a drawing: a triangle around this place that points out of it, `way` is -1, 0 or 1 along and up or down. */
+export function outward(x: number, y: number, way: { x: number; y: number }, size = 7): string {
+  const turn = Math.atan2(way.y, way.x), at = (angle: number) => `${+(x + size * Math.cos(turn + angle)).toFixed(1)} ${+(y + size * Math.sin(turn + angle)).toFixed(1)}`;
+  return `M${at(0)}L${at(2.3)}L${at(-2.3)}z`;
+}
+
+/** So many times its width a scale reaches to each side of a usual; farther around the middle of a few values, which says less. */
+const REACH = 3, REACH_FEW = 8;
+/** The narrowest stretch with more than half of the values in it. */
+function middleOf(values: readonly number[]): { from: number; to: number } {
+  const all = [...values].sort((a, b) => a - b), n = Math.floor(all.length / 2) + 1;
+  return all.slice(n - 1).map((to, i) => ({ from: all[i], to })).reduce((a, b) => (b.to - b.from < a.to - a.from ? b : a));
+}
+/** The scale of values that have no fixed one, around the usual, or around the middle of them where there is none. One far value does not press the others together: it lies beyond. */
+export function ordinary(values: readonly number[], usual: { from: number; to: number } | null): { from: number; to: number } {
+  const middle = usual ?? middleOf(values), off = values.map((v) => Math.max(middle.from - v, v - middle.to)).filter((far) => far > 0).sort((a, b) => a - b);
+  // A middle of no width has no measure of its own: then it is how far off the others lie as a rule.
+  const far = (usual ? REACH : REACH_FEW) * (middle.to - middle.from || (off[Math.floor((off.length - 1) / 2)] ?? 0)), held = values.filter((v) => v >= middle.from - far && v <= middle.to + far);
+  return { from: Math.min(middle.from, ...held), to: Math.max(middle.to, ...held) };
+}
+
 /** A straight line through the points; null for fewer than two. In percent it is drawn in a box of 1000 by 100 that is stretched over the chart; `wide` is 1 in pixels. */
 export function linePath(points: readonly (Point | null)[], wide = 10): string | null {
   const told = points.filter((p): p is Point => p !== null);

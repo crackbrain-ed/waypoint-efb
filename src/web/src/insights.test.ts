@@ -48,6 +48,8 @@ test('goals are named in the pilot\'s words', () => {
   assert.equal(goalName({ id: 'rate', from: 100, to: 250 }), 'Landing rate 100 to 250 ft/min');
   assert.equal(goalName({ id: 'descent', from: null, to: null }), 'Top of descent within 2 min of plan');
   assert.equal(goalName({ id: 'pushback', from: null, to: null }), 'Off blocks within 45 min of Dispatch');
+  assert.equal(goalName({ id: 'threshold', from: null, to: null }), 'Touchdown up to 2,500 ft past the threshold');
+  assert.equal(goalName({ id: 'centreline', from: null, to: null }), 'Touchdown within 20 ft of the centreline');
 });
 
 const milestone = (over: Partial<InsightMilestone>): InsightMilestone => ({

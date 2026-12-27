@@ -48,6 +48,7 @@ public sealed partial class FlightSession
         BindNetwork(ticket.Id, now);
         if (FlownOnNetwork is { } flown) TakeUp(flown);
         network.Apply(answer, ticket.Id, plan.Picked, now);
+        if (answer.Atis is NetworkRead<AtisList>.Got atis) _atisStations = atis.Value.Stations;
         // A feed that did not answer says nothing about who is connected.
         bool? connected = answer.Feed is NetworkRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
         Apply(plan.Network(network.Filed, connected, network.NetworkCallsign, now), now);

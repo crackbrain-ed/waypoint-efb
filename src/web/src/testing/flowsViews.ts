@@ -72,6 +72,8 @@ export function plugOff(told: Pick<FlowsView, 'view' | 'catalogue'>, id: string)
 }
 
 const snapshot = (): Snapshot => ({ ...load('start-empty'), sessions: undefined });
+/** No flight is there: only then is something said of versions. */
+const ground = (): Snapshot => ({ ...snapshot(), flight: null });
 const make = (more: Partial<FlowsView> = {}, then?: (v: FlowsView) => void): FlowsView => {
   const v: FlowsView = { snapshot: snapshot(), view: flowsSetup(), catalogue: flowsCatalogue(), device: false, scenario: 'vamsysVatsim', ...more };
   if (v.device) {
@@ -93,6 +95,17 @@ function marked({ view, snapshot: s }: FlowsView) {
   view.vPilot.state = 'notFound';
   s.setup.fileForMe = true;
 }
+/** What the core says of the versions, by the app: `newer`, with both of them and the maker's page. */
+export function versions(view: SetupView, said: Record<string, Partial<AppRow>>) {
+  for (const { apps: all } of view.apps!.groups) for (const a of all) if (said[a.id]) Object.assign(a, said[a.id]);
+}
+export const newer = (version: string, newest: string, page?: string): Partial<AppRow> => ({ version, newest, verdict: 'newer', listed: true, page });
+const some = (view: SetupView) => versions(view, { load: newer('4.1.3', '4.1.4'), chat: newer('3.12.1', '3.12.2', 'https://example.com/client'), charts: newer('1.20.0', '1.20.1', 'https://example.com/charts') });
+/** An app the pilot switched on, which starts with wayPoint and has a newer version. */
+function chartsOn({ view }: FlowsView) {
+  versions(view, { charts: { ...newer('2.3.0', '2.4.0', 'https://example.com/charts'), on: true, moment: 'withWayPoint' } });
+  for (const all of Object.values(view.flows!)) all.splice(all.findIndex((l) => l.id === 'wx'), 0, line('charts', 'wayPoint starts it', { name: 'Example Charts', group: 'charts' }));
+}
 export const flowsViews: Record<string, () => FlowsView> = {
   line: () => make(),
   booking: () => make({}, ({ view }) => { view.bookForMe = false; view.pegasus.submit = true; change(view, 'site', { byWayPoint: false, does: 'You book in Example Air' }); change(view, 'report', { byWayPoint: true }); }),
@@ -104,4 +117,7 @@ export const flowsViews: Record<string, () => FlowsView> = {
   marks: () => make({ step: 'connect', scenario: 'simbriefVatsim' }, marked),
   free: () => make({ scenario: 'justFly' }),
   device: () => make({ device: true, step: 'start' }),
+  version: () => make({ snapshot: ground(), step: 'start', app: 'chat' }, ({ view }) => some(view)),
+  versionOn: () => make({ snapshot: ground(), step: 'start', app: 'charts' }, chartsOn),
+  versionDevice: () => make({ snapshot: ground(), device: true, step: 'start' }, ({ view }) => { some(view); versions(view, { chat: { page: undefined }, charts: { page: undefined } }); }),
 };

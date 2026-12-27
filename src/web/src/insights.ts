@@ -57,6 +57,8 @@ export function goalName(goal: GoalChoice): string {
   if (goal.id === 'touchdown') return 'Soft or good touchdown';
   if (goal.id === 'rate') return `Landing rate ${goal.from} to ${goal.to} ft/min`;
   if (goal.id === 'descent') return 'Top of descent within 2 min of plan';
+  if (goal.id === 'threshold') return 'Touchdown up to 2,500 ft past the threshold';
+  if (goal.id === 'centreline') return 'Touchdown within 20 ft of the centreline';
   return 'Off blocks within 45 min of Dispatch';
 }
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { hereRow } from './jumpseat.ts';
+import { hereRow, jumpseatSays } from './jumpseat.ts';
 import type { AirlineLists } from './state.ts';
 const ready: AirlineLists = JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
 
@@ -36,4 +36,10 @@ test("the row's decisions", () => {
     assert.equal(hereRow({ ...base, ready: false, opened: true, after, live: 'XEXB' }).cantTell, null);
     assert.deepEqual(hereRow({ ...base, ready: false, unsure: true, opened: true, after }), shut);
   }
+});
+
+test('an airport that was not found: what wayPoint saw is said, and no guess about the airline', () => {
+  const said = jumpseatSays({ at: 'notOffered', icao: 'XEXB' }, 'XEXA', 'Example Air', '2026-01-10T10:00:00Z');
+  assert.equal(said.words, "wayPoint did not find *XEXB* in vAMSYS's list of airports for a jumpseat.");
+  assert.deepEqual(said.presses.map((p) => p.words), ['Another airport', 'Open vAMSYS']);
 });

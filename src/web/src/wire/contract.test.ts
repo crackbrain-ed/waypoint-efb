@@ -84,13 +84,13 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker stillConnected update backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs',
+  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker stillConnected update appUpdates backup crashedLastTime source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs',
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
   Debrief: 'real id aircraft source startedAt endedAt start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach',
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
-  SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window apps callMe',
+  SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
@@ -213,6 +213,7 @@ const pageUnion = (name: string) => unionOf(pageTypes, name) ?? [];
 const typed: [name: string, page: string[], file: string][] = [
   ['FlightStage', pageUnion('StageId'), 'Stages/FlightStage.cs'],
   ['AskId', pageUnion('AskId'), 'Plans/PlanFlow.cs'],
+  ['AppVerdict', texts(fieldsOf(pageTypes, 'AppRow')?.get('verdict')), 'Apps/AppUpdates.cs'],
   ['SimState', texts(fieldsOf(pageTypes, 'Snapshot.sim')?.get('state')), 'Session/Snapshot.cs'],
   ['ValueState', texts(fieldsOf(pageTypes, 'Value')?.get('state')), 'Session/Snapshot.cs'],
   ['AwayStep', texts(fieldsOf(pageTypes, 'AwayView')?.get('step')), 'NetworkClient/AwayRule.cs'],

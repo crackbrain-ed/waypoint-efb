@@ -1,7 +1,7 @@
 import { createContext, useState } from 'react';
 
-/** No icon where the title says it all, as "Copied" does. */
-export interface ToastText { title: string; body: string; icon?: string }
+/** No icon where the title says it all, as "Copied" does. `lasting`: a text to read, as Toast says it. */
+export interface ToastText { title: string; body: string; icon?: string; lasting?: boolean }
 
 /** Shows a toast over whatever page is open. */
 export const ToastContext = createContext<(next: ToastText) => void>(() => {});

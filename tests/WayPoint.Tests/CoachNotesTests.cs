@@ -139,6 +139,25 @@ public class CoachNotesTests
     }
 
     [Fact]
+    public void Risk_3_the_list_of_notes_is_closed_and_none_is_about_the_flaps()
+    {
+        Assert.Equal(["goAround", "stableBoth", "inBand", "slowEarlier", "descentLate", "touchdownPlace"], CoachNotes.Topics);
+        HashSet<string> heard = [];
+        var random = new Random(1164);
+        for (var i = 0; i < 3000; i++)
+        {
+            double? Of(double from, double to) => random.Next(6) == 0 ? null : from + random.NextDouble() * (to - from);
+            var metrics = Made.Metrics(("approach.goArounds", random.Next(3) / 2), ("gate1000.speedChange", Of(-20, 10)), ("gate500.speedChange", Of(-20, 10)),
+                ("landing.rate", Of(50, 400)), ("landing.g", Of(1, 2)), ("flight.topOfDescent", Of(95, 115)));
+            heard.UnionWith(Notes(metrics, Enumerable.Repeat(random.Next(2) == 0 ? Good : Bad, random.Next(10)).ToArray()).Select(n => n.Topic));
+        }
+        heard.Add(CoachNotes.Place(new(Books.Row(0).Flight with { Metrics = [Books.Told("landing.point", 1400)] }))!.Topic);
+        // Each is given at some time, and no other.
+        Assert.Equal(CoachNotes.Topics.Order(), heard.Order());
+        Assert.DoesNotContain(CoachNotes.Topics, t => t.Contains("flap", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Fuel_is_in_no_note() =>
         Assert.Equal(Notes(Made.Metrics()).Select(n => n.Topic), Notes(Made.Metrics(("flight.fuelBurn", 1e6))).Select(n => n.Topic));
 }

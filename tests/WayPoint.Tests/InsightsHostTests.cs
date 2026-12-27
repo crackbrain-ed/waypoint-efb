@@ -3,6 +3,10 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -14,25 +18,35 @@ public sealed class InsightsHostTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     /// <summary>The file with so many flights, written once: twenty whole flights take a while.</summary>
-    private static readonly Dictionary<int, byte[]> Written = [];
+    private static readonly Dictionary<(int, bool), byte[]> Written = [];
 
-    private void Flights(int flights)
+    /// <param name="workedOut">The flights' metrics are in the file, as after an earlier look: else the first request reads every
+    /// sample of every flight, which took 20 of them past the client's 10 s on a busy PC. Only for a file not there yet.</param>
+    private void Flights(int flights, bool workedOut = false)
     {
         var fresh = !File.Exists(_folder.Db);
-        if (fresh && Written.TryGetValue(flights, out var held))
+        if (fresh && Written.TryGetValue((flights, workedOut), out var held))
         {
             File.WriteAllBytes(_folder.Db, held);
             return;
         }
         using (var store = QuickStore.Open(_folder.Db))
+        {
             for (var day = flights; day >= 1; day--)
                 if (store.Load("f" + day) is null) DebriefSessionTests.Store(store, "f" + day, day, source: "replay");
-        if (fresh) Written[flights] = File.ReadAllBytes(_folder.Db);
+            if (fresh && workedOut)
+            {
+                var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
+                Assert.Equal((CommandResult.Ok, false), session.FillBook(flights));
+                Assert.All(Enumerable.Range(1, flights), day => Assert.NotEmpty(store.LoadMetrics("f" + day)));
+            }
+        }
+        if (fresh) Written[(flights, workedOut)] = File.ReadAllBytes(_folder.Db);
     }
 
-    private Task<Host> Start(int flights, Func<IFlightStore, IFlightStore>? wrap = null)
+    private Task<Host> Start(int flights, Func<IFlightStore, IFlightStore>? wrap = null, bool workedOut = false)
     {
-        Flights(flights);
+        Flights(flights, workedOut);
         return Host.Start(new QuietSource(), "none",
             store: _ => wrap?.Invoke(FlightStore.Open(_folder.Db)) ?? FlightStore.Open(_folder.Db));
     }
@@ -50,9 +64,10 @@ public sealed class InsightsHostTests : IDisposable
     [Fact]
     public async Task The_view_holds_every_page()
     {
-        await using var host = await Start(12);
+        // More than one turn of reading, and nothing worked out before.
+        await using var host = await Start(6);
         var view = await View(host);
-        Assert.Equal(("insights 1", "draft 2", 12), (view.GetProperty("method").GetString(),
+        Assert.Equal(("insights 1", "draft 2", 6), (view.GetProperty("method").GetString(),
             view.GetProperty("scoreMethod").GetString(), view.GetProperty("flights").GetInt32()));
         foreach (var name in new[] { "now", "unreadable", "through", "band", "home", "you", "types", "airports", "evenings", "logbook", "coaching" })
             Assert.True(view.TryGetProperty(name, out _), name);
@@ -121,9 +136,10 @@ public sealed class InsightsHostTests : IDisposable
         { "goals", new { goals = new[] { new { id = "aiming" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
         { "goals", new { goals = new[] { new { id = "stable" }, new { id = "stable" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
         { "goals", new { goals = new[] { new { id = "stable" }, new { id = "descent" }, new { id = "pushback" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "flaps" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
         { "goals", new { goals = new[] { new { id = "rate" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
         { "goals", new { goals = new[] { new { id = "rate", from = 0, to = 100 } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "stable" } }, version = "" }, 19, 409, "goals-not-yet", "Goals start after 20 flights." },
+        { "goals", new { goals = new[] { new { id = "stable" } }, version = "" }, 9, 409, "goals-not-yet", "Goals start after 10 flights on one type, or 20 in all." },
         { "goals", new { goals = new[] { new { id = "stable" } }, version = "old" }, 20, 409, "coaching-changed", "Your goals have changed since this page showed them. Nothing was saved: check them and try again." },
         { "mutes", new { topic = "inBand", forGood = true }, 20, 400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed." },
         { "mutes/remove", new { topic = "nothing" }, 20, 400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed." },
@@ -136,7 +152,7 @@ public sealed class InsightsHostTests : IDisposable
     [MemberData(nameof(Refusals))]
     public async Task A_refused_goal_changes_nothing(string path, object? body, int flights, int status, string code, string message)
     {
-        Flights(flights);
+        Flights(flights, workedOut: true);
         using (var store = QuickStore.Open(_folder.Db))
         {
             store.SaveCoaching("goal", [new("goal", "pushback", At(0), null, null, null)]);
@@ -157,7 +173,7 @@ public sealed class InsightsHostTests : IDisposable
     {
         object Choice(string version) => new { goals = new object[] { new { id = "rate", from = 100, to = 250 }, new { id = "stable" } }, version };
         {
-            await using var host = await Start(20);
+            await using var host = await Start(20, workedOut: true);
             var coaching = (await View(host)).GetProperty("coaching");
             var shown = coaching.GetProperty("version").GetString()!;
             Assert.True(coaching.GetProperty("open").GetBoolean());

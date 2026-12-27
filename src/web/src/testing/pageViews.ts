@@ -160,7 +160,7 @@ const settings = ({ snapshot, view, catalogue, device, opens, to, others }: Sett
   answers: { 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
   presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section(sectionOf(to)), ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
   // The lines about wayPoint itself have a scene of their own (standing).
-  hides: '.wl-banner', to: to === undefined || to === sectionOf(to) ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
+  hides: '.wl-banner', to: to === undefined || to === sectionOf(to) ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1'], [`You have ${VERSION}.`, 'You have 1.1.0.']],
 });
 /** The picture of the gallery for each of those to choose from: `picture` for the chosen one, the four in turn for the others. */
 const TURNS = ['bright', 'dark', 'evening', 'morning'];

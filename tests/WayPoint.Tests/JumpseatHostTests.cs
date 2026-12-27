@@ -10,6 +10,7 @@ public sealed class JumpseatWholeWayTests
     [InlineData("elsewhere", "done", 1)]
     [InlineData("jumpseat-no-from", "done", 1)]
     [InlineData("jumpseat-slow", "done", 1)]
+    [InlineData("jumpseat-loading", "done", 1)]
     [InlineData("jumpseat-refused", "refused", 1)]
     [InlineData("jumpseat-none", "notOffered", 0)]
     [InlineData("jumpseat-two", "several", 0)]
@@ -43,9 +44,11 @@ public sealed class JumpseatWholeWayTests
             var state = await Until("/api/state", s => s.TryGetProperty("jumpseat", out var j) && j.GetProperty("at").GetString() == at);
             Assert.Equal(submits, host.FakeBooking.Jumpseats);
             var pressed = host.FakeBooking.Presses;
-            if (submits == 1) Assert.Equal(["Jumpseat", "Select an option", "XEXA / XEA - Example Field", "Submit"], pressed);
+            if (submits == 1) Assert.Equal(["Jumpseat", "Select an option", "Submit"], pressed);
             else Assert.DoesNotContain("Submit", pressed);
-            Assert.All(pressed, p => Assert.Contains(p, (string[])["Jumpseat", "Select an option", "XEXA / XEA - Example Field", "Submit"]));
+            Assert.All(pressed, p => Assert.Contains(p, (string[])["Jumpseat", "Select an option", "Submit"]));
+            // The mouse goes down on the wanted airport and on nothing else. The list takes it there and is drawn anew, before the click.
+            Assert.Equal(submits == 1 || mode == "jumpseat-submits" ? ["XEXA / XEA - Example Field"] : [], host.FakeBooking.Downs);
             if (at == "done") Assert.Equal("XEXA", state.GetProperty("airlineAirport").GetProperty("icao").GetString());
             if (at == "refused") Assert.Equal("You can <b>not</b> jumpseat to XEXA now.", state.GetProperty("jumpseat").GetProperty("says").GetString());
         }

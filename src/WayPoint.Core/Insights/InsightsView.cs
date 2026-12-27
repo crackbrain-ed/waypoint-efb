@@ -147,7 +147,7 @@ public sealed record EveningsView(EveningView? Last, IReadOnlyList<EveningBar> B
 public sealed record EveningView(
     string Id, DateOnly Date, DateTimeOffset Start, DateTimeOffset Pushback, double Minutes, IReadOnlyList<Piece> Pieces,
     IReadOnlyList<double> NewPlanAt);
-/// <param name="Kind">waypoint, pilot, tool or unknown.</param>
+/// <param name="Kind">waypoint, pilot, tool or unknown; from <see cref="EveningAccount"/> also services.</param>
 public sealed record Piece(string Kind, double From, double To)
 {
     /// <summary>Which step of wayPoint's own it was: book, plan or file, by the press that is stored. Null for the other kinds.</summary>
@@ -172,14 +172,16 @@ public sealed record LogRow(
 }
 
 /// <param name="Version">The stored goals as this view shows them; a change posts it back.</param>
-/// <param name="Open">True from 20 completed flights.</param>
+/// <param name="Open">True from 10 flights on one type, or 20 completed flights in all.</param>
+/// <param name="Choices">The goals on offer: one of the place on the runway only once a flight can be judged for it.</param>
 public sealed record CoachingView(
     string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
     IReadOnlyList<MutedView> Muted);
 /// <param name="Chosen">False for wayPoint's own pick.</param>
+/// <param name="Type">The type whose flights are counted. Null: all flights.</param>
 /// <param name="Last">The last five flights it can be judged on, oldest first.</param>
 /// <param name="Unjudged">The flights passed over to find them, which can't be judged.</param>
 public sealed record GoalView(
-    string Id, bool Chosen, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
+    string Id, bool Chosen, string? Type, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
 /// <param name="Until">Null: for good.</param>
 public sealed record MutedView(string Topic, DateOnly? Until);

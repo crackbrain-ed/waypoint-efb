@@ -97,6 +97,12 @@ public sealed record WeatherReport
     [JsonIgnore]
     public bool WeatherRead { get; init; }
 
+    /// <summary>The weather in values alone: without the report's own words, and without what else an ATIS tells.</summary>
+    public WeatherReport ValuesOnly() => this with
+    {
+        Unread = [], NotGiven = [], Approaches = [], TransitionLevel = null, Trend = [.. Trend.Select(t => t with { Report = t.Report.ValuesOnly() })],
+    };
+
     /// <summary>It says something of the weather, not only of runways.</summary>
     [JsonIgnore]
     public bool HasWeather => WindKt is not null || QnhHpa is not null || TemperatureC is not null || VisibilityM is not null;

@@ -284,7 +284,7 @@ States: plain, opens a window outside wayPoint, not available with the reason. W
 
 A short message that goes away by itself. Use it to confirm something small, with Undo where that works. Not for a caution or a fault.
 
-States: plain, with a button. Where: all pages.
+States: plain, with a button, with a text to read, which stays longer. Where: all pages.
 
 ### AppShell
 
@@ -452,7 +452,7 @@ States: in the band, outside it, newest, chosen, not recorded, recorded in anoth
 
 Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full; a column marked, stacked, not recorded. Where: Logbook.
+States: empty, part filled, full; a column marked, chosen, stacked, not recorded. Where: Logbook.
 
 ### ScoreBar
 
@@ -482,13 +482,13 @@ States: height, speed, gates. Where: Logbook, Fly after landing.
 
 The last approaches over each other, the newest bright. Use it to see a habit. Not to look into one landing; that is the ApproachChart.
 
-States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
+States: newest, earlier, gear and flaps, a lane not recorded, beyond the drawing. Where: Logbook.
 
 ### GateDots
 
 Whether each approach was stable at 1,000 and 500 ft. Use it for a row of approaches. Not to give a count; say that in words.
 
-States: stable, not yet, not recorded. Where: Logbook.
+States: stable, not yet, not recorded, chosen. Where: Logbook.
 
 ### FormTape
 
@@ -531,6 +531,36 @@ States: airport, chosen airport, route. Where: Logbook.
 The time from Dispatch to off blocks, in pieces. Use it to show where an evening went. Not for the flight itself; that is the Line.
 
 States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan. Where: Logbook.
+
+### EveningSlip
+
+One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
+
+States: a part filled, what stood out as a stretch or a point on the way, nothing pressed, can't tell. Where: Logbook.
+
+### UsualStrip
+
+The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
+
+States: inside, outside, beyond the strip, too few for a usual, can't tell. Where: Logbook.
+
+### TwoCounts
+
+Groups side by side, each as a count and a bar. Use it to put two groups of flights next to each other. It says what goes together, never why. Not for one share alone; that is a sentence.
+
+States: some, all, none. Where: Logbook.
+
+### PlanSpread
+
+Minutes against the plan, a point for each flight. Use it to show how far flights are from their plan, a row for each measure. Not for one evening; that is the EveningSlip.
+
+States: last flight, each flight, the middle, can't tell. Where: Logbook.
+
+### RunwayView
+
+The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
+
+States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, beyond the drawing. Where: Logbook.
 
 ### Stamps
 

@@ -7,7 +7,7 @@ namespace WayPoint.Plugins.Forecast;
 
 /// <summary>
 /// The forecasts (TAF) as aviationweather.gov gives them, taken apart by the service itself. Outside text: only airports
-/// that were asked for, counted entries, and times and numbers held to a range. No text is kept but the codes of the weather.
+/// that were asked for, counted entries, and times and numbers held to a range. Of its text the codes of the weather and the forecast's own words are kept; the core cuts those.
 /// </summary>
 internal static class ForecastList
 {
@@ -25,7 +25,7 @@ internal static class ForecastList
                     || !asked.Contains(icao, StringComparer.Ordinal) || forecasts.Any(f => f.Airport == icao)) continue;
                 if (!entry.TryGetProperty("fcsts", out var list) || list.ValueKind != JsonValueKind.Array) continue;
                 var parts = list.EnumerateArray().Take(MostSpells).Select(p => Part(p, now)).OfType<ForecastSpell>().ToImmutableList();
-                if (parts.Any(p => p.Kind == ForecastKind.Main)) forecasts.Add(new(icao, OutsideJson.Iso(entry, "issueTime", now, ForecastNear), parts));
+                if (parts.Any(p => p.Kind == ForecastKind.Main)) forecasts.Add(new(icao, OutsideJson.Iso(entry, "issueTime", now, ForecastNear), parts) { Text = OutsideJson.Text(entry, "rawTAF", int.MaxValue) });
             }
             return forecasts.ToImmutable();
         }

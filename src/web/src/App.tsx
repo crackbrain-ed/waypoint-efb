@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { alertToast } from './alertToast.ts';
 import { reportCalls, type ListCalls, type LockState } from './answer.ts';
-import { BookContext, type Book, type InsightsCalls, type Sub } from './book.ts';
+import { BookContext, type Book, type InsightsCalls } from './book.ts';
 import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
-import { bookFrom, eventsFrom, useBookAddress } from './bookAddress.ts';
+import { bookFrom, eventsFrom, tabOf, useBookAddress } from './bookAddress.ts';
+import { HOP, useBookSteps } from './bookSteps.ts';
 import { titleAt } from './finger.ts';
 import { LockContext, type PhoneApi, type PinApi } from './lockContext.ts';
 import { withoutReads } from './lost.ts';
@@ -47,8 +49,6 @@ export interface LockCalls {
 }
 
 const noInput = () => {};
-/** The mark of wayPoint's own step in the browser's history. */
-const HOP = 'waypoint-plugin';
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
 export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
@@ -64,7 +64,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   // The page of the events: the flight it was opened for, the airport it says, and the one that goes back to Fly.
   const [eventsAt, setEventsAt] = useState<Pick<EventsBetween, 'flight' | 'airport'>>({ flight: null, airport: toEvents?.events ?? null }), eventsWanted = useRef<string | null>(null);
   // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.
-  const [sub, setSub] = useState<Sub>(addressed ?? { tab: 'logbook' });
+  const steps = useBookSteps(addressed), { here } = steps;
   // What was typed on Start lives here, above the lock: it is in memory only and never sent.
   // Null until something is touched: the card then shows what the offer says, such as what a cancel kept.
   const [draft, setDraft] = useState<StartDraft | null>(null);
@@ -110,7 +110,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     shown.current = page;
   });
 
-  // An alert is told once and on every page, by its title: the first of those new in a snapshot. What is there as the
+  // An alert is told once and on every page, as alertToast says it: the first of those new in a snapshot. What is there as the
   // page opens is not, nor what came while locked: the Windows notification told that.
   const { toast, show: showToast, hide: hideToast } = useToast();
   const alerted = useRef<Set<string> | null>(null);
@@ -122,7 +122,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     }
     if (!snapshot) return;
     const fresh = (snapshot.flight?.alerts ?? []).map((a) => ({ ...a, key: `${snapshot.flight!.id} ${a.id}` })).filter((a) => !alerted.current?.has(a.key));
-    if (alerted.current && fresh[0]) showToast({ title: fresh[0].title, body: '', icon: 'bell' });
+    if (alerted.current && fresh[0]) showToast(alertToast(fresh[0]));
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
@@ -151,54 +151,54 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   const ownPictures = useOwnPictures(ownId ? { [ownId]: '1' } : undefined, wallpaper);
 
   const book = view === 'logbook';
-  useBookAddress(!!snapshot, useMemo(() => (book ? sub : view === 'events' ? { events: eventsAt.airport } : null), [book, sub, view, eventsAt.airport]));
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
   const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0), section = useRef<string | null>(null);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
-  // The browser takes a step off a little later, and tells it as it tells the pilot's Back.
-  const takingOff = useRef(false);
-  const takeOff = () => {
-    if (window.history.state !== HOP || takingOff.current) return;
-    takingOff.current = true;
-    window.history.back();
-  };
+  const shownNow = useRef({ book, debrief: false });
+  shownNow.current = { book, debrief: book && opened !== null };
   const go = (next: OwnPage | null, open?: OpenOnArrival) => {
     if (next === 'settings' && open?.plugin && page !== 'settings') {
       cameFrom.current = { view, line: open.plugin };
-      if (!takingOff.current && window.history.state !== HOP) window.history.pushState(HOP, '');
+      // An account may be opened again while the step before is still taken off.
+      steps.run(() => { if (cameFrom.current && window.history.state !== HOP) window.history.pushState(HOP, ''); });
     }
     setOpened(null);
     setThen(open ?? null);
     setArrived((n) => n + 1);
-    if (next === 'logbook') setSub({ tab: 'logbook' });
+    if (next === 'logbook') steps.to({ tab: 'logbook' });
     setView(next);
   };
   // Left by any other way than Back: the rail, a link, a Windows notification, a flight that takes the page.
   useEffect(() => {
-    if (page === 'settings') return;
+    if (page === 'settings' && cameFrom.current) return;
     cameFrom.current = null;
-    takeOff();
-  }, [page]);
+    if (book) steps.hopOff();
+    else steps.leave();
+  }, [page, book]);
+  // After that: the address of a page that is left stays until its steps are off.
+  useBookAddress(!!snapshot, useMemo(() => (book ? here : view === 'events' ? { events: eventsAt.airport } : null), [book, here, view, eventsAt.airport]), steps.landed, steps.moving);
   useEffect(() => {
-    const back = () => {
-      if (takingOff.current) {
-        takingOff.current = false;
-        // An account was opened again meanwhile.
-        if (cameFrom.current) window.history.pushState(HOP, '');
+    // The first Back over a debrief only closes it.
+    const closed = () => { if (shownNow.current.debrief) setOpened(null); return shownNow.current.debrief; };
+    const back = () => steps.land(() => {
+      const from = cameFrom.current;
+      if (from) {
+        cameFrom.current = null;
+        setThen({ line: from.line, back: true });
+        setView(from.view);
+        if (from.view === 'logbook') steps.follow(() => false);
         return;
       }
-      const from = cameFrom.current;
       // Forward onto a step that leads nowhere any more.
-      if (!from) return takeOff();
-      cameFrom.current = null;
-      setThen({ line: from.line, back: true });
-      setView(from.view);
-    };
+      if (window.history.state === HOP) steps.hopOff();
+      else if (shownNow.current.book) steps.follow(closed);
+      else steps.dead();
+    });
     // wayPoint's own window leaves the browser's keys out.
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowLeft' || !e.altKey || !cameFrom.current) return;
+      if (e.key !== 'ArrowLeft' || !e.altKey || !(cameFrom.current || (shownNow.current.book && steps.depth()))) return;
       e.preventDefault();
       window.history.back();
     };
@@ -219,7 +219,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
 
   const insightsCalls = { insights, approaches, saveGoals, mute, unmute };
   const newBook: Book = {
-    ...insightsCalls, history, sub, onSub: setSub, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }),
+    ...insightsCalls, history, sub: here.sub, onSub: steps.to, down: steps.down, up: steps.up, from: here.from ?? tabOf(here.sub), depth: here.depth, kept: steps.kept, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }),
   };
   const between: EventsBetween = {
     ...eventsAt, wanted: eventsWanted, back: () => go(null),

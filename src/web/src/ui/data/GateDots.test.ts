@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { GATES } from '../gallery/measures.ts';
 
 const GateDots = await part('data/GateDots');
 const words = { yes: 'stable', not: 'not yet', none: 'not recorded' }, label = (all: { id: string; stable: number; of: number }[]) => all.map((r) => `${r.id} ${r.stable} of ${r.of}`).join(', ');
@@ -52,4 +53,24 @@ test('whole: a phone keeps every flight, with the short names', () => {
 test('the key does not name a white point that is not drawn', () => {
   const { place } = draw(h(GateDots, { ...frame, flights, rows: [rows[0]], newest: 'the last flight' }));
   assert.ok(![...place.querySelectorAll('.wl-chart__sign')].some((s) => s.textContent === 'the last flight'));
+});
+
+test('a flight is picked by its column: what is said is the word of each gate or the words of the page, and a phone has its own ten', () => {
+  let value = GATES.flights[0].id;
+  const at = (more = {}) => h(GateDots, { ...GATES, pick: { value, press: 'example', onPick: (id: string) => { value = id; again(at(more)); } }, ...more }), { place, find, again } = draw(at());
+  const said = () => find('.wl-chart__on [role="status"]').textContent, slot = () => Number(find('.wl-chart__picked').getAttribute('x')), first = slot();
+  assert.equal(said(), '1 Dec, XEXB to XEXA: 1,000 ft stable, 500 ft stable.');
+  act(() => { find('[role="slider"]').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'End', bubbles: true })); });
+  assert.deepEqual([value, slot() > first, place.querySelectorAll('.wl-chart__picked').length], ['f19', true, 1]);
+  again(at({ flights: GATES.flights.map((f) => ({ ...f, said: 'stable at both gates' })) }));
+  assert.equal(said(), '20 Dec, XEXB to XEXA: stable at both gates.');
+  // One flight alone has nothing to pick from.
+  assert.equal(draw(at({ flights: GATES.flights.slice(0, 1), rows: GATES.rows.map((r) => ({ ...r, values: r.values.slice(0, 1) })) })).place.querySelector('[role="slider"], .wl-chart__picked'), null);
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => 354 });
+  try {
+    value = 'f3';
+    const phone = draw(at());
+    assert.deepEqual([phone.find('[role="slider"]').getAttribute('aria-valuemax'), phone.find('[role="status"]').textContent!.startsWith('20 Dec'), phone.place.querySelectorAll('.wl-chart__picked').length], ['10', true, 1], 'one it does not show gives way to the newest');
+  } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
 });

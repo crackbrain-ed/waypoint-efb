@@ -47,9 +47,21 @@ public sealed class SetupDefaultsTests : IDisposable
         Assert.Equal(["gsx"], service.Settings.KeepOpen);
         Assert.True(service.Settings.CloseTools);
         // Settings the file does not know yet.
-        Assert.True(service.Settings.KeepAwake && service.Settings.ChartsButton);
+        Assert.True(service.Settings.KeepAwake && service.Settings.ChartsButton && service.Settings.AppVersions && service.TellsVersions);
         // Nothing is written by opening.
         Assert.Equal(Old, File.ReadAllText(File_));
+    }
+
+    /// <summary>What goes out to the network stays off, also when the file is set aside and setup starts over.</summary>
+    [Theory]
+    [InlineData("false", "[]", false)]
+    [InlineData("false", "null", false)]
+    [InlineData("\"x\"", "[]", false)]
+    [InlineData("true", "null", true)]
+    public void Newer_versions_that_were_off_stay_off_when_the_file_is_broken(string saved, string scenarios, bool on)
+    {
+        File.WriteAllText(File_, $$"""{"stored":true,"scenarios":{{scenarios}},"tools":{},"appVersions":{{saved}}}""");
+        Assert.Equal(on, Service().TellsVersions);
     }
 
     [Fact]

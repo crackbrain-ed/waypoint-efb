@@ -1,9 +1,9 @@
 // The Flows page: the line of a flight standing up. Each step says who does it, wayPoint or the pilot, and opens its rows in place. Every
 // change goes out by the routes of today, and a switch shows it once the core has saved it.
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
-import { flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
+import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, versionsOut, type FlowTold } from '../../stage/flows.ts';
 import { placeLine } from '../../stage/placeLine.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -29,9 +29,17 @@ export default function FlowsPage(props: PageProps) {
   const model: FlowTold | null = view && catalogue && { s: told, view, catalogue, lost, place, tablet: __TABLET__, scenario, open: apps.where };
   const flow = model && flowOf(model), head = flowHead(scenario), flight = openFlight(told);
 
+  // The rows say what is out, and they come with the setup: it is read again once that has changed, also by a flight that begins or ends.
+  const versions = versionsOut(told), seen = useRef(versions);
   useEffect(() => {
-    if (!opening?.line || !flow) return;
-    const { step, app, row } = lineAt(flow, opening.line);
+    if (seen.current === versions) return;
+    seen.current = versions;
+    if (!lost) held.read('setup');
+  }, [versions]);
+
+  useEffect(() => {
+    if (!(opening?.line || opening?.app) || !flow) return;
+    const { step, app, row } = opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
     setOpen({ step: step ?? null, app: app ?? null });
     apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [`[data-step="${step}"]>[aria-expanded]`] : []), '[data-press="flows.kind"]'], true);
     onOpened();
