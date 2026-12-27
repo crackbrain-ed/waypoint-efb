@@ -92,7 +92,8 @@
     "landing": true,
     "topOfDescent": true,
     "arrivalChanged": true,
-    "standReady": true
+    "standReady": true,
+    "where": "automatic"
   },
   "flows": {
     "vamsysVatsim": [
