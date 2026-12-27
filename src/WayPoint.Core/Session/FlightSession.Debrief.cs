@@ -79,10 +79,12 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Works out and stores a flight's metrics as it completes. Recording goes on whatever happens.</summary>
-    private void Measure(StoredFlight flight)
+    private void Measure(StoredFlight flight, DateTimeOffset now)
     {
         try
         {
+            // The values are kept once: what was told has to be there before them.
+            KeepToldAtLanding(now);
             var rows = _recorder.Store.LoadTrack(flight.Id);
             MetricsOf(flight, rows, PlanOf(flight, _recorder.Store.LoadPlan(flight.Id)));
             if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
@@ -101,7 +103,7 @@ public sealed partial class FlightSession
         if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
         rows ??= store.LoadTrack(flight.Id);
         var plan = kept ?? PlanOf(flight, store.LoadPlan(flight.Id));
-        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread, Runways);
+        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread, Runways, store.LoadBriefing(flight.Id));
         // Not the flight's numbers yet: they are worked out at the look that finds the plan read.
         if (plan.Unread) return metrics;
         // While saving fails the file may not hold the whole flight yet: nothing worked out from it is kept.

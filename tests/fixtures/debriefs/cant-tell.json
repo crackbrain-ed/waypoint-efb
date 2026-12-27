@@ -310,6 +310,30 @@
       "confidence": "cantTell",
       "reason": "noPlan"
     },
+    "told.storm": {
+      "value": null,
+      "unit": "told",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "met.storm": {
+      "value": null,
+      "unit": "met",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "told.rough": {
+      "value": null,
+      "unit": "told",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "met.rough": {
+      "value": null,
+      "unit": "met",
+      "confidence": "cantTell",
+      "reason": "noTakeOff"
+    },
     "flight.fuelBurn": {
       "value": null,
       "unit": "kg",

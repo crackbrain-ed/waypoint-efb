@@ -90,7 +90,7 @@ public class FlightMetricsTests
     }
 
     [Theory]
-    [InlineData("g", "landing.g")]
+    [InlineData("g", "landing.g met.rough")]
     [InlineData("flaps", "gate1000.flapsOff gate500.flapsOff")]
     [InlineData("gear", "gate1000.gear gate500.gear")]
     [InlineData("localiser", "gate1000.glideSlope gate1000.localiser gate500.glideSlope gate500.localiser")]

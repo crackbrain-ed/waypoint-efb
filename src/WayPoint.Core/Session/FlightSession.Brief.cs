@@ -46,6 +46,8 @@ public sealed partial class FlightSession
         public AirportWeatherView? LastReport;
         /// <summary>See <see cref="BriefingRecord.RoughUnplacedOn"/>; here until it is kept.</summary>
         public string? RoughUnplacedOn;
+        /// <summary>See <see cref="BriefingRecord.RoughToldOn"/>; here until it is kept.</summary>
+        public string? RoughToldOn;
         public BriefingRecord Kept = new();
         public bool KeptRead;
         /// <summary>When keeping it last failed.</summary>
@@ -89,10 +91,16 @@ public sealed partial class FlightSession
         (state.Touching, state.Holding) = (RouteWarnings.Touching(plan, state.Read.Warnings ?? []), null);
         state.Lying = RouteWarnings.Lying(plan, state.Touching);
         // Of this read itself: what it had is told also where the one before it stays. Kept at once, for a restart on the ground.
-        if (read.Warnings is not { } told || RouteWarnings.On(plan, told)?.Any(w => w.Kind == "turbulence" && (w.Near is null || !w.LevelTold)) != true) return;
-        state.RoughUnplacedOn = plan.RequestId;
-        if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, state.Kept with { RoughUnplacedOn = plan.RequestId }, now);
+        if (read.Warnings is not { } told || RouteWarnings.On(plan, told)?.Where(w => w.Kind == "turbulence").ToLookup(w => w is { Near: not null, LevelTold: true }) is not { Count: > 0 } rough) return;
+        if (rough[false].Any()) state.RoughUnplacedOn = plan.RequestId;
+        if (rough[true].Any()) state.RoughToldOn = plan.RequestId;
+        if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, WithRough(state), now);
     }
+
+    private static BriefingRecord WithRough(BriefState state) => state.Kept with
+    {
+        RoughUnplacedOn = state.RoughUnplacedOn ?? state.Kept.RoughUnplacedOn, RoughToldOn = state.RoughToldOn ?? state.Kept.RoughToldOn,
+    };
 
     private bool KeptIsRead(StoredFlight flight, BriefState state)
     {
@@ -109,7 +117,7 @@ public sealed partial class FlightSession
             || !Reached(flight, FlightStage.Climb, FlightStage.Cruise, FlightStage.Descent, FlightStage.Approach) || HasLanded(flight)) return;
         var state = BriefOf(flight);
         if (!KeptIsRead(flight, state)) return;
-        var kept = state.RoughUnplacedOn is { } unplaced ? state.Kept with { RoughUnplacedOn = unplaced } : state.Kept;
+        var kept = WithRough(state);
         if (state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast && ForecastDocument.At(forecast, HeldLanding(flight, plan, now) ?? now) is { } told)
             kept = kept with { Storms = told is { From: { } from, To: { } to } ? new(from, to) : null };
         // The time is the aircraft's own in the warned stretch, not the plan's.

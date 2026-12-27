@@ -22,4 +22,6 @@ public static class MetricKeys
     public const string LandingSpeed = "landing.speed";
     /// <summary>Minutes flown level on the way down: <see cref="LevelInDescent"/>.</summary>
     public const string DescentLevel = "descent.level";
+    /// <summary>Storms at the landing and rough air on the way, 1 or 0: told or not, came or not. See <see cref="ToldAndMet"/>.</summary>
+    public const string ToldStorm = "told.storm", MetStorm = "met.storm", ToldRough = "told.rough", MetRough = "met.rough";
 }
