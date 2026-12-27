@@ -2,10 +2,12 @@
 // What was told and what came is the core's (Insights/ToldAndMet.cs). A side that can't be told is said, and never counts as "no".
 import { dayText } from '../../insights.ts';
 import type { AnswerOf, FlightPage, Insights, Reason, ToldPage, ToldSide } from '../../state.ts';
-import type { FigureCell, FigureTableProps } from '../../ui/data/FigureTable.tsx';
-import type { WayLinesProps } from '../../ui/data/WayLines.tsx';
 import { formatNumber } from '../../wire/format.ts';
 import { whyNot } from './slip.ts';
+
+/** One value of a flight in a table, and the table. */
+export interface Cell { text: string; under?: string; strong?: boolean; quiet?: boolean }
+export interface FlightTable { label: string; head: string[]; rows: { id: string; name: string; beside?: string; under?: string; cells: Cell[] }[]; least: number }
 
 const LATER = 'It is still being worked out.', UNKNOWN = 'not known';
 export const toldWords = {
@@ -15,7 +17,7 @@ const whyOf = (reason: Reason | null) => (reason ? whyNot(reason) : LATER);
 export const alongText = (kt: number) => (Math.round(kt) ? `${Math.abs(Math.round(kt))} kt ${kt > 0 ? 'behind' : 'ahead'}` : 'none');
 
 /** One of the two on one flight. What came without being told is said as clearly as what was told and did not come. */
-export function toldCell({ value: told, reason: whyTold }: ToldSide, { value: met, reason: whyMet }: ToldSide): FigureCell {
+export function toldCell({ value: told, reason: whyTold }: ToldSide, { value: met, reason: whyMet }: ToldSide): Cell {
   if (told === null && met === null) {
     if (whyTold === 'notKept' && whyMet === 'notKept') return { text: 'not kept', quiet: true };
     return { text: UNKNOWN, under: [...new Set([whyOf(whyTold), whyOf(whyMet)])].join(' '), quiet: true };
@@ -26,7 +28,7 @@ export function toldCell({ value: told, reason: whyTold }: ToldSide, { value: me
   return met ? { text: 'not told, came', strong: true } : { text: 'none told, none came', quiet: true };
 }
 
-export interface WeatherDrawn { title: string; sub: string; table: Pick<FigureTableProps, 'label' | 'head' | 'rows' | 'least'> | null }
+export interface WeatherDrawn { title: string; sub: string; table: FlightTable | null }
 export function weatherDrawn({ flights, of }: ToldPage, { count }: Pick<AnswerOf<'told'>, 'count'>, view: Insights): WeatherDrawn {
   const last = of === 1 ? 'the last flight' : `the last ${of}`, counted = count > 1 ? `The answer counts all ${formatNumber(count)} flights that kept a briefing. ` : '';
   const rows = [...flights].reverse().map(({ id, date, from, to, weather: w }) => ({ id, name: dayText(date, view.today), beside: `${from ?? 'not known'} to ${to ?? 'not known'}`, cells: [toldCell(w.stormTold, w.stormMet), toldCell(w.roughTold, w.roughMet)] }));
@@ -36,7 +38,10 @@ export function weatherDrawn({ flights, of }: ToldPage, { count }: Pick<AnswerOf
   };
 }
 
-export interface WindDrawn { title: string; lines: WayLinesProps; says: string[] }
+export interface WindDrawn {
+  title: string; says: string[];
+  lines: { label: string; words: Record<'over' | 'under' | 'unit' | 'from' | 'to', string>; head: [string, string, string]; signs: { told: string; met: string }; empty: string; points: { name: string; nm: number; told: number | null; met: number | null; toldText: string; metText: string }[] };
+}
 export const windTitle = (id: string, view: Insights) => { const row = view.logbook.find((r) => r.id === id); return `Wind on the way, ${!row || row === view.logbook[0] ? 'last flight' : dayText(row.date, view.today)}`; };
 
 /** What the wind that was not in the plan gave or cost, by the core's own account of the air time. */
@@ -54,7 +59,7 @@ function windSays(page: FlightPage): string[] {
   return [`Told ${alongText(told.value)}, met ${alongText(met.value)}. ${minutesSay(page)}`];
 }
 export function windDrawn(page: FlightPage, view: Insights): WindDrawn {
-  const { flight, wind: { points } } = page, title = windTitle(flight.id, view), text = (kt: number | null) => (kt === null ? UNKNOWN : alongText(kt)), from = flight.from ?? 'take-off';
+  const { flight: { id, from: start }, wind: { points } } = page, title = windTitle(id, view), text = (kt: number | null) => (kt === null ? UNKNOWN : alongText(kt)), from = start ?? 'take-off';
   return {
     title, says: windSays(page),
     lines: {

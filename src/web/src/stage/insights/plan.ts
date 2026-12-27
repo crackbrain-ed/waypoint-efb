@@ -2,7 +2,6 @@
 // The minutes and the middles are the core's (Insights/AnswerPages.cs); here they are counted and get their words.
 import { dayText } from '../../insights.ts';
 import type { Insights, PlanOn, PlanPage } from '../../state.ts';
-import type { Minutes, PlanSpreadProps } from '../../ui/data/PlanSpread.tsx';
 import { formatNumber } from '../../wire/format.ts';
 import { lateBy, signed } from './measures.ts';
 
@@ -37,7 +36,11 @@ function leftOut(page: PlanPage): string | null {
   return short.length ? `Flights that can be told: ${short.join('; ')}.` : null;
 }
 
-export interface PlanDrawn { title: string; spread: PlanSpreadProps; note: string | null; says: string[]; open: { id: string; text: string } }
+interface Minutes { at: number; text: string }
+export interface PlanDrawn {
+  title: string; note: string | null; says: string[]; open: { id: string; text: string };
+  spread: { label: string; words: { plan: string; unit: string }; head: [string, string, string, string]; none: string; signs: Record<'last' | 'each' | 'middle', string>; empty: string; rows: { id: string; name: string; flights: (Minutes | null)[]; middle: Minutes | null }[] };
+}
 export function planDrawn(page: PlanPage, view: Insights): PlanDrawn {
   const { flights } = page, n = flights.length, last = flights[n - 1], minutes = (at: number | null, say: (n: number) => string): Minutes | null => (at === null ? null : { at, text: say(at) });
   const title = n > 1 ? `${planWords.title}, last ${n} flights${view.answers.type === null ? '' : ' with this type'}` : planWords.title, day = last.id === view.logbook[0]?.id ? 'last flight' : dayText(last.date, view.today);
