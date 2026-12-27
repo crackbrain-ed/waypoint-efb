@@ -85,6 +85,8 @@ public sealed class InsightsHostTests : IDisposable
         Assert.False(view.GetProperty("coaching").GetProperty("open").GetBoolean());
 
         // It is packed for a browser that can unpack it.
+        using var ranged = new HttpRequestMessage(HttpMethod.Get, "/api/insights/answer/landing?range=all") { Headers = { { "Accept-Encoding", "gzip" } } };
+        Assert.Equal(["gzip"], (await host.Http.SendAsync(ranged)).Content.Headers.ContentEncoding);
         using var ask = new HttpRequestMessage(HttpMethod.Get, "/api/insights") { Headers = { { "Accept-Encoding", "gzip" } } };
         using var packed = await host.Http.SendAsync(ask);
         Assert.Equal(["gzip"], packed.Content.Headers.ContentEncoding);
@@ -240,6 +242,15 @@ public sealed class InsightsHostTests : IDisposable
             else if (page == JsonValueKind.Object) drawn++;
         }
         Assert.InRange(drawn, 2, 12);
+        // The rows by themselves, and the page of one asked for as it stands.
+        var answers = (await View(host)).GetProperty("answers");
+        Assert.Equal(answers.GetRawText(), (await Ask(host, "/api/insights/answers")).Body.GetRawText());
+        var type = Uri.EscapeDataString(answers.GetProperty("type").GetString()!);
+        Assert.Equal(answers.GetRawText(), (await Ask(host, "/api/insights/answers?type=" + type)).Body.GetRawText());
+        var (plain, whole) = ((await Ask(host, "/api/insights/answer/landing")).Body, (await Ask(host, $"/api/insights/answer/landing?type={type}&range=20&split=wind")).Body);
+        Assert.Equal(["answer", "page"], plain.EnumerateObject().Select(p => p.Name));
+        Assert.Equal((plain.GetProperty("answer").GetRawText(), plain.GetProperty("page").GetRawText()), (whole.GetProperty("answer").GetRawText(), whole.GetProperty("page").GetRawText()));
+        Assert.Equal(("20", "wind", 3), whole.GetProperty("asked") is var asked ? (asked.GetProperty("range").GetString(), asked.GetProperty("split").GetProperty("by").GetString(), asked.GetProperty("split").GetProperty("groups").GetArrayLength()) : default);
 
         var (_, _, flight) = await Ask(host, "/api/insights/flight/f7");
         Assert.Equal(("f7", "f8", "f6"), (flight.GetProperty("flight").GetProperty("id").GetString(), flight.GetProperty("before").GetString(), flight.GetProperty("after").GetString()));
@@ -291,6 +302,13 @@ public sealed class InsightsHostTests : IDisposable
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Told(query));
         foreach (var query in new[] { "count=0", "count=11", "count=-10", "count=010", "count=1e1", "count=99999999999", "count=", "count=ten", "count=10&count=20" })
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-count"), await Told(query));
+        // What a question does not have is refused as what nobody knows, and an unknown question stays one.
+        foreach (var query in new[] { "landing?range=", "landing?range=10", "landing?range=020", "landing?range=20&range=50", "landing?split=", "landing?split=flaps", "landing?split=" + longId, "stable?split=app",
+            "descent?split=down", "plan?split=wind", "wind?range=50", "night?split=to", "told?type=XTWN", "atc?range=20", "landing?type=XTWN&range=all&split=x" })
+            Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-choice"), await Ask(host, "/api/insights/answer/" + query) is var a ? (query, a.Status, a.Code) : default);
+        foreach (var query in new[] { "answer/landing?type=XNOT", "answer/landing?type=", "answer/plan?type=" + longId, "answers?type=XNOT", "answers?type=" })
+            Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Ask(host, "/api/insights/" + query) is var a ? (query, a.Status, a.Code) : default);
+        Assert.Equal(HttpStatusCode.NotFound, (await Ask(host, "/api/insights/answer/flaps?range=20")).Status);
         // A set: the whole of it is written once more for the address. A type of none of the flights is refused as well as a part that is not known.
         foreach (var set in new[] { null, "", "type=XNOT", "reg=XNOT", "flaps=1", "last=20;last=20", "last=20;wind=9", "from=XEXA' OR 1=1", "type=" + longId, "last=20&wind=2" })
             Assert.Equal((set, HttpStatusCode.BadRequest, "unknown-set"), await Ask(host, "/api/insights/set" + (set is null ? "" : "?q=" + Uri.EscapeDataString(set))) is var a ? (set, a.Status, a.Code) : default);

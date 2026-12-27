@@ -173,7 +173,7 @@ public sealed class FirstPageValuesTests : IDisposable
     }
 
     /// <summary>As a book of years: 1,000 flights of nine types to 150 airports, each value there, and 200 sessions brought in.</summary>
-    private static InsightsView Thousand()
+    private static (IReadOnlyList<BookRow> Rows, InsightsView View) Thousand()
     {
         static string Code(int i) => "X" + (char)('A' + i / 26 % 26) + (char)('A' + i % 26) + "X";
         BookRow Of(int i)
@@ -204,14 +204,14 @@ public sealed class FirstPageValuesTests : IDisposable
             now, TimeZoneInfo.Utc, ScoreDraft.Current, BookRow.CentrelineTold);
         var sessions = Enumerable.Range(0, 200).Select(i => new ImportedSession(new("k" + i, "XMP1", Books.Day0.AddDays(-i - 1), Books.Day0.AddDays(-i - 1).AddHours(2), Code(i % 150), Code(i % 90)),
             "VATSIM", now)).ToList();
-        return LogbookQueries.View(rows, rows.Count, 0, coaching, now, TimeZoneInfo.Utc, ScoreDraft.Current, sessions,
-            beside: new(new(AirportDirectory.Empty, new()), null, [], null, new Dictionary<(string, string?), DateTimeOffset>()));
+        return (rows, LogbookQueries.View(rows, rows.Count, 0, coaching, now, TimeZoneInfo.Utc, ScoreDraft.Current, sessions,
+            beside: new(new(AirportDirectory.Empty, new()), null, [], null, new Dictionary<(string, string?), DateTimeOffset>())));
     }
 
     [Fact]
-    public void Risk_1_a_thousand_flights_are_an_answer_under_600_kb()
+    public void Risk_1_a_thousand_flights_are_an_answer_under_600_kb_and_the_page_of_all_of_them_under_300()
     {
-        var view = Thousand();
+        var (rows, view) = Thousand();
         Assert.Equal((1000, 1000), (view.Flights, view.Logbook.Count));
         var json = JsonSerializer.SerializeToUtf8Bytes(view, Snapshot.Json);
         using var sent = new MemoryStream();
@@ -220,6 +220,18 @@ public sealed class FirstPageValuesTests : IDisposable
         Assert.InRange(sent.Length, 1, 600_000);
         // A phone unpacks and reads all of it.
         Assert.InRange(json.Length, 1, 1_500_000);
+
+        // All on one type, each gate with its checks.
+        var one = rows.Select(r => r with { Aircraft = "XTWN", Flight = r.Flight with { Gates = FlightScores.Gates(r.Flight.Metrics, ScoreDraft.Current).Select(g => g with { Stable = r.Stable1000 }).ToList() } }).ToList();
+        foreach (var id in new[] { "landing", "runway", "stable", "descent", "plan" })
+        {
+            var choice = new AnswerChoice("XTWN", Split.All, id == "plan" ? null : "reg");
+            var page = AnswerPages.Of(Answers.One(id, one, 0, BookRow.CentrelineTold, new Dictionary<(string, string?), DateTimeOffset>(), choice)!, one, BookRow.CentrelineTold, choice);
+            Assert.Equal((id, 1000), (id, page.Answer.Of));
+            using var small = new MemoryStream();
+            using (var packed = new GZipStream(small, CompressionLevel.Fastest, leaveOpen: true)) JsonSerializer.Serialize(packed, page, Snapshot.Json);
+            Assert.InRange(small.Length, 1, 300_000);
+        }
     }
 
     [Fact]

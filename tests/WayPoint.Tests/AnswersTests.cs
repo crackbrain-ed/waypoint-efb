@@ -43,6 +43,9 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private static AnswerView One(string id, IReadOnlyList<BookRow> rows) => All(rows).Answers.Single(a => a.Id == id);
 
+    private static AnswerPageView Asked(string id, IReadOnlyList<BookRow> rows, AnswerChoice choice) =>
+        AnswerPages.Of(Answers.One(id, rows, 0, _ => true, NeverSeen, choice)!, rows, _ => true, choice);
+
     private static T Values<T>(string id, IReadOnlyList<BookRow> rows) where T : AnswerValues => Assert.IsType<T>(One(id, rows).Values);
 
     /// <summary>The flight with its values of the method before this one's, as a book has it right after the update.</summary>
@@ -74,6 +77,9 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
             var before = GC.GetAllocatedBytesForCurrentThread();
             var watch = System.Diagnostics.Stopwatch.StartNew();
             Assert.Equal(12, All(rows).Answers.Count);
+            foreach (var id in new[] { "landing", "runway", "stable", "descent" })
+                foreach (var by in Split.Keys(id))
+                    Assert.Equal(flights, Asked(id, rows, new(null, Split.All, by)).Answer.Count);
             var took = GC.GetAllocatedBytesForCurrentThread() - before;
             output.WriteLine($"{flights} flights: {watch.ElapsedMilliseconds} ms, {took / 1024} KB");
             return took;
@@ -145,6 +151,13 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         // Inside an answer that is told its new values wait too, and are not those of the ten.
         Assert.Equal(new AnswerFigure(null, 10, 20, 10), ((DescentAnswer)after["descent"].Values!).Level);
         Assert.Equal(new WithoutWind(null, null, null, null, 0, 20, 10), ((AirTimeAnswer)after["plan"].Values!).Wind);
+        // All of them wait too, and each flight that is to come is told: nothing is counted by the method before.
+        var half = Book(30, d => d < 20 ? Older(Flight(d)) : Flight(d));
+        var runway = Asked("runway", half, new(null, Split.All, "wind"));
+        Assert.Equal((Answers.Waiting, 20, 30, null), (runway.Answer.State, runway.Answer.ToGo, runway.Answer.Of, runway.Answer.Values));
+        Assert.Equal((20, 0, 10), runway.Asked!.Split is { } split ? (split.ToCome, split.CantTell, split.Groups!.Sum(g => g.Count)) : default);
+        var untold = Asked("runway", half, new(null, Split.All, "eve")).Asked!.Split!.Groups!.Single(g => g.Count > 0).Middle;
+        Assert.Equal(new AnswerFigure(null, 10, 30, 20), untold);
         // The old flights lie outside of the last 20.
         Assert.Equal(Answers.Answered, One("runway", Book(30, d => d < 10 ? Older(Flight(d)) : Flight(d))).State);
     }
@@ -242,6 +255,72 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         // Scenery beside the list: the place along the runway stands, the centreline can't be told.
         var beside = Answers.Of(rows, 0, _ => false, NeverSeen).Answers.Single(a => a.Id == "runway").Values;
         Assert.Equal(new RunwayAnswer(new(2000, 20, 20, 0), new(null, 0, 20, 0), true, true), beside);
+    }
+
+    [Fact]
+    public void What_is_usual_and_what_changed_do_not_follow_the_range()
+    {
+        static string Json(object? of) => JsonSerializer.Serialize(of, JsonSerializerOptions.Web);
+        var changed = 0;
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var dice = new Random(60 + seed);
+            var rows = Book(140, d => Flight(d, ("landing.g", 1.1 + 0.3 * dice.NextDouble() + (d < 114 ? 0 : 0.3)), ("landing.point", dice.Next(500, 3000)), ("landing.centreline", dice.Next(-60, 60)),
+                ("flight.topOfDescent", dice.Next(20, 45)), ("flight.airTime", dice.Next(40, 60))) with { Aircraft = dice.Next(6) == 0 ? "XQAD" : "XTWN" });
+            foreach (var type in new[] { "XTWN", "XQAD" })
+                foreach (var id in new[] { "landing", "runway", "stable", "descent", "plan" })
+                {
+                    var on = rows.Where(r => r.Aircraft == type).ToList();
+                    // As it was when the newest flight on the type was the last one of the book.
+                    var own = AnswerPages.Of(One(id, on), on, _ => true);
+                    changed += own.Answer.Changes.Count;
+                    foreach (var range in Split.Ranges)
+                    {
+                        var asked = Asked(id, rows, new(type, range));
+                        var told = range == Split.All ? on.Count : Math.Min(on.Count, int.Parse(range));
+                        Assert.Equal((id, type, range, told, told), (id, asked.Answer.Type, asked.Asked!.Range, asked.Answer.Of, asked.Answer.Count));
+                        Assert.Equal((id, range, Json(own.Answer.Changes)), (id, range, Json(asked.Answer.Changes)));
+                        (string, string) Own(AnswerPage? page) => page switch
+                        {
+                            LandingPage p => (Json(p.Usual), Json(p.Form)), StablePage p => (Json(p.Descent with { Sets = null }), Json(p.Form)),
+                            DescentPage p => (Json(p.Stable with { Sets = null }), Json(p.Form)), PlanPage p => ("", Json(p.Form)), _ => ("", ""),
+                        };
+                        Assert.Equal((id, range, Own(own.Page)), (id, range, Own(asked.Page)));
+                        // The flights that are drawn follow it.
+                        Assert.Equal((id, range, told), (id, range, asked.Page switch
+                        {
+                            LandingPage p => p.Landings.Count, RunwayPage p => p.Landings.Count, StablePage p => p.Flights.Count, DescentPage p => p.Flights.Count, PlanPage p => p.Flights.Count, _ => 0,
+                        }));
+                    }
+                }
+        }
+        Assert.InRange(changed, 20, 1000);
+    }
+
+    [Fact]
+    public void A_question_is_asked_of_a_type_a_range_and_a_split_only_where_it_has_them()
+    {
+        bool Has(string id, string? type = null, string? range = null, string? by = null) => Split.Fits(id, new(type, range, by));
+        string[] ids = [.. Answers.Questions.Select(q => q.Id)];
+        Assert.Equal(["landing", "runway", "stable", "descent", "wind", "night", "plan"], ids.Where(id => Has(id, "XTWN")));
+        Assert.All(Split.Ranges, range => Assert.Equal(["landing", "runway", "stable", "descent", "plan"], ids.Where(id => Has(id, range: range))));
+        Assert.All(["wind", "to", "len", "eve", "reg"], by => Assert.Equal(["landing", "runway", "stable", "descent"], ids.Where(id => Has(id, by: by))));
+        Assert.Equal((3, 2), (ids.Count(id => Has(id, by: "down")), ids.Count(id => Has(id, by: "app"))));
+        Assert.All(["", "0", "10", "020", "ALL", "20,50"], range => Assert.False(Has("landing", range: range)));
+        Assert.All(["", "airport", "WIND", "word", "wind,to"], by => Assert.False(Has("landing", by: by)));
+
+        // Only what the book has.
+        IReadOnlyList<string> Ranges(int flights) => Asked("landing", Book(flights), new(Range: "20")).Asked!.Ranges;
+        Assert.Equal(["20", "20 all", "20 all", "20 50 all"], new[] { 20, 21, 50, 51 }.Select(n => string.Join(" ", Ranges(n))));
+        Assert.Equal((0, null), Asked("landing", Book(9), new(By: "wind")).Asked is { } few ? (few.Splits.Count, few.Split!.Groups) : default);
+        // The pair and the row of another type are of that type.
+        var rows = Book(40, d => Flight(d, ("landing.crosswind", d % 2 == 0 ? 2 : 12)) with { Aircraft = d < 30 ? "XTWN" : "XQAD" });
+        var other = Answers.Of(rows, 0, _ => true, NeverSeen, "XTWN");
+        Assert.Equal(("XTWN", 30, 5), (other.Type, other.Answers.Single(a => a.Id == "wind").Count, rows.TakeLast(10).Count(r => Together.WindAcross(r) > 10)));
+        Assert.Equal((30, null), Asked("wind", rows, new("XTWN")) is { Page: WindPage page, Asked: { } wind } ? (page.Landings.Count, wind.Range) : default);
+        // Half a book: the type may still come, and nothing is split.
+        var unread = AnswerPages.Of(Answers.One("stable", rows, 3, _ => true, NeverSeen, new("XNEW", Split.All, "wind"))!, rows, _ => true, new("XNEW", Split.All, "wind"), 3);
+        Assert.Equal((Answers.Waiting, 3, null), (unread.Answer.State, unread.Answer.ToGo, unread.Asked!.Split!.Groups));
     }
 
     [Fact]

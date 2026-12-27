@@ -244,14 +244,34 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>What the page of an answer draws, from the book as it is held.</summary>
-    public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone)
+    /// <summary>What the page of an answer draws, from the book as it is held. While flights are still to be read a type may be theirs, so none is refused.</summary>
+    public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone, AnswerChoice? choice = null)
     {
         try
         {
             var (rows, _, unread) = Book(zone, ScoreDraft.Current);
-            return Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching())) is { } answer
-                ? (CommandResult.Ok, AnswerPages.Of(answer, rows, BookRow.CentrelineTold)) : (CommandResult.UnknownAnswer, null);
+            if (choice is not null && !Core.Insights.Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
+            if (IsUnknown(choice?.Type, rows, unread)) return (CommandResult.UnknownType, null);
+            return Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching()), choice) is { } answer
+                ? (CommandResult.Ok, AnswerPages.Of(answer, rows, BookRow.CentrelineTold, choice, unread)) : (CommandResult.UnknownAnswer, null);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    private static bool IsUnknown(string? type, IReadOnlyList<BookRow> rows, int unread) => type is not null && unread == 0 && !rows.Any(r => r.Aircraft == type);
+
+    /// <summary>The answers of the first page, those of one type for this one.</summary>
+    /// <param name="type">Null: the one flown last.</param>
+    public (CommandResult Result, AnswersView? View) AnswersFor(string? type, TimeZoneInfo zone)
+    {
+        try
+        {
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            return IsUnknown(type, rows, unread) ? (CommandResult.UnknownType, null)
+                : (CommandResult.Ok, Answers.Of(rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching()), type));
         }
         catch (StoreException)
         {

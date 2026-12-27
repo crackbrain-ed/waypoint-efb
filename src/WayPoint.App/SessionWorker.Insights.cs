@@ -45,12 +45,20 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>What the page of an answer draws. No track is read for it.</summary>
-    public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id)
+    public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id, AnswerChoice choice)
     {
         if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        if (!Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
         await LookAtBook();
         await LookAtLandings();
-        return await Command((s, _) => s.AnswerPage(id, Zone));
+        return await Command((s, _) => s.AnswerPage(id, Zone, choice));
+    }
+
+    public async Task<(CommandResult Result, AnswersView? View)> AnswersAsync(string? type)
+    {
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, _) => s.AnswersFor(type, Zone));
     }
 
     public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id)

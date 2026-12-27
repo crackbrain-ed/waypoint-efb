@@ -158,6 +158,7 @@ public class PhoneHostTests
         ["GET /api/plugins"] = "The plugins and how each stands, which the Plugins section shows on a phone too; read only, behind its PIN like the setup",
         ["GET /api/insights/approaches"] = "The approach view of Insights, which a phone shows too; the pilot's own flights, read only",
         ["GET /api/insights/answer/{id}"] = "The page of an answer in Insights, which a phone shows too; the pilot's own flights, read only",
+        ["GET /api/insights/answers"] = "The answers of Insights for another type, which a phone shows too; the pilot's own flights, read only",
         ["GET /api/insights/flight/{id}"] = "The page of a flight in Insights, which a phone shows too; a flight of the pilot's own book, read only",
         ["GET /api/insights/flight/{id}/moments"] = "The minutes on the page of a flight, which a phone shows too; a flight of the pilot's own book without its positions, read only",
         ["GET /api/insights/set"] = "The flights behind a number in Insights, which a phone shows too; the ids of the pilot's own flights, read only",

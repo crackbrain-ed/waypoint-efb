@@ -1,4 +1,4 @@
-import type { AnswerPageOf, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { AnswerPageOf, AnswerRange, AnswersView, SplitBy, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -145,7 +145,12 @@ export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50) => {
   const asked = [type !== undefined && `type=${encodeURIComponent(type)}`, count && `count=${count}`].filter(Boolean).join('&');
   return request<ApproachesView>(`/api/insights/approaches${asked && `?${asked}`}`);
 };
-export const getAnswerPage = <Id extends QuestionId>(id: Id) => request<AnswerPageOf<Id>>(`/api/insights/answer/${id}`);
+/** Without `ask` for the type flown last and its last 20. The core refuses what the question does not have. */
+export const getAnswerPage = <Id extends QuestionId>(id: Id, ask: { type?: string; range?: AnswerRange; split?: SplitBy } = {}) => {
+  const asked = Object.entries(ask).flatMap(([key, value]) => (value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`])).join('&');
+  return request<AnswerPageOf<Id>>(`/api/insights/answer/${id}${asked && `?${asked}`}`);
+};
+export const getAnswers = (type: string) => request<AnswersView>(`/api/insights/answers?type=${encodeURIComponent(type)}`);
 /** The flights behind a number. `set` as the core wrote it in `sets`, or conditions joined by `;` with each value encoded: all of it is encoded once more here. */
 export const getFlightSet = (set: string) => request<FlightSetView>(`/api/insights/set?q=${encodeURIComponent(set)}`);
 export const getFlightPage = (flightId: string) => request<FlightPage>(`/api/insights/flight/${encodeURIComponent(flightId)}`);

@@ -159,8 +159,81 @@ public sealed class FlightSetTests
             beside: new(new(AirportDirectory.Empty, new()), new("XEXA", "XEXB", "XTWN"), [], null, new Dictionary<(string, string?), DateTimeOffset>()));
         List<object> sent = [view, .. view.Answers.Answers.Select(a => AnswerPages.Of(a, book, BookRow.CentrelineTold)),
             // Without a goal of the pilot's own it is counted on the type.
-            new { named = FocusGoals.View(book, book.Count, [], now, TimeZoneInfo.Utc, ScoreDraft.Current, BookRow.CentrelineTold).Goals }];
+            new { named = FocusGoals.View(book, book.Count, [], now, TimeZoneInfo.Utc, ScoreDraft.Current, BookRow.CentrelineTold).Goals },
+            .. Asked(book, book.Count > 100 ? 3 : 7).SelectMany(a => new object[] { new { asked = a.Page.Answer }, a.Page.Asked! })];
         return sent.Select(s => JsonNode.Parse(JsonSerializer.Serialize(s, Snapshot.Json))!).ToList();
+    }
+
+    /// <summary>Every question of every type in every range, by each of its splits.</summary>
+    private static IEnumerable<(string Id, AnswerChoice Choice, AnswerPageView Page)> Asked(IReadOnlyList<BookRow> book, int splits = 7) =>
+        from type in book.Select(r => r.Aircraft).OfType<string>().Distinct()
+        from id in new[] { "landing", "runway", "stable", "descent" }
+        from range in Split.Ranges
+        from key in Split.Keys(id).Take(splits)
+        let choice = new AnswerChoice(type, range, key)
+        select (id, choice, Page(id, book, choice));
+
+    private static AnswerPageView Page(string id, IReadOnlyList<BookRow> book, AnswerChoice choice) => AnswerPages.Of(
+        Answers.One(id, book, 0, BookRow.CentrelineTold, new Dictionary<(string, string?), DateTimeOffset>(), choice)!, book, BookRow.CentrelineTold, choice);
+
+    [Fact]
+    public void Every_flight_of_a_range_is_in_one_group_or_told_apart_and_a_group_says_what_its_page_says()
+    {
+        for (var seed = 0; seed < 8; seed++)
+        {
+            var book = Book(90, 700 + seed, gaps: seed % 2 == 1);
+            book[80] = book[80] with { Flight = book[80].Flight with { NotWorkedOut = true } };
+            foreach (var (id, (type, range, by), page) in Asked(book))
+            {
+                var (asked, split, at) = (page.Asked!, page.Asked!.Split!, $"{seed} {id} {type} {range} {by}");
+                var on = book.Where(r => r.Aircraft == type).ToList();
+                if (range != Split.All) on = on.TakeLast(int.Parse(range!)).ToList();
+                Assert.Equal((at, on.Count >= 10), (at, split.Groups is not null));
+                if (split.Groups is not { } groups) continue;
+                Assert.Equal((at, on.Count), (at, groups.Sum(g => g.Count) + split.CantTell + split.ToCome));
+                // What is not known, looked up once more in the bare values.
+                bool? Known(BookRow r) => by switch
+                {
+                    "to" => (r.To ?? r.LandedAt) is not null, "reg" => r.Flight.Registration is not null, "eve" => r.Flight.StartAt is not null,
+                    _ => r.Flight.NotWorkedOut ? null : by == "app" ? r.Flight.Gates[0].Stable is not null
+                        : r.Flight.Metrics.First(m => m.Key == by switch { "wind" => "landing.crosswind", "down" => "flight.topOfDescent", _ => "flight.airTime" }).Value is not null,
+                };
+                Assert.Equal((at, on.Count(r => Known(r) == false), on.Count(r => Known(r) is null)), (at, split.CantTell, split.ToCome));
+                foreach (var group in groups.Where(g => g.Count > 0))
+                {
+                    var behind = FlightSetView.Of(Set(group.Sets!["count"]), book, Rules, 0);
+                    Assert.Equal((at, group.Id, group.Count), (at, group.Id, behind.Count));
+                    if (id switch { "landing" => behind.These!.G, "stable" => behind.These!.Stable, "descent" => behind.These!.Descent, _ => null } is { } same) Assert.Equal((at, same), (at, group.Middle));
+                    Assert.Equal((at, group.Middle.Count), (at, group.Values.Count));
+                    if (group.Values.Count < 8) Assert.Null(group.Middle.Value);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void Risk_1_a_split_holds_values_and_counts_and_no_word_of_a_difference()
+    {
+        // Late starts are never stable and the others always are: as plain a difference as there can be.
+        var book = Rows(24, d => Row(d, to: "XEX" + (char)('A' + (d < 21 ? d % 7 : 6)), stable: d % 3 != 0) is var r ? r with
+        {
+            Flight = r.Flight with { Metrics = [Told("landing.g", d % 3 == 0 ? 1.6 : 1.2), Told("flight.topOfDescent", d % 3 == 0 ? 104 : 100), Told("flight.topOfDescentPlan", 100)] },
+        } : r);
+        var by = Page("stable", book, new("XTWN", Split.All, "down"));
+        Assert.Equal([("late", 8, 0d), ("notlate", 16, 16d)], by.Asked!.Split!.Groups!.Select(g => (g.Id!, g.Count, g.Middle.Value!.Value)));
+        var field = Page("landing", book, new("XTWN", Split.All, "to"));
+        // Those landed at most by name, the rest together: no set names these, so they have no way.
+        Assert.Equal([("XEXG", 6, "type=XTWN;to=XEXG"), ("XEXA", 3, "type=XTWN;to=XEXA"), ("XEXB", 3, "type=XTWN;to=XEXB"), ("XEXC", 3, "type=XTWN;to=XEXC"), ("XEXD", 3, "type=XTWN;to=XEXD"), (null, 6, null)],
+            field.Asked!.Split!.Groups!.Select(g => (g.Id, g.Count, g.Sets?["count"])));
+        foreach (var page in new[] { by, field })
+        {
+            var split = JsonNode.Parse(JsonSerializer.Serialize(page.Asked!.Split, Snapshot.Json))!;
+            Assert.Equal(["by", "cantTell", "groups", "toCome"], split.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal));
+            Assert.All(split["groups"]!.AsArray(), g => Assert.Equal(["count", "id", "middle", "sets", "values"], g!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)));
+            Assert.All(split["groups"]!.AsArray(), g => Assert.Equal(["count", "of", "toGo", "value"], g!["middle"]!.AsObject().Select(p => p.Key).Order(StringComparer.Ordinal)));
+        }
+        StageSnapshotTests.Matches("insights-pages", "split-stable", JsonNode.Parse(JsonSerializer.Serialize(by, Snapshot.Json))!);
+        StageSnapshotTests.Matches("insights-pages", "split-landing", JsonNode.Parse(JsonSerializer.Serialize(field, Snapshot.Json))!);
     }
 
     /// <summary>Every count that has a set, wherever it stands in what is sent.</summary>
@@ -209,9 +282,10 @@ public sealed class FlightSetTests
             "airframes flights", "airports runways.counted", "airports runways.of", "airports stable.judged", "airports stable.stable", "airports taxiOut.of", "airports visits",
             "answer count", "answer of", "answer values.early", "answer values.goneAround", "answer values.late", "answer values.notAt500", "answer values.stable", "answer values.times", "answer values.within",
             "answers count", "answers of", "answers values.early", "answers values.goneAround", "answers values.late", "answers values.notAt500", "answers values.stable", "answers values.times", "answers values.within",
+            "asked count", "asked of", "asked values.early", "asked values.goneAround", "asked values.late", "asked values.notAt500", "asked values.stable", "asked values.within",
             "before been.landings", "before been.starts", "before stable.judged", "before stable.stable", "byHour flights", "byWeekday flights",
             "centreline first.count", "centreline second.count", "days flights", "descent first.count", "descent first.met", "descent second.count", "descent second.met",
-            "goals misses.judged", "goals misses.missed", "missed misses.judged", "missed misses.missed", "months flights", "months route.flights", "months stable.judged", "months stable.stable", "named misses.judged", "named misses.missed",
+            "goals misses.judged", "goals misses.missed", "groups count", "missed misses.judged", "missed misses.missed", "months flights", "months route.flights", "months stable.judged", "months stable.stable", "named misses.judged", "named misses.missed",
             "routes flights", "runways landings", "since before.judged", "since before.missed", "since since.judged", "since since.missed",
             "stable first.count", "stable first.met", "stable second.count", "stable second.met", "touchdown first.count", "touchdown second.count",
             "types flights", "types stable.judged", "types stable.stable", "year flights", "year route.flights", "year stable.judged", "year stable.stable", "you stable.judged", "you stable.stable",
