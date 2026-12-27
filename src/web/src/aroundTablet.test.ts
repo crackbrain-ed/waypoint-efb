@@ -133,17 +133,22 @@ test('risk 5: the printed plan is no link in the tablet: the PC opens it, by the
   end();
 });
 
-test('P1-R1, P1-R4: the tablet has the line about the apps also while a newer wayPoint is out, with "Not now" alone and no link', async () => {
+test('P1-R1, P1-R4: the tablet has the line about the apps also while a newer wayPoint is out, with "Not now" alone and no link', async (t) => {
   for (const device of [undefined, true] as const) for (const update of [{}, newer]) {
     const view = beforeViews.apps();
     Object.assign(view.snapshot, update);
-    const { page, sent, end } = await openBefore({ ...view, device }), lines = page.all('.wl-banner');
+    const { page, sent, end } = await openBefore({ ...view, device });
+    // What a failed test leaves open would hold the whole run.
+    let open = true;
+    const shut = () => { if (open) end(); open = false; };
+    t.after(shut);
+    const lines = page.all('.wl-banner');
     assert.deepEqual(lines.map((l) => l.querySelector('[role="status"]')!.textContent), ['Newer versions are out: Example Tracker 1.4.2 and Example Weather 4.1.4.']);
     assert.deepEqual([...lines[0].querySelectorAll('a, button')].map((e) => [e.tagName, e.textContent]), [['BUTTON', 'Not now']]);
     assert.equal(lines[0].querySelectorAll('[href^="http"]').length, 0);
     page.click(page.find('[data-press="fly.apps.later"]'));
     await tick();
     assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/apps/updates/later', { scenario: 'vamsysVatsim' }]);
-    end();
+    shut();
   }
 });
