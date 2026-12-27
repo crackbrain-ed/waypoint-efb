@@ -1,11 +1,12 @@
-// Approach in depth in the page (H5): the way there and back, the read and its refusal, and what is drawn of what was recorded.
+// The pages of the approach and of the start of descent (H5, E5): the way there and back, the read and its refusal, what is drawn of what was recorded, and what is chosen.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { ApproachesView } from '../../state.ts';
-import { approachViews } from '../../testing/approachViews.ts';
-import { answerOf, openApproaches as open } from '../../testing/openBook.ts';
+import { approachViews, descentViews } from '../../testing/approachViews.ts';
+import { answerOf, openApproaches as open, openDescent } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
+import { loadDebrief } from '../../testing/snapshots.ts';
 
 const own = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
 after(close);
@@ -17,9 +18,9 @@ const table = (page: Page) => page.all('.wl-page-insights__lanes tbody tr').map(
 test('H5.1: one press from Insights, which stays marked, and the way back', async () => {
   const { page, end } = await open(approachViews.ten());
   const marked = () => page.find('[role="tab"][aria-selected="true"]').textContent;
-  assert.deepEqual([marked(), page.text('#approach')], ['Insights', 'Is your approach repeatable?']);
+  assert.deepEqual([marked(), page.text('#answer-question'), page.text('#approach')], ['Insights', 'Am I stable at 1,000 ft?', 'Approach in depth']);
   assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded/);
-  page.click(page.find('[data-press="app.back"]'));
+  page.click(page.find('[data-press="ins.answer.back"]'));
   await settle();
   assert.deepEqual([marked(), page.all('#last-20').length, page.all('#approach').length], ['Insights', 1, 0]);
   end();
@@ -32,7 +33,7 @@ test('H5.3 to H5.5: both lanes, the strip, the words at the gate, the readings a
     assert.equal(lines(page), 20);
     assert.match(page.text('.wl-page-insights__lanes svg'), /Height against a 3 degree path.*geometric, to your touchdown point/);
     assert.match(page.text('.wl-page-insights__lanes'), /about \d+ ft above/);
-    assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your 9 before.*settled.*gate.*gear down.*your usual landing flaps/);
+    assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your 9 before.*settled.*gate.*gear down$/);
     assert.deepEqual(whys(page), []);
     assert.deepEqual(page.all('[data-v="app.reads"] b').map((b) => b.textContent), ['Path.', 'Gear down.', 'Landing flaps.', 'Speed.']);
     assert.equal(page.text('#approach-gates'), 'Gates, last 20');
@@ -55,6 +56,73 @@ test('risk 1: with a touchdown speed the last point is 0; without one there is n
   assert.ok(table(without).every((r) => r[2] === 'Not recorded' || r[2] === ''));
   assert.ok(!without.text('[data-v="app.reads"]').includes('Speed'));
   done();
+});
+
+test('E5 risk 1: from ten approaches before the last one they are the usual band, and fewer are drawn as lines; the core is asked for 20 of the type', async () => {
+  const asked: unknown[][] = [], many = approachViews.usual(), drawn = (page: Page) => [lines(page), page.all('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual').length];
+  const { page, end } = await open(many, { approaches: (...of) => { asked.push(of); return answerOf(many)(); } });
+  assert.deepEqual([asked, drawn(page)], [[['XTWN', 20]], [2, 2]]);
+  assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your usual, 19 approaches.*settled.*gate.*gear down.*your usual landing flaps/);
+  assert.match(page.text('[role="tabpanel"]'), /Where your usual gets narrow early, you are settled early\./);
+  end();
+  const flown = (many.approaches as ApproachesView).approaches;
+  for (const [count, is] of [[11, [2, 2]], [10, [20, 0]], [4, [8, 0]]] as const) {
+    const { page: some, end: done } = await open({ ...many, approaches: { leftOut: 0, approaches: flown.slice(0, count) } });
+    assert.deepEqual(drawn(some), is, `${count}`);
+    assert.equal(/usual/.test(some.text('.wl-page-insights__lanes .wl-chart__key li:nth-child(2)')), count > 10);
+    done();
+  }
+});
+
+test('E5.2: what was out at which gate, for the last flight and for the one that is chosen, and its way on', async () => {
+  const { page, end } = await open(approachViews.usual(), { debrief: async () => loadDebrief('scored') });
+  assert.equal(page.text('[data-v="app.out"]'), 'At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.At 500 ft all was inside.');
+  const said = () => page.text('[data-v="app.gates"] [role="status"]');
+  assert.equal(said(), '10 Jan, XEXB to XEXA: at 1,000 ft the speed was not steady; stable at 500 ft.');
+  const row = page.find('[data-press="app.gates.pick"]'), key = (name: string) => act(() => { row.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+  key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft');
+  assert.match(said(), /^20 Dec 2025, XEXD to XEXB: stable at 1,000 and 500 ft\. A go-around was flown\.$/);
+  assert.match(page.text('[data-v="app.gates"]'), /\d+ of 19 stable by 1,000 ft\. 1 not recorded\. Not stable at 500 ft and landed all the same: 2 of 19\. Gone around: 2 of 20\./);
+  assert.match(page.text('[data-v="ans.goes"]'), /^Started down more than 2 min late 31 of 63All others 99 of 116Stable at 1,000 ftCounted on all your flights with this type\. It says what goes together, not why\.$/);
+  page.click(page.find('[data-press="app.gates.open"]'));
+  await settle();
+  assert.deepEqual(page.asked, ['f3']);
+  end();
+  const { page: one, end: done } = await open(approachViews.one(), { debrief: async () => loadDebrief('scored') });
+  assert.equal(one.all('[data-press="app.gates.pick"]').length, 0);
+  assert.match(one.text('[data-v="ans.goes"]'), /^After 8 flights that started down more than 2 min late\. 1 so far\.$/);
+  one.click(one.find('[data-press="app.gates.open"]'));
+  await settle();
+  assert.deepEqual(one.asked, ['f0']);
+  done();
+});
+
+test('E5.3: the start of descent of each flight at its value, the level time, and what was not recorded', async () => {
+  const { page, end } = await openDescent(descentViews.full(), { debrief: async () => loadDebrief('scored') });
+  assert.equal(page.text('#answer'), 'Within 2 min of the plan on 8 of 20 flights, late on 8.');
+  assert.equal(page.text('[data-v="ans.down"] [role="status"]'), '10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down.');
+  assert.equal(page.text('[data-v="ans.level"]').replaceAll('0123456789', ''), 'Level on the way down 5 min, middle of 20Longest level 9 minCounted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise.');
+  page.click(page.find('[data-v="ins.answer.how"] button'));
+  await settle();
+  assert.match(document.body.textContent!, /ATC can hold you up or send you down early\./);
+  page.click(page.find('[data-press="ans.down.open"]'));
+  await settle();
+  assert.deepEqual(page.asked, ['f0']);
+  end();
+  const { page: less, end: done } = await openDescent(descentViews['not recorded']()), dots = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])').slice(0, 20).map((d) => [d.getAttribute('data-sign'), Number(d.getAttribute('cy'))] as const), at = (n: number) => dots[19 - n];
+  const foot = Math.max(...dots.map(([, y]) => y));
+  // Without a start of descent it stands under the plot; without the gate at its own value, with the sign of what was not recorded.
+  assert.deepEqual([at(2)[0], at(8)[0], at(2)[1], at(8)[1]], ['none', 'none', foot, foot]);
+  assert.equal(at(4)[0], 'none');
+  assert.ok(at(4)[1] < foot - 6);
+  // One far off makes the scale larger and is not bent to its edge.
+  assert.ok(dots.every(([, y], i) => i === 9 || y > at(10)[1]));
+  assert.match(less.text('[data-v="ans.goes"]'), /^After 8 flights that started down more than 2 min late\. 7 so far\.$/);
+  done();
+  const { page: one, end: last } = await openDescent(descentViews.one());
+  assert.equal(one.all('[data-v="ans.down"] svg.wl-chart').length, 0);
+  assert.match(one.text('[data-v="ans.down"]'), /6 min late.*Open this flight/);
+  last();
 });
 
 test('nothing recorded is said, never a zero', async () => {

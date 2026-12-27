@@ -1,5 +1,5 @@
 // The parts of the Logbook. Each registers itself with a file of its own, pages/logbook/tabs/<name>.ts: { id, load }.
-import type { Book, Question, Sub, Tab } from '../../book.ts';
+import type { Book, Sub, Tab } from '../../book.ts';
 import { isAnswered } from '../../stage/insights/answers.ts';
 import { yearsToldOf } from '../../stage/logbook.ts';
 import type { Insights } from '../../state.ts';
@@ -21,9 +21,7 @@ export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' |
 /** The pages under a tab: one frame for all questions, a flight, a set of flights, the goal and the year. */
 type Down = 'answer' | 'flight' | 'set' | 'goal' | 'year';
 export interface TabEntry extends Part<TabProps> {
-  id: Tab | Down | 'approach';
-  /** This part is the page of one question, and stands in place of the frame `answer`. */
-  answers?: Question;
+  id: Tab | Down;
 }
 
 /** What the files register. */
@@ -34,7 +32,7 @@ export const tabFor = (id: TabEntry['id']): TabEntry => parts.find((e) => e.id =
 const downOf = ({ q, flight, set, page }: Sub): Down | null => (q ? 'answer' : flight ? 'flight' : set ? 'set' : page ?? null);
 export const isDown = (sub: Sub): boolean => downOf(sub) !== null;
 /** The part a place is drawn by; nothing where no file registers it yet. */
-export const partFor = (sub: Sub): TabEntry | undefined => (sub.q && parts.find((e) => e.answers === sub.q)) || parts.find((e) => e.id === (downOf(sub) ?? sub.tab));
+export const partFor = (sub: Sub): TabEntry | undefined => parts.find((e) => e.id === (downOf(sub) ?? sub.tab));
 
 /** A page under a tab that is there: a press that would open it stands only then. */
 export const isMade = (sub: Sub): boolean => isDown(sub) && !!partFor(sub);

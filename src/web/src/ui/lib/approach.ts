@@ -271,6 +271,25 @@ export function atGate({ points }: Pick<Flown, 'points'>, feet: number): { nm: n
   return last && Math.abs(last.heightFt! - feet) <= feet / 10 ? { nm: last.distanceNm, off: offPath(last)! } : null;
 }
 
+/** From so many approaches on, what is usual of them is told. Of fewer each is drawn by itself. */
+export const USUAL_FROM = 10;
+/** So many approaches make the usual; of as many two values fall away at each end, of fewer one. */
+const USUAL_WINDOW = 20;
+/** Where the approaches usually are at a distance; null where too few of them have a value. */
+export interface UsualPoint { nm: number; usual: { from: number; to: number } | null }
+/** The usual of several lines at each of their points. Null where they are too few for one. */
+export function usualOf(lines: readonly (readonly LanePoint[])[]): UsualPoint[] | null {
+  if (lines.length < USUAL_FROM) return null;
+  const at = new Map<number, number[]>();
+  for (const line of lines) for (const { nm, value } of line) { const values = at.get(nm) ?? []; at.set(nm, values); if (value !== null) values.push(value); }
+  const found = [...at].sort(([a], [b]) => b - a).map(([nm, values]): UsualPoint => {
+    if (values.length < USUAL_FROM) return { nm, usual: null };
+    const sorted = [...values].sort((a, b) => a - b), drop = values.length < USUAL_WINDOW ? 1 : 2;
+    return { nm, usual: { from: sorted[drop], to: sorted.at(-1 - drop)! } };
+  });
+  return found.some((p) => p.usual) ? found : null;
+}
+
 /** `x` and `width` in percent of the axis. */
 export interface Segment { x: number; width: number; position: number }
 

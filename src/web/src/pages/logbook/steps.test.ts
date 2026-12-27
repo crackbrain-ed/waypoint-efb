@@ -15,12 +15,14 @@ const told: ((e: { data: unknown }) => void)[] = [];
 Object.assign(globalThis, { chrome: { webview: { addEventListener: (_: string, f: (e: { data: unknown }) => void) => { told.push(f); }, removeEventListener: (_: string, f: (e: { data: unknown }) => void) => { told.splice(told.indexOf(f), 1); } } } });
 const { parts } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts'), made = [...parts];
 const { useKept, useReading } = await source('/src/pages/logbook/useKept.ts') as typeof import('./useKept.ts');
+const { answerSay } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 const { questions } = await source('/src/book.ts') as typeof import('../../book.ts');
 let end = () => {};
 after(close);
 afterEach(async () => { end(); end = () => {}; parts.splice(0, parts.length, ...made); await settle(); window.history.replaceState(null, '', '/'); });
 
 const view = loadInsights('full'), core = { insights: async () => structuredClone(view), history: async () => historyAt(), debrief: async () => loadDebrief('example') };
+const STABLE = answerSay(view.answers.answers.find((a) => a.id === 'stable')!, view);
 const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent, rail = (page: Page) => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
 const title = (page: Page) => page.text('#logbook-part h2'), main = (page: Page) => page.find('main'), search = () => window.location.search;
 const depth = () => (window.history.state as { waypointPlace?: { depth: number } } | null)?.waypointPlace?.depth ?? 0;
@@ -39,8 +41,8 @@ const Stand = ({ sub, from, up, down, network, open }: TabProps) => {
     button('goal', () => down({ tab: 'home', page: 'goal' })), button('year', () => down({ tab: 'you', page: 'year' })), button('long', () => down({ tab: 'logbook', set: 'x'.repeat(401) })), button('network', network), button('debrief', () => open('f1')));
 };
 const make = (...ids: TabEntry['id'][]) => { for (const id of ids) parts.push({ id, load: async () => ({ default: Stand }) }); };
-/** Every page is made, "stable" by the frame of all questions too. */
-const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer')); make('answer', 'flight', 'set', 'goal', 'year'); };
+/** Every page is made, that of a question too. */
+const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.id !== 'answer')); make('answer', 'flight', 'set', 'goal', 'year'); };
 
 /** The page as a reload opens it, at the address and the state that are there. */
 async function reload() {
@@ -77,7 +79,7 @@ async function noneLeft(say: string) {
 test('risk 1: every address of 1.0.14 opens what it opened', async () => {
   const type = view.types[0].key, airport = view.airports.airports[0].code;
   for (const [at, name, there] of [
-    ['', 'Flights', '[data-v="log.rows"]'], ['&tab=Flights', 'Flights', '[data-v="log.rows"]'], ['&tab=nothing', 'Flights', '[data-v="log.rows"]'], ['&tab=Insights', 'Insights', '#last-20'], ['&tab=Approach', 'Insights', '#approach'],
+    ['', 'Flights', '[data-v="log.rows"]'], ['&tab=Flights', 'Flights', '[data-v="log.rows"]'], ['&tab=nothing', 'Flights', '[data-v="log.rows"]'], ['&tab=Insights', 'Insights', '#last-20'], ['&tab=Approach', 'Insights', '#answer'],
     ['&tab=You', 'You', '#you'], ['&tab=Aircraft', 'Aircraft', '[data-v="ac.types"]'], [`&tab=Aircraft&key=${type}`, 'Aircraft', '#one-type'], ['&tab=Airports', 'Airports', '[data-v="ap.list"]'],
     [`&tab=Airports&key=${airport}`, 'Airports', '#one-airport'], ['&tab=Evenings', 'Evenings', '[data-v="ev.bars"]'],
   ]) {
@@ -118,17 +120,17 @@ test('E0.1: a page that is made has its address, and its way back is its tab, wi
 
 test('risk 2: Approach in depth is a step: the focus goes to its title, and Back restores the page, its height and the focus', async () => {
   const page = await openStable();
-  assert.deepEqual([place(page), title(page), search(), depth()], ['Insights', 'Is your approach repeatable?', '?p=logbook&tab=Insights&q=stable', 1]);
-  assert.ok(document.activeElement === page.find('#approach'));
+  assert.deepEqual([place(page), title(page), search(), depth()], ['Insights', STABLE, '?p=logbook&tab=Insights&q=stable', 1]);
+  assert.ok(document.activeElement === page.find('#answer'));
   assert.equal(main(page).scrollTop, 0);
   await go(-1);
   assert.ok(document.activeElement === page.find('[data-press="ins.20.depth"]'));
   assert.deepEqual([main(page).scrollTop, search()], [120, '?p=logbook&tab=Insights']);
   await go(1);
-  assert.equal(title(page), 'Is your approach repeatable?', 'and Forward goes there again');
-  page.click(page.find('[data-press="app.back"]'));
+  assert.equal(title(page), STABLE, 'and Forward goes there again');
+  page.click(page.find('[data-press="ins.answer.back"]'));
   // Pressed twice: one step.
-  page.click(page.find('[data-press="app.back"]'));
+  page.click(page.find('[data-press="ins.answer.back"]'));
   await long();
   assert.equal(page.all('#last-20').length, 1);
   await noneLeft('Approach');
@@ -196,11 +198,13 @@ test('risk 2: after a reload Back opens the page before at its top', async () =>
 test('risk 2: a page that reads for itself has its height and its press once that is there, unless the pilot has gone on', async () => {
   makeAll();
   let come = () => {};
+  const Inner = ({ reading }: { reading: boolean }) => { useReading(reading); return null; };
   const Late = ({ down }: TabProps) => {
     const [there, set] = useState(false);
     come = () => set(true);
-    useReading(!there);
-    return createElement('div', {}, createElement('h2', { tabIndex: -1 }, 'late'), there && createElement('button', { type: 'button', 'data-press': 'test.flight', onClick: () => down({ tab: 'logbook', flight: 'f-1' }) }));
+    // A page may read, and a part inside of it too: the last of them counts.
+    useReading(false);
+    return createElement('div', {}, createElement(Inner, { reading: !there }), createElement('h2', { tabIndex: -1 }, 'late'), there && createElement('button', { type: 'button', 'data-press': 'test.flight', onClick: () => down({ tab: 'logbook', flight: 'f-1' }) }));
   };
   Object.assign(parts.find((e) => e.id === 'answer')!, { load: async () => ({ default: Late }) });
   const page = await openStable();

@@ -13,10 +13,10 @@ export type Question = typeof questions[number];
  */
 export interface Sub { tab: Tab; key?: string; q?: Question; flight?: string; set?: string; page?: 'goal' | 'year' }
 /** What a page is given back when the pilot comes back up to it: its choices, and where it was left. In memory only. `reading`: what the page reads itself is not there yet; `ready` is called when it is. */
-export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; press: string | null; nth: number }; reading?: boolean; ready?: () => void }
+export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; press: string | null; nth: number }; /** So many of its parts still read. */ reading?: number; ready?: () => void }
 export interface InsightsCalls {
   insights: () => Promise<Insights>;
-  approaches: () => Promise<ApproachesView>;
+  approaches: (type?: string, count?: 10 | 20 | 50) => Promise<ApproachesView>;
   /** The page of a question, and that it was opened. */
   answerPage: <Id extends Question>(id: Id) => Promise<AnswerPageOf<Id>>;
   seen: (id: Question) => Promise<Seen>;

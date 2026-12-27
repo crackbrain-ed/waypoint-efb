@@ -11,5 +11,9 @@
   "first 10 flights",
   "your flight",
   "last {}",
-  "your aim"
+  "your aim",
+  "First 10 and last 10 flights",
+  "Against your aim",
+  "Last {flights} flights",
+  "Counted over all your types."
 ]

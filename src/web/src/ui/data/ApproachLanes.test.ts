@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
-import { above, approaches, LANES } from '../gallery/recorded.ts';
-import { atGate, speedOf } from '../lib/approach.ts';
+import { above, approachAt, approaches, LANES } from '../gallery/recorded.ts';
+import { atGate, FT_PER_NM, speedOf, usualOf } from '../lib/approach.ts';
 
 const ApproachLanes = await part('data/ApproachLanes');
 const [last, ...before] = approaches, at = (more = {}) => h(ApproachLanes, { ...LANES, height: { ...LANES.height, say: above(last) }, approaches, ...more });
@@ -17,6 +17,22 @@ test('two lanes on one axis, nine lines and the newest over them, with the gates
   for (const word of ['1,000 ft', '500 ft', 'about 50 ft above', 'still slowing', '10 NM', 'runway', 'gear down', 'your usual landing flaps', 'Flaps 1', 'Flaps full']) assert.ok(text.includes(word), word);
   assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ['last night', 'your 9 before', 'settled', 'gate', 'gear down', 'usual landing flaps']);
   assert.deepEqual(above(last)!.nm, atGate(last, 1000)!.nm);
+});
+
+test('from ten before the newest on they are a band at its true values: two fall away at each end of 20 values, one of fewer, and with under ten a point is a gap', () => {
+  const at0 = (count: number, value: (i: number) => number | null) => usualOf(Array.from({ length: count }, (_, i) => [{ nm: 1, value: value(i) }, { nm: 0, value: 0 }]));
+  assert.equal(at0(9, (i) => i), null);
+  assert.deepEqual([at0(10, (i) => i * i), at0(19, (i) => i), at0(20, (i) => i)].map((u) => u![0].usual), [{ from: 1, to: 64 }, { from: 1, to: 17 }, { from: 2, to: 17 }]);
+  assert.deepEqual(at0(10, (i) => i || null), [{ nm: 1, usual: null }, { nm: 0, usual: { from: 0, to: 0 } }]);
+  const many = Array.from({ length: 20 }, (_, n) => approachAt(n)), signs = { ...LANES.signs, band: { key: 'your usual, 19 approaches', far: 'the edge of your usual' } }, { place } = draw(at({ approaches: many, signs })), bands = [...place.querySelectorAll('svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual')];
+  assert.deepEqual([lines(place), bands.length], [[0, 2], 2]);
+  assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent).slice(0, 3), ['last night', 'your usual, 19 approaches', 'settled']);
+  // Its lowest and highest at 10 NM, against the core's rule worked out by hand: one value falls away at each end.
+  const own = bands[0].closest('svg')!, high = Number(own.getAttribute('height')), feet = many.slice(1).map((a) => a.points[0].heightFt! - 10 * FT_PER_NM).sort((a, b) => a - b), y = (v: number) => high - ((v + 200) / 400) * high, [first, ...rest] = bands[0].getAttribute('d')!.match(/-?[\d.]+ -?[\d.]+/g)!.map((p) => p.split(' ').map(Number));
+  assert.ok(Math.abs(first[1] - y(feet[17])) < 0.1 && Math.abs(rest.at(-1)![1] - y(feet[1])) < 0.1);
+  // A band that runs out of its lane says how far it goes.
+  const wide = many.map((a, n) => ({ ...a, points: a.points.map((p, i) => ({ ...p, heightFt: n && i < 3 ? p.heightFt! + 600 : p.heightFt })) }));
+  assert.match(draw(at({ approaches: wide, signs })).place.querySelector('div[data-beyond]')!.textContent!, /the edge of your usual \+\d+ ft at/);
 });
 
 test('the usual landing flaps are marked also when the newest has none recorded', () => {

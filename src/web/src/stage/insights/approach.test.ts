@@ -2,13 +2,15 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { lanes } from '../../approaches.ts';
-import type { ApproachesView, ApproachPoint, FlownApproach } from '../../state.ts';
+import type { ApproachesView, ApproachPoint, CheckId, FlownApproach } from '../../state.ts';
 import { anApproach, someApproaches } from '../../testing/approaches.ts';
+import { approachViews } from '../../testing/approachViews.ts';
 import { close, source } from '../../testing/dom.ts';
 import { last20Views } from '../../testing/last20Views.ts';
 
 after(close);
-const { gatesOf, headOf, howApproach, howGates, inDepth, noneSay, speedSettledAt, words } = await source('/src/stage/insights/approach.ts') as typeof import('./approach.ts');
+const { gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, speedSettledAt, words } = await source('/src/stage/insights/approach.ts') as typeof import('./approach.ts');
+const { goesWith } = await source('/src/stage/insights/goesWith.ts') as typeof import('./goesWith.ts');
 const TODAY = '2026-01-10';
 /** Within 10 kt from here on, and well over it before. */
 const slowed = (nm: number, over: Partial<FlownApproach> = {}, n = 0): FlownApproach => { const a = anApproach(n); return { ...a, points: a.points.map((p) => ({ ...p, speedKt: p.distanceNm > nm ? 160 : 140 })), ...over }; };
@@ -32,23 +34,23 @@ test('risk 2: a change inside a gap, and no speed near the runway, are not told'
   assert.equal(speedSettledAt(slowed(4.25, { points: [] })), null);
 });
 
-test('risk 2: "usually" needs five approaches before with a speed; the last flight stands alone under it', () => {
+test('risk 2: "usually" needs ten approaches before with a speed; the last flight stands alone under it', () => {
   const before = (n: number) => Array.from({ length: n }, (_, i) => slowed(3 + i / 2, {}, i + 1));
-  assert.equal(speed([slowed(1.75), ...before(5)]), 'Usually settled by 4 NM. Last night by 1.8 NM.');
-  assert.equal(speed([slowed(1.75), ...before(4)]), 'Last night settled by 1.8 NM.');
-  assert.equal(speed([slowed(1.75), ...before(4), slowed(5, { touchdownSpeedKt: null })]), 'Last night settled by 1.8 NM.');
-  assert.equal(speed([slowed(1.75, { touchdownSpeedKt: null }), ...before(5)]), 'Usually settled by 4 NM.');
+  assert.equal(speed([slowed(1.75), ...before(10)]), 'Usually settled by 5 NM. Last night by 1.8 NM.');
+  assert.equal(speed([slowed(1.75), ...before(9)]), 'Last night settled by 1.8 NM.');
+  assert.equal(speed([slowed(1.75), ...before(9), slowed(5, { touchdownSpeedKt: null })]), 'Last night settled by 1.8 NM.');
+  assert.equal(speed([slowed(1.75, { touchdownSpeedKt: null }), ...before(10)]), 'Usually settled by 5 NM.');
   // One that was never settled counts as settled at the runway, so the usual place is not told better than it is, and it is one that was flown.
-  assert.equal(speed([slowed(-1), ...before(4), slowed(-1), slowed(-1)]), 'Usually settled by 3 NM. Last night not before the runway.');
+  assert.equal(speed([slowed(-1), ...before(6), ...Array.from({ length: 4 }, () => slowed(-1))]), 'Usually settled by 3 NM. Last night not before the runway.');
   assert.equal(speed([slowed(-1), ...before(2)]), 'Last night not settled before the runway.');
 });
 
-test('risk 2: path, gear and flaps are said as today, "usually" from three approaches before', () => {
-  for (const count of [1, 3, 4, 10]) {
+test('risk 2: path, gear and flaps are said as today, "usually" from ten approaches before', () => {
+  for (const count of [1, 4, 10, 11]) {
     const { approaches } = someApproaches(count), { reads } = depth(approaches), today = lanes(approaches, TODAY).reads;
     assert.deepEqual(reads.filter((r) => r.name !== 'Speed.').map((r) => `${r.name} ${r.text}`), today.map((r) => `${r.strong} ${r.text[0].toUpperCase()}${r.text.slice(1)}`));
-    assert.equal(reads.some((r) => /^(Gear|Landing)/.test(r.name) && r.text.includes('usually')), count > 3, `${count}`);
-    assert.equal(reads.some((r) => r.name === 'Speed.' && r.text.startsWith('Usually')), count > 5, `${count}`);
+    assert.equal(reads.some((r) => /^(Gear|Landing)/.test(r.name) && r.text.includes('usually')), count > 10, `${count}`);
+    assert.equal(reads.some((r) => r.name === 'Speed.' && r.text.startsWith('Usually')), count > 10, `${count}`);
   }
   const nothing = change(slowed(4, { touchdownSpeedKt: null }), 10, 0, { heightFt: null, speedKt: null, flaps: null, gearDown: null });
   assert.deepEqual(depth([nothing]).reads, []);
@@ -84,20 +86,39 @@ test('what is not drawn says why, with the flight it is about', () => {
 });
 
 test('the gates: the heading has the flights that are shown, and what was not recorded is no "not yet"', () => {
-  const full = gatesOf(last20Views.full())!, judged = full.rows[0].values.filter((v) => v !== 'none'), left = 20 - judged.length;
+  const { insights, page } = approachViews.usual(), full = gatesOf(page, insights)!, judged = full.rows[0].values.filter((v) => v !== 'none'), left = 20 - judged.length;
   assert.equal(full.title, 'Gates, last 20');
-  assert.equal(full.say, `${judged.filter((v) => v === 'yes').length} of ${judged.length} stable by 1,000 ft. ${left} not recorded.`);
+  assert.ok(full.say.startsWith(`${judged.filter((v) => v === 'yes').length} of ${judged.length} stable by 1,000 ft. ${left} not recorded.`));
   assert.match(full.label, new RegExp(`^Gates: stable at 1,000 ft on ${judged.filter((v) => v === 'yes').length} of ${judged.length}, stable at 500 ft on \\d+ of \\d+$`));
-  assert.deepEqual([gatesOf(last20Views.seven())!.title, gatesOf(last20Views.one())!.title], ['Gates, last 7', 'Gates']);
-  const none = last20Views.one();
-  Object.assign(none.logbook[0], { stable1000: null, stable500: null });
-  assert.deepEqual([gatesOf(none)!.label, gatesOf(none)!.say], ['Gates: 1,000 ft not recorded, 500 ft not recorded', '1 not recorded.']);
-  assert.equal(gatesOf({ ...none, logbook: [] }), null);
+  const one = approachViews.nothing(), [none] = one.page.flights.slice(-1), alone = gatesOf({ flights: [none] }, one.insights)!;
+  assert.deepEqual([alone.title, alone.label, alone.flights[0].said], ['Gates', 'Gates: 1,000 ft not recorded, 500 ft not recorded', '1,000 ft not recorded; 500 ft not recorded']);
+  assert.match(alone.say, /^1 not recorded\./);
+  assert.equal(gatesOf({ flights: [] }, insights), null);
+});
+
+test('what was out: every part that is out, inside or not recorded is said once, a figure only of that flight, and never a cause', () => {
+  const { insights, page } = approachViews.usual(), last = page.flights.at(-1)!, check = (id: CheckId, ok: boolean | null) => ({ id, ok, reason: null }), some = (checks: ReturnType<typeof check>[], view = insights) => outOf({ flights: [{ ...last, gates: [{ feet: 1000, stable: false, reason: null, checks }] }] }, view)[0];
+  assert.equal(some([check('speed', true), check('sink', false), check('flaps', false), check('path', null)]), 'At 1,000 ft the sink rate was too high, 742 ft/min, the flaps were not set yet. The rest was inside: speed. Glide path and localiser not recorded.');
+  assert.equal(some([check('speed', true), check('path', null)]), 'At 1,000 ft all that was recorded was inside. Glide path and localiser not recorded.');
+  assert.equal(some([check('speed', null)]), 'At 1,000 ft nothing was recorded.');
+  assert.equal(some([]), 'At 1,000 ft nothing was recorded.');
+  // The debrief at hand is another flight's: its figures stay out. A change that is the most when it is written is no "changed by 5 where 5 is the most".
+  const other = structuredClone(insights), near = structuredClone(insights);
+  other.home.latest!.id = 'another';
+  near.home.latest!.metrics['gate1000.speedChange'].value = -5.3;
+  for (const view of [other, near]) assert.match(some([check('speed', false)], view), /^At 1,000 ft the speed was not steady\.$/);
+  for (const make of Object.values(approachViews)) { const one = make(); assert.doesNotMatch(JSON.stringify([outOf(one.page, one.insights), gatesOf(one.page, one.insights), goesWith(one.page.descent)]), /because|due to|leads to|caus|undefined|NaN/i); }
+});
+
+test('what goes with it: two counts only from eight flights in each group, else how many are still missing', () => {
+  const pair = approachViews.usual().page.descent, of = (first: number, second: number, more = {}) => goesWith({ ...pair, enough: false, first: { ...pair.first, count: first, met: null }, second: { ...pair.second, count: second, met: null }, ...more });
+  assert.deepEqual(goesWith(pair), { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'notLate', name: 'All others', count: 99, of: 116 }] });
+  assert.deepEqual([of(7, 40), of(9, 3), of(20, 20, { waits: true })], [{ waits: 'After 8 flights that started down more than 2 min late. 7 so far.' }, { waits: 'After 8 flights that did not start down late. 3 so far.' }, { waits: 'Your older flights are still being worked out.' }]);
 });
 
 test('how it is measured: every sentence of today, and the rule of the speed', () => {
   const view = last20Views.full(), { method } = howApproach(view).measure;
-  assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Method /);
+  assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Your usual is told from 10 approaches before the last one\. At each distance it leaves out the highest and the lowest value, two of each from 20 values on\. Method /);
   assert.match(howGates(view).measure.method, /^Each approach is judged at 1,000 ft and at 500 ft above your touchdown point\. A small point means not recorded\. \d+ of \d+.* were stable at 1,000 ft\./);
   assert.equal(words.few, 'Too little was recorded to say.');
 });

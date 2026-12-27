@@ -106,7 +106,7 @@ export interface Options {
   phone?: Partial<PhoneApi>;
   /** The Insights view, and what answers each change to goals and mutes. */
   insights?: () => Promise<Insights>;
-  approaches?: () => Promise<ApproachesView>;
+  approaches?: InsightsCalls['approaches'];
   answerPage?: InsightsCalls['answerPage'];
   seen?: InsightsCalls['seen'];
   saveGoals?: (goals: GoalChoice[], version: string) => Promise<Coaching>;

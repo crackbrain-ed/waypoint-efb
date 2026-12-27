@@ -30,6 +30,8 @@ export interface TrendPoint {
   /** Another measure on the same scale, for the dashed line. */
   second?: Told | null;
   best?: boolean;
+  /** Whether it is `inBand` was not recorded: it stands at its value with the sign of that. */
+  unknown?: boolean;
   /** Under the plot in "dots": a month, at its first landing. */
   month?: string;
 }
@@ -114,7 +116,7 @@ function lately(data: Data): Data {
 }
 const pointsOf = (data: Data) => data.points;
 
-const kindOf = (p: TrendPoint) => (p.value === null && !p.other ? 'none' : p.inBand ? 'in' : 'out');
+const kindOf = (p: TrendPoint) => ((p.value === null && !p.other) || p.unknown ? 'none' : p.inBand ? 'in' : 'out');
 /** The key: each sign that is in the drawing, in one order. */
 const signsOf = (key: TrendKey) => ({ points, gates = [], band, goal, form }: Data): Signs => {
   const kinds = new Set<string>([...points.map(kindOf), ...points.flatMap((p) => gates.map((_, i) => ({ yes: 'in', not: 'out', none: 'none' })[p.gates?.[i] ?? 'none']))]);
