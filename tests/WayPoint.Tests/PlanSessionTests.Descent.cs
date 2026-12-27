@@ -126,6 +126,27 @@ public sealed partial class PlanSessionTests
         Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
     }
 
+    /// <summary>At half the speed the 5 minutes begin 2 and a half minutes of the sim before it, 12.5 miles before 22.54 W.</summary>
+    [Fact]
+    public void In_a_slower_sim_the_5_minutes_and_the_time_are_the_pilots()
+    {
+        CruiseOffline(until: 1700);
+        while (DescentAlert is null && _t < 2400) Go(1, t => Air(25000, t) with { SimRate = 0.5 });
+        Assert.InRange(_t, 2200, 2212);
+        var told = DescentAlert!;
+        Assert.Equal("Top of descent in 5 min", told.Title);
+        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
+    }
+
+    /// <summary>No rate the sim can run at: as when it can't be read.</summary>
+    [Fact]
+    public void A_sim_rate_of_0_counts_as_the_normal_speed()
+    {
+        CruiseOffline();
+        while (DescentAlert is null && _t < 2100) Go(1, t => Air(25000, t) with { SimRate = 0 });
+        Assert.InRange(_t, FiveLeft - 5, FiveLeft + 5);
+    }
+
     [Fact]
     public void A_sim_rate_that_changes_tells_the_minutes_at_the_new_one_and_only_once()
     {
