@@ -10,6 +10,8 @@ namespace WayPoint.Core.Insights;
 /// <param name="Reason">Why it can't be told: one of <see cref="Reasons"/> or of <see cref="EveningAccount"/>.</param>
 public sealed record AccountPart(string Id, [property: JsonIgnore] double? Minutes, int? Shown, string? Reason)
 {
+    /// <summary>What the plan had for it, in whole minutes. Null: its <see cref="Reason"/> says why. It is not sent with the part.</summary>
+    [JsonIgnore] public int? Planned { get; init; }
     /// <summary>What the part took, in whole minutes; null before off blocks and where it can't be told.</summary>
     public int? Took { get; init; }
     /// <summary>Of the air alone: the wind, the rest and, where there was one, the pause. Empty when it is not cut.</summary>
@@ -154,8 +156,10 @@ public static class EveningAccount
         {
             var took = Minutes(from, to);
             var planned = Minutes(planFrom, planTo);
-            why ??= planned is null ? Reasons.NoPlanTimes : took is null ? Reasons.NoTimes : null;
-            return (why is null ? Told(id, took!.Value - planned!.Value) : CantTell(id, why)) with { Took = took is { } t ? Round(t) : null };
+            why ??= planned is null ? Reasons.NoPlanTimes : null;
+            var plan = why is null ? Round(planned!.Value) : (int?)null;
+            why ??= took is null ? Reasons.NoTimes : null;
+            return (why is null ? Told(id, took!.Value - planned!.Value) : CantTell(id, why)) with { Planned = plan, Took = took is { } t ? Round(t) : null };
         }
 
         AccountPart before;

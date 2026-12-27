@@ -23,7 +23,11 @@ public sealed record MostFlown(string A, string B, int Flights, int AsOften);
 public sealed record ChapterView(
     int Year, int? Month, DateOnly From, DateOnly Through, int Flights, int Waiting, int Imported, Figure AirMinutes,
     IReadOnlyList<FirstLanding> FirstLandings, MostView Longest, MostView Across, MostFlown? Route, int Routed,
-    StableShare Stable, Figure PushbackMinutes);
+    StableShare Stable, Figure PushbackMinutes)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 
 /// <summary>The middle of a year's landings on one type. It is told and has no word: softer is not better.</summary>
 /// <param name="G">Over the landings with a G. No value: too few of them to say, or a flight on the type is still being worked out.</param>
@@ -52,15 +56,23 @@ public static class Chapters
         var sessions = counted ?? [];
         var firsts = Milestones.FirstLandings(rows, unreadable, sessions).ToDictionary(f => f.Id);
 
+        var ways = new SetWays(rows, new(BookRow.CentrelineTold));
+
         ChapterView Chapter(IReadOnlyList<BookRow> flights, int year, int? month)
         {
             var (route, routed) = Route(flights);
+            (string, string?) on = month is { } m ? ("month", FormattableString.Invariant($"{year:0000}-{m:00}")) : ("year", FormattableString.Invariant($"{year:0000}"));
+            var way = route is { } most ? ways.To(flights.Where(r => Between(r) == (most.A, most.B)), [on, .. SetWays.Route(most.A, most.B)]) : null;
             return new(year, month, flights.Min(r => r.Date), flights.Max(r => r.Date), flights.Count, flights.Count(Marks.IsWaiting),
                 sessions.Count(s => s.Date.Year == year && (month is null || s.Date.Month == month)),
                 AirTime(flights), flights.Select(r => firsts.GetValueOrDefault(r.Flight.Id)).OfType<FirstLanding>().ToList(),
                 Marks.Longest(flights), Marks.Across(flights), route, routed,
                 LogbookQueries.StableOf(flights.Select(r => r.Stable1000).ToList()),
-                LogbookQueries.SumOf(flights.Select(r => Evenings.Minutes(r.Flight)).ToList()));
+                LogbookQueries.SumOf(flights.Select(r => Evenings.Minutes(r.Flight)).ToList()))
+            {
+                Sets = CountSets.Of([("flights", ways.To(flights, on)), .. ways.Stable(flights, on),
+                    ("route.flights", way)]),
+            };
         }
 
         return new(
@@ -78,10 +90,13 @@ public static class Chapters
 
     private static Figure AirTime(IReadOnlyList<BookRow> flights) => LogbookQueries.SumOf(flights.Select(r => r.Flight.Metric("flight.airTime")).ToList());
 
+    /// <summary>The two airports of a flight, whichever way it went. Null: one is not known.</summary>
+    private static (string A, string B)? Between(BookRow r) => r is not { Flight.Departure: { } from, To: { } to } ? null : string.CompareOrdinal(from, to) <= 0 ? (from, to) : (to, from);
+
     private static (MostFlown? Route, int Routed) Route(IReadOnlyList<BookRow> flights)
     {
-        var routed = flights.Where(r => r.Flight.Departure is not null && r.To is not null).ToList();
-        var routes = routed.Select((r, i) => (Way: string.CompareOrdinal(r.Flight.Departure, r.To) <= 0 ? (A: r.Flight.Departure!, B: r.To!) : (A: r.To!, B: r.Flight.Departure!), At: i))
+        var routed = flights.Select(Between).OfType<(string A, string B)>().ToList();
+        var routes = routed.Select((way, i) => (Way: way, At: i))
             .GroupBy(r => r.Way).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(r => r.At)).ToList();
         if (routes.Count == 0 || routes[0].Count() is not (>= 2 and var most)) return (null, routed.Count);
         return (new(routes[0].Key.A, routes[0].Key.B, most, routes.Count(g => g.Count() == most) - 1), routed.Count);
