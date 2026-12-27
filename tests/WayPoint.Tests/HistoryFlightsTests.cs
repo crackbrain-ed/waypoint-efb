@@ -38,7 +38,9 @@ public sealed class HistoryFlightsTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         HistoryFlights.Seed(store, FixturePath(), 5, Support.Declared);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), WayPoint.Core.Sim.SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
+        // The earlier ones are worked out in the background; a debrief waits for none of them.
+        session.WorkOutBook();
 
         var debrief = session.Debrief("example-history-1", DateTimeOffset.UnixEpoch).Debrief!;
 

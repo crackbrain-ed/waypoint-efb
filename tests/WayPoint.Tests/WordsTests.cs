@@ -44,9 +44,12 @@ public sealed partial class WordsTests
         Assert.Empty(Lines().Where(l => l.Text.Contains('"') && Noise().IsMatch(l.Text) && !Kept.Any(k => k.File == l.File && l.Text.Contains(k.Words)))
             .Select(l => $"{l.File}: {l.Text}"));
 
+    /// <summary>The words wayPoint wrote before 1.0.8. Kept lines have them, so they are looked for as they were; no line is written with them any more.</summary>
+    private const string WrittenBefore108 = "new(\"In the air\", \"nm\", \"yours can't tell\", \"the real flight can't tell\", \"can't tell on either side\"),";
+
     [Fact]
     public void No_sentence_says_only_cant_tell() =>
-        Assert.Empty(Lines().Where(l => Bare().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
+        Assert.Equal([$"RealComparison.cs: {WrittenBefore108}"], Lines().Where(l => Bare().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
 
     /// <summary>The words that went for the one of flying (1.0.15, T1): one thing has one name. An invented page of another site keeps the words of that site.</summary>
     [GeneratedRegex("\"[^\"]*\\b(plan route|sector heights|your arrival|left the blocks|flight time|touchdown rate|at the gate|refuel done|storms in|no storms?|(your|a|the) filing (that|is|on|at)|submit the filing|filings (on|couldn't))\\b", RegexOptions.IgnoreCase)]
