@@ -463,6 +463,7 @@ fuel
 full
 function
 gap
+gaps
 gate
 gauge
 gear

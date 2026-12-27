@@ -1,3 +1,4 @@
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
@@ -136,6 +137,7 @@ public sealed partial class FlightSession
         // Connected again since, and off once more after a restart: when it ended was not seen.
         else if (off && Dropped(link, now)) flight.State.Aways = [.. all, new(now, null, Share(), null, true)];
         else return;
+        flight.Gaps = Gaps.WithAways(flight.Gaps, flight.State.Aways, flight.Stages);
         _recorder.Touch();
 
         // The answer that completes a flight can come long after it ended, with the aircraft somewhere else.
