@@ -101,8 +101,14 @@ public sealed class DescentWatchTests
         // Back to the first one: it was told for.
         Assert.Null(Look(6));
         Assert.Null(Look(5));
-        // The first look at a plan tells nothing that is so already, and without a plan there is nothing to tell.
+        // The first look at a plan tells nothing that is so already.
         Assert.Null(Look(4, plan: "3"));
+    }
+
+    [Fact]
+    public void Risk_1_without_a_plan_nothing_is_told()
+    {
+        Assert.Null(Look(6, plan: null));
         Assert.Null(Look(4, plan: null));
     }
 
