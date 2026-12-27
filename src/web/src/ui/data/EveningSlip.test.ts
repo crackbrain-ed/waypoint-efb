@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
-import { broken, EVENING_1, FAST, LATE_DOWN, LONG, SHORT, slip, unknown } from '../gallery/slip.ts';
+import { AHEAD, broken, EVENING_1, FAST, HOLE, LATE_DOWN, LONG, SHORT, slip, unknown } from '../gallery/slip.ts';
 
 const EveningSlip = await part('data/EveningSlip');
 const evening = slip(EVENING_1);
@@ -134,11 +134,30 @@ test('the aircraft, the marks and the parts stand at their true minute', () => {
   near(to, LATE_DOWN.kind === 'stretch' ? LATE_DOWN.flown : NaN, 'the mark');
   const part = numbers(place.querySelector('.wl-evening-slip__chosen')!);
   assert.ok(part.some((v) => Math.abs(v - x(flown[2])) < 0.1) && part.some((v) => Math.abs(v - x(flown[3])) < 0.1), 'the part begins at take-off and ends at the landing');
+  // Rough air met and told, and ATC: their ends too, and the line itself is gone where it shakes.
+  const air = show({ ...along(130), stream: AHEAD }).place, xs = (what: string) => numbers(air.querySelector(`${svg}${what}`)!).filter((_, i) => i % 2 === 0), { met: [met], told, atc } = AHEAD;
+  for (const [what, span] of [['.wl-evening-slip__rough', met], ['[data-told]', told!]] as const) { near(xs(what)[0], span.from, what); near(xs(what).at(-1)!, span.to, what); }
+  const rail = air.querySelector(`${svg}.wl-evening-slip__atc`)!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number);
+  atc.forEach((a, i) => { near(rail[i * 3], a.from, 'ATC'); near(rail[i * 3 + 2], a.to, 'ATC'); });
+  const line = air.querySelector(`${svg}.wl-evening-slip__flown`)!.getAttribute('d')!.split('M').slice(1).map((d) => d.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0));
+  assert.equal(line.length, 2);
+  near(line[0].at(-1)!, met.from, 'the line before'); near(line[1][0], met.to, 'the line after');
   for (const minute of [0, 63, 64, 90, 130, 179, 185]) {
     const one = show(along(minute)).place;
     near(Number(one.querySelector('.wl-evening-slip__now-at')!.getAttribute('cx')), minute, 'the dot');
     near(Number(/translate\(([\d.]+)/.exec(one.querySelector('.wl-evening-slip__aircraft')!.getAttribute('transform')!)![1]), minute, 'the aircraft');
   }
+});
+
+/** The words and signs the drawing has for the air. */
+test('risk 2: what the air was like stands in words, on the drawing where there is room and in the key always', () => {
+  const words = (stream: typeof AHEAD) => { const { place } = show({ ...along(130), stream }); return { over: [...all(place, '[data-rough]'), ...all(place, '[data-most]')].map((t) => t.textContent), keys: signs(place), label: place.querySelector('caption')!.textContent! }; };
+  const ahead = words(AHEAD), hole = words(HOLE);
+  assert.deepEqual(ahead.over, ['rough air told, came', '16 kt ahead at most']);
+  assert.deepEqual(ahead.keys, ['the wind on the way: wider and quicker is stronger', 'rough air told', 'rough air met', 'ATC online', 'you', 'plan']);
+  assert.ok(ahead.label.endsWith(AHEAD.said));
+  assert.deepEqual([hole.over.includes('16 kt behind at most'), hole.keys.slice(1, 3)], [true, ['rough air told, did not come', 'rough air met, not told']]);
+  assert.equal(all(show().place, '.wl-wind-stream, .wl-evening-slip__rough, .wl-evening-slip__atc, [data-told]').length, 0, 'nothing is known, nothing is drawn');
 });
 
 test('risk 2: a finger that moves sideways moves the aircraft, one that moves up leaves it and the page scrolls', () => {

@@ -27,6 +27,8 @@ interface Drawn {
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords }, drawn = data as unknown as Record<string, Drawn>;
 
 export const views = Object.keys(drawn);
+/** Only the wind along the way moves, and it keeps its still picture itself. */
+export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide, narrow and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'last').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 

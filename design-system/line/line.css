@@ -51,6 +51,8 @@
 @import "components/steps-under.css";
 @import "components/line-activity.css";
 @import "components/wind-arrow.css";
+@import "components/wind-stream.css";
+@import "components/wind-round.css";
 @import "components/stretch.css";
 @import "components/away-mark.css";
 @import "components/weather-block.css";

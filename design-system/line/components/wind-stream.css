@@ -1,0 +1,9 @@
+/* WindStream: The wind along a way flown, as a band and what runs in it. */
+@layer wl-components {
+  .wl-wind-stream__band { fill: var(--wl-color-chart); fill-opacity: .2; }
+  .wl-wind-stream__streak { fill: var(--wl-color-text); fill-opacity: .9; }
+  /* In the steps of the clock, 30 a second: between two of them nothing is drawn. */
+  .wl-wind-stream[data-move="on"] .wl-wind-stream__streak { animation: wl-wind-stream var(--wl-motion-fall) steps(24) calc(var(--wl-motion-fall) * -1 * var(--wl-wind-stream-phase, 0)) infinite; }
+  [data-wl-motion="still"] .wl-wind-stream .wl-wind-stream__streak { animation: none; }
+  @keyframes wl-wind-stream { 0% { opacity: 0; transform: translateX(calc(var(--wl-wind-stream-way) * -1)); } 33.333% { opacity: 1; transform: translateX(calc(var(--wl-wind-stream-way) / -3)); } 66.667% { opacity: 1; transform: translateX(calc(var(--wl-wind-stream-way) / 3)); } 100% { opacity: 0; transform: translateX(var(--wl-wind-stream-way)); } }
+}
