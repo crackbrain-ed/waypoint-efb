@@ -1,0 +1,3043 @@
+{
+  "limits": {
+    "pitchMinDeg": 0,
+    "pitchMaxDeg": 10,
+    "bankMaxDeg": 5,
+    "gMax": 1.5,
+    "levelFt": 500,
+    "needleShare": 0.5,
+    "speedChangeKt": 5,
+    "speedSpreadKt": 10,
+    "sinkFpm": 1000,
+    "sinkSpreadFpm": 400,
+    "rateNoneFpm": 600,
+    "place": {
+      "aimingNoneFrom": 500,
+      "aimingFullFrom": 1000,
+      "aimingFullTo": 2000,
+      "aimingNoneTo": 3500,
+      "centrelineFull": 15,
+      "centrelineNone": 60,
+      "aboutAlong": 150,
+      "aboutAcross": 15
+    }
+  },
+  "band": {
+    "from": 100,
+    "to": 300
+  },
+  "cases": [
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": 5,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -5,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": 5.04,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -5.04,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": 7,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 10,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 10.04,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 1000,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 1000.4,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 400,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": false,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 400.4,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.5,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": false,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": -0.504,
+        "gate1000.localiser": 0.1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 35,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": -0.5
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "stable",
+        "max": 35,
+        "points": 17.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [
+        {
+          "feet": 1000,
+          "stable": false,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": false,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "feet": 500,
+          "stable": true,
+          "reason": null,
+          "checks": [
+            {
+              "id": "speed",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sink",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "sinkSteady",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "flaps",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "gear",
+              "ok": true,
+              "reason": null
+            },
+            {
+              "id": "path",
+              "ok": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "gate1000.speed": 140,
+        "gate1000.speedChange": -1,
+        "gate1000.speedSpread": 8,
+        "gate1000.sink": 720,
+        "gate1000.sinkSpread": 100,
+        "gate1000.flapsOff": 0,
+        "gate1000.gear": 1,
+        "gate1000.glideSlope": 0.1,
+        "gate1000.localiser": 0.504
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 25,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.5,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.5,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 25,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.504,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.5,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 24,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.51,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.51,
+        "word": "firm",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 1.0000000000000009,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.74,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.74,
+        "word": "firm",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.75,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.75,
+        "word": "hard",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 24.77272727272727,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.51,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.51,
+        "word": "firm",
+        "limit": {
+          "g": 2.6,
+          "source": "Maintenance manual, as quoted on a forum; fearoflanding.com",
+          "quality": "medium",
+          "general": false
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 0.2272727272727325,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 2.59,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 2.59,
+        "word": "firm",
+        "limit": {
+          "g": 2.6,
+          "source": "Maintenance manual, as quoted on a forum; fearoflanding.com",
+          "quality": "medium",
+          "general": false
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 2.6,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 2.6,
+        "word": "hard",
+        "limit": {
+          "g": 2.6,
+          "source": "Maintenance manual, as quoted on a forum; fearoflanding.com",
+          "quality": "medium",
+          "general": false
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 25,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 100,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 24.96666666666667,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 99.6,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 25,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 300,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 24.96666666666667,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 300.4,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 0.03333333333333244,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 599.6,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "touchdown",
+        "max": 25,
+        "points": 0,
+        "reason": null,
+        "missing": [
+          "g"
+        ]
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 600,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": null,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": null,
+        "word": null,
+        "limit": null
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 0,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 7.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": -0.04,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 10,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 7.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 10.04,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 5,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "attitude",
+        "max": 15,
+        "points": 7.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": -5.04,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1000,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 14.988000000000001,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 999.6,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 14.7,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 990,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.011999999999999317,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 500.4,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.3,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 510,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2000,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 14.995999999999999,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2000.4,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 14.899999999999999,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2010,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.1,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3490,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.004000000000000909,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3499.6,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3500,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 10,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 15,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 8.88888888888889,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": -20,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 1.1111111111111112,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 55,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": -60,
+        "landing.crosswind": null,
+        "landing.exact": 1
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 900,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 13.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 800,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 1.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 400,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 300,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 15,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2100,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 14.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 2200,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0.5,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3600,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "aiming",
+        "max": 15,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 3700,
+        "landing.centreline": 0,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 10,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 30,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 7.777777777777778,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": -40,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 1.1111111111111112,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": 70,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    },
+    {
+      "part": {
+        "id": "centreline",
+        "max": 10,
+        "points": 0,
+        "reason": null,
+        "missing": []
+      },
+      "gates": [],
+      "metrics": {
+        "landing.rate": 150,
+        "landing.pitch": 4.5,
+        "landing.bank": 0.8,
+        "landing.g": 1.21,
+        "landing.point": 1500,
+        "landing.centreline": -80,
+        "landing.crosswind": null,
+        "landing.exact": 0
+      },
+      "touchdown": {
+        "g": 1.21,
+        "word": "good",
+        "limit": {
+          "g": 1.75,
+          "source": "The Aeronautical Journal: a typical limit for a large airliner",
+          "quality": "general",
+          "general": true
+        }
+      }
+    }
+  ]
+}

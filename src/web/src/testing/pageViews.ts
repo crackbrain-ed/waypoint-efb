@@ -38,7 +38,7 @@ import { interruptedViews, standing, type Standing } from './standingViews.ts';
 import { yearViews, youViews } from './youViews.ts';
 
 /** What is done on the page once it is there: a press by its selector, or by its words among several; in a row of Settings by the row's key. Or something is typed, or a file of so many bytes is put in, or it is only waited for. */
-export type Press = string | { press: string; text?: string; row?: string; type?: string; bytes?: number } | { wait: string; text?: string };
+export type Press = string | { press: string; text?: string; row?: string; type?: string; bytes?: number } | { wait: string; text?: string } | { see: string };
 /** An answer that is no plain data: refused, a picture of the gallery, or none at all. `Turns`: another one each time. */
 export type Answer = { refuse: object; status: number } | { picture: string } | { turns: unknown[] } | 'waits' | 'gone' | object;
 export interface Held {
@@ -272,8 +272,11 @@ export const pageViews: Record<string, Views> = {
     return book('Approach', flown(insights), { until: '#approach' }, { ...answerPage(insights, 'stable', page), 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
   }), { foot: ['usual', 'foot'] }),
   'insights-flight': down(each(flightViews as Record<string, () => FlightCase>, (make) => {
-    const { insights, id, page, debrief: d } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
-    return book(`Flights&flight=${id}`, flown(insights), { until: '#flight' }, { 'insights/flight/': page === 'reading' ? 'waits' : page === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in page ? refused(page.refused) : page, 'flights/': d ?? refused('x') });
+    const { insights, id, page, debrief: d, other, atBeside } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
+    const of = (one: FlightCase['page']) => (one === 'reading' ? 'waits' as const : one === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in one ? refused(one.refused) : one);
+    const first = typeof page === 'object' && 'beside' in page && [...page.beside.sameRoute, ...page.beside.sameLanding][0]?.id === other?.id;
+    const chosen = atBeside && other && { ...(!first && { presses: [{ see: '.wl-select-box[data-press="fl.beside.pick"]' }, '.wl-select-box[data-press="fl.beside.pick"]', `[role="option"][id$="-${other.id}"]`, { wait: '[data-press="fl.beside.open"]' }] }), to: { at: '#beside', gap: 0 } };
+    return book(`Flights&flight=${id}`, flown(insights), { until: '#flight', ...chosen }, { 'insights/flight/': of(page), ...(other && { [`insights/flight/${other.id}`]: of(other.page) }), 'flights/': d ?? refused('x') });
   }), { below: ['last', { at: '#flight-told', gap: 0 }], foot: ['last', 'foot'], 'older below': ['older', { at: '#flight-told', gap: 0 }] }),
   'insights-you': down({ ...each(youViews, (make) => book('You', flown(make()))), ...each(yearViews, (make) => book('You', flown(make()), { presses: ['[data-press="you.year"]', { wait: '#year' }] })) }, { years: ['no import', { at: '#story', gap: 0 }], 'year foot': ['year', { at: '#year-lines', gap: 0 }], marks: ['full', { at: '#marks', gap: 0 }], charts: ['full', { at: '#hours', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
   'insights-aircraft': down(each(aircraftViews as Record<string, () => { insights: ReturnType<typeof aircraftViews.full>['insights']; code?: string }>, (make) => {

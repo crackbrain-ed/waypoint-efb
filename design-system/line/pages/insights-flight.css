@@ -13,5 +13,9 @@
   .wl-page-insights-flight__name { text-align: left; }
   .wl-page-insights-flight__cell, .wl-page-insights-flight__over { padding-left: var(--wl-space-4); text-align: right; white-space: nowrap; }
   .wl-page-insights-flight__over { color: var(--wl-color-muted); font: var(--wl-type-control); }
+  .wl-page-insights-flight__table--beside { max-width: calc(var(--wl-size-hit) * 19); }
+  .wl-page-insights-flight__beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--wl-space-3) var(--wl-space-6); }
+  .wl-page-insights-flight__table--beside .wl-page-insights-flight__note { display: block; }
   @media (max-width: 1000px) { .wl-page-insights-flight__half { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .wl-page-insights-flight__beside { grid-template-columns: minmax(0, 1fr); } }
 }

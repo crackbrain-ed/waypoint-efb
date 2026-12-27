@@ -6,7 +6,8 @@ namespace WayPoint.Core.Insights;
 /// <param name="SameLanding">They landed at the same airport and came from another.</param>
 public sealed record BesideView(IReadOnlyList<BesideFlight> SameRoute, IReadOnlyList<BesideFlight> SameLanding);
 /// <param name="To">Where it landed.</param>
-public sealed record BesideFlight(string Id, DateOnly Date, string? From, string? To) : PageFlight(Id, Date, From, To);
+/// <param name="At">When it started: two of one day are told apart by it.</param>
+public sealed record BesideFlight(string Id, DateOnly Date, DateTimeOffset At, string? From, string? To) : PageFlight(Id, Date, From, To);
 
 /// <summary>The height from take-off to landing.</summary>
 /// <param name="Points">In order, 120 at most, spread evenly over the time that was recorded, with the highest one among them. The last one is the landing. Empty with a <paramref name="Reason"/>.</param>
@@ -23,7 +24,7 @@ public static class Beside
     public static BesideView Of(IReadOnlyList<BookRow> rows, BookRow row)
     {
         IReadOnlyList<BesideFlight> Newest(Func<BookRow, bool> fits) => rows.Reverse().Where(r => !ReferenceEquals(r, row) && fits(r)).Take(InsightsRules.BesideFlights)
-            .Select(r => new BesideFlight(r.Flight.Id, r.Date, r.Flight.Departure, r.End)).ToList();
+            .Select(r => new BesideFlight(r.Flight.Id, r.Date, r.Flight.At, r.Flight.Departure, r.End)).ToList();
         return new(Newest(r => SameRoute.Is(row, r)),
             row is not { Flight.Departure: { } from, End: { } end, Aircraft: { } type } ? [] : Newest(r => r.End == end && r.Aircraft == type && r.Flight.Departure is { } other && other != from));
     }

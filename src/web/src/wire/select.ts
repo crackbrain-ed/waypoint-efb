@@ -469,6 +469,8 @@ export const flight = {
   wind: (p: FlightPage) => p.wind,
   gaps: (p: FlightPage) => p.gaps,
   real: (p: FlightPage) => p.real,
+  beside: (p: FlightPage) => p.beside,
+  height: (p: FlightPage) => p.height.points,
 };
 
 export const approaches = {
