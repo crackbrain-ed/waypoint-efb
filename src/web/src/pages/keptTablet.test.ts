@@ -93,10 +93,25 @@ test("risk 1: the tablet draws the PC's picture from the file of each scene, and
   assert.deepEqual([picture().map((i) => i.getAttribute('src')), asked], [[src], [src]]);
   act(() => { picture()[0].dispatchEvent(new window.Event('error')); });
   assert.deepEqual([picture().length, page.all('.wl-sky-ground__sky').length], [0, 1]);
-  Object.assign(globalThis, { fetch: async (url: string) => { asked.push(url); return new Response(readFileSync(new URL(`${shippedWallpapers.find((w) => w.src === url)!.id}.svg`, folder))); } });
+  const fileOf = (url: string) => new Response(readFileSync(new URL(`${shippedWallpapers.find((w) => w.src === url)!.id}.svg`, folder)));
+  // Another wallpaper is picked while the first file still loads, and the first comes last.
+  ends.splice(0).forEach((end) => end());
+  const other = shippedWallpapers.find((w) => w.id === 'summer-coast')!.src, waiting = new Map<string, () => void>();
+  const two = await open({}, shown, Object.fromEntries([src, other].map((url) => [url, () => { asked.push(url); return new Promise<Response>((ok) => { waiting.set(url, () => ok(fileOf(url))); }); }])));
+  const drawn = () => two.page.find('.wl-sky-ground__picture').getAttribute('src')!;
+  act(() => two.page.update({ ...shown, wallpaper: { ...shown.wallpaper!, id: 'summer-coast' } }));
+  for (let i = 0; i < 20; i++) await tick();
+  waiting.get(other)!();
+  for (let i = 0; i < 20; i++) await tick();
+  const picked = drawn();
+  assert.ok(picked.startsWith('data:'), 'the picked one, with the aircraft');
+  waiting.get(src)!();
+  for (let i = 0; i < 20; i++) await tick();
+  assert.ok(drawn() === picked, 'the file of the wallpaper before changes nothing');
+  Object.assign(globalThis, { fetch: async (url: string) => { asked.push(url); return fileOf(url); } });
   for (const { id } of shippedWallpapers) for (const phase of [undefined, 'approach'] as const) {
     const slot = slots[id], aircraft = resolve('A320', types), drawing = await drawingText(aircraft[slot.view === 'plan' ? 'plan' : 'side'].file);
     assert.ok((await compose(id, 'A320', phase))!.url === sceneDataUrl(place({ scene: await sceneText(id), slot, aircraft, drawing, phase })), `${id} ${phase}`);
   }
-  assert.deepEqual(asked.slice(1), shippedWallpapers.map((w) => w.src), 'each file once, and the one that did not come again');
+  assert.deepEqual(asked.slice(1).sort(), shippedWallpapers.map((w) => w.src).sort(), 'each file once, and the one that did not come again');
 });
