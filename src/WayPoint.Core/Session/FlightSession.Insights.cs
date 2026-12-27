@@ -75,24 +75,27 @@ public sealed partial class FlightSession
     }
 
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];
+    private const int KeptATurn = 50;
 
     /// <summary>
-    /// Reads up to <paramref name="max"/> approaches the last ones still need, newest first. A flight from before
+    /// Reads the approaches the last ones still need, newest first. A flight from before
     /// version 10 gets its points from its samples, in a step of its own; one that can't be read is left out.
     /// </summary>
     /// <param name="on">The flights they are of, as <see cref="FlightsOn"/> has them. Null: every flight.</param>
+    /// <param name="max">Of them so many worked out; of those that are kept, which take a moment each, up to <see cref="KeptATurn"/>.</param>
     /// <param name="count">How many are drawn.</param>
     public (CommandResult Result, bool More) FillApproaches(int max, IReadOnlyList<string>? on = null, int count = InsightsRules.Approaches)
     {
         try
         {
-            var (store, drawn, read) = (_recorder.Store, 0, 0);
+            var (store, drawn, kept, workedOut) = (_recorder.Store, 0, 0, 0);
             foreach (var id in on ?? store.LoadCompleted(_source).Reverse().Select(f => f.Id))
             {
                 if (id == OpenToChange || !_approaches.TryGetValue(id, out var held))
                 {
-                    if (read++ == max) return (CommandResult.Ok, true);
-                    held = _approaches[id] = ReadApproach(store, id);
+                    if (kept == KeptATurn || workedOut == max) return (CommandResult.Ok, true);
+                    held = _approaches[id] = ReadApproach(store, id, out var asKept);
+                    if (asKept) kept++; else workedOut++;
                 }
                 if (held is { Points.Count: > 0 } && !_unreadableFlights.Contains(id) && ++drawn == count) break;
             }
@@ -121,7 +124,8 @@ public sealed partial class FlightSession
 
     /// <summary>The approaches read so far: <see cref="FillApproaches"/> goes before it.</summary>
     /// <param name="type">Those of this type alone. Null: of every flight.</param>
-    public (CommandResult Result, ApproachesView? View) Approaches(TimeZoneInfo zone, string? type = null, int count = InsightsRules.Approaches)
+    /// <param name="range">The flights of the band, as <see cref="Core.Insights.Split.Bands"/> has them. Null: no band.</param>
+    public (CommandResult Result, ApproachesView? View) Approaches(TimeZoneInfo zone, string? type = null, int count = InsightsRules.Approaches, string? range = null)
     {
         try
         {
@@ -136,7 +140,12 @@ public sealed partial class FlightSession
                     a.FlapsReason, a.GearReason, a.Points));
                 if (drawn.Count == count) break;
             }
-            return (CommandResult.Ok, new(drawn, leftOut) { Unread = unread });
+            var ranged = range is null ? null : Core.Insights.Split.In(rows.Where(r => type is null || r.Aircraft == type).ToList(), range);
+            return (CommandResult.Ok, new(drawn, leftOut)
+            {
+                Unread = unread,
+                Band = ranged is null ? null : ApproachBand.Of(range!, ranged.Select(r => (_approaches.TryGetValue(r.Flight.Id, out var read), read))),
+            });
         }
         catch (StoreException)
         {
@@ -145,12 +154,17 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The kept points, else worked out from the samples and kept. Null for a flight whose rows can't be read.</summary>
-    private ApproachRecord? ReadApproach(IFlightStore store, string id)
+    private ApproachRecord? ReadApproach(IFlightStore store, string id, out bool asKept)
     {
+        asKept = false;
         try
         {
             var open = id == OpenToChange;
-            if (!open && store.LoadApproach(id) is { Method: FinalApproach.Method, Points: not null } kept) return kept;
+            if (!open && store.LoadApproach(id) is { Method: FinalApproach.Method, Points: not null } kept)
+            {
+                asKept = true;
+                return kept;
+            }
             if (store.Load(id) is not { } flight) return null;
             var approach = ApproachRecordOf(flight, store.LoadTrack(id));
             if (!open && !_recorder.Failed)
@@ -244,14 +258,34 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>What the page of an answer draws, from the book as it is held.</summary>
-    public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone)
+    /// <summary>What the page of an answer draws, from the book as it is held. While flights are still to be read a type may be theirs, so none is refused.</summary>
+    public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone, AnswerChoice? choice = null)
     {
         try
         {
             var (rows, _, unread) = Book(zone, ScoreDraft.Current);
-            return Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching())) is { } answer
-                ? (CommandResult.Ok, AnswerPages.Of(answer, rows, BookRow.CentrelineTold)) : (CommandResult.UnknownAnswer, null);
+            if (choice is not null && !Core.Insights.Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
+            if (IsUnknown(choice?.Type, rows, unread)) return (CommandResult.UnknownType, null);
+            return Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching()), choice) is { } answer
+                ? (CommandResult.Ok, AnswerPages.Of(answer, rows, BookRow.CentrelineTold, choice, unread)) : (CommandResult.UnknownAnswer, null);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    private static bool IsUnknown(string? type, IReadOnlyList<BookRow> rows, int unread) => type is not null && unread == 0 && !rows.Any(r => r.Aircraft == type);
+
+    /// <summary>The answers of the first page, those of one type for this one.</summary>
+    /// <param name="type">Null: the one flown last.</param>
+    public (CommandResult Result, AnswersView? View) AnswersFor(string? type, TimeZoneInfo zone)
+    {
+        try
+        {
+            var (rows, _, unread) = Book(zone, ScoreDraft.Current);
+            return IsUnknown(type, rows, unread) ? (CommandResult.UnknownType, null)
+                : (CommandResult.Ok, Answers.Of(rows, unread, BookRow.CentrelineTold, Answers.Seen(_recorder.Store.LoadCoaching()), type));
         }
         catch (StoreException)
         {
@@ -263,17 +297,21 @@ public sealed partial class FlightSession
     private static readonly TimeSpan SeenAgain = TimeSpan.FromMinutes(1);
 
     /// <summary>
-    /// Keeps when an answer was opened, for the whole book and not for one device. The type is the one the answer is of, never one a
-    /// page sent, so there is one row for each question and type of the book at most.
+    /// Keeps when an answer was opened, for the whole book and not for one device. Only a type of the book is taken, so there is one
+    /// row for each question and type of it at most.
     /// </summary>
-    public (CommandResult Result, SeenView? View) SeeAnswer(string id, DateTimeOffset now, TimeZoneInfo zone)
+    /// <param name="type">Null: the one flown last.</param>
+    public (CommandResult Result, SeenView? View) SeeAnswer(string id, DateTimeOffset now, TimeZoneInfo zone, string? type = null)
     {
         try
         {
             var store = _recorder.Store;
             var held = store.LoadCoaching();
             var (rows, _, unread) = Book(zone, ScoreDraft.Current);
-            if (Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(held)) is not { } answer) return (CommandResult.UnknownAnswer, null);
+            var choice = new AnswerChoice(type);
+            if (!Core.Insights.Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
+            if (IsUnknown(type, rows, unread)) return (CommandResult.UnknownType, null);
+            if (Answers.One(id, rows, unread, BookRow.CentrelineTold, Answers.Seen(held), choice) is not { } answer) return (CommandResult.UnknownAnswer, null);
             // Without an answer there is no page that was opened.
             if (answer.State != Answers.Answered) return (CommandResult.AnswerNotYet, null);
             var topic = Answers.SeenTopic(id, answer.Type);

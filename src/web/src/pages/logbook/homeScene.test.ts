@@ -9,6 +9,7 @@ import { minutesOf } from '../../testing/momentViews.ts';
 import { drawnTop, inOrder } from '../../testing/topScene.ts';
 import type { Insights } from '../../state.ts';
 import { drawnFocus } from '../../testing/focusScene.ts';
+import { drawnType } from '../../testing/choiceScene.ts';
 import { drawnGo } from '../../testing/goScene.ts';
 import { pageOf } from '../../testing/flightViews.ts';
 import { openHome } from '../../testing/openHome.ts';
@@ -29,7 +30,7 @@ function drawnOf({ told, insights: view, history, pressed, ...given }: LogbookVi
   if (last) {
     const working = log.waitingSay(view, log.isRecording(told)) ?? undefined;
     const top = drawnTop((value) => home.lastFlight(view, value)!, view.last, { minutes: minutesIn({ told, insights: view, history, ...given }), page: pageOf(view), pressed });
-    return { working, last: { ...top, presses: { flight: home.lastWords.flight, open: home.lastWords.open } }, focus: drawnFocus(view), answers: { title: answerWords.title, groups: groupsOf(view) }, go: drawnGo(view, false), how: home.howHome(view) };
+    return { working, last: { ...top, presses: { flight: home.lastWords.flight, open: home.lastWords.open } }, focus: drawnFocus(view), answers: { title: answerWords.title, groups: groupsOf(view), type: drawnType(view) }, go: drawnGo(view, false), how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };
   return { start: log.words.none, imported: { says: home.importedSay(imported), name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf), broughtIn: { ...hist.broughtIn(imported, view.now, history), step: undefined, ask: hist.removal.ask } } };

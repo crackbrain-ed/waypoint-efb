@@ -1,6 +1,7 @@
 // Where in the Logbook the pilot is, in this window's address: ?p=logbook&tab=Aircraft&key=XTWN, and the page of the events with the airport it
 // says: ?p=events&key=XEXB. A reload stays there. It holds a tab with the code of a type or an airport, a question (&tab=Insights&q=stable), a flight
-// (&tab=Flights&flight=<id>) or a set of flights (&tab=Flights&set=<set>), and nothing else. A tab is written over the address that is there: Back is not
+// (&tab=Flights&flight=<id>) or a set of flights (&tab=Flights&set=<set>), on Insights the type of its answers and on a question what is chosen there
+// (&type=XTWN&range=50&split=wind), and nothing else. A tab is written over the address that is there: Back is not
 // a way through the tabs. A step down to a page has a step of the browser's history (bookSteps.ts), whose state holds the place here too.
 import { useEffect } from 'react';
 import { questions, type Kept, type Question, type Sub, type Tab } from './book.ts';
@@ -10,18 +11,18 @@ const names: [Tab, string][] = [['home', 'Insights'], ['logbook', 'Flights'], ['
 const ones: Partial<Record<Tab, Tab>> = { aircraft: 'type', airports: 'airport' };
 const CODE = /^[A-Z0-9]{2,8}$/, AIRPORT = /^[A-Z0-9]{4}$/, FLIGHT = /^[A-Za-z0-9-]{1,64}$/;
 /** What an address says of a place, beside the page. */
-const PARTS = ['p', 'tab', 'key', 'q', 'flight', 'set'];
-const LONGEST_SET = 400;
+const PARTS = ['p', 'tab', 'key', 'q', 'flight', 'set', 'type', 'range', 'split'];
+const LONGEST_SET = 400, LONGEST_CHOICE = 64;
+const CHOICES = ['type', 'range', 'split'] as const;
+type Choices = Pick<Sub, typeof CHOICES[number]>;
 
 const listOf = (tab: Tab): Tab => (Object.keys(ones) as Tab[]).find((list) => ones[list] === tab) ?? tab;
 /** The tab a place is under. */
 export const tabOf = ({ tab }: Sub): Sub => ({ tab: listOf(tab) });
 
-const said = (search: string, name: string): string | null => {
-  // As it stands there: only a set needs the signs of an address.
-  const all = search.replace(/^\?/, '').split('&').filter((part) => part.split('=')[0] === name);
-  return all.length === 1 ? all[0].slice(name.length + 1) : null;
-};
+/** As they stand there. */
+const allOf = (search: string, name: string): string[] => search.replace(/^\?/, '').split('&').filter((part) => part.split('=')[0] === name).map((part) => part.slice(name.length + 1));
+const said = (search: string, name: string): string | null => { const all = allOf(search, name); return all.length === 1 ? all[0] : null; };
 const isQuestion = (q: unknown): q is Question => questions.includes(q as Question);
 const isFlight = (id: unknown): id is string => typeof id === 'string' && FLIGHT.test(id);
 /** What a set says is for the core to judge. Half a sign can't be written into an address. */
@@ -31,6 +32,18 @@ const isSet = (set: unknown): set is string => {
 };
 const setFrom = (text: string | null): string | null => {
   try { return text && decodeURIComponent(text); } catch { return null; }
+};
+
+/** Those of a place on Insights: a tab has the type alone. */
+const choicesFor = (q: unknown) => (q ? CHOICES : CHOICES.slice(0, 1));
+/** What is there and is no value stays as '': its page says so, and does not show something else in its place. */
+const choicesFrom = (search: string, q: unknown): Choices => Object.fromEntries(choicesFor(q).flatMap((name) => {
+  const all = allOf(search, name), value = all.length === 1 ? setFrom(all[0]) : null;
+  return all.length ? [[name, value && value.length <= LONGEST_CHOICE ? value : '']] : [];
+}));
+const isChoiceOf = (value: unknown): value is string => {
+  if (typeof value !== 'string' || value.length > LONGEST_CHOICE) return false;
+  try { encodeURIComponent(value); return true; } catch { return false; }
 };
 
 /** The page of the events, and the airport that is chosen on it. */
@@ -50,7 +63,7 @@ export function bookFrom(search: string): Sub | null {
   const tab = names.find(([, n]) => n === name)?.[0] ?? 'logbook', one = ones[tab], key = said(search, 'key');
   if (one && key && CODE.test(key)) return { tab: one, key };
   const q = said(search, 'q'), flight = said(search, 'flight'), set = setFrom(said(search, 'set'));
-  if (tab === 'home' && isQuestion(q)) return { tab, q };
+  if (tab === 'home') { const asked = isQuestion(q) ? q : undefined; return { tab, ...(asked && { q: asked }), ...choicesFrom(search, asked) }; }
   // One of the two, never both.
   if (tab === 'logbook' && isFlight(flight) !== isSet(set)) return isFlight(flight) ? { tab, flight } : { tab, set: set! };
   return { tab };
@@ -67,27 +80,31 @@ export function bookInto(search: string, sub: Sub | EventsAddress | null): strin
     else if (isQuestion(q)) parts.push(`q=${q}`);
     else if (isFlight(flight)) parts.push(`flight=${flight}`);
     else if (isSet(set)) parts.push(`set=${encodeURIComponent(set)}`);
+    if (tab === 'home') for (const name of choicesFor(q)) if (isChoiceOf(sub[name])) parts.push(`${name}=${encodeURIComponent(sub[name]!)}`);
   }
   return parts.length ? `?${parts.join('&')}` : '';
 }
 
 /** One text for each place, to tell two of them apart: a type that was not told has a page too, which no address says. */
-export const keyOf = ({ tab, key, q, flight, set, page }: Sub): string => JSON.stringify([tab, key, q, flight, set, page]);
+export const keyOf = ({ type, range, split, ...page }: Sub): string => JSON.stringify([pageKeyOf(page), type, range, split]);
 export const same = (a: Sub, b: Sub): boolean => keyOf(a) === keyOf(b);
+/** One text for each page: another type, range or split on Insights or on a question is the same page. */
+export const pageKeyOf = ({ tab, key, q, flight, set, page }: Sub): string => JSON.stringify([tab, key, q, flight, set, page]);
 
 /** A place that was kept, read again: null for anything that is none. */
 export function placeFrom(kept: unknown): Sub | null {
   if (!kept || typeof kept !== 'object') return null;
-  const { tab: name, key, q, flight, set, page } = kept as Record<string, unknown>, tab = [...names.map(([id]) => id), ...Object.values(ones)].find((id) => id === name);
+  const { tab: name, key, q, flight, set, page, ...choices } = kept as Record<string, unknown>, tab = [...names.map(([id]) => id), ...Object.values(ones)].find((id) => id === name);
   if (!tab) return null;
   const more = Object.entries({ key, q, flight, set, page }).filter(([, value]) => value !== undefined);
-  if (!more.length) return { tab };
+  const chosen: Choices = tab === 'home' && !page ? Object.fromEntries(choicesFor(q).flatMap((one) => (isChoiceOf(choices[one]) ? [[one, choices[one]]] : []))) : {};
+  if (!more.length) return { tab, ...chosen };
   // The goal has no name, a year has its own.
   if (tab === 'you' && page === 'year' && more.length === 2 && typeof key === 'string' && /^\d{4}$/.test(key)) return { tab, key, page };
   if (more.length > 1) return null;
   // Any type the book has: whether it is there is for the page to see.
   if (typeof key === 'string' && key.length <= 64 && listOf(tab) !== tab) return { tab, key };
-  if (tab === 'home' && isQuestion(q)) return { tab, q };
+  if (tab === 'home' && isQuestion(q)) return { tab, q, ...chosen };
   if (tab === 'logbook' && isFlight(flight)) return { tab, flight };
   if (tab === 'logbook' && isSet(set)) return { tab, set };
   return (tab === 'home' && page === 'goal') || (tab === 'you' && page === 'year') ? { tab, page } : null;

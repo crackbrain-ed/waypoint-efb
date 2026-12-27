@@ -41,9 +41,9 @@ const WHY: Partial<Record<NonNullable<Answer['reason']>, string>> = {
   notRecorded: 'Your last flight has no reading of it.', notKept: 'It was not kept with your last flight.', sceneryBeside: "The scenery where you landed doesn't fit wayPoint's data.",
 };
 /** The one text of an answer: its row says it, and so does the title of its page. */
-export function answerSay(answer: Answer, view: Insights): string {
+export function answerSay(answer: Answer, view: Insights, all = false): string {
   const { say, waits, cantTell, allTheSame } = wordsFor(answer.id), { state, reason, toGo } = answer;
-  if (state === 'answered') return say(answer as Parameters<typeof say>[0], view);
+  if (state === 'answered') return say(answer as Parameters<typeof say>[0], view, all);
   if (state === 'cantTell') {
     // The question's own reason says by itself that it can't be told.
     const why = cantTell ?? `Can't tell. ${WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
@@ -77,10 +77,10 @@ const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '
 /** The numbers of the title that open their flights: each by the words its question has before it. */
 /** "once" and "twice" are the number itself. */
 const inWords = (n: number, first = false) => (n > 2 ? undefined : first ? capital(times(n)) : times(n));
-function titleWays(answer: Answer): Way[] {
+function titleWays(answer: Answer, all: boolean): Way[] {
   const { sets, count, of } = answer;
   if (answer.state !== 'answered') return [];
-  if (answer.id === 'landing') return [...(count === of ? [] : wayTo(sets, 'count', count, 'in the middle of ')), ...wayTo(sets, 'of', of, 'your last ')];
+  if (answer.id === 'landing') return [...(count === of ? [] : wayTo(sets, 'count', count, 'in the middle of ')), ...wayTo(sets, 'of', of, all ? 'all ' : 'your last ')];
   if (answer.id === 'stable') {
     const { stable, notAt500, goneAround } = answer.values as AnswerValues['stable'], at = `${stable} of ${count} times. `;
     return [...wayTo(sets, 'values.stable', stable), ...wayTo(sets, 'count', count, `${stable} of `), ...wayTo(sets, 'values.notAt500', notAt500, at, inWords(notAt500, true)), ...wayTo(sets, 'values.goneAround', goneAround, 'Gone around ', inWords(goneAround))];
@@ -94,14 +94,16 @@ function titleWays(answer: Answer): Way[] {
   return [];
 }
 
-/** Its name, its answer and how it is measured. */
-export const pageOf = (id: Question, view: Insights) => ({
-  question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view)), ways: titleWays(answerIn(view, id)!),
+/** Its name, its answer and how it is measured. `all`: the answer is of every flight on the type. */
+export const pageOf = (id: Question, view: Insights, all = false) => ({
+  question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view, all)), ways: titleWays(answerIn(view, id)!, all),
   how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
 });
 export const questionOf = (id: Question): string => wordsFor(id).question;
 
 const put = (answers: Insights['answers'], id: Question, change: (answer: Answer) => Answer): Pick<Insights, 'answers'> => ({ answers: { ...answers, answers: answers.answers.map((a) => (a.id === id ? change(a) : a)) } });
+/** The view of the page of one answer: what is drawn there is of its type and its flights. */
+export const viewWith = (view: Insights, answer: Answer, type: string | null | undefined): Insights => ({ ...view, answers: { ...withAnswer(answer)(view).answers, type: type ?? answer.type ?? view.answers.type } });
 /** The answer its page was given is that of its row too. */
 export const withAnswer = (answer: Answer) => ({ answers }: Insights) => put(answers, answer.id, () => answer);
 /** It was opened: nothing of it is new. */

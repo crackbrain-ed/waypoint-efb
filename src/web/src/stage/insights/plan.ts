@@ -46,9 +46,9 @@ export interface PlanDrawn {
   tens: { label: string; figure: string; unit: string; under: string } | null;
   spread: { label: string; words: { plan: string; unit: string }; head: [string, string, string, string]; none: string; signs: Record<'last' | 'each' | 'middle', string>; empty: string; rows: { id: string; name: string; flights: (Minutes | null)[]; middle: Minutes | null }[] };
 }
-export function planDrawn(page: PlanPage, view: Insights): PlanDrawn {
+export function planDrawn(page: PlanPage, view: Insights, all = false): PlanDrawn {
   const { flights, form: { first10, last10 } } = page, wind = answerIn(view, 'plan') as AnswerOf<'plan'> | undefined, n = flights.length, last = flights[n - 1], minutes = (at: number | null, say: (n: number) => string): Minutes | null => (at === null ? null : { at, text: say(at) });
-  const title = n > 1 ? `${planWords.title}, last ${n} flights${view.answers.type === null ? '' : ' with this type'}` : planWords.title, day = last.id === view.logbook[0]?.id ? 'last flight' : dayText(last.date, view.today);
+  const title = n > 1 ? `${planWords.title}, ${all ? 'all' : 'last'} ${n} flights${view.answers.type === null ? '' : ' with this type'}` : planWords.title, day = last.id === view.logbook[0]?.id ? 'last flight' : dayText(last.date, view.today);
   return {
     title, note: leftOut(page, view), says: airSays(flights, wind?.values?.wind?.toGo ?? 0), open: { id: last.id, text: n > 1 ? planWords.openLast : planWords.open },
     tens: first10 === null || last10.value === null ? null : { label: planWords.tens, figure: `${first10} and ${last10.value}`, unit: 'min', under: 'off the planned air time, the middle of each' },

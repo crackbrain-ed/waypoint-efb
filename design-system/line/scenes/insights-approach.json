@@ -10,7 +10,13 @@
  },
  "around": {
   "back": "Insights",
-  "how": "How this is measured"
+  "how": "How this is measured",
+  "list": {
+   "close": "Close",
+   "reading": "",
+   "none": "Nothing matches.",
+   "most": "More with another letter."
+  }
  },
  "goesWords": {
   "title": "What goes with it",
@@ -117,11 +123,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it your usual, 20 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -176,7 +183,8 @@
       "name": "Speed.",
       "text": "Usually settled by 5.3 NM. Tonight by 3.5 NM."
      }
-    ]
+    ],
+    "over": null
    },
    "told": {
     "out": [
@@ -417,6 +425,1312 @@
     }
    }
   },
+  "all": {
+   "frame": {
+    "question": "Am I stable at 1,000 ft?",
+    "title": "130 of 179 times. 19 times still not stable at 500 ft, and landed. Gone around 11 times.",
+    "ways": [],
+    "how": {
+     "title": "Am I stable at 1,000 ft?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    },
+    "choices": {
+     "type": {
+      "label": "Type",
+      "value": "XTWN",
+      "options": [
+       {
+        "id": "XTWN",
+        "text": "XTWN"
+       },
+       {
+        "id": "XPRP",
+        "text": "Example Turboprop"
+       }
+      ]
+     },
+     "range": {
+      "label": "Flights",
+      "value": "all",
+      "options": [
+       {
+        "id": "20",
+        "text": "Last 20"
+       },
+       {
+        "id": "50",
+        "text": "Last 50"
+       },
+       {
+        "id": "all",
+        "text": "All 179"
+       }
+      ]
+     },
+     "of": "All 179 flights with the XTWN."
+    },
+    "split": {
+     "title": "Split",
+     "by": {
+      "label": "Split by",
+      "value": "to",
+      "options": [
+       {
+        "id": "wind",
+        "text": "Wind across"
+       },
+       {
+        "id": "to",
+        "text": "Airport"
+       },
+       {
+        "id": "down",
+        "text": "Start of descent"
+       },
+       {
+        "id": "len",
+        "text": "Length"
+       },
+       {
+        "id": "eve",
+        "text": "Hour of Start"
+       },
+       {
+        "id": "reg",
+        "text": "Airframe"
+       }
+      ]
+     },
+     "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
+     "signs": null,
+     "notes": [
+      "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+     ],
+     "rows": [
+      {
+       "id": "XEXA",
+       "name": "To XEXA",
+       "count": {
+        "text": "73 flights",
+        "ways": [
+         {
+          "before": "",
+          "text": "73",
+          "name": "73, show these flights: XTWN, to XEXA, for the split by airport",
+          "n": 73,
+          "set": "type=XTWN;to=XEXA"
+         }
+        ]
+       },
+       "figure": "49 of 73 stable",
+       "share": {
+        "count": 49,
+        "of": 73
+       }
+      },
+      {
+       "id": "XEXD",
+       "name": "To XEXD",
+       "count": {
+        "text": "28 flights",
+        "ways": [
+         {
+          "before": "",
+          "text": "28",
+          "name": "28, show these flights: XTWN, to XEXD, for the split by airport",
+          "n": 28,
+          "set": "type=XTWN;to=XEXD"
+         }
+        ]
+       },
+       "figure": "17 of 28 stable",
+       "share": {
+        "count": 17,
+        "of": 28
+       }
+      },
+      {
+       "id": "XEXB",
+       "name": "To XEXB",
+       "count": {
+        "text": "17 flights",
+        "ways": [
+         {
+          "before": "",
+          "text": "17",
+          "name": "17, show these flights: XTWN, to XEXB, for the split by airport",
+          "n": 17,
+          "set": "type=XTWN;to=XEXB"
+         }
+        ]
+       },
+       "figure": "14 of 17 stable",
+       "share": {
+        "count": 14,
+        "of": 17
+       }
+      },
+      {
+       "id": "XEXE",
+       "name": "To XEXE",
+       "count": {
+        "text": "14 flights",
+        "ways": [
+         {
+          "before": "",
+          "text": "14",
+          "name": "14, show these flights: XTWN, to XEXE, for the split by airport",
+          "n": 14,
+          "set": "type=XTWN;to=XEXE"
+         }
+        ]
+       },
+       "figure": "13 of 14 stable",
+       "share": {
+        "count": 13,
+        "of": 14
+       }
+      },
+      {
+       "id": "XEXC",
+       "name": "To XEXC",
+       "count": {
+        "text": "11 flights",
+        "ways": [
+         {
+          "before": "",
+          "text": "11",
+          "name": "11, show these flights: XTWN, to XEXC, for the split by airport",
+          "n": 11,
+          "set": "type=XTWN;to=XEXC"
+         }
+        ]
+       },
+       "figure": "9 of 11 stable",
+       "share": {
+        "count": 9,
+        "of": 11
+       }
+      },
+      {
+       "id": "",
+       "name": "All other airports",
+       "count": {
+        "text": "36 flights"
+       },
+       "figure": "28 of 36 stable",
+       "share": {
+        "count": 28,
+        "of": 36
+       }
+      }
+     ],
+     "more": null
+    }
+   },
+   "sub": "All 179 approaches on one axis. Where the band gets narrow early, you are settled early.",
+   "line": "XTWN · from 10 NM to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "band": {
+     "height": [
+      {
+       "nm": 10,
+       "usual": {
+        "from": -46.4,
+        "to": 46.6
+       }
+      },
+      {
+       "nm": 9.75,
+       "usual": {
+        "from": -45.8,
+        "to": 46.2
+       }
+      },
+      {
+       "nm": 9.5,
+       "usual": {
+        "from": -46.1,
+        "to": 47.9
+       }
+      },
+      {
+       "nm": 9.25,
+       "usual": {
+        "from": -46.5,
+        "to": 47.5
+       }
+      },
+      {
+       "nm": 9,
+       "usual": {
+        "from": -45.9,
+        "to": 47.1
+       }
+      },
+      {
+       "nm": 8.75,
+       "usual": {
+        "from": -45.3,
+        "to": 46.7
+       }
+      },
+      {
+       "nm": 8.5,
+       "usual": {
+        "from": -45.7,
+        "to": 47.3
+       }
+      },
+      {
+       "nm": 8.25,
+       "usual": {
+        "from": -45.1,
+        "to": 47.9
+       }
+      },
+      {
+       "nm": 8,
+       "usual": {
+        "from": -46.5,
+        "to": 46.5
+       }
+      },
+      {
+       "nm": 7.75,
+       "usual": {
+        "from": -45.9,
+        "to": 46.1
+       }
+      },
+      {
+       "nm": 7.5,
+       "usual": {
+        "from": -46.3,
+        "to": 46.7
+       }
+      },
+      {
+       "nm": 7.25,
+       "usual": {
+        "from": -45.7,
+        "to": 47.3
+       }
+      },
+      {
+       "nm": 7,
+       "usual": {
+        "from": -46.1,
+        "to": 46.9
+       }
+      },
+      {
+       "nm": 6.75,
+       "usual": {
+        "from": -45.4,
+        "to": 46.6
+       }
+      },
+      {
+       "nm": 6.5,
+       "usual": {
+        "from": -45.8,
+        "to": 47.2
+       }
+      },
+      {
+       "nm": 6.25,
+       "usual": {
+        "from": -46.2,
+        "to": 46.8
+       }
+      },
+      {
+       "nm": 6,
+       "usual": {
+        "from": -46.6,
+        "to": 47.4
+       }
+      },
+      {
+       "nm": 5.75,
+       "usual": {
+        "from": -46,
+        "to": 47
+       }
+      },
+      {
+       "nm": 5.5,
+       "usual": {
+        "from": -46.4,
+        "to": 47.6
+       }
+      },
+      {
+       "nm": 5.25,
+       "usual": {
+        "from": -45.8,
+        "to": 46.2
+       }
+      },
+      {
+       "nm": 5,
+       "usual": {
+        "from": -46.2,
+        "to": 46.8
+       }
+      },
+      {
+       "nm": 4.75,
+       "usual": {
+        "from": -43.6,
+        "to": 45.4
+       }
+      },
+      {
+       "nm": 4.5,
+       "usual": {
+        "from": -42,
+        "to": 42
+       }
+      },
+      {
+       "nm": 4.25,
+       "usual": {
+        "from": -39.4,
+        "to": 39.6
+       }
+      },
+      {
+       "nm": 4,
+       "usual": {
+        "from": -36.7,
+        "to": 37.3
+       }
+      },
+      {
+       "nm": 3.75,
+       "usual": {
+        "from": -34.1,
+        "to": 35.9
+       }
+      },
+      {
+       "nm": 3.5,
+       "usual": {
+        "from": -32.5,
+        "to": 32.5
+       }
+      },
+      {
+       "nm": 3.25,
+       "usual": {
+        "from": -29.9,
+        "to": 30.1
+       }
+      },
+      {
+       "nm": 3,
+       "usual": {
+        "from": -27.3,
+        "to": 28.7
+       }
+      },
+      {
+       "nm": 2.75,
+       "usual": {
+        "from": -25.7,
+        "to": 26.3
+       }
+      },
+      {
+       "nm": 2.5,
+       "usual": {
+        "from": -23.1,
+        "to": 23.9
+       }
+      },
+      {
+       "nm": 2.25,
+       "usual": {
+        "from": -20.5,
+        "to": 21.5
+       }
+      },
+      {
+       "nm": 2,
+       "usual": {
+        "from": -18.9,
+        "to": 19.1
+       }
+      },
+      {
+       "nm": 1.75,
+       "usual": {
+        "from": -16.3,
+        "to": 16.7
+       }
+      },
+      {
+       "nm": 1.5,
+       "usual": {
+        "from": -13.7,
+        "to": 14.3
+       }
+      },
+      {
+       "nm": 1.25,
+       "usual": {
+        "from": -11,
+        "to": 12
+       }
+      },
+      {
+       "nm": 1,
+       "usual": {
+        "from": -9.4,
+        "to": 9.6
+       }
+      },
+      {
+       "nm": 0.75,
+       "usual": {
+        "from": -6.8,
+        "to": 7.2
+       }
+      },
+      {
+       "nm": 0.5,
+       "usual": {
+        "from": -4.2,
+        "to": 4.8
+       }
+      },
+      {
+       "nm": 0.25,
+       "usual": {
+        "from": -2.6,
+        "to": 2.4
+       }
+      },
+      {
+       "nm": 0,
+       "usual": {
+        "from": 0,
+        "to": 0
+       }
+      }
+     ],
+     "speed": [
+      {
+       "nm": 10,
+       "usual": {
+        "from": 43,
+        "to": 54
+       }
+      },
+      {
+       "nm": 9.75,
+       "usual": {
+        "from": 41,
+        "to": 52
+       }
+      },
+      {
+       "nm": 9.5,
+       "usual": {
+        "from": 39,
+        "to": 50
+       }
+      },
+      {
+       "nm": 9.25,
+       "usual": {
+        "from": 37,
+        "to": 48
+       }
+      },
+      {
+       "nm": 9,
+       "usual": {
+        "from": 35,
+        "to": 46
+       }
+      },
+      {
+       "nm": 8.75,
+       "usual": {
+        "from": 33,
+        "to": 44
+       }
+      },
+      {
+       "nm": 8.5,
+       "usual": {
+        "from": 31,
+        "to": 42
+       }
+      },
+      {
+       "nm": 8.25,
+       "usual": {
+        "from": 28,
+        "to": 40
+       }
+      },
+      {
+       "nm": 8,
+       "usual": {
+        "from": 26,
+        "to": 38
+       }
+      },
+      {
+       "nm": 7.75,
+       "usual": {
+        "from": 24,
+        "to": 36
+       }
+      },
+      {
+       "nm": 7.5,
+       "usual": {
+        "from": 22,
+        "to": 33
+       }
+      },
+      {
+       "nm": 7.25,
+       "usual": {
+        "from": 20,
+        "to": 31
+       }
+      },
+      {
+       "nm": 7,
+       "usual": {
+        "from": 18,
+        "to": 29
+       }
+      },
+      {
+       "nm": 6.75,
+       "usual": {
+        "from": 16,
+        "to": 27
+       }
+      },
+      {
+       "nm": 6.5,
+       "usual": {
+        "from": 14,
+        "to": 25
+       }
+      },
+      {
+       "nm": 6.25,
+       "usual": {
+        "from": 12,
+        "to": 23
+       }
+      },
+      {
+       "nm": 6,
+       "usual": {
+        "from": 10,
+        "to": 21
+       }
+      },
+      {
+       "nm": 5.75,
+       "usual": {
+        "from": 7,
+        "to": 19
+       }
+      },
+      {
+       "nm": 5.5,
+       "usual": {
+        "from": 5,
+        "to": 17
+       }
+      },
+      {
+       "nm": 5.25,
+       "usual": {
+        "from": 3,
+        "to": 15
+       }
+      },
+      {
+       "nm": 5,
+       "usual": {
+        "from": 1,
+        "to": 12
+       }
+      },
+      {
+       "nm": 4.75,
+       "usual": {
+        "from": 0,
+        "to": 10
+       }
+      },
+      {
+       "nm": 4.5,
+       "usual": {
+        "from": 0,
+        "to": 8
+       }
+      },
+      {
+       "nm": 4.25,
+       "usual": {
+        "from": 0,
+        "to": 6
+       }
+      },
+      {
+       "nm": 4,
+       "usual": {
+        "from": 0,
+        "to": 4
+       }
+      },
+      {
+       "nm": 3.75,
+       "usual": {
+        "from": -1,
+        "to": 3
+       }
+      },
+      {
+       "nm": 3.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 3.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 3,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0,
+       "usual": {
+        "from": 0,
+        "to": 0
+       }
+      }
+     ]
+    },
+    "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it all 179 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: no speed was recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": {
+      "nm": 4.25,
+      "text": "your usual landing flaps"
+     },
+     "why": []
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 20 before",
+     "band": {
+      "key": "all 179 approaches",
+      "far": "the edge of the band"
+     },
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 NM on 20 of 21."
+     },
+     {
+      "icon": "arrow-down",
+      "name": "Gear down.",
+      "text": "Tonight at 7.5 NM, usually at 6.6 NM."
+     },
+     {
+      "icon": "gauge",
+      "name": "Landing flaps.",
+      "text": "Tonight at 3.5 NM, usually at 4.3 NM."
+     },
+     {
+      "icon": "target",
+      "name": "Speed.",
+      "text": "Usually settled by 5.3 NM. Tonight by 3.5 NM."
+     }
+    ],
+    "over": "What is usual is told from the 20 approaches before the last one."
+   },
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "groups": [
+      {
+       "id": "late",
+       "name": "Started down more than 2 min late",
+       "count": 31,
+       "of": 63
+      },
+      {
+       "id": "notLate",
+       "name": "All others",
+       "count": 99,
+       "of": 116
+      }
+     ]
+    },
+    "habit": {
+     "title": "First 10 and last 10 flights",
+     "signs": [
+      {
+       "kind": "before",
+       "text": "first 10 flights"
+      },
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 over your first 10 flights, 6 of 10 over your last 10.",
+      "last": 60,
+      "first": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "6 of 10",
+      "after": ", was 6"
+     }
+    }
+   },
+   "gates": {
+    "title": "Gates, the newest 50 of 179",
+    "say": "130 of 179 stable by 1,000 ft. Not stable at 500 ft and landed all the same: 19 of 179. Gone around: 11 of 179.",
+    "label": "Gates: stable at 1,000 ft on 35 of 50, stable at 500 ft on 45 of 50",
+    "flights": [
+     {
+      "id": "l138",
+      "name": "16 Aug 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; stable at 500 ft"
+     },
+     {
+      "id": "l139",
+      "name": "19 Aug 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l140",
+      "name": "22 Aug 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l141",
+      "name": "25 Aug 2025, XEXB to XEXA",
+      "said": "stable at 1,000 ft; at 500 ft the speed was not steady, the flaps were not set yet"
+     },
+     {
+      "id": "l142",
+      "name": "28 Aug 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     },
+     {
+      "id": "l143",
+      "name": "31 Aug 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l144",
+      "name": "3 Sep 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l145",
+      "name": "6 Sep 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l146",
+      "name": "9 Sep 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; stable at 500 ft"
+     },
+     {
+      "id": "l147",
+      "name": "12 Sep 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l148",
+      "name": "15 Sep 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l149",
+      "name": "18 Sep 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; stable at 500 ft"
+     },
+     {
+      "id": "l150",
+      "name": "21 Sep 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft. A go-around was flown"
+     },
+     {
+      "id": "l151",
+      "name": "24 Sep 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l152",
+      "name": "27 Sep 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l153",
+      "name": "30 Sep 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; stable at 500 ft"
+     },
+     {
+      "id": "l154",
+      "name": "3 Oct 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l155",
+      "name": "6 Oct 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l156",
+      "name": "9 Oct 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l157",
+      "name": "12 Oct 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     },
+     {
+      "id": "l158",
+      "name": "15 Oct 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l159",
+      "name": "18 Oct 2025, XEXB to XEXA",
+      "said": "stable at 1,000 ft; at 500 ft the speed was not steady, the flaps were not set yet"
+     },
+     {
+      "id": "l160",
+      "name": "21 Oct 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l161",
+      "name": "24 Oct 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; stable at 500 ft"
+     },
+     {
+      "id": "l162",
+      "name": "27 Oct 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l163",
+      "name": "30 Oct 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l164",
+      "name": "2 Nov 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; at 500 ft the sink rate was too high, the sink rate was still changing"
+     },
+     {
+      "id": "l165",
+      "name": "5 Nov 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l166",
+      "name": "8 Nov 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l167",
+      "name": "11 Nov 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft. A go-around was flown"
+     },
+     {
+      "id": "l168",
+      "name": "14 Nov 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; stable at 500 ft"
+     },
+     {
+      "id": "l169",
+      "name": "17 Nov 2025, XEXB to XEXA",
+      "said": "stable at 1,000 ft; at 500 ft the speed was not steady"
+     },
+     {
+      "id": "l170",
+      "name": "20 Nov 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l171",
+      "name": "23 Nov 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l172",
+      "name": "26 Nov 2025, XEXA to XEXB",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     },
+     {
+      "id": "l173",
+      "name": "29 Nov 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l174",
+      "name": "2 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l175",
+      "name": "5 Dec 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     },
+     {
+      "id": "l176",
+      "name": "8 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l177",
+      "name": "11 Dec 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l178",
+      "name": "14 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l179",
+      "name": "17 Dec 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the sink rate was too high, the sink rate was still changing; stable at 500 ft"
+     },
+     {
+      "id": "l180",
+      "name": "20 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l181",
+      "name": "23 Dec 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l182",
+      "name": "26 Dec 2025, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l183",
+      "name": "29 Dec 2025, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; stable at 500 ft"
+     },
+     {
+      "id": "l184",
+      "name": "1 Jan, XEXA to XEXB",
+      "said": "stable at 1,000 and 500 ft. A go-around was flown"
+     },
+     {
+      "id": "l185",
+      "name": "4 Jan, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "l186",
+      "name": "7 Jan, XEXA to XEXB",
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; at 500 ft the speed was not steady, the flaps were not set yet"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan, XEXB to XEXA",
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "not",
+       "not"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "yes",
+       "not",
+       "yes"
+      ]
+     }
+    ],
+    "head": "Flight",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   }
+  },
   "ten": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
@@ -440,11 +1754,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -492,7 +1807,8 @@
       "name": "Speed.",
       "text": "Tonight settled by 3.5 NM."
      }
-    ]
+    ],
+    "over": null
    },
    "told": {
     "out": [
@@ -756,11 +2072,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
     "height": {
      "say": {
@@ -795,7 +2112,8 @@
       "name": "Path.",
       "text": "Within 60 ft from 4 NM on 3 of 4."
      }
-    ]
+    ],
+    "over": null
    },
    "told": {
     "out": [
@@ -949,11 +2267,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 0 of 1 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -1001,7 +2320,8 @@
       "name": "Speed.",
       "text": "Tonight settled by 3.5 NM."
      }
-    ]
+    ],
+    "over": null
    },
    "told": {
     "out": [
@@ -1084,11 +2404,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. Configuration, Tonight: not recorded.",
     "height": {
      "say": null,
@@ -1114,7 +2435,8 @@
      "gear": "gear down",
      "usual": "your usual landing flaps"
     },
-    "reads": []
+    "reads": [],
+    "over": null
    },
    "told": {
     "out": [
@@ -1359,7 +2681,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
@@ -1459,11 +2781,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -1511,7 +2834,8 @@
       "name": "Speed.",
       "text": "Tonight settled by 3.5 NM."
      }
-    ]
+    ],
+    "over": null
    },
    "gates": {
     "title": "Gates, last 8",
@@ -1633,11 +2957,12 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
     "height": {
      "say": {
@@ -1670,7 +2995,8 @@
       "name": "Path.",
       "text": "Within 60 ft from 4 NM on 3 of 4."
      }
-    ]
+    ],
+    "over": null
    },
    "gates": {
     "title": "Gates, last 3",
@@ -1757,7 +3083,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },
@@ -2024,7 +3350,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
      "stale": false
     }
    },

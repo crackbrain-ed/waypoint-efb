@@ -79,7 +79,7 @@ public sealed class ApproachesTests : IDisposable
         var on = type is null ? null : session.FlightsOn(type, TimeZoneInfo.Utc).Ids;
         for (var turns = 0; ; turns++)
         {
-            Assert.True(turns < 30);
+            Assert.True(turns < 30 || count == int.MaxValue);
             var (result, more) = session.FillApproaches(2, on, count);
             Assert.Equal(CommandResult.Ok, result);
             if (!more) break;
@@ -121,6 +121,65 @@ public sealed class ApproachesTests : IDisposable
         var fresh = Session(store);
         Assert.Equal(CommandResult.Ok, fresh.FlightsOn("XNOT", TimeZoneInfo.Utc).Result);
         Assert.Equal(5, Session(store).Approaches(TimeZoneInfo.Utc, "XTWN").View!.Unread);
+    }
+
+    [Fact]
+    public void The_band_of_a_range_is_that_of_a_second_way_over_every_approach_of_random_books()
+    {
+        var random = new Random(116);
+        double? Maybe(double value) => random.Next(12) == 0 ? null : value;
+        foreach (var n in new[] { 1, 9, 10, 11, 19, 20, 21, 60, 178, 400 })
+        {
+            var book = Enumerable.Range(0, n).Select(_ => new ApproachRecord(FinalApproach.Method, null, Maybe(135 + random.Next(20)), null, null,
+                Enumerable.Range(0, random.Next(9) == 0 ? random.Next(3) : random.Next(20, 42)).Select(i => i * 0.25).Reverse()
+                    .Select(nm => new ApproachPoint(nm, Maybe(nm * 318 + random.Next(-300, 300)), Maybe(140 + nm * 6 + random.Next(-9, 9)), null, null, null)).ToList())).ToList();
+            var band = ApproachBand.Of("all", book.Select(a => (true, (ApproachRecord?)a)).Append((true, null)).Append((false, null)));
+            Assert.Equal(("all", n + 2, 1), (band.Range, band.Flights, band.ToGo));
+            // Each distance for itself, and how many lie outside of it on either side.
+            void Check(BandLane lane, List<List<(double Nm, double Value)>> lines)
+            {
+                lines = lines.Where(l => l.Count > 1).ToList();
+                Assert.Equal((lines.Count, lines.Count >= 10), (lane.Approaches, lane.Points.Count > 0));
+                Assert.Equal(lane.Points.Select(p => p.Nm).OrderDescending(), lane.Points.Select(p => p.Nm));
+                foreach (var nm in lane.Points.Count == 0 ? [] : lines.SelectMany(l => l.Select(p => p.Nm)).Distinct())
+                {
+                    var (point, there) = (lane.Points.Single(p => p.Nm == nm), lines.SelectMany(l => l.Where(p => p.Nm == nm)).Select(p => Math.Round(p.Value, 1)).ToList());
+                    Assert.Equal(there.Count < 10, point.From is null);
+                    if (point is not { From: { } from, To: { } to }) continue;
+                    var out1 = there.Count < 20 ? 1 : 2;
+                    Assert.Contains(from, there);
+                    Assert.Contains(to, there);
+                    Assert.True(there.Count(v => v < from) <= out1 && there.Count(v => v <= from) > out1, $"{n}, {nm}, from {from}");
+                    Assert.True(there.Count(v => v > to) <= out1 && there.Count(v => v >= to) > out1, $"{n}, {nm}, to {to}");
+                }
+            }
+            Check(band.Height, book.Select(a => a.Points.Where(p => p.HeightFt is not null).Select(p => (p.DistanceNm, p.HeightFt!.Value - p.DistanceNm * Math.Tan(Math.PI / 60) * 6076.12)).ToList()).ToList());
+            Check(band.Speed, book.Where(a => a.TouchdownSpeedKt is not null && a.Points.Any(p => p.SpeedKt is not null))
+                .Select(a => a.Points.Where(p => p.DistanceNm > 0 && p.SpeedKt is not null).Select(p => (p.DistanceNm, p.SpeedKt!.Value - a.TouchdownSpeedKt!.Value)).Append((0, 0)).ToList()).ToList());
+        }
+    }
+
+    [Fact]
+    public void Risk_4_a_band_counts_only_the_approaches_that_are_read_and_a_thousand_are_a_small_answer()
+    {
+        using var store = QuickStore.Open(_folder.Db);
+        var points = Enumerable.Range(0, 41).Select(i => new ApproachPoint(10 - i * 0.25, 3000 - i * 75, 200 - i, -700, 2, true)).ToList();
+        for (var i = 0; i < 60; i++)
+        {
+            DebriefSessionTests.Store(store, $"f{i}", i, title: "Example Twin", type: "XTWN");
+            store.SaveApproach($"f{i}", new(FinalApproach.Method, null, 140, null, null, points));
+        }
+        var session = Session(store);
+        Read(session, "XTWN", 21);
+        ApproachesView Told(string range) => session.Approaches(TimeZoneInfo.Utc, "XTWN", 21, range).View!;
+        Assert.Equal((21, 60, 39, 21), (Told("all").Approaches.Count, Told("all").Band!.Flights, Told("all").Band!.ToGo, Told("all").Band!.Height.Approaches));
+        Assert.Equal((50, 29), (Told("50").Band!.Flights, Told("50").Band!.ToGo));
+        Read(session, "XTWN", int.MaxValue);
+        var view = Told("all");
+        Assert.Equal((0, 60, 60), (view.Band!.ToGo, view.Band.Height.Approaches, view.Band.Speed.Approaches));
+        StageSnapshotTests.Matches("insights-pages", "approaches-band", System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(view with { Approaches = [.. view.Approaches.Take(1)] }, WayPoint.Core.Session.Snapshot.Json))!);
+        Assert.InRange(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(view with { Band = ApproachBand.Of("all", Enumerable.Repeat((true, store.LoadApproach("f1")), 1000)) }).Length, 1000, 300_000);
+        Assert.Null(session.Approaches(TimeZoneInfo.Utc, "XTWN").View!.Band);
     }
 
     /// <summary>One flight whose samples can't be read.</summary>

@@ -7,7 +7,6 @@
   "stable at 1,000 ft",
   "not stable",
   "2 min around the plan",
-  "Start of descent against the plan over your last {shown} flights with this type",
   "{level} min flown level on the way down",
   "nothing flown level on the way down",
   "the gate at 1,000 ft not recorded",
@@ -18,5 +17,9 @@
   "The last flight",
   "Last {length} flights",
   "min, middle of {count}",
-  "just over"
+  "just over",
+  "Start of descent against the plan over {all} {shown} flights with this type",
+  "{all} {length} flights",
+  "All",
+  "Last"
 ]

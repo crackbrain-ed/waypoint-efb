@@ -1,6 +1,6 @@
 // The conditions of a set of flights: how an address holds them, and each in words. Which flights meet them is the core's to say (Insights/FlightSet.cs).
 import { dayText } from '../../insights.ts';
-import type { GoalId, Insights } from '../../state.ts';
+import type { GoalId, Insights, SplitBy } from '../../state.ts';
 
 export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const goalNames: Record<GoalId, string> = {
@@ -89,6 +89,8 @@ function saidOf(key: SetKey, value: string, view: Pick<Insights, 'types' | 'toda
     default: return fixed[key][value][1];
   }
 }
+/** The same for one that the core gave: "to XEXA", "under 5 kt across". */
+export const conditionSay = (key: SplitBy, value: string, view: Insights) => (sayable[key]?.(value) === false ? value : saidOf(key, value, view));
 export const told = (conditions: Conditions, view: Insights) => KEYS.flatMap((key) => (conditions[key] === undefined ? [] : [{ key, said: saidOf(key, conditions[key]!, view) }]));
 
 /** A set in the name of its number. A moment is no day here: the page says which one it is, and a day would go by the clock of this device. */

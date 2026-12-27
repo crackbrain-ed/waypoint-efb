@@ -12,7 +12,6 @@
   "{} {} of {}{}",
   ", {} still being worked out",
   "Flights that can be told: {}.{}",
-  "{}, last {} flights{}",
   "with this type",
   "last flight",
   "{}, in minutes.",
@@ -25,5 +24,6 @@
   "None of it can be told against the plan.",
   "{} ended at another airport than planned.",
   "The wind is still being worked out: {} to go.",
-  "off the planned air time, the middle of each"
+  "off the planned air time, the middle of each",
+  "{title}, {all} {n} flights{null}"
 ]

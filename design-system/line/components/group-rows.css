@@ -1,0 +1,20 @@
+/* GroupRows: Groups under each other, each with its count and its value. */
+@layer wl-components {
+  .wl-group-rows { display: grid; grid-template-columns: minmax(0, calc(var(--wl-size-hit) * 4.5)) minmax(0, 1fr) calc(var(--wl-size-hit) * 3.5); gap: var(--wl-space-1) var(--wl-space-5); align-items: center; min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-group-rows:last-child { border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-group-rows__name { display: block; overflow-wrap: anywhere; }
+  .wl-group-rows__count { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-group-rows__figure { font: var(--wl-type-body-strong); text-align: right; }
+  .wl-group-rows__figure[data-quiet] { color: var(--wl-color-muted); font: var(--wl-type-control); }
+  .wl-group-rows__drawing { display: block; width: 100%; height: var(--wl-space-6); }
+  .wl-group-rows__all { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); }
+  .wl-group-rows__part { fill: var(--wl-color-chart); }
+  .wl-group-rows__range { stroke: var(--wl-behind-grid, var(--wl-color-chart-grid)); stroke-width: var(--wl-size-stroke); }
+  .wl-group-rows__each { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
+  .wl-group-rows__middle { stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-line); }
+  @media (max-width: 700px) {
+    .wl-group-rows { grid-template-columns: minmax(0, 1fr) auto; }
+    .wl-group-rows__place { grid-row: 2; grid-column: 1 / -1; }
+    .wl-group-rows__place:empty { display: none; }
+  }
+}

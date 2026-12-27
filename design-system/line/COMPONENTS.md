@@ -580,6 +580,12 @@ Groups side by side, each as a count and a bar. Use it to put two groups of flig
 
 States: some, all, none. Where: Logbook.
 
+### GroupRows
+
+Groups under each other, each with its count and its value. Use it to split flights by one condition. All rows look alike and none is called better. Not for two counts beside a sentence; that is the TwoCounts.
+
+States: a part of all, each flight with the middle, too few to say, not worked out yet, no flight. Where: Logbook.
+
 ### PlanSpread
 
 Minutes against the plan, a point for each flight. Use it to show how far flights are from their plan, a row for each measure. Not for one evening; that is the EveningSlip.

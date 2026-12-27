@@ -1,0 +1,20 @@
+[
+  "Flying the",
+  "Choose a type",
+  "Split by",
+  "No answer yet",
+  "wayPoint can't show this answer",
+  "The address asks for something that this question or your flights do not have.",
+  "The address names a type that none of your flights has. These are the answers for the type flown last.",
+  "Show it without this choice",
+  "All {flights}",
+  "Length",
+  "Hour of Start",
+  "Airframe",
+  "Your last {n} flights{withType}",
+  "Your only flight{withType}",
+  "All {n} flights{withType}",
+  "Reading. Until then these are still {still}.",
+  "These are still {still}.",
+  "{length} with the {type}"
+]

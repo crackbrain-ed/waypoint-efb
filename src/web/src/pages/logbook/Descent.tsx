@@ -7,8 +7,8 @@ import type { AnswerProps } from './answerPart.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
 import { useKept } from './useKept.ts';
 
-export default function Descent({ view, page, down }: AnswerProps<'descent'>) {
-  const { title, points, level } = descentOf(page, view), [picked, pick] = useKept<string | null>('ans.down', null), newest = points.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
+export default function Descent({ view, page, down, choice }: AnswerProps<'descent'>) {
+  const all = choice?.range === 'all', { title, points, level } = descentOf(page, view, all), [picked, pick] = useKept<string | null>('ans.down', null), newest = points.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   if (!newest) return null;
   return (
     <>
@@ -16,7 +16,7 @@ export default function Descent({ view, page, down }: AnswerProps<'descent'>) {
         <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="descent">{title}</h2></div>
         <div data-v="ans.down">
           {points.filter((p) => p.value !== null).length > 1
-            ? <TrendLine {...chart} label={labelOf} points={points} value={picked ?? newest.id} press="ans.down.pick" onPick={pick} onOpen={open} open={{ text: words.open, press: 'ans.down.open' }} />
+            ? <TrendLine {...chart} label={(shown) => labelOf(shown, all ? points.length : null)} points={points} value={picked ?? newest.id} press="ans.down.pick" onPick={pick} onOpen={open} open={{ text: words.open, press: 'ans.down.open' }} />
             : <><p>{newest.said}</p><Button kind="link" beside press="ans.down.open" onPress={() => open(newest.id)}>{words.open}</Button></>}
         </div>
       </section>

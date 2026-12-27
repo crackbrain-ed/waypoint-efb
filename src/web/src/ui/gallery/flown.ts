@@ -9,6 +9,8 @@ const changed = (a: LaneApproach, change: (p: ApproachPoint) => Partial<Approach
 const some = before.map((a, n) => changed(a, (p) => ({ gearDown: p.distanceNm < 6.5 + (n % 4) / 4, flaps: p.distanceNm > 8.6 ? 1 : p.distanceNm > 5.1 ? 2 : p.distanceNm > 4.2 + (n % 3) / 4 ? 3 : 4 })));
 const drawn: Record<string, LaneApproach[]> = {
   usual: [last, ...some],
+  /** The band over them is of the whole book. */
+  all: [last, ...some],
   ten: [last, ...some.slice(0, 9)],
   'less recorded': [{ ...changed(last, (p) => ({ flaps: null, ...(p.distanceNm > 6 && p.distanceNm < 7.5 && { heightFt: null, speedKt: null, gearDown: null }) })), touchdownSpeedKt: null }, ...some.slice(0, 3)],
   one: [last],

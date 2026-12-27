@@ -148,6 +148,9 @@ public static class Answers
     /// <summary>It is the id of one of the questions, letter for letter.</summary>
     public static bool Has(string id) => Questions.Any(q => q.Id == id);
 
+    /// <summary>It is counted inside one type: the flying questions and the plan's.</summary>
+    internal static bool IsOfOneType(string id) => Questions.Any(q => q.Id == id && (q.Group == Flying || q.Id == "plan"));
+
     /// <summary>The kind of the rows that say when an answer was opened last: one for each question and type.</summary>
     public const string SeenKind = "seen";
     /// <summary>The topic of such a row: the question, and behind a line the type it was answered for.</summary>
@@ -165,51 +168,52 @@ public static class Answers
     /// <param name="unread">Flights of the book that are still to be read. Until they are there is no answer.</param>
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     /// <param name="seen">When each answer was opened last, by its id and by its <see cref="AnswerView.Type"/>: opened for one type it says nothing of another.</param>
+    /// <param name="asked">The type to answer for. Null: the one flown last.</param>
     public static AnswersView Of(IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold,
-        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
+        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen, string? asked = null)
     {
-        var (type, one) = Asked(rows, unread, centrelineTold, seen);
+        var (type, one) = Asked(rows, unread, centrelineTold, seen, new(asked));
         return new(type, Questions.Select(one).ToList(), unread > 0 ? null : Together.DescentLink(rows, new(rows, new(centrelineTold))));
     }
 
     /// <summary>One of them, as <see cref="Of"/> gives it. Null: there is no such question.</summary>
     public static AnswerView? One(string id, IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold,
-        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen) =>
-        Questions.FirstOrDefault(q => q.Id == id) is { Id: not null } question ? Asked(rows, unread, centrelineTold, seen).One(question) : null;
+        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen, AnswerChoice? choice = null) =>
+        Questions.FirstOrDefault(q => q.Id == id) is { Id: not null } question ? Asked(rows, unread, centrelineTold, seen, choice ?? AnswerChoice.None).One(question) : null;
 
-    /// <summary>The type the flying questions are of, and its flights: the one flown last.</summary>
-    internal static (string? Type, IReadOnlyList<BookRow> On) OnType(IReadOnlyList<BookRow> rows)
+    /// <summary>The type the flying questions are of, and its flights: the one asked for, or the one flown last.</summary>
+    internal static (string? Type, IReadOnlyList<BookRow> On) OnType(IReadOnlyList<BookRow> rows, string? asked = null)
     {
-        var type = rows.LastOrDefault(r => r.Aircraft is not null)?.Aircraft;
+        var type = asked ?? rows.LastOrDefault(r => r.Aircraft is not null)?.Aircraft;
         // Two flights whose type is not known may be of two types: then only the last one is told.
         return (type, type is null ? rows.TakeLast(1).ToList() : rows.Where(r => r.Aircraft == type).ToList());
     }
 
     private static (string? Type, Func<(string Id, string Group, IReadOnlyList<string> Sources), AnswerView> One) Asked(IReadOnlyList<BookRow> rows, int unread,
-        Func<BookRow, bool> centrelineTold, IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
+        Func<BookRow, bool> centrelineTold, IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen, AnswerChoice choice)
     {
-        var (type, on) = OnType(rows);
-        var last20 = on.TakeLast(InsightsRules.Last).ToList();
+        var (type, on) = OnType(rows, choice.Type);
+        var ranged = Split.In(on, choice.Range);
         var ways = new SetWays(rows, new(centrelineTold));
-        (string, string?)[] these = [("type", type), ("last", "20")];
+        var these = Split.Conditions(type, choice.Range);
         return (type, One);
 
         AnswerView One((string Id, string Group, IReadOnlyList<string> Sources) q)
         {
-            var typed = q.Group == Flying || q.Id == "plan";
+            var typed = IsOfOneType(q.Id);
             var none = new AnswerView(q.Id, q.Group, Waiting, typed ? type : null, 0, typed ? on.Count : rows.Count, [], q.Sources);
             if (q.Id == "fuel" && rows.Count > 0) return Not(none, rows[^1].Flight.Metrics.FirstOrDefault(m => m.Key == "flight.fuelBurn")?.Reason ?? Reasons.FuelUnproven);
             if (unread > 0) return none with { ToGo = unread };
             if (rows.Count == 0) return none with { Need = 1 };
             var answer = q.Id switch
             {
-                "landing" => Landing(none, last20, To),
-                "runway" => Runway(none, last20, centrelineTold, To),
-                "stable" => Stable(none, last20, To),
-                "descent" => Descent(none, last20, To),
+                "landing" => Landing(none, ranged, To),
+                "runway" => Runway(none, ranged, centrelineTold, To),
+                "stable" => Stable(none, ranged, To),
+                "descent" => Descent(none, ranged, To),
                 "wind" => Wind(none, on, type, centrelineTold, ways),
                 "night" => Night(none, on, type, centrelineTold),
-                "plan" => AgainstPlan(none, last20, To),
+                "plan" => AgainstPlan(none, ranged, To),
                 "told" => Told(none, rows, (_, _) => null),
                 "route" => Route(none, rows, ways),
                 "evening" => LastEvening(none, rows),

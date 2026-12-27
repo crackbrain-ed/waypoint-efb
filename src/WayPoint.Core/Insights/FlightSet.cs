@@ -89,19 +89,23 @@ public sealed partial class FlightSet
         return known.Count > 0 && Fits(known) && new FlightSet(known) is { Text.Length: <= InsightsRules.SetLength } set ? set : null;
     }
 
+    /// <summary>The conditions that ask a flight for one text.</summary>
+    private static readonly Dictionary<string, Func<BookRow, string?>> Texts =
+        new() { ["type"] = r => r.Aircraft, ["reg"] = r => r.Flight.Registration, ["from"] = r => r.Flight.Departure, ["to"] = r => r.End };
+
     private static Condition? Known(string key, string value)
     {
         Condition When(Func<BookRow, bool?> of, params string[] keys) => new(key, value, (r, _) => of(r), keys);
-        Condition Same(Func<BookRow, string?> of) => When(r => of(r) is { } has ? has == value : null);
+        Condition Same() => When(r => Texts[key](r) is { } has ? has == value : null);
         int? Number(int below) => int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n < below && n.ToString(CultureInfo.InvariantCulture) == value ? n : null;
         DateOnly? Date(string text) => DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var on) ? on : null;
         switch (key)
         {
-            case "type": return Same(r => r.Aircraft);
-            case "reg": return Same(r => r.Flight.Registration);
+            case "type": return Same();
+            case "reg": return Same();
             case "last": return InsightsRules.SetLasts.Any(n => n.ToString(CultureInfo.InvariantCulture) == value) ? When(_ => true) : null;
-            case "from": return KnownAirports.IsCode(value) ? Same(r => r.Flight.Departure) : null;
-            case "to": return KnownAirports.IsCode(value) ? Same(r => r.End) : null;
+            case "from": return KnownAirports.IsCode(value) ? Same() : null;
+            case "to": return KnownAirports.IsCode(value) ? Same() : null;
             // Both directions. From an airport back to it is one, and is said with from and to.
             case "route":
                 return value.Split('-') is [var a, var b] && KnownAirports.IsCode(a) && KnownAirports.IsCode(b) && string.CompareOrdinal(a, b) < 0
@@ -181,6 +185,33 @@ public sealed partial class FlightSet
     /// <param name="book">Oldest first.</param>
     public IEnumerable<BookRow> In(IReadOnlyList<BookRow> book, SetRules rules) => Looked(book).Where(r => _rest.All(c => c.Meets(r, rules) == true));
 
+    /// <summary>
+    /// These flights by the values of one condition, each looked at once: a flight is in the first group whose condition it meets, as a
+    /// set of that condition has it.
+    /// </summary>
+    /// <param name="values">Null, only of a condition that asks for a text: every one the flights have.</param>
+    internal static (IReadOnlyList<(string Value, IReadOnlyList<BookRow> Rows)> Groups, int CantTell, int ToCome) Group(IReadOnlyList<BookRow> rows, SetRules rules, string key, IReadOnlyList<string>? values)
+    {
+        var conditions = values?.Select(v => Known(key, v)!).ToList();
+        OrderedDictionary<string, List<BookRow>> groups = [];
+        foreach (var value in values ?? []) groups[value] = [];
+        var (cantTell, toCome) = (0, 0);
+        foreach (var row in rows)
+        {
+            if ((conditions is null ? Texts[key](row) : conditions.Find(c => c.Meets(row, rules) == true)?.Value) is { } value)
+            {
+                if (!groups.TryGetValue(value, out var group)) groups[value] = group = [];
+                group.Add(row);
+            }
+            else if (IsToCome(row, conditions?[0].Keys ?? [])) toCome++;
+            else cantTell++;
+        }
+        return (groups.Select(g => (g.Key, (IReadOnlyList<BookRow>)g.Value)).ToList(), cantTell, toCome);
+    }
+
+    /// <summary>Where it began and what it was flown with may stand in a plan that is still being read.</summary>
+    private static bool IsToCome(BookRow row, params IEnumerable<IReadOnlyList<string>> unknown) => row.Flight is { PlanUnread: true, PlanGivenUp: false } || unknown.Any(k => row.Flight.WaitsFor(k));
+
     /// <param name="book">Oldest first.</param>
     public SetParts Part(IReadOnlyList<BookRow> book, SetRules rules)
     {
@@ -191,8 +222,7 @@ public sealed partial class FlightSet
             var said = _rest.Select(c => (c.Keys, Meets: c.Meets(row, rules))).ToList();
             if (said.Any(s => s.Meets == false)) others.Add(row);
             else if (said.All(s => s.Meets == true)) met.Add(row);
-            // Where it began and what it was flown with may stand in a plan that is still being read.
-            else if (row.Flight is { PlanUnread: true, PlanGivenUp: false } || said.Any(s => s.Meets is null && row.Flight.WaitsFor(s.Keys))) toCome.Add(row);
+            else if (IsToCome(row, said.Where(s => s.Meets is null).Select(s => s.Keys))) toCome.Add(row);
             else cantTell.Add(row);
         }
         // One whose type is not known may be of the type that is asked for: of the last ones only when it is as new as they are.
@@ -255,15 +285,22 @@ public sealed record SetSide(int Count, AnswerFigure G, AnswerFigure Stable, Ans
 {
     internal static SetSide Of(IReadOnlyList<BookRow> flights, SetRules rules)
     {
-        AnswerFigure Figure(Func<BookRow, double?> of, Func<List<double>, double> figure, params string[] keys)
-        {
-            var toGo = Answers.ToGo(flights, keys);
-            var told = flights.Where(r => !r.Flight.WaitsFor(keys)).Select(of).OfType<double>().ToList();
-            return new(toGo > 0 || told.Count < InsightsRules.GroupFlights ? null : figure(told), told.Count, flights.Count, toGo);
-        }
-        AnswerFigure Middle(string measure, params string[] keys) => Figure(r => Usual.Value(r, measure, rules.CentrelineTold), v => Usual.Middle(v, measure)!.Value, keys);
-        return new(flights.Count, Middle(Usual.Touchdown, "landing.g"), Figure(r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, v => v.Sum(), MetricKeys.Stable),
-            Middle(Usual.Descent, MetricKeys.Descent));
+        return new(flights.Count, Middle(flights, Usual.Touchdown, rules, "landing.g").Figure, Stables(flights).Figure, Middle(flights, Usual.Descent, rules, MetricKeys.Descent).Figure);
+    }
+
+    /// <summary>The middle of a measure over the flights that have it, and what it rests on.</summary>
+    internal static (AnswerFigure Figure, IReadOnlyList<double> Told) Middle(IReadOnlyList<BookRow> flights, string measure, SetRules rules, params string[] keys) =>
+        FigureOf(flights, r => Usual.Value(r, measure, rules.CentrelineTold), v => Usual.Middle(v, measure)!.Value, keys);
+
+    /// <summary>How many were stable at 1,000 ft, and each: 1 for stable.</summary>
+    internal static (AnswerFigure Figure, IReadOnlyList<double> Told) Stables(IReadOnlyList<BookRow> flights) =>
+        FigureOf(flights, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, v => v.Sum(), MetricKeys.Stable);
+
+    private static (AnswerFigure, IReadOnlyList<double>) FigureOf(IReadOnlyList<BookRow> flights, Func<BookRow, double?> of, Func<List<double>, double> figure, string[] keys)
+    {
+        var toGo = Answers.ToGo(flights, keys);
+        var told = flights.Where(r => !r.Flight.WaitsFor(keys)).Select(of).OfType<double>().ToList();
+        return (new(toGo > 0 || told.Count < InsightsRules.GroupFlights ? null : figure(told), told.Count, flights.Count, toGo), told);
     }
 }
 

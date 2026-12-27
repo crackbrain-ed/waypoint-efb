@@ -9,7 +9,7 @@ import type { Insights, QuestionId, Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { answerCases } from './answerCases.ts';
-import { answerOf } from './answerViews.ts';
+import { answerOf, givenTo, type AnswerCase } from './answerViews.ts';
 import { approachViews, descentViews, type DescentCase } from './approachViews.ts';
 import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
@@ -240,10 +240,10 @@ export const pageViews: Record<string, Views> = {
     return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(name === 'list' && { to: { at: '#flights', gap: 0 } }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
   }),
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => { const one = make(); return book('Insights', one, pressesOf('ins.last', one.pressed)); }),
-  'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'fast', 'waiting', 'without a G', 'no plan', 'unread', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
+  'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'two types', 'fast', 'waiting', 'without a G', 'no plan', 'unread', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
   'insights-answer': each(answerCases, (make) => {
-    const { insights, id, page } = make(), now = answerOf(insights, id);
-    return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+    const one: AnswerCase = make(), { insights, id, page, sub = {} } = one, now = givenTo(one);
+    return book(`Insights&q=${id}${Object.entries(sub).map(([name, value]) => `&${name}=${value}`).join('')}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : page === 'unknown' ? { refuse: { error: { code: 'unknown-choice', message: 'x' } }, status: 400 } : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }),
   'insights-evening': down({
     ...each(eveningCases, (make) => { const { insights, given } = make(); return book('Insights&q=evening', flown(insights), { until: '[data-v="ev.steps"]' }, { 'insights/answer/': given, 'insights/answer/evening/seen': { id: 'evening', type: null, at: insights.now } }); }),
@@ -277,9 +277,9 @@ export const pageViews: Record<string, Views> = {
   'insights-go': each(goViews as Record<string, () => LogbookView['insights']>, (make) => book('Insights', onFly(make()), parts('go'))),
   'insights-passport': each(passportViews, (make) => book('Evenings', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
-    const { insights, approaches, page } = make();
-    return book('Approach', flown(insights), { until: '#approach' }, { ...answerPage(insights, 'stable', page), 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
-  }), { foot: ['usual', 'foot'] }),
+    const { insights, approaches, page, asked } = make(), given = answerPage(insights, 'stable', page);
+    return book(asked ? `Insights&q=stable&range=${asked.range}&split=${asked.split!.by}` : 'Approach', flown(insights), { until: '#approach' }, { ...given, ...(asked && { 'insights/answer/': { ...given['insights/answer/'] as object, asked } }), 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
+  }), { foot: ['usual', 'foot'], 'all lanes': ['all', { at: '#approach', gap: 0 }], 'all gates': ['all', { at: '#approach-gates', gap: 0 }], 'all foot': ['all', 'foot'] }),
   'insights-flight': down(each(flightViews as Record<string, () => FlightCase>, (make) => {
     const one = make(), { insights, id, page, debrief: d, other, atBeside } = one, refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
     const minutes = minutesFor(one), of = (one: FlightCase['page'] | typeof minutes) => (one === 'reading' ? 'waits' as const : one === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in one ? refused(one.refused) : one);
