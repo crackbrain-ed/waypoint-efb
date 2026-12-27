@@ -94,7 +94,7 @@ const known: Record<string, string> = {
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
-  LogRow: 'id date from to toReason aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runway across side exact',
+  LogRow: 'id date from to toReason landedAt aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runway across side exact',
   TrendPoint: 'id date rate inBand median latest best g word',
   TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',

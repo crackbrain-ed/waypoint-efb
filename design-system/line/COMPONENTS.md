@@ -566,7 +566,13 @@ States: soft or good, firm or hard, the newest, the chosen one, touchdown not to
 
 Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.
 
-States: home, visited, no city drawing. Where: Logbook.
+States: home, visited, no city drawing, with a page of its own. Where: Logbook.
+
+### FigureTable
+
+Rows with the same figures each, in columns. Use it for types, airframes, routes and landings, where a pilot compares figures down a column. On a phone each row has its figures under its name. Not for flights to look through; that is a FlightList.
+
+States: with a page of its own, still, a figure missing, phone. Where: Logbook.
 
 ### FlightList
 

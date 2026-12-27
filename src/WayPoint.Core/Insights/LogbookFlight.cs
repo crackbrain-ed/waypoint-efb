@@ -140,6 +140,10 @@ public sealed record BookRow(LogbookFlight Flight)
 {
     public string? To { get; init; }
     public string? ToReason { get; init; }
+    /// <summary>Where it landed, when <see cref="To"/> has none: a diverted flight, or one whose destination nobody told. Null: it can't be told.</summary>
+    public string? LandedAt { get; init; }
+    /// <summary>The airport it ended at, as the counts of the airports take it.</summary>
+    public string? End => To ?? LandedAt;
     /// <summary>Its type as the pages group it: the code, else the title.</summary>
     public string? Aircraft { get; init; }
     public int NumberOnType { get; init; } = 1;
@@ -207,6 +211,7 @@ public sealed record BookRow(LogbookFlight Flight)
                 SceneryBeside = beside?.Contains(flight.Id) == true,
             });
         }
+        if (places is not null) WithPlacesLandedAt(rows, places);
         WithCentrelinesToCome(rows, places, unread);
         for (var i = 0; i < rows.Count; i++)
         {
@@ -216,6 +221,18 @@ public sealed record BookRow(LogbookFlight Flight)
             rows[i] = row with { Landing = landing, Score = score };
         }
         return rows;
+    }
+
+    /// <summary>An airport the book has under another code keeps the book's.</summary>
+    private static void WithPlacesLandedAt(List<BookRow> rows, PlacesFlown places)
+    {
+        List<string>? known = null;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].To is not null || places.EndOf(rows[i]) is not { } end) continue;
+            known ??= rows.SelectMany(r => new[] { r.Flight.Departure, r.To }).OfType<string>().Distinct().ToList();
+            rows[i] = rows[i] with { LandedAt = known.Contains(end) ? end : known.FirstOrDefault(c => places.Same(c, end)) ?? end };
+        }
     }
 
     /// <summary>

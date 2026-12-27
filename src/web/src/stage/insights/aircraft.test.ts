@@ -38,16 +38,15 @@ test('H7.2: the top has the hours on the type flown most; a part without a sourc
 
 test('H7.3: each row of a type has all of the card of today, and says what is missing', () => {
   const [twin, prop, jet] = typeRows(three());
-  assert.deepEqual(twin.lines.map(plain).slice(1), ['1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged', 'Hard from 2.2 G']);
-  assert.match(plain(twin.lines[0]), /^62 h 29 min \(1 without a value\), 34 landings, last flown 10 Jan$/);
-  assert.equal(prop.name, 'XPRP');
-  assert.equal(jet.lines[2], 'Hard from 1.75 G, a general limit');
+  const said = (row: typeof twin) => row.cells.map((c) => plain([c.text, c.under].filter(Boolean).join(', ')));
+  assert.deepEqual(said(twin), ['34', '62 h 29 min, 1 without a value', '1.31 G, 2 without G', '217 ft/min, 1 without a value', '16 of 19, 1 not judged', '10 Jan']);
+  assert.deepEqual([twin.under, prop.name, jet.under], ['Hard from 2.2 G', 'XPRP', 'Hard from 1.75 G, a general limit']);
   const held = three(), empty = { value: null, counted: 0, of: 5 }, waits = { ...held, withoutValues: 5, types: held.types.map((t) => ({ ...t, g: empty, rate: empty, landings: [], rates: [], stable: { stable: 0, judged: 0, cantTell: 5 } })) };
-  assert.equal(typeRows(waits)[0].lines[1], 'Not worked out yet');
+  assert.equal(typeRows(waits)[0].cells[2].text, 'Not worked out yet');
   assert.doesNotMatch(JSON.stringify([ratesOf(waits).left, typeRows(waits), typeOf(waits, 'XTWN')!.figures]), /ot recorded|without G|not judged/i);
   const none = typeRows(logbookOf([flown(null, 1)], (rows) => Object.assign(rows[0], { g: null, word: null, rate: null, blockMinutes: null, stable1000: null })))[0];
   assert.equal(none.name, 'Type not told');
-  assert.deepEqual(none.lines.map(plain), ['Block time not recorded, 1 landing, last flown 10 Jan', 'No landing rate recorded, approaches not judged', 'Hard from 1.75 G, a general limit']);
+  assert.deepEqual(said(none), ['1', 'Not recorded', 'Not recorded', 'Not recorded', 'Not judged', '10 Jan']);
 });
 
 test('risk 3: a general limit is said to be one, on the axis, in the row, on the page of the type and in How measured', () => {
@@ -79,15 +78,26 @@ test('risk 2: no burned fuel is shown; the plan stands only for the last flight,
 test('H7.4: the airframes add up to the type, a G is the median of all their flights, and none is given when flights are missing here', () => {
   const view = three(), { airframes } = typeOf(view, 'XTWN')!, [a] = view.types[0].airframes, gs = view.logbook.filter((r) => r.aircraft === 'XTWN' && r.registration === a.registration && r.g !== null).map((r) => r.g!).sort((x, y) => x - y);
   const median = (gs[(gs.length - 1) >> 1] + gs[gs.length >> 1]) / 2;
-  assert.equal(airframes.rows[0].figure, `${median.toFixed(2)} G`);
-  assert.deepEqual(airframes.rows.map((r) => [r.route, r.date]), [['XX-AAA', '21 flights'], ['XX-AAB', '13 flights']]);
+  assert.equal(airframes.rows[0].cells[2].text, `${median.toFixed(2)} G`);
+  assert.deepEqual(airframes.rows.map((r) => [r.name, r.cells[0].text]), [['XX-AAA', '21'], ['XX-AAB', '13']]);
   const short = { ...view, logbook: view.logbook.slice(1) }, first = typeOf(short, 'XTWN')!.airframes.rows[0];
-  assert.deepEqual([first.figure, first.rate], [`${Math.round(a.rate.value!)} ft/min`, 'G not recorded']);
-  assert.deepEqual(typeOf(view, 'XTRI')!.airframes.rows.map((r) => r.route).sort(), ['No registration recorded', 'XX-CCA']);
+  assert.deepEqual([first.cells[2].text, first.cells[3].text], ['Not recorded', `${Math.round(a.rate.value!)} ft/min`]);
+  assert.deepEqual(typeOf(view, 'XTRI')!.airframes.rows.map((r) => r.name).sort(), ['No registration recorded', 'XX-CCA']);
   const waits = typeOf({ ...view, withoutValues: 1 }, 'XTWN')!;
-  assert.deepEqual([waits.airframes.rows[0].figure, waits.airframes.rows[0].under.figure], ['Not yet', 'Counted once your flights are worked out'], 'nothing from half a book');
+  assert.deepEqual([waits.airframes.rows[0].cells[2].text, waits.airframes.sub], ['Not yet', 'Counted once your flights are worked out.'], 'nothing from half a book');
   assert.deepEqual(waits.trend.chart!.points.filter((p) => p.usual), []);
   assert.equal(aircraftOf({ ...view, withoutValues: 1 })!.top.say, null);
+});
+
+test('E12: the tab has the airframes of every type, and each stands where its newest flight ended, also when that was not its plan', () => {
+  const view = three(), rows = () => aircraftOf(view)!.airframes.rows, first = view.logbook.find((r) => r.registration === 'XX-AAB')!, standing = (name: string) => rows().find((r) => r.name === name)!.cells.at(-1)!.text;
+  assert.deepEqual(rows().map((r) => [r.name, r.beside]).slice(0, 3), [['XX-AAA', 'XTWN'], ['XX-AAB', 'XTWN'], ['XX-BBA', 'XPRP']]);
+  assert.equal(rows().length, view.types.reduce((n, t) => n + t.airframes.length, 0));
+  Object.assign(first, { to: null, landedAt: 'XEXE' });
+  assert.equal(standing('XX-AAB'), 'XEXE');
+  Object.assign(first, { to: null, landedAt: null });
+  assert.equal(standing('XX-AAB'), 'not known');
+  assert.equal(standing('No registration recorded'), 'not known', 'nobody knows that they are one aircraft');
 });
 
 test('the last 20 on the type: a gap stays one, the usual starts with the fifth, and few flights have the words', () => {

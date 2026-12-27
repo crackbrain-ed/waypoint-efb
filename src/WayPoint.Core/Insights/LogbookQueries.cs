@@ -97,7 +97,7 @@ public static class LogbookQueries
     { G = r.Touchdown.G, Word = r.Touchdown.Word, GReason = r.Touchdown.Reason,
         StoodOut = usual.StoodOut ?? (usual.Waits ? "waits" : usual.Ready ? "nothing" : "tooFew"),
         Measures = usual.Measures.Select(m => m.Value).ToList(),
-        Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
+        LandedAt = r.LandedAt, Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
         Side = Usual.Value(r, Usual.Centreline, BookRow.CentrelineTold) is { } off ? off * Math.Sign(r.Flight.Metric(MetricKeys.LandingCentreline)!.Value) + 0.0 : null,
         Exact = (r.Flight.Metric(MetricKeys.LandingPoint) ?? r.Flight.Metric(MetricKeys.LandingCentreline)) is null ? null : r.Flight.Metric(MetricKeys.LandingExact) == 1 };
 
@@ -275,7 +275,7 @@ public static class LogbookQueries
         .OrderByDescending(t => t.Flights).ThenByDescending(t => t.LastFlown).ToList();
 
     private static IEnumerable<string> Codes(IReadOnlyList<BookRow> rows) =>
-        rows.SelectMany(r => new[] { r.Flight.Departure, r.To }).OfType<string>().Distinct();
+        rows.SelectMany(r => new[] { r.Flight.Departure, r.End }).OfType<string>().Distinct();
 
     public static AirportsView Airports(IReadOnlyList<BookRow> rows, IReadOnlyList<CountedSession>? counted = null)
     {
@@ -284,7 +284,7 @@ public static class LogbookQueries
         var codes = Codes(rows).ToList();
         var airports = codes.Union(counted.SelectMany(c => c.Codes)).Select(code =>
         {
-            var landings = rows.Where(r => r.To == code).ToList();
+            var landings = rows.Where(r => r.End == code).ToList();
             var departures = rows.Where(r => r.Flight.Departure == code).ToList();
             var visits = landings.Select(landing =>
             {
@@ -293,11 +293,11 @@ public static class LogbookQueries
                 foreach (var later in rows.SkipWhile(r => r != landing).Skip(1))
                 {
                     if (later.Flight.Departure == code) { taxiOut = Minutes(later.Flight.OffBlocks, later.Flight.TakeOff); break; }
-                    if (later.To == code) break;
+                    if (later.End == code) break;
                 }
                 return new Visit(landing.Date, Minutes(landing.Flight.Landed, landing.Flight.OnBlocks), taxiOut);
             }).ToList();
-            return new AirportView(code, landings.Count, rows.Count(r => r.Flight.Departure == code || r.To == code),
+            return new AirportView(code, landings.Count, rows.Count(r => r.Flight.Departure == code || r.End == code),
                 landings.Count == 0 ? null : landings[0].Date, Middle(landings, r => r.Rate, "landing.rate"),
                 Stable(landings),
                 MedianOf(visits.Select(v => v.In).ToList()),
@@ -310,16 +310,17 @@ public static class LogbookQueries
             };
         }).OrderByDescending(a => a.Flights).ThenBy(a => a.Code, StringComparer.Ordinal).ToList();
 
-        var routes = rows.Where(r => r.Flight.Departure is not null && r.To is not null)
-            .GroupBy(r => string.CompareOrdinal(r.Flight.Departure, r.To) <= 0 ? (A: r.Flight.Departure!, B: r.To!) : (A: r.To!, B: r.Flight.Departure!))
+        // A plan for another airport is no plan for this route.
+        var routes = rows.Where(r => r.Flight.Departure is not null && r.End is not null)
+            .GroupBy(r => string.CompareOrdinal(r.Flight.Departure, r.End) <= 0 ? (A: r.Flight.Departure!, B: r.End!) : (A: r.End!, B: r.Flight.Departure!))
             .Select(g => new RouteView(g.Key.A, g.Key.B, g.Count(), MedianOf(g.Select(r => r.BlockMinutes).ToList()),
-                MedianOf(g.Select(r => r.BlockMinutes - r.Flight.PlannedBlockMinutes).ToList()), Weight(g.Count()), g.Key.A == g.Key.B))
+                MedianOf(g.Select(r => r.To is null ? null : r.BlockMinutes - r.Flight.PlannedBlockMinutes).ToList()), Weight(g.Count()), g.Key.A == g.Key.B))
             .OrderByDescending(r => r.Flights).ThenBy(r => r.A, StringComparer.Ordinal).ThenBy(r => r.B, StringComparer.Ordinal).ToList();
 
         var places = codes.Select(code =>
         {
             // The newest recorded position there.
-            var newest = rows.Reverse().Select(r => r.To == code && r.Flight.LastPlace is { } end ? end
+            var newest = rows.Reverse().Select(r => r.End == code && r.Flight.LastPlace is { } end ? end
                 : r.Flight.Departure == code ? r.Flight.FromPlace : null).FirstOrDefault(p => p is not null);
             return newest is null ? null : new MapPlace(code, Math.Round(newest.Lat, 2), Math.Round(newest.Lon, 2), airports.Single(a => a.Code == code).Flights);
         }).OfType<MapPlace>().ToList();

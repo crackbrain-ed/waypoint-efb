@@ -220,6 +220,8 @@ public sealed record LogRow(
     public required string StoodOut { get; init; }
     /// <summary>Each measure as it is shown, in the order of <see cref="InsightsView.Measures"/>. Null: can't tell.</summary>
     public required IReadOnlyList<double?> Measures { get; init; }
+    /// <summary>Where it landed when <see cref="To"/> is null. Null: it can't be told.</summary>
+    public string? LandedAt { get; init; }
     /// <summary>"24L". Null: can't tell.</summary>
     public string? Runway { get; init; }
     /// <summary>The wind across it, in whole knots without its side.</summary>

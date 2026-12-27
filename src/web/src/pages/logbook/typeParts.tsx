@@ -1,8 +1,9 @@
 // What the tab Aircraft and the page of one type both have: a section with how it is measured, the airframes, and the fuel.
-import type { ReactNode } from 'react';
-import { words, type AircraftTab } from '../../stage/insights/aircraft.ts';
+import { useRef, useState, type ReactNode } from 'react';
+import { FEW, tables, words, type AircraftTab } from '../../stage/insights/aircraft.ts';
+import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
-import { FlightList } from '../../ui/data/FlightList.tsx';
+import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import type { HowMeasuredProps } from '../../ui/data/HowMeasured.tsx';
 import { Measured } from './Measured.tsx';
 
@@ -19,6 +20,13 @@ export function Section({ id, title, place, how, sub, at, children }: { id: stri
   );
 }
 
-const none = () => {};
-export const Airframes = ({ rows, sub, how }: AircraftTab['airframes']) => <Section id="airframes" title={words.airframes} place="wide" how={how} sub={sub}><div data-v="ac.airframes"><FlightList rows={rows} press="" onOpen={none} /></div></Section>;
-export const Fuel = ({ plan, why, sub, how }: AircraftTab['fuel']) => <Section id="fuel" title={words.fuel} place="narrow" how={how} sub={sub}>{plan && <Value wire="ac.fuel" {...plan} />}<p data-v="ac.fuel.why">{why}</p></Section>;
+export function Airframes({ rows, sub, how }: AircraftTab['airframes']) {
+  const [all, setAll] = useState(false), list = useRef<HTMLDivElement>(null);
+  return (
+    <Section id="airframes" title={words.airframes} place="all" how={how} sub={sub}>
+      <div data-v="ac.airframes" ref={list} tabIndex={-1}><FigureTable label={words.airframes} {...tables.airframes} rows={all ? rows : rows.slice(0, FEW)} /></div>
+      {!all && rows.length > FEW && <div><Button kind="quiet" press="ac.airframes.all" onPress={() => { list.current?.focus(); setAll(true); }}>{words.all}</Button></div>}
+    </Section>
+  );
+}
+export const Fuel = ({ plan, why, sub, how }: AircraftTab['fuel']) => <Section id="fuel" title={words.fuel} place="all" how={how} sub={sub}>{plan && <Value wire="ac.fuel" {...plan} />}<p data-v="ac.fuel.why">{why}</p></Section>;

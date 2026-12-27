@@ -243,6 +243,25 @@ public sealed class LogbookBookTests : IDisposable
     }
 
     [Fact]
+    public void A_diverted_flight_counts_at_the_airport_it_landed_at()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 1);
+        Save(store, "b", 0);
+        Plan(store, "a", "XEXC", "XEXE");
+        Plan(store, "b", "XEXC", "XEXD", -30, -21);
+        var view = View(Session(store));
+        var row = view.Logbook[0];
+        Assert.Equal(("b", null, "endedElsewhere", "XEXE"), (row.Id, row.To, row.ToReason, row.LandedAt));
+        Assert.Null(view.Logbook[1].LandedAt);
+        Assert.Equal((2, 2), (view.Airports.Airports.Single(a => a.Code == "XEXE").Visits, view.Airports.Airports.Single(a => a.Code == "XEXE").Log.Count));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
+        // The plan was for another airport: only the other flight is held against its own.
+        Assert.Equal((2, 1), view.Airports.Routes.Select(r => (r.Flights, r.AgainstPlan.Counted)).Single());
+        Assert.Equal(2, view.You.Airports);
+    }
+
+    [Fact]
     public void The_typed_airports_count_without_a_plan_and_one_picked_up_in_the_air_has_no_place()
     {
         using var store = FlightStore.Open(_folder.Db);

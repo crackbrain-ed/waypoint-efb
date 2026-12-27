@@ -2497,6 +2497,143 @@
         }
       },
       {
+        "code": "XQAF",
+        "visits": 5,
+        "flights": 9,
+        "firstVisit": "2025-07-04",
+        "rate": {
+          "value": 255,
+          "counted": 5,
+          "of": 5
+        },
+        "stable": {
+          "stable": 4,
+          "judged": 5,
+          "cantTell": 0
+        },
+        "taxiIn": {
+          "value": 2.8333333333333335,
+          "counted": 5,
+          "of": 5
+        },
+        "taxiOut": {
+          "value": 4.7,
+          "counted": 4,
+          "of": 4
+        },
+        "log": [
+          {
+            "date": "2025-07-04",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2025-09-19",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2025-10-25",
+            "in": 2.8333333333333335,
+            "out": null
+          },
+          {
+            "date": "2025-11-27",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2026-01-02",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          }
+        ],
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 5,
+          "of": 5
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 5
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 5,
+          "asMuch": 0,
+          "waits": false
+        }
+      },
+      {
+        "code": "XQAC",
+        "visits": 4,
+        "flights": 8,
+        "firstVisit": "2025-06-03",
+        "rate": {
+          "value": 165,
+          "counted": 4,
+          "of": 4
+        },
+        "stable": {
+          "stable": 3,
+          "judged": 4,
+          "cantTell": 0
+        },
+        "taxiIn": {
+          "value": 2.8333333333333335,
+          "counted": 4,
+          "of": 4
+        },
+        "taxiOut": {
+          "value": 4.7,
+          "counted": 4,
+          "of": 4
+        },
+        "log": [
+          {
+            "date": "2025-06-03",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2025-08-19",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2025-11-01",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          },
+          {
+            "date": "2025-12-25",
+            "in": 2.8333333333333335,
+            "out": 4.7
+          }
+        ],
+        "imported": 0,
+        "g": {
+          "value": 1.21,
+          "counted": 4,
+          "of": 4
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 4
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 4,
+          "asMuch": 0,
+          "waits": false
+        }
+      },
+      {
         "code": "XQAD",
         "visits": 4,
         "flights": 8,
@@ -2627,133 +2764,6 @@
           "asMuch": 0,
           "waits": false
         }
-      },
-      {
-        "code": "XQAF",
-        "visits": 4,
-        "flights": 8,
-        "firstVisit": "2025-07-04",
-        "rate": {
-          "value": 265,
-          "counted": 4,
-          "of": 4
-        },
-        "stable": {
-          "stable": 3,
-          "judged": 4,
-          "cantTell": 0
-        },
-        "taxiIn": {
-          "value": 2.8333333333333335,
-          "counted": 4,
-          "of": 4
-        },
-        "taxiOut": {
-          "value": 4.7,
-          "counted": 4,
-          "of": 4
-        },
-        "log": [
-          {
-            "date": "2025-07-04",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          },
-          {
-            "date": "2025-09-19",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          },
-          {
-            "date": "2025-11-27",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          },
-          {
-            "date": "2026-01-02",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          }
-        ],
-        "imported": 0,
-        "g": {
-          "value": 1.21,
-          "counted": 4,
-          "of": 4
-        },
-        "runways": {
-          "runways": [],
-          "counted": 0,
-          "of": 4
-        },
-        "across": {
-          "flight": null,
-          "counted": 0,
-          "of": 4,
-          "asMuch": 0,
-          "waits": false
-        }
-      },
-      {
-        "code": "XQAC",
-        "visits": 3,
-        "flights": 7,
-        "firstVisit": "2025-06-03",
-        "rate": {
-          "value": 165,
-          "counted": 3,
-          "of": 3
-        },
-        "stable": {
-          "stable": 2,
-          "judged": 3,
-          "cantTell": 0
-        },
-        "taxiIn": {
-          "value": 2.8333333333333335,
-          "counted": 3,
-          "of": 3
-        },
-        "taxiOut": {
-          "value": 4.7,
-          "counted": 4,
-          "of": 4
-        },
-        "log": [
-          {
-            "date": "2025-06-03",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          },
-          {
-            "date": "2025-11-01",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          },
-          {
-            "date": "2025-12-25",
-            "in": 2.8333333333333335,
-            "out": 4.7
-          }
-        ],
-        "imported": 0,
-        "g": {
-          "value": 1.21,
-          "counted": 3,
-          "of": 3
-        },
-        "runways": {
-          "runways": [],
-          "counted": 0,
-          "of": 3
-        },
-        "across": {
-          "flight": null,
-          "counted": 0,
-          "of": 3,
-          "asMuch": 0,
-          "waits": false
-        }
       }
     ],
     "routes": [
@@ -2875,6 +2885,23 @@
         },
         "weight": 2,
         "local": false
+      },
+      {
+        "a": "XQAB",
+        "b": "XQAF",
+        "flights": 1,
+        "blockMinutes": {
+          "value": 136.16666666666666,
+          "counted": 1,
+          "of": 1
+        },
+        "againstPlan": {
+          "value": null,
+          "counted": 0,
+          "of": 1
+        },
+        "weight": 1,
+        "local": false
       }
     ],
     "places": [
@@ -2894,7 +2921,7 @@
         "code": "XQAC",
         "lat": -45,
         "lon": -12,
-        "flights": 7
+        "flights": 8
       },
       {
         "code": "XQAD",
@@ -2912,7 +2939,7 @@
         "code": "XQAF",
         "lat": -38,
         "lon": -25,
-        "flights": 8
+        "flights": 9
       }
     ],
     "home": "XQAA"
@@ -3169,6 +3196,7 @@
         -2,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3208,6 +3236,7 @@
         null,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3247,6 +3276,7 @@
         0,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3286,6 +3316,7 @@
         -1,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3325,6 +3356,7 @@
         -1,
         34
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3364,6 +3396,7 @@
         -2,
         31
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3403,6 +3436,7 @@
         -1,
         47
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3442,6 +3476,7 @@
         1,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3481,6 +3516,7 @@
         -1,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3520,6 +3556,7 @@
         null,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3559,6 +3596,7 @@
         -2,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3598,6 +3636,7 @@
         null,
         34
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3637,6 +3676,7 @@
         0,
         31
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3676,6 +3716,7 @@
         -1,
         47
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3715,6 +3756,7 @@
         -1,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3754,6 +3796,7 @@
         -2,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3793,6 +3836,7 @@
         -1,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3832,6 +3876,7 @@
         1,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3871,6 +3916,7 @@
         -2,
         34
       ],
+      "landedAt": "XQAF",
       "runway": null,
       "across": null,
       "side": null,
@@ -3910,6 +3956,7 @@
         null,
         31
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3949,6 +3996,7 @@
         -2,
         47
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -3988,6 +4036,7 @@
         null,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4027,6 +4076,7 @@
         0,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4066,6 +4116,7 @@
         -1,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4105,6 +4156,7 @@
         -1,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4144,6 +4196,7 @@
         -2,
         34
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4183,6 +4236,7 @@
         -1,
         31
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4222,6 +4276,7 @@
         null,
         null
       ],
+      "landedAt": "XQAC",
       "runway": null,
       "across": null,
       "side": null,
@@ -4261,6 +4316,7 @@
         -1,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4300,6 +4356,7 @@
         null,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4339,6 +4396,7 @@
         -2,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4378,6 +4436,7 @@
         null,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4417,6 +4476,7 @@
         0,
         34
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4456,6 +4516,7 @@
         -1,
         31
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4495,6 +4556,7 @@
         -1,
         47
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4534,6 +4596,7 @@
         -2,
         38
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4573,6 +4636,7 @@
         -1,
         52
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4612,6 +4676,7 @@
         1,
         28
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4651,6 +4716,7 @@
         -1,
         41
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
@@ -4690,6 +4756,7 @@
         null,
         34
       ],
+      "landedAt": null,
       "runway": null,
       "across": null,
       "side": null,
