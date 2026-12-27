@@ -44,6 +44,7 @@ test('E8.1c: a step has its middle beside it, the services say each of them, and
   assert.deepEqual([kept, unread].map((e) => { const { figure, under, bar } = stepsOf(e.account, e.middles).rows[2]; return [figure, under, bar]; }), [["can't tell", 'Not kept before 1.0.16.', undefined], ["can't tell", 'No service was read on this evening.', undefined]]);
   const why = (reason: 'noEnd' | 'noTimes') => { const { account: a, middles: m } = evening([['tool', 9]], [], { reason }); return stepsOf(a, m).rows[2].under; };
   assert.deepEqual([why('noEnd'), why('noTimes')], ["A service was read, its end can't be told.", 'A service was read, not from its start to its end.']);
+  assert.equal(stepsOf({ ...apart.account, services: [] }, apart.middles).rows.find((r) => r.id === 'services')!.under, undefined, 'no service known: no sentence');
   assert.equal(stepsOf(kept.account, kept.middles).note, 'The middle of your last 20 evenings before this one, over all aircraft.');
 });
 

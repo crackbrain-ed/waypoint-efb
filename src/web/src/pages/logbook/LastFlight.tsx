@@ -4,10 +4,10 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Hero } from './Hero.tsx';
 import type { TabProps } from './tab.ts';
 
-export function LastFlight({ view, open, down }: Pick<TabProps, 'view' | 'open' | 'down'>) {
+export function LastFlight({ view, open, down, lost, flightPage, moments }: Pick<TabProps, 'view' | 'open' | 'down' | 'lost' | 'flightPage' | 'moments'>) {
   const last = lastFlight(view);
   return last && (
-    <Hero last={last} head={last.head} wire="ins.last" headId="last-flight">
+    <Hero id={last.id} of={(pressed) => lastFlight(view, pressed)} from={view.last?.id === last.id ? view.last : null} newest={`${last.id} ${view.waiting}`} head={last.head} wire="ins.last" headId="last-flight" down={down} lost={lost} flightPage={flightPage} moments={moments}>
       <div className="wl-page-insights__presses">
         <Button kind="quiet" press="ins.last.flight" onPress={() => down({ tab: 'logbook', flight: last.id })}>{lastWords.flight}</Button>
         <Button kind="quiet" press="ins.last.open" onPress={() => open(last.id)}>{lastWords.open}</Button>

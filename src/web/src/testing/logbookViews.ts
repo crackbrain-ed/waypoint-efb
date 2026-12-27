@@ -1,5 +1,6 @@
 // What the new Logbook is drawn from in its tests, its scenes and the check of the maps: invented flights, and the history in each of its states.
 import type { HistoryPreview, HistoryState, Insights, LogRow, MeasureId, Snapshot } from '../state.ts';
+import type { Minutes, Pressed } from './momentViews.ts';
 import { load, loadInsights } from './snapshots.ts';
 
 export const historyAt = (more: Partial<HistoryState> = {}): HistoryState => ({ hasId: true, state: 'idle', read: null, total: null, problem: null, preview: null, kept: null, added: null, ...more });
@@ -39,7 +40,7 @@ export function told20(more: Partial<Insights> = {}): Insights {
   return view;
 }
 
-export interface LogbookView { told: Snapshot; insights: Insights | 'reading' | { refused: string }; history: HistoryState; asks?: boolean }
+export interface LogbookView { told: Snapshot; insights: Insights | 'reading' | { refused: string }; history: HistoryState; asks?: boolean; /** Of the last flight. */ minutes?: Minutes; page?: { refused: string }; pressed?: Pressed }
 const told = () => load('vatsim-cruise');
 export const logbookViews = {
   flights: () => ({ told: told(), insights: told20(), history: historyAt() }),

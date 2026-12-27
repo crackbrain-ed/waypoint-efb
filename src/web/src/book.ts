@@ -1,6 +1,6 @@
 // What the new Logbook gets from the page around it: where the pilot is in it, the ways out of it, and the calls to the core.
 import { createContext } from 'react';
-import type { AnswerAsk, AnswerPageOf, AnswersView, ApproachesView, Coaching, Debrief, FlightPage, FlightSetView, GoalChoice, Insights, MuteTopic, Seen } from './state.ts';
+import type { AnswerAsk, AnswerPageOf, AnswersView, ApproachesView, Coaching, Debrief, FlightMoments, FlightPage, FlightSetView, GoalChoice, Insights, MuteTopic, Seen } from './state.ts';
 import type { HistoryCalls } from './useHistory.ts';
 
 export type Tab = 'home' | 'you' | 'aircraft' | 'type' | 'airports' | 'airport' | 'evenings' | 'logbook';
@@ -20,6 +20,8 @@ export interface InsightsCalls {
   approaches: (type?: string, count?: 10 | 20 | 21 | 50, range?: '50' | 'all') => Promise<ApproachesView>;
   /** The page of a flight, and its recording. */
   flightPage: (id: string) => Promise<FlightPage>;
+  /** What was so at each minute of it. */
+  moments: (id: string) => Promise<FlightMoments>;
   debrief: (id: string) => Promise<Debrief>;
   /** The page of a question, and that it was opened for a type. */
   answerPage: <Id extends Question>(id: Id, ask?: AnswerAsk) => Promise<AnswerPageOf<Id>>;

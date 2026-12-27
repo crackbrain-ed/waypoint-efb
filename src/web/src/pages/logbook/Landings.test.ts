@@ -5,8 +5,9 @@ import { act, close, document, source, window, type Page } from '../../testing/d
 import { openLanding } from '../../testing/landingPages.ts';
 import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { drawnFor } from '../../testing/landingScene.ts';
-import { bookOf, landingCases, landingPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
+import { bookOf, landingCases, landingPage, runwayPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
 import { settle } from '../../testing/logbook.ts';
+import { answered } from '../../testing/answerViews.ts';
 import { askedOf } from '../../testing/choiceViews.ts';
 import type { LandingPage, RunwayPage } from '../../state.ts';
 
@@ -91,6 +92,9 @@ test('few landings stand alone: no range and no counts under five, the first ten
   const lines = (at: 'all' | '20') => { const { insights, given } = landingCases.runway(); return runwayDrawn(given.page as RunwayPage, insights, askedOf('runway', 'XTWN', 20, at, 'wind', [])).sub!; };
   assert.match(lines('all'), /^(All \d+|\d+ of all \d+) landings on this type,/);
   assert.match(lines('20'), /^(Your last 20|\d+ of your last 20) landings on this type,/);
+  // Not every landing of the type has its place.
+  const long = bookOf(179), { landings } = runwayPage(long), placed = Array.from({ length: 150 }, (_, i) => ({ ...landings[i % landings.length], id: `p${i}` }));
+  assert.equal(runwayDrawn({ ...runwayPage(long), landings: placed }, answered(long), askedOf('runway', 'XTWN', 179, 'all', 'wind', [])).sub, '150 of all 179 landings on this type, each in its own landing direction.');
   const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
   assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));

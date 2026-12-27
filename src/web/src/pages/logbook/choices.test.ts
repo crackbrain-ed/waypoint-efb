@@ -64,6 +64,7 @@ test('a slow answer leaves what stood and says of what it is, a late one never r
   await long();
   await range(page, 'All 178');
   assert.deepEqual([title(page), of(page)], ['1.20 G in the middle of your last 20.', 'Reading. Until then these are still your last 20 flights with the XTWN.']);
+  assert.equal(page.text('[data-v="ins.answer.groups"] > p'), 'Touchdown. Reading. Until then these groups are still by wind across, over your last 20 flights with the XTWN.');
   await range(page, 'Last 50');
   const [all, fifty] = waiting.splice(0);
   await act(async () => fifty.ok());

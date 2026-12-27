@@ -140,7 +140,7 @@ test('what goes with it: two counts only from eight flights in each group, else 
 
 test('how it is measured: every sentence of today, and the rule of the speed', () => {
   const view = last20Views.full(), { method } = howApproach(view).measure;
-  assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Your usual is told from 10 approaches before the last one\. At each distance it leaves out the highest and the lowest value, two of each from 20 values on\. Method /);
+  assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Your usual is told from 10 approaches before the last one\. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on\. Method /);
   assert.match(howGates(view).measure.method, /^Each approach is judged at 1,000 ft and at 500 ft above your touchdown point\. A small point means not recorded\. \d+ of \d+.* were stable at 1,000 ft\./);
   assert.equal(words.few, 'Too little was recorded to say.');
 });
