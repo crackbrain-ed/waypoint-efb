@@ -38,7 +38,7 @@ public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOn
             if (taken.Any(s => s?.Weather is null)) return null;
             if (!asked.Contains(airport) || read.Any(f => f.Icao == airport)) continue;
             var parts = taken.Select(s => Part(s, now)).OfType<ForecastPart>().ToList();
-            if (parts.Any(p => p.Kind == "main")) read.Add(new(airport, forecast.IssuedAt is { } issued && Near(issued, now, ForecastNear) ? issued : null, parts));
+            if (parts.Any(p => p.Kind == "main")) read.Add(new(airport, forecast.IssuedAt is { } issued && Near(issued, now, ForecastNear) ? issued : null, parts) { Text = Recording.ToldText.Cut(forecast.Text) });
         }
         return read;
     }

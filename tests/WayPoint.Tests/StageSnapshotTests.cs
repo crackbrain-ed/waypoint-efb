@@ -456,6 +456,32 @@ public sealed class StageSnapshotTests
 
         public Snapshot Snapshot => Session.Snapshot(_now);
 
+        /// <summary>What the file has of the briefing.</summary>
+        public BriefingRecord? Briefing => _store.LoadBriefing(Session.FlightId!);
+
+        /// <summary>The bytes of the file and of those beside it.</summary>
+        public string Written()
+        {
+            _store.Dispose();
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            return string.Concat(Directory.GetFiles(Path.GetDirectoryName(_folder.Db)!, "*", SearchOption.AllDirectories).Select(f => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(f))));
+        }
+
+        /// <summary>The ATIS of the destination, read now, with these words.</summary>
+        public Drive Atis(string words)
+        {
+            var list = new JsonArray(new JsonObject { ["callsign"] = "XEXB_ATIS", ["frequency"] = "127.000", ["atis_code"] = "K", ["text_atis"] = new JsonArray(words) });
+            Session.ApplyNetwork(Session.NetworkRequest()!, new NetworkAnswer { Atis = new NetworkRead<AtisList>.Got(Plugins.VatsimPlugged.Atis(list.ToJsonString()), _now) }, _now);
+            return this;
+        }
+
+        /// <summary>What the sim's weather program wrote now.</summary>
+        public Drive Sky(string airport, string metar)
+        {
+            Session.SkyRead(FlownWeather.Of(new(_now, System.Collections.Immutable.ImmutableDictionary<string, string>.Empty.Add(airport, metar)), Session.SkyAirports(), _now), _now);
+            return this;
+        }
+
         public void Dispose()
         {
             _store.Dispose();

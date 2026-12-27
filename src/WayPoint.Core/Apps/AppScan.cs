@@ -98,7 +98,7 @@ public static partial class AppScan
         "x-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(path.ToLowerInvariant())))[..16];
 
     /// <summary>The whole name, without case and without a version number after it. Never "starts with".</summary>
-    private static bool Named(KnownApp app, string name)
+    internal static bool Named(KnownApp app, string name)
     {
         var bare = Version().Replace(name.Trim(), "");
         return app.Names.Any(n => n.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase)
