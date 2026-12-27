@@ -7,7 +7,7 @@ namespace WayPoint.Plugins.Forecast;
 
 /// <summary>
 /// The forecasts (TAF) as aviationweather.gov gives them, taken apart by the service itself. Outside text: only airports
-/// that were asked for, counted entries, and times and numbers held to a range. No text is kept but the codes of the weather.
+/// that were asked for, counted entries, and times and numbers held to a range. Of its text the codes of the weather and the forecast's own words are kept, no longer than the core takes.
 /// </summary>
 internal static class ForecastList
 {
@@ -25,12 +25,14 @@ internal static class ForecastList
                     || !asked.Contains(icao, StringComparer.Ordinal) || forecasts.Any(f => f.Airport == icao)) continue;
                 if (!entry.TryGetProperty("fcsts", out var list) || list.ValueKind != JsonValueKind.Array) continue;
                 var parts = list.EnumerateArray().Take(MostSpells).Select(p => Part(p, now)).OfType<ForecastSpell>().ToImmutableList();
-                if (parts.Any(p => p.Kind == ForecastKind.Main)) forecasts.Add(new(icao, OutsideJson.Iso(entry, "issueTime", now, ForecastNear), parts));
+                if (parts.Any(p => p.Kind == ForecastKind.Main)) forecasts.Add(new(icao, OutsideJson.Iso(entry, "issueTime", now, ForecastNear), parts) { Text = Words(entry) });
             }
             return forecasts.ToImmutable();
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
     }
+
+    private static string? Words(JsonElement entry) => OutsideJson.Text(entry, "rawTAF", int.MaxValue) is { } text ? text.Length <= LongestText ? text : text[..LongestText] : null;
 
     /// <summary>Null as soon as one layer can't be read: the lowest could be that one.</summary>
     private static ImmutableList<ForecastCloud>? Clouds(JsonElement part)
