@@ -48,8 +48,8 @@ test('E7.1: beside the drawing, which is not picked from, stands the way to the 
   assert.equal(page.all('[data-v="ins.plan.tens"]').length, 0);
   assert.equal(page.text('#plan'), 'Against the plan, last 20 flights with this type');
   page.click(page.find('[data-press="ins.plan.open"]'));
-  for (let i = 0; i < 6; i++) await settle();
-  assert.equal(new URL(window.location.href).searchParams.get('tab'), 'Flights');
+  await settle();
+  assert.equal(new URL(window.location.href).searchParams.get('flight'), latest().logbook[0].id);
 });
 
 test('E7.1b: every mix of told, met, not kept and can not be told has its own words, and none says that the briefing was wrong', () => {
