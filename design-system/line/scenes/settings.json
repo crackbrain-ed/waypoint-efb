@@ -806,6 +806,20 @@
      }
     },
     {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -2507,6 +2521,20 @@
      }
     },
     {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4145,6 +4173,20 @@
      }
     },
     {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4505,6 +4547,20 @@
        "which": "landing"
       },
       "name": "Your landing",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
       "on": true
      }
     },
@@ -5972,6 +6028,20 @@
      }
     },
     {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -6852,6 +6922,20 @@
        "which": "landing"
       },
       "name": "Your landing",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-topOfDescent",
+     "label": "Top of descent",
+     "note": "5 minutes before the plan's top of descent.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "topOfDescent"
+      },
+      "name": "Top of descent",
       "on": true
      }
     },
