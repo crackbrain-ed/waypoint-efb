@@ -5,6 +5,7 @@ import { homeNotes } from '../../insightsHome.ts';
 import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute } from '../logbook.ts';
+import { changedRule } from './answers.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, stripOf, underUsual, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
@@ -86,7 +87,7 @@ export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
 /** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. */
 export function heroOf({ row, d, last }: Flown, view: Around, day: string): LastFlight {
   const { lead, say, of } = leadOf(row, view, last);
-  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.` }) : null;
+  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.`, under: say }) : null;
   return {
     id: row.id, head: headOf(day, row, d),
     lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },
@@ -122,7 +123,7 @@ export const USUAL_RULE = 'Your usual is where most of the last 20 values before
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, `${USUAL_RULE} `
-    + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
+  measure: measuredBy(view, `${USUAL_RULE} ${changedRule} `
+    + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. '
     + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

@@ -556,6 +556,12 @@ Minutes against the plan, a point for each flight. Use it to show how far flight
 
 States: last flight, each flight, the middle, can't tell. Where: Logbook.
 
+### AnswerList
+
+Questions with their answers, one per row. Use it where the flights answer a question. A row with an answer opens its page, one without says what it waits for or why. Not for flights; that is the FlightList.
+
+States: answered, changed, waiting, can't tell. Where: Logbook.
+
 ### RunwayView
 
 The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.

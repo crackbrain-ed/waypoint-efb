@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InsightsCalls } from '../../book.ts';
 import type { Insights } from '../../state.ts';
+import type { Changed } from './tab.ts';
 
 /** How long to wait while flights are still to be read, and while they are being worked out: what is read then is the whole book. */
 export const SOON = 250, LATER = 15_000;
@@ -12,7 +13,7 @@ export interface Reading {
   /** Why the last read failed. The view before it stays. */
   failed: string | null;
   again: () => void;
-  change: (part: Partial<Insights>) => void;
+  change: (part: Changed) => void;
 }
 
 export function useView({ insights }: Pick<InsightsCalls, 'insights'>, newest: string | undefined): Reading {
@@ -38,6 +39,6 @@ export function useView({ insights }: Pick<InsightsCalls, 'insights'>, newest: s
   }, [view, wait, failed, read]);
 
   const again = useCallback(() => { setFailed(null); void read().catch(() => {}); }, [read]);
-  const change = useCallback((part: Partial<Insights>) => { if (held.current) { held.current = { ...held.current, ...part }; setView(held.current); } }, []);
+  const change = useCallback((part: Changed) => { if (held.current) { held.current = { ...held.current, ...(typeof part === 'function' ? part(held.current) : part) }; setView(held.current); } }, []);
   return { view, failed, again, change };
 }

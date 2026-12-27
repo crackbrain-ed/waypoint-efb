@@ -1,6 +1,6 @@
 import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
 import { fewOf, recorded } from '../lib/shown.ts';
-import { Band, BestMark, Chart, chosenAt, Dot, FootWords, Line, sideOf, SideWords, type Picked, type Sign, type Signs } from './Chart.tsx';
+import { Band, BestMark, Chart, chosenAt, Dot, FootWords, Line, PickedSlot, sideOf, SideWords, type Picked, type PointSign, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
 /** A second value of a flight: where it stands on the same scale, and its words for the table. */
@@ -11,6 +11,8 @@ export interface TrendPoint {
   value: number | null;
   /** In the band, or better: a filled point. Else a hollow one, in the same colour. */
   inBand: boolean;
+  /** Another sign than `inBand` gives: `before`, where what the points tell apart was not recorded. */
+  sign?: PointSign;
   /** Under the chosen point: its day. */
   name: string;
   /** "1.24 G", or "Not recorded". */
@@ -34,7 +36,7 @@ export interface TrendPoint {
   month?: string;
 }
 /** What the key says of each sign. Only a sign that is drawn is named. */
-export type TrendKey = Partial<Record<'in' | 'out' | 'none' | 'newest' | 'line' | 'band' | 'usual' | 'second' | 'goal' | 'best', string>>;
+export type TrendKey = Partial<Record<'in' | 'out' | 'before' | 'none' | 'newest' | 'line' | 'band' | 'usual' | 'second' | 'goal' | 'best', string>>;
 interface Name { name: string; short?: string }
 interface Data {
   /** "line": the last flights with a point each. "dots": every landing, without a line. "scores": a line, with points only where one is needed. */
@@ -86,6 +88,8 @@ export interface TrendLineProps extends Omit<Data, 'gives'> {
 /** The rows under the scale. The one for another measure is there only where a flight needs it. */
 const rowsOf = ({ points, other, gates = [], score }: Data) => ({ other: other && points.some((p) => p.other) ? other : undefined, gates, score });
 const rowsIn = (data: Data) => { const { other, gates, score } = rowsOf(data); return (other ? 1 : 0) + gates.length + (score ? 1 : 0); };
+/** Points to press: the chosen one has its whole column, and its day stands in the sentence alone. */
+const inSlot = ({ form, gives }: Data) => form === 'dots' && gives === true;
 /** With gates or scores the days stand in the sentence alone, and the chosen flight is a column through all rows. */
 const isTall = ({ gates = [], score }: Data) => gates.length > 0 || Boolean(score);
 /** Above the plot of a chart with rows: the figure of the chosen flight. */
@@ -93,7 +97,7 @@ const FIGURE = 30;
 function edges(data: Data, width: number, height: number) {
   const { side, other, gates = [], score } = data, rows = rowsIn(data), words = [...(side ?? []).map((s) => s.text), ...[other, ...gates, score].flatMap((r) => (r ? [r.name] : []))];
   const left = words.length ? sideOf(words) : width * 0.06;
-  return rows ? { left, right: 4, top: isTall(data) ? FIGURE : 16, bottom: rows * GATE_ROW + (isTall(data) ? 14 : 34) } : { left, right: words.length ? 4 : width * 0.04, top: height * 0.08, bottom: 38 };
+  return rows ? { left, right: 4, top: isTall(data) ? FIGURE : 16, bottom: rows * GATE_ROW + (isTall(data) ? 14 : 34) } : { left, right: words.length ? 4 : width * 0.04, top: inSlot(data) ? 12 : height * 0.08, bottom: inSlot(data) ? 14 : 38 };
 }
 function table({ head, points, also, gates = [], gateWords, score, usual, second, none = '', bestWord }: Data) {
   const figure = (p: TrendPoint) => (p.other && also ? also.none : p.figure);
@@ -114,12 +118,12 @@ function lately(data: Data): Data {
 }
 const pointsOf = (data: Data) => data.points;
 
-const kindOf = (p: TrendPoint) => (p.value === null && !p.other ? 'none' : p.inBand ? 'in' : 'out');
+const kindOf = (p: TrendPoint): PointSign => p.sign ?? (p.value === null && !p.other ? 'none' : p.inBand ? 'in' : 'out');
 /** The key: each sign that is in the drawing, in one order. */
 const signsOf = (key: TrendKey) => ({ points, gates = [], band, goal, form }: Data): Signs => {
   const kinds = new Set<string>([...points.map(kindOf), ...points.flatMap((p) => gates.map((_, i) => ({ yes: 'in', not: 'out', none: 'none' })[p.gates?.[i] ?? 'none']))]);
   const last = points.at(-1), scores = form === 'scores', used: [keyof TrendKey, Sign, unknown][] = [
-    ['line', 'line', form !== 'dots' && runs(points.map((p) => p.value)).some((run) => run.length > 1)], ['in', 'in', kinds.has('in') && !scores], ['out', 'out', kinds.has('out')], ['none', 'none', kinds.has('none')], ['newest', 'newest', last && kindOf(last) !== 'none'],
+    ['line', 'line', form !== 'dots' && runs(points.map((p) => p.value)).some((run) => run.length > 1)], ['in', 'in', kinds.has('in') && !scores], ['out', 'out', kinds.has('out')], ['before', 'before', kinds.has('before')], ['none', 'none', kinds.has('none')], ['newest', 'newest', last && kindOf(last) !== 'none'],
     ['second', 'dash', points.some((p) => p.second)], ['usual', 'quiet', points.some((p) => p.usual)], ['band', 'band', band], ['goal', 'dash', goal], ['best', 'best', points.some((p) => p.best && kindOf(p) !== 'none')],
   ];
   return used.flatMap(([name, kind, is]) => { const text = key[name]; return is && text ? [{ kind, text }] : []; });
@@ -133,7 +137,7 @@ function monthsOf(points: readonly TrendPoint[], x: (i: number) => number) {
 }
 
 function draw(data: Data, box: Box) {
-  const { form = 'line', points, band, scale, side = [], lines, goal, value } = data, n = points.length, rows = rowsOf(data), dots = form === 'dots', tall = isTall(data);
+  const { form = 'line', points, band, scale, side = [], lines, goal, value } = data, n = points.length, rows = rowsOf(data), dots = form === 'dots', tall = isTall(data), slot = inSlot(data);
   const held = [...points.flatMap((p) => [p.value, p.usual?.value, p.second?.value]), goal?.from, goal?.to, band?.from, band?.to].filter((v) => v !== null && v !== undefined);
   const range = { from: Math.min(scale.from, ...held), to: Math.max(scale.to, ...held) };
   const x = (i: number) => xAt(i, n, box), on = (v: number | null | undefined, i: number): Point | null => (v === null || v === undefined ? null : { x: x(i), y: yAt(v, range, box) });
@@ -143,6 +147,7 @@ function draw(data: Data, box: Box) {
   const half = chosen ? wordWidth(chosen.figure, true) / 2 : 0;
   return (
     <>
+      {slot && chosen && <PickedSlot box={box} i={at} n={n} />}
       {tall && chosen && <rect className="wl-trend-line__chosen" x={x(at) - 13} y={box.top - 8} width="26" height={box.height - box.top + 8} rx="4" />}
       {band && <Band box={side.length ? box : { ...box, left: 0, right: box.width }} scale={range} from={band.from} to={band.to} />}
       {band?.text && <text className="wl-trend-line__band" x="0" y={yAt(band.from, range, box) + 17}>{band.text}</text>}
@@ -160,14 +165,14 @@ function draw(data: Data, box: Box) {
         return <Dot {...s} kind={kindOf(p)} newest={newest} size={size} key={p.id} />;
       })}
       {points.map((p, i) => p.best && kindOf(p) !== 'none' && <BestMark {...(spots[i] ?? { x: x(i), y: under })} key={p.id} />)}
-      {spot && <Dot {...spot} kind={kindOf(chosen)} chosen size={size} />}
+      {spot && !slot && <Dot {...spot} kind={kindOf(chosen)} chosen size={size} />}
       {!spot && chosen?.other && <Dot x={x(at)} y={under} kind={kindOf(chosen)} chosen size={3} />}
       {rows.other && <text className="wl-chart__word" x="0" y={under + 5} data-row="">{rows.other.name}</text>}
       {rows.gates.map((g, r) => <GateMarks box={box} y={row(first + r)} name={g.name} values={points.map((p) => p.gates?.[r] ?? 'none')} key={g.id} />)}
       {rows.score && <text className="wl-chart__word" x="0" y={row(first + rows.gates.length) + 5} data-row="">{rows.score.name}</text>}
       {rows.score && points.map((p, i) => p.score && <text className={i === at ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x(i)} y={row(first + rows.gates.length) + 5} textAnchor="middle" key={p.id}>{p.score}</text>)}
       {tall && chosen && <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, x(at)))} y="14" textAnchor="middle">{chosen.figure}</text>}
-      {!tall && <FootWords box={box} ends words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
+      {!tall && !slot && <FootWords box={box} ends words={[...(chosen ? [{ x: x(at), text: chosen.name, strong: true }] : []), ...monthsOf(points, x).filter((m) => !(chosen?.name.endsWith(` ${m.text}`) && Math.abs(x(at) - m.x) < wordWidth(chosen.name) + 24))]} />}
     </>
   );
 }
@@ -177,6 +182,6 @@ export function TrendLine({ label, signs, press, onPick, onOpen, open, ...given 
   const pressed = open !== undefined, data: Data = pressed ? { ...given, gives: true } : given;
   if (recorded(data.points) < 2) return null;
   const rows = rowsIn(data);
-  return <Chart label={(shown) => label(shown.points.length)} data={data} draw={draw} table={table} short={data.form && data.form !== 'line' ? undefined : lately} edges={edges} height={rows ? () => 200 + rows * GATE_ROW : undefined}
+  return <Chart label={(shown) => label(shown.points.length)} data={data} draw={draw} table={table} short={data.form && data.form !== 'line' ? undefined : lately} edges={edges} height={rows ? () => 200 + rows * GATE_ROW : inSlot(data) ? () => 170 : undefined}
     signs={signs && signsOf(signs)} pick={{ of: pointsOf, value: data.value, press, onPick, onOpen, open, pressed }} />;
 }

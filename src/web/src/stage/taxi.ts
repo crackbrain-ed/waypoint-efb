@@ -71,7 +71,7 @@ export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land
 function fuelLeft(s: Snapshot): StageValue | null {
   const kg = live.planLandingFuel(s), plan = live.plan(s);
   if (!plan && !hasPlan(live.start(s)?.scenario)) return null;
-  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured(`The plan's fuel at the landing. The sim's figure is not proven to be the aircraft's own.${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`)] };
+  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured(`The plan's fuel at the landing. The sim's figure may not be the aircraft's own.${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`)] };
   return kg == null ? { wire: 'txi.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more } : { wire: 'txi.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', state: 'ok', more };
 }
 
