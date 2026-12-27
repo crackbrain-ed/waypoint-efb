@@ -2,7 +2,7 @@
 // there before the first flight. The verdicts are the core's; here they become figures and sentences. What the recording does not hold says so.
 import { dayText, plural, RUN_RULE } from '../../insights.ts';
 import { homeNotes } from '../../insightsHome.ts';
-import type { Debrief, ImportedView, Insights, LogRow, Measure } from '../../state.ts';
+import type { Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute } from '../logbook.ts';
 import { measuredBy } from './measured.ts';
@@ -36,11 +36,14 @@ function landingLead(row: LogRow, view: Insights): Lead {
   if (!touch) return { figure: null, sign: 'Landing not recorded', landing: true };
   return { figure: touch.figure, unit: touch.by === 'g' ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}`, landing: true };
 }
-/** Nothing was outside. Only a value that has a usual can be inside it. */
-function insideSay(counted: number, all: number): string {
-  if (!counted) return 'None of its values has a usual yet.';
-  if (counted === all) return `All ${all} values inside your usual.`;
-  return counted === 1 ? 'The one value that has a usual is inside it.' : `All ${counted} values that have a usual are inside it.`;
+/** Nothing was outside. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. */
+function insideSay({ counted, measures: all }: UsualOfFlight): string {
+  const told = all.filter((m) => m.value !== null).length;
+  if (!told) return 'None of its values can be told.';
+  if (!counted) return 'None of its values can be compared with a usual.';
+  if (counted === all.length) return `All ${counted} values inside your usual.`;
+  const which = counted === told ? 'told' : 'compared';
+  return counted === 1 ? `The one value that can be ${which} is inside your usual.` : `All ${counted} values that can be ${which} are inside your usual.`;
 }
 
 /** What leads, the line under it, and the measure both speak of. */
@@ -50,7 +53,7 @@ function leadOf(row: LogRow, view: Insights, last: Insights['last']): { lead: Le
   const { usual, account } = last, of = usual.measures.find((m) => m.id === usual.stoodOut);
   if (of && of.value !== null) return { lead: { ...measures[of.id].lead(of.value, { exact: row.exact === true, word: row.word }), landing: false }, say: countSay(of, view.types.length), of };
   if (usual.ready && usual.waits) return { ...landing, say: view.waiting ? `What was different shows when your older flights are worked out: ${plural(view.waiting, 'flight')} to go.` : null };
-  if (usual.ready) return { ...landing, say: insideSay(usual.counted, usual.measures.length) };
+  if (usual.ready) return { ...landing, say: insideSay(usual) };
   const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
   if (atStand === null || far === null) return { ...landing, say: why ? `The minutes against the plan can't be told. ${whyNot(why)}` : null };
   return {

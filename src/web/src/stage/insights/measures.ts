@@ -90,8 +90,10 @@ function noteOf({ onType, ready, waits, measures: all }: UsualOfFlight, { aircra
   const there = all.filter((m) => m.usual).length;
   if (waits && waiting && there < all.length) return there ? `Your usual is there for ${there} of ${all.length} values. The rest comes when your older flights are worked out: ${toGo}.` : `Your usual comes when your older flights are worked out: ${toGo}.`;
   if (ready) return undefined;
-  if (aircraft === null) return 'The type of this flight is not known, so it is compared with no other.';
-  return `Your usual shows after ${USUAL_FROM} flights on this type. ${onType + 1} so far${onType + 1 === USUAL_FROM ? ', so it is there with the next one' : ''}.`;
+  // Two of the values count the flights of all types, and may have their usual before the type has one.
+  const typed = all.filter((m) => measures[m.id].oneType).length, rest = there + typed === all.length ? `the other ${typed}` : `${typed} of the other`;
+  if (aircraft === null) return there ? `The type of this flight is not known, so ${rest} values are compared with no other flight.` : 'The type of this flight is not known, so it is compared with no other.';
+  return `${there ? `For ${rest} values your` : 'Your'} usual shows after ${USUAL_FROM} flights on this type. ${onType + 1} so far${onType + 1 === USUAL_FROM ? ', so it is there with the next one' : ''}.`;
 }
 
 /** The rows beside the last flight: the flying first, the ground last, always in the core's order. */

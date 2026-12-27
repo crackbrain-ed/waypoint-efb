@@ -77,6 +77,13 @@ export const onlyGround = (): Insights => beside(latest(() => {}, {}, { ...EVENI
 export const nothing = (change: (d: Debrief) => void = () => {}): Insights => beside(latest(change, {}, USUAL), usualOf(INSIDE, null));
 export const first = () => few(1);
 export const three = () => few(3);
+/** The third flight on a new type, in a book of others: only what counts all types has a usual. */
+export function newType(): Insights {
+  const view = latest(), few = usualOf(VALUES, null, 2), all = usualOf(VALUES, null);
+  Object.assign(view.logbook[0], { aircraft: 'XPRP' });
+  few.measures = few.measures.map((m, i) => (m.id === 'airTime' || m.id === 'pushback' ? all.measures[i] : m));
+  return beside(view, { ...few, counted: 2 });
+}
 export const fast = (): Insights => beside(latest(() => {}, {}, USUAL), usualOf({ ...INSIDE, speed: 27 }, 'speed'));
 /** Twelve older flights are still to be worked out by their runway: the core gives no usual from half of them. */
 export function waiting(): Insights {
@@ -121,6 +128,7 @@ export const homeViews = {
   nothing: () => at(nothing()),
   'one flight': () => at(first()),
   three: () => at(three()),
+  'new type': () => at(newType()),
   fast: () => at(fast()),
   hard: () => at(landed('hard', 1.92, 640)),
   'without a G': () => at(withoutG()),

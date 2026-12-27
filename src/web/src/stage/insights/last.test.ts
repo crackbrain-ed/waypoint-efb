@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Debrief, Insights, MeasureId } from '../../state.ts';
-import { fast, first, homeViews, landed, latest, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
+import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
@@ -64,15 +64,29 @@ test('under ten flights on the type no usual is told, and how many there are so 
   assert.deepEqual([first(), three()].map((v) => lastFlight(v)!.strip!.note), ['Your usual shows after 10 flights on this type. 1 so far.', 'Your usual shows after 10 flights on this type. 3 so far.']);
   assert.ok(lastFlight(three())!.strip!.rows.every((r) => r.usual === null && !r.outside));
   assert.equal(lastFlight({ ...latest(), last: { ...latest().last!, usual: usualOf({}, null, 9) } })!.strip!.note, 'Your usual shows after 10 flights on this type. 10 so far, so it is there with the next one.');
+  // On a new type what counts all types has its usual already.
+  const other = newType(), noteOf = () => lastFlight(other)!.strip!.note;
+  assert.equal(noteOf(), 'For the other 5 values your usual shows after 10 flights on this type. 3 so far.');
+  assert.deepEqual(lastFlight(other)!.strip!.rows.filter((r) => r.usual).map((r) => [r.id, r.outside]), [['airTime', false], ['pushback', true]]);
+  other.logbook[0].aircraft = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so the other 5 values are compared with no other flight.');
+  other.last!.usual.measures[5].usual = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so 5 of the other values are compared with no other flight.');
   const strange = first();
   strange.logbook[0].aircraft = null;
-  assert.match(lastFlight(strange)!.strip!.note!, /^The type of this flight is not known/);
+  assert.equal(lastFlight(strange)!.strip!.note, 'The type of this flight is not known, so it is compared with no other.');
   assert.equal(lastFlight(noPlan())!.strip!.rows[0].figure, 'not known');
 });
 
-test('a usual that has no value inside it is never "All 0 values"', () => {
-  const of = (counted: number) => { const view = nothing(); return said({ ...view, last: { ...view.last!, usual: { ...view.last!.usual, counted } } })[2]; };
-  assert.deepEqual([0, 1, 5, 7].map(of), ['None of its values has a usual yet.', 'The one value that has a usual is inside it.', 'All 5 values that have a usual are inside it.', 'All 7 values inside your usual.']);
+test('as usual: only a value that is told and has a usual is said to be inside it', () => {
+  // So many of the seven can be told, and so many of those have a usual.
+  const of = ([told, counted]: number[]) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => (i >= told ? { ...m, value: null, outside: null } : i >= counted ? { ...m, usual: null, outside: null } : m));
+    return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
+  };
+  assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
+    'All 7 values inside your usual.', 'All 5 values that can be told are inside your usual.', 'The one value that can be told is inside your usual.', 'None of its values can be told.',
+    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
 });
 
 test('while older flights are worked out it says what is there and how many are to go, and nothing leads', () => {
@@ -90,7 +104,7 @@ test('with more than one type flown the count says of which flights it is', () =
 });
 
 test('without a G the rate leads; without either it says so; without a plan why the minutes are not told', () => {
-  assert.deepEqual(said(withoutG()), ['220', 'ft/min, in your band', 'All 6 values that have a usual are inside it.']);
+  assert.deepEqual(said(withoutG()), ['220', 'ft/min, in your band', 'All 6 values that can be told are inside your usual.']);
   const view = withoutG();
   view.logbook[0].rate = null;
   assert.deepEqual(said(view).slice(0, 2), ['Landing not recorded', undefined]);
