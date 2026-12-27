@@ -179,8 +179,18 @@ test('no picture holds anything but itself', () => {
   assert.doesNotMatch(read('docs/img/mark.svg'), /<script|<text|<metadata|<!--|href=|\son\w+=/i);
 });
 
+/** The website's own address. GitHub Pages reads it from docs/CNAME: without the file, or with another name in it, the address is lost. */
+const DOMAIN = 'waypoint-efb.app';
+const domainIn = (there, text) => there.includes('CNAME') && text().trim() === DOMAIN;
+test('docs/CNAME holds the address of the website', () => {
+  const text = () => read('docs/CNAME');
+  assert.ok(domainIn(files, text), `docs/CNAME has to be there and hold ${DOMAIN}`);
+  assert.ok(!domainIn(files.filter((f) => f !== 'CNAME'), text));
+  for (const other of ['', 'example.com', `www.${DOMAIN}`, `${DOMAIN}\nexample.com`]) assert.ok(!domainIn(files, () => other), other);
+});
+
 test('nothing lies in the folder that the page does not use, and Flows has a picture for every position of its switches', () => {
-  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
+  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
   assert.ok(page.includes(`${HOME}img/og.jpg`) && readme.includes('](docs/img/cruise.png)'));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
   // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.
