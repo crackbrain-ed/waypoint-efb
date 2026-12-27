@@ -77,6 +77,7 @@ export const settingsViews: Record<string, () => SettingsView> = {
   pin: () => make({ to: 'Phone and tablet', others: withPin({ phone: phoneOn({ url: null, address: null }) }), opens: [['pin', 'set.pin.open', 'Change']], area: 'change' }),
   logbook: () => make({ to: 'Logbook', others: others({ tablet: { state: 'failed', wanted: true, unsure: false, reason: 'Access is denied.' }, backup: backupNow({ upgrade: true, notice: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } }) }) }),
   waypoint: () => make({ to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: true, made: '2026-01-01' } } }),
+  waypointProjects: () => make({ to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: true, made: '2026-01-01', projects: true } } }),
   topOnDevice: () => make({ device: true, to: undefined }),
   phoneOnDevice: () => make({ device: true, to: 'Phone and tablet', others: withPin() }),
   waypointOnDevice: () => make({ device: true, to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: false, made: '2026-01-01' } } }),

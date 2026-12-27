@@ -67,6 +67,8 @@ public static class InsightsRules
     public const double ArrivedNm = 10;
     /// <summary>A plan whose off blocks is farther than this from the flight's own is of another day.</summary>
     public const double SamePlanHours = 12;
+    /// <summary>Landings at an airport before its runways are counted, and before the taxi in and the stable ones are.</summary>
+    public const int RunwayLandings = 2, AirportLandings = 3;
     public const int CaughtDays = 30;
     public const int MuteDays = 30;
 }

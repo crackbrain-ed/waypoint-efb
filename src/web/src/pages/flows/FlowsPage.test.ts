@@ -602,3 +602,85 @@ test('risk P2-R4: the rows are read again when what is out has changed and when 
   assert.equal(reads(), before + 2);
   told.end();
 });
+
+// ---- The project on GitHub of an app added by hand (H2)
+
+const projectOf = (page: Awaited<ReturnType<typeof openFlowsPage>>['page']) => page.find('#app-x-1-project').closest('li')!;
+const typedIn = (page: Awaited<ReturnType<typeof openFlowsPage>>['page']) => page.find<HTMLInputElement>('input[data-press="flows.app.project"]');
+const saveProject = '[data-press="flows.app.project"]:not(input)';
+
+test('risk H2-R1: the field is drawn with its note, for a screen reader too', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page } = told, note = projectOf(page).querySelector('.wl-row__note')!;
+  assert.equal(typedIn(page).value, 'example/moving-map');
+  assert.match(note.textContent!, /GitHub sees that this PC follows it/);
+  assert.ok(typedIn(page).getAttribute('aria-describedby')!.split(' ').includes(note.id));
+  const link = row(page, 'Example Moving Map').querySelector<HTMLAnchorElement>('[data-press="flows.app.page"]')!;
+  assert.deepEqual([link.textContent, link.getAttribute('href')], ['Open its project on GitHub', 'https://github.com/example/moving-map/releases/latest']);
+  told.end();
+});
+
+test('risk H2-R2: a phone has no field for the project, opened or not', async () => {
+  for (const canChange of [false, true]) {
+    const view = { ...flowsViews.project(), device: true, app: undefined };
+    view.view.apps!.canChange = canChange;
+    const told = await openFlowsPage(view), { page, press } = told;
+    for (const id of ['', ...page.all('[data-opens]').map((a) => a.dataset.opens!)]) {
+      if (id) await press(`[data-opens="${id}"]`);
+      assert.equal(page.all('[data-press="flows.app.project"]').length, 0, id);
+      assert.doesNotMatch(step(page, 'start').textContent!, /GitHub|example\/moving-map/);
+    }
+    told.end();
+  }
+});
+
+test('a project is saved once, says that it is being saved, and the row tells at once what can\'t be compared', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page, sent, press } = told;
+  type(typedIn(page), ' https://github.com/example/other-map ');
+  await press(saveProject);
+  assert.deepEqual(said(told), ['apps/project', { id: 'x-1', project: 'https://github.com/example/other-map' }]);
+  assert.match(projectOf(page).textContent!, /Saving$/);
+  page.click(page.find(saveProject));
+  typedIn(page).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await tick();
+  assert.equal(sent.length, 1, 'a second press does nothing');
+  await saved(told, (v) => versions(v, { 'x-1': { project: 'example/other-map', verdict: 'cantTell', newest: undefined, page: undefined, unmatched: true } }));
+  assert.equal(typedIn(page).value, 'example/other-map');
+  assert.match(projectOf(page).textContent!, /Saved$/);
+  assert.match(row(page, 'Example Moving Map').textContent!, /Version2\.3\.0wayPoint can't compare this project's versions with the program's\./);
+  // Empty and saved: it is forgotten.
+  type(typedIn(page), '');
+  await press(saveProject);
+  assert.deepEqual(said(told), ['apps/project', { id: 'x-1', project: '' }]);
+  await saved(told, (v) => versions(v, { 'x-1': { project: '', unmatched: undefined } }));
+  assert.deepEqual([typedIn(page).value, typedIn(page).placeholder], ['', 'owner/project']);
+  told.end();
+});
+
+test('a refused project is told at its field, and what was typed stays', async () => {
+  const told = await openFlowsPage(flowsViews.project()), { page, sent, press } = told;
+  for (const [code, says, status] of [['bad-project', 'That is not a project on GitHub. Type it as owner/project.', 400], ['too-many-projects', 'wayPoint asks about 10 projects at most. Clear one first.', 409]] as const) {
+    type(typedIn(page), `typed ${code}`);
+    await press(saveProject);
+    await sent.at(-1)!.answer({ error: { code, message: says } }, status);
+    await tick();
+    await tick();
+    assert.equal(projectOf(page).querySelector('.wl-text-field__error')!.textContent, says);
+    assert.deepEqual([typedIn(page).value, typedIn(page).getAttribute('aria-invalid')], [`typed ${code}`, 'true']);
+  }
+  told.end();
+});
+
+test('what is typed for the project stays while the rows are read again', async () => {
+  const view = flowsViews.project(), told = await openFlowsPage(view), { page, holds } = told, reads = () => holds.reads.filter((r) => r === 'setup').length, before = reads();
+  type(typedIn(page), 'example/half-ty');
+  const next = structuredClone(holds.view);
+  versions(next, { 'x-1': { newest: '2.5.0' } });
+  holds.view = next;
+  page.update({ ...view.snapshot, appUpdates: { flows: { vamsysVatsim: ['x-1'] }, apps: [{ id: 'x-1', name: 'Example Moving Map', installed: '2.3.0', newest: '2.5.0', told: false }] } } as unknown as Snapshot);
+  await tick();
+  await tick();
+  assert.equal(reads(), before + 1);
+  assert.match(row(page, 'Example Moving Map').textContent!, /2\.5\.0 is out/);
+  assert.equal(typedIn(page).value, 'example/half-ty');
+  told.end();
+});
