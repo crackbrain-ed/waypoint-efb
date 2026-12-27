@@ -1,0 +1,369 @@
+using System.Globalization;
+using WayPoint.Core.Airports;
+using WayPoint.Core.Insights;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Tests.Plugins;
+using static WayPoint.Tests.Support;
+using S = WayPoint.Core.Stages.FlightStage;
+
+namespace WayPoint.Tests;
+
+/// <summary>The runway of a landing and the place on it, on invented runways and tracks whose true place is known.</summary>
+public sealed class RunwayMatchTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    public void Dispose() => _folder.Dispose();
+
+    private const double FeetPerNm = 6076.12, KtToFps = FeetPerNm / 3600;
+
+    /// <summary>The position so many feet along a true heading and to the right of it, on the globe.</summary>
+    private static (double Lat, double Lon) Off(double lat, double lon, double heading, double along, double right)
+    {
+        const double rad = Math.PI / 180;
+        var bearing = heading * rad + Math.Atan2(right, along);
+        var far = Math.Sqrt(along * along + right * right) / FeetPerNm / 3440.065;
+        var y = Math.Asin(Math.Sin(lat * rad) * Math.Cos(far) + Math.Cos(lat * rad) * Math.Sin(far) * Math.Cos(bearing));
+        var x = lon * rad + Math.Atan2(Math.Sin(bearing) * Math.Sin(far) * Math.Cos(lat * rad), Math.Cos(far) - Math.Sin(lat * rad) * Math.Sin(y));
+        return (y / rad, x / rad > 180 ? x / rad - 360 : x / rad);
+    }
+
+    /// <summary>A runway of the airport XEXA: where its first end is, and its true heading.</summary>
+    private sealed record Strip(string Name, string Other, double Lat, double Lon, double Heading, double Length = 9000,
+        double? Displaced = null, string Surface = "ASP", string Airport = "XEXA", string Width = "150")
+    {
+        public string Row
+        {
+            get
+            {
+                var far = Off(Lat, Lon, Heading, Length, 0);
+                return string.Join('\t', Airport, N(Length), Width, Surface, Name, N(Lat), N(Lon), N(Heading), Displaced is { } d ? N(d) : "",
+                    Other, N(far.Lat), N(far.Lon), N((Heading + 180) % 360), "");
+            }
+        }
+
+        private static string N(double v) => v.ToString("0.########", CultureInfo.InvariantCulture);
+
+        /// <summary>The same runway landed on from its other end.</summary>
+        public Strip Back() { var far = Off(Lat, Lon, Heading, Length, 0); return this with { Lat = far.Lat, Lon = far.Lon, Heading = (Heading + 180) % 360 }; }
+    }
+
+    private static readonly Strip West = new("24", "06", 47.2, 8.4, 238.4);
+
+    private static RunwayDirectory List(params Strip[] strips) => RunwayDirectoryTests.Read(strips.Select(s => s.Row).ToArray());
+
+    /// <summary>
+    /// A landing with its contact so many feet from the beginning of the runway. The samples come once a second,
+    /// <paramref name="phase"/> of a second after the contact.
+    /// </summary>
+    private static Flown Land(Strip on, double along, double right = 0, double kt = 140, double phase = 0.5, double sinkFps = 2.5, double crab = 0,
+        double from = 270, double wind = 10, Func<int, SimSample, SimSample>? change = null)
+    {
+        var flight = new StoredFlight { Id = "a", Source = "real", StartedAt = At(0), Status = FlightStatus.Completed };
+        flight.Stages.Add(new(0, S.TaxiOut, At(1), StageBasis.Observed, At(1), 0));
+        flight.Stages.Add(new(1, S.Climb, At(5), StageBasis.Observed, At(5), 0));
+        flight.Stages.Add(new(2, S.Approach, At(10), StageBasis.Observed, At(10), 0));
+        const int contact = 100;
+        flight.Stages.Add(new(3, S.TaxiIn, At(contact), StageBasis.Observed, At(contact), 0));
+        List<TrackRow> rows = [];
+        for (var i = 10; i < contact + 10; i++)
+        {
+            var t = i - contact + phase;
+            // The flare: 0.4 ft/s less of sink each second. On the wheels it slows down by 3 kt a second and the gear gives a little.
+            var sink = t < 0 ? sinkFps + 0.4 * -t : 0;
+            var height = t < 0 ? sinkFps * -t + 0.2 * t * t : -Math.Min(0.2, t);
+            var way = t < 0 ? kt * KtToFps * t : kt * KtToFps * t - 1.5 * KtToFps * t * t;
+            var (lat, lon) = Off(on.Lat, on.Lon, on.Heading, along + way, right + crab * t);
+            var sample = new SimSample
+            {
+                Latitude = lat, Longitude = lon, OnGround = t >= 0, AltitudeFt = 1400 + height, HeightAboveGroundFt = 9 + height,
+                VerticalSpeedFpm = -sink * 60, GroundSpeedKt = t < 0 ? kt : kt - 3 * t, IndicatedSpeedKt = kt, HeadingMagneticDeg = on.Heading,
+                WindFromDeg = from, WindSpeedKt = wind, PeakG = 1.2, SimRate = 1, Slew = false,
+                TouchdownVelocityFps = t >= 0 ? sinkFps : 1, TouchdownPitchDeg = t >= 0 ? -3 : 0, TouchdownBankDeg = 0,
+            };
+            rows.Add(new(i, At(i), false, 0, change?.Invoke(i - contact, sample) ?? sample));
+        }
+        return new(flight, rows, []);
+    }
+
+    private static Dictionary<string, Metric> Told(Flown flown, RunwayDirectory runways) =>
+        FlightMetrics.From(flown.Flight, flown.Rows, flown.Events, null, runways: runways).ToDictionary(m => m.Key);
+
+    private static double Value(Dictionary<string, Metric> m, string key) => m[key].Value ?? throw new Exception($"{key}: {m[key].Reason}");
+
+    private static readonly string[] Keys = ["landing.runway", "landing.point", "landing.centreline", "landing.crosswind", "landing.headwind", "landing.exact"];
+
+    private static void NoPlace(string reason, Flown flown, RunwayDirectory runways)
+    {
+        var m = Told(flown, runways);
+        Assert.All(Keys, k => Assert.Equal((null, reason, Confidence.CantTell), (m[k].Value, m[k].Reason, m[k].Confidence)));
+    }
+
+    [Theory]
+    [InlineData(110)]
+    [InlineData(140)]
+    [InlineData(170)]
+    public void Risk_1_the_place_is_within_150_ft_along_and_15_ft_across_and_is_never_said_to_be_exact(double kt)
+    {
+        var runways = List(West);
+        for (var phase = 0.02; phase < 1; phase += 0.07)
+            foreach (var sink in new[] { 1.5, 2.5, 5 })
+                foreach (var (along, right) in new[] { (1240d, 0d), (850, 33), (2949, -48), (1551, 14) })
+                    foreach (var landed in new[] { West, West.Back() })
+                    {
+                        var m = Told(Land(landed, along, right, kt, phase, sink, crab: 4), runways);
+                        Assert.Equal(landed == West ? 240 : 60, Value(m, "landing.runway"));
+                        Assert.InRange(Value(m, "landing.point"), along - 150, along + 150);
+                        Assert.InRange(Value(m, "landing.centreline"), right - 15, right + 15);
+                        Assert.Equal((0d, 0d), (Value(m, "landing.point") % 100, Value(m, "landing.centreline") % 10));
+                        Assert.Equal(0, Value(m, "landing.exact"));
+                    }
+    }
+
+    [Fact]
+    public void Risk_1_without_a_height_the_place_is_told_only_where_half_of_the_way_is_good_enough()
+    {
+        static Flown Blind(double kt, double phase) => Land(West, 1500, kt: kt, phase: phase, change: (_, s) => s with { HeightAboveGroundFt = null });
+        for (var phase = 0.02; phase < 1; phase += 0.07)
+            Assert.InRange(Value(Told(Blind(110, phase), List(West)), "landing.point"), 1350, 1650);
+        var fast = Told(Blind(140, 0.9), List(West));
+        Assert.Equal((240, 0), ((int)Value(fast, "landing.runway"), (int)Math.Round(fast["landing.crosswind"].Value!.Value - 10 * Math.Sin((238.4 - 270) * Math.PI / 180))));
+        Assert.All(["landing.point", "landing.centreline", "landing.exact"], k => Assert.Equal("notRecorded", fast[k].Reason));
+    }
+
+    [Fact]
+    public void Risk_2_landings_on_two_runways_700_ft_apart_are_told_apart_and_one_between_them_is_not()
+    {
+        var left = West with { Name = "24L", Other = "06R" };
+        var beside = Off(West.Lat, West.Lon, West.Heading, 0, 700);
+        var right = West with { Name = "24R", Other = "06L", Lat = beside.Lat, Lon = beside.Lon };
+        var runways = List(left, right);
+        for (var i = 0; i < 20; i++)
+        {
+            var (along, off, phase) = (900 + i * 60, i * 9 - 85.0, i / 20.0);
+            Assert.Equal(241, Value(Told(Land(left, along, off, phase: phase), runways), "landing.runway"));
+            Assert.Equal(243, Value(Told(Land(right, along, off, phase: phase), runways), "landing.runway"));
+        }
+        NoPlace("noRunwayMatch", Land(left, 1300, 350), runways);
+
+        // So near to each other that both fit: the nearer one, and none where they are as near as the place is good for.
+        beside = Off(West.Lat, West.Lon, West.Heading, 0, 300);
+        runways = List(left, right with { Lat = beside.Lat, Lon = beside.Lon });
+        Assert.Equal((241d, 100d), (Value(Told(Land(left, 1300, 100), runways), "landing.runway"), Value(Told(Land(left, 1300, 100), runways), "landing.centreline")));
+        Assert.Equal((243d, -100d), (Value(Told(Land(left, 1300, 200), runways), "landing.runway"), Value(Told(Land(left, 1300, 200), runways), "landing.centreline")));
+        NoPlace("noRunwayMatch", Land(left, 1300, 152), runways);
+    }
+
+    [Fact]
+    public void Risk_2_a_crossing_runway_and_a_landing_beside_or_before_the_runway_do_not_fit()
+    {
+        var crossing = Off(West.Lat, West.Lon, West.Heading, 1300, 0);
+        var start = Off(crossing.Lat, crossing.Lon, 210, -1500, 0);
+        var other = new Strip("21", "03", start.Lat, start.Lon, 210);
+        Assert.Equal(240, Value(Told(Land(West, 1300), List(other, West)), "landing.runway"));
+        NoPlace("noRunwayMatch", Land(West, 1300), List(other));
+        Assert.Equal(220, Value(Told(Land(West, 300), List(West with { Name = "22", Other = "04", Heading = 220 })), "landing.runway"));
+        NoPlace("noRunwayMatch", Land(West, 1300, 260), List(West));
+        NoPlace("noRunwayMatch", Land(West, -400), List(West));
+        NoPlace("noRunwayMatch", Land(West, 9400), List(West));
+        Assert.Equal((-100d, 0d), (Value(Told(Land(West, -100), List(West)), "landing.point"), Value(Told(Land(West, -100), List(West)), "landing.centreline")));
+    }
+
+    [Fact]
+    public void Risk_3_five_landings_far_off_to_one_side_say_that_the_scenery_does_not_fit()
+    {
+        Assert.True(RunwayMatch.SceneryIsBeside([70, 80, 100, 70, 90]));
+        Assert.True(RunwayMatch.SceneryIsBeside([-70, -80, -100, -70, -90, -120]));
+        Assert.False(RunwayMatch.SceneryIsBeside([70, 80, 100, 70]));
+        Assert.False(RunwayMatch.SceneryIsBeside([70, 80, -100, 70, 90]));
+        Assert.False(RunwayMatch.SceneryIsBeside([70, 80, 60, 70, 90]));
+        Assert.False(RunwayMatch.SceneryIsBeside([]));
+
+        // As the flights give them, and each of the flights keeps its own value.
+        var off = Enumerable.Range(0, 5).Select(i => Value(Told(Land(West, 1200 + i * 100, 80 + i), List(West)), "landing.centreline")).ToList();
+        Assert.All(off, o => Assert.Equal(80, o));
+        Assert.True(RunwayMatch.SceneryIsBeside(off));
+    }
+
+    [Fact]
+    public void Risk_4_the_variation_of_an_airport_does_not_turn_the_wind()
+    {
+        // The same runway: its name goes by the magnetic heading, which is 15 degrees less at the second airport.
+        var turned = West with { Name = "22", Other = "04" };
+        var none = Told(Land(West, 1300, from: 288.4, wind: 20), List(West));
+        var varied = Told(Land(West, 1300, from: 288.4, wind: 20, change: (_, s) => s with { HeadingMagneticDeg = 223.4 }), List(turned));
+        Assert.Equal((240d, 220d), (Value(none, "landing.runway"), Value(varied, "landing.runway")));
+        foreach (var key in new[] { "landing.crosswind", "landing.headwind" }) Assert.Equal(Value(none, key), Value(varied, key));
+        // 50 degrees from the right.
+        Assert.Equal(-20 * Math.Sin(50 * Math.PI / 180), Value(none, "landing.crosswind"), 1);
+        Assert.Equal(20 * Math.Cos(50 * Math.PI / 180), Value(none, "landing.headwind"), 1);
+        // From the left and from behind.
+        var left = Told(Land(West, 1300, from: 98.4, wind: 20), List(West));
+        Assert.True(Value(left, "landing.crosswind") > 10 && Value(left, "landing.headwind") < -10);
+        var calm = Told(Land(West, 1300, change: (_, s) => s with { WindFromDeg = null }), List(West));
+        Assert.Equal(("noWind", "noWind", 1300d), (calm["landing.crosswind"].Reason, calm["landing.headwind"].Reason, Value(calm, "landing.point")));
+    }
+
+    [Fact]
+    public void The_displaced_threshold_is_the_threshold()
+    {
+        var m = Told(Land(West, 2300), List(West with { Displaced = 1000 }));
+        Assert.Equal(1300, Value(m, "landing.point"));
+        Assert.Equal(2300, Value(Told(Land(West, 2300), List(West)), "landing.point"));
+    }
+
+    [Fact]
+    public void The_values_have_their_units_and_say_that_they_are_worked_out()
+    {
+        var m = Told(Land(West, 1300), List(West));
+        Assert.Equal(["code", "ft", "ft", "kt", "kt", "exact"], Keys.Select(k => m[k].Unit));
+        Assert.All(Keys, k => Assert.Equal((Confidence.Computed, "track+runways"), (m[k].Confidence, m[k].Sources)));
+        Assert.Equal((60, 241, 242, 243, 363), (RunwayMatch.Code("06"), RunwayMatch.Code("24L"), RunwayMatch.Code("24C"), RunwayMatch.Code("24R"), RunwayMatch.Code("36R")));
+    }
+
+    [Theory]
+    [InlineData("WATER")]
+    [InlineData("Grass")]
+    [InlineData("GRS")]
+    [InlineData("TURF-G")]
+    [InlineData("ASP/GRS")]
+    public void A_landing_on_water_or_grass_has_no_place(string surface) =>
+        NoPlace("noRunwayMatch", Land(West, 1300), List(West with { Surface = surface }));
+
+    [Fact]
+    public void A_landing_on_the_grass_beside_a_runway_is_not_told_as_one_on_it()
+    {
+        var beside = Off(West.Lat, West.Lon, West.Heading, 0, 200);
+        NoPlace("noRunwayMatch", Land(West, 1300, 200), List(West, West with { Name = "24R", Other = "06L", Lat = beside.Lat, Lon = beside.Lon, Surface = "GRS" }));
+        Assert.Equal(240, Value(Told(Land(West, 1300), List(West with { Surface = "ASPH-G" })), "landing.runway"));
+        Assert.Equal(240, Value(Told(Land(West, 1300), List(West with { Surface = "", Width = "" })), "landing.runway"));
+    }
+
+    [Fact]
+    public void A_helicopter_a_slew_a_raised_sim_rate_and_a_gap_have_no_place()
+    {
+        NoPlace("noRunwayMatch", Land(West, 1300, kt: 20), List(West));
+        // Straight down: it has not moved at all.
+        NoPlace("noRunwayMatch", Land(West, 1300, kt: 0), List(West));
+        NoPlace("slew", Land(West, 1300, change: (i, s) => i == -9 ? s with { Slew = true } : s), List(West));
+        NoPlace("simRate", Land(West, 1300, change: (i, s) => i == -9 ? s with { SimRate = 2 } : s), List(West));
+        // Longer ago it says nothing about the place.
+        Assert.Equal(1300, Value(Told(Land(West, 1300, change: (i, s) => i == -11 ? s with { SimRate = 2 } : s), List(West)), "landing.point"));
+        var whole = Land(West, 1300);
+        Flown Without(int from, int to) => whole with { Rows = whole.Rows.Where(r => r.At < At(100 + from) || r.At > At(100 + to)).ToList() };
+        NoPlace("gap", Without(-15, -5), List(West));
+        // Seconds that are missing right before the contact, too few for a gap elsewhere.
+        NoPlace("gap", Without(-3, -1), List(West));
+        // Put on the runway from somewhere else.
+        NoPlace("gap", Land(West, 1300, change: (i, s) => i < 0 ? s with { Latitude = s.Latitude + 0.01 } : s), List(West));
+    }
+
+    [Fact]
+    public void An_airport_without_runways_in_the_list_and_a_list_without_any_say_so()
+    {
+        NoPlace("noRunwayData", Land(West, 1300), RunwayDirectory.Empty);
+        NoPlace("noRunwayData", Land(West, 1300), List(West with { Lat = 48 }));
+        var flown = Land(West, 1300);
+        Assert.Equal("noRunwayData", FlightMetrics.From(flown.Flight, flown.Rows, [], null).Single(m => m.Key == "landing.point").Reason);
+        flown.Flight.Stages.RemoveAt(3);
+        NoPlace("noTouchdown", flown, List(West));
+    }
+
+    [Fact]
+    public void A_name_on_the_wrong_end_of_its_runway_is_not_told() =>
+        NoPlace("noRunwayMatch", Land(West, 1300), List(West with { Name = "06", Other = "24" }));
+
+    [Fact]
+    public void A_runway_across_the_date_line_is_a_runway()
+    {
+        var there = new Strip("09", "27", 52, 179.99, 90);
+        var m = Told(Land(there, 2280, 20), List(there));
+        Assert.Equal((90d, 2300d, 20d), (Value(m, "landing.runway"), Value(m, "landing.point"), Value(m, "landing.centreline")));
+    }
+
+    [Fact]
+    public void The_other_values_of_a_flight_do_not_change_with_a_runway()
+    {
+        foreach (var flown in new[] { Land(West, 1300), Flown.From("example-flight-approach.jsonl"), Flown.From("example-flight.jsonl") })
+        {
+            var without = Told(flown, RunwayDirectory.Empty);
+            var with = Told(flown, List(West, UnderFixture));
+            Assert.Equal(without.Values.Where(m => !Keys.Contains(m.Key)), with.Values.Where(m => !Keys.Contains(m.Key)));
+            Assert.Equal(without.Keys, with.Keys);
+        }
+    }
+
+    /// <summary>A runway laid under the landing of the fixture's flight: its contact is 1,500 ft past the threshold.</summary>
+    private static Strip UnderFixture
+    {
+        get
+        {
+            var rows = Flown.From("example-flight-approach.jsonl").Rows;
+            var at = rows.ToList().FindLastIndex(r => r.Sample.OnGround == false) + 1;
+            var (a, b) = (rows[at - 1].Sample, rows[at].Sample);
+            var heading = (Geo.BearingDeg(a.Latitude!.Value, a.Longitude!.Value, b.Latitude!.Value, b.Longitude!.Value) + 360) % 360;
+            var start = Off(b.Latitude!.Value, b.Longitude!.Value, heading, -1500, 0);
+            var name = Math.Max(1, (int)Math.Round(heading / 10));
+            return new(name.ToString("00"), ((name + 17) % 36 + 1).ToString("00"), start.Lat, start.Lon, heading);
+        }
+    }
+
+    private static FlightSession Session(IFlightStore store, RunwayDirectory runways) =>
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet) { Runways = runways };
+
+    private FlightStore Book(string name, DateTimeOffset since)
+    {
+        var path = Path.Combine(_folder.Path, name + ".db");
+        QuickStore.Open(path).Dispose();
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            db.Open();
+            using var move = db.CreateCommand();
+            move.CommandText = $"UPDATE coaching SET at = {since.ToUnixTimeMilliseconds()} WHERE kind = 'since'";
+            Assert.Equal(1, move.ExecuteNonQuery());
+        }
+        var store = QuickStore.Open(path);
+        for (var day = 9; day >= 0; day--) DebriefSessionTests.Store(store, "f" + day, day);
+        return store;
+    }
+
+    [Fact]
+    public void Risk_5_a_flight_from_before_the_moment_shows_its_runway_and_keeps_its_score_and_a_newer_one_counts_the_place()
+    {
+        var landed = Flown.From("example-flight-approach.jsonl").Flight.StartedAt;
+        // The moment is the very start of the eighth of ten flights. The first three on a type have no number.
+        using var bare = Book("bare", landed.AddDays(-2));
+        using var listed = Book("listed", landed.AddDays(-2));
+        var (without, with) = (Session(bare, RunwayDirectory.Empty), Session(listed, List(UnderFixture)));
+        for (var day = 9; day >= 0; day--)
+        {
+            var (old, now) = (without.Debrief("f" + day, At(3000)).Debrief!, with.Debrief("f" + day, At(3000)).Debrief!);
+            Assert.Equal("noRunwayData", old.Metrics["landing.runway"].Reason);
+            Assert.NotNull(now.Metrics["landing.runway"].Value);
+            Assert.InRange(now.Metrics["landing.point"].Value!.Value, 1300, 1500);
+            var parts = now.Landing!.Parts.Where(p => p.Id is "aiming" or "centreline").ToList();
+            if (day > 2)
+            {
+                Assert.All(parts, p => Assert.Equal((null, "before1016"), (p.Points, p.Reason)));
+                Assert.Equal((old.Landing!.Number, old.Landing.State, old.Landing.Counted), (now.Landing.Number, now.Landing.State, now.Landing.Counted));
+                Assert.Equal(old.Landing.Parts.Select(p => (p.Id, p.Points, p.Reason)), now.Landing.Parts.Select(p => (p.Id, p.Points, p.Reason)));
+            }
+            else
+            {
+                Assert.Equal([15d, 10d], parts.Select(p => p.Points));
+                Assert.Equal((3, 5), (old.Landing!.Counted, now.Landing.Counted));
+                Assert.All(old.Landing.Parts.Where(p => p.Id is "aiming" or "centreline"), p => Assert.Equal("noRunwayData", p.Reason));
+                // 57.5 of 75, and 82.5 of 100 with the place.
+                Assert.Equal((77, 83), (old.Landing.Number, now.Landing.Number));
+            }
+            Assert.Equal(old.Flight!.Number, now.Flight!.Number);
+        }
+        // The logbook says the same numbers as the debriefs.
+        while (without.FillBook(10).More || with.FillBook(10).More) { }
+        int?[] Numbers(FlightSession session) => session.Insights(At(3000), TimeZoneInfo.Utc).View!.Logbook.Select(l => l.Landing.Number).ToArray();
+        Assert.Equal([77, 77, 77, 77, 77, 77, 77, null, null, null], Numbers(without));
+        Assert.Equal([83, 83, 83, 77, 77, 77, 77, null, null, null], Numbers(with));
+    }
+}

@@ -38,7 +38,8 @@ public sealed partial class FlightSession
             var completed = store.LoadCompleted(flight.Source);
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread), draft);
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
+                ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016))), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
@@ -62,7 +63,9 @@ public sealed partial class FlightSession
                 Gates = gates,
                 Notes = CoachNotes.From(metrics, gates, history, draft, muted),
                 Band = new(draft.BandFromFpm, draft.BandToFpm),
-                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt),
+                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt,
+                    new(draft.AimingNoneFromFt, draft.AimingFullFromFt, draft.AimingFullToFt, draft.AimingNoneToFt, draft.CentrelineFullFt,
+                        draft.CentrelineNoneFt, RunwayMatch.AboutAlongFt, RunwayMatch.AboutAcrossFt)),
                 Type = new(type, onType.Count + 1),
                 First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
@@ -98,7 +101,7 @@ public sealed partial class FlightSession
         if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
         rows ??= store.LoadTrack(flight.Id);
         var plan = kept ?? PlanOf(flight, store.LoadPlan(flight.Id));
-        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread);
+        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread, Runways);
         // Not the flight's numbers yet: they are worked out at the look that finds the plan read.
         if (plan.Unread) return metrics;
         // While saving fails the file may not hold the whole flight yet: nothing worked out from it is kept.

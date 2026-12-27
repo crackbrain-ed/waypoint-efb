@@ -2,7 +2,7 @@
 // written here, and every code it can send has some.
 import type { Measure } from './flightScreen.ts';
 import { level as levelText } from './openLeg.ts';
-import type { CheckId, Debrief, Gate, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
+import type { CheckId, Debrief, Gate, Limits, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
 import { networkOf } from './viewModel.ts';
 import { angleText, durationText, formatNumber, formatTime, windText } from './wire/format.ts';
 
@@ -32,6 +32,8 @@ export const REASON_WORDS: Record<Reason, string> = {
   fuelUnproven: "wayPoint can't read fuel yet.",
   unreadable: "wayPoint can't read the recorded track.",
   planUnread: "wayPoint can't read this flight's plan now.",
+  noRunwayMatch: "wayPoint can't tell the runway of this landing.",
+  before1016: 'Not counted for flights before 1.0.16.',
 };
 
 export const PART_NAMES: Record<PartId, string> = {
@@ -56,6 +58,12 @@ const TOUCHDOWN_RULE = (full: number) => `The part Touchdown goes by the G: full
   + 'A landing without a G reading is judged by its landing rate against the healthy band. '
   + 'G no longer counts in Pitch and bank, which are half of that part each. '
   + 'Every flight in the logbook is judged this way, so the score of an older one can have changed once.';
+
+/** The two parts for the place on the runway. */
+const PLACE_RULE = (p: Limits['place']) => `The touchdown gets full marks from ${formatNumber(p.aimingFullFrom)} to ${formatNumber(p.aimingFullTo)} ft past the threshold, then evenly down to none at ${formatNumber(p.aimingNoneFrom)} and ${formatNumber(p.aimingNoneTo)} ft. `
+  + `The centreline gets full marks up to ${p.centrelineFull} ft off it, then evenly down to none at ${p.centrelineNone} ft. `
+  + `A place worked out from the recording is about, so each limit then has ${p.aboutAlong} ft of room past the threshold and ${p.aboutAcross} ft beside the centreline. `
+  + 'Both count only for flights from 1.0.16 on.';
 
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
 
@@ -136,6 +144,27 @@ function attitude(d: Debrief, part: Part): string {
   return sentences(said, untold(part.missing));
 }
 
+/** Said only of a place the sim gave itself: it is not "about". */
+const exact = (d: Debrief) => value(d, 'landing.exact') === 1;
+const room = (d: Debrief, feet: number) => (exact(d) ? '' : `, with ${feet} ft of room because the place is worked out`);
+
+/** "about 1,400 ft past the threshold". Null: it can't be told. */
+export function placeText(d: Debrief): string | null {
+  const point = value(d, 'landing.point');
+  return point === null ? null : `${exact(d) ? '' : 'about '}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
+}
+
+function aiming(d: Debrief): string {
+  const { aimingFullFrom, aimingFullTo, aboutAlong } = d.limits!.place;
+  return `${capital(placeText(d)!)}. From ${formatNumber(aimingFullFrom)} to ${formatNumber(aimingFullTo)} ft gets full marks${room(d, aboutAlong)}.`;
+}
+
+function centreline(d: Debrief): string {
+  const off = value(d, 'landing.centreline')!, { centrelineFull, aboutAcross } = d.limits!.place;
+  const said = off === 0 ? 'on the centreline' : `${Math.abs(off)} ft ${off > 0 ? 'right' : 'left'} of the centreline`;
+  return `${capital(`${exact(d) ? '' : 'about '}${said}`)}. Up to ${centrelineFull} ft gets full marks${room(d, aboutAcross)}.`;
+}
+
 /** Whole minutes from the plan, for a top counted from take-off. */
 function top(d: Debrief, key: string, name: string): string {
   const flown = value(d, key), planned = value(d, `${key}Plan`);
@@ -199,9 +228,9 @@ function why(d: Debrief, part: Part): string {
     case 'plan': return flewPlan(d, part);
     case 'airTime': return airTime(d);
     case 'onTime': return onTime(d, part);
+    case 'aiming': return aiming(d);
+    case 'centreline': return centreline(d);
     // Never counted by this draft.
-    case 'aiming':
-    case 'centreline':
     case 'fuel': return '';
   }
 }
@@ -279,7 +308,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       method: sentences(
         `Method: ${d.method}.`,
         "Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100.",
-        landing ? `${d.limits ? TOUCHDOWN_RULE(d.limits.gMax) : ''} The healthy band is not widened, because the crosswind's strength and gusts can't be told.`.trim()
+        landing ? `${d.limits ? `${TOUCHDOWN_RULE(d.limits.gMax)} ${PLACE_RULE(d.limits.place)}` : ''} The healthy band is not widened, because gusts can't be told.`.trim()
           : 'The landing is scored on its own and not counted again here.',
       ),
       footer: NEVER_COMPARED,

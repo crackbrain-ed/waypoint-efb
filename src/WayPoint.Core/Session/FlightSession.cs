@@ -209,6 +209,8 @@ public sealed partial class FlightSession
 
     /// <summary>Where the names the stored plans gave are kept for the page.</summary>
     public Airports.AirportDirectory? Directory { get; init; }
+    /// <summary>The runways a landing is placed on. Without a list no runway is told.</summary>
+    public Airports.RunwayDirectory Runways { get; init; } = Airports.RunwayDirectory.Empty;
     /// <summary>Null: no local time is told.</summary>
     public Airports.LocalTimes? LocalTimes { get; init; }
     private LastFlown? _lastFlown;

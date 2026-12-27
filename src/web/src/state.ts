@@ -172,7 +172,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
-  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'before1016';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
 export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
@@ -201,7 +201,14 @@ export interface Note {
   ofLast: number | null;
 }
 /** `gMax`: up to this G a touchdown has full marks; the type's own limit is in `Touchdown.limit`. */
-export interface Limits { pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number }
+export interface Limits {
+  pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number;
+  /** Feet past the threshold and off the centreline. A place that is "about" has `aboutAlong` and `aboutAcross` feet of room at each limit. */
+  place: {
+    aimingNoneFrom: number; aimingFullFrom: number; aimingFullTo: number; aimingNoneTo: number;
+    centrelineFull: number; centrelineNone: number; aboutAlong: number; aboutAcross: number;
+  };
+}
 /** A point with no values marks a gap in the recording. */
 export interface ApproachPoint {
   distanceNm: number;

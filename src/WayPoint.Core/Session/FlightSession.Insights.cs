@@ -189,7 +189,7 @@ public sealed partial class FlightSession
             else if (ReadForBook(f.Id) is { } flight) read[f.Id] = flight;
         }
         ReadLogbook();
-        return (BookRow.Of(completed, read, _airports, zone, draft), completed.Count);
+        return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016)), completed.Count);
     }
 
     /// <summary>Replaces the goals. An empty list goes back to wayPoint's pick. A refusal changes nothing.</summary>

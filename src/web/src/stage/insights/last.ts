@@ -48,7 +48,7 @@ function scoreOf(score: Score | null): LastScore | null {
   return {
     ...(scored && { number: { figure: `${score.number}`, of: score.counted < score.of ? `landing score, from ${score.counted} of ${score.of} parts` : 'landing score' } }),
     none: 'No landing score yet', label: 'The parts of the landing score', head: ['Part', 'Points', 'Why'],
-    // The centreline goes with the touchdown point: both wait for runway data.
+    // The centreline goes with the touchdown point: what one is left out for, the other is too.
     parts: score.parts.filter((p) => p.id !== 'centreline' || p.points !== null).map((p, i, all) => ({
       id: p.id, name: PARTS[p.id] ?? 'Centreline', points: p.points === null ? null : formatNumber(Math.round(p.points)), of: `of ${p.max}`, max: p.max, got: p.points,
       // One reason for several in a row is said once, at the first of them.
@@ -123,5 +123,5 @@ export const importedSay = ({ onlineMinutes }: ImportedView) =>
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
   measure: measuredBy(view, 'The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
-    + `${RUN_RULE} Touchdown point, centreline and crosswind are not measured yet: wayPoint has no runway data. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
+    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. They count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

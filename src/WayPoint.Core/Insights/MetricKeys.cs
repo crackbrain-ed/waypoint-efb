@@ -6,10 +6,16 @@ namespace WayPoint.Core.Insights;
 /// </summary>
 public static class MetricKeys
 {
+    /// <summary>The runway end landed on, as <see cref="RunwayMatch.Code"/> has it.</summary>
+    public const string LandingRunway = "landing.runway";
     /// <summary>Feet past the threshold.</summary>
     public const string LandingPoint = "landing.point";
     /// <summary>Feet from the centreline, plus to the right of it.</summary>
     public const string LandingCentreline = "landing.centreline";
+    /// <summary>The wind across the runway in knots, plus from the left, and along it, plus from ahead.</summary>
+    public const string LandingCrosswind = "landing.crosswind", LandingHeadwind = "landing.headwind";
+    /// <summary>1: the place is the sim's own. 0: it is worked out from the track, so it is "about".</summary>
+    public const string LandingExact = "landing.exact";
     /// <summary>The indicated speed at the wheel contact, in knots.</summary>
     public const string LandingSpeed = "landing.speed";
 }

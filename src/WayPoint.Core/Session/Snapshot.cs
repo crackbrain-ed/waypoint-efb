@@ -341,7 +341,12 @@ public sealed record DebriefView(
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
 /// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
-public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
+public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt,
+    PlaceLimitsView Place);
+/// <summary>The limits of the place on the runway, in feet: past the threshold, and off the centreline.</summary>
+/// <param name="AboutAlong">Each limit is wider by this for a place that is only "about", along the runway and across it.</param>
+public sealed record PlaceLimitsView(double AimingNoneFrom, double AimingFullFrom, double AimingFullTo, double AimingNoneTo,
+    double CentrelineFull, double CentrelineNone, double AboutAlong, double AboutAcross);
 /// <summary>The healthy band of the touchdown rate, ft/min.</summary>
 public sealed record BandView(double From, double To);
 /// <param name="Number">Which flight on this type this one is.</param>
