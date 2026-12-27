@@ -279,6 +279,8 @@ public sealed class FirstPageValuesTests : IDisposable
         var page = open!.WorkOut();
         Assert.Equal((null, "f1", true), (page.After, page.Before, page.Gaps is not null));
         answers.Add(page);
+        Assert.NotEmpty(page.Height.Points);
+        Assert.All(new[] { "\"lat", "\"lon\"", "\"longitude" }, place => Assert.DoesNotContain(place, JsonSerializer.Serialize(page, Snapshot.Json), StringComparison.OrdinalIgnoreCase));
         // Nor where the aircraft was: the minutes have no place in them.
         var (_, minutes) = session.OpenMoments("f0", TimeZoneInfo.Utc);
         while (session.ReadTrackOf(minutes!) is BookTurn.Again) { }
