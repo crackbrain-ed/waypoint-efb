@@ -255,6 +255,7 @@ public sealed class AppVersionsTests : IDisposable
             Looked?.Invoke();
         }
         public IReadOnlyList<AppPlace> Places() => [.. Apps];
+        public bool IsThere(string program) => Files.ContainsKey(program);
         public void Put(string id, string? text, KnownApp? known = null)
         {
             Files[id] = (text, Files.TryGetValue(id, out var before) ? before.Changed + 1 : 0);
