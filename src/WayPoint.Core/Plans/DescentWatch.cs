@@ -15,7 +15,7 @@ public sealed class DescentWatch(FlightAlerts alerts)
     private bool _looked;
 
     /// <summary>Once a second.</summary>
-    /// <param name="minutes">To the top of descent at the speed of now; null when it can't be told, and that is no look.</param>
+    /// <param name="minutes">To the top of descent at the speed of now, in the pilot's time; null when it can't be told, and that is no look.</param>
     /// <param name="away">The time away has its own alert, earlier than this one.</param>
     /// <param name="quiet">A critical phase: it waits, and then says the minutes that are left.</param>
     public void Look(string? planId, double? minutes, DateTimeOffset? about, FlightStage? stage, bool away, bool quiet, DateTimeOffset now)

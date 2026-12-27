@@ -1,5 +1,6 @@
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
@@ -17,11 +18,13 @@ public sealed partial class PlanSessionTests
     private FlightAlert? DescentAlert => (Flight(_t).Alerts ?? []).SingleOrDefault(a => a.Kind == ToastKind.TopOfDescent);
 
     /// <summary>In cruise with the plan, before the 5 minutes.</summary>
-    private void CruiseOffline(bool planned = true, int until = Before)
+    private void CruiseOffline(int until = Before, Func<PlanSummary, PlanSummary>? change = null)
     {
         Connect(0);
-        if (planned) Picked();
-        else Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(0)));
+        Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(0)));
+        var ticket = _session.PressedTicket();
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        _session.PlanArrived(ticket, change is null ? read : read with { Plan = change(read.Plan) }, At(1));
         _t = 2;
         Go(5, _ => Ground());
         Taxi();
@@ -82,30 +85,60 @@ public sealed partial class PlanSessionTests
         Assert.Equal("Top of descent in 3 min", DescentAlert?.Title);
     }
 
-    [Fact]
-    public void Risk_1_without_a_plan_no_top_of_descent_is_told()
-    {
-        CruiseOffline(planned: false);
-        Go(200, t => Air(25000, t));
-        Assert.Null(DescentAlert);
-    }
-
+    /// <summary>One waypoint is no route, also when it is the top of descent.</summary>
     [Fact]
     public void Risk_1_a_plan_without_a_route_tells_no_top_of_descent()
     {
+        CruiseOffline(change: p => p with { Fixes = [.. p.Fixes.Where(f => f.Ident == "TOD")] });
+        Go(FiveLeft + 30 - _t, t => Air(25000, t));
+        Assert.Single(Flight(_t).Plan!.Fixes);
+        Assert.Null(DescentAlert);
+    }
+
+    /// <summary>The landing is where the top of descent was: its minutes are not told instead.</summary>
+    [Fact]
+    public void Risk_1_a_route_without_a_top_of_descent_tells_none()
+    {
+        CruiseOffline(change: p =>
+        {
+            var tod = p.Fixes.Single(f => f.Ident == "TOD");
+            return p with { Fixes = [.. p.Fixes.TakeWhile(f => f != tod)], Destination = p.Destination with { Lat = tod.Lat, Lon = tod.Lon } };
+        });
+        Go(FiveLeft + 30 - _t, t => Air(25000, t));
+        Assert.Null(DescentAlert);
+    }
+
+    /// <summary>At 4 times the speed the 5 minutes begin 20 minutes of the sim before it, still in the climb.</summary>
+    [Fact]
+    public void In_a_faster_sim_the_5_minutes_and_the_time_are_the_pilots()
+    {
         Connect(0);
-        Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(0)));
-        var ticket = _session.PressedTicket();
-        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
-        _session.PlanArrived(ticket, read with { Plan = read.Plan with { Fixes = [] } }, At(1));
+        Picked();
         _t = 2;
         Go(5, _ => Ground());
         Taxi();
         var from = _t;
-        Go(720, t => Air(500 + (t - from) * 34, t));
-        Go(FiveLeft + 60 - _t, t => Air(25000, t));
-        Assert.NotNull(Flight(_t).Plan);
+        while (DescentAlert is null && _t < 720) Go(1, t => Air(500 + (t - from) * 34, t) with { SimRate = 4 });
+        // 100 miles before 22.54 W.
+        Assert.InRange(_t, 425, 440);
+        var told = DescentAlert!;
+        Assert.Equal("Top of descent in 5 min", told.Title);
+        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
+    }
+
+    [Fact]
+    public void A_sim_rate_that_changes_tells_the_minutes_at_the_new_one_and_only_once()
+    {
+        CruiseOffline(until: 1700);
+        // 7.5 minutes at the sim's normal speed, 3.7 at twice that.
+        Go(5, t => Air(25000, t) with { SimRate = 1 });
         Assert.Null(DescentAlert);
+        Go(1, t => Air(25000, t) with { SimRate = 2 });
+        var told = DescentAlert!;
+        Assert.Equal("Top of descent in 4 min", told.Title);
+        Go(5, t => Air(25000, t) with { SimRate = 4 });
+        Go(FiveLeft + 30 - _t, t => Air(25000, t) with { SimRate = 1 });
+        Assert.Equal(told, DescentAlert);
     }
 
     [Fact]
