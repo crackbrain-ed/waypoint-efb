@@ -37,5 +37,7 @@
   "After Step away: before top of descent and before ATC.",
   "Your landing",
   "The landing rate and G, once you taxi in.",
+  "Top of descent",
+  "5 minutes before the plan's top of descent.",
   "Shown only when the wayPoint window is not in front."
 ]

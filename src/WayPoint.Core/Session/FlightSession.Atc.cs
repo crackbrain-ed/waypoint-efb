@@ -37,7 +37,7 @@ public sealed partial class FlightSession
         ForgetAltimeter();
         _messages.Clear();
         (_off, _offAlert, _lastOnline, _lastType) = (new(), null, null, null);
-        (_atc, _atcWatch, _atcLookedAt) = (null, null, null);
+        (_atc, _atcWatch, _atcLookedAt, _descentWatch) = (null, null, null, null);
         _away = new();
     }
 

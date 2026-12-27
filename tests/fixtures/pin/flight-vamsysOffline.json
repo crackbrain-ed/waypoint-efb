@@ -589,7 +589,16 @@
             "winds": [{"ident":"XAAAC","fromDeg":270,"kt":18},{"ident":"XAAAD","fromDeg":270,"kt":18},{"ident":"TOD","fromDeg":270,"kt":18}],
             "warnings": [{"kind":"turbulence","near":"XAAAC","aheadNm":1.275615513318769,"from":null,"until":"2026-01-10T14:00:00+00:00","topFt":30000,"levelTold":true}]
           },
-          "warning": {"kind":"turbulence","near":"XAAAC","fromNm":1.275615513318769,"toNm":11.76857158029361,"text":"Severe turbulence warned around XAAAC"}
+          "warning": {"kind":"turbulence","near":"XAAAC","fromNm":1.275615513318769,"toNm":11.76857158029361,"text":"Severe turbulence warned around XAAAC"},
+          "alerts": [
+            {
+              "id": "descent:900000002",
+              "kind": "topOfDescent",
+              "title": "Top of descent in 5 min",
+              "body": "By your plan and your speed now, about 10:28Z.",
+              "at": "2026-01-10T10:23:22+00:00"
+            }
+          ]
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:24:10+00:00"},
@@ -666,7 +675,8 @@
           "quiet": true,
           "altimeter": {"hpa":1012,"kind":"other","qnhHpa":1009},
           "sector": "gone",
-          "warning": "gone"
+          "warning": "gone",
+          "alerts": "gone"
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:42:20+00:00"},
