@@ -43,6 +43,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     private readonly object _gate = new();
     private Task? _scanning;
     private volatile ScanResult? _scan;
+    /// <summary>A page or a missing app asked for a scan. The one made in the background is not the pilot's first look.</summary>
+    private volatile bool _asked;
     private volatile IReadOnlyList<AppRecord> _records = [];
     private IReadOnlyDictionary<string, (string Name, string Path)> _listed = new Dictionary<string, (string, string)>();
     private (string Id, string Name, string Path)? _browsed;
@@ -52,7 +54,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     public ScanResult? LastScan => _scan;
 
-    public bool Scanned => _scan is not null;
+    bool IInstalledApps.Scanned => _scan is not null;
 
     public IReadOnlyList<AppRecord> Records => _records;
 
@@ -64,6 +66,14 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     /// <summary>Joins a scan under way.</summary>
     public Task ScanAsync()
+    {
+        _asked = true;
+        return Scanning();
+    }
+
+    Task IInstalledApps.ScanAsync() => Scanning();
+
+    private Task Scanning()
     {
         lock (_gate)
         {
@@ -144,7 +154,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
         groups.Add(new(Own, "Added by you",
             stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with { Options = onThisPc ? a.Options : null }).ToList()));
-        return new(scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
+        return new(_asked && scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
     }
 
     internal static bool SamePath(string one, string other) =>
@@ -166,7 +176,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     public async Task<AppChoices> ChoicesAsync(string from)
     {
-        if (_scan is null) await ScanAsync();
+        if (!_asked || _scan is null) await ScanAsync();
         var listed = new Dictionary<string, (string Name, string Path)>();
         if (from == "running")
         {
@@ -289,6 +299,14 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         if (_browsed is { } browsed && SamePath(browsed.Path, app.Path)) _browsed = null;
         Looked?.Invoke();
         log?.Invoke("An app you added was forgotten.");
+        return result;
+    }
+
+    /// <summary>The pilot approved another file of an app, which may lie elsewhere now.</summary>
+    internal async Task<SetupResult> ApproveAsync(string id, string path, string sha256)
+    {
+        var result = await setup.ApproveAppAsync(id, path, sha256);
+        if (result == SetupResult.Ok) Looked?.Invoke();
         return result;
     }
 

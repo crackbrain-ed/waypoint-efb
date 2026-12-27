@@ -313,9 +313,13 @@ public sealed class AppsHostTests
         Assert.Empty(pc.Pc.Started);
         key = Assert.Single(Notices(await host.State())).GetProperty("key").GetString();
 
+        // Its version is read again once the pilot approved the file, and not before.
+        var looked = 0;
+        host.Apps!.Looked += () => looked++;
         await host.Ok($"/api/apps/notices/{key}", new { start = true });
         await host.AppsAnswered();
         await host.Command((_, _) => true);
+        Assert.Equal(1, looked);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
         Assert.Empty(Notices(await host.State()));
         var (status, body) = await host.Post($"/api/apps/notices/{key}", new { start = true });

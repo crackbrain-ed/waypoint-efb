@@ -59,7 +59,9 @@ public sealed class WindowsAppVersions : IAppVersions
     }
 
     private static bool NotThere(Exception e) =>
-        e is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or NotSupportedException or JsonException;
+        e is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException or NotSupportedException or JsonException
+            // A text in the file that is no text: half a sign, or broken bytes.
+            or InvalidOperationException;
 
     /// <summary>
     /// The app's own file, in the folder the table counts from the program's. That folder may be reached over a link, but in it

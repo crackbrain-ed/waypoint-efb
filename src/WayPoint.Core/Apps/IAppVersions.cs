@@ -37,6 +37,6 @@ public interface IInstalledApps
     IReadOnlyList<AppPlace> Places();
     /// <summary>The uninstall list, as the last scan read it.</summary>
     IReadOnlyList<AppRecord> Records { get; }
-    /// <summary>There was a scan, or the pilot added an app or took one away.</summary>
+    /// <summary>There was a scan, or the pilot added an app, took one away or approved another file of one.</summary>
     event Action? Looked;
 }
