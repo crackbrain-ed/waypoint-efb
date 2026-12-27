@@ -17,7 +17,7 @@ The verdict is one of three, written exactly so: `ok` (may be read), `ok, waits 
 
 ## GitHub's own rules (any2gsx, simtoolkitpro, fsltl)
 
-The three are read through GitHub's API, one request a day for each, without an account or a token. No download address is ever read.
+The three are read through GitHub's API, one request a day for each, with no account. In the daily job they carry the job's own short-lived token, which can only read; no key is kept anywhere. No download address is ever read.
 
 Read: [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), Section H (API Terms), and [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies).
 
