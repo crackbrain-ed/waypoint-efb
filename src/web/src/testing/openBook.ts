@@ -57,7 +57,7 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
 
 /** The page on the start of descent, by its question on Insights. */
 export const openDescent = ({ insights, page }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) =>
-  openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, page), ...options }, answerParts.filter((e) => e.id === 'descent'));
+  openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, page), ...options }, answerParts.filter((e) => e.id === 'descent'), '#logbook-part [data-v="ans.goes"]');
 
 /** The page of a flight, by its address: the Logbook opens on it. */
 export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {

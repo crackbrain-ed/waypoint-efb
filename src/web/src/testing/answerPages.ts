@@ -8,8 +8,8 @@ import { load } from './snapshots.ts';
 
 const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts');
 
-/** The page of the question, by its row on Insights, until `end`. `content`: what stands under its title; without a word on it nothing. */
-export async function openAnswer({ insights, id, page: at }: AnswerCase, options: Parameters<typeof openLogbook>[2] = {}, content: AnyAnswer[] = []) {
+/** The page of the question, by its row on Insights, until `end`. `content`: what stands under its title; without a word on it nothing. `first`: what to wait for of it. */
+export async function openAnswer({ insights, id, page: at }: AnswerCase, options: Parameters<typeof openLogbook>[2] = {}, content: AnyAnswer[] = [], first?: string) {
   const had = answerParts.splice(0, answerParts.length, ...content);
   const answerPage = at === 'there' ? pageFor(insights) : at === 'reading' ? () => new Promise<never>(() => {}) : () => Promise.reject(new Error(at.refused));
   const line = await openLogbook({ told: load('start-recent'), insights, history: historyAt() }, 'Insights', { answerPage, seen: async () => ({ id, type: null, at: insights.now }), ...options }), { page } = line;
@@ -18,7 +18,7 @@ export async function openAnswer({ insights, id, page: at }: AnswerCase, options
   page.click(by);
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#answer').length;) await settle();
   // The code of what stands under the title comes when it is first shown.
-  if (content.some((e) => e.id === id)) for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#logbook-part [data-v="ans.goes"]').length;) await settle();
+  if (first) for (const end = Date.now() + 20_000; Date.now() < end && !page.all(first).length;) await settle();
   await settle();
   return { ...line, end: () => { line.end(); answerParts.splice(0, answerParts.length, ...had); } };
 }
