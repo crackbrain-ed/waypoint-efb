@@ -641,6 +641,8 @@ export interface SetupView extends SetupBrief {
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
   /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. "Start with Windows", absent from one: off. */
   window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean; startWithWindows?: boolean };
+  /** "Tell me about newer versions of my apps". `made`: the day of the list, absent while there is none; `tooOld`: it says nothing any more. Absent from a core before 1.0.16: on. */
+  appVersions?: { on: boolean; made?: string; tooOld?: boolean };
   /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
   callMe?: string | null;
   /** "Your apps". */

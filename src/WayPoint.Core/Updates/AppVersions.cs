@@ -9,7 +9,12 @@ public sealed record ListedApp(string Version, IReadOnlyList<SeenVersion> Seen);
 
 /// <summary>The list of the apps' newest versions, by the app's id.</summary>
 /// <param name="Made">The day it was made, in UTC.</param>
-public sealed record AppVersionList(DateOnly Made, IReadOnlyDictionary<string, ListedApp> Apps);
+public sealed record AppVersionList(DateOnly Made, IReadOnlyDictionary<string, ListedApp> Apps)
+{
+    /// <summary>Too old to say anything.</summary>
+    /// <param name="today">In UTC.</param>
+    public bool TooOld(DateOnly today) => today.DayNumber - Made.DayNumber > AppVersions.OldAfterDays;
+}
 
 /// <summary>
 /// Holds the last list that was read, and asks for it 60 s after the start and then every 6 h, never during a flight. A look that

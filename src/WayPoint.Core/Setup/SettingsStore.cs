@@ -35,14 +35,15 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
     {
         // The switches this file says are off stay off, also when the rest of it can't be read and setup starts over.
         IReadOnlyList<string> whenAside = [];
+        var tellsVersions = true;
         try
         {
             // Not File.Exists: it answers "no" for a file it may not look at.
             string text;
             try { text = File.ReadAllText(File_); }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return SetupSettings.Empty; }
-            var (mended, off) = Mended(text);
-            whenAside = off;
+            var (mended, off, versions) = Mended(text);
+            (whenAside, tellsVersions) = (off, versions);
             var read = JsonSerializer.Deserialize<SetupSettings>(mended, Json);
             // An address string that no longer parses reads as none; it must not set the whole file aside
             // (a value of the wrong type is damage and does).
@@ -67,14 +68,15 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             log($"The settings file can't be read: {e.GetType().Name}");
             return null;
         }
-        return whenAside.Aggregate(SetupSettings.Empty, (s, name) => PluginNames.With(s, name, false)!);
+        return whenAside.Aggregate(SetupSettings.Empty with { AppVersions = tellsVersions }, (s, name) => PluginNames.With(s, name, false)!);
     }
 
     /// <summary>
     /// The file's text with what is wrong about a plugin's value put right, so that it takes nothing else down and turns nothing on: a
-    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off.
+    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off,
+    /// and whether newer versions of the apps are told of.
     /// </summary>
-    private static (byte[] Text, IReadOnlyList<string> Off) Mended(string text)
+    private static (byte[] Text, IReadOnlyList<string> Off, bool Versions) Mended(string text)
     {
         using var file = JsonDocument.Parse(text);
         if (file.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
@@ -111,7 +113,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             if (!keepsCount) writer.WriteNumber(count, SetupSettings.DefaultsNow);
             writer.WriteEndObject();
         }
-        return (into.ToArray(), off);
+        return (into.ToArray(), off, Of(Named(nameof(SetupSettings.AppVersions))) is not { ValueKind: not JsonValueKind.True });
     }
 
     /// <summary>The reason never quotes the file: it may hold the identifier.</summary>

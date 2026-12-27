@@ -105,6 +105,8 @@ test('planned off blocks before Dispatch stays in the drawing', () => {
   assert.ok(from >= 0 && from < you[0] && to <= 700);
   // The plan begins at its off blocks: Dispatch has no point on it, and the filled part comes down from there.
   assert.equal(all(place, `${svg}.wl-evening-slip__at`).length, 4);
+  assert.equal(place.querySelector('.wl-chart__said')!.textContent, evening.early);
+  assert.equal(show().place.querySelector('.wl-chart__said'), null, 'said only where the point is left out');
   const shape = numbers(place.querySelector('.wl-evening-slip__chosen')!);
   assert.deepEqual([shape[0], shape[2], shape[5]], [from, from, you[0]]);
 });

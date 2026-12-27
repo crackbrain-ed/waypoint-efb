@@ -328,20 +328,36 @@ public sealed class GapsTests : IDisposable
         store.SaveApproach("a", new("approach 1", null, 138, null, null, []));
     }
 
+    /// <summary>By SQLite's own clock, which writes the moment: the program's can be some milliseconds beside it.</summary>
+    private static DateTimeOffset SqliteNow()
+    {
+        using var db = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
+        db.Open();
+        using var command = db.CreateCommand();
+        command.CommandText = "SELECT CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)";
+        return DateTimeOffset.FromUnixTimeMilliseconds((long)command.ExecuteScalar()!);
+    }
+
+    /// <summary>A book that had the moment keeps the one of its filling; any other gets it at the step up.</summary>
     [Theory]
     [MemberData(nameof(Older))]
     public void Risk3_a_book_of_each_older_version_keeps_every_row_and_opens_again_with_the_same_moment(int version)
     {
+        var from = SqliteNow();
         Fill();
+        var to = SqliteNow();
         using (var rig = new Rig(_folder)) rig.Query(OldBooks.Back(version));
         var before = Rows();
-        var from = DateTimeOffset.UtcNow.AddSeconds(-1);
+        // So that a moment written now is another one.
+        Thread.Sleep(20);
+        var stepped = version < 11;
+        if (stepped) from = SqliteNow();
 
         DateTimeOffset since;
         using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
         {
             since = store.LoadSince(FlightStore.Since1016)!.Value;
-            Assert.InRange(since, from, DateTimeOffset.UtcNow.AddSeconds(1));
+            Assert.InRange(since, from, stepped ? SqliteNow() : to);
             Assert.All(store.LoadCoaching(), r => Assert.Equal("goal", r.Kind));
             Assert.Empty(store.Load("a")!.Gaps);
         }

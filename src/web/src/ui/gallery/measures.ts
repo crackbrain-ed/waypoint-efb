@@ -1,9 +1,13 @@
-// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView. Data only.
+// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView, and of the drawings to pick from. Data only.
+import type { BarsProps } from '../data/Bars.tsx';
+import type { Gate, GateDotsProps } from '../data/GateDots.tsx';
 import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
 import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
 import type { TwoCountsProps } from '../data/TwoCounts.tsx';
 import type { UsualRow, UsualStripProps } from '../data/UsualStrip.tsx';
 
+/** 1500 is "1,500". */
+const long = (feet: number) => String(feet).replace(/\B(?=\d{3}$)/, ',');
 /** `n` values that jump about between two ends, the same in each run. */
 const jumping = (n: number, from: number, to: number, step = 1) => Array.from({ length: n }, (_, i) => from + Math.round((((i * 7 + 3) % n) / Math.max(1, n - 1)) * ((to - from) / step)) * step);
 type Told = [id: string, name: string, figure: string, value: number, from: number, to: number, usual: [number, number], step?: number];
@@ -11,11 +15,20 @@ const TOLD: Told[] = [
   ['descent', 'Start of descent', '6 min late', 6, -6, 7, [-4, 5]], ['speed', 'Speed at 1,000 ft', '+22 kt', 22, 4, 25, [5, 21]], ['g', 'Touchdown', '1.24 G', 1.24, 1.12, 1.6, [1.17, 1.44], 0.01],
   ['past', 'Past the threshold', 'about 2,100 ft', 2100, 1000, 2400, [1100, 2150], 100], ['side', 'Off the centreline', 'about 10 ft', 10, 0, 40, [10, 30], 10], ['air', 'Air time without wind', '+1 min', 1, -5, 7, [-3, 5]], ['ground', 'Dispatch to off blocks', '64 min', 64, 28, 55, [31, 51]],
 ];
+const SAY: Record<string, (v: number) => string> = {
+  descent: (v) => `${Math.abs(v)} min ${v < 0 ? 'early' : 'late'}`, speed: (v) => `${v < 0 ? '-' : '+'}${Math.abs(v)} kt`, g: (v) => `${v.toFixed(2)} G`, past: (v) => `about ${long(v)} ft`, side: (v) => `about ${v} ft`, air: (v) => `${v < 0 ? '-' : '+'}${Math.abs(v)} min`, ground: (v) => `${v} min`,
+};
 /** The seven values of a flight after `n` others. From ten on they have their usual. */
 export const usualRows = (n: number): UsualRow[] => TOLD.map(([id, name, figure, value, from, to, [low, high], step]) => ({
-  id, name, figure, value, before: jumping(n, from, to, step), usual: n < 10 ? null : { from: low, to: high }, outside: n >= 10 && (value < low || value > high), said: n < 10 ? `${n} flights before this one.` : `Usual is ${low} to ${high}.`,
+  id, name, figure, value, before: jumping(n, from, to, step), usual: n < 10 ? null : { from: low, to: high }, outside: n >= 10 && (value < low || value > high), said: n < 10 ? `${n} flights before this one.` : `Usual is ${low} to ${high}.`, say: SAY[id],
 }));
-export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight' } };
+export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] } };
+/** The last three rows: one flight before this one lay far beyond the others, this one does, and both do. */
+export const farRows: UsualRow[] = usualRows(20).slice(4).map((r, i) => { const top = Math.max(...r.before) * 10; return { ...r, before: i === 1 ? r.before : [top, ...r.before.slice(1)], ...(i > 0 && { value: top / 2, figure: SAY[r.id](top / 2), outside: true }) }; });
+/** A narrow usual with this flight on it, and just outside of it at either side, in the middle of the strip and at its ends. */
+export const narrowRows: UsualRow[] = ([['on it', 50, 50], ['a little more', 51, 50], ['a little less', 49, 50], ['at the lower end', 1, 0], ['at the upper end', 99, 100]] as const).map(([name, value, at]) => ({
+  id: name, name, figure: `${value} min`, value, before: [0, 25, 50, 75, 100, ...Array<number>(15).fill(at)], usual: { from: at, to: at }, outside: value !== at, said: `Usual is ${at}.`, say: (v) => `${v} min`,
+}));
 export const FEW_NOTE = 'Your usual shows after 10 flights on this type. 3 so far.';
 
 export const COUNTS: TwoCountsProps = { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'rest', name: 'All others', count: 99, of: 116 }], word: 'of', counted: 'Stable at 1,000 ft' };
@@ -33,13 +46,26 @@ export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
 const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
 export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({
   id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? "can't tell" : `${g.toFixed(2)} G`,
-  place: past === null || side === null ? "can't tell" : past < 0 ? `about ${(-past).toLocaleString('en-US')} ft before the threshold, ${aside(side)}` : `about ${past.toLocaleString('en-US')} ft past the threshold, ${aside(side)}`,
+  place: past === null || side === null ? "can't tell" : past < 0 ? `about ${long(-past)} ft before the threshold, ${aside(side)}` : `about ${long(past)} ft past the threshold, ${aside(side)}`,
 });
 const PLACES: [past: number, side: number, g: number][] = [
   [1200, -10, 1.21], [1300, 0, 1.18], [1300, 10, 1.55], [1300, 20, 1.3], [1400, -10, 1.24], [1400, 20, 1.2], [1500, 20, 1.33], [1600, -30, 1.41], [1600, -10, 1.27], [1600, 0, 1.19], [1700, 0, 1.72], [1800, -10, 1.36], [1800, 10, 1.22], [1800, 20, 1.25], [2100, 10, 1.31], [2200, -10, 1.29], [2300, 10, 1.62], [2100, 0, 1.24],
 ];
 export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side, g));
 export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
-  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:' }, head: ['Flight', 'Place', 'Touchdown'],
+  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:', together: { of: 'One of', place: 'landings on this place.', spot: 'landings drawn on this spot.', next: 'Press it for the next one.', enter: 'Enter opens this one.' } }, head: ['Flight', 'Place', 'Touchdown'],
   signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded' }, empty: 'No landing has a place on its runway.',
+};
+/** 300 of them, many on one place. */
+export const MANY = Array.from({ length: 300 }, (_, i): RunwayLanding => ({ ...landing(i, 900 + ((i * 37) % 23) * 70, ((i * 11) % 9) * 10 - 40, 1.1 + ((i * 7) % 12) / 20), name: `${(i % 28) + 1} Dec, XEXB to XEXA` }));
+
+const GATE_DAYS = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA` }));
+const gates = (not: number[], none: number[]): Gate[] => GATE_DAYS.map((_, i) => (not.includes(i) ? 'not' : none.includes(i) ? 'none' : 'yes'));
+export const GATES: Omit<GateDotsProps, 'pick'> = {
+  label: ([high]) => `Stable at 1,000 ft on ${high.stable} of ${high.of}`, flights: GATE_DAYS, rows: [{ id: 'high', name: '1,000 ft', short: '1,000', values: gates([2, 7, 14], [11]) }, { id: 'low', name: '500 ft', short: '500', values: gates([14], [11]) }],
+  head: 'Flight', words: { yes: 'stable', not: 'not yet', none: 'not recorded' }, newest: 'newest', empty: 'Your first approach shows here.',
+};
+export const HOURS: Extract<BarsProps, { columns: unknown }> = {
+  label: 'Flights by local hour of the start', head: ['Hour', 'Flights'], bar: 'an hour',
+  columns: [0, 0, 1, 1, 2, 3, 6, 9, 8, 4, 2].map((n, i) => ({ id: `h${i}`, name: `${12 + i} to ${13 + i} o'clock`, foot: `${12 + i}`, over: n ? `${n}` : undefined, value: n, figure: n === 1 ? '1 flight' : `${n || 'no'} flights` })),
 };
