@@ -43,7 +43,7 @@ const begun = new Promise((ok) => {
 });
 begun.then(() => {
   const late = $(".late");
-  late.outerHTML = late.textContent;
+  late.replaceWith(late.content);
   for (const box of ["#press", "#flows", "#away"]) new IntersectionObserver((x, io) => {
     if (!x.some((v) => v.isIntersecting)) return;
     io.disconnect();
