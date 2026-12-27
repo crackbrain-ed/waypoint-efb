@@ -343,7 +343,6 @@ test('every route that changes something has a press, or a reason why the page h
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
-    '/api/insights/answer/{id}/seen': 'the page of an answer presses it as it opens, and comes with that page',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));
   assert.deepEqual(sorted(routes.filter((r) => r.method === 'POST' && !used.has(r.path)).map((r) => r.path)), sorted(Object.keys(without)));

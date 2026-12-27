@@ -5,7 +5,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { GateDots } from '../../ui/data/GateDots.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
-import { isMade, type TabProps } from './tab.ts';
+import type { TabProps } from './tab.ts';
 import { useGoals } from './useGoals.ts';
 import { useKept } from './useKept.ts';
 
@@ -45,7 +45,7 @@ export default function Focus({ view, lost, actions, again, change, down }: TabP
             <div className="wl-page-insights-focus__presses">
               {goal.make && <Button kind="quiet" press="ins.goals.save" busy={busy} disabled={busy || lost} onPress={() => void make(goal)}>{words.make}</Button>}
               {i === 0 && changes}
-              {isMade({ tab: 'home', q: goal.ask.q }) && <div className="wl-page-insights-focus__ask"><Button kind="link" press="ins.focus.question" onPress={() => down({ tab: 'home', q: goal.ask.q })}>{goal.ask.text}</Button></div>}
+              {goal.ask && <div className="wl-page-insights-focus__ask"><Button kind="link" press="ins.focus.question" onPress={() => down({ tab: 'home', q: goal.ask!.q })}>{goal.ask.text}</Button></div>}
             </div>
           </div>
           {goal.drawing && <div className="wl-page-insights-focus__points" data-v="ins.focus.points"><Points drawing={goal.drawing} of={goal.id} onOpen={(flight) => down({ tab: 'logbook', flight })} key={goal.id} /></div>}

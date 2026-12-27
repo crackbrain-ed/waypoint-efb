@@ -1,0 +1,10 @@
+[
+  "Do I land differently at night?",
+  "{dark} G {may}at night, {day} G by day.",
+  "in the middle",
+  "{dark} off the centreline at night, {day} by day.",
+  "After {need} landings {day}. {count} so far, counted from version 1.0.16.",
+  "by day",
+  "at night in the sim",
+  "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why."
+]

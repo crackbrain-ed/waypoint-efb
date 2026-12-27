@@ -4,6 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
 import { SCENARIO } from '../../oldNames.ts';
 import { homeViews, landed, latest, odd } from '../../testing/homeViews.ts';
+import { goViews, onFly } from '../../testing/goViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
@@ -48,11 +49,22 @@ test('risk 3: odd letters of a type are drawn as letters, and a flight without a
   end();
 });
 
+test('risk 3: with a flight open there is no "Plan it"; one of the two choices stands there, and nothing without either', async () => {
+  for (const [insights, told, title, presses] of [
+    [goViews.ideas(), onFly(goViews.ideas()).told, 'Fly next', 3], [goViews.ideas(), load('vatsim-cruise'), 'Fly next', 0], [goViews.planned(), onFly(goViews.planned()).told, 'Before you go: XEXA to XEXC', 0],
+    [{ ...goViews.planned(), flyNext: goViews.ideas().flyNext }, onFly(goViews.planned()).told, 'Before you go: XEXA to XEXC', 0], [{ ...latest(), flyNext: null }, load('start-recent'), undefined, 0],
+  ] as const) {
+    const { page, end } = await openLogbook({ told, insights, history: historyAt() }, 'Insights');
+    assert.deepEqual([page.all('#go').map((h) => h.textContent)[0], page.all('#go').length, page.all('[data-press="ins.go.plan"]').length], [title, title ? 1 : 0, presses]);
+    end();
+  }
+});
+
 const mutedNote = () => { const view = latest(); view.coaching = { ...view.coaching, muted: [{ topic: 'slowEarlier', until: null }] }; return view; };
 
 test("the page is whole: every section in its place, and nothing of today's page", async () => {
   const { page, end } = await open(latest());
-  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'focus', 'last-20', 'form', 'rhythm']);
+  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'focus', 'go', 'answers', 'last-20', 'form', 'rhythm']);
   assert.equal(page.all('.wl-page-logbook__part > [data-v="ins.how"]:last-child').length, 1);
   end();
 });
@@ -84,7 +96,7 @@ test('a flight on a network says so in its head, and one offline does not', asyn
 });
 
 test('the places of the sections: their order', () => {
-  assert.deepEqual(homeOrder.map((s) => s.id), ['focus', 'last20', 'form', 'passport', 'rhythm']);
+  assert.deepEqual(homeOrder.map((s) => s.id), ['focus', 'go', 'answers', 'last20', 'form', 'rhythm']);
 });
 
 test("when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {

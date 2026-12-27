@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { act, close, document, media, source, window, type Page } from '../../testing/dom.ts';
+import { answer, pageFor, withOne } from '../../testing/answerViews.ts';
 import { FEW_SINCE, focusViews, GOES, newer, SINCE } from '../../testing/focusViews.ts';
 import { formViews } from '../../testing/formViews.ts';
 import { coached, counted, measured, named, since } from '../../testing/goals.ts';
@@ -13,8 +14,7 @@ import { load } from '../../testing/snapshots.ts';
 import type { Coaching, GoalView, Insights } from '../../state.ts';
 
 after(close);
-const { parts } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts'), made = [...parts];
-afterEach(() => { media.phone = false; parts.splice(0, parts.length, ...made); window.history.replaceState(null, '', '/'); });
+afterEach(() => { media.phone = false; window.history.replaceState(null, '', '/'); });
 const { focusSay } = await source('/src/stage/insights/focus.ts') as typeof import('../../stage/insights/focus.ts');
 const open = (view: Insights, options = {}) => openLogbook({ told: load('vatsim-cruise'), insights: view, history: historyAt() }, 'Insights', options);
 const words = (page: Page) => page.all('[data-v="ins.focus"] :is(h3, p)').map((p) => p.textContent);
@@ -120,17 +120,19 @@ test('what goes with a miss is the core\'s sentence alone, with the goals it spe
   for (const make of Object.values(focusViews)) assert.doesNotMatch(JSON.stringify(focusSay(make())), /because|leads to|due to|better|worse|fewer/i);
 });
 
-test('the way to the question stands only where it has a page', async () => {
-  const here = await open(focusViews.named());
-  assert.equal(here.page.all('[data-press="ins.focus.question"]').length, 0);
-  here.end();
-  parts.push({ id: 'answer', load: async () => ({ default: () => null }) });
-  const { page, end } = await open(focusViews.named());
-  assert.equal(page.text('[data-press="ins.focus.question"]'), 'Where do I start down?');
-  press('ins.focus.question');
-  await wait(() => window.location.search.includes('q='));
-  assert.match(window.location.search, /tab=Insights&q=descent$/);
-  end();
+test('each goal has the way to the page of its question, and none while that has no answer', async () => {
+  for (const [id, q] of [['descent', 'descent'], ['stable', 'stable'], ['touchdown', 'landing'], ['rate', 'landing'], ['threshold', 'runway'], ['centreline', 'runway'], ['pushback', 'evening']] as const) {
+    const view = withGoals([{ id, ...(id === 'rate' && { from: 100, to: 300 }) }]), { page, end } = await open(view, { answerPage: pageFor(view) }), asks = page.text('[data-press="ins.focus.question"]');
+    press('ins.focus.question');
+    await wait(() => !!document.querySelector('#answer, #approach'));
+    assert.ok(window.location.search.endsWith(`tab=Insights&q=${q}`), id);
+    assert.ok(q === 'stable' ? document.querySelector('#approach') : page.text('#answer-question') === asks, id);
+    end();
+    window.history.replaceState(null, '', '/');
+    const without = await open(withOne(view, answer(q, { state: 'waiting', need: 8 })));
+    assert.equal(without.page.all('[data-press="ins.focus.question"]').length, 0, id);
+    without.end();
+  }
 });
 
 test('"Make it my goal" saves the named one, the answer shows at once, and the rest is read again without the press waiting for it', async () => {

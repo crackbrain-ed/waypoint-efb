@@ -27,6 +27,6 @@
   "Beside other tools",
   "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.",
   "Your airline's tracker may show a different figure: it measures in its own way.",
-  "The plan's fuel at the landing. The sim's figure is not proven to be the aircraft's own.{weights}",
+  "The plan's fuel at the landing. The sim's figure may not be the aircraft's own.{weights}",
   "The time of the landing and the plan's time for the taxi."
 ]

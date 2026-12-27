@@ -4,6 +4,7 @@ import type { Question } from '../../book.ts';
 import { dayText, plural } from '../../insights.ts';
 import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, PlaceNote } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
+import { isAnswered, questionOf } from './answers.ts';
 import { gateOf, type GateSaid } from './last20.ts';
 import { lateBy, measures } from './measures.ts';
 import { GOOD } from './touch.ts';
@@ -25,14 +26,14 @@ export const NONE = 'none';
 const toGo = (flights: number) => `${plural(flights, 'flight')} to go`;
 
 /** The seven goals in the order of the page: the name, the aim, and the question whose page has more of it. The limits are the core's (InsightsRules.cs). */
-const goals: Record<GoalId, { name: string; aim: string; q: Question; asks: string }> = {
-  descent: { name: "Start down on the plan's point", aim: '2 min around it', q: 'descent', asks: 'Where do I start down?' },
-  stable: { name: 'Stable at 1,000 ft', aim: 'all parts inside the gate', q: 'stable', asks: 'Am I stable at 1,000 ft?' },
-  touchdown: { name: 'Touchdown', aim: `${GOOD.to} G or less`, q: 'landing', asks: 'How do I touch down?' },
-  rate: { name: 'Landing rate', aim: 'in a band', q: 'landing', asks: 'How do I touch down?' },
-  threshold: { name: 'Past the threshold', aim: '2,500 ft or less', q: 'runway', asks: 'Where on the runway do I come down?' },
-  centreline: { name: 'Off the centreline', aim: '20 ft or less', q: 'runway', asks: 'Where on the runway do I come down?' },
-  pushback: { name: 'Dispatch to off blocks', aim: '45 min or less', q: 'evening', asks: 'Where do the minutes before off blocks go?' },
+const goals: Record<GoalId, { name: string; aim: string; q: Question }> = {
+  descent: { name: "Start down on the plan's point", aim: '2 min around it', q: 'descent' },
+  stable: { name: 'Stable at 1,000 ft', aim: 'all parts inside the gate', q: 'stable' },
+  touchdown: { name: 'Touchdown', aim: `${GOOD.to} G or less`, q: 'landing' },
+  rate: { name: 'Landing rate', aim: 'in a band', q: 'landing' },
+  threshold: { name: 'Past the threshold', aim: '2,500 ft or less', q: 'runway' },
+  centreline: { name: 'Off the centreline', aim: '20 ft or less', q: 'runway' },
+  pushback: { name: 'Dispatch to off blocks', aim: '45 min or less', q: 'evening' },
 };
 const ORDER = Object.keys(goals) as GoalId[];
 const bandText = ({ from, to }: Band) => `${from} to ${to} ft/min`;
@@ -108,8 +109,8 @@ export interface GoalSay {
   /** What was left out of the count. */
   quiet: string | null;
   drawing: FocusDrawing | null;
-  /** The question whose page has more of it. */
-  ask: { q: Question; text: string };
+  /** The question whose page has more of it. None while it has no answer, for then it has no page, and none where the goal before it has the same. */
+  ask: { q: Question; text: string } | null;
   /** wayPoint only names it: what makes it the pilot's own goal. */
   make: GoalChoice | null;
 }
@@ -142,14 +143,14 @@ function missedSay({ id, type, flights, misses }: GoalView, view: Insights): str
 const linkedOf = ({ coaching, answers }: Insights) => (answers.goesWith ? coaching.goals.find((g) => (g.id === 'descent' || g.id === 'stable') && g.misses?.judged)?.id : undefined);
 
 function goalSay(goal: GoalView, view: Insights): GoalSay {
-  const { id, from, to, chosen, misses, since } = goal, { name, q, asks } = goals[id], out = misses?.unjudged ?? 0;
+  const { id, from, to, chosen, misses, since } = goal, { name, q } = goals[id], out = misses?.unjudged ?? 0;
   const linked = linkedOf(view) === id ? view.answers.goesWith!.words : null, aim = `The aim is ${aimOf(goal)}.`;
   const counted = !misses ? [`${COUNTED_ONCE}${view.waiting ? `: ${toGo(view.waiting)}` : ''}.`, aim]
     : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view)} ${linked ?? aim}`];
   return {
     id, name, lines: [...counted, ...(goal.try?.kind === 'place' ? [placeSay(goal.try)] : []), ...(since && misses ? [since.words] : [])],
     quiet: out ? `${plural(out, 'flight')} can't be judged and ${out === 1 ? 'is' : 'are'} not counted.` : null,
-    drawing: drawingOf(goal, view), ask: { q, text: asks }, make: chosen ? null : { id, from, to },
+    drawing: drawingOf(goal, view), ask: isAnswered(view, q) ? { q, text: questionOf(q) } : null, make: chosen ? null : { id, from, to },
   };
 }
 
@@ -168,7 +169,9 @@ export function focusSay(view: Insights): FocusSay {
   // The core's sentence stands once, where it is said first.
   let told = false;
   const once = (line: string) => line.split(` ${ALL_TYPES}`).reduce((all, rest) => { const again = told; told = true; return `${all}${again ? '' : ` ${ALL_TYPES}`}${rest}`; });
-  return { goals: coaching.goals.map((g) => goalSay(g, view)).map((g) => ({ ...g, lines: g.lines.map(once) })), said: [], change: true };
+  // Two goals of one question have the way to it once.
+  const asked = new Set<Question>(), first = (ask: GoalSay['ask']) => (ask && !asked.has(ask.q) ? (asked.add(ask.q), ask) : null);
+  return { goals: coaching.goals.map((g) => goalSay(g, view)).map((g) => ({ ...g, lines: g.lines.map(once), ask: first(g.ask) })), said: [], change: true };
 }
 
 // ---- The page that sets them.
@@ -220,9 +223,10 @@ export function goalPage(view: Insights): GoalPage {
   };
 }
 
-const nowName = (goal: GoalChoice) => (goal.id === 'rate' ? `${goals.rate.name} ${aimOf(goal)}` : goals[goal.id].name);
+/** The name of a goal in a sentence. */
+export const goalName = (goal: GoalChoice) => (goal.id === 'rate' ? `${goals.rate.name} ${aimOf(goal)}` : goals[goal.id].name);
 /** After a refusal because the goals were changed elsewhere: what they are now. What was chosen stays beside it. */
 export function nowSay({ goals: set }: Coaching): string {
-  const names = set.map(nowName).join(' and ');
+  const names = set.map(goalName).join(' and ');
   return !names ? 'Now there is no goal.' : set[0].chosen ? `Now set: ${names}.` : `Now there is no goal of yours. wayPoint names: ${names}.`;
 }

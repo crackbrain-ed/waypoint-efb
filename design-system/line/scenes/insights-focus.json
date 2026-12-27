@@ -225,7 +225,7 @@
      "from": null,
      "to": null
     },
-    "ask": null
+    "ask": "Where do I start down?"
    }
   ]
  },
@@ -452,7 +452,7 @@
      }
     },
     "make": null,
-    "ask": null
+    "ask": "Where do I start down?"
    }
   ]
  },
@@ -853,7 +853,7 @@
      }
     },
     "make": null,
-    "ask": null
+    "ask": "Where do the minutes before off blocks go?"
    }
   ]
  },
@@ -1075,7 +1075,7 @@
      }
     },
     "make": null,
-    "ask": null
+    "ask": "How do I touch down?"
    },
    {
     "id": "rate",
@@ -1505,7 +1505,7 @@
      }
     },
     "make": null,
-    "ask": null
+    "ask": "Where on the runway do I come down?"
    },
    {
     "id": "centreline",
@@ -1737,7 +1737,7 @@
     "quiet": "20 flights can't be judged and are not counted.",
     "drawing": null,
     "make": null,
-    "ask": null
+    "ask": "Where do I start down?"
    }
   ]
  },
@@ -1761,7 +1761,7 @@
     "quiet": null,
     "drawing": null,
     "make": null,
-    "ask": null
+    "ask": "Where on the runway do I come down?"
    }
   ]
  },

@@ -126,7 +126,7 @@ export function YouPart({ words, titles, how: { link, close, words: facts }, lef
               <li className="wl-page-insights-you__figure" key={id} data-v={imported && 'ins.imported'}>
                 <Value wire={id === 'g' ? 'ins.g' : 'you.tiles'} label={name} figure={figure} unit={unit} state={sign ? 'sign' : 'ok'} sign={sign} more={{ press: 'you.how', open: false, onPress: nothing }} />
                 {note && <p className="wl-page-insights-you__note">{note}</p>}
-                {asks?.id === 'stable' && <Button kind="link" start press="you.answer" onPress={nothing}>{asks.text}</Button>}
+                {asks && <Button kind="link" start press="you.answer" onPress={nothing}>{asks.text}</Button>}
               </li>
             ))}
           </ul>

@@ -48,10 +48,23 @@ const noStartPicture = (): Plugin => ({
   transformIndexHtml: { order: 'pre', handler: withoutStartPicture },
 });
 
+/** What the map of the presses says of each, for who reads it and for the tests. No page reads it, and the tablet reads its whole script before it draws. */
+const TEXT = String.raw`(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`, SAYS = new RegExp(String.raw`\bon: ${TEXT}, does: ${TEXT},\s+`, 'g');
+const pressesUnsaid = (): Plugin => ({
+  name: 'presses-unsaid', enforce: 'pre',
+  transform: (code, id) => (/\/wire\/presses\/[\w.]+\.ts$/.test(id) ? { code: code.replace(SAYS, ''), map: null } : null),
+});
+
+/** The code for a phone's camera, and what makes it: in the tablet the settings of the phone say only that they are on the PC (stage/setPhone.ts). */
+const noPhoneCode = (): Plugin => ({
+  name: 'no-phone-code', enforce: 'pre',
+  transform: (_, id) => (/\/ui\/data\/QrCode\.tsx$/.test(id) ? { code: 'export const QrCode = () => null;', map: null } : null),
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), noStartPicture(), tabletPage()],
+  plugins: [react(), noStartPicture(), pressesUnsaid(), noPhoneCode(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,

@@ -379,7 +379,7 @@ test('the sentences each part names read as today under the shipped catalogue', 
 const NUMBER = String.raw`(?:\d+|\{\w*\})`;
 const noise = new RegExp(String.raw`\b(?:every|again in|check in|within|after) ${NUMBER} ?(?:s|secs?|seconds?|min|minutes?)\b|${NUMBER} ?(?:s|seconds?) ago\b|\b(?:once a|every) (?:second|minute)\b`, 'i');
 /** The pilot's own goals and their figures. */
-const OWN_TIME = ['Top of descent within 2 min of plan', 'Off blocks within 45 min of Dispatch'];
+const OWN_TIME = ['Top of descent within 2 min of plan', 'Off blocks within 45 min of Dispatch', 'Within 2 min of the plan on {within} of {count} flights, {late}.', 'Air time within 5 min of the plan on {within} of {count} flights{withType}.'];
 
 test('R5: no sentence of the pages says how often wayPoint looks, saves or asks', () => {
   for (const text of ['{network} read {time}, every 15 s', 'wayPoint asks again in {left} s.', 'next check in 12 s', 'saved 3 s ago', '{} s ago', 'Read from the sim once a second.', 'looks every 5 minutes', 'not ready within {limit} min']) assert.match(text, noise);
