@@ -8,6 +8,7 @@ import { TypeStrips } from '../../ui/data/TypeStrips.tsx';
 import type { TabProps } from './tab.ts';
 import { TypePlane } from './TypePlane.tsx';
 import { Airframes, Fuel, Section } from './typeParts.tsx';
+import { withWays } from './Ways.tsx';
 
 export default function Aircraft({ view, start, onSub }: TabProps) {
   const tab = aircraftOf(view), left = leftOut(view), unread = left && <p data-v="log.left">{left}</p>;
@@ -27,7 +28,7 @@ export default function Aircraft({ view, start, onSub }: TabProps) {
           {rates.left && <p className="wl-page-insights__sub">{rates.left}</p>}
         </Section>
         <Section id="types" title={words.types} place="all" how={types.how} sub={types.sub}>
-          <div data-v="ac.types"><FigureTable label={words.types} {...tables.types} rows={types.rows.map(({ type, ...row }) => ({ ...row, mark: <span className="wl-page-insights-aircraft__mark"><TypePlane type={type} /></span> }))} opens={{ press: 'ac.open', onOpen: (key) => onSub({ tab: 'type', key }) }} /></div>
+          <div data-v="ac.types"><FigureTable label={words.types} {...tables.types} rows={withWays(types.rows).map(({ type, ...row }) => ({ ...row, mark: <span className="wl-page-insights-aircraft__mark"><TypePlane type={type} /></span> }))} opens={{ press: 'ac.open', onOpen: (key) => onSub({ tab: 'type', key }) }} /></div>
         </Section>
         <Section id="words" title={words.meaning} place="all">
           <ul className="wl-page-insights-aircraft__words">{meaning.map((m) => <li key={m.name}><b>{m.name}</b> <span className="wl-page-logbook__quiet">{m.range}</span><p>{m.text}</p></li>)}</ul>

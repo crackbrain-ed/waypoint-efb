@@ -71,8 +71,8 @@ function stoodSay(row: LogRow, view: Insights): string {
   return `${figure} ${unit}`;
 }
 
-/** The newest `shown` of them. */
-export const flightRows = (view: Insights, nameOf: NameOf, shown = view.logbook.length): FlownRow[] => view.logbook.slice(0, shown).map((row) => {
+/** The newest `shown` of `rows`, which are all of them unless some are given. */
+export const flightRows = (view: Insights, nameOf: NameOf, shown = view.logbook.length, rows: readonly LogRow[] = view.logbook): FlownRow[] => rows.slice(0, shown).map((row) => {
   const touch = touchOf(row, view.band), planned = plannedSay(row);
   return {
     id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^p/, 'P') }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),

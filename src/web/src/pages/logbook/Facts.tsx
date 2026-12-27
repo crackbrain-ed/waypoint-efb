@@ -1,9 +1,10 @@
 // Lines of a name, what it was and the day of it: the marks on You, and a year. One that is a flight opens it.
 import type { ReactNode } from 'react';
 import type { Fact } from '../../stage/insights/year.ts';
+import { Ways } from './Ways.tsx';
 
-const Line = ({ name, value, when, note }: Fact) => (
-  <><span className="wl-page-insights-you__quiet">{name}</span><b>{value}</b>{when && <span className="wl-page-insights-you__quiet">{when}</span>}{note && <span className="wl-page-insights-you__quiet wl-page-insights-you__more">{note}</span>}</>
+const Line = ({ name, value, ways, when, note }: Fact) => (
+  <><span className="wl-page-insights-you__quiet">{name}</span><b><Ways text={value} ways={ways} /></b>{when && <span className="wl-page-insights-you__quiet">{when}</span>}{note && <span className="wl-page-insights-you__quiet wl-page-insights-you__more">{note}</span>}</>
 );
 
 /** `wires`: a line with an id of its own. */

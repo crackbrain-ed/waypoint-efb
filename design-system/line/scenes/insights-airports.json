@@ -1774,6 +1774,7 @@
     "code": "XEXA",
     "name": "Exampleton",
     "title": "XEXA, 8 landings",
+    "ways": [],
     "visits": "First on 2 Apr 2025, last on 21 Dec 2025.",
     "filed": "3 sessions filed, imported from VATSIM",
     "figures": [
@@ -1788,6 +1789,7 @@
       "id": "stable",
       "label": "Stable by 1,000 ft",
       "figure": "7 of 8",
+      "ways": [],
       "note": "approaches here"
      },
      {
@@ -1800,7 +1802,9 @@
      {
       "id": "runways",
       "label": "Runways",
-      "figure": "5 on 24, 3 on 06"
+      "figure": "5 on 24, 3 on 06",
+      "ways": [],
+      "noteWays": []
      },
      {
       "id": "across",
@@ -2286,6 +2290,7 @@
     "code": "XEXB",
     "name": "Sampleville",
     "title": "XEXB, 5 landings",
+    "ways": [],
     "visits": "First on 12 Mar 2025, last on 10 Dec 2025.",
     "filed": null,
     "figures": [
@@ -2300,6 +2305,7 @@
       "id": "stable",
       "label": "Stable by 1,000 ft",
       "figure": "3 of 5",
+      "ways": [],
       "note": "approaches here"
      },
      {
@@ -2312,7 +2318,9 @@
      {
       "id": "runways",
       "label": "Runways",
-      "figure": "5 on 15"
+      "figure": "5 on 15",
+      "ways": [],
+      "noteWays": []
      },
      {
       "id": "across",
@@ -2665,6 +2673,7 @@
     "code": "XEXE",
     "name": "Mockham",
     "title": "XEXE, 1 landing",
+    "ways": [],
     "visits": "On 1 Jul 2025.",
     "filed": null,
     "figures": [
@@ -2679,6 +2688,7 @@
       "id": "stable",
       "label": "Stable by 1,000 ft",
       "figure": "0 of 1",
+      "ways": [],
       "note": "approaches here"
      },
      {
@@ -2742,6 +2752,7 @@
     "code": "XEXC",
     "name": "Testford upon Example",
     "title": "XEXC, 3 landings",
+    "ways": [],
     "visits": "First on 20 Apr 2025, last on 2 Nov 2025.",
     "filed": null,
     "figures": [
@@ -2756,6 +2767,7 @@
       "id": "stable",
       "label": "Stable by 1,000 ft",
       "figure": "3 of 3",
+      "ways": [],
       "note": "approaches here"
      },
      {
@@ -2768,7 +2780,9 @@
      {
       "id": "runways",
       "label": "Runways",
-      "figure": "3 on 33"
+      "figure": "3 on 33",
+      "ways": [],
+      "noteWays": []
      },
      {
       "id": "across",
@@ -3040,6 +3054,7 @@
     "code": "XEXA",
     "name": "Exampleton",
     "title": "XEXA",
+    "ways": [],
     "visits": "1 flight from here, no landing yet.",
     "filed": null,
     "figures": [
@@ -3092,6 +3107,7 @@
     "code": "XEXF",
     "name": null,
     "title": "XEXF",
+    "ways": [],
     "visits": "No recorded visit",
     "filed": "2 sessions filed, imported from VATSIM",
     "figures": [],

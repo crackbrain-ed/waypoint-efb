@@ -5,7 +5,7 @@ import { Sentence } from '../base/Sentence.tsx';
 import { GateDots, type GateDotsProps } from '../data/GateDots.tsx';
 import { TrendLine, type TrendLineProps, type TrendPoint } from '../data/TrendLine.tsx';
 import { SelectBox } from '../form/SelectBox.tsx';
-import { nothing } from './bookParts.tsx';
+import { nothing, Numbers, type Way } from './bookParts.tsx';
 
 /** "For the next flight" and the page of the goals, from data that was worked out once. The tests of the scenes that draw them hold them to the page. */
 type Drawing =
@@ -15,7 +15,7 @@ type Drawing =
 export interface FocusData {
   words: { title: string; change: string; make: string; open: string };
   said: string[]; change: boolean;
-  goals: { id: string; name: string; lines: string[]; quiet: string | null; make: object | null; ask: string | null; drawing: Drawing | null }[];
+  goals: { id: string; name: string; lines: string[]; ways: Way[][]; quiet: string | null; make: object | null; ask: string | null; drawing: Drawing | null }[];
 }
 type Named = { id: string; text: string };
 export interface GoalData {
@@ -44,7 +44,7 @@ export function FocusPart({ words, said, change, goals }: FocusData) {
           <div className="wl-page-insights-focus__goal" key={goal.id}>
             <div data-v="ins.focus">
               <h3 className="wl-page-insights-focus__name">{goal.name}</h3>
-              {goal.lines.map((text) => <p className="wl-page-insights-focus__lead" key={text}>{text}</p>)}
+              {goal.lines.map((text, n) => <p className="wl-page-insights-focus__lead" key={text}><Numbers text={text} ways={goal.ways[n]} /></p>)}
               {goal.quiet && <p className="wl-page-insights-focus__quiet">{goal.quiet}</p>}
               <div className="wl-page-insights-focus__presses">
                 {goal.make && <Button kind="quiet" press="ins.goals.save" onPress={nothing}>{words.make}</Button>}

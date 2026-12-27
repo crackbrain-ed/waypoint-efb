@@ -56,54 +56,135 @@
       "id": "2026-1",
       "name": "January 2026",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2026-01"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 2 Jan. Most wind across: 11 kt at XQAB, 7 Jan."
      },
      {
       "id": "2025-12",
       "name": "December 2025",
       "lead": "9 flights, 13:32 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "9",
+        "name": "9, show these flights",
+        "n": 9,
+        "set": "month=2025-12"
+       }
+      ],
       "say": "Longest: XQAD to XQAA, 1:52 h, 28 Dec. Most wind across: 10 kt at XQAC, 25 Dec."
      },
      {
       "id": "2025-11",
       "name": "November 2025",
       "lead": "5 flights, 8:35 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "5",
+        "name": "5, show these flights",
+        "n": 5,
+        "set": "month=2025-11"
+       }
+      ],
       "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h, 27 Nov. Most wind across: 19 kt at XQAE, 21 Nov."
      },
      {
       "id": "2025-10",
       "name": "October 2025",
       "lead": "4 flights, 6:19 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-10"
+       }
+      ],
       "say": "Longest: XQAB, 2:08 h, 25 Oct. Most wind across: 14 kt at XQAA, 11 Oct."
      },
      {
       "id": "2025-9",
       "name": "September 2025",
       "lead": "4 flights, 6:59 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-09"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 19 Sep. Most wind across: 9 kt at XQAF, 19 Sep."
      },
      {
       "id": "2025-8",
       "name": "August 2025",
       "lead": "4 flights, 5:44 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-08"
+       }
+      ],
       "say": "Longest: XQAC to XQAD, 1:36 h, 26 Aug. Most wind across: 18 kt at XQAB, 3 Aug."
      },
      {
       "id": "2025-7",
       "name": "July 2025",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-07"
+       }
+      ],
       "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h, 4 Jul. Most wind across: 13 kt at XQAF, 4 Jul."
      },
      {
       "id": "2025-6",
       "name": "June 2025",
       "lead": "4 flights, 6:23 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-06"
+       }
+      ],
       "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h, 18 Jun. Most wind across: 8 kt at XQAD, 10 Jun."
      },
      {
       "id": "2025-5",
       "name": "May 2025",
       "lead": "2 flights, 2:37 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "2",
+        "name": "2, show these flights",
+        "n": 2,
+        "set": "month=2025-05"
+       }
+      ],
       "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h, 22 May. Most wind across: 17 kt at XQAB, 15 May."
      }
     ],
@@ -222,6 +303,22 @@
      },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
+     "ways": [
+      {
+       "before": "",
+       "text": "14",
+       "name": "14, show these flights",
+       "n": 14,
+       "set": "last=20;app=stable"
+      },
+      {
+       "before": "14 of ",
+       "text": "20",
+       "name": "20, show these flights",
+       "n": 20,
+       "set": "last=20"
+      }
+     ],
      "note": "of your last approaches",
      "how": {
       "title": "Stable by 1,000 ft",
@@ -272,9 +369,6 @@
        "date": "2025-05-15",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-15"
-       },
        "name": "15 May 2025",
        "held": "1 flight"
       },
@@ -282,9 +376,6 @@
        "date": "2025-05-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-22"
-       },
        "name": "22 May 2025",
        "held": "1 flight"
       },
@@ -292,9 +383,6 @@
        "date": "2025-06-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-03"
-       },
        "name": "3 Jun 2025",
        "held": "1 flight"
       },
@@ -302,9 +390,6 @@
        "date": "2025-06-10",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-10"
-       },
        "name": "10 Jun 2025",
        "held": "1 flight"
       },
@@ -312,9 +397,6 @@
        "date": "2025-06-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-18"
-       },
        "name": "18 Jun 2025",
        "held": "1 flight"
       },
@@ -322,9 +404,6 @@
        "date": "2025-06-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-25"
-       },
        "name": "25 Jun 2025",
        "held": "1 flight"
       },
@@ -332,9 +411,6 @@
        "date": "2025-07-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-04"
-       },
        "name": "4 Jul 2025",
        "held": "1 flight"
       },
@@ -342,9 +418,6 @@
        "date": "2025-07-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-12"
-       },
        "name": "12 Jul 2025",
        "held": "1 flight"
       },
@@ -352,9 +425,6 @@
        "date": "2025-07-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-19"
-       },
        "name": "19 Jul 2025",
        "held": "1 flight"
       },
@@ -362,9 +432,6 @@
        "date": "2025-07-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-26"
-       },
        "name": "26 Jul 2025",
        "held": "1 flight"
       },
@@ -372,9 +439,6 @@
        "date": "2025-08-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-03"
-       },
        "name": "3 Aug 2025",
        "held": "1 flight"
       },
@@ -382,9 +446,6 @@
        "date": "2025-08-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-12"
-       },
        "name": "12 Aug 2025",
        "held": "1 flight"
       },
@@ -392,9 +453,6 @@
        "date": "2025-08-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-19"
-       },
        "name": "19 Aug 2025",
        "held": "1 flight"
       },
@@ -402,9 +460,6 @@
        "date": "2025-08-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-26"
-       },
        "name": "26 Aug 2025",
        "held": "1 flight"
       },
@@ -412,9 +467,6 @@
        "date": "2025-09-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-04"
-       },
        "name": "4 Sep 2025",
        "held": "1 flight"
       },
@@ -422,9 +474,6 @@
        "date": "2025-09-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-11"
-       },
        "name": "11 Sep 2025",
        "held": "1 flight"
       },
@@ -432,9 +481,6 @@
        "date": "2025-09-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-19"
-       },
        "name": "19 Sep 2025",
        "held": "1 flight"
       },
@@ -442,9 +488,6 @@
        "date": "2025-09-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-27"
-       },
        "name": "27 Sep 2025",
        "held": "1 flight"
       },
@@ -452,9 +495,6 @@
        "date": "2025-10-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-04"
-       },
        "name": "4 Oct 2025",
        "held": "1 flight"
       },
@@ -462,9 +502,6 @@
        "date": "2025-10-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-11"
-       },
        "name": "11 Oct 2025",
        "held": "1 flight"
       },
@@ -472,9 +509,6 @@
        "date": "2025-10-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-18"
-       },
        "name": "18 Oct 2025",
        "held": "1 flight"
       },
@@ -482,9 +516,6 @@
        "date": "2025-10-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-25"
-       },
        "name": "25 Oct 2025",
        "held": "1 flight"
       },
@@ -492,9 +523,6 @@
        "date": "2025-11-01",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-01"
-       },
        "name": "1 Nov 2025",
        "held": "1 flight"
       },
@@ -502,9 +530,6 @@
        "date": "2025-11-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-08"
-       },
        "name": "8 Nov 2025",
        "held": "1 flight"
       },
@@ -512,9 +537,6 @@
        "date": "2025-11-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-14"
-       },
        "name": "14 Nov 2025",
        "held": "1 flight"
       },
@@ -522,9 +544,6 @@
        "date": "2025-11-21",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-21"
-       },
        "name": "21 Nov 2025",
        "held": "1 flight"
       },
@@ -532,9 +551,6 @@
        "date": "2025-11-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-27"
-       },
        "name": "27 Nov 2025",
        "held": "1 flight"
       },
@@ -542,9 +558,6 @@
        "date": "2025-12-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-03"
-       },
        "name": "3 Dec 2025",
        "held": "1 flight"
       },
@@ -552,9 +565,6 @@
        "date": "2025-12-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-08"
-       },
        "name": "8 Dec 2025",
        "held": "1 flight"
       },
@@ -562,9 +572,6 @@
        "date": "2025-12-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-14"
-       },
        "name": "14 Dec 2025",
        "held": "1 flight"
       },
@@ -572,9 +579,6 @@
        "date": "2025-12-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-19"
-       },
        "name": "19 Dec 2025",
        "held": "1 flight"
       },
@@ -582,7 +586,6 @@
        "date": "2025-12-20",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "20 Dec 2025",
        "held": "1 session imported from VATSIM"
       },
@@ -590,9 +593,6 @@
        "date": "2025-12-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-22"
-       },
        "name": "22 Dec 2025",
        "held": "1 flight"
       },
@@ -600,9 +600,6 @@
        "date": "2025-12-25",
        "flights": 2,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-25"
-       },
        "name": "25 Dec 2025",
        "held": "2 flights"
       },
@@ -610,9 +607,6 @@
        "date": "2025-12-28",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-28"
-       },
        "name": "28 Dec 2025",
        "held": "1 flight"
       },
@@ -620,9 +614,6 @@
        "date": "2025-12-31",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-31"
-       },
        "name": "31 Dec 2025",
        "held": "1 flight"
       },
@@ -630,9 +621,6 @@
        "date": "2026-01-02",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-02"
-       },
        "name": "2 Jan",
        "held": "1 flight"
       },
@@ -640,7 +628,6 @@
        "date": "2026-01-03",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "3 Jan",
        "held": "1 session imported from VATSIM"
       },
@@ -648,9 +635,6 @@
        "date": "2026-01-05",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-05"
-       },
        "name": "5 Jan",
        "held": "1 flight"
       },
@@ -658,9 +642,6 @@
        "date": "2026-01-07",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-07"
-       },
        "name": "7 Jan",
        "held": "1 flight"
       },
@@ -668,7 +649,6 @@
        "date": "2026-01-08",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "8 Jan",
        "held": "1 session imported from VATSIM"
       },
@@ -676,9 +656,6 @@
        "date": "2026-01-09",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-09"
-       },
        "name": "9 Jan",
        "held": "1 flight"
       }
@@ -689,6 +666,284 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2025-05-15": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-15"
+      }
+     ],
+     "2025-05-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-22"
+      }
+     ],
+     "2025-06-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-03"
+      }
+     ],
+     "2025-06-10": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-10"
+      }
+     ],
+     "2025-06-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-18"
+      }
+     ],
+     "2025-06-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-25"
+      }
+     ],
+     "2025-07-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-04"
+      }
+     ],
+     "2025-07-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-12"
+      }
+     ],
+     "2025-07-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-19"
+      }
+     ],
+     "2025-07-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-26"
+      }
+     ],
+     "2025-08-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-03"
+      }
+     ],
+     "2025-08-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-12"
+      }
+     ],
+     "2025-08-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-19"
+      }
+     ],
+     "2025-08-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-26"
+      }
+     ],
+     "2025-09-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-04"
+      }
+     ],
+     "2025-09-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-11"
+      }
+     ],
+     "2025-09-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-19"
+      }
+     ],
+     "2025-09-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-27"
+      }
+     ],
+     "2025-10-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-04"
+      }
+     ],
+     "2025-10-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-11"
+      }
+     ],
+     "2025-10-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-18"
+      }
+     ],
+     "2025-10-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-25"
+      }
+     ],
+     "2025-11-01": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-01"
+      }
+     ],
+     "2025-11-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-08"
+      }
+     ],
+     "2025-11-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-14"
+      }
+     ],
+     "2025-11-21": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-21"
+      }
+     ],
+     "2025-11-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-27"
+      }
+     ],
+     "2025-12-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-03"
+      }
+     ],
+     "2025-12-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-08"
+      }
+     ],
+     "2025-12-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-14"
+      }
+     ],
+     "2025-12-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-19"
+      }
+     ],
+     "2025-12-20": [],
+     "2025-12-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-22"
+      }
+     ],
+     "2025-12-25": [
+      {
+       "text": "Show 2 flights",
+       "n": 2,
+       "set": "day=2025-12-25"
+      }
+     ],
+     "2025-12-28": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-28"
+      }
+     ],
+     "2025-12-31": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-31"
+      }
+     ],
+     "2026-01-02": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-02"
+      }
+     ],
+     "2026-01-03": [],
+     "2026-01-05": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-05"
+      }
+     ],
+     "2026-01-07": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-07"
+      }
+     ],
+     "2026-01-08": [],
+     "2026-01-09": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-09"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -701,6 +956,108 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [
+      {
+       "text": "Show 1 flight from 14:00",
+       "n": 1,
+       "set": "hour=14"
+      },
+      {
+       "text": "Show 3 flights from 15:00",
+       "n": 3,
+       "set": "hour=15"
+      }
+     ],
+     "h16": [
+      {
+       "text": "Show 6 flights from 16:00",
+       "n": 6,
+       "set": "hour=16"
+      },
+      {
+       "text": "Show 6 flights from 17:00",
+       "n": 6,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [
+      {
+       "text": "Show 11 flights from 18:00",
+       "n": 11,
+       "set": "hour=18"
+      },
+      {
+       "text": "Show 6 flights from 19:00",
+       "n": 6,
+       "set": "hour=19"
+      }
+     ],
+     "h20": [
+      {
+       "text": "Show 6 flights from 20:00",
+       "n": 6,
+       "set": "hour=20"
+      }
+     ],
+     "h22": [],
+     "d0": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=0"
+      }
+     ],
+     "d1": [
+      {
+       "text": "Show 4 flights",
+       "n": 4,
+       "set": "wd=1"
+      }
+     ],
+     "d2": [
+      {
+       "text": "Show 5 flights",
+       "n": 5,
+       "set": "wd=2"
+      }
+     ],
+     "d3": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=3"
+      }
+     ],
+     "d4": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=4"
+      }
+     ],
+     "d5": [
+      {
+       "text": "Show 10 flights",
+       "n": 10,
+       "set": "wd=5"
+      }
+     ],
+     "d6": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=6"
+      }
+     ]
+    },
+    "first": {
+     "hour": "h18",
+     "day": "d0"
+    },
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
@@ -1826,54 +2183,135 @@
       "id": "2026-1",
       "name": "January 2026",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2026-01"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 2 Jan. Most wind across: 11 kt at XQAB, 7 Jan."
      },
      {
       "id": "2025-12",
       "name": "December 2025",
       "lead": "9 flights, 13:32 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "9",
+        "name": "9, show these flights",
+        "n": 9,
+        "set": "month=2025-12"
+       }
+      ],
       "say": "Longest: XQAD to XQAA, 1:52 h, 28 Dec. Most wind across: 10 kt at XQAC, 25 Dec."
      },
      {
       "id": "2025-11",
       "name": "November 2025",
       "lead": "5 flights, 8:35 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "5",
+        "name": "5, show these flights",
+        "n": 5,
+        "set": "month=2025-11"
+       }
+      ],
       "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h, 27 Nov. Most wind across: 19 kt at XQAE, 21 Nov."
      },
      {
       "id": "2025-10",
       "name": "October 2025",
       "lead": "4 flights, 6:19 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-10"
+       }
+      ],
       "say": "Longest: XQAB, 2:08 h, 25 Oct. Most wind across: 14 kt at XQAA, 11 Oct."
      },
      {
       "id": "2025-9",
       "name": "September 2025",
       "lead": "4 flights, 6:59 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-09"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 19 Sep. Most wind across: 9 kt at XQAF, 19 Sep."
      },
      {
       "id": "2025-8",
       "name": "August 2025",
       "lead": "4 flights, 5:44 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-08"
+       }
+      ],
       "say": "Longest: XQAC to XQAD, 1:36 h, 26 Aug. Most wind across: 18 kt at XQAB, 3 Aug."
      },
      {
       "id": "2025-7",
       "name": "July 2025",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-07"
+       }
+      ],
       "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h, 4 Jul. Most wind across: 13 kt at XQAF, 4 Jul."
      },
      {
       "id": "2025-6",
       "name": "June 2025",
       "lead": "4 flights, 6:23 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-06"
+       }
+      ],
       "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h, 18 Jun. Most wind across: 8 kt at XQAD, 10 Jun."
      },
      {
       "id": "2025-5",
       "name": "May 2025",
       "lead": "2 flights, 2:37 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "2",
+        "name": "2, show these flights",
+        "n": 2,
+        "set": "month=2025-05"
+       }
+      ],
       "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h, 22 May. Most wind across: 17 kt at XQAB, 15 May."
      }
     ],
@@ -2031,6 +2469,22 @@
      },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
+     "ways": [
+      {
+       "before": "",
+       "text": "14",
+       "name": "14, show these flights",
+       "n": 14,
+       "set": "last=20;app=stable"
+      },
+      {
+       "before": "14 of ",
+       "text": "20",
+       "name": "20, show these flights",
+       "n": 20,
+       "set": "last=20"
+      }
+     ],
      "note": "of your last approaches",
      "how": {
       "title": "Stable by 1,000 ft",
@@ -2081,9 +2535,6 @@
        "date": "2025-05-15",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-15"
-       },
        "name": "15 May 2025",
        "held": "1 flight"
       },
@@ -2091,9 +2542,6 @@
        "date": "2025-05-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-22"
-       },
        "name": "22 May 2025",
        "held": "1 flight"
       },
@@ -2101,9 +2549,6 @@
        "date": "2025-06-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-03"
-       },
        "name": "3 Jun 2025",
        "held": "1 flight"
       },
@@ -2111,9 +2556,6 @@
        "date": "2025-06-10",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-10"
-       },
        "name": "10 Jun 2025",
        "held": "1 flight"
       },
@@ -2121,9 +2563,6 @@
        "date": "2025-06-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-18"
-       },
        "name": "18 Jun 2025",
        "held": "1 flight"
       },
@@ -2131,9 +2570,6 @@
        "date": "2025-06-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-25"
-       },
        "name": "25 Jun 2025",
        "held": "1 flight"
       },
@@ -2141,9 +2577,6 @@
        "date": "2025-07-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-04"
-       },
        "name": "4 Jul 2025",
        "held": "1 flight"
       },
@@ -2151,9 +2584,6 @@
        "date": "2025-07-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-12"
-       },
        "name": "12 Jul 2025",
        "held": "1 flight"
       },
@@ -2161,9 +2591,6 @@
        "date": "2025-07-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-19"
-       },
        "name": "19 Jul 2025",
        "held": "1 flight"
       },
@@ -2171,9 +2598,6 @@
        "date": "2025-07-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-26"
-       },
        "name": "26 Jul 2025",
        "held": "1 flight"
       },
@@ -2181,9 +2605,6 @@
        "date": "2025-08-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-03"
-       },
        "name": "3 Aug 2025",
        "held": "1 flight"
       },
@@ -2191,9 +2612,6 @@
        "date": "2025-08-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-12"
-       },
        "name": "12 Aug 2025",
        "held": "1 flight"
       },
@@ -2201,9 +2619,6 @@
        "date": "2025-08-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-19"
-       },
        "name": "19 Aug 2025",
        "held": "1 flight"
       },
@@ -2211,9 +2626,6 @@
        "date": "2025-08-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-26"
-       },
        "name": "26 Aug 2025",
        "held": "1 flight"
       },
@@ -2221,9 +2633,6 @@
        "date": "2025-09-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-04"
-       },
        "name": "4 Sep 2025",
        "held": "1 flight"
       },
@@ -2231,9 +2640,6 @@
        "date": "2025-09-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-11"
-       },
        "name": "11 Sep 2025",
        "held": "1 flight"
       },
@@ -2241,9 +2647,6 @@
        "date": "2025-09-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-19"
-       },
        "name": "19 Sep 2025",
        "held": "1 flight"
       },
@@ -2251,9 +2654,6 @@
        "date": "2025-09-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-27"
-       },
        "name": "27 Sep 2025",
        "held": "1 flight"
       },
@@ -2261,9 +2661,6 @@
        "date": "2025-10-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-04"
-       },
        "name": "4 Oct 2025",
        "held": "1 flight"
       },
@@ -2271,9 +2668,6 @@
        "date": "2025-10-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-11"
-       },
        "name": "11 Oct 2025",
        "held": "1 flight"
       },
@@ -2281,9 +2675,6 @@
        "date": "2025-10-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-18"
-       },
        "name": "18 Oct 2025",
        "held": "1 flight"
       },
@@ -2291,9 +2682,6 @@
        "date": "2025-10-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-25"
-       },
        "name": "25 Oct 2025",
        "held": "1 flight"
       },
@@ -2301,9 +2689,6 @@
        "date": "2025-11-01",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-01"
-       },
        "name": "1 Nov 2025",
        "held": "1 flight"
       },
@@ -2311,9 +2696,6 @@
        "date": "2025-11-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-08"
-       },
        "name": "8 Nov 2025",
        "held": "1 flight"
       },
@@ -2321,9 +2703,6 @@
        "date": "2025-11-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-14"
-       },
        "name": "14 Nov 2025",
        "held": "1 flight"
       },
@@ -2331,9 +2710,6 @@
        "date": "2025-11-21",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-21"
-       },
        "name": "21 Nov 2025",
        "held": "1 flight"
       },
@@ -2341,9 +2717,6 @@
        "date": "2025-11-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-27"
-       },
        "name": "27 Nov 2025",
        "held": "1 flight"
       },
@@ -2351,9 +2724,6 @@
        "date": "2025-12-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-03"
-       },
        "name": "3 Dec 2025",
        "held": "1 flight"
       },
@@ -2361,9 +2731,6 @@
        "date": "2025-12-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-08"
-       },
        "name": "8 Dec 2025",
        "held": "1 flight"
       },
@@ -2371,9 +2738,6 @@
        "date": "2025-12-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-14"
-       },
        "name": "14 Dec 2025",
        "held": "1 flight"
       },
@@ -2381,9 +2745,6 @@
        "date": "2025-12-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-19"
-       },
        "name": "19 Dec 2025",
        "held": "1 flight"
       },
@@ -2391,9 +2752,6 @@
        "date": "2025-12-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-22"
-       },
        "name": "22 Dec 2025",
        "held": "1 flight"
       },
@@ -2401,9 +2759,6 @@
        "date": "2025-12-25",
        "flights": 2,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-25"
-       },
        "name": "25 Dec 2025",
        "held": "2 flights"
       },
@@ -2411,9 +2766,6 @@
        "date": "2025-12-28",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-28"
-       },
        "name": "28 Dec 2025",
        "held": "1 flight"
       },
@@ -2421,9 +2773,6 @@
        "date": "2025-12-31",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-31"
-       },
        "name": "31 Dec 2025",
        "held": "1 flight"
       },
@@ -2431,9 +2780,6 @@
        "date": "2026-01-02",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-02"
-       },
        "name": "2 Jan",
        "held": "1 flight"
       },
@@ -2441,9 +2787,6 @@
        "date": "2026-01-05",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-05"
-       },
        "name": "5 Jan",
        "held": "1 flight"
       },
@@ -2451,9 +2794,6 @@
        "date": "2026-01-07",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-07"
-       },
        "name": "7 Jan",
        "held": "1 flight"
       },
@@ -2461,9 +2801,6 @@
        "date": "2026-01-09",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-09"
-       },
        "name": "9 Jan",
        "held": "1 flight"
       }
@@ -2474,6 +2811,281 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2025-05-15": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-15"
+      }
+     ],
+     "2025-05-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-22"
+      }
+     ],
+     "2025-06-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-03"
+      }
+     ],
+     "2025-06-10": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-10"
+      }
+     ],
+     "2025-06-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-18"
+      }
+     ],
+     "2025-06-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-25"
+      }
+     ],
+     "2025-07-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-04"
+      }
+     ],
+     "2025-07-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-12"
+      }
+     ],
+     "2025-07-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-19"
+      }
+     ],
+     "2025-07-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-26"
+      }
+     ],
+     "2025-08-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-03"
+      }
+     ],
+     "2025-08-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-12"
+      }
+     ],
+     "2025-08-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-19"
+      }
+     ],
+     "2025-08-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-26"
+      }
+     ],
+     "2025-09-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-04"
+      }
+     ],
+     "2025-09-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-11"
+      }
+     ],
+     "2025-09-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-19"
+      }
+     ],
+     "2025-09-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-27"
+      }
+     ],
+     "2025-10-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-04"
+      }
+     ],
+     "2025-10-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-11"
+      }
+     ],
+     "2025-10-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-18"
+      }
+     ],
+     "2025-10-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-25"
+      }
+     ],
+     "2025-11-01": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-01"
+      }
+     ],
+     "2025-11-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-08"
+      }
+     ],
+     "2025-11-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-14"
+      }
+     ],
+     "2025-11-21": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-21"
+      }
+     ],
+     "2025-11-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-27"
+      }
+     ],
+     "2025-12-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-03"
+      }
+     ],
+     "2025-12-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-08"
+      }
+     ],
+     "2025-12-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-14"
+      }
+     ],
+     "2025-12-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-19"
+      }
+     ],
+     "2025-12-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-22"
+      }
+     ],
+     "2025-12-25": [
+      {
+       "text": "Show 2 flights",
+       "n": 2,
+       "set": "day=2025-12-25"
+      }
+     ],
+     "2025-12-28": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-28"
+      }
+     ],
+     "2025-12-31": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-31"
+      }
+     ],
+     "2026-01-02": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-02"
+      }
+     ],
+     "2026-01-05": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-05"
+      }
+     ],
+     "2026-01-07": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-07"
+      }
+     ],
+     "2026-01-09": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-09"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -2486,6 +3098,107 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [
+      {
+       "text": "Show 1 flight from 14:00",
+       "n": 1,
+       "set": "hour=14"
+      },
+      {
+       "text": "Show 3 flights from 15:00",
+       "n": 3,
+       "set": "hour=15"
+      }
+     ],
+     "h16": [
+      {
+       "text": "Show 6 flights from 16:00",
+       "n": 6,
+       "set": "hour=16"
+      },
+      {
+       "text": "Show 6 flights from 17:00",
+       "n": 6,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [
+      {
+       "text": "Show 11 flights from 18:00",
+       "n": 11,
+       "set": "hour=18"
+      },
+      {
+       "text": "Show 6 flights from 19:00",
+       "n": 6,
+       "set": "hour=19"
+      }
+     ],
+     "h20": [
+      {
+       "text": "Show 6 flights from 20:00",
+       "n": 6,
+       "set": "hour=20"
+      }
+     ],
+     "d0": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=0"
+      }
+     ],
+     "d1": [
+      {
+       "text": "Show 4 flights",
+       "n": 4,
+       "set": "wd=1"
+      }
+     ],
+     "d2": [
+      {
+       "text": "Show 5 flights",
+       "n": 5,
+       "set": "wd=2"
+      }
+     ],
+     "d3": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=3"
+      }
+     ],
+     "d4": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=4"
+      }
+     ],
+     "d5": [
+      {
+       "text": "Show 10 flights",
+       "n": 10,
+       "set": "wd=5"
+      }
+     ],
+     "d6": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=6"
+      }
+     ]
+    },
+    "first": {
+     "hour": "h18",
+     "day": "d0"
+    },
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
@@ -3436,54 +4149,135 @@
       "id": "2026-1",
       "name": "January 2026",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2026-01"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 2 Jan. Most wind across: 11 kt at XQAB, 7 Jan."
      },
      {
       "id": "2025-12",
       "name": "December 2025",
       "lead": "9 flights, 13:32 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "9",
+        "name": "9, show these flights",
+        "n": 9,
+        "set": "month=2025-12"
+       }
+      ],
       "say": "Longest: XQAD to XQAA, 1:52 h, 28 Dec. Most wind across: 10 kt at XQAC, 25 Dec."
      },
      {
       "id": "2025-11",
       "name": "November 2025",
       "lead": "5 flights, 8:35 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "5",
+        "name": "5, show these flights",
+        "n": 5,
+        "set": "month=2025-11"
+       }
+      ],
       "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h, 27 Nov. Most wind across: 19 kt at XQAE, 21 Nov."
      },
      {
       "id": "2025-10",
       "name": "October 2025",
       "lead": "4 flights, 6:19 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-10"
+       }
+      ],
       "say": "Longest: XQAB, 2:08 h, 25 Oct. Most wind across: 14 kt at XQAA, 11 Oct."
      },
      {
       "id": "2025-9",
       "name": "September 2025",
       "lead": "4 flights, 6:59 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-09"
+       }
+      ],
       "say": "Longest: XQAE to XQAF, 2:11 h, 19 Sep. Most wind across: 9 kt at XQAF, 19 Sep."
      },
      {
       "id": "2025-8",
       "name": "August 2025",
       "lead": "4 flights, 5:44 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-08"
+       }
+      ],
       "say": "Longest: XQAC to XQAD, 1:36 h, 26 Aug. Most wind across: 18 kt at XQAB, 3 Aug."
      },
      {
       "id": "2025-7",
       "name": "July 2025",
       "lead": "4 flights, 6:43 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-07"
+       }
+      ],
       "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h, 4 Jul. Most wind across: 13 kt at XQAF, 4 Jul."
      },
      {
       "id": "2025-6",
       "name": "June 2025",
       "lead": "4 flights, 6:23 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "4",
+        "name": "4, show these flights",
+        "n": 4,
+        "set": "month=2025-06"
+       }
+      ],
       "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h, 18 Jun. Most wind across: 8 kt at XQAD, 10 Jun."
      },
      {
       "id": "2025-5",
       "name": "May 2025",
       "lead": "2 flights, 2:37 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "2",
+        "name": "2, show these flights",
+        "n": 2,
+        "set": "month=2025-05"
+       }
+      ],
       "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h, 22 May. Most wind across: 17 kt at XQAB, 15 May."
      }
     ],
@@ -3564,6 +4358,22 @@
      },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
+     "ways": [
+      {
+       "before": "",
+       "text": "14",
+       "name": "14, show these flights",
+       "n": 14,
+       "set": "last=20;app=stable"
+      },
+      {
+       "before": "14 of ",
+       "text": "20",
+       "name": "20, show these flights",
+       "n": 20,
+       "set": "last=20"
+      }
+     ],
      "note": "of your last approaches",
      "how": {
       "title": "Stable by 1,000 ft",
@@ -3614,9 +4424,6 @@
        "date": "2025-05-15",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-15"
-       },
        "name": "15 May 2025",
        "held": "1 flight"
       },
@@ -3624,9 +4431,6 @@
        "date": "2025-05-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-22"
-       },
        "name": "22 May 2025",
        "held": "1 flight"
       },
@@ -3634,9 +4438,6 @@
        "date": "2025-06-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-03"
-       },
        "name": "3 Jun 2025",
        "held": "1 flight"
       },
@@ -3644,9 +4445,6 @@
        "date": "2025-06-10",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-10"
-       },
        "name": "10 Jun 2025",
        "held": "1 flight"
       },
@@ -3654,9 +4452,6 @@
        "date": "2025-06-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-18"
-       },
        "name": "18 Jun 2025",
        "held": "1 flight"
       },
@@ -3664,9 +4459,6 @@
        "date": "2025-06-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-25"
-       },
        "name": "25 Jun 2025",
        "held": "1 flight"
       },
@@ -3674,9 +4466,6 @@
        "date": "2025-07-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-04"
-       },
        "name": "4 Jul 2025",
        "held": "1 flight"
       },
@@ -3684,9 +4473,6 @@
        "date": "2025-07-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-12"
-       },
        "name": "12 Jul 2025",
        "held": "1 flight"
       },
@@ -3694,9 +4480,6 @@
        "date": "2025-07-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-19"
-       },
        "name": "19 Jul 2025",
        "held": "1 flight"
       },
@@ -3704,9 +4487,6 @@
        "date": "2025-07-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-07-26"
-       },
        "name": "26 Jul 2025",
        "held": "1 flight"
       },
@@ -3714,9 +4494,6 @@
        "date": "2025-08-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-03"
-       },
        "name": "3 Aug 2025",
        "held": "1 flight"
       },
@@ -3724,9 +4501,6 @@
        "date": "2025-08-12",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-12"
-       },
        "name": "12 Aug 2025",
        "held": "1 flight"
       },
@@ -3734,9 +4508,6 @@
        "date": "2025-08-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-19"
-       },
        "name": "19 Aug 2025",
        "held": "1 flight"
       },
@@ -3744,9 +4515,6 @@
        "date": "2025-08-26",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-08-26"
-       },
        "name": "26 Aug 2025",
        "held": "1 flight"
       },
@@ -3754,9 +4522,6 @@
        "date": "2025-09-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-04"
-       },
        "name": "4 Sep 2025",
        "held": "1 flight"
       },
@@ -3764,9 +4529,6 @@
        "date": "2025-09-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-11"
-       },
        "name": "11 Sep 2025",
        "held": "1 flight"
       },
@@ -3774,9 +4536,6 @@
        "date": "2025-09-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-19"
-       },
        "name": "19 Sep 2025",
        "held": "1 flight"
       },
@@ -3784,9 +4543,6 @@
        "date": "2025-09-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-09-27"
-       },
        "name": "27 Sep 2025",
        "held": "1 flight"
       },
@@ -3794,9 +4550,6 @@
        "date": "2025-10-04",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-04"
-       },
        "name": "4 Oct 2025",
        "held": "1 flight"
       },
@@ -3804,9 +4557,6 @@
        "date": "2025-10-11",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-11"
-       },
        "name": "11 Oct 2025",
        "held": "1 flight"
       },
@@ -3814,9 +4564,6 @@
        "date": "2025-10-18",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-18"
-       },
        "name": "18 Oct 2025",
        "held": "1 flight"
       },
@@ -3824,9 +4571,6 @@
        "date": "2025-10-25",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-10-25"
-       },
        "name": "25 Oct 2025",
        "held": "1 flight"
       },
@@ -3834,9 +4578,6 @@
        "date": "2025-11-01",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-01"
-       },
        "name": "1 Nov 2025",
        "held": "1 flight"
       },
@@ -3844,9 +4585,6 @@
        "date": "2025-11-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-08"
-       },
        "name": "8 Nov 2025",
        "held": "1 flight"
       },
@@ -3854,9 +4592,6 @@
        "date": "2025-11-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-14"
-       },
        "name": "14 Nov 2025",
        "held": "1 flight"
       },
@@ -3864,9 +4599,6 @@
        "date": "2025-11-21",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-21"
-       },
        "name": "21 Nov 2025",
        "held": "1 flight"
       },
@@ -3874,9 +4606,6 @@
        "date": "2025-11-27",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-11-27"
-       },
        "name": "27 Nov 2025",
        "held": "1 flight"
       },
@@ -3884,9 +4613,6 @@
        "date": "2025-12-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-03"
-       },
        "name": "3 Dec 2025",
        "held": "1 flight"
       },
@@ -3894,9 +4620,6 @@
        "date": "2025-12-08",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-08"
-       },
        "name": "8 Dec 2025",
        "held": "1 flight"
       },
@@ -3904,9 +4627,6 @@
        "date": "2025-12-14",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-14"
-       },
        "name": "14 Dec 2025",
        "held": "1 flight"
       },
@@ -3914,9 +4634,6 @@
        "date": "2025-12-19",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-19"
-       },
        "name": "19 Dec 2025",
        "held": "1 flight"
       },
@@ -3924,9 +4641,6 @@
        "date": "2025-12-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-22"
-       },
        "name": "22 Dec 2025",
        "held": "1 flight"
       },
@@ -3934,9 +4648,6 @@
        "date": "2025-12-25",
        "flights": 2,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-25"
-       },
        "name": "25 Dec 2025",
        "held": "2 flights"
       },
@@ -3944,9 +4655,6 @@
        "date": "2025-12-28",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-28"
-       },
        "name": "28 Dec 2025",
        "held": "1 flight"
       },
@@ -3954,9 +4662,6 @@
        "date": "2025-12-31",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-12-31"
-       },
        "name": "31 Dec 2025",
        "held": "1 flight"
       },
@@ -3964,9 +4669,6 @@
        "date": "2026-01-02",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-02"
-       },
        "name": "2 Jan",
        "held": "1 flight"
       },
@@ -3974,9 +4676,6 @@
        "date": "2026-01-05",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-05"
-       },
        "name": "5 Jan",
        "held": "1 flight"
       },
@@ -3984,9 +4683,6 @@
        "date": "2026-01-07",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-07"
-       },
        "name": "7 Jan",
        "held": "1 flight"
       },
@@ -3994,9 +4690,6 @@
        "date": "2026-01-09",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-09"
-       },
        "name": "9 Jan",
        "held": "1 flight"
       }
@@ -4007,6 +4700,281 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2025-05-15": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-15"
+      }
+     ],
+     "2025-05-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-22"
+      }
+     ],
+     "2025-06-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-03"
+      }
+     ],
+     "2025-06-10": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-10"
+      }
+     ],
+     "2025-06-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-18"
+      }
+     ],
+     "2025-06-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-25"
+      }
+     ],
+     "2025-07-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-04"
+      }
+     ],
+     "2025-07-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-12"
+      }
+     ],
+     "2025-07-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-19"
+      }
+     ],
+     "2025-07-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-07-26"
+      }
+     ],
+     "2025-08-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-03"
+      }
+     ],
+     "2025-08-12": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-12"
+      }
+     ],
+     "2025-08-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-19"
+      }
+     ],
+     "2025-08-26": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-08-26"
+      }
+     ],
+     "2025-09-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-04"
+      }
+     ],
+     "2025-09-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-11"
+      }
+     ],
+     "2025-09-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-19"
+      }
+     ],
+     "2025-09-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-09-27"
+      }
+     ],
+     "2025-10-04": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-04"
+      }
+     ],
+     "2025-10-11": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-11"
+      }
+     ],
+     "2025-10-18": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-18"
+      }
+     ],
+     "2025-10-25": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-10-25"
+      }
+     ],
+     "2025-11-01": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-01"
+      }
+     ],
+     "2025-11-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-08"
+      }
+     ],
+     "2025-11-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-14"
+      }
+     ],
+     "2025-11-21": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-21"
+      }
+     ],
+     "2025-11-27": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-11-27"
+      }
+     ],
+     "2025-12-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-03"
+      }
+     ],
+     "2025-12-08": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-08"
+      }
+     ],
+     "2025-12-14": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-14"
+      }
+     ],
+     "2025-12-19": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-19"
+      }
+     ],
+     "2025-12-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-22"
+      }
+     ],
+     "2025-12-25": [
+      {
+       "text": "Show 2 flights",
+       "n": 2,
+       "set": "day=2025-12-25"
+      }
+     ],
+     "2025-12-28": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-28"
+      }
+     ],
+     "2025-12-31": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-12-31"
+      }
+     ],
+     "2026-01-02": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-02"
+      }
+     ],
+     "2026-01-05": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-05"
+      }
+     ],
+     "2026-01-07": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-07"
+      }
+     ],
+     "2026-01-09": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-09"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -4019,6 +4987,107 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [
+      {
+       "text": "Show 1 flight from 14:00",
+       "n": 1,
+       "set": "hour=14"
+      },
+      {
+       "text": "Show 3 flights from 15:00",
+       "n": 3,
+       "set": "hour=15"
+      }
+     ],
+     "h16": [
+      {
+       "text": "Show 6 flights from 16:00",
+       "n": 6,
+       "set": "hour=16"
+      },
+      {
+       "text": "Show 6 flights from 17:00",
+       "n": 6,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [
+      {
+       "text": "Show 11 flights from 18:00",
+       "n": 11,
+       "set": "hour=18"
+      },
+      {
+       "text": "Show 6 flights from 19:00",
+       "n": 6,
+       "set": "hour=19"
+      }
+     ],
+     "h20": [
+      {
+       "text": "Show 6 flights from 20:00",
+       "n": 6,
+       "set": "hour=20"
+      }
+     ],
+     "d0": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=0"
+      }
+     ],
+     "d1": [
+      {
+       "text": "Show 4 flights",
+       "n": 4,
+       "set": "wd=1"
+      }
+     ],
+     "d2": [
+      {
+       "text": "Show 5 flights",
+       "n": 5,
+       "set": "wd=2"
+      }
+     ],
+     "d3": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=3"
+      }
+     ],
+     "d4": [
+      {
+       "text": "Show 7 flights",
+       "n": 7,
+       "set": "wd=4"
+      }
+     ],
+     "d5": [
+      {
+       "text": "Show 10 flights",
+       "n": 10,
+       "set": "wd=5"
+      }
+     ],
+     "d6": [
+      {
+       "text": "Show 3 flights",
+       "n": 3,
+       "set": "wd=6"
+      }
+     ]
+    },
+    "first": {
+     "hour": "h18",
+     "day": "d0"
+    },
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
@@ -4969,12 +6038,30 @@
       "id": "2025-6",
       "name": "June 2025",
       "lead": "2 flights, 3:07 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "2",
+        "name": "2, show these flights",
+        "n": 2,
+        "set": "month=2025-06"
+       }
+      ],
       "say": "First landings with wayPoint at XQAC and XQAD. Longest: XQAC to XQAD, 1:36 h, 10 Jun."
      },
      {
       "id": "2025-5",
       "name": "May 2025",
       "lead": "2 flights, 2:37 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "2",
+        "name": "2, show these flights",
+        "n": 2,
+        "set": "month=2025-05"
+       }
+      ],
       "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h, 22 May."
      }
     ],
@@ -5037,6 +6124,22 @@
      },
      "label": "Stable by 1,000 ft",
      "figure": "3 of 4",
+     "ways": [
+      {
+       "before": "",
+       "text": "3",
+       "name": "3, show these flights",
+       "n": 3,
+       "set": "last=20;app=stable"
+      },
+      {
+       "before": "3 of ",
+       "text": "4",
+       "name": "4, show these flights",
+       "n": 4,
+       "set": "last=20"
+      }
+     ],
      "note": "of your last approaches",
      "how": {
       "title": "Stable by 1,000 ft",
@@ -5087,9 +6190,6 @@
        "date": "2025-05-15",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-15"
-       },
        "name": "15 May 2025",
        "held": "1 flight"
       },
@@ -5097,9 +6197,6 @@
        "date": "2025-05-22",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-05-22"
-       },
        "name": "22 May 2025",
        "held": "1 flight"
       },
@@ -5107,9 +6204,6 @@
        "date": "2025-06-03",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-03"
-       },
        "name": "3 Jun 2025",
        "held": "1 flight"
       },
@@ -5117,9 +6211,6 @@
        "date": "2025-06-10",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2025-06-10"
-       },
        "name": "10 Jun 2025",
        "held": "1 flight"
       }
@@ -5130,6 +6221,36 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2025-05-15": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-15"
+      }
+     ],
+     "2025-05-22": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-05-22"
+      }
+     ],
+     "2025-06-03": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-03"
+      }
+     ],
+     "2025-06-10": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2025-06-10"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -5142,6 +6263,60 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [],
+     "h16": [
+      {
+       "text": "Show 1 flight from 16:00",
+       "n": 1,
+       "set": "hour=16"
+      },
+      {
+       "text": "Show 1 flight from 17:00",
+       "n": 1,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [
+      {
+       "text": "Show 1 flight from 18:00",
+       "n": 1,
+       "set": "hour=18"
+      },
+      {
+       "text": "Show 1 flight from 19:00",
+       "n": 1,
+       "set": "hour=19"
+      }
+     ],
+     "h20": [],
+     "d0": [],
+     "d1": [
+      {
+       "text": "Show 2 flights",
+       "n": 2,
+       "set": "wd=1"
+      }
+     ],
+     "d2": [],
+     "d3": [
+      {
+       "text": "Show 2 flights",
+       "n": 2,
+       "set": "wd=3"
+      }
+     ],
+     "d4": [],
+     "d5": [],
+     "d6": []
+    },
+    "first": {
+     "hour": "h16",
+     "day": "d1"
+    },
     "sub": null,
     "none": null,
     "byHour": {
@@ -5595,6 +6770,15 @@
       "id": "2026-1",
       "name": "January 2026",
       "lead": "1 flight, 1:10 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "1",
+        "name": "1, show this flight",
+        "n": 1,
+        "set": "month=2026-01"
+       }
+      ],
       "say": "First landing with wayPoint at XQAB. Longest: XQAA to XQAB, 1:10 h, 9 Jan."
      }
     ],
@@ -5657,6 +6841,15 @@
      },
      "label": "Stable by 1,000 ft",
      "figure": "0 of 1",
+     "ways": [
+      {
+       "before": "0 of ",
+       "text": "1",
+       "name": "1, show this flight",
+       "n": 1,
+       "set": "last=20"
+      }
+     ],
      "note": "of your last approaches",
      "how": {
       "title": "Stable by 1,000 ft",
@@ -5707,9 +6900,6 @@
        "date": "2026-01-09",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-09"
-       },
        "name": "9 Jan",
        "held": "1 flight"
       }
@@ -5720,6 +6910,15 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2026-01-09": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-09"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -5732,6 +6931,38 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [],
+     "h16": [
+      {
+       "text": "Show 1 flight from 17:00",
+       "n": 1,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [],
+     "h20": [],
+     "d0": [],
+     "d1": [],
+     "d2": [],
+     "d3": [],
+     "d4": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "wd=4"
+      }
+     ],
+     "d5": [],
+     "d6": []
+    },
+    "first": {
+     "hour": "h16",
+     "day": "d4"
+    },
     "sub": null,
     "none": null,
     "byHour": {
@@ -5996,6 +7227,15 @@
       "id": "2026-1",
       "name": "January 2026",
       "lead": "1 flight, 1:10 h air time.",
+      "ways": [
+       {
+        "before": "",
+        "text": "1",
+        "name": "1, show this flight",
+        "n": 1,
+        "set": "month=2026-01"
+       }
+      ],
       "say": "First landing with wayPoint at XQAB. Longest: XQAA to XQAB, 1:10 h, 9 Jan."
      }
     ],
@@ -6090,9 +7330,6 @@
        "date": "2026-01-09",
        "flights": 1,
        "imported": 0,
-       "sets": {
-        "flights": "day=2026-01-09"
-       },
        "name": "9 Jan",
        "held": "1 flight"
       }
@@ -6103,6 +7340,15 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2026-01-09": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "day=2026-01-09"
+      }
+     ]
     },
     "how": {
      "title": "Calendar",
@@ -6115,6 +7361,38 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [],
+     "h16": [
+      {
+       "text": "Show 1 flight from 17:00",
+       "n": 1,
+       "set": "hour=17"
+      }
+     ],
+     "h18": [],
+     "h20": [],
+     "d0": [],
+     "d1": [],
+     "d2": [],
+     "d3": [],
+     "d4": [
+      {
+       "text": "Show 1 flight",
+       "n": 1,
+       "set": "wd=4"
+      }
+     ],
+     "d5": [],
+     "d6": []
+    },
+    "first": {
+     "hour": "h0",
+     "day": "d-1"
+    },
     "sub": null,
     "none": "No flight was started with Dispatch.",
     "byHour": {
@@ -6444,7 +7722,6 @@
        "date": "2025-12-20",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "20 Dec 2025",
        "held": "1 session imported from VATSIM"
       },
@@ -6452,7 +7729,6 @@
        "date": "2026-01-03",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "3 Jan",
        "held": "1 session imported from VATSIM"
       },
@@ -6460,7 +7736,6 @@
        "date": "2026-01-08",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "8 Jan",
        "held": "1 session imported from VATSIM"
       },
@@ -6468,7 +7743,6 @@
        "date": "2026-01-09",
        "flights": 0,
        "imported": 1,
-       "sets": null,
        "name": "9 Jan",
        "held": "1 session imported from VATSIM"
       }
@@ -6479,6 +7753,12 @@
       "both": "both on one day",
       "more": "two or more"
      }
+    },
+    "shown": {
+     "2025-12-20": [],
+     "2026-01-03": [],
+     "2026-01-08": [],
+     "2026-01-09": []
     },
     "how": {
      "title": "Calendar",
@@ -6491,6 +7771,27 @@
     }
    },
    "hours": {
+    "shown": {
+     "h8": [],
+     "h10": [],
+     "h12": [],
+     "h14": [],
+     "h16": [],
+     "h18": [],
+     "h20": [],
+     "h22": [],
+     "d0": [],
+     "d1": [],
+     "d2": [],
+     "d3": [],
+     "d4": [],
+     "d5": [],
+     "d6": []
+    },
+    "first": {
+     "hour": "h10",
+     "day": "d3"
+    },
     "sub": null,
     "none": null,
     "byHour": {
@@ -6853,6 +8154,15 @@
   "year": {
    "when": "2025",
    "title": "36 flights, 57 hours of air time",
+   "ways": [
+    {
+     "before": "",
+     "text": "36",
+     "name": "36, show these flights",
+     "n": 36,
+     "set": "year=2025"
+    }
+   ],
    "say": "First landings with wayPoint at XQAB, XQAA, XQAC, XQAD, XQAE and XQAF.",
    "notes": [],
    "chart": {
@@ -6975,9 +8285,76 @@
     {
      "id": "route",
      "name": "Most flown",
-     "value": "XQAA and XQAB, 13 times"
+     "value": "XQAA and XQAB, 13 times",
+     "ways": [
+      {
+       "before": "XQAA and XQAB, ",
+       "text": "13",
+       "name": "13, show these flights",
+       "n": 13,
+       "set": "route=XQAA-XQAB;year=2025"
+      }
+     ]
     }
    ],
+   "shown": {
+    "2025-12": [
+     {
+      "text": "Show 9 flights",
+      "n": 9,
+      "set": "month=2025-12"
+     }
+    ],
+    "2025-11": [
+     {
+      "text": "Show 5 flights",
+      "n": 5,
+      "set": "month=2025-11"
+     }
+    ],
+    "2025-10": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-10"
+     }
+    ],
+    "2025-09": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-09"
+     }
+    ],
+    "2025-08": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-08"
+     }
+    ],
+    "2025-07": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-07"
+     }
+    ],
+    "2025-06": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-06"
+     }
+    ],
+    "2025-05": [
+     {
+      "text": "Show 2 flights",
+      "n": 2,
+      "set": "month=2025-05"
+     }
+    ]
+   },
    "touchdown": {
     "name": "Touchdown, middle of the year",
     "types": [
@@ -7002,6 +8379,22 @@
     {
      "id": "stable",
      "name": "Stable at 1,000 ft",
+     "ways": [
+      {
+       "before": "",
+       "text": "24",
+       "name": "24, show these flights",
+       "n": 24,
+       "set": "year=2025;app=stable"
+      },
+      {
+       "before": "24 of ",
+       "text": "36",
+       "name": "36, show these flights",
+       "n": 36,
+       "set": "year=2025"
+      }
+     ],
      "value": "24 of 36"
     },
     {
@@ -7043,6 +8436,15 @@
   "year": {
    "when": "2025, to 25 Oct",
    "title": "18 flights, 29 hours of air time",
+   "ways": [
+    {
+     "before": "",
+     "text": "18",
+     "name": "18, show these flights",
+     "n": 18,
+     "set": "year=2025"
+    }
+   ],
    "say": "First landings with wayPoint at XQAB, XQAA, XQAC, XQAD, XQAE and XQAF.",
    "notes": [],
    "chart": {
@@ -7164,9 +8566,55 @@
     {
      "id": "route",
      "name": "Most flown",
-     "value": "XQAA and XQAB, 7 times"
+     "value": "XQAA and XQAB, 7 times",
+     "ways": [
+      {
+       "before": "XQAA and XQAB, ",
+       "text": "7",
+       "name": "7, show these flights",
+       "n": 7,
+       "set": "route=XQAA-XQAB;year=2025"
+      }
+     ]
     }
    ],
+   "shown": {
+    "2025-10": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-10"
+     }
+    ],
+    "2025-09": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-09"
+     }
+    ],
+    "2025-07": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-07"
+     }
+    ],
+    "2025-06": [
+     {
+      "text": "Show 4 flights",
+      "n": 4,
+      "set": "month=2025-06"
+     }
+    ],
+    "2025-05": [
+     {
+      "text": "Show 2 flights",
+      "n": 2,
+      "set": "month=2025-05"
+     }
+    ]
+   },
    "touchdown": {
     "name": "Touchdown, middle of the year",
     "types": [
@@ -7186,6 +8634,22 @@
     {
      "id": "stable",
      "name": "Stable at 1,000 ft",
+     "ways": [
+      {
+       "before": "",
+       "text": "12",
+       "name": "12, show these flights",
+       "n": 12,
+       "set": "year=2025;app=stable"
+      },
+      {
+       "before": "12 of ",
+       "text": "18",
+       "name": "18, show these flights",
+       "n": 18,
+       "set": "year=2025"
+      }
+     ],
      "value": "12 of 18"
     },
     {

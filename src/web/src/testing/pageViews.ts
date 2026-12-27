@@ -32,6 +32,7 @@ import { passportViews } from './passportViews.ts';
 import { planCases, type PlanCase } from './planViews.ts';
 import { catalogueFor } from './plugins.ts';
 import { sectionOf, settingsViews, type SettingsView } from './settingsViews.ts';
+import { setViews, unknownSet, type SetCase } from './setViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
@@ -275,6 +276,10 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, page, debrief: d } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
     return book(`Flights&flight=${id}`, flown(insights), { until: '#flight' }, { 'insights/flight/': page === 'reading' ? 'waits' : page === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in page ? refused(page.refused) : page, 'flights/': d ?? refused('x') });
   }), { below: ['last', { at: '#flight-told', gap: 0 }], foot: ['last', 'foot'], 'older below': ['older', { at: '#flight-told', gap: 0 }] }),
+  'insights-set': down(each(setViews as Record<string, () => SetCase>, (make) => {
+    const { insights, set, view } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
+    return book(`Flights&set=${encodeURIComponent(set)}`, flown(insights), { until: '#set' }, { 'insights/set': view === 'reading' ? 'waits' : view === 'unknown' ? refused(unknownSet().message, 'unknown-set', 400) : 'refused' in view ? refused(view.refused) : view });
+  }), { list: ['late', { at: '#flights', gap: 0 }] }),
   'insights-you': down({ ...each(youViews, (make) => book('You', flown(make()))), ...each(yearViews, (make) => book('You', flown(make()), { presses: ['[data-press="you.year"]', { wait: '#year' }] })) }, { years: ['no import', { at: '#story', gap: 0 }], 'year foot': ['year', { at: '#year-lines', gap: 0 }], marks: ['full', { at: '#marks', gap: 0 }], charts: ['full', { at: '#hours', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
   'insights-aircraft': down(each(aircraftViews as Record<string, () => { insights: ReturnType<typeof aircraftViews.full>['insights']; code?: string }>, (make) => {
     const { insights, code } = make(), row = insights.types.findIndex((t) => t.key === code);

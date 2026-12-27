@@ -1,4 +1,5 @@
 import { Button } from '../base/Button.tsx';
+import { Doors, type Opening } from '../base/Door.tsx';
 import { Sentence } from '../base/Sentence.tsx';
 import { Value } from '../base/Value.tsx';
 import { HowMeasured, type HowMeasuredProps } from '../data/HowMeasured.tsx';
@@ -14,6 +15,14 @@ export interface BroughtIn { title: string; lines: string[]; facts: Fact[]; agai
 
 export const nothing = () => {};
 export const How = ({ said, ...how }: HowFacts & { said: HowWords }) => <HowMeasured label={said.link} {...how} words={said.words} close={said.close} press="log.measured" />;
+/** The numbers that open their flights, as the page draws them. */
+export interface Way extends Opening { set: string }
+export const Numbers = ({ text, ways }: { text: string; ways?: readonly Way[] }) => <Doors text={text} ways={ways} press="fs.open" onOpen={nothing} />;
+export const withNumbers = <Cell extends { text: string; ways?: readonly Way[] }, Row extends { cells: readonly Cell[] }>(rows: readonly Row[]) =>
+  rows.map((row) => ({ ...row, cells: row.cells.map(({ ways, ...cell }) => ({ ...cell, ...(ways?.length && { drawn: <Numbers text={cell.text} ways={ways} /> }) })) }));
+export const drawnNumbers = (text: string | null | undefined, ways: readonly Way[] = []) => (text && ways.length ? { drawn: <Numbers text={text} ways={ways} /> } : {});
+export type Shown = Record<string, { text: string; set: string }[]>;
+export const Shows = ({ ways = [] }: { ways?: Shown[string] }) => ways.map(({ text, set }) => <Button kind="link" beside press="fs.open" onPress={nothing} key={set}>{text}</Button>);
 const Facts = ({ facts }: { facts: Fact[] }) => <ul className="wl-page-logbook__facts">{facts.map(({ id, ...f }) => <li className="wl-page-logbook__fact" key={id}><Value wire="hist.facts" {...f} state={f.sign ? 'sign' : 'ok'} /></li>)}</ul>;
 const Steps = ({ reading, lines, alert, caption, facts }: Step) => (
   <>

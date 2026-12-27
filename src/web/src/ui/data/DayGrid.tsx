@@ -34,6 +34,9 @@ export interface DayGridProps extends Omit<Data, 'chosen' | 'gives'> {
   press: string;
   /** The way on from the chosen day, to its flights. With one of the two only a press chooses a day. */
   way?: Picked['way'];
+  /** The chosen day, where the page keeps it. */
+  value?: string | null;
+  onPick?: (date: string) => void;
   onOpen?: Picked['onOpen'];
 }
 
@@ -90,9 +93,9 @@ function spotsOf(data: Data, box: Box) {
 }
 
 /** A square for each day, the weeks as columns. A finger, the mouse or the arrows choose a day that was flown, the latest at first: its words stand under the grid. */
-export function DayGrid({ label, signs, press, way, onOpen, ...given }: DayGridProps) {
-  const [picked, setPicked] = useState<string | null>(null), { days } = given, chosen = (days.find((d) => d.date === picked) ?? days.at(-1))?.date, pressed = Boolean(way ?? onOpen), data: Data = { ...given, chosen, gives: pressed || undefined };
+export function DayGrid({ label, signs, press, way, value, onPick, onOpen, ...given }: DayGridProps) {
+  const [own, setOwn] = useState<string | null>(null), picked = value === undefined ? own : value, { days } = given, chosen = (days.find((d) => d.date === picked) ?? days.at(-1))?.date, pressed = Boolean(way ?? onOpen), data: Data = { ...given, chosen, gives: pressed || undefined };
   return <Chart label={(shown) => label(shown.days.length)} data={data} draw={draw} table={table} short={lately} edges={edges} signs={signsOf(signs)}
-    pick={chosen === undefined ? undefined : { of: pointsOf, spots: spotsOf, value: chosen, press, onPick: setPicked, onOpen, way, pressed }}
+    pick={chosen === undefined ? undefined : { of: pointsOf, spots: spotsOf, value: chosen, press, onPick: onPick ?? setOwn, onOpen, way, pressed }}
     height={(width) => Math.ceil(7 * sizeOf(width < NARROW ? lately(data) : data, width)) + FOOT} />;
 }

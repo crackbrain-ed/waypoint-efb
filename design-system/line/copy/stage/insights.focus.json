@@ -83,5 +83,11 @@
   "{} can't be judged",
   "No goal",
   "wayPoint goes on naming one thing",
-  "Now there is no goal of yours. wayPoint names: {}."
+  "Now there is no goal of yours. wayPoint names: {}.",
+  "Missed on",
+  "Missed on {} of",
+  "late: stable at 1,000 ft on",
+  "All others: on",
+  "{}{} of",
+  "Before: on"
 ]

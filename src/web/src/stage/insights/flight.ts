@@ -23,7 +23,7 @@ const dayOf = (date: string) => `${shortDate(`${date}T00:00:00Z`)} ${date.slice(
 const whyOf = (reason: Reason | null) => (reason ? REASON_WORDS[reason] : LATER);
 
 /** Where the way back leads, by its name. */
-export const backTo = ({ tab, key }: Sub): string => key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
+export const backTo = ({ tab, key, set }: Sub): string => (set ? 'These flights' : null) ?? key ?? (tab in tabNames ? tabNames[tab as keyof typeof tabNames] : tabNames.logbook);
 
 /** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. Only a scenery
  * that several landings show to lie beside wayPoint's data takes the centreline from the old ones too, here as in the debrief and the logbook. */

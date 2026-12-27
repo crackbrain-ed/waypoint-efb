@@ -3,7 +3,7 @@
 import type { Insights, PlaceOn, WindPage } from '../../state.ts';
 import { aboutFeet, capital } from './answers/words.ts';
 import { answerIn } from './answers.ts';
-import { groupHead, groupRows, NO_CENTRELINE, nameOf, TOGETHER, type LandingDrawn } from './landings.ts';
+import { groupHead, groupRows, groupWays, NO_CENTRELINE, nameOf, TOGETHER, type LandingDrawn } from './landings.ts';
 import { besideOf, runwayWords } from './onRunway.ts';
 
 /** "about 10 ft off": the place of an old flight is worked out, that of a new one is the sim's own. */
@@ -23,7 +23,7 @@ export function windDrawn({ landings, touchdown }: WindPage, view: Insights): La
     notes: beside ? [beside] : [],
     groups: {
       title: 'All your landings on this type', note: TOGETHER,
-      table: { head: groupHead('Wind across'), least: 340, rows: groupRows([{ name: '10 kt and more', off: centreline.first, touch: touchdown.first }, { name: 'Under 5 kt', off: centreline.second, touch: touchdown.second }], (v) => capital(aboutFeet(v))) },
+      table: { head: groupHead('Wind across'), least: 340, rows: groupRows([{ name: '10 kt and more', off: centreline.first, touch: touchdown.first, ways: groupWays('first', centreline, touchdown) }, { name: 'Under 5 kt', off: centreline.second, touch: touchdown.second, ways: groupWays('second', centreline, touchdown) }], (v) => capital(aboutFeet(v))) },
     },
   };
 }

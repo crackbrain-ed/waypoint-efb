@@ -118,6 +118,12 @@ A press that does one thing. Use one filled button for the next step, quiet or l
 
 States: filled, quiet, link, busy, disabled. Where: all pages.
 
+### Door
+
+A number that opens what is behind it. Use it for a count in a sentence, a table or a figure where the page can show exactly what it counts. A 0 and a number without a page of its own stay plain words. Not for a word; that is a Button.
+
+States: one number, several in a sentence, in a title. Where: Logbook.
+
 ### Tag
 
 A short word that changes how the text beside it is read. Use it for Your turn, plan, likely, or STD and QNH. Not for decoration or a count.

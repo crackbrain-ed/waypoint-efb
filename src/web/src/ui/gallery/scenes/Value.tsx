@@ -3,6 +3,7 @@ import { MoreList } from '../../base/MoreList.tsx';
 import { Value } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { Block, RAIN } from '../weather.tsx';
+import { Door } from '../../base/Door.tsx';
 import { State } from '../State.tsx';
 
 const more = { press: 'example.more', open: false, onPress: () => {} };
@@ -64,6 +65,7 @@ export default function Scene({ view }: { view?: string }) {
       <State name="a figure, a time, a code"><div className="g-row"><Value wire="x.ias" label="IAS" figure="280" unit="kt, M .70" /><Value wire="x.eta" label="Landing" figure="about 10:39" unit="Z" /><Value wire="x.type" label="Aircraft" figure="XX-AAA" /></div></State>
       <State name="old: muted with its age, it does not roll"><div className="g-row"><Value wire="x.gs" label="Ground speed" figure="442" unit="kt" old="2 min old" /><Value wire="x.wind" label="Wind" figure="30" unit="kt" toDeg={0} old="4 min old" /></div></State>
       <State name="no reading: its short sign"><Value wire="x.fuel" label="Fuel" state="sign" sign="no reading" /></State>
+      <State name="its numbers open something, and its label the list"><div className="g-row"><Value wire="x.stable" label="Stable" figure="14 of 20" drawn={<><Door text="14" name="14, show" press="example" onPress={() => {}} /> of 20</>} /><Value wire="x.stable" label="Stable" figure="14 of 20" drawn={<><Door text="14" name="14, show" press="example" onPress={() => {}} /> of 20</>} more={more} /></div></State>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { formatNumber } from '../../wire/format.ts';
 import { aboutFeet, capital } from './answers/words.ts';
 import { answerIn } from './answers.ts';
 import { G_SCALE, G_SIDE } from './landing.ts';
-import { groupHead, groupRows, NO_CENTRELINE, nameOf, TOGETHER, type LandingDrawn } from './landings.ts';
+import { groupHead, groupRows, groupWays, NO_CENTRELINE, nameOf, TOGETHER, type LandingDrawn } from './landings.ts';
 import { besideOf } from './onRunway.ts';
 
 const NO_G = 'G not recorded', atNight = (night: boolean) => (night ? 'at night' : 'by day');
@@ -32,7 +32,7 @@ export function nightDrawn({ landings }: NightPage, view: Insights): LandingDraw
     notes: beside ? [beside] : [],
     groups: {
       title: 'All your landings on this type since 1.0.16', note: TOGETHER,
-      table: { head: groupHead('In the sim'), least: 340, rows: groupRows([{ name: 'At night', off: centreline.first, touch: touchdown.first }, { name: 'By day', off: centreline.second, touch: touchdown.second }], (v) => capital(aboutFeet(v))) },
+      table: { head: groupHead('In the sim'), least: 340, rows: groupRows([{ name: 'At night', off: centreline.first, touch: touchdown.first, ways: groupWays('first', centreline, touchdown) }, { name: 'By day', off: centreline.second, touch: touchdown.second, ways: groupWays('second', centreline, touchdown) }], (v) => capital(aboutFeet(v))) },
     },
   };
 }
