@@ -39,15 +39,18 @@ public sealed class FlightSetTests
             Told("flight.topOfDescent", Maybe(Near(95, 105))), Told("flight.topOfDescentPlan", 100), Told("flight.airTime", Maybe(Near(100, 140))),
             Told("flight.airTimePlan", 120), Told("approach.goArounds", Maybe(dice.Next(6) == 0 ? 1 : 0)),
         };
+        // Every ninth landed at another airport than the one it was planned to, on a runway of that one.
+        var elsewhere = day % 9 == 4 && row.To is { } planned ? fields[(Array.IndexOf(fields, planned) + 1) % 3] : null;
         return row with
         {
+            To = elsewhere is null ? row.To : null, ToReason = elsewhere is null ? null : "endedElsewhere",
             Flight = row.Flight with
             {
                 At = at, FirstSampleAt = at, StartAt = gaps && dice.Next(8) == 0 ? null : at, OffBlocks = off, TakeOff = off.AddMinutes(8), Landed = off.AddMinutes(128), OnBlocks = off.AddMinutes(133),
                 Metrics = metrics, Gates = [new(1000, Gate(), null, []), new(500, Gate(), null, [])],
             },
             // Now and then it landed elsewhere than it was to.
-            LandedAt = row.To is null ? Text(fields[dice.Next(3)]) : null, Local = at.DateTime, SceneryBeside = gaps && dice.Next(10) == 0,
+            LandedAt = elsewhere ?? (row.To is null ? Text(fields[dice.Next(3)]) : null), Local = at.DateTime, SceneryBeside = gaps && dice.Next(10) == 0,
         };
     }
 
@@ -178,6 +181,11 @@ public sealed class FlightSetTests
             {
                 var gaps = seed % 2 == 1;
                 var book = Book(flights, 100 * flights + seed, gaps);
+                // An airport, a runway and a route always have the way to theirs, those that landed elsewhere among them.
+                var airports = LogbookQueries.Airports(book);
+                Assert.All(airports.Airports.Where(a => a.Visits > 0), a => Assert.Equal((a.Code, $"to={a.Code}"), (a.Code, a.Sets?["visits"])));
+                Assert.All(airports.Airports.SelectMany(a => a.Runways?.Runways ?? []), r => Assert.NotNull(r.Sets?["landings"]));
+                Assert.All(airports.Routes, r => Assert.NotNull(r.Sets?["flights"]));
                 foreach (var (name, count, set) in Pages(book).SelectMany(s => Counts(s, "")))
                 {
                     named.Add(name);
@@ -316,7 +324,7 @@ public sealed class FlightSetTests
         var field = whole[0].To!;
         var ends = new[] { "24L", "06", "36R" }.Select(e => Set($"to={field};rwy={e}").Part(book, Rules)).ToList();
         Assert.All(ends, p => Assert.Equal(["landing.runway"], Ids(p.CantTell)));
-        Assert.Equal(book.Count(r => r.To == field) - 1, ends.Sum(p => p.Met.Count));
+        Assert.Equal(book.Count(r => r.End == field) - 1, ends.Sum(p => p.Met.Count));
         List<BookRow> noStart = [.. new[] { "XEXA", "XEXB", "XEXC" }.Select(to => Row(1, null, to))];
         Assert.Equal((0, 2), Set("route=XEXA-XEXB").Part(noStart, Rules) is var way ? (way.Met.Count, way.CantTell.Count) : default);
         // Neither missed nor met.

@@ -12,7 +12,7 @@ import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { FocusPart, FormPart, type FormData } from '../formPart.tsx';
 import { GoPart, type GoData } from '../goPart.tsx';
 import { Last20Part, type Last20Data } from '../last20Part.tsx';
-import { PassportPart, RhythmPart, type PassportData } from '../passportPart.tsx';
+import { RhythmPart, type RhythmData } from '../passportPart.tsx';
 import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, type HowWords, type Offer } from '../bookParts.tsx';
 
 /** Insights whole, from data that was worked out once. pages/logbook/homeScene.test.ts holds the data to the page. */
@@ -28,7 +28,7 @@ interface Drawn {
   last20?: Last20Data;
   habits?: FormData;
   go?: GoData | null;
-  been?: PassportData;
+  been?: RhythmData;
   how?: HowFacts & { link: string };
   start?: string;
   first?: { says: string; scores: { title: string; none: string }; coming: { title: string; rows: { name: string; when: string }[] }; offer: Offer };
@@ -68,7 +68,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
   return (
     <BookPage frame={frame} tab="home">
       {working && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={working.rests ? 'plain' : 'working'} icon="logbook">{working.says}</Sentence><p className="wl-page-logbook__quiet">{working.left}</p></div>}
-      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /></>}{go && <GoPart {...go} />}{been && <><PassportPart {...been.passport} /><RhythmPart {...been.rhythm} /></>}</div>}
+      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /></>}{go && <GoPart {...go} />}{been && <RhythmPart {...been.rhythm} />}</div>}
       {how && <div data-v="ins.how"><div data-v="ins.g.how"><How title={how.title} measure={how.measure} said={{ ...measured, link: how.link }} /></div></div>}
       {first && (
         <>

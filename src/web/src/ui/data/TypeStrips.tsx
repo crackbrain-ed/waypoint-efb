@@ -51,7 +51,7 @@ function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
   const values = types.flatMap((t) => t.landings.map((l) => l.value)), limits = types.flatMap((t) => (t.limit ? [t.limit.at] : []));
   const from = Math.min(scale.from, ...values.map((v) => v - 0.03)), to = Math.max(scale.to, ...values.map((v) => v + 0.03), ...limits.map((v) => v + 0.2)), over = box.left === 0;
   const x = (v: number) => box.left + 5 + ((v - from) / (to - from)) * (box.right - box.left - 10), first = Math.min(to, ...limits);
-  const zone = (kind: string, a: number, b: number, y: number) => b > a && <rect className="wl-type-strips__zone" data-kind={kind} x={x(a) + 1} y={y - HIGH / 2} width={x(b) - x(a) - 2} height={HIGH} rx="4" />;
+  const zone = (kind: string, a: number, b: number, y: number) => b > a && <rect className="wl-type-strips__zone" data-kind={kind} x={x(a)} y={y - HIGH / 2} width={x(b) - x(a)} height={HIGH} />;
   const middles = [(from + band.from) / 2, (band.from + band.to) / 2, (band.to + first) / 2, ...(narrow && limits.length ? [(Math.max(...limits) + to) / 2] : [])];
   const free = freeRoom(box.width), words = middles.map((v, i) => ({ x: x(v), y: box.height - 6, text: zones[i] }));
   return (
