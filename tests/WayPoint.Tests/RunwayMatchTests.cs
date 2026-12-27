@@ -308,6 +308,19 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         Assert.Equal(("noWind", "noWind", 1300d), (calm["landing.crosswind"].Reason, calm["landing.headwind"].Reason, Value(calm, "landing.point")));
     }
 
+    [Theory]
+    [InlineData(50, 45d)]
+    [InlineData(140, null)]
+    public void A_ground_speed_of_0_between_two_moving_samples_leaves_the_place_out(double kt, double? air)
+    {
+        // The last sample in the air says 0 kt. The slow one is nearer to the runway than a jump is, the fast one is not.
+        var m = Told(Land(West, 1300, kt: kt, air: air, change: (i, s) => i == -1 ? s with { GroundSpeedKt = 0 } : s), List(West));
+        Assert.Equal(240, Value(m, "landing.runway"));
+        Assert.All(["landing.point", "landing.centreline", "landing.exact"],
+            k => Assert.Equal((null, Confidence.CantTell, kt < 100 ? "placeUnsure" : "gap"), (m[k].Value, m[k].Confidence, m[k].Reason)));
+        Assert.All(m.Values, v => Assert.True(v.Value is not { } value || double.IsFinite(value), v.Key));
+    }
+
     [Fact]
     public void The_displaced_threshold_is_the_threshold()
     {
