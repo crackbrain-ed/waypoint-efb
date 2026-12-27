@@ -4,5 +4,5 @@
   "with the {type}",
   "Air time {minutes} min {minutes} the plan {view}.",
   "Air time as planned {view}.",
-  "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. Fuel is left out until the sim's reading is proven for your aircraft."
+  "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. Fuel is left out: the sim's reading may not be your aircraft's own."
 ]

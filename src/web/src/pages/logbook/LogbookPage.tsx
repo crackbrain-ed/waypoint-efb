@@ -40,22 +40,40 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const view = read?.unread ? null : read;
   const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
-  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null);
+  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
+  useLayoutEffect(() => () => growing.current?.disconnect(), []);
   useLayoutEffect(() => {
-    const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = last !== null && (under || !!left);
+    const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = (last !== null || !!kept.away) && (under || !!left);
     // A step has its focus and its height only once the page it leads to is drawn.
     if (last?.id === id || (step && !(view && (Part || why)) && !failed)) return;
     was.current = { id, part: entry.id, depth: book.depth };
+    growing.current?.disconnect();
+    delete kept.away;
     const title = () => (under ? panelIn(at).querySelector<HTMLElement>('h2[tabindex]') : last && at.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')) ?? at.querySelector<HTMLElement>('h1');
     if (step) {
-      const main = at.querySelector('main')!, stand = (by: typeof left) => {
+      const main = at.querySelector('main')!;
+      // The parts of Insights come one after the other: until the press is there and the page is as high as it was. The pilot who has gone on ends it.
+      const grown = () => {
+        const whole = () => !left || (main.scrollTop >= left.scroll - 1 && (!left.press || !!pressed(at, left.press)[left.nth]));
+        if (whole()) return;
+        let on = document.activeElement, high = main.scrollTop;
+        growing.current = new MutationObserver((_, self) => {
+          if (document.activeElement !== on || Math.abs(main.scrollTop - high) > 1) return self.disconnect();
+          stand(left);
+          [on, high] = [document.activeElement, main.scrollTop];
+          if (whole()) self.disconnect();
+        });
+        growing.current.observe(panelIn(at), { childList: true, subtree: true });
+      };
+      const stand = (by: typeof left) => {
         ((by?.press && pressed(at, by.press)[by.nth]) || title())?.focus({ preventScroll: true });
         main.scrollTop = by?.scroll ?? 0;
       };
       stand(kept.reading ? undefined : left);
+      if (!kept.reading) return grown();
       // The page is long enough only with what it reads. The pilot who has gone on meanwhile is not taken back.
       const on = document.activeElement;
-      if (kept.reading && left) kept.ready = () => { if (main.scrollTop === 0 && document.activeElement === on) stand(left); };
+      if (kept.reading && left) kept.ready = () => { if (main.scrollTop === 0 && document.activeElement === on) { stand(left); grown(); } };
       return;
     }
     // Come back after a reload, which leaves nothing of where the page was left: its top.
@@ -68,6 +86,12 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     book.kept.left = leftAt(page.current!);
     book.down(to);
   };
+  // The page is there again as it was left once the debrief is closed.
+  const open = (flight: string) => { Object.assign(book.kept, { left: leftAt(page.current!), away: true }); book.open(flight); };
+  const plan = book.plan && ((from: string, to: string) => {
+    Object.assign(book.kept, { left: leftAt(page.current!), away: true });
+    book.plan!(from, to);
+  });
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
   const about = placeLine(told, 'logbook'), aboutLine = about && <p className="wl-app-shell__about" data-v="tips">{about}</p>;
   const head = <Head told={told} lost={lost} />;
@@ -77,8 +101,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, up, from, open, start, network, approaches, answerPage, seen, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, network, approaches, answerPage, seen, history, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, debrief, answerPage, seen, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, debrief, answerPage, seen, history, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>

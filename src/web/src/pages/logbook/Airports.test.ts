@@ -6,7 +6,7 @@ import { airportsViews } from '../../testing/airportsViews.ts';
 import { openAirports } from '../../testing/openBook.ts';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
-import { loadDebrief } from '../../testing/snapshots.ts';
+import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 
 after(close);
 afterEach(() => { window.history.replaceState(null, '', '/'); learn(wholeCatalogue()); });
@@ -127,8 +127,8 @@ test('E12: a newest place opens its airport, and a landing there opens its fligh
   page.click(page.find('[data-press="ap.landings.all"]'));
   assert.equal(page.all('[data-v="ap.one.landings"] tbody tr').length, here.length);
   page.click(page.all('[data-v="ap.one.landings"] [data-press="ap.landing"]')[1]);
-  await settle();
-  assert.deepEqual(page.asked, [here[1].id]);
+  await until(() => page.all('#flight').length === 1);
+  assert.deepEqual([page.asked, new URLSearchParams(window.location.search).get('flight')], [[], here[1].id]);
   end();
 });
 
@@ -233,7 +233,7 @@ for (const width of [1304, 354]) test(`Back from a flight finds the airport as i
   const own = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
   Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });
   t.after(() => Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', own));
-  const { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }, { debrief: async () => loadDebrief('example') }), rows = () => page.all('[data-v="ap.one.landings"] [data-press="ap.landing"]') as HTMLElement[];
+  const { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }, { ...flightCalls(flightViews.last()) }), rows = () => page.all('[data-v="ap.one.landings"] [data-press="ap.landing"]') as HTMLElement[];
   page.click(page.find('[data-press="ap.landings.all"]'));
   assert.equal(page.all('[data-v="ap.one.landings"] table').length, width > 700 ? 1 : 0);
   const count = rows().length, last = rows().at(-1)!;
@@ -242,7 +242,7 @@ for (const width of [1304, 354]) test(`Back from a flight finds the airport as i
   page.click(last);
   await until(() => page.all('#one-airport').length === 0);
   await settle();
-  page.click(page.find('[data-press="deb.back"]'));
+  page.click(page.find('[data-press="fl.back"]'));
   await until(() => page.all('#one-airport').length === 1);
   for (let i = 0; i < 4; i++) await settle();
   assert.deepEqual([rows().length, page.find('main').scrollTop, document.activeElement === rows().at(-1)], [count, 340, true]);

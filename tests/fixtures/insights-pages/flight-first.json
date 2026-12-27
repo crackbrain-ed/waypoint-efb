@@ -51,49 +51,56 @@
     "value": 0,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    },
    {
     "id": "speed",
     "value": 2,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    },
    {
     "id": "touchdown",
     "value": 1.21,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    },
    {
     "id": "point",
     "value": 2000,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    },
    {
     "id": "centreline",
     "value": 10,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    },
    {
     "id": "airTime",
     "value": null,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": "noWind"
    },
    {
     "id": "pushback",
     "value": 34,
     "before": [],
     "usual": null,
-    "outside": null
+    "outside": null,
+    "reason": null
    }
   ],
   "waits": false
@@ -370,7 +377,8 @@
   "across": -12,
   "ahead": 8,
   "pointReason": null,
-  "sideReason": null
+  "sideReason": null,
+  "acrossReason": null
  },
  "weather": {
   "stormTold": {

@@ -1,6 +1,7 @@
 // The seven values of a flight beside what is usual for the pilot, in words. The core says which are usual and which one stood out
 // (Insights/Usual.cs); here each has its name, its figure, the words beside it when it leads, and the count under it.
-import type { Insights, LandingWord, LogRow, Measure, MeasureId, UsualOfFlight } from '../../state.ts';
+import type { LandingWord, LogRow, Measure, MeasureId, UsualOfFlight } from '../../state.ts';
+import { REASON_WORDS } from '../../score.ts';
 import { formatNumber } from '../../wire/format.ts';
 
 /** So many flights before a flight make its usual (Insights/InsightsRules.cs). */
@@ -78,7 +79,7 @@ export function countSay({ id, usual }: Measure, types: number, noun = ''): stri
 /** Under its usual, on the side that does not stand out: the words for it. */
 export const underUsual = ({ id, value, usual, outside }: Measure) => (value !== null && usual && !outside && value < usual.from ? measures[id].under ?? { name: measures[id].name, word: 'less than usual' } : null);
 
-export interface MeasureRow { id: MeasureId; name: string; figure: string; value: number | null; before: number[]; usual: { from: number; to: number } | null; outside: boolean; said: string; say: (value: number) => string }
+export interface MeasureRow { id: MeasureId; name: string; figure: string; value: number | null; before: number[]; usual: { from: number; to: number } | null; outside: boolean; said: string; why?: string; say: (value: number) => string }
 export interface Strip { rows: MeasureRow[]; note?: string }
 /** The short sign of a value that can't be told. */
 const unknown = 'not known';
@@ -106,10 +107,10 @@ function noteOf({ onType, ready, waits, measures: all }: UsualOfFlight, { aircra
 }
 
 /** The rows beside the last flight: the flying first, the ground last, always in the core's order. */
-export const stripOf = (usual: UsualOfFlight, row: LogRow, view: Pick<Insights, 'waiting' | 'types'>): Strip => ({
+export const stripOf = (usual: UsualOfFlight, row: LogRow, view: { waiting: number; types: number }): Strip => ({
   rows: usual.measures.map((m) => ({
     id: m.id, name: measures[m.id].name, figure: m.value === null ? unknown : measures[m.id].figure(m.value, row.exact === true), value: m.value, before: m.before,
-    usual: m.usual && { from: m.usual.from, to: m.usual.to }, outside: m.outside === true, said: rowSaid(m, view.types.length), say: (v) => measures[m.id].figure(v, false),
+    usual: m.usual && { from: m.usual.from, to: m.usual.to }, outside: m.outside === true, said: rowSaid(m, view.types), ...(m.reason && { why: REASON_WORDS[m.reason] }), say: (v) => measures[m.id].figure(v, false),
   })),
   note: noteOf(usual, row, view.waiting),
 });

@@ -7,11 +7,11 @@ import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
 
-export default function Year({ view, sub, up }: TabProps) {
+export default function Year({ view, sub, up, down }: TabProps) {
   // The codes alone: a dozen names would be a paragraph.
   const year = yearOf(view, sub.key), [picked, pick] = useKept<string | null>('month', null);
   if (!year) return null;
-  const { chart, first, touchdown } = year;
+  const { chart, first, touchdown } = year, openFlight = (flight: string) => down({ tab: 'logbook', flight });
   return (
     <>
       <section aria-labelledby="year" data-v="year.top">
@@ -26,7 +26,7 @@ export default function Year({ view, sub, up }: TabProps) {
         <div data-v="year.months"><Bars {...chart} pick={{ value: chart.columns.some((c) => c.id === picked) ? picked! : first, press: 'year.month', onPick: pick }} /></div>
       </section>
       <ul className="wl-page-insights-you__lines wl-page-insights-you__year" id="year-lines" data-v="year.lines">
-        <Facts facts={year.rows} />
+        <Facts facts={year.rows} onOpen={openFlight} />
         <li>
           <div className="wl-page-insights-you__line">
             <span className="wl-page-insights-you__quiet">{touchdown.name}</span>
@@ -34,7 +34,7 @@ export default function Year({ view, sub, up }: TabProps) {
             {touchdown.note && <span className="wl-page-insights-you__quiet wl-page-insights-you__more">{touchdown.note}</span>}
           </div>
         </li>
-        <Facts facts={year.last} />
+        <Facts facts={year.last} onOpen={openFlight} />
       </ul>
       <div><Measured {...year.how} link={words.how} /></div>
     </>

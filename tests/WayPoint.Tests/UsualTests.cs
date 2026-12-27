@@ -119,6 +119,9 @@ public sealed class UsualTests
         Assert.Equal(Usual.Centreline, Last(flights).StoodOut);
         var without = Last(flights, r => r.Flight.Id != "f20");
         Assert.Equal((null, null, 6), (Of(without, Usual.Centreline).Value, without.StoodOut, without.Counted));
+        // Each value that can't be told says why, and one that is there says nothing.
+        Assert.Equal((Reasons.SceneryBeside, null), (Of(without, Usual.Centreline).Reason, Of(Last(flights), Usual.Centreline).Reason));
+        Assert.All(Last([new(null, null, null, null, null, null, null)]).Measures, m => Assert.Equal(Reasons.NotRecorded, m.Reason));
         // Earlier landings there are no part of what is usual.
         Assert.Equal(15, Of(Last(flights, r => r.Flight.Id is not ("f0" or "f1" or "f2" or "f3" or "f4")), Usual.Centreline).Before.Count);
     }

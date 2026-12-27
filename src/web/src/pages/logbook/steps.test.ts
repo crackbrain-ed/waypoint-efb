@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { useState } from 'react';
 import { act, close, createElement, document, source, window, type Page } from '../../testing/dom.ts';
+import { airlineLists } from '../../testing/beforeViews.ts';
+import { goViews } from '../../testing/goViews.ts';
 import { openLine } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
@@ -40,7 +42,7 @@ const Stand = ({ sub, from, up, down, network, open }: TabProps) => {
 };
 const make = (...ids: TabEntry['id'][]) => { for (const id of ids) parts.push({ id, load: async () => ({ default: Stand }) }); };
 /** Every page is made, "stable" by the frame of all questions too. */
-const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer')); make('answer', 'flight', 'set', 'goal', 'year'); };
+const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer' && e.id !== 'flight' && e.id !== 'goal')); make('answer', 'flight', 'set', 'goal', 'year'); };
 
 /** The page as a reload opens it, at the address and the state that are there. */
 async function reload() {
@@ -89,6 +91,7 @@ test('risk 1: every address of 1.0.14 opens what it opened', async () => {
 });
 
 test('E0.5, E4.4: until its page is made, or while its question has no answer, an address opens its tab, whole and without a word of a fault, and a press makes no step', async () => {
+  parts.splice(parts.findIndex((e) => e.id === 'flight'), 1);
   for (const [at, name] of [...questions.filter((q) => view.answers.answers.find((a) => a.id === q)!.state !== 'answered').map((q) => [`tab=Insights&q=${q}`, 'Insights']), ['tab=Flights&flight=f-1', 'Flights'], ['tab=Flights&set=type%3DXTWN', 'Flights']]) {
     const page = await openAt(`/?p=logbook&${at}`);
     assert.equal(place(page), name, at);
@@ -179,18 +182,22 @@ test('risk 2: Back, Forward and Back again find the height and the press each ti
   assert.deepEqual([title(page), main(page).scrollTop, document.activeElement!.textContent], ['stable', 0, 'stable']);
 });
 
-test('risk 2: after a reload Back opens the page before at its top', async () => {
+test('risk 2: after a reload Back finds the height, the press and the choice of the page before too', async () => {
   makeAll();
   await openStable();
   let page = await reload();
   main(page).scrollTop = 250;
   await go(-1);
-  assert.deepEqual([page.all('#last-20').length, main(page).scrollTop], [1, 0]);
-  await press(await openStable(), 'flight');
+  assert.deepEqual([page.all('#last-20').length, main(page).scrollTop], [1, 120]);
+  assert.ok(document.activeElement === page.find('[data-press="ins.20.depth"]'));
+  page = await openStable();
+  await press(page, 'choose');
+  main(page).scrollTop = 70;
+  await press(page, 'flight');
   page = await reload();
   main(page).scrollTop = 250;
   await go(-1);
-  assert.deepEqual([title(page), main(page).scrollTop], ['stable', 0]);
+  assert.deepEqual([title(page), main(page).scrollTop, page.text('[data-press="test.choose"]'), (document.activeElement as HTMLElement).dataset.press], ['stable', 70, 'second', 'test.flight']);
 });
 
 test('risk 2: a page that reads for itself has its height and its press once that is there, unless the pilot has gone on', async () => {
@@ -256,6 +263,66 @@ test('risk 2: into a plugin\'s settings and back is a step of its own over the o
   }
 });
 
+test('"Plan it" fills in Fly and sends nothing, and Back is Insights at the same height and focus; what is no airport is not taken, nor over what is there', async () => {
+  const told = () => { const s = load('start-recent'); Object.assign(s.setup, { featured: 'justFly', simbrief: 'none', airline: 'none' }); s.offer!.from = null; return s; };
+  window.history.replaceState({ before: 1 }, '', '/');
+  window.history.pushState(null, '', '/');
+  const line = await openLogbook({ told: told(), insights: goViews.ideas(), history: historyAt() }, 'Insights', { gets: { '/api/airports/names?codes=XEXE': () => ({}) } }), { page, sent } = line;
+  end = line.end;
+  const plan = async (i: number) => { const by = page.all('[data-press="ins.go.plan"]')[i] as HTMLElement; main(page).scrollTop = 240; by.focus(); page.click(by); await long(); }, route = () => ['from', 'to'].map((id) => page.all(`[data-press="fly.pick.${id}"]`)[0]?.textContent!.match(/XEX\w/)?.[0]);
+  // The directory doesn't know XEXE.
+  await plan(2);
+  assert.deepEqual([rail(page), ...route()], ['Fly', undefined, undefined]);
+  assert.match(document.querySelector('.wl-toast')?.textContent ?? '', /XEXA to XEXE is not filled in/);
+  for (const [i, to] of [[0, 'XEXB'], [1, 'XEXC']] as const) {
+    await go(-1);
+    assert.deepEqual([rail(page), place(page), main(page).scrollTop, search()], ['Logbook', 'Insights', 240, '?p=logbook&tab=Insights']);
+    assert.ok(document.activeElement === page.all('[data-press="ins.go.plan"]')[i === 0 ? 2 : 0]);
+    await plan(i);
+    assert.deepEqual([rail(page), ...route(), search()], ['Fly', 'XEXA', to, '']);
+  }
+  assert.deepEqual(sent.map((s) => s.url), []);
+  await go(-1);
+  await noneLeft('Plan it');
+});
+
+test('from Fly for an idea on to a plugin\'s settings: both ways back stand, also after a reload, and an open booking is not left for the idea', async () => {
+  const open = async (featured: string, more: object = {}) => {
+    end();
+    window.history.replaceState({ before: 1 }, '', '/');
+    window.history.pushState(null, '', '/');
+    const told = load('start-recent');
+    Object.assign(told, { needs: { simbriefVatsim: ['vatsim'] } });
+    Object.assign(told.setup, { featured, simbrief: 'saved', airline: 'saved', vatsim: 'saved', bookForMe: true });
+    told.offer!.from = null;
+    const line = await openLogbook({ told, insights: goViews.ideas(), history: historyAt() }, 'Insights', { ...core, insights: async () => goViews.ideas(), ...more });
+    end = line.end;
+    line.page.click(line.page.find('[data-press="ins.go.plan"]'));
+    await long();
+    assert.equal(rail(line.page), 'Fly');
+    return line.page;
+  };
+  let page = await open('simbriefVatsim');
+  page.click(page.find('[data-press="plg.toPlugins"]'));
+  await long();
+  assert.equal(rail(page), 'Settings');
+  await go(-1);
+  assert.deepEqual([rail(page), search()], ['Fly', '']);
+  await go(-1);
+  assert.deepEqual([rail(page), place(page), search()], ['Logbook', 'Insights', '?p=logbook&tab=Insights']);
+  await noneLeft('settings and back');
+  await open('simbriefVatsim');
+  page = await reload();
+  assert.equal(rail(page), 'Fly');
+  await go(-1);
+  assert.deepEqual([rail(page), place(page), search()], ['Logbook', 'Insights', '?p=logbook&tab=Insights']);
+  await noneLeft('reload on Fly');
+  const booking = airlineLists({ open: { from: 'XEXA', to: 'XEXD', listName: null, listCode: 'XEXA' } });
+  page = await open('vamsysVatsim', { lists: { view: async () => booking } });
+  assert.match(document.querySelector('.wl-toast')?.textContent ?? '', /XEXA to XEXB is not filled in.*It stays as you left it/);
+  assert.match(page.find('[data-press="fly.pick.way"]').textContent!, /Example Air/);
+});
+
 test('risk 2: Back over a debrief closes it and stays on the page it was opened from', async () => {
   makeAll();
   const page = await openStable();
@@ -316,6 +383,19 @@ test('risk 3: what is foreign in an address opens a page of wayPoint and is neve
   const page = await openAt('/?p=logbook&tab=Insights&q=plan');
   await press(page, 'long');
   assert.deepEqual([place(page), search()], ['Flights', '?p=logbook&tab=Flights']);
+});
+
+test('risk 4: how a page was left is trusted only when it is whole', async () => {
+  makeAll();
+  const left = { scroll: 70, press: 'test.flight', nth: 0 }, whole = { choices: [['chosen', 'second']], left };
+  for (const [kept, stands] of [[whole, true], ['x', false], [{ left }, false], [{ choices: [['chosen', { a: 1 }]], left }, false], [{ choices: [], left: { ...left, scroll: -1 } }, false], [{ choices: [], left: { ...left, press: '"], *' } }, false], [{ choices: Array(21).fill(['chosen', 'second']), left }, false]] as const) {
+    end();
+    window.history.replaceState({ waypointPlace: { at: { tab: 'home', q: 'plan' }, depth: 0, kept } }, '', '/?p=logbook&tab=Insights&q=plan');
+    window.history.pushState({ waypointPlace: { at: { tab: 'logbook', flight: 'f-1' }, depth: 1, from: { tab: 'home', q: 'plan' } } }, '', '/?p=logbook&tab=Flights&flight=f-1');
+    const page = await reload();
+    await go(-1);
+    assert.deepEqual([title(page), main(page).scrollTop, page.text('[data-press="test.choose"]')], stands ? ['plan', 70, 'second'] : ['plan', 0, 'none'], JSON.stringify(kept).slice(0, 80));
+  }
 });
 
 test('risk 4: a state of another shape or of another page is not trusted: the page opens as by its address', async () => {
