@@ -32,7 +32,7 @@ public sealed record RunwayCount(string Runway, int Landings);
 /// <param name="Counted">Landings whose runway is known, out of <paramref name="Of"/>.</param>
 public sealed record RunwaysThere(IReadOnlyList<RunwayCount> Runways, int Counted, int Of);
 
-/// <summary>The air times on this route, in this direction, on this type alone. Whole minutes.</summary>
+/// <summary>The air times on this route, in this direction, on this type alone. Whole minutes. A flight that was going elsewhere and landed here is none of them.</summary>
 public sealed record RouteTimes(double From, double To, int Counted, int Of, string Type);
 
 /// <param name="Last">Null: no landing there is known.</param>
@@ -76,14 +76,14 @@ public static class BeforeYouGo
         if (here.Count > 0)
         {
             var (at, row) = (here[^1], rows[here[^1]]);
-            var sure = own.ToCome == 0 && !rows.Skip(at).Any(r => r.UnreadableAfter) && !mayHaveLanded.Skip(at + 1).Any(may => may)
+            var sure = own.ToCome == 0 && own.UnreadableSince(row.Flight.At) == 0 && !mayHaveLanded.Skip(at + 1).Any(may => may)
                 && !own.Unfinished.Any(u => u > row.Flight.At && !(u >= next.Began))
                 && !sessions.Any(s => s.Imported.Session.Start > row.Flight.At && (s.To is null || Named(s.To)));
             last = new(row.Flight.Id, row.Date, row.Aircraft, RunwayOf(row), Together.WindAcross(row), row.Touchdown.G, sure);
         }
 
         var route = next is { From: { } from, Type: { } type }
-            ? here.Where(i => starts[i] is { } start && places.Same(start, from) && string.Equals(rows[i].Aircraft, type, StringComparison.OrdinalIgnoreCase))
+            ? here.Where(i => starts[i] is { } start && places.Same(start, from) && (rows[i].Flight.Destination is null || Named(rows[i].Flight.Destination)) && string.Equals(rows[i].Aircraft, type, StringComparison.OrdinalIgnoreCase))
                 .Select(i => rows[i]).ToList() : [];
         var waiting = own.ToCome + Enumerable.Range(0, rows.Count).Count(i => (LandedHere(i) || mayHaveLanded[i]) && Marks.IsWaiting(rows[i]));
         var ready = waiting == 0;
@@ -155,14 +155,14 @@ public static class BeforeYouGo
         if (been.First) return "First time for you.";
         List<string> said =
         [
-            been.Flights == 0 ? "No flight with wayPoint yet."
+            been.Flights == 0 ? been.NotRecorded + been.ToCome == 0 ? "No flight with wayPoint yet." : "No flight with wayPoint that can be counted yet."
                 : been.Landings > 0 ? Text($"{Of(been.Landings, "landing")} there in {Of(been.Flights, "flight")} with wayPoint.")
                 : Text($"No landing there is known in {Of(been.Flights, "flight")} with wayPoint."),
         ];
         // Beside landings the starts are nothing new.
         if (been is { Landings: 0, Starts: > 0 }) said.Add(Text($"{Of(been.Starts, "flight")} began there."));
-        if (been.MayHaveBeen > 0) said.Add(Text($"{been.MayHaveBeen} of them may have been there: it can't be told."));
-        if (been.NotRecorded > 0) said.Add(Text($"{been.NotRecorded} more can't be read, or {(been.NotRecorded == 1 ? "was" : "were")} not recorded to the end."));
+        if (been.MayHaveBeen > 0) said.Add(Text($"{Of(been.MayHaveBeen, "other flight")} may have been there."));
+        if (been.NotRecorded > 0) said.Add(Text($"{been.NotRecorded}{(been.Flights == 0 ? "" : " more")} can't be read, or {(been.NotRecorded == 1 ? "was" : "were")} not recorded to the end."));
         if (been.ToCome > 0) said.Add(Text($"Still to be read: {Of(been.ToCome, "flight")}."));
         if (been.SessionsHere > 0) said.Add(Text($"Brought in with this airport: {Of(been.SessionsHere, "session")}."));
         if (been.SessionsUnknown > 0) said.Add(Text($"Brought in without both airports: {Of(been.SessionsUnknown, "session")}."));

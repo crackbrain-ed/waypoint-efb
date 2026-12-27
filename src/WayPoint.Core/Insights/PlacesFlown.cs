@@ -13,7 +13,12 @@ namespace WayPoint.Core.Insights;
 /// <param name="Unfinished">When each recorded flight began that moved and was never recorded to its end.</param>
 /// <param name="Sessions">The sessions brought in, without those that are recorded flights.</param>
 public sealed record OwnFlights(
-    IReadOnlyList<BookRow> Rows, int ToCome, int Unreadable, IReadOnlyList<DateTimeOffset> Unfinished, IReadOnlyList<CountedSession> Sessions);
+    IReadOnlyList<BookRow> Rows, int ToCome, int Unreadable, IReadOnlyList<DateTimeOffset> Unfinished, IReadOnlyList<CountedSession> Sessions)
+{
+    /// <summary>The flights that can't be read and are not known to lie before that moment. Each row says only that one follows it.</summary>
+    public int UnreadableSince(DateTimeOffset at) =>
+        Math.Max(0, Unreadable - Rows.Zip(Rows.Skip(1)).Count(r => r.First.UnreadableAfter && r.Second.Flight.At <= at));
+}
 
 /// <summary>
 /// Where flights began and ended, by the place and not only by the plan: a diverted flight ended where it landed, and an airport

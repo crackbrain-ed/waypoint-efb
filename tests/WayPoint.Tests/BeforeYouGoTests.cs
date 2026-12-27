@@ -109,10 +109,16 @@ public sealed class BeforeYouGoTests
         NotFirst(None1 + " 2 more can't be read, or were not recorded to the end.", GoBook.Own(one) with { Unreadable = 1, Unfinished = [Books.Day0.AddDays(-3)] });
         NotFirst(None1 + " Still to be read: 40 flights.", GoBook.Own(one) with { ToCome = 40 });
         // No airport and no place; cut off in the air, far away; and one that began there.
-        const string May = " 1 of them may have been there: it can't be told.";
+        const string May = " 1 other flight may have been there.";
         NotFirst(None2 + May, GoBook.Own(Flight(0, null), Flight(1, "XEXB")));
         NotFirst(None2 + May, GoBook.Own(GoBook.Flight(0, "XEXA", "XEXC", ended: GoBook.At("XEXA", 20), landed: false), Flight(1, "XEXB")));
         NotFirst(None2 + " 1 flight began there.", GoBook.Own(GoBook.Flight(0, "XEXC", "XEXB"), Flight(1, "XEXB")));
+        NotFirst("No landing there is known in 3 flights with wayPoint. 2 other flights may have been there.", GoBook.Own(Flight(0, null), Flight(1, null), Flight(2, "XEXB")));
+        // No flight that counts is not no flight.
+        const string Uncounted = "No flight with wayPoint that can be counted yet.";
+        NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unreadable = 1 });
+        NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unfinished = [Books.Day0] });
+        NotFirst(Uncounted + " Still to be read: 3 flights.", GoBook.Own() with { ToCome = 3 });
         // It began nobody knows where.
         NotFirst(None1 + May, GoBook.Own(GoBook.Flight(0, null, "XEXB")));
 
@@ -127,6 +133,9 @@ public sealed class BeforeYouGoTests
         Assert.Equal("f0", View(own).Last!.Id);
         Assert.Equal(0, View(own, "XEXB").Been.Landings);
         Assert.True(View(own, "XEXB").Been.First);
+        // It was going elsewhere: its time in the air is not that of this route.
+        Assert.Null(View(own).AirTime);
+        Assert.Equal(new RouteTimes(185, 185, 1, 1, "XTWN"), View(GoBook.Own([.. own.Rows, Flight(1, air: 185)])).AirTime);
     }
 
     [Fact]
@@ -155,6 +164,9 @@ public sealed class BeforeYouGoTests
         Assert.Equal(Sure, Line(View(GoBook.Own(Flight(0, null), there, Flight(6, "XEXB"))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there, Flight(6, null))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there with { UnreadableAfter = true }) with { Unreadable = 1 }), "last"));
+        // One that can't be read, before the first row or nobody knows where; and one that lies before it for certain.
+        Assert.Equal(Unsure, Line(View(GoBook.Own(there) with { Unreadable = 1 }), "last"));
+        Assert.Equal(Sure, Line(View(GoBook.Own(Flight(0) with { UnreadableAfter = true }, there) with { Unreadable = 1 }), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there) with { Unfinished = [Books.Day0.AddDays(6)] }), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there) with { Sessions = [GoBook.Session(6, "XEXB", "XEXC")] }), "last"));
         Assert.Equal(Sure, Line(View(GoBook.Own(there) with { Unfinished = [Books.Day0], Sessions = [GoBook.Session(1, "XEXB", "XEXC"), GoBook.Session(6, "XEXC", "XEXB")] }), "last"));

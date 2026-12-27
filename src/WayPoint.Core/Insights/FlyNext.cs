@@ -11,15 +11,17 @@ public sealed record StandView(string? Code, bool FromSim, string? Reason, DateO
 /// <param name="Kind">way, place or type.</param>
 /// <param name="On">The day of the last flight; of the place it was last seen; of the type it was last flown.</param>
 /// <param name="AirMinutes">Of the way: whole minutes in the air on the last flight. Null: can't tell.</param>
-/// <param name="Landings">Of the place, with wayPoint.</param>
+/// <param name="Landings">Of the place, with wayPoint: the ones that are known.</param>
 /// <param name="Type">Of the type.</param>
 /// <param name="RouteOn">Of the type: when it was last flown on this route.</param>
 /// <param name="Of">The places or the types it was picked from.</param>
 /// <param name="AsLong">Others of them last seen or flown on the same day.</param>
 /// <param name="Unknown">Flights and sessions since then that may have been there, or on that type, and nobody can say.</param>
+/// <param name="Unreadable">Flights that can't be read and are not known to be from before then.</param>
+/// <param name="LeftOut">Airports of the flights are not among <paramref name="Of"/>, for the directory does not know them.</param>
 /// <param name="BySession">It was last seen in a session brought in, not on a flight with wayPoint.</param>
 public sealed record FlyNextOffer(string Kind, string From, string To, DateOnly On, double? AirMinutes = null, int Landings = 0, string? Type = null,
-    DateOnly? RouteOn = null, int Of = 0, int AsLong = 0, int Unknown = 0, bool BySession = false);
+    DateOnly? RouteOn = null, int Of = 0, int AsLong = 0, int Unknown = 0, int Unreadable = 0, bool LeftOut = false, bool BySession = false);
 
 /// <param name="Offers">Three at most, no place twice. Empty while where the pilot stands can't be told, or flights are still to be read.</param>
 /// <param name="ToCome">Flights still to be read.</param>
@@ -58,7 +60,7 @@ public static class FlyNext
     {
         if (simNow is { } sim) return places.At(sim.Lat, sim.Lon) is { } here ? new(here, true, null, null) : new(null, true, "simUnsure", null);
         if (own.ToCome > 0) return new(null, false, "reading", null);
-        if (own.Rows.Count == 0) return new(null, false, own.Unreadable > 0 ? "endUnknown" : "noFlight", null);
+        if (own.Rows.Count == 0) return new(null, false, own.Unreadable + own.Unfinished.Count > 0 ? "endUnknown" : "noFlight", null);
         // Never the flight before it: the pilot is not there any more.
         var last = own.Rows[^1];
         if (last.UnreadableAfter || own.Unfinished.Any(at => at > last.Flight.At) || places.EndOf(last) is not { } end) return new(null, false, "endUnknown", last.Date);
@@ -115,7 +117,8 @@ public static class FlyNext
         }
 
         // The code the file has, of an airport that changed it.
-        var others = all.Where(s => !s.Codes.Any(c => places.Same(c, at)))
+        var elsewhere = all.Where(s => !s.Codes.Any(c => places.Same(c, at))).ToList();
+        var others = elsewhere
             .Select(s => (Seen: s, Code: s.Codes.Where(places.Knows).OrderByDescending(places.InFile).ThenByDescending(c => s.Codes.IndexOf(c)).FirstOrDefault()))
             .Where(s => s.Code is not null).ToList();
         if (others.Count == 0) return null;
@@ -123,10 +126,10 @@ public static class FlyNext
         var since = longest.Last.At;
         return new(Place, at, code!, longest.On, Landings: longest.Landings, Of: others.Count,
             AsLong: others.Count(s => s.Seen != longest && s.Seen.On == longest.On),
-            Unknown: ends.Count(e => e.Row.Flight.At >= since && (places.MayHaveLandedAt(e.Row, code!) || places.MayHaveStartedAt(e.Row, code!)))
-                + own.Unreadable + own.Unfinished.Count(u => u >= since)
-                + own.Sessions.Count(s => s.Imported.Session.Start >= since && (s.From is null || s.To is null)),
-            BySession: longest.BySession);
+            Unknown: ends.Count(e => e.Row.Flight.At > since && (places.MayHaveLandedAt(e.Row, code!) || places.MayHaveStartedAt(e.Row, code!)))
+                + own.Unfinished.Count(u => u > since)
+                + own.Sessions.Count(s => s.Imported.Session.Start > since && (s.From is null || s.To is null)),
+            Unreadable: own.UnreadableSince(since), LeftOut: others.Count < elsewhere.Count, BySession: longest.BySession);
     }
 
     /// <summary>On a route the pilot has flown it on from here. Null: there is one type, or none such route.</summary>
@@ -141,7 +144,8 @@ public static class FlyNext
             .FirstOrDefault(r => r.From is { } from && places.Same(from, at) && r.To is { } to && places.Knows(to) && !taken(to));
         return route.Row is null ? null : new(Type, at, route.To!, last.Date, Type: type, RouteOn: route.Row.Date, Of: types.Count,
             AsLong: types.Skip(1).Count(t => t.Flights[^1].Date == last.Date),
-            Unknown: own.Rows.Count(r => r.Aircraft is null && r.Flight.At >= last.Flight.At) + own.Unreadable + own.Unfinished.Count(u => u >= last.Flight.At));
+            Unknown: own.Rows.Count(r => r.Aircraft is null && r.Flight.At > last.Flight.At) + own.Unfinished.Count(u => u > last.Flight.At),
+            Unreadable: own.UnreadableSince(last.Flight.At));
     }
 
     /// <summary>Where the offers begin, and whether the sim or the last flight says so.</summary>
@@ -159,16 +163,19 @@ public static class FlyNext
     /// <summary>Why it is offered, with what it counts. The page puts the route and the day before it.</summary>
     public static string Say(FlyNextOffer offer)
     {
+        static string Since(FlyNextOffer o, string where) =>
+            (o.Unknown == 0 ? "" : BeforeYouGo.Text($" {o.Unknown} since then may have been {where}: it can't be told."))
+            + (o.Unreadable == 0 ? "" : BeforeYouGo.Text($" {BeforeYouGo.Of(o.Unreadable, "flight")} can't be read, and may have been {where} since."));
         static string Same(FlyNextOffer o, string what) => o.AsLong == 0 ? "" : BeforeYouGo.Text($" {o.AsLong} more {what} that day.");
         return offer.Kind switch
         {
             Way => "The way you came, " + (offer.AirMinutes is { } air ? $"{BeforeYouGo.Hours(air)} in the air." : "the air time can't be told."),
             Place => (offer.Of == 1 ? "The one other airport" : BeforeYouGo.Text($"Longest not seen of {offer.Of} airports"))
-                + BeforeYouGo.Text($" from your flights with wayPoint, {BeforeYouGo.Of(offer.Landings, "landing")} there.")
-                + (offer.BySession ? " Last seen in a session brought in." : "") + Same(offer, "last seen")
-                + (offer.Unknown == 0 ? "" : BeforeYouGo.Text($" {offer.Unknown} since then may have been there: it can't be told.")),
-            _ => BeforeYouGo.Text($"{offer.Type}, longest not flown of {offer.Of} types with wayPoint.") + Same(offer, "last flown")
-                + (offer.Unknown == 0 ? "" : BeforeYouGo.Text($" {offer.Unknown} since then may have been on it: it can't be told.")),
+                + " from your flights with wayPoint" + (offer.LeftOut ? ", of those wayPoint knows" : "")
+                // Without a known landing there is no number: one that was cut off may have landed there.
+                + (offer.Landings == 0 ? "." : BeforeYouGo.Text($", {BeforeYouGo.Of(offer.Landings, "landing")} there."))
+                + (offer.BySession ? " Last seen in a session brought in." : "") + Same(offer, "last seen") + Since(offer, "there"),
+            _ => BeforeYouGo.Text($"{offer.Type}, longest not flown of {offer.Of} types with wayPoint.") + Same(offer, "last flown") + Since(offer, "on it"),
         };
     }
 }
