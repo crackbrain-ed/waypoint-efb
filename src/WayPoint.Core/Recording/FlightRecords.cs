@@ -264,6 +264,11 @@ public sealed record BriefingRecord
     public RoughStretch? Rough { get; init; }
     /// <summary>The last arrival report read before the landing.</summary>
     public LastReport? Report { get; init; }
+    /// <summary>
+    /// The plan on whose route a read had a turbulence warning without its level or place, or null. A later read without that
+    /// warning doesn't take it back: the pilot was told.
+    /// </summary>
+    public string? RoughUnplacedOn { get; init; }
     /// <summary>Kept once, at the landing. Null for a flight from before it was kept, and when wayPoint was not there at the landing.</summary>
     public ToldAtLanding? AtLanding { get; init; }
 }
@@ -272,8 +277,8 @@ public sealed record BriefingRecord
 /// <param name="At">When the flight had landed.</param>
 /// <param name="ForecastRead">The destination's forecast was read and reaches the landing: only then "no storms told" may be said.</param>
 /// <param name="WarningsRead">
-/// Every warning was read and the plan could place them, and none of turbulence on the route was without its level or place:
-/// only then "no rough air told" may be said.
+/// Every warning was read and the plan could place them, and in no read of the flight was one of turbulence on the route without
+/// its level or place: only then "no rough air told" may be said.
 /// </param>
 public sealed record ToldAtLanding(DateTimeOffset At, bool ForecastRead, bool WarningsRead)
 {

@@ -79,6 +79,41 @@ public sealed class ToldAtLandingTests
         if (how is "nothing" or "noForecast" or "elsewhere") Assert.Null(told.Forecast);
     }
 
+    /// <summary>What a later read has no more was told all the same, also when wayPoint was started again in between.</summary>
+    [Theory]
+    [InlineData(true, null, false)]
+    [InlineData(true, 300, false)]
+    [InlineData(true, 1450, false)]
+    [InlineData(false, null, true)]
+    [InlineData(false, 1450, true)]
+    public void A_warning_without_a_level_in_any_read_leaves_the_mark_out(bool first, int? restart, bool expected)
+    {
+        var next = first ? Read(Taf(), true, Rough(null, null)) : Read(Taf());
+        using var drive = new Drive(() => Plans.Setup) { Weather = new Given(() => next) }.StartOffline().Read("matching.json");
+        next = Read(Taf());
+        if (restart is { } at)
+        {
+            drive.Play(at).Restart().Connect().On(at + 5);
+            // Only a flight that had begun asks whether it goes on.
+            if (drive.Snapshot.Flight!.Status == FlightStatus.Interrupted) drive.Resume();
+            drive.On(2300);
+        }
+        else drive.Play(2300);
+        drive.Real();
+        var told = Landed(drive);
+        Assert.Equal((true, expected), (told.ForecastRead, told.WarningsRead));
+    }
+
+    /// <summary>A read of only some warnings doesn't take the place of the whole one before it, but it told of what it had.</summary>
+    [Fact]
+    public void A_warning_without_a_level_in_a_read_of_only_some_counts_too()
+    {
+        var next = Read(Taf());
+        using var drive = new Drive(() => Plans.Setup) { Weather = new Given(() => next) }.StartOffline().Read("matching.json").Play(2300);
+        next = Read(Taf(), false, Rough(null, null));
+        Assert.False(Landed(drive.Real()).WarningsRead);
+    }
+
     [Fact]
     public void A_wayPoint_that_was_off_at_the_landing_can_t_tell()
     {
@@ -127,12 +162,12 @@ public sealed class ToldAtLandingTests
     public void Of_an_ATIS_only_the_weather_and_the_runways_are_in_the_file()
     {
         using var drive = Airborne(2300);
-        drive.Atis("XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. EXPECT ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012 ZZQTOKEN/ TEMPO 4000 TSRA ZZQTREND/. "
+        drive.Atis("XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. EXPECT ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 ZZQTOKEN/. ALTIMETER ZZQNAME ZZQSURNAME. TEMPO 4000 TSRA ZZQTREND/. "
             + "YOUR CONTROLLER IS ZZQNAME ZZQSURNAME, INITIALS ZQX. ACKNOWLEDGE K.");
         var told = Landed(drive);
         Assert.Null(told.Report);
         var atis = told.Atis!;
-        Assert.Equal((220, 12, 22, 1012, true), (atis.Weather.WindFromDeg, atis.Weather.WindKt, atis.Weather.GustKt, atis.Weather.QnhHpa, atis.WeatherTold));
+        Assert.Equal((220, 12, 22, null, true), (atis.Weather.WindFromDeg, atis.Weather.WindKt, atis.Weather.GustKt, atis.Weather.QnhHpa, atis.WeatherTold));
         Assert.Equal(["-SHRA"], atis.Weather.Weather);
         Assert.Equal(["34"], atis.Landing);
         Assert.Equal(["TSRA"], Assert.Single(atis.Weather.Trend).Report.Weather);
@@ -154,6 +189,7 @@ public sealed class ToldAtLandingTests
     /// <summary>B8, risk 3: made at that time of the flight's day, which lands before 11:00Z.</summary>
     [Theory]
     [InlineData("XEXB", "100950Z", true)]
+    [InlineData("XEXA", "100950Z", false)]
     [InlineData("XEXC", "100950Z", false)]
     [InlineData("XEXB", "100750Z", false)]
     [InlineData("XEXB", "090950Z", false)]
@@ -165,23 +201,42 @@ public sealed class ToldAtLandingTests
         Assert.Equal(kept, Landed(drive).Report is not null);
     }
 
+    /// <summary>B8, risk 3: a plan with another destination, corrected on the way down.</summary>
+    [Fact]
+    public void After_a_corrected_plan_nothing_of_the_other_destination_is_kept()
+    {
+        using var drive = new Drive(() => Plans.Setup) { Weather = new Given(() => Read(Taf("XEXC"))) }.StartOffline().ReadChanged(plan =>
+        {
+            plan["destination"]!["icao_code"] = "XEXC";
+            plan["params"]!["request_id"] = "900000001";
+        }).Real().Play(2300);
+        Assert.Equal("XEXC", drive.Snapshot.Flight!.Plan!.To);
+        drive.Sky("XEXC", "XEXC 100950Z 22012KT 9999 -SHRA SCT018 07/04 Q1012").On(2310).ReadChanged(_ => { });
+        Assert.Equal("XEXB", drive.Snapshot.Flight!.Plan!.To);
+        Assert.Equal("light", drive.Briefing!.Report!.Rain);
+        var told = Landed(drive);
+        Assert.Equal((false, false, null, null), (told.ForecastRead, told.WarningsRead, told.Forecast, told.Report));
+    }
+
     /// <summary>B8, risk 4.</summary>
     [Fact]
     public void A_long_text_is_cut()
     {
         var text = "TAF XEXB " + new string('A', 1024 * 1024);
-        var json = new JsonArray(new JsonObject
+        var half = new string('A', 1999);
+        string? Fetched(string words) => Assert.Single(StandIns.Forecasts(new JsonArray(new JsonObject
         {
-            ["icaoId"] = "XEXB", ["issueTime"] = "2026-01-10T05:00:00Z", ["rawTAF"] = text,
+            ["icaoId"] = "XEXB", ["issueTime"] = "2026-01-10T05:00:00Z", ["rawTAF"] = words,
             ["fcsts"] = new JsonArray(new JsonObject { ["timeFrom"] = At(0).ToUnixTimeSeconds(), ["timeTo"] = At(0).AddHours(12).ToUnixTimeSeconds() }),
-        }).ToJsonString();
-        Assert.Equal(text[..2000], Assert.Single(StandIns.Forecasts(json, "XEXB", At(0))!).Text);
+        }).ToJsonString(), "XEXB", At(0))!).Text;
+        Assert.Equal(text[..2000], Fetched(text));
+        // Never in the middle of a character.
+        Assert.Equal(half, Fetched(half + "\U0001F600 more"));
 
-        // A plugin that doesn't cut, and a text cut in the middle of a character.
         var spell = new ForecastSpell(ForecastKind.Main, At(0), At(0).AddHours(12), [], null);
         string? Taken(string? words) => Assert.Single(RealWeatherRead.Of(Answer.Of(new WeatherToCome([new("XEXB", At(0), [spell]) { Text = words }], [], true)), ["XEXB"], At(0), At(0)).Forecasts!).Text;
         Assert.Equal(text[..2000], Taken(text));
-        Assert.Equal(1999, Taken(new string('A', 1999) + "\U0001F600")!.Length);
+        Assert.Equal(half, Taken(half + "\U0001F600"));
         Assert.Null(Taken(null));
 
         using var drive = Down(Read(Taf(text: Taken(text))));
