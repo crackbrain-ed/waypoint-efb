@@ -162,7 +162,7 @@ test('the policy lets the page load only its own files, and it asks for no other
   assert.deepEqual(outside(), []);
   for (const [is, put] of [
     ["default-src 'none'", "default-src 'self'"], ["img-src 'self'", 'img-src *'], ["script-src 'self'", "script-src 'self' 'unsafe-inline'"], ['<meta http-equiv="Content-Security-Policy"', '<meta name="none"'], [LINE, `${LINE};1`],
-    ['src="img/taxi.webp"', 'src="https://example.test/a.webp"'], ['data-srcset="img/check-w.webp"', 'data-srcset="img/gone.webp"'], ['href="site.css?', 'href="//example.test/a.css?'], ['src="site.js?', 'src="https://example.test/a.js?'], ['rel="canonical"', 'rel="stylesheet"'],
+    ['src="img/taxi.webp"', 'src="https://example.test/a.webp"'], ['data-srcset="img/booking-w.webp"', 'data-srcset="img/gone.webp"'], ['href="site.css?', 'href="//example.test/a.css?'], ['src="site.js?', 'src="https://example.test/a.js?'], ['rel="canonical"', 'rel="stylesheet"'],
     ['</main>', '<iframe></iframe></main>'], ['</main>', '<p style="color:red">a</p></main>'], ['</main>', '<img alt="" src="img/mark.svg" onload="a()"></main>'],
   ]) assert.ok(outside(plant(page, is, put)).length, `${put} is not seen`);
   assert.ok(outside(page, `${css}\na{background:url(https://example.test/a.png)}`).length);

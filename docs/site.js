@@ -222,16 +222,16 @@ for (const [b, h] of [["#landagain", "#runway"], ["#parkagain", "#stand"]]) {
 }
 arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTouchdown", 3.4);
 arrive("#stand", "#blocks", "blocks", "wayPointBlocks", "parking", "onBlocks", 4.4);
-const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = [$(".dispatch", screen), $(".check", screen)];
+const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = $(".dispatch", screen);
 const SAY = [
   ["You choose your flight", "Now press Dispatch, and wayPoint takes over."],
-  ["wayPoint books it", "The airline’s site asks if you are a person. That is the one thing you answer."],
-  ["wayPoint gets the plan", "Your SimBrief plan is made, then filed on VATSIM. You press nothing."],
+  ["wayPoint books it", "You press nothing. If the airline’s site wants a security check, wayPoint calls you, then goes on by itself."],
+  ["wayPoint gets the plan", "Your SimBrief plan is made, then filed on VATSIM."],
   ["wayPoint starts everything", "Weather, the sim, vPilot and Pegasus, in the right order. It also connects you to VATSIM."],
-  ["You are ready to fly", "All you did was press Dispatch and answer one question. Boarding has begun."]
+  ["You are ready to fly", "All you did was press Dispatch. Boarding has begun."]
 ];
-const next = $("#next"), GO = ["Press Dispatch", "Answer the check", "Next", "Next", "See it again"];
-const TIME = [FL.readyT, FL.checkT, FL.planT, FL.appsT, FL.standT];
+const next = $("#next"), GO = ["Press Dispatch", "Next", "Next", "Next", "See it again"];
+const TIME = [FL.readyT, FL.bookT, FL.planT, FL.appsT, FL.standT];
 let step = 0;
 function show(n) {
   step = n;
@@ -243,7 +243,7 @@ function show(n) {
   });
   steps.forEach((b, i) => i == n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
   said.replaceChildren(...SAY[n].map((t, i) => Object.assign(document.createElement("p"), { className: i ? "plain" : "pilot", textContent: t })));
-  hot.forEach((b, i) => b.hidden = i != n);
+  hot.hidden = n != 0;
   $("#press").dataset.clock = TIME[n];
   tell();
   next.textContent = GO[n];
@@ -252,13 +252,8 @@ const see = () => {
   const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
   if (Math.abs(y) > 12) scrollBy({ top: y, behavior: calm.matches ? "auto" : "smooth" });
 };
-hot[0].onclick = () => {
+hot.onclick = () => {
   show(1);
-  next.focus({ preventScroll: true });
-  see();
-};
-hot[1].onclick = () => {
-  show(2);
   next.focus({ preventScroll: true });
   see();
 };
