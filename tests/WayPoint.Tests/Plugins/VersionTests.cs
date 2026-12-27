@@ -200,8 +200,11 @@ public sealed class VersionTests : IDisposable
             }
     }
 
+    /// <summary>What a pilot can read of a text: no address of the server, and not the name of a value that is put in.</summary>
+    private static string Seen(string text) => Regex.IsMatch(text, @"^.\/api/[\w/]+.$") ? "" : Regex.Replace(text, @"\$\{\w+(\.\w+)*\}", "");
+
     private static IEnumerable<string> Claims(string source) => Lines(source)
-        .SelectMany(l => Regex.Matches(l, @"""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'|`[^`]*`|>[^<>{}]+<").Select(m => m.Value)).Where(t => Claim.IsMatch(t) && OfOne.IsMatch(t) && !t.Contains(OwnLook, StringComparison.OrdinalIgnoreCase));
+        .SelectMany(l => Regex.Matches(l, @"""(?:[^""\\]|\\.)*""|'(?:[^'\\]|\\.)*'|`[^`]*`|>[^<>{}]+<").Select(m => m.Value)).Where(t => Claim.IsMatch(Seen(t)) && OfOne.IsMatch(Seen(t)) && !t.Contains(OwnLook, StringComparison.OrdinalIgnoreCase));
 
     [Fact]
     public void Nothing_says_of_a_plugin_or_a_program_that_it_is_the_newest()
@@ -221,6 +224,8 @@ public sealed class VersionTests : IDisposable
 
         // The look finds what it looks for.
         foreach (var planted in new[] { "x = \"This plugin is up to date\";", "'The newest version'", "<p>Update this program</p>", "`${name}: latest version`" }) Assert.Single(Claims(planted));
+        foreach (var held in new[] { "post('/api/apps/updates/skip')", "`Not this version: ${newest}`" }) Assert.Empty(Claims(held));
+        foreach (var beside in new[] { "'/api/apps is the latest version'", "`The latest version is ${newest}`" }) Assert.Single(Claims(beside));
         Assert.Empty(Claims("// \"the newest plugin\"\n/* 'latest version' */"));
     }
 }
