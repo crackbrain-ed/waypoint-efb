@@ -953,6 +953,7 @@ several
 severe
 shape
 share
+shortly
 show
 showed
 shower

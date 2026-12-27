@@ -13,7 +13,8 @@ public sealed record AppVersionList(DateOnly Made, IReadOnlyDictionary<string, L
 
 /// <summary>
 /// Holds the last list that was read, and asks for it 60 s after the start and then every 6 h, never during a flight. A look that
-/// fails is silent and leaves the list as it was. The list is kept in the data folder, so it is known at once at the next start.
+/// fails is silent and leaves the list as it was. The list is kept in the data folder and read again at the next start, by the loop
+/// itself: no window waits for it.
 /// </summary>
 public sealed class AppVersions : IAsyncDisposable
 {
@@ -43,10 +44,9 @@ public sealed class AppVersions : IAsyncDisposable
     public AppVersions(IAppVersionsSource? source, string file, Func<bool> flightOpen, Func<bool> on, TimeProvider time, Action<string> log)
     {
         (_source, _file, _flightOpen, _on, _time, _log) = (source, file, flightOpen, on, time, log);
-        if (source is not null) _list = Kept();
     }
 
-    /// <summary>The last list that was read, however old; null when there is none. Who compares looks at its age.</summary>
+    /// <summary>The last list that was read, however old; null when there is none, and in the first moment after the start. Who compares looks at its age.</summary>
     public AppVersionList? List => _list;
 
     public void Start()
@@ -56,6 +56,7 @@ public sealed class AppVersions : IAsyncDisposable
         {
             try
             {
+                _list = Kept();
                 for (var wait = First; ; wait = Again)
                 {
                     await Task.Delay(wait, _time, _stop.Token);
