@@ -171,6 +171,8 @@ public sealed partial class PlanFlow
     private const int WaitsFor = 2;
     private readonly ServiceWatch _services = new();
     private bool _boardingDone, _refuelDone;
+    /// <summary>The refuel was called, ran or was done since the sim's flight was loaded.</summary>
+    private bool _refuelCalled;
     /// <summary>The sim's fuel when the refuel was first seen called or running, and now.</summary>
     private double? _fuelAtRefuel, _fuelNow;
     /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
@@ -329,7 +331,7 @@ public sealed partial class PlanFlow
         _tracking = false;
         (_handled, _unanswered) = (null, 0);
         _services.Forget();
-        (_boardingDone, _refuelDone) = (false, false);
+        (_boardingDone, _refuelDone, _refuelCalled) = (false, false, false);
         (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
@@ -402,6 +404,7 @@ public sealed partial class PlanFlow
             // Done is latched: the program goes back to its start at pushback.
             _boardingDone |= _handled?.Boarding == HandlingState.Done;
             _refuelDone |= _handled?.Refuel == HandlingState.Done;
+            _refuelCalled |= _handled?.Refuel is HandlingState.Called or HandlingState.Running or HandlingState.Done;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
             // A refuel called off and called again begins again: the old start point says nothing about it. No answer calls nothing off.
@@ -426,6 +429,9 @@ public sealed partial class PlanFlow
 
     /// <summary>The same with what the loading program said last.</summary>
     public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
+
+    /// <summary>What of the loading is done, from the flight's service times and the last sample. Null when it can't be told.</summary>
+    public StandReady? Ready(IReadOnlyList<ServiceRow> rows, DateTimeOffset at) => StandWatch.Ready(rows, _handled, _refuelCalled, at);
 
     /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
     public void TicksTaken(IEnumerable<string> tools)
