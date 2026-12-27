@@ -36,6 +36,7 @@ Load
 Lock
 Logged
 MSFS
+Met
 Microsoft
 Minimise
 Missed
@@ -176,7 +177,9 @@ base
 basis
 be
 becoming
+been
 before
+began
 begin
 begun
 being
@@ -199,6 +202,7 @@ booking's
 bookings
 books
 bool
+both
 bound
 box
 brake
@@ -225,6 +229,7 @@ calling
 calls
 callsign
 calm
+came
 can
 can't
 cancelled
@@ -649,6 +654,7 @@ logs
 lon
 long
 longer
+longest
 longitude
 look
 looked
@@ -683,6 +689,7 @@ meters
 method
 metric
 metrics
+middle
 miles
 millibars
 min
@@ -1178,6 +1185,7 @@ use
 used
 username
 uses
+usual
 valid
 value
 values
