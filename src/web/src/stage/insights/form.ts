@@ -1,7 +1,8 @@
-// Your form: the first ten flights against the last ten, a row for each habit. The figures are the core's medians and
-// the words are today's (insightsHome.ts). The touchdown has a page of its own (landing.ts) and no row here.
+// Your form: the first ten flights against the last ten, a row for each habit but those that stand on the page of their question. The figures are the core's medians and
+// the words are today's (insightsHome.ts).
 import { formLines, type FormLine } from '../../insightsHome.ts';
-import type { Insights } from '../../state.ts';
+import type { FormRow as Tens, Insights } from '../../state.ts';
+import { CHANGED_FROM } from './answers/words.ts';
 
 export interface FormRow {
   id: string; name: string;
@@ -33,13 +34,26 @@ function rowOf({ id, name, before, value, after, was, tape, word, label }: FormL
   };
 }
 
-export function formOf(view: Insights): Form {
-  const rows = formLines(view).map(rowOf);
+/** These have the page of their question. */
+const ELSEWHERE = ['approach', 'descent'];
+/** One habit on the page of its question, from the flights with its type: the last ten against the aim, and the first ten beside them once there are 60. Null while the core gives no last ten. */
+export function habitOf(view: Insights, id: 'approach' | 'descent', form: Tens): { title: string; signs: FormSigns[]; row: FormRow } | null {
+  const { last10: { value, counted }, told } = form, ten = told >= CHANGED_FROM && form.first10 !== null;
+  if (value === null) return null;
+  const line = formLines({ ...view, home: { ...view.home, form: { ...view.home.form, [id]: { ...form, first10: ten ? form.first10 : null } } } }).find((l) => l.id === id)!;
+  const { word: _, quiet: __, ...row } = rowOf(line), { last, aim } = row;
   return {
-    signs: [
-      ...(rows.some((r) => r.first !== undefined) ? [{ kind: 'before' as const, text: 'first 10 flights' }] : []),
-      { kind: 'newest', text: view.flights === 1 ? 'your flight' : `last ${Math.min(view.flights, 10)}` }, { kind: 'band', text: 'your aim' },
-    ],
-    rows,
+    title: ten ? 'First 10 and last 10 flights' : `Last ${counted} flights`, signs: signsOf([row], counted),
+    row: { ...row, ...(last !== null && last >= aim.from && last <= aim.to && { word: 'In your aim' }) },
   };
+}
+
+const signsOf = (rows: readonly FormRow[], count: number): FormSigns[] => [
+  ...(rows.some((r) => r.first !== undefined) ? [{ kind: 'before' as const, text: 'first 10 flights' }] : []),
+  { kind: 'newest', text: count === 1 ? 'your flight' : `last ${count}` }, { kind: 'band', text: 'your aim' },
+];
+
+export function formOf(view: Insights): Form {
+  const rows = formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map(rowOf);
+  return { signs: signsOf(rows, Math.min(view.flights, 10)), rows };
 }

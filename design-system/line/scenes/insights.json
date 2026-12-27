@@ -1507,46 +1507,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -3209,46 +3169,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -4907,46 +4827,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -5960,46 +5840,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -7039,46 +6879,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -8616,46 +8416,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -10321,46 +10081,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -12019,46 +11739,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -13720,46 +13400,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -14566,46 +14206,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -16255,46 +15855,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -17735,46 +17295,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",
@@ -19436,46 +18956,6 @@
     ],
     "rows": [
      {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -20635,46 +20115,6 @@
      }
     ],
     "rows": [
-     {
-      "id": "approach",
-      "name": "Approach",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 80,
-       "to": 100
-      },
-      "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-      "last": 70,
-      "first": 70,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Stable by 1,000 ft",
-      "value": "7 of 10",
-      "after": ", was 7"
-     },
-     {
-      "id": "descent",
-      "name": "Descent",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-      "last": 99.79166666666259,
-      "first": 99.79166666666259,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Descent",
-      "value": "0 min",
-      "after": " off plan, was 0"
-     },
      {
       "id": "evening",
       "name": "Evening",

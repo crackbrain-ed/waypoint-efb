@@ -1,14 +1,17 @@
 // The Logbook under jsdom, open on the tabs that have more than a press: what they are drawn from stands in the files of their views, which need no page.
-import type { ApproachesView, Insights } from '../state.ts';
+import type { InsightsCalls } from '../book.ts';
+import type { Answer, ApproachesView, Insights } from '../state.ts';
 import type { AircraftView } from './aircraftViews.ts';
 import { directory, type AirportsCase } from './airportsViews.ts';
-import type { ApproachCase } from './approachViews.ts';
+import { openAnswer } from './answerPages.ts';
+import type { ApproachCase, DescentCase } from './approachViews.ts';
 import { act, source, window } from './dom.ts';
 import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
 
+const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts');
 const { airportNames } = await source('/src/airports.ts') as typeof import('../airports.ts');
 
 /** The Logbook on the tab, or on the page of the type. */
@@ -38,15 +41,23 @@ export async function openAirports({ view, code }: AirportsCase, options: Parame
 export const answerOf = ({ approaches }: ApproachCase) => (): Promise<ApproachesView> =>
   (approaches === 'reading' ? new Promise(() => {}) : 'refused' in approaches ? Promise.reject(new Error(approaches.refused)) : Promise.resolve(structuredClone(approaches)));
 
+/** What the core gives the page of a question. */
+const pageWith = (answer: Answer, page: unknown) => (async () => structuredClone({ answer, page })) as unknown as InsightsCalls['answerPage'];
+
 /** The page on Approach in depth, by its press on Insights. */
 export async function openApproaches(one: ApproachCase, options: Parameters<typeof openLogbook>[2] = {}) {
-  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, 'Insights', { approaches: answerOf(one), ...options }), { page } = line;
+  const { insights } = one, answer = insights.answers.answers.find((a) => a.id === 'stable')!;
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Insights', { approaches: answerOf(one), answerPage: pageWith(answer, one.page), seen: async () => ({ id: 'stable', type: null, at: insights.now }), ...options }), { page } = line;
   page.click(page.button('Approach in depth'));
   // Its code comes when it is first shown.
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#approach').length;) await settle();
   await settle();
   return line;
 }
+
+/** The page on the start of descent, by its question on Insights. */
+export const openDescent = ({ insights, page }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) =>
+  openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, page), ...options }, answerParts.filter((e) => e.id === 'descent'));
 
 /** The page of a flight, by its address: the Logbook opens on it. */
 export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {

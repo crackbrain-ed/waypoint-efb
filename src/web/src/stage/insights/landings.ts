@@ -38,8 +38,6 @@ export interface LandingDrawn {
 }
 export const landingWords = { changed: 'Changed.', open: runwayWords.open };
 
-/** From so many flights on a type on something can be called changed, and the first ten stand beside the last ten. */
-export const CHANGED_FROM = 60;
 /** Under so many flights each landing stands alone: no range, no counts. */
 export const ALONE = 5;
 export const TOGETHER = 'It says what goes together, not why.';

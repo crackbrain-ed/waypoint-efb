@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import { questions, type Question } from '../../book.ts';
 import type { AnswerPageOf, Insights } from '../../state.ts';
-import { openAnswer, ownPage } from '../../testing/answerPages.ts';
+import { openAnswer } from '../../testing/answerPages.ts';
 import { answer, pageFor, pair, withOne } from '../../testing/answerViews.ts';
 import { close, createElement, source, window, type Page } from '../../testing/dom.ts';
 import { homeViews, latest, odd } from '../../testing/homeViews.ts';
@@ -25,17 +25,13 @@ const back = async (page: Page) => { page.click(page.find('[data-press="ins.answ
 const view = (name: keyof typeof homeViews) => homeViews[name]().insights as Insights;
 
 test('risk 1: the title of a page and its row say the same, also when the page was given a newer answer', async () => {
-  const own: Question[] = [];
   for (const [name, insights] of Object.entries({ long: latest(), first: view('one flight'), few: view('three'), chance: view('fast'), odd: odd() })) for (const { id } of insights.answers.answers.filter((a) => a.state === 'answered')) {
     const page = await open(insights, id);
-    // A page of its own says its own title, and no second answer beside the row.
-    if (ownPage(id)) { own.push(id); assert.equal(page.all('#answer, [data-v="ins.answer"]').length, 0, id); assert.ok(page.text('#logbook-part h2[tabindex]')); end(); continue; }
     const title = page.text('#answer');
     await back(page);
     assert.equal(title, said(page, insights, id), `${name}, ${id}`);
     end();
   }
-  assert.deepEqual([...new Set(own)], ['stable'], 'every other one is drawn by the frame');
   const insights = latest(), newer = withOne(insights, answer('landing', { type: insights.answers.type, values: { g: 1.31, word: null } }));
   const page = await open(insights, 'landing', { answerPage: pageFor(newer) });
   assert.equal(page.text('#answer'), '1.31 G in the middle of your last 20.');

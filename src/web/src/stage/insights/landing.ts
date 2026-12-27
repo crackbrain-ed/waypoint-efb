@@ -6,7 +6,8 @@ import { formatNumber } from '../../wire/format.ts';
 import { ratesAlone } from './answers/landing.ts';
 import { typeName } from './answers/words.ts';
 import { answerIn } from './answers.ts';
-import { ALONE, CHANGED_FROM, changedOf, lastLabel, nameOf, type LandingDrawn, type LandingFigure } from './landings.ts';
+import { CHANGED_FROM } from './answers/words.ts';
+import { ALONE, changedOf, lastLabel, nameOf, type LandingDrawn, type LandingFigure } from './landings.ts';
 
 const WORDS: LandingWord[] = ['soft', 'good', 'firm', 'hard'], gOf = (g: number) => `${g.toFixed(2)} G`, rateOf = (rate: number | null) => (rate === null ? null : `${formatNumber(rate)} ft/min`);
 /** The lines at the two limits that hold for every type. */

@@ -227,6 +227,8 @@ internal sealed class Host : IAsyncDisposable
     public async Task PlanMade(string id)
     {
         await this.Post($"/api/flights/{id}/plan/open");
+        // The press is answered before the page opens in the browser: that is work of its own behind it, done once this round is.
+        await _worker.Command((_, _) => true);
         if (HandOver.Making is { } made) Opener.PlanMade(made);
     }
     /// <summary>Cancelled once the web host is told to stop.</summary>

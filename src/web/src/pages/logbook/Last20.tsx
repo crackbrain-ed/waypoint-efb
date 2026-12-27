@@ -1,4 +1,5 @@
 // Your last 20 flights, ten where the chart has less room: the chosen one says its figures under the chart, and opens its debrief.
+import { hasPage } from '../../stage/insights/answers.ts';
 import { chart, last20, words } from '../../stage/insights/last20.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
@@ -15,7 +16,7 @@ export default function Last20({ view, open, down }: TabProps) {
     <section className="wl-page-insights__section" aria-labelledby="last-20" ref={place}>
       <div className="wl-page-insights__head">
         <h2 className="wl-page-logbook__title" id="last-20">{words.title(line ? shown.length : 1)}</h2>
-        <Button kind="link" press="ins.20.depth" onPress={() => down({ tab: 'home', q: 'stable' })}>{words.depth}</Button>
+        {hasPage(view, 'stable') && <Button kind="link" press="ins.20.depth" onPress={() => down({ tab: 'home', q: 'stable' })}>{words.depth}</Button>}
         <p className="wl-page-insights__sub">{words.band}</p>
       </div>
       <div data-v="ins.20"><div data-v="ins.20.said">{line ? <TrendLine {...chart} {...(few ? last.few : last.all)} points={last.points} value={chosen.id} press="ins.20.pick" onPick={pick} onOpen={open} /> : <p>{newest.said}</p>}</div></div>

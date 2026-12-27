@@ -21,6 +21,8 @@ export interface FormTapeProps {
   children: ReactNode;
 }
 
+/** So close on the tape the two would lie on each other: then the ring of the first ten goes around the last ten. */
+const NEAR = 0.03;
 const pc = (share: number) => `${+(share * 100).toFixed(2)}%`;
 
 /** Your first ten and your last ten flights against the aim, on one tape. The key stands once over all of them. */
@@ -36,7 +38,7 @@ export function FormTape({ name, word, quiet, first, last, aim, scale, said, chi
         <div className="wl-form-tape__tape" role="img" aria-label={said}>
           <span className="wl-form-tape__aim" style={between(aim.from, aim.to)} />
           {first !== undefined && <span className="wl-form-tape__way" style={between(first, last)} />}
-          {first !== undefined && <span className="wl-form-tape__point" style={{ left: pc(at(first)) }} />}
+          {first !== undefined && <span className="wl-form-tape__point" data-around={(last !== null && Math.abs(at(first) - at(last)) < NEAR) || undefined} style={{ left: pc(at(first)) }} />}
           <span className="wl-form-tape__point wl-form-tape__point--last" style={{ left: pc(at(last)) }} />
         </div>
       )}
