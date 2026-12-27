@@ -610,7 +610,8 @@ export interface SetupView extends SetupBrief {
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
-    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean };
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
+    /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -820,7 +821,8 @@ export interface Starting {
 /** One passed-on value: a value with where it came from, or why there is none. */
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
-  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */

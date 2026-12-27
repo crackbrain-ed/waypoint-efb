@@ -20,7 +20,7 @@ public sealed class ResetPartsTests : IDisposable
     ];
 
     /// <summary>What stays when the settings are reset.</summary>
-    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "logs", "backups", "replay"];
+    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "app-versions.json", "logs", "backups", "replay"];
 
     private readonly TempFolder _data = new();
     public void Dispose() => _data.Dispose();
@@ -137,12 +137,13 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("replay")]
     [InlineData("reset.pending")]
     [InlineData("Example-one.json")]
-    // Another plugin's, a report's reminder, a network's events and wayPoint's own count of calls.
+    // Another plugin's, a report's reminder, a network's events, wayPoint's own count of calls and its list of app versions.
     [InlineData("other-one.json")]
     [InlineData("example-report.json")]
     [InlineData("example-events.json")]
     [InlineData("outside-calls.json", "outside")]
     [InlineData("booking-presses.json", "booking")]
+    [InlineData("app-versions.json", "app")]
     // Windows tells no letter case apart.
     [InlineData("oUtside-calls.json", "oUtside")]
     [InlineData("exAmple-one.json")]
