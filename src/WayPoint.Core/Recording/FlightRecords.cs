@@ -3,6 +3,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
 
 namespace WayPoint.Core.Recording;
 
@@ -252,8 +253,8 @@ public sealed record ApproachRecord(
     IReadOnlyList<Session.ApproachPoint> Points);
 
 /// <summary>
-/// What the briefing said of a flight, for its summary later on. Values only: no text from outside but a waypoint's name
-/// from the pilot's own plan.
+/// What the briefing said of a flight, for its summary later on. Values, a waypoint's name from the pilot's own plan, and in
+/// <see cref="AtLanding"/> two texts from outside, which no page and no route shows.
 /// </summary>
 public sealed record BriefingRecord
 {
@@ -263,7 +264,47 @@ public sealed record BriefingRecord
     public RoughStretch? Rough { get; init; }
     /// <summary>The last arrival report read before the landing.</summary>
     public LastReport? Report { get; init; }
+    /// <summary>
+    /// The plan on whose route a read had a turbulence warning without its level or place, or null. A later read without that
+    /// warning doesn't take it back: the pilot was told.
+    /// </summary>
+    public string? RoughUnplacedOn { get; init; }
+    /// <summary>Kept once, at the landing. Null for a flight from before it was kept, and when wayPoint was not there at the landing.</summary>
+    public ToldAtLanding? AtLanding { get; init; }
 }
+
+/// <summary>What was told for the landing.</summary>
+/// <param name="At">When the flight had landed.</param>
+/// <param name="ForecastRead">The destination's forecast was read and reaches the landing: only then "no storms told" may be said.</param>
+/// <param name="WarningsRead">
+/// Every warning was read and the plan could place them, and in no read of the flight was one of turbulence on the route without
+/// its level or place: only then "no rough air told" may be said.
+/// </param>
+public sealed record ToldAtLanding(DateTimeOffset At, bool ForecastRead, bool WarningsRead)
+{
+    /// <summary>The destination's forecast as received.</summary>
+    public ToldText? Forecast { get; init; }
+    /// <summary>The destination's last report as received; null where it came from an ATIS.</summary>
+    public ToldText? Report { get; init; }
+    /// <summary>What was read of the last ATIS. A person writes it, so none of its text is here.</summary>
+    public ToldAtis? Atis { get; init; }
+}
+
+/// <param name="MadeAt">By its own words; null when it doesn't say.</param>
+/// <param name="Text">As it came, no longer than <see cref="Longest"/>. From outside: never to be drawn as anything but text.</param>
+public sealed record ToldText(DateTimeOffset? MadeAt, DateTimeOffset? ReadAt, string Text)
+{
+    public const int Longest = WeatherLimits.LongestText;
+
+    public static string? Cut(string? text) => text is null or "" ? null : text.Length <= Longest ? text
+        // Half a character is none.
+        : text[..(char.IsHighSurrogate(text[Longest - 1]) ? Longest - 1 : Longest)];
+}
+
+/// <param name="WeatherTold">Rain, storms and the like were told, or that there are none.</param>
+/// <param name="Weather">Values only.</param>
+public sealed record ToldAtis(DateTimeOffset? MadeAt, DateTimeOffset? ReadAt, bool WeatherTold, WeatherReport Weather, IReadOnlyList<string> Landing, IReadOnlyList<string> Departure);
+
 public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
 /// <param name="Near">The waypoint of the plan nearest to it.</param>
 public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);
