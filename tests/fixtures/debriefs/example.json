@@ -1666,6 +1666,12 @@
       "confidence": "cantTell",
       "reason": "noPlan"
     },
+    "flight.windPassed": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
     "told.storm": {
       "value": null,
       "unit": "told",

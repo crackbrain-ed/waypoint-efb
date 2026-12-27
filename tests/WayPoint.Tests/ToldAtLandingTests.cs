@@ -230,6 +230,8 @@ public sealed class ToldAtLandingTests
         if (ticks) drive.On(3000);
         else foreach (var signal in Example().Signals(TimeSpan.FromSeconds(2311))) drive.Session.Handle(signal);
         Assert.Equal(FlightStatus.Completed, drive.Snapshot.Flight!.Status);
+        var rough = drive.Briefing!.Rough!;
+        Assert.Equal((drive.Briefing.RoughToldOn, true), (rough.On, rough.ToNm > rough.FromNm));
         var metrics = drive.Session.Debrief(drive.Session.FlightId!, At(3000)).Debrief!.Metrics;
         Assert.Equal((0d, 0d, 1d), (metrics["told.storm"].Value, metrics["met.storm"].Value, metrics["told.rough"].Value));
         // The recording of this flight has no G on the way.

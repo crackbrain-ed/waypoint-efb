@@ -145,7 +145,7 @@ public class ToldAndMetTests
         foreach (var key in new[] { "told.storm", "met.storm" })
         {
             Is(1, Told(flown, key, briefing));
-            Is("notThere", Told(flown, key, briefing, plan with { Destination = plan.Destination with { Lat = -35.5 } }));
+            Is("otherWay", Told(flown, key, briefing, plan with { Destination = plan.Destination with { Lat = -35.5 } }));
             Is("placeUnsure", Told(flown, key, briefing, plan with { Destination = plan.Destination with { Lat = null } }));
             Is("noPlan", Told(flown, key, briefing, noPlan: true));
             Is("noTouchdown", Told(Script.TakeOff().Hold(100).Done, key, briefing));
@@ -162,7 +162,12 @@ public class ToldAndMetTests
         return s;
     }
 
-    private static BriefingRecord Stretch(double from, double to) => Briefing with { Rough = new("AAA", At(from), At(to)) };
+    /// <summary>Told for those seconds of the straight way, or for more of it.</summary>
+    private static BriefingRecord Stretch(double from, double to, double? length = null, string? on = Mine) => Briefing with
+    {
+        Rough = new("AAA", At(from), At(to)) { On = on, FromNm = Miles(from), ToNm = Miles(length is { } more ? from + more : to) },
+    };
+    private static double Miles(double seconds) => Math.Max(0, Geo.DistanceNm(-35, Lon(0), -35, Lon(Math.Max(0, seconds))));
 
     /// <summary>Risk 1: warnings unread, none told or told, against a recording that shows it, shows none or has a gap.</summary>
     [Theory]
@@ -222,7 +227,7 @@ public class ToldAndMetTests
         var at = 0;
         Flown Steep(double extra) => Turned(Fly(s => { at = s.T; Peak(s, 1.414 + extra, 60); }), at, at + 60);
         Is(0, Told(Steep(0), "met.rough", Briefing));
-        Is(0, Told(Steep(0), "met.rough", Stretch(at - 60, at + 120)));
+        Is(0, Told(Steep(0), "met.rough", Stretch(at - 60, at + 120, 65)));
         // Rough air in the turn is still told, and what lies between is not guessed.
         Is(1, Told(Steep(0.4), "met.rough", Briefing));
         Is("placeUnsure", Told(Steep(0.2), "met.rough", Briefing));
@@ -312,19 +317,73 @@ public class ToldAndMetTests
         var flown = Fly();
         Is(1, Told(flown, "told.rough", Briefing with { RoughToldOn = Mine }));
         Is("notThere", Told(flown, "met.rough", Briefing with { RoughToldOn = Mine }));
-        // Of the plan before this one.
-        Is(0, Told(flown, "told.rough", Briefing with { RoughToldOn = "900000002" }));
+    }
+
+    /// <summary>Risk 1: a renewed plan without the warning doesn't take back what was told on the one before it.</summary>
+    [Fact]
+    public void Risk_1_a_warning_on_an_earlier_plan_is_never_none_told()
+    {
+        var flown = Fly();
+        Is(1, Told(flown, "told.rough", Briefing with { RoughToldOn = "900000002" }));
+        Is("notThere", Told(flown, "met.rough", Briefing with { RoughToldOn = "900000002" }));
+        Is("notKept", Told(flown, "told.rough", Briefing with { RoughUnplacedOn = "900000002" }));
+        Is(0, Told(flown, "told.rough", Briefing));
+    }
+
+    /// <summary>Risk 1: a minute of a long stretch says nothing of the rest, unless it came in that minute.</summary>
+    [Fact]
+    public void Risk_1_did_not_come_needs_most_of_the_told_stretch_flown()
+    {
+        var at = 0;
+        var calm = Fly(s => at = s.T);
+        Is("notThere", Told(calm, "met.rough", Stretch(at, at + 60, 600)));
+        Is("notThere", Told(calm, "met.rough", Stretch(at, at + 300, 300 / 0.78)));
+        Is(0, Told(calm, "met.rough", Stretch(at, at + 300, 300 / 0.83)));
+        Is(1, Told(Fly(s => Peak(s.Hold(20), 1.35, 1)), "met.rough", Stretch(at, at + 60, 600)));
+        // How long it was is not kept, or was of a plan before this one.
+        Is("notKept", Told(calm, "met.rough", Stretch(at, at + 300, on: "900000002")));
+        Is("notKept", Told(calm, "met.rough", Briefing with { Rough = new("AAA", At(at), At(at + 300)) }));
+    }
+
+    /// <summary>The plan's average wind is of its whole route: this says how much of it was flown.</summary>
+    [Fact]
+    public void The_share_of_the_plans_points_passed_says_whether_the_two_winds_are_of_the_same_way()
+    {
+        var flown = Fly();
+        PlanFix[] fixes = [Fix("AAA", 300), Fix("BBB", 600, -35.8), Fix("CCC", 900, -35.8), Fix("DDD", 1200, from: null, kt: null), Fix("EEE", 1500)];
+        Assert.Equal(0.5, Told(flown, "flight.windPassed", null, PlanOf(flown, fixes)).Value);
+        Assert.Equal(1, Told(flown, "flight.windPassed", null, PlanOf(flown)).Value);
+        Assert.Equal("noPlanWind", Told(flown, "flight.windPassed", null, PlanOf(flown, fixes[3])).Reason);
+        Assert.Equal("noPlan", Told(flown, "flight.windPassed", null, noPlan: true).Reason);
     }
 
     [Fact]
     public void Off_the_planned_route_the_warnings_say_nothing_of_the_way_flown()
     {
         var flown = Fly(s => Peak(s, 1.35, 1));
-        PlanSummary Route(double miles) => PlanOf(flown, Fix("AAA", 100), Fix("BBB", Cruise - 400, -35 - miles / 60), Fix("CCC", Cruise + 400, -35 - miles / 60), Fix("DDD", 2300));
-        Is(0, Told(flown, "told.rough", Briefing, Route(20)));
-        Is("notThere", Told(flown, "told.rough", Briefing, Route(40)));
-        Is(1, Told(flown, "met.rough", Stretch(Cruise - 60, Cruise + 900), Route(20)));
-        Is("notThere", Told(flown, "met.rough", Stretch(Cruise - 60, Cruise + 900), Route(40)));
+        // Both airports and the way between them lie to the south of the way flown.
+        PlanSummary Route(double miles)
+        {
+            var plan = PlanOf(flown, Fix("AAA", 200, -35 - miles / 60), Fix("BBB", 2000, -35 - miles / 60));
+            return plan with { Origin = plan.Origin with { Lat = -35 - miles / 60 }, Destination = plan.Destination with { Lat = -35 - miles / 60 } };
+        }
+        Is(0, Told(flown, "told.rough", Briefing, Route(24)));
+        Is("otherWay", Told(flown, "told.rough", Briefing, Route(26)));
+        Is(1, Told(flown, "met.rough", Stretch(Cruise - 60, Cruise + 900), Route(24)));
+        Is("notThere", Told(flown, "met.rough", Stretch(Cruise - 60, Cruise + 900), Route(26)));
+    }
+
+    [Fact]
+    public void A_direct_between_two_points_of_the_plan_is_on_the_route_and_its_corners_are_not_the_told_stretch()
+    {
+        var flown = Fly();
+        // Flown straight past three points 48 miles to the south.
+        var plan = PlanOf(flown, Fix("AAA", 200), Fix("BBB", 600, -35.8), Fix("CCC", 1000, -35.8), Fix("DDD", 1400, -35.8), Fix("EEE", 1800));
+        Is(0, Told(flown, "told.rough", Briefing, plan));
+        // What was told for the part left out was not met.
+        Is("notThere", Told(flown, "met.rough", Stretch(800, 1100), plan));
+        // The same with no point where the direct begins.
+        Is("otherWay", Told(flown, "told.rough", Briefing, plan with { Origin = plan.Origin with { Lat = -35.8 }, Fixes = [.. plan.Fixes.Skip(1).Take(3)], Destination = plan.Destination with { Lat = -35.8 } }));
     }
 
     [Fact]
