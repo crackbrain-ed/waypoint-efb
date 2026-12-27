@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { useState } from 'react';
 import { act, close, createElement, document, source, window, type Page } from '../../testing/dom.ts';
+import { goViews } from '../../testing/goViews.ts';
 import { openLine } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
@@ -253,6 +254,29 @@ test('risk 2: into a plugin\'s settings and back is a step of its own over the o
     assert.equal(rail(again), way);
     await noneLeft(way);
   }
+});
+
+test('"Plan it" fills in Fly and sends nothing, and Back is Insights at the same height and focus; what is no airport is not taken, nor over what is there', async () => {
+  const told = () => { const s = load('start-recent'); Object.assign(s.setup, { featured: 'justFly', simbrief: 'none', airline: 'none' }); s.offer!.from = null; return s; };
+  window.history.replaceState({ before: 1 }, '', '/');
+  window.history.pushState(null, '', '/');
+  const line = await openLogbook({ told: told(), insights: goViews.ideas(), history: historyAt() }, 'Insights', { gets: { '/api/airports/names?codes=XEXE': () => ({}) } }), { page, sent } = line;
+  end = line.end;
+  const plan = async (i: number) => { const by = page.all('[data-press="ins.go.plan"]')[i] as HTMLElement; main(page).scrollTop = 240; by.focus(); page.click(by); await long(); }, route = () => ['from', 'to'].map((id) => page.all(`[data-press="fly.pick.${id}"]`)[0]?.textContent!.match(/XEX\w/)?.[0]);
+  // The directory doesn't know XEXE.
+  await plan(2);
+  assert.deepEqual([rail(page), ...route()], ['Fly', undefined, undefined]);
+  assert.match(document.querySelector('.wl-toast')?.textContent ?? '', /XEXA to XEXE is not filled in/);
+  for (const [i, to] of [[0, 'XEXB'], [1, 'XEXC']] as const) {
+    await go(-1);
+    assert.deepEqual([rail(page), place(page), main(page).scrollTop, search()], ['Logbook', 'Insights', 240, '?p=logbook&tab=Insights']);
+    assert.ok(document.activeElement === page.all('[data-press="ins.go.plan"]')[i === 0 ? 2 : 0]);
+    await plan(i);
+    assert.deepEqual([rail(page), ...route(), search()], ['Fly', 'XEXA', to, '']);
+  }
+  assert.deepEqual(sent.map((s) => s.url), []);
+  await go(-1);
+  await noneLeft('Plan it');
 });
 
 test('risk 2: Back over a debrief closes it and stays on the page it was opened from', async () => {

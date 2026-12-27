@@ -42,10 +42,11 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   // The page's code may come after the place was pressed; what had the focus is gone then.
   const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null);
   useLayoutEffect(() => {
-    const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = last !== null && (under || !!left);
+    const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = (last !== null || !!kept.away) && (under || !!left);
     // A step has its focus and its height only once the page it leads to is drawn.
     if (last?.id === id || (step && !(view && (Part || why)) && !failed)) return;
     was.current = { id, part: entry.id, depth: book.depth };
+    delete kept.away;
     const title = () => (under ? panelIn(at).querySelector<HTMLElement>('h2[tabindex]') : last && at.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')) ?? at.querySelector<HTMLElement>('h1');
     if (step) {
       const main = at.querySelector('main')!, stand = (by: typeof left) => {
@@ -68,6 +69,10 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     book.kept.left = leftAt(page.current!);
     book.down(to);
   };
+  const plan = book.plan && ((from: string, to: string) => {
+    Object.assign(book.kept, { left: leftAt(page.current!), away: true });
+    book.plan!(from, to);
+  });
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
   const about = placeLine(told, 'logbook'), aboutLine = about && <p className="wl-app-shell__about" data-v="tips">{about}</p>;
   const head = <Head told={told} lost={lost} />;
@@ -78,7 +83,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     </div>
   );
   const without = why && missing(why), { onSub, up, from, open, start, network, approaches, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, network, approaches, history, again, change, code: sub.key };
+  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, plan, network, approaches, history, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>

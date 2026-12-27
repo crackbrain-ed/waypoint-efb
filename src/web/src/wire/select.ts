@@ -442,6 +442,8 @@ export const insights = {
   eveningSteps: (i: Insights) => i.evenings.last?.pieces.map((p) => p.step),
   evenings: (i: Insights) => i.evenings.bars,
   eveningMedian: (i: Insights) => i.evenings.median,
+  before: (i: Insights) => i.before,
+  flyNext: (i: Insights) => i.flyNext,
   caught: (i: Insights) => i.evenings.caught,
   logbook: (i: Insights) => i.logbook,
   landingG: (i: Insights) => i.logbook.map((r) => r.g),

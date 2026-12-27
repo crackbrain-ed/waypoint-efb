@@ -5,7 +5,7 @@ import type { Insights } from '../../state.ts';
 import { gathered, type PageProps, type Part } from '../registry.ts';
 
 /** What every part gets: the flights as they were read, and the ways out of it. */
-export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'up' | 'from' | 'open' | 'start' | 'network' | 'approaches' | 'history'> {
+export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'history'> {
   view: Insights;
   /** The type or the airport that is shown. */
   code?: string;

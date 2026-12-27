@@ -1,7 +1,7 @@
 // What the Start screen asks of the pilot for a plan: cleaning of typed text, the shapes the core checks again,
 // the reason Start waits, and the times. Pure: the screen holds only what was typed.
-import type { OfferedAircraft, StartOffer } from './state.ts';
-import { isOnline, switchesOf, type ScenarioId } from './viewModel.ts';
+import type { OfferedAircraft, Snapshot, StartOffer } from './state.ts';
+import { isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
 
 export const cleanRegistration = (text: string) => text.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
 export const cleanCallsign = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
@@ -63,8 +63,8 @@ export const nothingTyped: Typed = { pick: null, another: false, registration: n
 export interface TypedEnd { text: string; code: string | null }
 
 export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy; toBy?: RouteBy }
-/** Who gave a value of the route: the pilot, a route flown before, the flight that was cancelled, or what wayPoint suggests. */
-export type RouteBy = 'typed' | 'flown' | 'event' | 'kept' | 'offered';
+/** Who gave a value of the route: the pilot, a route flown before, an idea of Insights, the flight that was cancelled, or what wayPoint suggests. */
+export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered';
 
 /** What was picked for an airline's flight: the row of its list, the aircraft, and a departure of the pilot's own. */
 export interface AirlineDraft {
@@ -137,6 +137,36 @@ export function draftOf(offer?: StartOffer): StartDraft {
     };
   }
   return { ...base, planned: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept', typed, airframe: kept.airframe ?? null, simType: null, planId: null } };
+}
+
+/** Before the first flight nobody has flown on the network, so it is Offline until the pilot chooses it: wayPoint never takes it by itself. After that it is as useFly.ts has it. */
+export function neverByItself(draft: StartDraft, featured: string | null | undefined, kinds: { airline: boolean; planned: boolean }): StartDraft {
+  if (featured) return draft;
+  const mine = draft.scenario ? switchesOf(draft.scenario) : null, on = !!mine?.online || Object.values(draft.nets ?? {}).some(Boolean), nets = { ...draft.nets };
+  for (const kind of ['airline', 'planned'] as const) if (nets[kind] === undefined && mine?.kind !== kind) nets[kind] = on;
+  return { ...draft, nets, scenario: draft.scenario ?? scenarioFor(kinds.airline ? 'airline' : kinds.planned ? 'planned' : 'free', false) };
+}
+
+/** The pilot's choice, else the last flight's scenario, else the first the setup has. */
+export const scenarioOf = (draft: StartDraft, setup: Snapshot['setup']): ScenarioId => draft.scenario ?? setup.featured as ScenarioId | null
+  ?? scenarioFor(setup.airline === 'saved' ? 'airline' : setup.simbrief === 'saved' ? 'planned' : 'free', setup.vatsim === 'saved');
+/** The network of each kind of flight, its own choice: the one made here, else the last flight's, else VATSIM once it is set up. */
+export function networkOn(draft: StartDraft, setup: Snapshot['setup'], of: FlightKind): boolean {
+  const now = scenarioOf(draft, setup), last = setup.featured ? switchesOf(setup.featured) : null;
+  return of !== 'free' && (draft.nets?.[of] ?? (switchesOf(now).kind === of ? isOnline(now) : last?.kind === of ? last.online : setup.vatsim === 'saved'));
+}
+
+/**
+ * Fly with two airports filled in: as the pilot's own flight with a plan, or as a free one without a planner (`plans`). The airline's flights come only
+ * from its list, so none of them is filled in. Null: something else is filled in already, and it stays as it is; only an idea from before makes room.
+ */
+export function withRoute(draft: StartDraft, setup: Snapshot['setup'], { from, to }: { from: string; to: string }, plans: boolean): StartDraft | null {
+  const shown = switchesOf(scenarioOf(draft, setup)).kind, kind = plans && shown !== 'free' ? 'planned' : 'free', { airline, planned } = draft;
+  const other = (r: RouteDraft) => (r.from !== null && r.from !== from && r.fromBy !== 'idea') || (r.to !== '' && r.to !== to && r.toBy !== 'idea'), route: RouteDraft = { from, to, fromBy: 'idea', toBy: 'idea' };
+  const held = { airline: Object.values(airline).some((v) => v !== null), planned: planned.planId !== null || other(planned), free: other(draft.free) };
+  if (held[shown] || held[kind]) return null;
+  const next = { ...draft, [kind]: { ...draft[kind], ...route } };
+  return shown === kind ? next : { ...next, scenario: scenarioFor(kind, networkOn(draft, setup, kind)), ...(kind === 'planned' && { nets: { ...draft.nets, planned: networkOn(draft, setup, kind) } }) };
 }
 
 /** What is on screen: typed text, else what the offer says. */

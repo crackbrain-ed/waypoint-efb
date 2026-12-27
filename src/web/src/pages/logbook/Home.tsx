@@ -11,10 +11,10 @@ import { usePart } from './usePart.ts';
 
 type Without = 'failed' | 'late' | null;
 
-function Section({ entry, wide, props, onWithout }: { entry: HomeEntry; wide: boolean; props: TabProps; onWithout: (id: HomeEntry['id'], why: Without) => void }) {
+function Section({ entry, wide, all, props, onWithout }: { entry: HomeEntry; wide: boolean; all?: true; props: TabProps; onWithout: (id: HomeEntry['id'], why: Without) => void }) {
   const { Part, why } = usePart(entry);
   useEffect(() => onWithout(entry.id, why), [entry.id, why, onWithout]);
-  return <div className={wide ? 'wl-page-logbook__wide' : 'wl-page-logbook__narrow'}>{Part && <Part {...props} />}</div>;
+  return <div className={all ? 'wl-page-logbook__all' : wide ? 'wl-page-logbook__wide' : 'wl-page-logbook__narrow'}>{Part && <Part {...props} />}</div>;
 }
 
 export default function Home(props: TabProps) {
@@ -26,7 +26,7 @@ export default function Home(props: TabProps) {
     <>
       <div className="wl-page-logbook">
         <LastFlight view={view} open={open} down={down} />
-        {homeOrder.map(({ id, wide }) => { const entry = homeFor(id); return entry && <Section entry={entry} wide={wide} props={props} onWithout={onWithout} key={id} />; })}
+        {homeOrder.map(({ id, ...room }) => { const entry = homeFor(id); return entry && (entry.shown?.(view) ?? true) && <Section entry={entry} {...room} props={props} onWithout={onWithout} key={id} />; })}
         {/* Once for all sections that did not come. */}
         {said && <div className="wl-page-logbook__group">{said.sentence}<div>{said.press}</div></div>}
       </div>
