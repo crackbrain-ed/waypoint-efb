@@ -646,6 +646,15 @@
       "vpilot"
     ],
     "canCancel": true,
+    "alerts": [
+      {
+        "id": "stand:1768039310000",
+        "kind": "standReady",
+        "title": "Ready at the stand",
+        "body": "Boarding and fuelling are done.",
+        "at": "2026-01-10T10:01:50\u002B00:00"
+      }
+    ],
     "altimeter": {
       "hpa": 1012,
       "kind": "other",
