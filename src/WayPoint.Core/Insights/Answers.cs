@@ -284,14 +284,16 @@ public static class Answers
                 ("values.goneAround", to(rows.Where(r => GoneAround(r) == true), ("app", "ga"))),
             ]);
 
+    /// <summary>The start of the descent against the plan, plus is late: in the minutes before they are rounded, as it is judged. Null: can't tell, or still to come.</summary>
+    internal static double? DescentOff(BookRow r) =>
+        r.Flight.WaitsFor(MetricKeys.Descent) ? null : r.Flight.Metric("flight.topOfDescent") - r.Flight.Metric("flight.topOfDescentPlan");
+
     private static AnswerView Descent(AnswerView none, IReadOnlyList<BookRow> rows, Way to)
     {
-        // As it is judged where it goes with something: on the minutes before they are rounded.
-        static double? Off(BookRow r) => r.Flight.Metric("flight.topOfDescent") - r.Flight.Metric("flight.topOfDescentPlan");
-        return Over(none, rows, MetricKeys.Descent, r => Off(r) is not null, r => Why(r, MetricKeys.Descent), (told, alone) =>
+        return Over(none, rows, MetricKeys.Descent, r => DescentOff(r) is not null, r => Why(r, MetricKeys.Descent), (told, alone) =>
         {
             var level = Figure(alone ? told : rows, alone, r => r.Flight.Metric(MetricKeys.DescentLevel) is { } m ? Whole(m) : null, null, MetricKeys.DescentLevel);
-            if (alone) return new DescentAnswer(Whole(Off(told[0])!.Value), null, null, null, level);
+            if (alone) return new DescentAnswer(Whole(DescentOff(told[0])!.Value), null, null, null, level);
             var late = told.Count(r => Together.IsLate(r) == true);
             var early = told.Count(r => Together.IsEarly(r) == true);
             return new DescentAnswer(null, told.Count - late - early, late, early, level);

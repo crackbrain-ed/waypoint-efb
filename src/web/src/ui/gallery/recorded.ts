@@ -138,14 +138,16 @@ export const APPROACH_TABLE = { legend: { flown: 'Flown', atGate: 'At a gate', g
 
 // ---- The last approaches over each other
 
-/** Ten approaches, the newest first: it comes in a little high and slows down late. */
-export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => ({
+/** The nth approach from the newest, which comes in a little high and slows down late. */
+export const approachAt = (n: number): LaneApproach => ({
   id: `a${n}`, touchdownSpeedKt: 136,
   points: Array.from({ length: 41 }, (_, i): ApproachPoint => {
     const nm = 10 - i / 4, off = n ? wave(n, nm) * 48 * Math.min(1, nm / 5) : 62 * Math.min(1, nm / 4), fast = n ? Math.max(0, (nm - 4.2 - wave(n, 1) * 0.7) * 8.4) : Math.max(0, (nm - 1.7) * 6);
     return { distanceNm: nm, heightFt: Math.round(nm * 318.44 + off), speedKt: Math.round(136 + fast + (nm > 0 && nm < 4 ? wave(n, nm * 3) : 0)), sinkFpm: 720, flaps: nm > 8.6 ? 1 : nm > 5.1 ? 2 : nm > 3.7 ? 3 : 4, gearDown: nm < 7.7 };
   }),
-}));
+});
+/** Ten approaches, the newest first. */
+export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => approachAt(n));
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
 export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
   label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 NM.',

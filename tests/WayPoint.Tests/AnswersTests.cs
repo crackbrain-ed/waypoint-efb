@@ -334,6 +334,22 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var few = Assert.IsType<RunwayPage>(AnswerPages.Of(One("runway", rows.Take(9).ToList()), rows.Take(9).ToList(), _ => true).Page);
         Assert.Equal((9, null, null, null), (few.Landings.Count, few.Beyond, few.Left, few.Right));
         Assert.All(Page<StablePage>("stable").Flights, f => Assert.Equal((2, false), (f.Gates.Count, f.GoneAround)));
+        // The first ten and the last ten are those on the type; under five the last ten have no middle.
+        var form = Page<StablePage>("stable").Form;
+        Assert.Equal((70, 10d, 10d), (form.Told, form.First10, form.Last10.Value));
+        Assert.Equal((70, 0d), Page<DescentPage>("descent").Form is var off ? (off.Told, off.First10) : default);
+        var mixed = rows.Select((r, i) => i < 30 ? r with { Aircraft = "XQAD" } : r).ToList();
+        Assert.Equal(40, Assert.IsType<StablePage>(AnswerPages.Of(One("stable", mixed), mixed, _ => true).Page).Form.Told);
+        Assert.Null(Assert.IsType<StablePage>(AnswerPages.Of(One("stable", rows.Take(4).ToList()), rows.Take(4).ToList(), _ => true).Page).Form.Last10.Value);
+        // A start of the descent counted late is not rounded into the band.
+        var late = Book(20, d => Flight(d, ("flight.topOfDescent", 32.1)));
+        Assert.Equal(20, ((DescentAnswer)One("descent", late).Values!).Late);
+        Assert.All(Assert.IsType<DescentPage>(AnswerPages.Of(One("descent", late), late, _ => true).Page).Flights, f => Assert.True(f.Minutes > 2));
+        // The flights of "stable" are there also when the last one can't be judged; those of another question are not.
+        var unjudged = rows.Select((r, i) => i == rows.Count - 1 ? r with { Flight = r.Flight with { Gates = [new(1000, null, "notRecorded", []), new(500, null, "notRecorded", [])] } } : r).ToList();
+        var few3 = unjudged.TakeLast(3).ToList();
+        Assert.Equal(Answers.CantTell, One("stable", few3).State);
+        Assert.Equal(3, Assert.IsType<StablePage>(AnswerPages.Of(One("stable", few3), few3, _ => true).Page).Flights.Count);
         Assert.Equal((20, 0d, 2d), Page<DescentPage>("descent").Flights is var down ? (down.Count, down[0].Minutes, down[0].Level) : default);
         // The two middles of the G, and nothing said of what lies between them.
         var wind = Page<WindPage>("wind");
@@ -350,7 +366,14 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var atc = Page<AtcPage>("atc");
         Assert.Equal(("XEXX_CTR", 20), (Assert.Single(atc.Positions).Callsign, atc.Flights.Count));
         Assert.Equal([("online", 12d), ("noneSeen", 35d)], atc.Flights[0].Along.Select(a => (a.State, (a.To - a.From).TotalMinutes)));
-        // Without an answer there is nothing to draw.
+        // Without an answer there is nothing to draw, but for the approaches that are known.
+        AnswerView Waits(List<BookRow> of, int unread) => All(of, unread: unread).Answers.Single(a => a.Id == "stable");
+        var half = rows.Select((r, i) => i < 64 ? r with { Flight = r.Flight with { NotWorkedOut = true } } : r).ToList();
+        foreach (var (of, unread, known) in new[] { (rows, 3, 20), (half, 0, 6) })
+        {
+            Assert.Equal(Answers.Waiting, Waits(of, unread).State);
+            Assert.Equal(known, Assert.IsType<StablePage>(AnswerPages.Of(Waits(of, unread), of, _ => true).Page).Flights.Count);
+        }
         Assert.Null(AnswerPages.Of(One("fuel", rows), rows, _ => true).Page);
         Assert.Null(AnswerPages.Of(All(rows, unread: 3).Answers[0], rows, _ => true).Page);
     }

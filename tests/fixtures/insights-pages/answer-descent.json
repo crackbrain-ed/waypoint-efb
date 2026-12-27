@@ -234,6 +234,15 @@
     "first.count": "type=XTRI;down=late",
     "second.count": "type=XTRI;down=notlate"
    }
+  },
+  "form": {
+   "last10": {
+    "value": 0,
+    "counted": 10,
+    "of": 10
+   },
+   "first10": 0,
+   "told": 39
   }
  }
 }

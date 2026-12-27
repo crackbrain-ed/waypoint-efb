@@ -9,7 +9,7 @@ public sealed record SeenView(string Id, string? Type, DateTimeOffset At);
 
 /// <summary>What the page of an answer draws.</summary>
 /// <param name="Answer">As the first page has it, so both say the same.</param>
-/// <param name="Page">Its flights, oldest first. Null while there is no answer.</param>
+/// <param name="Page">Its flights, oldest first. Null while there is no answer; the flights of "stable" are there also while it waits or can't be told.</param>
 public sealed record AnswerPageView(AnswerView Answer, AnswerPage? Page);
 
 [JsonDerivedType(typeof(LandingPage)), JsonDerivedType(typeof(RunwayPage)), JsonDerivedType(typeof(StablePage)), JsonDerivedType(typeof(DescentPage)),
@@ -43,14 +43,16 @@ public sealed record PlaceOn(string Id, DateOnly Date, string? From, string? To,
 
 /// <param name="Flights">The last 20 on the type.</param>
 /// <param name="Descent">Stable after a late start of the descent, and after all others.</param>
-public sealed record StablePage(IReadOnlyList<GatesOn> Flights, PairView Descent) : AnswerPage;
+/// <param name="Form">How many of the first ten on the type and of the last ten were stable at 1,000 ft; the last null under 5.</param>
+public sealed record StablePage(IReadOnlyList<GatesOn> Flights, PairView Descent, FormRow Form) : AnswerPage;
 /// <param name="GoneAround">On an approach before the one that is judged.</param>
 public sealed record GatesOn(string Id, DateOnly Date, string? From, string? To, IReadOnlyList<GateView> Gates, bool? GoneAround) : PageFlight(Id, Date, From, To);
 
 /// <param name="Flights">The last 20 on the type.</param>
 /// <param name="Stable">As <see cref="StablePage.Descent"/>.</param>
-public sealed record DescentPage(IReadOnlyList<DescentOn> Flights, PairView Stable) : AnswerPage;
-/// <param name="Minutes">Against the plan: plus is late.</param>
+/// <param name="Form">The middle of how far off the plan the first ten on the type were, and the last ten; the last null under 5.</param>
+public sealed record DescentPage(IReadOnlyList<DescentOn> Flights, PairView Stable, FormRow Form) : AnswerPage;
+/// <param name="Minutes">Against the plan: plus is late. Not rounded, so it lies where it is judged.</param>
 /// <param name="Level">Minutes flown level on the way down.</param>
 public sealed record DescentOn(string Id, DateOnly Date, string? From, string? To, double? Minutes, double? Level, bool? Stable1000) : PageFlight(Id, Date, From, To);
 
@@ -117,7 +119,7 @@ public static class AnswerPages
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     public static AnswerPageView Of(AnswerView answer, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
     {
-        if (answer.State != Answers.Answered) return new(answer, null);
+        if (answer.State != Answers.Answered && answer.Id != "stable") return new(answer, null);
         var (type, on) = Answers.OnType(rows);
         var last20 = on.TakeLast(InsightsRules.Last).ToList();
         var ways = new SetWays(rows, new(centrelineTold));
@@ -125,10 +127,11 @@ public static class AnswerPages
         {
             "landing" => Landing(rows, on, centrelineTold),
             "runway" => Runway(last20, centrelineTold),
-            "stable" => new StablePage(last20.Select(r => new GatesOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.Flight.Gates,
-                Answers.GoneAround(r))).ToList(), Together.DescentAndStable(on, type, ways)),
-            "descent" => new DescentPage(last20.Select(r => new DescentOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Usual.Value(r, Usual.Descent, centrelineTold),
-                Told(r, MetricKeys.DescentLevel), r.Stable1000)).ToList(), Together.DescentAndStable(on, type, ways)),
+            // A flight that is still to be worked out is left out: its gates would read as not recorded.
+            "stable" => new StablePage(last20.Where(r => !r.Flight.WaitsFor(MetricKeys.Stable)).Select(r => new GatesOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.Flight.Gates,
+                Answers.GoneAround(r))).ToList(), Together.DescentAndStable(on, type, ways), FromFive(LogbookQueries.Approaches(on))),
+            "descent" => new DescentPage(last20.Select(r => new DescentOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Answers.DescentOff(r),
+                Told(r, MetricKeys.DescentLevel), r.Stable1000)).ToList(), Together.DescentAndStable(on, type, ways), FromFive(LogbookQueries.Descents(on))),
             "wind" => new WindPage(on.Where(r => Told(r, MetricKeys.LandingCrosswind) is not null).TakeLast(InsightsRules.DrawnLandings)
                 .Select(r => Place(r, centrelineTold)).ToList(), Together.CrosswindAndTouchdown(on, type, ways)),
             "night" => new NightPage(on.Where(r => Together.AtNight(r) is not null).TakeLast(InsightsRules.DrawnLandings).Select(r => new NightOn(r.Flight.Id, r.Date,
@@ -150,13 +153,15 @@ public static class AnswerPages
     /// <summary>A value in whole numbers. Null: can't tell, or still to come.</summary>
     internal static double? Told(BookRow row, string key) => !row.Flight.WaitsFor(key) && row.Flight.Metric(key) is { } value ? Answers.Whole(value) : null;
 
+    /// <summary>Under five the flights stand alone, without a middle.</summary>
+    private static FormRow FromFive(FormRow form) =>
+        form.Last10.Counted < InsightsRules.AnswerFlights ? form with { Last10 = form.Last10 with { Value = null } } : form;
+
     private static LandingPage Landing(IReadOnlyList<BookRow> rows, IReadOnlyList<BookRow> on, Func<BookRow, bool> centrelineTold)
     {
         var told = on.Where(r => G(r, centrelineTold) is not null).ToList();
         var toGo = Answers.ToGo(on, ["landing.g"]);
-        var form = LogbookQueries.Touchdowns(on);
-        // Under five the landings stand alone.
-        if (form.Last10.Counted < InsightsRules.AnswerFlights) form = form with { Last10 = form.Last10 with { Value = null } };
+        var form = FromFive(LogbookQueries.Touchdowns(on));
         var middles = toGo == 0 ? LogbookQueries.Rolling(told.Select(r => G(r, centrelineTold)!.Value).ToList(), InsightsRules.Window) : new double?[told.Count];
         return new(told.Select((r, i) => new TouchdownOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, G(r, centrelineTold)!.Value, r.Touchdown.Word, Told(r, "landing.rate"),
                 Told(r, MetricKeys.LandingCrosswind), middles[i])).ToList(),

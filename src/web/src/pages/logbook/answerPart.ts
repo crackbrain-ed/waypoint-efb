@@ -6,8 +6,16 @@ import { gathered, type Part } from '../registry.ts';
 import type { TabProps } from './tab.ts';
 
 /** What a tab gets, and the page of this question as the core gives it. */
-export interface AnswerProps<Id extends Question> extends TabProps { page: AnswerPages[Id] }
-export interface AnswerEntry<Id extends Question> extends Part<AnswerProps<Id>> { id: Id }
+export interface AnswerProps<Id extends Question> extends TabProps {
+  page: AnswerPages[Id];
+  /** Whether `page` was given with an answer: the view may be newer than it. */
+  answered: boolean;
+}
+export interface AnswerEntry<Id extends Question> extends Part<AnswerProps<Id>> {
+  id: Id;
+  /** It draws something also while its question has no answer. Then `page` may be null. */
+  always?: true;
+}
 export type AnyAnswer = AnswerEntry<Question>;
 
 /** What the files register. */
