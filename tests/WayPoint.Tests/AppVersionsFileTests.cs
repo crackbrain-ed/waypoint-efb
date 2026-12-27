@@ -140,6 +140,42 @@ public sealed class AppVersionsFileTests : IDisposable
         Assert.Equal(["App versions: the list was not understood."], _log);
     }
 
+    /// <summary>A body without a length and without an end. It breaks off by itself far behind the limit, so that a slip fails and does not hang.</summary>
+    private sealed class Endless : Stream
+    {
+        public long Given;
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override int Read(Span<byte> buffer)
+        {
+            if (Given > 20 * AppVersionsFile.MaxBytes) return 0;
+            var now = Math.Min(buffer.Length, 1000);
+            buffer[..now].Fill((byte)' ');
+            Given += now;
+            return now;
+        }
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) => new(Read(buffer.Span));
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => Task.FromResult(Read(buffer, offset, count));
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task Of_a_body_without_an_end_one_byte_more_than_a_list_may_have_is_read()
+    {
+        var body = new Endless();
+        _answer = _ => new(HttpStatusCode.OK) { Content = new StreamContent(body) };
+        var read = await Source().ReadAsync(default);
+        Assert.Equal((AppVersionsFile.MaxBytes + 1, AppVersionsFile.MaxBytes + 1), (read!.Value.Length, (int)body.Given));
+        Assert.Null(AppVersionsFile.Parse(read.Value));
+    }
+
     // K1-R2: the read is led elsewhere.
 
     [Theory]
@@ -302,6 +338,8 @@ public sealed class AppVersionsFileTests : IDisposable
         await using (var first = Versions()) await first.LookAsync(default);
         Assert.Equal([AppVersionsFile.FileName, OutsideCalls.FileName], Directory.GetFiles(_folder.Path).Select(Path.GetFileName).Order());
         await using var next = Versions();
+        next.Start();
+        await Until(() => next.List is not null);
         Assert.Equal("3.12.1", next.List!.Apps["vpilot"].Version);
         Assert.Single(_asked);
         Assert.Empty(_log);
@@ -321,6 +359,9 @@ public sealed class AppVersionsFileTests : IDisposable
         using (var held = how == "held" ? new FileStream(Kept, FileMode.Open, FileAccess.Read, FileShare.None) : null)
         {
             await using var versions = Versions();
+            versions.Start();
+            // The first wait begins when the kept list was looked at.
+            await Until(() => _clock.Delays.Count == 1);
             Assert.Null(versions.List);
             Assert.Equal(told is null ? [] : [told], _log);
             // The next look brings one, whether or not it can be kept.
@@ -329,6 +370,20 @@ public sealed class AppVersionsFileTests : IDisposable
         }
         if (how is not ("a folder" or "held")) Assert.Equal(Good, File.ReadAllText(Kept));
         else Assert.StartsWith("App versions: the list was not kept (", _log[^1]);
+    }
+
+    /// <summary>The log is held here, and the read of a broken file with it: neither making it nor its start waits for that.</summary>
+    [Fact]
+    public async Task The_start_does_not_wait_for_the_kept_list()
+    {
+        File.WriteAllText(Kept, "broken");
+        using var held = new ManualResetEventSlim();
+        var told = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        await using var versions = new AppVersions(Source(), Kept, () => false, () => true, _clock, l => { held.Wait(TimeSpan.FromSeconds(5)); told.Enqueue(l); });
+        versions.Start();
+        Assert.Empty(told);
+        held.Set();
+        await Until(() => told.Count == 1);
     }
 
     // K1-R7: a wrong PC clock.
@@ -364,6 +419,8 @@ public sealed class AppVersionsFileTests : IDisposable
                 // The kept one is held to the same.
                 File.WriteAllText(Kept, Good);
                 await using var next = Versions(clock: clock);
+                next.Start();
+                await Until(() => taken ? next.List is not null : _log.Count == 2);
                 Assert.Equal(taken, next.List is not null);
                 _clock.Advance(TimeSpan.FromHours(4));
             }
