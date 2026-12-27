@@ -79,7 +79,7 @@ function notesOf(d: Debrief | null, row: LogRow, view: Around): LastFlight['note
   return [...(well ? [{ kind: 'good' as const, name: 'Went well.', text: well }] : []), ...(aim ? [{ kind: 'try' as const, name: 'To try.', text: aim }] : [])];
 }
 
-/** "10 Jan, XEXB to XEXA, XTWN, on VATSIM". `day` as the page says it. */
+/** "10 Jan, XEXB to XEXA, XTWN", and the network where it was flown on one. `day` as the page says it. */
 export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
   [day, flownRoute(row), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
 

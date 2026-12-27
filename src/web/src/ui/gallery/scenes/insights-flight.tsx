@@ -39,7 +39,7 @@ export const stillElsewhere = true;
 export const kept = Object.fromEntries(views.filter((v) => v !== 'last').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
 const Lines = ({ lines }: { lines: readonly Line[] }) => (
-  <dl>{lines.map((l) => <div className="wl-page-insights-flight__line" key={l.id}><dt className="wl-page-logbook__quiet">{l.name}</dt><dd className="wl-page-insights-flight__text" data-quiet={l.quiet}>{l.text}</dd>{l.note && <dd className="wl-page-insights-flight__note">{l.note}</dd>}</div>)}</dl>
+  <dl>{lines.map((l) => <div className="wl-page-insights-flight__line" key={l.id}><dt className="wl-page-insights-flight__told">{l.name}</dt><dd className="wl-page-insights-flight__text" data-quiet={l.quiet}>{l.text}</dd>{l.note && <dd className="wl-page-insights-flight__note">{l.note}</dd>}</div>)}</dl>
 );
 const Half = ({ id, title, wire, children }: { id: string; title: string; wire: string; children: ReactNode }) => (
   <section className="wl-page-insights-flight__half" aria-labelledby={id} data-v={wire}><h2 className="wl-page-logbook__title" id={id}>{title}</h2>{children}</section>

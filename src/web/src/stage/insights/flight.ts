@@ -100,7 +100,7 @@ export function runwayOf(page: FlightPage, view: Insights) {
   const { flight: row, place: { point, side, exact, across, ahead, pointReason, sideReason, acrossReason } } = page, about = exact ? '' : 'about ', touch = touchOf(row, view.band);
   const past = point === null ? null : `${about}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
   const off = side === null ? null : side === 0 ? `${about}on the centreline` : `${about}${formatNumber(Math.abs(side))} ft ${side > 0 ? 'right' : 'left'} of the centreline`;
-  const place = [past, off].filter(Boolean).join(', '), wind = [ahead ? `${Math.abs(ahead)} kt ${ahead > 0 ? 'ahead' : 'from behind'}` : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ');
+  const place = [past, off].filter(Boolean).join(', '), wind = [ahead ? `${Math.abs(ahead)} kt ${ahead > 0 ? 'ahead' : 'behind'}` : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ');
   const empty = past ? '' : `Where it touched down is not known. ${whyOf(pointReason)}`;
   return {
     label: `The runway from above, with this landing${past ? ` ${place}` : ''}.`, empty,

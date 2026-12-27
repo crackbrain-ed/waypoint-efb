@@ -17,7 +17,7 @@ import { useRead } from './useRead.ts';
 interface Told { page: FlightPage; d: Debrief | null }
 
 const Lines = ({ lines }: { lines: readonly Line[] }) => (
-  <dl>{lines.map((l) => <div className="wl-page-insights-flight__line" key={l.id}><dt className="wl-page-logbook__quiet">{l.name}</dt><dd className="wl-page-insights-flight__text" data-quiet={l.quiet}>{l.text}</dd>{l.note && <dd className="wl-page-insights-flight__note">{l.note}</dd>}</div>)}</dl>
+  <dl>{lines.map((l) => <div className="wl-page-insights-flight__line" key={l.id}><dt className="wl-page-insights-flight__told">{l.name}</dt><dd className="wl-page-insights-flight__text" data-quiet={l.quiet}>{l.text}</dd>{l.note && <dd className="wl-page-insights-flight__note">{l.note}</dd>}</div>)}</dl>
 );
 /** One of two that stand beside each other. */
 const Half = ({ id, title, wire, children }: { id: string; title: string; wire: string; children: ReactNode }) => (
