@@ -266,8 +266,8 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
         ...(page && /^https:\/\//i.test(page) && { under: [{ key: `${key}-page`, label: '', outs: [{ url: page, words: `Open ${name}'s page`, press: 'flows.app.page' }] }] }),
         ...(verdict === 'leftOut' ? { note: out } : {
           note: itself ? `${out} ${itself}` : out,
-          // Its file is the approved one or it is asked about; wayPoint's own five have no such check.
-          more: a.on && !a.tool ? 'After an update wayPoint asks once before it starts it again: its file has changed.' : undefined,
+          // wayPoint starts it only while its file is the approved one, else it asks. Its own five have no such check, and what the sim starts wayPoint does not start.
+          more: a.on && !a.tool && a.state !== 'startedBySim' ? 'After an update wayPoint asks once before it starts it again: its file has changed.' : undefined,
           control: { kind: 'button', press: 'flows.app.skip', args: { id }, text: 'Not this version', name: `Not this version: ${name} ${newest}` },
         }),
       }];

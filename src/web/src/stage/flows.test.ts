@@ -231,6 +231,11 @@ test('the row "Version" says what the core judged, and is the first of its app',
   for (const nothing of [{}, { verdict: 'cantTell' }, { verdict: 'cantTell', listed: true }] as Partial<AppRow>[]) assert.equal(plain(nothing), undefined);
 });
 
+test('that wayPoint asks after an update is said only of an app it starts itself', () => {
+  for (const [state, says] of [['running', AGAIN], ['notRunning', AGAIN], ['cantTell', AGAIN], ['startedBySim', undefined]] as const) assert.equal(saying({ ...newer, state })['x-1'].row!.more, says, state);
+  assert.equal(saying({ ...newer, on: false })['x-1'].row!.more, undefined);
+});
+
 test('risk P2-R1: the link leads to the page of the view and nowhere else, and only over https', () => {
   for (const page of [undefined, '', 'http://example.com/app', 'javascript:alert(1)//https://example.com', '//example.com', ' https://example.com']) {
     for (const verdict of ['newer', 'leftOut'] as const) assert.equal(saying({ ...newer, verdict, page }).chat.row!.under, undefined, page);
