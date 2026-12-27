@@ -47,8 +47,8 @@ public sealed class ServiceTimesTests : IDisposable
         _folder.Dispose();
     }
 
-    private static ServiceRow Row(StandService service, int? from, int? to, bool final = false) =>
-        new(ServiceSource.Handling, service, from is { } f ? At(f) : null, to is { } t ? At(t) : null) { Final = final };
+    private static ServiceRow Row(StandService service, int? from, int? to, bool final = false, int run = 1) =>
+        new(ServiceSource.Handling, service, from is { } f ? At(f) : null, to is { } t ? At(t) : null) { Final = final, Run = run };
 
     private static ServiceRow Phase(string phase, int? from, int? to) =>
         new(ServiceSource.Loading, null, from is { } f ? At(f) : null, to is { } t ? At(t) : null, phase);
@@ -56,7 +56,7 @@ public sealed class ServiceTimesTests : IDisposable
     // What is made of the states.
 
     /// <summary>One state a second from second 0; "." is an empty part, "-" no answer, "_" no look at all.</summary>
-    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0, int? asOf = null, bool again = false)
+    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0, int? asOf = null)
     {
         watch ??= new();
         rows ??= [];
@@ -64,7 +64,7 @@ public sealed class ServiceTimesTests : IDisposable
         {
             if (states[i] == '_') continue;
             HandlingState? state = states[i] switch { 'n' => NotCalled, 'c' => Called, 'r' => Running, 'd' => Done, _ => null };
-            rows = watch.Look(rows, states[i] == '-' ? null : new HandlingStatus(null, state), At(from + i), asOf is { } last ? At(last) : null, again);
+            rows = watch.Look(rows, states[i] == '-' ? null : new HandlingStatus(null, state), At(from + i), asOf is { } last ? At(last) : null);
         }
         return rows;
     }
@@ -73,10 +73,11 @@ public sealed class ServiceTimesTests : IDisposable
     // Seen from start to end, and back at its start after it: the end stays (B7.5).
     [InlineData("nccrrrdddnnn", 3, 6)]
     [InlineData("nrrd", 1, 3)]
-    // Risk 3: called again, and a flicker: the first start and the last end.
+    // Risk 3: a state that jumps out of running or done and is back within seconds: the same run, and its last end.
     [InlineData("nrrddrrddnn", 1, 7)]
     [InlineData("nrrdnncrrdn", 1, 9)]
-    [InlineData("nrrddrrnnnn", 1, 3)]
+    // It ran on after its "done", and when that ended was not seen.
+    [InlineData("nrrddrrnnnn", 1, null)]
     [InlineData("nr.r-rd.d-dn", 1, 6)]
     // An empty part between running and done hides nothing, however long it is.
     [InlineData("nrr...............dn", 1, 18)]
@@ -90,17 +91,81 @@ public sealed class ServiceTimesTests : IDisposable
     [InlineData("nrr-------------dd", 1, null)]
     [InlineData("n____________rrd", null, 15)]
     [InlineData("n............rrd", null, 15)]
-    // Under way when it was first looked at: never a start, also not when it is called again.
+    // Under way when it was first looked at: never a start.
     [InlineData("rrrd", null, 3)]
     [InlineData("rrrdnnrrd", null, 8)]
     [InlineData(".rrd", null, 3)]
     // Done without having run: an end alone.
     [InlineData("nccd", null, 3)]
-    public void A_service_has_its_first_start_and_its_last_end_where_they_were_seen(string states, int? from, int? to)
+    public void A_run_has_its_start_and_its_end_where_they_were_seen(string states, int? from, int? to)
     {
         var row = Assert.Single(Watch(states));
         Assert.Equal(Row(StandService.Boarding, from, to), row);
         Assert.Equal(from is { } f && to is { } t ? TimeSpan.FromSeconds(t - f) : null, row.Length);
+    }
+
+    /// <summary>One state for each number of seconds, from second 0: "n5 r60" is 5 s not called and a minute running.</summary>
+    private static string For(string said) => string.Concat(said.Split(' ').Select(s => new string(s[0], int.Parse(s[1..]))));
+
+    [Fact]
+    public void Each_run_of_a_service_is_a_row_of_its_own()
+    {
+        // Boarding for 6 min and, 22 min later, for 3 more. "Done" lasts about 10 s.
+        Assert.Equal([Row(StandService.Boarding, 5, 365), Row(StandService.Boarding, 1695, 1875, run: 2)], Watch(For("n5 r360 d10 n1300 c20 r180 d10 n9")));
+        // Seconds are a jump, more is a new call: 10 s and 11 s after it left running.
+        Assert.Equal([Row(StandService.Boarding, 1, 21)], Watch(For("n1 r5 d10 r5 d1")));
+        Assert.Equal([Row(StandService.Boarding, 1, 6), Row(StandService.Boarding, 17, 22, run: 2)], Watch(For("n1 r5 d10 n1 r5 d1")));
+        // The empty answers before "done" are no other run, and neither is "done" that jumps.
+        Assert.Equal([Row(StandService.Boarding, 1, 36)], Watch(For("n1 r5 .30 d5 n2 d5 n9")));
+    }
+
+    [Fact]
+    public void A_run_whose_end_was_not_seen_keeps_its_row_beside_the_next()
+    {
+        // Called off, and called again a minute later.
+        Assert.Equal([Row(StandService.Boarding, 1, null, true), Row(StandService.Boarding, 66, 71, run: 2)], Watch(For("n1 r5 n60 r5 d1")));
+        // "Done" long after it was called off is of a run that was not seen.
+        Assert.Equal([Row(StandService.Boarding, 1, null, true), Row(StandService.Boarding, null, 66, run: 2)], Watch(For("n1 r5 n60 d5")));
+        Assert.Equal([Row(StandService.Boarding, 1, 6), Row(StandService.Boarding, null, 76, run: 2)], Watch(For("n1 r5 d10 n40 c20 d5")));
+    }
+
+    /// <summary>Empty states, no answer and no look at all.</summary>
+    [Theory]
+    [InlineData('.')]
+    [InlineData('-')]
+    [InlineData('_')]
+    public void Risk2_a_run_of_which_nothing_was_read_for_over_a_minute_has_no_known_end(char silence)
+    {
+        ServiceRow open = Row(StandService.Boarding, 1, null, true), one = Row(StandService.Boarding, 1, null);
+        // A minute of running, half an hour of silence, and it runs again, or is just done.
+        Assert.Equal([open, Row(StandService.Boarding, null, 1871, run: 2)], Watch(For($"n1 r60 {silence}1800 r10 d5")));
+        Assert.Equal([open], Watch(For($"n1 r60 {silence}1800 d5 n5")));
+        Assert.Equal([open, Row(StandService.Boarding, 1866, 1876, run: 2)], Watch(For($"n1 r60 {silence}1800 n5 r10 d5")));
+        // Read a minute ago it is the same run, a second later it is not.
+        Assert.Equal([Row(StandService.Boarding, 1, 130)], Watch(For($"n1 r60 {silence}59 r10 d5")));
+        Assert.Equal([open, Row(StandService.Boarding, null, 131, run: 2)], Watch(For($"n1 r60 {silence}60 r10 d5")));
+        // Also when wayPoint starts again in the silence and it runs a moment later.
+        if (silence == '_') return;
+        var silent = Watch(For($"n1 r60 {silence}1800"));
+        Assert.Equal([open], silent);
+        Assert.Equal([open, Row(StandService.Boarding, null, 1880, run: 2)], Watch("rrrrrrrrrrd", ServiceWatch.Ended(silent), from: 1870, asOf: 1860));
+        Assert.Equal([one], Watch(For($"n1 r60 {silence}30")));
+    }
+
+    [Fact]
+    public void Risk3_a_state_that_never_rests_does_not_fill_the_book_and_then_nothing_is_told_of_its_service()
+    {
+        string Again(int times) => string.Concat(Enumerable.Repeat(For("n15 r5 d1"), times));
+        var most = Watch(Again(ServiceWatch.MaxRuns));
+        Assert.Equal(Enumerable.Range(1, ServiceWatch.MaxRuns), most.Select(r => r.Run));
+        Assert.All(most, r => Assert.Equal(TimeSpan.FromSeconds(5), r.Length));
+        IReadOnlyList<ServiceRow> fuel = [Row(StandService.Fuel, 1, 2)], more = Watch(Again(500), fuel);
+        var none = Row(StandService.Boarding, null, null, true, ServiceWatch.MaxRuns + 1);
+        Assert.Equal([fuel[0], none], more);
+        // Also after a restart.
+        Assert.Equal([none], Watch(For("n2 r5 d1"), [.. ServiceWatch.Cut(ServiceWatch.Ended(more)).Skip(1)], from: 20_000));
+        // Jumping by the second it is one run.
+        Assert.Single(Watch(string.Concat(Enumerable.Repeat("rd", 500))));
     }
 
     /// <summary>B7.3: "done" alone is what the flight before left.</summary>
@@ -144,13 +209,17 @@ public sealed class ServiceTimesTests : IDisposable
     [InlineData("rrrdn", null, null, 103, false)]
     // No longer running at the first look: when it ended was not seen, and a later run is not this one.
     [InlineData("ddnn", 2, null, null, true)]
-    [InlineData("nnrrd", 2, null, null, true)]
-    [InlineData("ccrrd", 2, null, null, true)]
+    [InlineData("nnrrd", 2, null, null, true, 102, 104)]
+    [InlineData("ccrrd", 2, null, null, true, 102, 104)]
     [InlineData("..ddn", 2, null, null, true)]
     // Not told yet.
     [InlineData("..--", 2, 1, null, false)]
-    public void Risk2_an_open_start_outlives_a_restart_only_while_its_service_is_still_seen_running(string states, int? asOf, int? from, int? to, bool final) =>
-        Assert.Equal([Row(StandService.Boarding, from, to, final)], Watch(states, Watch("nrr"), from: 100, asOf: asOf));
+    public void Risk2_an_open_start_outlives_a_restart_only_while_its_service_is_still_seen_running(
+        string states, int? asOf, int? from, int? to, bool final, int? next = null, int? end = null)
+    {
+        var first = Row(StandService.Boarding, from, to, final);
+        Assert.Equal(next is null ? [first] : [first, Row(StandService.Boarding, next, end, run: 2)], Watch(states, Watch("nrr"), from: 100, asOf: asOf));
+    }
 
     [Fact]
     public void Risk2_what_had_ended_before_a_sim_or_wayPoint_was_gone_is_never_moved()
@@ -160,17 +229,16 @@ public sealed class ServiceTimesTests : IDisposable
         foreach (var kept in new[] { ServiceWatch.Cut(ended), ServiceWatch.Ended(ended) })
         {
             Assert.Equal([final], kept);
-            foreach (var states in new[] { "nrrd", "rrd", "dnrd", "ncd" }) Assert.Same(kept, Watch(states, kept, from: 600, asOf: 599));
-            // Not moved since a restart: a new run that is seen from its start takes its place, and no other.
-            Assert.Equal([Row(StandService.Boarding, 601, 603)], Watch("nrrd", kept, from: 600, again: true));
-            Assert.Same(kept, Watch("rrd", kept, from: 600, again: true));
-            Assert.Same(kept, Watch("n____________rrd", kept, from: 600, again: true));
+            foreach (var states in new[] { "ddnn", "nncc", "..--" }) Assert.Same(kept, Watch(states, kept, from: 600, asOf: 599));
+            // What runs then is the next run, with a start only where that was seen.
+            Assert.Equal([final, Row(StandService.Boarding, 601, 603, run: 2)], Watch("nrrd", kept, from: 600));
+            Assert.Equal([final, Row(StandService.Boarding, null, 602, run: 2)], Watch("rrd", kept, from: 600));
+            Assert.Equal([final, Row(StandService.Boarding, null, 615, run: 2)], Watch("n____________rrd", kept, from: 600));
+            Assert.Equal([final, Row(StandService.Boarding, null, 602, run: 2)], Watch("ncd", kept, from: 600));
         }
         var open = Watch("nrr");
         Assert.Same(open, ServiceWatch.Ended(open));
         Assert.Equal([Row(StandService.Boarding, null, null)], ServiceWatch.Cut(open));
-        // One that was called off and called again while it was followed is no new run.
-        Assert.Equal([Row(StandService.Boarding, 1, 8)], Watch("nrrdnnrrd", again: true));
     }
 
     // The loading program.
@@ -402,9 +470,9 @@ public sealed class ServiceTimesTests : IDisposable
         Run(3, Rolls);
         var ended = Says(3, s => s with { Catering = Done }, Rolls);
         // Pushed once more: that is not the end of the first one.
-        Says(5, s => s with { Pushback = Running }, Rolls);
-        Says(3, s => s with { Pushback = Done }, Rolls);
-        Assert.Equal([Row(StandService.Pushback, from, to, true), Row(StandService.Catering, null, ended)], Kept(id));
+        var anew = Says(5, s => s with { Pushback = Running }, Rolls);
+        var end = Says(3, s => s with { Pushback = Done }, Rolls);
+        Assert.Equal([Row(StandService.Pushback, from, to, true), Row(StandService.Catering, null, ended), Row(StandService.Pushback, anew, end, run: 2)], Kept(id));
     }
 
     [Theory]
@@ -430,9 +498,11 @@ public sealed class ServiceTimesTests : IDisposable
         Connect();
         Run(3, Rolls);
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
-        var to = 0;
-        foreach (var state in states) to = Says(3, s => s with { Pushback = state switch { 'n' => NotCalled, 'r' => Running, _ => Done } }, Rolls);
-        Assert.Equal([Row(StandService.Pushback, start ? from : null, end ? to : null, !end)], Kept(id));
+        var (to, last) = (0, 0);
+        foreach (var state in states) (last, to) = (to, Says(3, s => s with { Pushback = state switch { 'n' => NotCalled, 'r' => Running, _ => Done } }, Rolls));
+        var first = Row(StandService.Pushback, start ? from : null, end ? to : null, !end);
+        // Pushed anew is a run of its own.
+        Assert.Equal(states == "nrd" ? [first, Row(StandService.Pushback, last, to, run: 2)] : [first], Kept(id));
     }
 
     [Fact]
@@ -469,7 +539,7 @@ public sealed class ServiceTimesTests : IDisposable
     }
 
     [Fact]
-    public void A_restart_at_the_stand_keeps_the_finished_times_and_takes_those_of_a_run_seen_to_start_again()
+    public void A_restart_at_the_stand_keeps_the_finished_times_and_the_next_run_stands_beside_them()
     {
         Dispatched(Row(StandService.Boarding, 10, 50), Row(StandService.Fuel, 20, null), Row(StandService.Catering, 60, null), Phase("Loads", 5, 90));
         Open();
@@ -483,7 +553,7 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal([kept[0], Row(StandService.Fuel, null, null, true), Row(StandService.Catering, 60, done), kept[3]], Kept("a"));
         var from = Says(5, s => s with { Boarding = Running });
         var to = Says(5, s => s with { Boarding = Done });
-        Assert.Equal([Row(StandService.Boarding, from, to), Row(StandService.Fuel, null, null, true), Row(StandService.Catering, 60, done), kept[3]], Kept("a"));
+        Assert.Equal([kept[0], Row(StandService.Fuel, null, null, true), Row(StandService.Catering, 60, done), kept[3], Row(StandService.Boarding, from, to, run: 2)], Kept("a"));
         // Another flight loaded clears them all the same.
         Load();
         Says(3, s => s with { Boarding = NotCalled, Catering = NotCalled });
@@ -505,8 +575,10 @@ public sealed class ServiceTimesTests : IDisposable
         Run(5);
         var from = Says(5, s => s with { Boarding = Running });
         var to = Says(5, s => s with { Boarding = Done });
-        var (boarding, waits) = (Row(StandService.Boarding, from, to), Phase("Waits", back - 5, null));
-        Assert.Equal(same ? [boarding, Row(StandService.Fuel, 20, 90, true), Phase("Loads", 5, 90) with { Final = true }, waits] : [waits, boarding], Kept("a"));
+        var waits = Phase("Waits", back - 5, null);
+        Assert.Equal(same
+            ? [Row(StandService.Boarding, 10, 50, true), Row(StandService.Fuel, 20, 90, true), Phase("Loads", 5, 90) with { Final = true }, waits, Row(StandService.Boarding, from, to, run: 2)]
+            : [waits, Row(StandService.Boarding, from, to)], Kept("a"));
     }
 
     [Fact]
@@ -582,7 +654,7 @@ public sealed class ServiceTimesTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         void Save(string id, params ServiceRow[] services) => store.Save(new(Flight() with { Id = id }, [], [], []) { Services = services });
-        ServiceRow[] one = [Row(StandService.Pushback, 60, 90), Row(StandService.Boarding, 10, 50)], other = [Phase("Loads", 20, null)];
+        ServiceRow[] one = [Row(StandService.Pushback, 60, 90), Row(StandService.Boarding, 10, 50, true), Row(StandService.Fuel, 5, 9), Row(StandService.Boarding, 70, null, run: 2)], other = [Phase("Loads", 20, null), Phase("Waits", 30, 40)];
         Save("a", one);
         Save("none");
         Save("b", other);
