@@ -1,6 +1,7 @@
 // The Logbook: its tabs, the flights as they are read, and the part that is open. A part comes from tabs/.
 import { useContext, useLayoutEffect, useRef } from 'react';
-import { BookContext, type Book, type Tab } from '../../book.ts';
+import { BookContext, type Book, type Kept, type Sub, type Tab } from '../../book.ts';
+import { keyOf } from '../../bookAddress.ts';
 import { readingWords } from '../../reading.ts';
 import { newestOf, tabNames, words } from '../../stage/logbook.ts';
 import { placeLine } from '../../stage/placeLine.ts';
@@ -11,7 +12,7 @@ import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { missing } from '../around/NoPage.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
-import { markedFor, placeIn, tabFor } from './tab.ts';
+import { isDown, markedFor, partFor, placeIn, type TabEntry } from './tab.ts';
 import { usePart } from './usePart.ts';
 import { useView } from './useView.ts';
 
@@ -25,17 +26,37 @@ const Waiting = ({ lost }: { lost: boolean }) => (
   </div>
 );
 
+const panelIn = (page: HTMLElement) => page.querySelector<HTMLElement>('[role="tabpanel"]')!;
+const pressed = (page: HTMLElement, press: string) => [...panelIn(page).querySelectorAll<HTMLElement>('[data-press]')].filter((e) => e.dataset.press === press);
+/** Where a page is left: how far down it was, and which of its presses led away. */
+function leftAt(page: HTMLElement): Kept['left'] {
+  const by = document.activeElement?.closest<HTMLElement>('[data-press]'), press = (panelIn(page).contains(by ?? null) && by?.dataset.press) || null;
+  return { scroll: page.querySelector('main')?.scrollTop ?? 0, press, nth: press ? pressed(page, press).indexOf(by!) : 0 };
+}
+
 function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & { book: Book }) {
   const { view, failed, again, change } = useView(book, newestOf(told));
-  const sub = placeIn(view, book.sub), { Part, why } = usePart(tabFor(sub.tab)), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
+  const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
-  const was = useRef<{ tab: Tab; byTab: boolean } | null>(null);
+  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id'] } | null>(null);
   useLayoutEffect(() => {
-    const last = was.current, byTab = last ? last.byTab || last.tab !== sub.tab : false;
-    was.current = { tab: sub.tab, byTab };
-    if (last && last.tab === sub.tab) return;
-    if ((document.activeElement ?? document.body) === document.body) page.current?.querySelector<HTMLElement>(byTab ? '[role="tab"][aria-selected="true"]' : 'h1')?.focus();
+    const last = was.current, at = page.current!, { left } = book.kept, under = isDown(sub), step = last !== null && (under || !!left);
+    // A step has its focus and its height only once the page it leads to is drawn.
+    if (last?.id === id || (step && !(view && (Part || why)) && !failed)) return;
+    was.current = { id, part: entry.id };
+    const title = () => (under ? panelIn(at).querySelector<HTMLElement>('h2[tabindex]') : last && at.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')) ?? at.querySelector<HTMLElement>('h1');
+    if (step) {
+      delete book.kept.left;
+      ((left?.press && pressed(at, left.press)[left.nth]) || title())?.focus({ preventScroll: true });
+      at.querySelector('main')!.scrollTop = left?.scroll ?? 0;
+    } else if (last?.part !== entry.id && (document.activeElement ?? document.body) === document.body) title()?.focus();
   });
+  // Until the page of a place is made, a press opens its tab.
+  const down = (to: Sub) => {
+    if (!isDown(to) || !partFor(to)) return book.onSub({ tab: to.tab });
+    book.kept.left = leftAt(page.current!);
+    book.down(to);
+  };
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
   const about = placeLine(told, 'logbook'), aboutLine = about && <p className="wl-app-shell__about" data-v="tips">{about}</p>;
   const head = <Head told={told} lost={lost} />;
@@ -45,8 +66,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, open, start, network, approaches, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, open, start, network, approaches, history, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, up, from, open, start, network, approaches, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, up, from, sub, open, start, network, approaches, history, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>
@@ -54,7 +75,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
         <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
           {unread}
           {/* Until the flights are read every part says the same. */}
-          {view ? Part ? <Part {...props} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
+          {view ? Part ? <Part {...props} key={id} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
         </div>
       </AppShell>
     </div>
