@@ -140,6 +140,52 @@ public sealed class StandReadyTests : IDisposable
     }
 
     [Fact]
+    public void A_fuelling_after_the_boarding_was_told_is_told_once_too()
+    {
+        Start();
+        List<string> told = [];
+        var rules = new ToastRules();
+        void Go(int seconds, HandlingState? refuel, HandlingState? boarding)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                Says(1, refuel, boarding);
+                told.AddRange(rules.Look(_session.Snapshot(At(_t)), new(), inFront: false).OfType<ToastChange.Show>()
+                    .Where(c => c.Toast.Kind == ToastKind.StandReady).Select(c => c.Toast.Body));
+            }
+        }
+        Go(20, NotCalled, Running);
+        Go(10, NotCalled, Done);
+        Go(20, NotCalled, NotCalled);
+        Assert.Equal([Boarded], told);
+        Go(5, Called, NotCalled);
+        Assert.Null(Alert);
+        Go(20, Running, NotCalled);
+        Go(10, Done, NotCalled);
+        Go(20, NotCalled, NotCalled);
+        Assert.Equal([Boarded, Both], told);
+        Assert.Equal(Both, Alert?.Body);
+        Go(20, NotCalled, Running);
+        Assert.Null(Alert);
+        Go(10, NotCalled, Done);
+        Go(30, NotCalled, NotCalled);
+        Assert.Null(Alert);
+        Assert.Equal([Boarded, Both], told);
+    }
+
+    [Theory]
+    [InlineData(NotAvailable)]
+    [InlineData(Bypassed)]
+    public void A_fuelling_that_was_called_and_then_passed_over_leaves_the_boarding_to_be_told(HandlingState refuel)
+    {
+        Start();
+        Says(5, Called, Running);
+        Says(10, refuel, Done);
+        Says(1, refuel, NotCalled);
+        Assert.Equal(Boarded, Alert?.Body);
+    }
+
+    [Fact]
     public void Nothing_is_told_while_the_fuelling_is_called_or_runs_or_without_a_boarding()
     {
         Start();
@@ -277,6 +323,16 @@ public sealed class StandReadyTests : IDisposable
         Start();
         Run(20);
         Says(60, NotCalled, NotCalled);
+        Assert.Null(Alert);
+    }
+
+    [Fact]
+    public void Risk_3_a_fuelling_that_is_done_at_the_first_look_is_not_told_as_none()
+    {
+        _handler.Says = new(Done, NotCalled);
+        Start();
+        Says(20, Done, Running);
+        Says(30, Done, Done);
         Assert.Null(Alert);
     }
 

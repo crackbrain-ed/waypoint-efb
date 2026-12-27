@@ -14,15 +14,16 @@ public enum StandReady
     BoardingAndFuel,
 }
 
-/// <summary>Tells once a flight, before off blocks, that boarding and fuelling are done. It only listens. In memory only: a restart tells nothing old.</summary>
+/// <summary>Tells before off blocks that boarding and fuelling are done, each of its two sentences once a flight. It only listens. In memory only: a restart tells nothing old.</summary>
 public sealed class StandWatch(FlightAlerts alerts)
 {
     /// <summary>The states jump within seconds: a service is done when it has not run again for this long.</summary>
     public static readonly TimeSpan Settled = TimeSpan.FromSeconds(10);
 
     private string? _flight;
-    /// <summary>The alert it was told with, once for the flight.</summary>
-    private string? _told;
+    private string? _alert;
+    /// <summary>The most that was told of this flight.</summary>
+    private StandReady _told;
 
     /// <summary>Once a second.</summary>
     /// <param name="ready">Null when it can't be told: nothing is said, and what was told stays.</param>
@@ -32,20 +33,23 @@ public sealed class StandWatch(FlightAlerts alerts)
         if (flightId != _flight)
         {
             Drop();
-            (_flight, _told) = (flightId, null);
+            (_flight, _told) = (flightId, StandReady.NotYet);
         }
         if (!atStand || ready == StandReady.NotYet) Drop();
-        else if (ready is { } done && _told is null)
+        // A fuelling that comes after "Boarding is done." is told too. With "_told == StandReady.NotYet" here it would not be.
+        else if (ready is { } done && done > _told)
         {
-            _told = $"stand:{now.ToUnixTimeMilliseconds()}";
-            alerts.Raise(new(_told, ToastKind.StandReady, "Ready at the stand",
+            Drop();
+            _told = done;
+            _alert = $"stand:{now.ToUnixTimeMilliseconds()}";
+            alerts.Raise(new(_alert, ToastKind.StandReady, "Ready at the stand",
                 done == StandReady.Boarding ? "Boarding is done." : "Boarding and fuelling are done.", now));
         }
     }
 
     private void Drop()
     {
-        if (_told is { } id) alerts.Drop(id);
+        if (_alert is { } id) alerts.Drop(id);
     }
 
     /// <param name="rows">The flight's service times. Only an end that was seen counts, and none from before a restart or a lost sim: those are final.</param>
@@ -58,7 +62,9 @@ public sealed class StandWatch(FlightAlerts alerts)
         if (said is not { Boarding: not null, Refuel: not null }) return null;
         if (Last(rows, StandService.Boarding) is not { } boarded) return StandReady.NotYet;
         var fuelled = Last(rows, StandService.Fuel);
-        if (!Ended(boarded) || (fuelled is null ? fuelCalled : !Ended(fuelled))) return null;
+        // Called and then passed over or not to be had is no fuelling. In any other state it may have run unseen.
+        var unsure = fuelled is null ? fuelCalled && said.Refuel is not (HandlingState.NotAvailable or HandlingState.Bypassed) : !Ended(fuelled);
+        if (!Ended(boarded) || unsure) return null;
         return !Rests(boarded, at) || (fuelled is not null && !Rests(fuelled, at)) ? StandReady.NotYet
             : fuelled is null ? StandReady.Boarding : StandReady.BoardingAndFuel;
     }
