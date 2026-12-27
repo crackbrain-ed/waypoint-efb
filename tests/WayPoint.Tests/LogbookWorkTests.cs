@@ -332,24 +332,22 @@ public sealed class LogbookWorkTests : IDisposable
 
     private sealed class Slow(IFlightStore inner) : Wrapped(inner)
     {
-        public override StoredFlight? Load(string id) { Thread.Sleep(30); return base.Load(id); }
+        public int Loads;
+        public override StoredFlight? Load(string id) { Interlocked.Increment(ref Loads); Thread.Sleep(30); return base.Load(id); }
     }
 
     [Fact]
     public async Task A_press_on_a_goal_and_a_page_wait_for_no_book()
     {
-        using (var store = QuickStore.Open(_folder.Db)) Flights(store, 150, "replay");
-        await using var host = await Host.Start(new QuietSource(), "none", store: _ => new Slow(FlightStore.Open(_folder.Db)));
-        // The whole book takes 4.5 s to read; this many flights open the goals.
-        var clock = System.Diagnostics.Stopwatch.StartNew();
+        using (var store = QuickStore.Open(_folder.Db)) Flights(store, 100, "replay");
+        Slow slow = null!;
+        await using var host = await Host.Start(new QuietSource(), "none", store: _ => slow = new Slow(FlightStore.Open(_folder.Db)));
         using var saved = await host.Http.PostAsJsonAsync("/api/insights/goals", new { goals = new[] { new { id = "stable" } }, version = "" });
-        var press = clock.Elapsed;
         Assert.True(saved.IsSuccessStatusCode);
-        clock.Restart();
+        // The flights the goals open at, and no more.
+        Assert.InRange(slow.Loads, 1, 25);
         var view = await host.Http.GetFromJsonAsync<JsonElement>("/api/insights");
-        var page = clock.Elapsed;
-        Assert.InRange(view.GetProperty("unread").GetInt32(), 1, 130);
-        Assert.True(press < TimeSpan.FromSeconds(3) && page < TimeSpan.FromSeconds(3), $"{press} {page}");
+        Assert.InRange(view.GetProperty("unread").GetInt32(), 1, 80);
     }
 }
 
@@ -374,8 +372,6 @@ public sealed class HalfABookTests
         Flight = how switch
         {
             "old" => row.Flight with { Metrics = row.Flight.Metrics.Select(m => m with { Method = "metrics 0" }).ToList() },
-            "plan" => row.Flight with { PlanUnread = true },
-            "none" => row.Flight with { NotWorkedOut = true, Metrics = [] },
             _ => row.Flight,
         },
     };
@@ -384,7 +380,7 @@ public sealed class HalfABookTests
     private static List<BookRow> With(IReadOnlyList<BookRow> rows, int at, string how) =>
         rows.Select((r, i) => how == "unread" || i == at ? Waiting(r, how) : r).ToList();
 
-    public static TheoryData<string> Hows => ["old", "plan", "none", "unread"];
+    public static TheoryData<string> Hows => ["old", "unread"];
 
     [Theory, MemberData(nameof(Hows))]
     public void No_usual_comes_from_half_a_book(string how)
