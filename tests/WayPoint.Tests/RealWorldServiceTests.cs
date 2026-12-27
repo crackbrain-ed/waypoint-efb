@@ -3,6 +3,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plugins;
 using System.Text.Json;
 using WayPoint.App;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Plans;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
@@ -397,6 +398,74 @@ public sealed class RealWorldServiceTests : IDisposable
         Assert.Equal(40, _store.CreditsBetween("fr24", T0.AddYears(-1), T0.AddYears(2)));
         var record = _store.LoadTwin(Id)!;
         Assert.Equal(["airTime", "distance", "runway", "climb", "descent"], record.Comparison!.Lines.Select(l => l.Topic));
+    }
+
+    /// <summary>The flight's stored values, with this runway landed on.</summary>
+    private void LandedOn(double? code)
+    {
+        Assert.NotNull(_session.Debrief(Id, At(3000)).Debrief);
+        _store.SaveMetrics(Id, [.. _store.LoadMetrics(Id).Select(m => m.Key != "landing.runway" ? m : m with
+        {
+            Value = code, Confidence = code is null ? Confidence.CantTell : Confidence.Computed, Reason = code is null ? "noRunwayMatch" : null,
+        })]);
+    }
+
+    private string? KeptWords() => QuickStore.Ask(_store, "SELECT body FROM real_twins") as string;
+
+    [Fact]
+    public async Task A_new_comparison_keeps_the_runway_landed_on()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        LandedOn(241);
+        _fr24.TrackAnswer = [P(0, -35, 0), P(20, -34, 25000), P(38, -33.2, 0)];
+        Assert.Equal(RealResult.Ok, (await Service().CompareAsync(Id)).Result);
+        Assert.StartsWith("You landed on runway 24L; the plan names none.", _store.LoadTwin(Id)!.Comparison!.Lines.Single(l => l.Topic == "runway").Words);
+    }
+
+    [Fact]
+    public void Risk_2_a_kept_comparison_of_1_0_14_shows_the_true_runway_sentence_and_the_rest_letter_for_letter()
+    {
+        ComparisonLine[] kept =
+        [
+            new("airTime", "In the air: yours 92 min, the real flight 88 min."), new("distance", "Distance flown: yours 500 nm, the real flight's not known."),
+            new("runway", "wayPoint doesn't record which runway you used; plan 16, 34 (plan). The real flight's runways show in its summary while it is kept."),
+            new("climb", "Time to top of climb: yours not recorded, the real flight 12 min."), new("descent", "Time from top of descent: yours 9 min, the real flight 12 min."),
+        ];
+        DebriefSessionTests.Store(_store, Id, 1);
+        _store.SavePlan(Id, new(Id, null, At(-800), At(-750), Plans.Text("matching.json")));
+        Twin(Found(full: true) with { Comparison = new(kept, T0) });
+        LandedOn(340);
+        var before = KeptWords();
+        Assert.Contains("In the air: yours 92 min", before);
+        var shown = _session.Debrief(Id, At(3000)).Debrief!.Real!.Lines;
+        Assert.Equal("You landed on runway 34; the plan names 16 and 34 (plan). The real flight's runways show in its summary while it is kept.", shown[2].Words);
+        Assert.Equal([kept[0], kept[1], kept[3], kept[4]], [shown[0], shown[1], shown[3], shown[4]]);
+        LandedOn(null);
+        Assert.StartsWith("The runway you landed on can't be told; the plan names 16 and 34 (plan).", _session.Debrief(Id, At(3000)).Debrief!.Real!.Lines[2].Words);
+        Assert.Equal(before, KeptWords());
+        Assert.Equal(kept, _store.LoadTwin(Id)!.Comparison!.Lines);
+    }
+
+    [Fact]
+    public async Task Risk_3_after_the_raw_rows_are_gone_the_table_holds_durations_and_distances_only()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin(Found(full: true) with { LookedAt = _clock.GetUtcNow() });
+        _fr24.TrackAnswer = [P(0, -35, 0), P(10, -34.5, 20000), P(20, -34, 25000), P(30, -33.5, 12000), P(38, -33.2, 0)];
+        var service = Service();
+        Assert.Equal(RealResult.Ok, (await service.CompareAsync(Id)).Result);
+        var held = RealTableView.Of(_store.LoadTwin(Id));
+        Assert.Equal(("XA101", "A320", 4), (held.Number, held.Type, held.Rows.Count));
+        _clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromMinutes(1));
+        await service.TickAsync();
+        Assert.Null(_store.LoadReal(Id, "track"));
+        var left = RealTableView.Of(_store.LoadTwin(Id));
+        Assert.Equal((null, null, true), (left.Number, left.Type, left.Compared));
+        Assert.Equal(held.Rows, left.Rows);
+        Assert.Empty(left.Sentences);
+        Assert.Matches("""^\{"number":null,"type":null,"compared":true,"rows":\[(\{"topic":"(airTime|distance|climb|descent)","yours":(null|[0-9]+),"real":(null|[0-9]+),"unit":"(min|NM)"\},?){4}\],"sentences":\[\]\}$""",
+            System.Text.Json.JsonSerializer.Serialize(left, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
     }
 
     [Fact]

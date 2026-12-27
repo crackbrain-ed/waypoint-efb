@@ -7,7 +7,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
   SETUP = 'WayPoint.App/SetupService.cs', EVENTS = 'WayPoint.Core/Events/EventsView.cs', AIRLINE = 'WayPoint.Core/Events/AirlineEvents.cs',
   INSIGHTS = 'WayPoint.Core/Insights/InsightsView.cs', HISTORY = 'WayPoint.App/HistoryService.cs', PROFILES = 'WayPoint.App/SessionWorker.cs',
   AIRPORT = 'WayPoint.App/AirportView.cs', LOCK = 'WayPoint.App/LockRoutes.cs', PHONE = 'WayPoint.App/PhoneAccess.cs', RESET = 'WayPoint.App/ResetService.cs',
-  BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs';
+  BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs', NOTIFY = 'WayPoint.App/ToastService.cs';
 
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'], 'live.appUpdates': [S, 'Snapshot.AppUpdates'],
@@ -64,4 +64,6 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
   'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],
   'tablet.state': [TABLET, 'TabletView.State'], 'tablet.reason': [TABLET, 'TabletView.Reason'],
+  // The first two are written where they are answered, without a record of their own.
+  'notify.sim': ['WayPoint.App/NotifyRoutes.cs', { text: 'Results.Json(new { state = ' }], 'notify.windowsOff': ['WayPoint.App/NotifyRoutes.cs', { text: 'windowsOff = shows == false }' }], 'notify.sent': [NOTIFY, 'NotifyTested.Windows'],
 };

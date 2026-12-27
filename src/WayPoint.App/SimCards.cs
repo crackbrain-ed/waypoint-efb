@@ -35,6 +35,26 @@ public sealed class SimCards(Func<bool> loaded, Func<bool> locked, TimeProvider 
     public IReadOnlyList<string> Late() { lock (_gate) return _deck.Late(Now); }
     public void Sent(string tag) { lock (_gate) _deck.Sent(tag); }
 
+    public bool Fetched(string tag, bool orHide = false)
+    {
+        lock (_gate)
+        {
+            if (_deck.Fetched(tag)) return true;
+            if (orHide) _deck.Hide(tag);
+            return false;
+        }
+    }
+
+    /// <summary>What decides whether a card can be shown: a flight is loaded, the app asks, and has asked for long enough.</summary>
+    public (bool Loaded, bool Alive, bool Settled) State
+    {
+        get
+        {
+            var some = loaded();
+            lock (_gate) return (some, _deck.Alive(Now), _deck.Settled(Now));
+        }
+    }
+
     /// <summary>The app's question. The lock may be newer than the last snapshot, so a message's words are held back here too.</summary>
     public IReadOnlyList<CardView> Asked()
     {

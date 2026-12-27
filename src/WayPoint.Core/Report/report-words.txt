@@ -9,6 +9,7 @@ Bypassed
 Cancel
 Cancelling
 Card
+Clear
 Community
 Complete
 Connecting
@@ -60,6 +61,7 @@ Simulator
 Sky
 Splash
 Store
+System
 Takeoff
 Telemetry
 Tower
@@ -129,6 +131,7 @@ anything
 anyway
 anywhere
 app
+appear
 applies
 approach
 approaches
@@ -176,6 +179,7 @@ be
 becoming
 before
 begin
+begins
 begun
 being
 belongs
@@ -370,6 +374,7 @@ each
 earlier
 early
 eet
+either
 else
 elsewhere
 email
@@ -472,6 +477,7 @@ fri
 from
 ft
 fuel
+fuelling
 full
 function
 gap
@@ -594,6 +600,7 @@ know
 known
 knows
 kt
+landed
 landing
 landings
 large
@@ -720,6 +727,7 @@ newer
 newest
 next
 night
+nm
 no
 none
 normal
@@ -771,6 +779,7 @@ out
 outside
 over
 own
+owner
 package
 packages
 page
@@ -830,6 +839,7 @@ prefiles
 prefilled
 prefix
 prepare
+prerelease
 press
 pressed
 presses
@@ -845,6 +855,8 @@ program
 program's
 programs
 progress
+project
+projects
 proven
 provider
 public
@@ -1065,6 +1077,7 @@ tells
 temperature
 tempo
 tendency
+test
 text
 texts
 than

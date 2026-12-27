@@ -10,12 +10,12 @@ internal static class OutsideSite
     public const string SimBrief = "SimBrief", SimBriefPage = "SimBriefPage", VatsimStatus = "VatsimStatus", VatsimFeed = "VatsimFeed", VatsimAtis = "VatsimAtis",
         VatsimMember = "VatsimMember", VatsimEvents = "VatsimEvents", VatsimPage = "VatsimPage", VamsysPage = "VamsysPage", VamsysBooking = "VamsysBooking",
         VamsysJumpseat = "VamsysJumpseat", Flightradar24 = "Flightradar24", AdsbLol = "AdsbLol", WayPoint = "WayPoint", WayPointFile = "WayPointFile", RealWeather = "RealWeather",
-        AppVersions = "AppVersions";
+        AppVersions = "AppVersions", AppProject = "AppProject";
 
     public static string[] All { get; } =
     [
         SimBrief, SimBriefPage, VatsimStatus, VatsimFeed, VatsimAtis, VatsimMember, VatsimEvents, VatsimPage, VamsysPage, VamsysBooking, VamsysJumpseat,
-        Flightradar24, AdsbLol, WayPoint, WayPointFile, RealWeather, AppVersions,
+        Flightradar24, AdsbLol, WayPoint, WayPointFile, RealWeather, AppVersions, AppProject,
     ];
 }
 

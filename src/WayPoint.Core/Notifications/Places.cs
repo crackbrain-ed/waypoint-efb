@@ -16,8 +16,14 @@ public sealed class NotifyWhereText : JsonConverter<NotifyWhere>
             reader.Skip();
             return NotifyWhere.Automatic;
         }
-        var word = reader.GetString();
-        return Array.Find(Enum.GetValues<NotifyWhere>(), w => Word(w).Equals(word, StringComparison.OrdinalIgnoreCase));
+        return Of(reader.GetString()) ?? NotifyWhere.Automatic;
+    }
+
+    /// <summary>Null for a word wayPoint does not know.</summary>
+    public static NotifyWhere? Of(string? word)
+    {
+        foreach (var where in Enum.GetValues<NotifyWhere>()) if (Word(where).Equals(word, StringComparison.OrdinalIgnoreCase)) return where;
+        return null;
     }
 
     public override void Write(Utf8JsonWriter writer, NotifyWhere value, JsonSerializerOptions options) => writer.WriteStringValue(Word(value));
@@ -52,6 +58,57 @@ public static class Places
             || facts.SteppedAway || onLockScreen;
         return new(windows, card);
     }
+
+    /// <summary>"Send a test" is pressed with wayPoint in front, where nothing else is told. Automatic shows both places, since nothing says which one is looked at next.</summary>
+    public static Place OfTest(NotifyWhere where, bool cardPossible)
+    {
+        var card = cardPossible && where != NotifyWhere.Windows;
+        return new(!card || where != NotifyWhere.Sim, card);
+    }
+}
+
+/// <summary>Whether the sim can show a card now, and if not, why.</summary>
+public enum SimPlace
+{
+    Ready,
+    /// <summary>A flight is loaded and the app asks, but not long enough yet.</summary>
+    Settling,
+    /// <summary>A flight is loaded and the app does not ask.</summary>
+    Silent,
+    NoFlight,
+    NotRunning,
+    /// <summary>What decides it could not be read.</summary>
+    CantTell,
+    /// <summary>The app is not in the tablet, and "Add to the tablet" puts it there.</summary>
+    Add,
+    /// <summary>It is not there, and it takes more than that press.</summary>
+    Missing,
+    /// <summary>It is added, or updated, once the sim is closed.</summary>
+    Adds,
+    Updates,
+}
+
+public static class SimPlaces
+{
+    /// <param name="tablet">How the app in the tablet stands, in the words of its own card in Settings.</param>
+    /// <param name="running">Whether the sim runs; null is "can't tell".</param>
+    /// <param name="alive">The app asked in the last seconds.</param>
+    /// <param name="settled">It has asked long enough to get a card.</param>
+    public static SimPlace Of(string tablet, bool? running, bool loaded, bool alive, bool settled)
+    {
+        // An app that asks is there, whatever is known of its files.
+        if (running != false && alive) return !loaded ? SimPlace.NoFlight : settled ? SimPlace.Ready : SimPlace.Settling;
+        return tablet switch
+        {
+            "off" or "someLeft" => SimPlace.Add,
+            "added" or "adds" or "updates" or "failed" when running == false => SimPlace.NotRunning,
+            "adds" => SimPlace.Adds,
+            "updates" => SimPlace.Updates,
+            "added" => running is null ? SimPlace.CantTell : loaded ? SimPlace.Silent : SimPlace.NoFlight,
+            "failed" => SimPlace.CantTell,
+            _ => SimPlace.Missing,
+        };
+    }
 }
 
 /// <summary>A notification as a card in the sim. The tag is the notification's own.</summary>
@@ -74,6 +131,9 @@ public interface ICardSender
     IReadOnlyList<string> Late() => [];
     /// <summary>Windows has it now.</summary>
     void Sent(string tag) { }
+    /// <summary>The app in the sim has this card.</summary>
+    /// <param name="orHide">One it does not have is taken away, so it does not come later.</param>
+    bool Fetched(string tag, bool orHide = false) => false;
 }
 
 public static class Cards

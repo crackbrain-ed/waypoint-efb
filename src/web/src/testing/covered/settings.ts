@@ -20,7 +20,7 @@ export default async function settings(): Promise<Scene[]> {
   const scenes: Scene[] = [];
   for (const place of ['pc', 'device'] as const) for (const [name, more] of [...Object.entries(states), ['not read', null] as const]) {
     const { snapshot, view, catalogue } = settingsViews.top(), here = others(more ?? {});
-    const fails = more ? undefined : { phone: failed(), pin: failed(), backup: failed(), tablet: failed(), reset: failed() };
+    const fails = more ? undefined : { phone: failed(), pin: failed(), backup: failed(), tablet: failed(), reset: failed(), notify: failed() };
     const { page, press, end } = await openSettings({ snapshot: { ...snapshot, update }, holds: { view, catalogue, reads: [], others: here, fails }, lock: { here: place, pinSet: here.pin.pinSet } });
     const add = (what: string) => scenes.push({ name: `Settings, ${name}${what}, on ${place}`, place, markup: document.body.innerHTML });
     add('');

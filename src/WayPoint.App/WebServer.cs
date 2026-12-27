@@ -59,6 +59,11 @@ public static class WebServer
         /// <summary>The cards the app in the sim asks for; none in a test that leaves it out.</summary>
         public SimCards? Cards { get; init; }
 
+        /// <summary>"Send a test" of the notifications. It gives nothing while there is nobody to send one.</summary>
+        public Func<Task<NotifyTested?>?>? NotifyTest { get; init; }
+        /// <summary>Whether Windows' own settings show wayPoint's notifications; null is "can't tell".</summary>
+        public Func<bool?>? WindowsShows { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
 
@@ -561,6 +566,7 @@ public static class WebServer
     private sealed record MoveBody(string? Scenario, string? Id, bool? Up, string? Version);
     /// <param name="Forget">Forget the app; nothing else may be asked with it.</param>
     private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version, bool? Forget = null);
+    private sealed record ProjectBody(string? Id, string? Project, string? Version);
     private sealed record NoticeBody(bool? Start);
     private sealed record LaterBody(string? Scenario);
     private sealed record LeaveBody(string? Id);
@@ -571,6 +577,9 @@ public static class WebServer
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
         AppResult.NoOptions => Failure(400, "no-options", "Only an app you added has start options. Nothing was changed."),
         AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
+        AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
+        AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
+        AppResult.TooManyProjects => Failure(409, "too-many-projects", $"wayPoint asks about {AppProjects.Most} projects at most. Clear one first."),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
@@ -643,6 +652,12 @@ public static class WebServer
                 var result = body.Forget == true ? await apps.ForgetAsync(id, body.Version) : await apps.ChangeAsync(id, change, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
+            PcOnlyRoute(app.MapPost("/api/setup/apps/project", async (HttpRequest request) =>
+            {
+                if (await Body<ProjectBody>(request) is not { Id: { } id, Project: { } project } body) return BadRequest();
+                var result = await apps.ProjectAsync(id, project, body.Version);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+            }));
         }
         IResult Told(SetupResult result) => SetupAnswers.Told(setup, apps, result);
         Task<IResult> Applied(SetupResult result) => SetupAnswers.Applied(parts, setup, result);
@@ -703,6 +718,7 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/setup/notifications/sound", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
                 ? Told(await setup.SoundAsync(on, body.Version)) : BadRequest()), "The sound of the notifications is changed on the PC.");
+        NotifyRoutes.Map(app, parts, setup, Told);
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();

@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, Test, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -33,6 +33,8 @@ public interface IToastSender
     /// <returns>False when it could not be shown.</returns>
     bool Show(Toast toast);
     void Hide(string tag);
+    /// <summary>Whether Windows shows wayPoint's notifications, by its own settings. Null: it could not be read.</summary>
+    bool? Shows() => null;
 }
 
 public abstract record ToastChange

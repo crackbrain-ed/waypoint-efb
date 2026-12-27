@@ -10,6 +10,10 @@ namespace WayPoint.App;
 /// <summary>What a press on a notification asks of the window: the flight at its ask, or a debrief.</summary>
 public sealed record WindowOpen(string Open, string? Id = null);
 
+/// <summary>Where the test of the notifications went. Neither: Windows refused it, or its settings are off.</summary>
+/// <param name="WindowsOff">It was for Windows too, and Windows' own settings hide wayPoint's notifications.</param>
+public sealed record NotifyTested(bool Windows, bool Sim, bool WindowsOff = false);
+
 /// <summary>
 /// Watches the snapshots for the notifications and sends each where <see cref="Places"/> says, while the wayPoint window is not in front;
 /// a press on one comes back here. Stop is the bar's own Stop, sent to the session.
@@ -34,6 +38,17 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     public Func<bool> SimInFront { get; set; } = () => false;
     /// <summary>A card would be shown now; set before Start. Without it everything goes to Windows.</summary>
     public Func<Snapshot, bool> CardPossible { get; set; } = _ => false;
+    /// <summary>Where the test's card goes; set before Start. A test run holds back the cards wayPoint sends by itself, not the one that is asked for.</summary>
+    public ICardSender? TestCards { get; set; }
+    /// <summary>Only its count that goes forward and its timers are used.</summary>
+    public TimeProvider Clock { get; set; } = TimeProvider.System;
+
+    public const string TestTag = "test";
+    /// <summary>One test in this time, however often it is pressed.</summary>
+    public static readonly TimeSpan TestPause = TimeSpan.FromSeconds(5);
+    /// <summary>The app in the sim asks once a second. A card it has not taken by then went nowhere.</summary>
+    public static readonly TimeSpan TestWaits = TimeSpan.FromSeconds(3);
+    private long? _tested;
 
     public void Start()
     {
@@ -117,6 +132,57 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
             }
         }
         catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
+    }
+
+    /// <summary>
+    /// "Send a test": a notification with fixed words where the choice says, and the answer is where it really went. A card counts once
+    /// the app in the sim has taken it; one it does not take is withdrawn, and Windows has the test then. Null: the last test was just now.
+    /// </summary>
+    public async Task<NotifyTested?> TestAsync()
+    {
+        lock (_gate)
+        {
+            var now = Clock.GetTimestamp();
+            if (_tested is { } last && Clock.GetElapsedTime(last, now) < TestPause) return null;
+            _tested = now;
+        }
+        var on = settings();
+        var toast = new Toast(TestTag, ToastKind.Test, "Test from wayPoint", "This is how a notification looks here.", []) { Silent = !on.Sound };
+        var place = Places.OfTest(on.Where, CardPossible(hub.Latest));
+        var off = false;
+        var windows = place.Windows && await InWindows();
+        var sim = place.Card && await InSim();
+        if (!windows && !sim && !place.Windows) windows = await InWindows();
+        return new(windows, sim, off);
+
+        // Not on the thread of the request: Windows may take its time.
+        Task<bool> InWindows() => Task.Run(() =>
+        {
+            try
+            {
+                off = Sender.Shows() == false;
+                return !off && Sender.Show(toast);
+            }
+            catch (Exception e)
+            {
+                log($"Notifications: {e.GetType().Name}.");
+                return false;
+            }
+        });
+
+        async Task<bool> InSim()
+        {
+            var cards = TestCards ?? CardSender;
+            var from = Clock.GetTimestamp();
+            // Windows gets it from here if it must, so the deck does not name it as late.
+            cards.Show(Cards.Of(toast) with { InWindows = true });
+            while (Clock.GetElapsedTime(from) < TestWaits)
+            {
+                if (cards.Fetched(TestTag)) return true;
+                await Task.Delay(TimeSpan.FromMilliseconds(100), Clock);
+            }
+            return cards.Fetched(TestTag, orHide: true);
+        }
     }
 
     private void ToWindows(Toast toast, NotificationSettings allowed)

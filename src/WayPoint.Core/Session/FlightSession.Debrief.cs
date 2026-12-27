@@ -69,7 +69,7 @@ public sealed partial class FlightSession
                 Type = new(type, onType.Count + 1),
                 First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
-                Real = RealOf(id, rows, plan),
+                Real = RealOf(id, rows, kept, metrics),
             });
         }
         catch (StoreException)

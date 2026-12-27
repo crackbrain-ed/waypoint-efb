@@ -43,7 +43,8 @@
       "landing": true,
       "topOfDescent": true,
       "arrivalChanged": true,
-      "standReady": true
+      "standReady": true,
+      "where": "automatic"
     },
     "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
     "flows": {
@@ -214,7 +215,7 @@
         {
           "id": "own",
           "title": "Added by you",
-          "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"running","options":"set"}]
+          "apps": [{"id":"x-7727543b0025a5de","name":"Example Tool","tool":false,"on":true,"moment":"simRuns","close":false,"state":"running","options":"set","project":""}]
         }
       ]
     },

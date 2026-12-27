@@ -1,7 +1,7 @@
 // The one place that reads the core's answers: a reader for each source of the maps (wire/values). The rest of the page asks
 // here by the reader's name. A reader reads one path and works nothing out: with a second path in it, a field that is gone would
 // not show. The names go by the role; a field that still has an older name is read as a property, and is in stateWords.json.
-import type { BackupView, LockState, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';
+import type { BackupView, LockState, NotifySent, NotifySim, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';
 import type { AirportInfo } from '../airports.ts';
 import type { EventsView } from '../events.ts';
 import type {
@@ -488,7 +488,9 @@ export const backup = { on: (b: BackupView) => b.on, last: (b: BackupView) => b.
 export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletView) => t.reason };
 
 /** Every reader, by the answer it reads. */
-export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet };
+/** Where the notifications can go now, and where the test went. */
+export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
+export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;
 /** "live.now": the answer and the reader in it. */
 export type ReaderId = { [A in keyof Readers]: `${A}.${keyof Readers[A] & string}` }[keyof Readers];

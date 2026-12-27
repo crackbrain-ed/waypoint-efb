@@ -40,19 +40,22 @@ public sealed record WindowSetup(bool OnTop, bool KeepAwake, bool CloseToTray, b
 /// <summary>The setting "Tell me about newer versions of my apps", and the list wayPoint has.</summary>
 /// <param name="Made">The day the list was made, in UTC; null while there is none.</param>
 /// <param name="TooOld">It is too old to be used.</param>
+/// <param name="Projects">GitHub is asked about at least one project the pilot named; never which.</param>
 public sealed record AppVersionsSetup(bool On,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateOnly? Made = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool TooOld = false);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool TooOld = false,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Projects = false);
 
 /// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
 /// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
 public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, bool PlainInFlight, bool ShowAircraft, IReadOnlyList<string> Own,
     int PanelOpacity = 100, bool ShowTips = true, bool ReduceMotion = false);
 
-/// <summary>The Windows toast switches, and their sound.</summary>
+/// <summary>The switches of the notifications, Windows' sound with them, and where they go.</summary>
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
     bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true, bool WrongAltimeter = true,
-    bool Sound = true, bool Landing = true, bool TopOfDescent = true, bool ArrivalChanged = true, bool StandReady = true);
+    bool Sound = true, bool Landing = true, bool TopOfDescent = true, bool ArrivalChanged = true, bool StandReady = true,
+    [property: System.Text.Json.Serialization.JsonConverter(typeof(WayPoint.Core.Notifications.NotifyWhereText))] WayPoint.Core.Notifications.NotifyWhere Where = WayPoint.Core.Notifications.NotifyWhere.Automatic);
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>
 internal sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
@@ -188,6 +191,10 @@ public sealed class SetupService
     /// </summary>
     public bool TellsVersions => _loaded && Settings.AppVersions;
 
+    /// <summary>The projects the pilot named, by the app's id: read from the settings each time.</summary>
+    public IReadOnlyList<(string App, WayPoint.Core.Apps.AppProject Project)> Projects =>
+        [.. (Settings.Apps ?? []).Select(a => (a.Id, Project: WayPoint.Core.Apps.AppProject.Of(a, Programs.Known))).Where(a => a.Project is not null).Select(a => (a.Id, a.Project!))];
+
     /// <summary>Where wayPoint's companion of the client stands, as last looked. A run that installs nothing says ready.</summary>
     public CompanionState Plugin { get; set; }
 
@@ -314,7 +321,7 @@ public sealed class SetupService
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake, s.CloseToTray, s.StartWithWindows),
-            AppVersions = VersionList?.Invoke() is { } list ? new(s.AppVersions, list.Made, list.TooOld) : new(s.AppVersions),
+            AppVersions = VersionList?.Invoke() is { } list ? new(s.AppVersions, list.Made, list.TooOld, Projects.Count > 0) : new(s.AppVersions, Projects: Projects.Count > 0),
             CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
@@ -337,7 +344,7 @@ public sealed class SetupService
     {
         var n = s.Notifications ?? new();
         return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away, n.WrongAltimeter, n.Sound,
-            n.Landing, n.TopOfDescent, n.ArrivalChanged, n.StandReady);
+            n.Landing, n.TopOfDescent, n.ArrivalChanged, n.StandReady, n.Where);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -642,6 +649,10 @@ public sealed class SetupService
 
     /// <summary>Windows' sound with the notifications.</summary>
     public Task<SetupResult> SoundAsync(bool on, string? shown) => FromPage(shown, s => s with { Notifications = (s.Notifications ?? new()) with { Sound = on } });
+
+    /// <summary>Where the notifications go.</summary>
+    public Task<SetupResult> NotifyWhereAsync(WayPoint.Core.Notifications.NotifyWhere where, string? shown) =>
+        FromPage(shown, s => s with { Notifications = (s.Notifications ?? new()) with { Where = where } });
 
     /// <summary>All or nothing: the files and the choice of them, or neither.</summary>
     public async Task<SetupResult> AddWallpaperAsync(byte[] picture, byte[] thumb)

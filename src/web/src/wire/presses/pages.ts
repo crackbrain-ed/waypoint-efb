@@ -1,10 +1,10 @@
 // The presses of the other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts). Those of the setup send the version the page
 // showed with them: the core refuses a write over a setup it has since changed.
 import {
-  backupCalls, getAppChoices, postAppBrowse, postAppSkip, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
+  backupCalls, getAppChoices, notifyCalls, postAppBrowse, postAppSkip, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
 } from '../../answer.ts';
 import { SITE } from '../../oldNames.ts';
-import type { AppMoment, SetupView, WallpaperTint } from '../../state.ts';
+import type { AppMoment, NotifyWhere, SetupView, WallpaperTint } from '../../state.ts';
 import type { Session } from '../../session.ts';
 import { withRole } from '../../tools.ts';
 import type { PressRow } from '../rows.ts';
@@ -65,8 +65,10 @@ export const pages = {
   'set.window.keepAwake': { ...ofApps, on: 'Switch "Keep the PC awake during a flight"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { keepAwake: on }) },
   'set.window.closeToTray': { ...ofApps, on: 'Switch "Close to the tray"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { closeToTray: on }) },
   'set.window.startWithWindows': { ...ofApps, on: 'Switch "Start with Windows"', does: 'on or off', kind: 'switch', send: ({ version, on }: On) => postSetup(version, 'window', { startWithWindows: on }) },
-  'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: Exclude<keyof SetupView['notifications'], 'sound'> }) => postSetup(version, 'notifications', { [which]: on }) },
+  'set.notify': { ...ofSetup, on: 'Switches of Notifications', does: 'one kind, on or off', kind: 'switch', send: ({ version, which, on }: On & { which: Exclude<keyof SetupView['notifications'], 'sound' | 'where'> }) => postSetup(version, 'notifications', { [which]: on }) },
   'set.notify.sound': { ...ofApps, on: 'Switch "Sound"', does: 'on or off', kind: 'switch', send: (on: On) => turn('notifications/sound', on) },
+  'set.notify.where': { ...ofApps, on: 'Box "Where"', does: 'where the notifications appear', kind: 'box', send: ({ version, where }: Shown & { where: NotifyWhere }) => postSetup(version, 'notifications/where', { where }) },
+  'set.notify.test': { on: 'Button "Send" at "Send a test"', does: 'one notification with fixed words, where the choice says', who: 'pc', send: () => notifyCalls.test() },
   'set.appVersions': { ...ofApps, on: 'Switch "Tell me about newer versions of my apps"', does: 'on or off', kind: 'switch', send: (on: On) => turn('app-versions', on) },
   'set.name': { ...ofApps, on: 'Field "What wayPoint calls you", with Save', does: 'save the name', kind: 'field', send: ({ version, name }: Shown & { name: string }) => postSetup(version, 'name', { name }) },
   'set.bg.pick': { ...ofSetup, on: 'A thumbnail', does: 'the picture behind the page, or the sky', kind: 'choice', send: ({ version, picture }: Shown & { picture: string }) => postSetup(version, 'wallpaper', { picture }) },

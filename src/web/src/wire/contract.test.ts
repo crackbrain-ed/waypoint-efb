@@ -221,6 +221,8 @@ const typed: [name: string, page: string[], file: string][] = [
   ['JumpseatAt', pageUnion('JumpseatAt'), 'Booking/JumpseatSteps.cs'],
   ['ListsAt', pageUnion('ListsAt'), 'Booking/AirlineLists.cs'],
   ['AirlineSwitchAt', pageUnion('AirlineSwitchAt'), 'Booking/AirlineIdentity.cs'],
+  ['NotifyWhere', pageUnion('NotifyWhere'), 'Notifications/Places.cs'],
+  ['SimPlace', texts(/interface NotifySim \{ state: ([^;}]*);/.exec(file('src/web/src/answer.ts'))?.[1]), 'Notifications/Places.cs'],
   ['SessionState', pageUnion('SessionState'), 'Pages/SessionState.cs'],
 ];
 
@@ -294,6 +296,7 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
+    '/api/setup/apps/project': 'waits for its field in the opened row of an app added by hand',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));

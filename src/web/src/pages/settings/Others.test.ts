@@ -92,15 +92,96 @@ test('a switch of the window or of a notification goes through its route with th
   end();
 });
 
+const note = (row: HTMLElement) => row.querySelector('.wl-row__note')!.textContent;
+const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
+test('N4: the line under Where is what the core says of MSFS, and the tablet is added from there', async () => {
+  const says = {
+    ready: 'MSFS: ready', settling: 'MSFS: ready in a few seconds', silent: "MSFS: wayPoint's app in the tablet is not answering", noFlight: 'MSFS: waiting for a flight', notRunning: 'MSFS: not running',
+    cantTell: "MSFS: can't tell whether it can show one now", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
+    adds: 'MSFS: close MSFS once, wayPoint then adds its app', updates: 'MSFS: close MSFS once, wayPoint then updates its app',
+  };
+  for (const [state, words] of Object.entries(says)) {
+    const { row, control, end } = await open({ notify: { state: state as keyof typeof says } });
+    assert.deepEqual([state, note(row('notify-where')), !!control('notify-where', 'set.tablet.add')], [state, words, state === 'add']);
+    end();
+  }
+  // Windows' own settings hide them: said beside what MSFS can do.
+  for (const [state, words] of [['ready', says.ready], ['missing', says.missing.slice(0, -1)]] as const) {
+    const { row, end } = await open({ notify: { state, windowsOff: true } });
+    assert.equal(note(row('notify-where')), `${words}. ${WINDOWS_OFF}`);
+    end();
+  }
+  const { row, press, sent, all, end } = await open({ notify: { state: 'add' } });
+  await press('notify-where', 'set.tablet.add');
+  assert.equal(sent.at(-1)!.url, '/api/tablet/add');
+  all.notify = { state: 'adds' };
+  await sent.pop()!.answer({ state: 'adds', wanted: true, unsure: false });
+  await tick();
+  assert.equal(note(row('notify-where')), says.adds, 'read again after the press');
+  end();
+  // It could not be read: no guess, and no press that may not fit.
+  const none = await open({}, { fails: { notify: new Response(JSON.stringify(refusal('x', 'No.')), { status: 503 }) } });
+  assert.deepEqual([note(none.row('notify-where')), !!none.control('notify-where', 'set.tablet.add'), !!none.control('notify-where', 'set.notify.read')], ["MSFS: can't tell whether it can show one now", false, true]);
+  none.end();
+});
+
+test('N4: Where goes through its route with the version, and is Automatic for a core that does not name it', async () => {
+  const { holds, sent, pick, text, end } = await open({ notify: { state: 'ready' } });
+  delete holds.view.notifications.where;
+  assert.match(text('notify-where'), /Automatic/);
+  for (const [words, where] of [['Windows', 'windows'], ['MSFS', 'sim'], ['Both', 'both']] as const) {
+    await pick('notify-where', words);
+    const post = sent.pop()!;
+    assert.deepEqual([post.url, post.body], ['/api/setup/notifications/where', { version: holds.view.version, where }]);
+    holds.view = { ...holds.view, notifications: { ...holds.view.notifications, where } };
+    await post.answer(holds.view);
+    await tick();
+    assert.ok(text('notify-where').includes(words), words);
+  }
+  end();
+});
+
+test('N4: Send a test says where it went, as the core answers, and never before', async () => {
+  const { row, sent, press, pick, holds, text, end } = await open({ notify: { state: 'ready' } }), before = 'It also comes while wayPoint is in front.';
+  assert.equal(note(row('notify-test')), before);
+  for (const [went, words] of [[{ windows: true, sim: true }, 'Sent to Windows and MSFS'], [{ windows: false, sim: true }, 'Sent to MSFS'], [{ windows: true, sim: false }, 'Sent to Windows'], [{ windows: false, sim: true, windowsOff: true }, `Sent to MSFS. ${WINDOWS_OFF}`]] as const) {
+    await press('notify-test', 'set.notify.test');
+    // Pressed again and again while it is on its way: one goes out.
+    for (let i = 0; i < 9; i++) await press('notify-test', 'set.notify.test');
+    assert.equal(sent.length, 1);
+    const post = sent.pop()!;
+    assert.deepEqual([post.url, post.body ?? null, note(row('notify-test'))], ['/api/setup/notifications/test', null, 'Sending']);
+    await post.answer(went);
+    await tick();
+    assert.equal(note(row('notify-test')), words);
+  }
+  await press('notify-test', 'set.notify.test');
+  await sent.pop()!.answer(refusal('test-too-soon', 'Press again in a few seconds.'), 409);
+  await tick();
+  assert.ok(note(row('notify-test')) === before && text('notify-test').includes('Press again in a few seconds.'));
+  await press('notify-test', 'set.notify.test');
+  await sent.pop()!.answer(refusal('windows-off', WINDOWS_OFF), 503);
+  await tick();
+  assert.ok(note(row('notify-test')) === before && text('notify-test').includes(WINDOWS_OFF));
+  // Another choice: the old answer says nothing about it.
+  await press('notify-test', 'set.notify.test');
+  await sent.pop()!.answer({ windows: true, sim: false });
+  await tick();
+  await pick('notify-where', 'MSFS');
+  assert.equal(note(row('notify-test')), before);
+  await sent.pop()!.answer(holds.view);
+  end();
+});
+
 test('risk 3 and 9: a phone changes only the notifications and the look, reads no reset and no tablet, and says where the rest is changed', async () => {
   const { page, holds, has, on, row, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
-  assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
-  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
+  assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet' || r === 'notify'), []);
+  assert.deepEqual([has('tablet-app') || has('notify-test'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
   // V1f.12: the phone has wayPoint open already. The address stays for another one; the code for a camera is on the PC.
   assert.match(text('phone-address'), /^Open this on another phone or tablethttp:\/\/192\.168\.0\.20:48800/);
-  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'waypoint-appVersions', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-where', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'waypoint-appVersions', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
   assert.match(text('pin-after'), /15 minutes/);
   end();
 });
