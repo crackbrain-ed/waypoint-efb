@@ -42,8 +42,8 @@ function draw(data: Data, box: Box) {
     <>
       <SideWords box={box} scale={scale} words={marks.filter((_, i) => i % 2 === 0)} lines />
       <SideWords box={box} scale={scale} words={marks.filter((_, i) => i % 2 === 1)} />
-      <g data-way="told"><Line points={spots((p) => p.told)} straight dash /></g>
-      <g data-way="met"><Line points={spots((p) => p.met)} straight /></g>
+      <g className="wl-way-lines__line" data-way="told"><Line points={spots((p) => p.told)} straight dash /></g>
+      <g className="wl-way-lines__line" data-way="met"><Line points={spots((p) => p.met)} straight /></g>
       <FootWords box={box} ends words={[{ x: box.left + wordWidth(words.from) / 2, text: words.from }, { x: box.right, text: words.to }]} />
     </>
   );

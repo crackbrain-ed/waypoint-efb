@@ -13,7 +13,7 @@ const { frame, measured } = book as unknown as { frame: BookFrame; measured: How
 const { words, drawn } = data as unknown as { words: PlanWords & Record<'back' | 'how', string>; drawn: Record<string, Drawn> };
 
 /** From their lower end. */
-const down: Record<string, string> = { 'plan foot': 'plan', 'told foot': 'told', 'mixed foot': 'told mixed' }, of = (view: string) => down[view] ?? view;
+const down: Record<string, true> = { 'plan foot': true, 'told foot': true, 'told mixed foot': true }, of = (view: string) => view.replace(/ foot$/, '');
 export const views = [...Object.keys(drawn), ...Object.keys(down)];
 /** Only the ring moves, and the chart's one line: both keep their still picture themselves. */
 export const stillElsewhere = true;

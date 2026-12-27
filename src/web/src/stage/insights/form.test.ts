@@ -63,6 +63,6 @@ test('what was not recorded says so, has no tape and no word, and is never a zer
 
 test('the landing without a G is its rate and says so; one without a rate is its G and says so', () => {
   assert.equal(said(formViews['not recorded']())[1], 'Touchdown | In your band | Landing 185 ft/min, was 240. G not recorded');
-  assert.equal(said(formViews['no goal']())[1], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
-  assert.match(formOf(formViews['no goal']()).rows[1].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
+  assert.equal(said(formViews['no rate']())[1], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
+  assert.match(formOf(formViews['no rate']()).rows[1].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
 });

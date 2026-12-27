@@ -1,0 +1,5 @@
+/* WayLines: One measure along a way, as it was told and as it was met. */
+@layer wl-components {
+  /* Both lines at their exact place, never moved to a whole pixel. */
+  .wl-way-lines__line { shape-rendering: geometricPrecision; }
+}
