@@ -106,7 +106,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
+    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\design-system\line\icons\*.svg;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
   </ItemGroup>
 
   <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json;$(TabletMade)\waypoint-toolbar\manifest.json">
