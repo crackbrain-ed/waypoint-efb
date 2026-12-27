@@ -17,7 +17,7 @@ export default function GoNext({ view, plan }: TabProps) {
         <>
           {go.lines.length > 0 && (
             <dl className="wl-page-insights-go" data-v="ins.go.before">
-              {go.lines.map(({ id, name, says, more }) => <div className="wl-page-insights-go__line" key={id}><dt>{name}</dt><dd><b>{says}</b>{more && <span className="wl-page-logbook__quiet"> {more}</span>}</dd></div>)}
+              {go.lines.map(({ id, name, says, more }) => <div className="wl-page-insights-go__line" key={id}><dt className="wl-page-insights-go__name">{name}</dt><dd><b>{says}</b>{more && <span className="wl-page-logbook__quiet"> {more}</span>}</dd></div>)}
             </dl>
           )}
           {go.note && <p className="wl-page-logbook__quiet" data-v="ins.go.waits">{go.note}</p>}

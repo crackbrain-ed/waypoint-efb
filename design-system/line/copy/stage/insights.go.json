@@ -10,8 +10,5 @@
   "Plan {} to {}",
   "Before you go: {}",
   "Last on",
-  ", on this route on {}",
-  "Something else is filled in there. It stays as you left it.",
-  "wayPoint doesn't know both airports.",
-  "{} to {} is not filled in"
+  ", on this route on {}"
 ]

@@ -14,8 +14,8 @@ import { Lock } from './pages/around/Lock.tsx';
 import { ArrivalContext, PlacesContext, type OpenOnArrival } from './places.ts';
 import type { ReportKind } from './report.ts';
 import { FlowContext, type FlowView } from './flowView.ts';
-import { draftOf, neverByItself, withRoute, type StartDraft } from './startFields.ts';
-import { notTaken } from './stage/insights/go.ts';
+import { SITE } from './oldNames.ts';
+import { draftOf, neverByItself, notTaken, withRoute, type StartDraft } from './startFields.ts';
 import { lookUpAirport } from './airports.ts';
 import { StartContext, type EventsBetween } from './startView.ts';
 import type { HistoryState, Debrief, SetupView, Snapshot } from './state.ts';
@@ -222,7 +222,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
       const now = newest.current, setup = now.snapshot?.setup;
       // The pilot has gone on meanwhile, or a flight has begun.
       if (!setup || now.view !== 'logbook' || pageFor(now.snapshot, null) !== 'start') return;
-      const planner = setup.simbrief === 'saved', off = !!now.snapshot!.needs?.[scenarioFor('planned', false)]?.includes(withRole('planner'));
+      const planner = setup[SITE.planner] === 'saved', off = !!now.snapshot!.needs?.[scenarioFor('planned', false)]?.includes(withRole('planner'));
       const held = neverByItself(now.draft ?? draftOf(now.snapshot!.offer), setup.featured, { airline: setup.airline === 'saved', planned: planner });
       const next = known ? withRoute(held, setup, { from, to }, planner && !off) : null;
       if (next) setDraft(next);

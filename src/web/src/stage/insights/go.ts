@@ -15,7 +15,7 @@ export type Go =
   | { kind: 'before'; title: string; sub: string; lines: GoLine[]; note: string | null }
   | { kind: 'next'; title: string; sub: string; ideas: Idea[]; none: string | null };
 
-const capital = /^\p{Lu}/u;
+const capital = /^[A-Z]/;
 /** "3 Dec, runway 24L": a sentence of its own begins anew. */
 const dated = (on: string | null, says: string, today: string) => (on ? `${dayText(on, today)}${capital.test(says) ? '.' : ','} ${says}` : says);
 
@@ -43,7 +43,3 @@ function nextOf({ stand, offers, toCome }: FlyNext, today: string): Go {
 export function goOf({ before, flyNext, coaching, today }: Insights, nameOf: (code: string) => string | null): Go | null {
   return before ? beforeOf(before, coaching.goals, today, nameOf) : flyNext ? nextOf(flyNext, today) : null;
 }
-
-const NOT = { held: 'Something else is filled in there. It stays as you left it.', unknown: "wayPoint doesn't know both airports.", unanswered: "wayPoint isn't answering." };
-/** Said on Fly where an idea was not taken. */
-export const notTaken = (from: string, to: string, why: keyof typeof NOT) => ({ title: `${from} to ${to} is not filled in`, body: NOT[why], lasting: true });

@@ -1,5 +1,6 @@
 // What the Start screen asks of the pilot for a plan: cleaning of typed text, the shapes the core checks again,
 // the reason Start waits, and the times. Pure: the screen holds only what was typed.
+import { SITE } from './oldNames.ts';
 import type { OfferedAircraft, Snapshot, StartOffer } from './state.ts';
 import { isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
 
@@ -149,11 +150,11 @@ export function neverByItself(draft: StartDraft, featured: string | null | undef
 
 /** The pilot's choice, else the last flight's scenario, else the first the setup has. */
 export const scenarioOf = (draft: StartDraft, setup: Snapshot['setup']): ScenarioId => draft.scenario ?? setup.featured as ScenarioId | null
-  ?? scenarioFor(setup.airline === 'saved' ? 'airline' : setup.simbrief === 'saved' ? 'planned' : 'free', setup.vatsim === 'saved');
-/** The network of each kind of flight, its own choice: the one made here, else the last flight's, else VATSIM once it is set up. */
+  ?? scenarioFor(setup.airline === 'saved' ? 'airline' : setup[SITE.planner] === 'saved' ? 'planned' : 'free', setup[SITE.network] === 'saved');
+/** The network of each kind of flight, its own choice: the one made here, else the last flight's, else on once it is set up. */
 export function networkOn(draft: StartDraft, setup: Snapshot['setup'], of: FlightKind): boolean {
   const now = scenarioOf(draft, setup), last = setup.featured ? switchesOf(setup.featured) : null;
-  return of !== 'free' && (draft.nets?.[of] ?? (switchesOf(now).kind === of ? isOnline(now) : last?.kind === of ? last.online : setup.vatsim === 'saved'));
+  return of !== 'free' && (draft.nets?.[of] ?? (switchesOf(now).kind === of ? isOnline(now) : last?.kind === of ? last.online : setup[SITE.network] === 'saved'));
 }
 
 /**
@@ -168,6 +169,10 @@ export function withRoute(draft: StartDraft, setup: Snapshot['setup'], { from, t
   const next = { ...draft, [kind]: { ...draft[kind], ...route } };
   return shown === kind ? next : { ...next, scenario: scenarioFor(kind, networkOn(draft, setup, kind)), ...(kind === 'planned' && { nets: { ...draft.nets, planned: networkOn(draft, setup, kind) } }) };
 }
+
+const NOT = { held: 'Something else is filled in there. It stays as you left it.', unknown: "wayPoint doesn't know both airports.", unanswered: "wayPoint isn't answering." };
+/** Said on Fly where an idea was not taken. */
+export const notTaken = (from: string, to: string, why: keyof typeof NOT) => ({ title: `${from} to ${to} is not filled in`, body: NOT[why], lasting: true });
 
 /** What is on screen: typed text, else what the offer says. */
 export interface Fields {
