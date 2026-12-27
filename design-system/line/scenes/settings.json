@@ -5110,7 +5110,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.0.15 is out. You have 1.0.14.",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.15.",
     "more": "Last checked 10:00Z",
     "control": {
      "kind": "button",
@@ -5283,7 +5283,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.2.0 is out. You have 1.1.0.",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.15.",
     "more": "Last checked 10:00Z",
     "control": {
      "kind": "button",
@@ -7895,20 +7895,6 @@
      }
     },
     {
-     "key": "notify-landing",
-     "label": "Your landing",
-     "note": "The landing rate and G, once you taxi in.",
-     "control": {
-      "kind": "switch",
-      "press": "set.notify",
-      "args": {
-       "which": "landing"
-      },
-      "name": "Your landing",
-      "on": true
-     }
-    },
-    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -8000,7 +7986,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.2.0 is out. You have 1.1.0.",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.15.",
     "elsewhere": "Changed on the PC only.",
     "more": "Last checked 10:00Z"
    },
