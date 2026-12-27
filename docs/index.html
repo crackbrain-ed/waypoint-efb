@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PtdI6/36DhPdMEgjNWV5ExIEqFovVcjUHPeOyApfBhs='; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>wayPoint EFB, a free app for Microsoft Flight Simulator 2024</title>
-<meta name="description" content="An electronic flight bag for your PC, your phone and the sim’s own tablet. Press Dispatch: wayPoint books the flight on vAMSYS, makes the SimBrief plan, files it on VATSIM, starts your apps and MSFS and connects vPilot. Free, for Windows. Booking works with vAMSYS airlines only.">
+<meta name="description" content="A free flight bag for your whole flight in MSFS 2024. Press Dispatch and it is booked, planned and filed. In the air you see the next controller, the weather and the descent; after landing, how it went. On your PC, your phone and inside the sim. Booking works with vAMSYS airlines only.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="wayPoint EFB, a free app for Microsoft Flight Simulator 2024">
-<meta property="og:description" content="One press books, plans and files your flight, starts your apps and connects vPilot. Free, for Windows. Booking works with vAMSYS airlines only.">
-<meta property="og:url" content="https://crackbrain-ed.github.io/waypoint-efb/">
-<meta property="og:image" content="https://crackbrain-ed.github.io/waypoint-efb/img/og.jpg">
+<meta property="og:description" content="One press gets your flight ready. In the air it shows what comes next, and after landing how it went. On your PC, your phone and inside the sim. Booking works with vAMSYS airlines only.">
+<meta property="og:url" content="https://waypoint-efb.app/">
+<meta property="og:image" content="https://waypoint-efb.app/img/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Drawing: a white airliner with a blue tail taxies at sunset. wayPoint EFB">
 <meta name="theme-color" content="#17162a">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
@@ -30,9 +30,9 @@
 <section class="cover" id="top" data-clock="16:53">
   <div class="sky" id="cover"><noscript><img src="img/cover-still.webp" alt="Drawing: an airliner with a blue tail taxiing on a wet taxiway at sunset"></noscript></div>
   <div class="words">
-    <h1><img src="img/mark.svg" width="44" height="44" alt="">wayPoint EFB is a free app for Microsoft Flight Simulator 2024</h1>
-    <div class="under"><p class="does">An electronic flight bag for your PC, your phone and the sim’s own tablet. One press books on vAMSYS, makes the SimBrief plan, files it on VATSIM, starts your apps and MSFS and connects vPilot. You choose the steps in Flows, and notifications call you when it needs you. Booking works with <b>vAMSYS airlines only</b>. The rest works for everyone, on VATSIM or offline.</p>
-    <div class="fetch"><a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download for Windows</a>
+    <h1><img src="img/mark.svg" width="44" height="44" alt="">wayPoint EFB.<br>Pick a flight, press Dispatch, fly.</h1>
+    <div class="under"><p class="does">The free flight bag for Microsoft Flight Simulator 2024: on your PC, on your phone and integrated in the sim.<br><b>Before the flight</b> it books, plans and files for you and starts your programs.<br><b>In the air</b> it shows what comes next: controllers, weather, descent.<br><b>After landing</b> it sends your report and tells you how you flew.<br>Booking works with <b>vAMSYS airlines only</b>. The rest works for everyone, on VATSIM or offline.</p>
+    <div class="fetch"><a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download free for Windows</a>
       <p>For MSFS 2024<br><a data-version="1.0.15" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest">Version 1.0.15</a>, <time datetime="2026-12-27">27 December 2026</time></p></div></div>
   </div>
   <img class="taxi" src="img/taxi.webp" width="384" height="196" alt="wayPoint while you taxi: Runway 27, wind 4 kt from the right. Taxi to runway 27.">
@@ -42,7 +42,7 @@
   <div class="scene" id="desk"></div>
   <div class="intro">
     <h2>One press</h2>
-    <p>One press books the flight, plans it, files it, starts your programs in order and connects vPilot. Here it is 16:12Z, before this taxi. XMP123 with Example Air is an example.</p>
+    <p>No more round of sites and programs before every flight. Try it here, in five short steps: Sofia to Amsterdam, for an airline, on VATSIM. XMP123 with Example Air is an example.</p>
   </div>
   <div class="screen" id="screen" data-step="0">
     <picture class="shot"><source media="(min-width:1040px)" srcset="img/ready-w.webp" width="2000" height="1170"><img src="img/ready-p.webp" width="1170" height="1734" alt="wayPoint, 16:12Z. LBSF to EHAM. Ready. Example Air, flight XMP123, an A320, off blocks 16:45Z, on VATSIM. Steps to come: Book, Plan, File, Start, Connect."></picture>
@@ -55,10 +55,10 @@
     <p class="pressit" aria-hidden="true"><span>Press it</span><svg viewBox="0 0 66 150" width="66" height="150"><g><path d="M4 12C34 6 48 34 46 142"/><path d="M33 128L46 143L59 128"/></g><g class="lit"><path d="M4 12C34 6 48 34 46 142"/><path d="M33 128L46 143L59 128"/></g></svg></p>
   </div>
   <div class="said">
-    <div class="line" id="said" aria-live="polite"><p class="pilot">The flight is chosen. Nothing is booked yet.</p><p class="plain js-only">Press Dispatch on the screen.</p></div>
+    <div class="line" id="said" aria-live="polite"><p class="pilot">You choose your flight</p><p class="plain js-only">Now press Dispatch, and wayPoint takes over.</p></div>
     <button class="next" id="next" type="button" hidden>Next</button>
     <ol class="steps" id="steps" hidden>
-      <li><button type="button"><time>16:12</time> Ready</button></li><li><button type="button"><time>16:16</time> Booking</button></li><li><button type="button"><time>16:16</time> Planning</button></li><li><button type="button"><time>16:21</time> Starting</button></li><li><button type="button"><time>16:26</time> Stand</button></li>
+      <li><button type="button">1 Choose</button></li><li><button type="button">2 Book</button></li><li><button type="button">3 Plan</button></li><li><button type="button">4 Start</button></li><li><button type="button">5 Ready</button></li>
     </ol>
   </div>
 </section>
@@ -67,8 +67,8 @@
   <div class="scene" id="table"></div>
   <div class="tablet" id="tablet"><div class="glass" id="glass"><picture class="js-only"><source media="(min-width:1300px)" data-srcset="img/flows/w11111.webp" width="1544" height="1532"><img id="flowpage" data-src="img/flows/p11111.webp" width="1122" height="1302" alt="Flows in wayPoint. wayPoint does 6 of 6 steps: Book the flight, Make the plan, File the plan, Start your apps, Connect to the network, Send the report. You only press Dispatch."></picture><noscript><picture><source media="(min-width:1300px)" srcset="img/flows/w11111.webp" width="1544" height="1532"><img loading="lazy" src="img/flows/p11111.webp" width="1122" height="1302" alt="Flows in wayPoint. wayPoint does 6 of 6 steps: Book the flight, Make the plan, File the plan, Start your apps, Connect to the network, Send the report. You only press Dispatch."></picture></noscript></div></div>
   <div class="paper" id="paper">
-    <h2>Flows</h2>
-    <p>You choose which steps wayPoint does and which stay yours, for each kind of flight.</p>
+    <h2>Flows: you stay in charge</h2>
+    <p>Hand over everything, or keep the steps you like to do yourself. Set it once, for airline flights, VATSIM and offline.</p>
     <p class="try" id="flowsaid" aria-live="polite" hidden>The switches work. Try one.</p>
   </div>
 </section>
@@ -76,8 +76,8 @@
 <section class="notes" id="notes" data-clock="16:26">
   <div class="scene" id="window"></div>
   <div class="wall">
-    <h2>Notifications</h2>
-    <p>Windows tells you when wayPoint needs you, before it acts by itself, when a controller writes and when the flight is done. Each kind has a switch. The cards show the PC’s clock, here Sofia time.</p>
+    <h2>It calls you when it matters</h2>
+    <p>Do something else in the meantime. You get a notification when wayPoint needs you, when a controller writes to you, when it is time to come back for the descent and when the flight is done. The clock on these cards is Sofia time.</p>
   </div>
   <div class="monitor" id="monitor"><div class="cards"><template class="late">
     <img class="needs" src="img/card-needs.webp" width="1062" height="402" alt="Notification, 19:17: wayPoint needs you. Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows.">
@@ -104,18 +104,18 @@
     <picture class="onglass"><source media="(min-width:1420px)" srcset="img/sim-w.webp" width="1440" height="842"><img loading="lazy" src="img/sim-p.webp" width="768" height="448" alt="wayPoint as the sim’s tablet shows it, 17:36Z. 752 NM to go. Severe turbulence near BABIT in about 5 min."></picture></div>
   <div class="within">
     <h2>Inside MSFS 2024</h2>
-    <p>wayPoint is an app in the sim’s own tablet and a panel in its toolbar, so you stay in the cockpit.</p>
-    <p>“Add to the tablet” in Settings puts both in. “Remove” takes them out. Do it while MSFS is closed.</p>
+    <p>wayPoint is integrated out of the box: in the tablet in your cockpit and in the toolbar.</p>
+    <p>The next controller, turbulence ahead and the miles to go, without leaving the sim.</p>
   </div>
 </section>
 
 <section class="away" id="away" data-clock="19:00">
   <div class="seat" id="seat"><noscript><img src="img/seat-still.webp" alt="Drawing: an airliner's cockpit at last light, the captain's seat is empty"></noscript></div>
   <div class="tale">
-    <h2>Step away</h2>
-    <p>Leave the desk in cruise. Step away takes you off VATSIM and says when to be back. “I’m back” connects you again with the same callsign.</p>
-    <p>Before the top of descent, and before the next controller, Windows shows a notification on the PC. The phone does not ring.</p>
-    <p>Before you go you see who is likely on frequency next, and thunderstorms and turbulence ahead.</p>
+    <h2>Step away in cruise</h2>
+    <p>Dinner is ready? Press Step away: wayPoint takes you off VATSIM, watches the flight and says when to be back. “I’m back” connects you again with the same callsign.</p>
+    <p>It calls you on the PC before the top of descent and before the next controller. Your phone shows the minutes you have left.</p>
+    <p>Before you go you see if it is a good moment: who is likely on frequency next, and the thunderstorms and turbulence ahead.</p>
   </div>
   <div class="phone" id="phone">
     <img class="shot" loading="lazy" src="img/away-p.webp" width="1170" height="2532" alt="wayPoint on the phone, 19:00Z. Away. Be back in about 7 min. Top of descent about 19:07Z. You are away. wayPoint watches the flight and calls you.">
@@ -132,59 +132,62 @@
   <h2>When a controller writes</h2>
   <div class="foot">
     <picture class="turn"><source media="(min-width:1240px)" srcset="img/call-w.webp" width="1856" height="956"><img loading="lazy" src="img/call-p.webp" width="1170" height="930" alt="wayPoint, 19:10Z. Contact on 134.375. Your turn: Amsterdam Radar wants to talk to you. XMP123, contact me on 134.375 please. On the line ahead: Schiphol Approach, 121.205, likely. Schiphol Tower, 118.280, likely. Landing 19:34Z, on blocks 19:47Z."></picture>
-    <div class="caption"><p>The frequency becomes the biggest thing on the page, and Windows shows a notification on the PC. wayPoint does not hear voice and never answers for you.</p>
-    <p>You also see who is likely next. Here Schiphol Approach and Tower are already on the line.</p></div>
+    <div class="caption"><p>You see at once who wants you and where. The frequency becomes the biggest thing on the page, and a notification calls you on the PC. It reads the controller’s text; listening and answering stay with you.</p>
+    <p>The next ones are there too: Schiphol Approach and Tower already stand on the line ahead.</p></div>
   </div>
 </section>
 
 <section class="touch" id="landing" data-clock="19:34">
   <div class="runway" id="runway"><noscript><img src="img/touchdown-still.webp" alt="Drawing: a white airliner with a blue tail touches down at night in the rain"></noscript></div>
-  <h2>Your landing</h2>
+  <h2>How good was your landing?</h2>
   <picture class="figures lead"><source media="(min-width:1040px)" srcset="img/landing-w.webp" width="730" height="262"><img loading="lazy" src="img/landing-p.webp" width="1170" height="330" alt="wayPoint after the landing: good. 1.21 G, 150 ft/min."></picture>
   <div class="after">
-    <p>While you still roll you see the G, the landing rate in feet per minute and one word: soft, good, firm or hard.</p>
-    <p>The debrief says what went well and one thing to try. After this flight: “Slow a little earlier, before the glide path.” </p>
+    <p>You know while you still roll: the G, the feet per minute and one word, soft, good, firm or hard.</p>
+    <p>Then the debrief tells you what went well and one thing to try next time. After this flight: “Slow a little earlier, before the glide path.” </p>
     <p class="more"><button class="next" id="landagain" type="button" hidden>Land again</button></p>
   </div>
 </section>
 
 <section class="parked" id="blocks" data-clock="19:47">
   <div class="stand" id="stand"><noscript><img src="img/blocks-still.webp" alt="Drawing: the airliner on its stand at night, stairs at the door, wet apron"></noscript></div>
-  <h2>On blocks</h2>
-  <p>wayPoint completes the flight in Pegasus, sends the report in your name and goes off VATSIM. It counts down 10 seconds before each press there; “Leave it to me” stops it. Close MSFS and the other programs close too, unless you press “Keep them open”.</p>
+  <h2>Park, and it is done</h2>
+  <p>wayPoint completes the flight in Pegasus, sends your report and goes off VATSIM. Close MSFS and your other programs close too. You can stop each step.</p>
   <button class="next" id="parkagain" type="button" hidden>Park again</button>
   <img class="figures sent" loading="lazy" src="img/sent.webp" width="412" height="362" alt="wayPoint: landing 19:34Z, on blocks 19:47Z. Report sent. Off VATSIM.">
 </section>
 
 <section class="tens" id="approaches" data-clock="19:55">
-  <h2>Your last ten approaches</h2>
-  <p>The logbook lays them over each other: height against a 3 degree path, and speed above your own touchdown speed. The white line is this flight. Where the lines meet early, you were settled early.</p>
+  <h2>Are you getting better?</h2>
+  <p>The logbook lays your last ten approaches over each other, height in one chart and speed in the other. The white line is this flight. Where the lines meet early, you were settled early.</p>
   <picture><source media="(min-width:1240px)" srcset="img/approaches-w.webp" width="2500" height="940"><source media="(min-width:940px)" srcset="img/approaches-m.webp" width="1740" height="1180"><img loading="lazy" src="img/approaches-p.webp" width="1170" height="1230" alt="Two charts from 10 NM to the runway. Height against a 3 degree path: tonight about 50 ft above at 1,000 ft. Speed above your own touchdown speed: tonight settled by 3.5 NM, usually by 5.3 NM."></picture>
 </section>
 
 <section class="rest" id="more" data-clock="19:55">
   <h2>Also in the app</h2>
-  <div class="item line"><div><h3>The whole flight on one line</h3><p>Turbulence, controllers, top of descent and landing stand where you meet them.</p></div><picture><source media="(min-width:1240px)" srcset="img/line-w.webp" width="1800" height="330"><img loading="lazy" src="img/line-p.webp" width="1062" height="498" alt="The line of the flight at 17:36Z: turbulence close ahead, then top of descent 19:07Z and landing 19:34Z."></picture></div>
-  <div class="item"><h3>What to do now</h3><p>Runway, squawk, frequency, altimeter, each in time.</p><picture><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="879"><img loading="lazy" src="img/now-p.webp" width="1086" height="306" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
-  <div class="item skies"><h3>Weather ahead</h3><p>Your destination in plain words, and thunderstorms on the way.</p><img loading="lazy" src="img/weather.webp" width="1062" height="384" alt="EHAM, light rain, 200 degrees 11 kt, QNH 1014."></div>
-  <div class="item log"><h3>Logbook</h3><p>Every flight with its landing, its debrief and one thing to try.</p><img loading="lazy" src="img/log.webp" width="1062" height="459" alt="Last flight: 1.21 G, a good landing."></div>
-  <div class="item"><h3>Phone and tablet</h3><p>The same pages on your Wi-Fi. Scan a code and set a PIN.</p></div>
+  <div class="item line"><div><h3>The whole flight on one line</h3><p>One look shows what waits for you: turbulence, controllers, top of descent and landing, each where you meet it.</p></div><picture><source media="(min-width:1240px)" srcset="img/line-w.webp" width="1800" height="330"><img loading="lazy" src="img/line-p.webp" width="1062" height="498" alt="The line of the flight at 17:36Z: turbulence close ahead, then top of descent 19:07Z and landing 19:34Z."></picture></div>
+  <div class="item"><h3>What to do now</h3><p>The next thing to do, when it is time for it: runway, squawk, frequency, altimeter.</p><picture><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="879"><img loading="lazy" src="img/now-p.webp" width="1086" height="306" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
+  <div class="item skies"><h3>Weather ahead</h3><p>Your destination in plain words, and the thunderstorms on your way.</p><img loading="lazy" src="img/weather.webp" width="1062" height="384" alt="EHAM, light rain, 200 degrees 11 kt, QNH 1014."></div>
+  <div class="item log"><h3>Logbook</h3><p>Every flight with its landing, its debrief and one thing to try next time.</p><img loading="lazy" src="img/log.webp" width="1062" height="459" alt="Last flight: 1.21 G, a good landing."></div>
+  <div class="item"><h3>Phone and tablet</h3><p>Your flight on the sofa or beside the yoke. Scan a code, set a PIN and it is there, on your Wi-Fi.</p></div>
+  <div class="item"><h3>Back on VATSIM</h3><p>If the connection drops, press Reconnect. wayPoint connects you again and files your plan again if it is gone.</p></div>
+  <div class="item"><h3>Where to next</h3><p>The next leg from where you parked, a jumpseat if your aircraft is elsewhere, and the events of your airline and VATSIM in one list.</p></div>
 </section>
 
 <section class="end" id="get" data-clock="19:55">
   <div class="scene" id="night"></div>
   <div class="facts" id="facts">
     <div class="take">
-      <h2>Get it</h2>
-      <a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download for Windows</a>
+      <h2>Get it free</h2>
+      <p class="free">Open source, no account, no subscription.</p>
+      <a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download free for Windows</a>
       <p>wayPointEFB-win-Setup.exe, for Windows 10 or 11, x64. It updates when you say so, never during a flight.</p>
-      <p>There is also a <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>. It never updates itself: it tells you there is a new version and opens the download page.</p>
+      <p>There is also a <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>. You update that one yourself; wayPoint tells you when there is a new version.</p>
       <p class="fine">vAMSYS’s rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so your account could be affected. Booking and sending the report are on at first; you can switch both off in Flows. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.</p>
     </div>
     <div class="know">
       <p><b>Windows will warn you.</b> The file is not signed, so Windows may say “Windows protected your PC”. Choose More info, then Run anyway. It needs no administrator rights.</p>
       <p><b>What you need.</b> MSFS 2024. For the rest only what you use: a SimBrief ID, a VATSIM ID, your airline’s vAMSYS address, vPilot, Pegasus.</p>
-      <p><b>What it leaves alone.</b> It never writes into the aircraft or the running sim. The version for the sim’s tablet goes into your Community folder, only when you press for it.</p>
+      <p><b>What it leaves alone.</b> It never writes into the aircraft or the running sim. For the sim’s tablet and toolbar, press “Add to the tablet” in Settings while MSFS is closed; it goes into your Community folder.</p>
       <p><b>What it knows about you.</b> No account, no tracking; nothing about you is sent to us. Logbook and settings stay on your PC. You sign in on the sites’ own pages; wayPoint never sees a password.</p>
       <p><b>To remove it.</b> If you added it to the sim’s tablet, first press Remove in wayPoint’s Settings, with MSFS closed. Then Windows Settings, Apps, Installed apps, wayPoint EFB, Uninstall. Your logbook and settings stay, and so does wayPoint’s plugin in vPilot’s folder. To remove them too, do this before you uninstall: press “Erase everything” in wayPoint’s Settings, and switch off “Connect to the network” in Flows for the plugin.</p>
       <p><b>Who makes it.</b> One simmer, who flies with it. Open source under the MIT licence, <a href="https://github.com/crackbrain-ed/waypoint-efb">on GitHub</a>.</p>

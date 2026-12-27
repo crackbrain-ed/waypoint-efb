@@ -4,7 +4,7 @@
 
 Fly offline? It works too. You need no airline and no VATSIM.
 
-**[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work](https://crackbrain-ed.github.io/waypoint-efb/)**
+**[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work](https://waypoint-efb.app/)**
 
 > Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys).
 
