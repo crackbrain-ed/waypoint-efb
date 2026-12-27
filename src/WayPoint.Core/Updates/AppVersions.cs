@@ -49,6 +49,9 @@ public sealed class AppVersions : IAsyncDisposable
     /// <summary>The last list that was read, however old; null when there is none, and in the first moment after the start. Who compares looks at its age.</summary>
     public AppVersionList? List => _list;
 
+    /// <summary>Another list is there: the kept one, or one that was read. Raised on the thread of the looks.</summary>
+    public event Action? Changed;
+
     public void Start()
     {
         if (_source is null) return;
@@ -56,7 +59,7 @@ public sealed class AppVersions : IAsyncDisposable
         {
             try
             {
-                _list = Kept();
+                if (Kept() is { } kept) Take(kept);
                 for (var wait = First; ; wait = Again)
                 {
                     await Task.Delay(wait, _time, _stop.Token);
@@ -82,12 +85,18 @@ public sealed class AppVersions : IAsyncDisposable
         try
         {
             if (await _source.ReadAsync(ct) is not { } json || Checked(json, "the list") is not { } list) return;
-            _list = list;
+            Take(list);
             await File.WriteAllBytesAsync(_file + ".tmp", json, ct);
             File.Move(_file + ".tmp", _file, true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _log($"App versions: the list was not kept ({e.GetType().Name})."); }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { _log($"App versions: the look failed ({e.GetType().Name})."); }
+    }
+
+    private void Take(AppVersionList list)
+    {
+        _list = list;
+        Changed?.Invoke();
     }
 
     /// <summary>What is on disk is checked like what comes from outside. A file that can't be used is no list, and the start goes on.</summary>

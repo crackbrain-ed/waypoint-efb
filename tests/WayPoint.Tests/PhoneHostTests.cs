@@ -161,6 +161,7 @@ public class PhoneHostTests
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
         ["POST /api/flights/{id}/booking/none"] = "No booking there at the booking, which a phone shows too, like Try again; it opens nothing and presses nothing",
         ["POST /api/airline/switch"] = "The airline's pick list on Account and Fly, which a phone shows too; it works in a window on the PC, like the jumpseat",
+        ["POST /api/apps/updates/later"] = "Not now at the line about newer versions of your apps on Fly, which a phone shows too; it hides that line and changes nothing else",
     };
 
     /// <summary>The routes open to the phone in 1.0.7. Nothing is added here.</summary>
