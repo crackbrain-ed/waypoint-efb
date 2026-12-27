@@ -6,7 +6,7 @@ Fly offline? It works too. You need no airline and no VATSIM.
 
 **[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work](https://crackbrain-ed.github.io/waypoint-efb/)**
 
-> Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys) and [what has been tried so far](#tried-so-far).
+> Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys).
 
 ![Fly in cruise: the distance to go, the values, the controllers likely online, and the flight as one line with the aircraft on it. Example data.](docs/img/cruise.png)
 
@@ -97,19 +97,6 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 **vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**
 
 **Book the flight** is on at first. To keep wayPoint from booking for you, switch it off in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made. With it off there is no jumpseat, and your airline's events are not read. With it on, wayPoint reads the events page after your flights, and when you open **Events**.
-
-## Tried so far
-
-The maker of wayPoint flies real flights with it. Confirmed on the real sites: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
-
-Not tried for real yet:
-
-- **vPilot and VATSIM:** most of all **Step away**, which leaves and joins VATSIM in the air, then **Reconnect**, whether a controller's message reaches wayPoint, the ATC ahead, the callsign check, and the fixes of 1.0.7. Keep an eye on vPilot itself.
-- **vAMSYS:** the jumpseat, the events, and switching between several real airlines.
-- **Pegasus:** its beta page, the fixes since 1.0.7, and the question about an unsent report after a restart.
-- **The flight page:** the new design on a real flight, the altimeter setting, the pitch and the sim time as wayPoint reads them, the sky by time of day and weather, the briefings with the forecast and the SIGMETs, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefings, the weather and the approach view were tried with the example flight.
-- **Your PC:** keeping the PC awake, **Start with Windows**, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
-- **The sim's tablet:** a trial version of the app and of the toolbar's panel worked in MSFS 2024. The version in the release was tried only outside the sim.
 
 ## Requirements
 

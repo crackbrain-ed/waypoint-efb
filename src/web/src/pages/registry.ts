@@ -44,7 +44,7 @@ export interface Part<Props> { id: string; load: () => Promise<{ default: Compon
 export interface PageEntry extends Part<PageProps> { shows: readonly PageId[]; rail: PlaceId }
 /** What a press of any page can open over all of them. App.tsx holds it, also over a lock. */
 export interface Over {
-  message: { title: string; body: string; icon?: string } | null;
+  message: { title: string; body: string; icon?: string; lasting?: boolean } | null;
   onMessageGone: () => void;
   /** The report that is open, and what was typed for it. */
   report: { kind: ReportKind; last: boolean; draft: ReportDraft } | null;

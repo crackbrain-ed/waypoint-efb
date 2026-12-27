@@ -284,7 +284,7 @@ States: plain, opens a window outside wayPoint, not available with the reason. W
 
 A short message that goes away by itself. Use it to confirm something small, with Undo where that works. Not for a caution or a fault.
 
-States: plain, with a button. Where: all pages.
+States: plain, with a button, with a text to read, which stays longer. Where: all pages.
 
 ### AppShell
 

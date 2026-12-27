@@ -1,5 +1,6 @@
   // The jumpseat. It clicks the "Jumpseat" button of the route list, the box's airport picker, the one option that begins with the
-  // asked code and the one Submit, and nothing else. The code comes as data and is compared as a whole.
+  // asked code and the one Submit, and nothing else. That option alone also gets the mouse going down and up before its click: the
+  // list takes an airport then. The code comes as data and is compared as a whole.
   // The words of the real page, as seen on 20 December 2026. The one place to change when they change.
   var BUTTON = 'Jumpseat', TITLE = 'Jumpseat to Airport', NETWORK = 'You can jumpseat to any airport in the network.';
   var FIELD = 'Select Destination Airport', HELP = 'Search by airport code or name', SUBMIT = 'Submit', CANCEL = 'Cancel', CLOSE = 'Close';
@@ -159,6 +160,12 @@
     el.click();
     return true;
   };
+  // The mouse on the one wanted option, just before its click, and on nothing else: the list takes an airport as the mouse goes down.
+  var mouse = function (el) {
+    if (!el || NEVER.test(nameOf(el)) || NEVER.test(el.textContent || '') || NEVER.test(el.value || '')) return false;
+    ['mousedown', 'mouseup'].forEach(function (type) { el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true })); });
+    return true;
+  };
 
   if (command.do !== 'look') {
     if (performance.timeOrigin !== command.origin || location.host !== command.host || location.pathname !== command.path) return { done: false };
@@ -177,6 +184,8 @@
     if (command.do === 'search') {
       if (!search) return { done: false };
       search.focus();
+      // A window without focus fires none, and the list does not search before its field heard one.
+      search.dispatchEvent(new FocusEvent('focus'));
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, command.icao);
       search.dispatchEvent(new Event('input', { bubbles: true }));
       search.dispatchEvent(new Event('change', { bubbles: true }));
@@ -185,7 +194,7 @@
     }
     if (command.do === 'choose') {
       var found = matching();
-      return { done: found.length === 1 && click(found[0]) };
+      return { done: found.length === 1 && mouse(found[0]) && click(found[0]) };
     }
     if (command.do === 'check') return { done: !!fits() };
     if (command.do === 'press') {

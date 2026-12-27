@@ -10,6 +10,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { cardsOf } from '../../../tablet/app/cards.js';
 import { buildPackages } from '../../../tablet/build.mjs';
 import { installed, msfssdk } from '../../../tablet/testing/standIn.mjs';
 import { makeOld } from '../tablet/old.mjs';
@@ -164,6 +165,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   const asks = await tablet.page.evaluate(`(async () => {
     const said = [];
     await fetch('${url}api/state').then((r) => said.push('read the state'), () => {});
+    await fetch('${url}tablet/cards?v=1').then((r) => said.push('read the cards'), () => {});
     await fetch('${url}api/settings/pin', { method: 'POST', mode: 'no-cors', body: '{"pin":"${PIN}"}' }).catch(() => {});
     await new Promise((ok) => { const w = new WebSocket('${url.replace('http', 'ws')}ws'); w.onopen = () => { said.push('has a live connection'); ok(); }; w.onerror = ok; });
     return said;
@@ -173,6 +175,11 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   if (sims.status !== 403) asks.push(`a call with the sim's address was answered ${sims.status}`);
   const here = await fetch(`${url}tablet/here`, { headers: { Origin: 'coui://html_ui' } });
   if (here.status !== 204 || [...here.headers.keys()].some((h) => h.startsWith('access-control'))) asks.push(`"here" answers ${here.status}, ${[...here.headers.keys()]}`);
+  // The cards: the sim's own Origin alone reads them, and the app takes the answer for one. The example run sends no card.
+  const cards = await fetch(`${url}tablet/cards?v=1`, { headers: { Origin: 'coui://html_ui' } }), list = cardsOf(await cards.text());
+  if (cards.status !== 200 || cards.headers.get('access-control-allow-origin') !== 'coui://html_ui' || !same(list, [])) asks.push(`the app's question for its cards is answered ${cards.status}, ${JSON.stringify(list)}`);
+  const foreign = await fetch(`${url}tablet/cards?v=1`, { headers: { Origin: outer } });
+  if (foreign.status !== 403 || foreign.headers.has('access-control-allow-origin')) asks.push(`another page's question for the cards is answered ${foreign.status}`);
   say(!asks.length, 'the page around the frame reads nothing, changes nothing and gets no live connection', asks);
 
   // --- Both follow the flight: the same stages, in the same order, never two seconds apart.

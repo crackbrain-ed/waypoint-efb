@@ -1,4 +1,6 @@
+using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
@@ -97,6 +99,22 @@ public sealed partial class FlightSession
         var state = BriefOf(flight);
         return state.RequestId == plan.RequestId && state.Read is { } read && read.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast
             ? LandingForecast.Of(forecast, read.ForecastsAt, landing) : null;
+    }
+
+    private ArrivalWatch? _arrivalWatch;
+    /// <summary>The newest list of ATIS, for the name of the station: the weather needs none.</summary>
+    private IReadOnlyList<NetworkAtis> _atisStations = [];
+
+    private void LookAtArrival(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || Network is not { } network) return;
+        var to = Ends(flight)?.To;
+        var found = to is null ? null : network.AtisText(to, false, now);
+        var station = found?.Text is not { } text ? null
+            : _atisStations.FirstOrDefault(a => a.For != AtisFor.Departure && a.Text == text && a.Airport.Equals(to, StringComparison.OrdinalIgnoreCase))?.Station;
+        (_arrivalWatch ??= new(Alerts)).Look(to, station, found,
+            station is not null && WeatherOf(flight, now)?.Arrival is { Source: "atis" } arrival ? arrival.Report : null,
+            _detector?.Stage, CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules), network.FreshFor, now);
     }
 
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)

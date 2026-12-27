@@ -93,15 +93,14 @@ public sealed class VersionCompareTests
     }
 
     [Fact]
-    public void Trap_11_a_version_waits_three_days_and_the_newest_is_named()
+    public void Trap_11_a_version_waits_a_day_and_the_newest_is_named()
     {
-        Assert.Equal(3, AppVersions.WaitDays);
-        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", ("1.1", 1)));
-        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", ("1.1", 2)));
-        Newer("1.1", Judge(Plain, "1.0", ("1.1", 3)));
-        Newer("1.2", Judge(Plain, "1.0", ("1.1", 5), ("1.2", 1)));
+        Assert.Equal(1, AppVersions.WaitDays);
+        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", ("1.1", 0)));
+        Newer("1.1", Judge(Plain, "1.0", ("1.1", 1)));
+        Newer("1.2", Judge(Plain, "1.0", ("1.1", 5), ("1.2", 0)));
         // The one that waited long enough is the pilot's own.
-        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.1", ("1.1", 5), ("1.2", 1)));
+        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.1", ("1.1", 5), ("1.2", 0)));
     }
 
     [Fact]
@@ -130,12 +129,12 @@ public sealed class VersionCompareTests
     }
 
     [Fact]
-    public void Trap_14_an_app_with_a_version_every_second_day_is_told_from_the_third_day_on()
+    public void Trap_14_an_app_with_a_version_every_day_is_told_from_the_second_day_on()
     {
         for (var day = 0; day <= 10; day++)
         {
-            var seen = Enumerable.Range(0, day / 2 + 1).Select(i => ($"1.{i + 1}", day - i * 2)).ToArray();
-            if (day < 3) Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", seen));
+            var seen = Enumerable.Range(0, day + 1).Select(i => ($"1.{i + 1}", day - i)).ToArray();
+            if (day == 0) Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", seen));
             else Newer(seen[^1].Item1, Judge(Plain, "1.0", seen));
         }
     }
@@ -145,10 +144,10 @@ public sealed class VersionCompareTests
     {
         VersionVerdict LeftOut(string? version, int next) =>
             VersionCompare.Judge(Plain, "1.1", List(Plain, ("1.2", 10), ("1.3", next)), Today, version);
-        Assert.Equal(VersionVerdict.CantTell, LeftOut("1.2", 1));
-        Newer("1.3", LeftOut("1.2", 3));
-        Newer("1.3", LeftOut(null, 1));
-        Assert.Equal(VersionVerdict.CantTell, LeftOut("1.3", 3));
+        Assert.Equal(VersionVerdict.CantTell, LeftOut("1.2", 0));
+        Newer("1.3", LeftOut("1.2", 1));
+        Newer("1.3", LeftOut(null, 0));
+        Assert.Equal(VersionVerdict.CantTell, LeftOut("1.3", 1));
     }
 
     [Fact]
@@ -175,7 +174,7 @@ public sealed class VersionCompareTests
 
     [Fact]
     public void A_version_above_the_newest_was_taken_back_and_does_not_count() =>
-        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", ("1.3", 10), ("1.1", 1)));
+        Assert.Equal(VersionVerdict.CantTell, Judge(Plain, "1.0", ("1.3", 10), ("1.1", 0)));
 
     [Fact]
     public void Nothing_but_noughts_is_no_version()
@@ -228,7 +227,7 @@ public sealed class VersionCompareTests
                     var watch = Stopwatch.StartNew();
                     Assert.Equal(VersionVerdict.CantTell, Judge(way, text, (good.Item2, 10)));
                     Assert.Equal(VersionVerdict.CantTell, Judge(way, good.Item1, (text, 10)));
-                    Assert.Equal(VersionVerdict.CantTell, Judge(way, good.Item1, (text, 10), (good.Item2, 1)));
+                    Assert.Equal(VersionVerdict.CantTell, Judge(way, good.Item1, (text, 10), (good.Item2, 0)));
                     return watch.Elapsed;
                 });
                 Assert.True(least < TimeSpan.FromMilliseconds(10), $"{way.Id}: {least.TotalMilliseconds} ms");

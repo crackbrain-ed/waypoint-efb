@@ -99,6 +99,43 @@ public sealed class JumpseatStepsTests
     }
 
     [Fact]
+    public void Nothing_is_typed_while_the_airports_load()
+    {
+        Acts("box", List);
+        Acts("open", Box);
+        // The word of loading is an option of the list itself.
+        var loading = Open with { Options = 1, Mark = "1:7", Loading = true };
+        Assert.IsType<JumpseatNext.Nothing>(For(50, loading));
+        Acts("search", Open);
+        var never = new JumpseatStepsTests();
+        never.Acts("box", List);
+        never.Acts("open", Box);
+        never.Stops(JumpseatAt.NotLoaded, loading, 70);
+    }
+
+    [Fact]
+    public void A_list_that_stays_as_it_was_after_the_search_never_answered_it()
+    {
+        ToSearch();
+        Stops(JumpseatAt.UnknownPage, Open, 20, show: true);
+        // The same airports again after a moment of loading: they are not what was searched for.
+        var again = new JumpseatStepsTests();
+        again.ToSearch();
+        Assert.IsType<JumpseatNext.Nothing>(again.For(4, Open with { Options = 1, Mark = "1:7", Loading = true }));
+        again.Stops(JumpseatAt.UnknownPage, Open, 20, show: true);
+    }
+
+    [Fact]
+    public void The_word_of_loading_alone_is_no_airport_that_was_listed()
+    {
+        Acts("box", List);
+        Acts("open", Box);
+        Acts("search", Box with { Search = true });
+        Assert.IsType<JumpseatNext.Nothing>(For(4, Open with { Options = 1, Mark = "1:7", Loading = true }));
+        Stops(JumpseatAt.UnknownPage, Box with { Search = true, Mark = "0:0" }, 20, show: true);
+    }
+
+    [Fact]
     public void A_list_that_stays_empty_is_a_page_wayPoint_does_not_know()
     {
         Acts("box", List);

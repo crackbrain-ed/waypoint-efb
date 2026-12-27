@@ -25,11 +25,13 @@ const REFUSED = { error: { code: 'coaching-changed', message: 'Your goals have c
 
 test("risk 5: every state of the focus has today's words", async () => {
   const cases: [Insights, string[]][] = [
-    [few(19), ['No goal yet', 'Goals after 20 flights', 'wayPoint needs to know your own range before it suggests one. Nothing to set up.']],
-    [withGoals([]), ["wayPoint can't pick a goal yet", 'Too few of your flights can be judged for any of them. You can still choose one with Change.']],
+    [few(19), ['No goal yet', 'Goals after 10 flights on one type, or 20 in all', 'wayPoint needs to know your own range before it suggests one. Nothing to set up.']],
+    [withGoals([]), ["wayPoint can't pick a goal yet", 'In the flights wayPoint looked at, it found no goal missed 3 times. You can still choose one with Change.']],
     [withGoals([goal('stable', five)]), ['Stable by 1,000 ft', '5 of your last 5']],
     [withGoals([goal('rate', [true, false], { from: 150, to: 250 }), goal('pushback', [false, false, false])]), ['Landing rate 150 to 250 ft/min', '1 of your last 2', 'Off blocks within 45 min of Dispatch', 'Not yet in your last 3']],
     [withGoals([goal('descent', [], { unjudged: 4 })]), ['Top of descent within 2 min of plan', 'Not known yet', "4 flights can't be judged and are not counted."]],
+    [withGoals([goal('stable', [true, false], { chosen: false, type: 'XTWN' })]), ['Stable by 1,000 ft', '1 of your last 2 on the XTWN']],
+    [withGoals([goal('stable', [false], { chosen: false, type: 'XTWN' })]), ['Stable by 1,000 ft', 'Not yet in your last 1 on the XTWN']],
     [withGoals([goal('touchdown', [], {})]), ['Soft or good touchdown', 'Not enough flights yet']],
     [withGoals([goal('touchdown', five, { unjudged: 1 })]), ['Soft or good touchdown', '5 of your last 5', "1 flight can't be judged and is not counted."]],
   ];
@@ -37,6 +39,11 @@ test("risk 5: every state of the focus has today's words", async () => {
     const { page, end } = await open(view);
     assert.deepEqual(focus(page), words);
     assert.equal(page.all('[data-press="ins.focus.change"]').length, view.coaching.open ? 1 : 0);
+    end();
+  }
+  for (const [point, before, words] of [[3400, 0, 'Your last touchdown was about 3,400 ft past the threshold.'], [-100, 1, 'Your last touchdown was about 100 ft before the threshold.'], [0, 1, 'Your last touchdown was just before the threshold.'], [0, 0, 'Your last touchdown was just past the threshold.']] as const) {
+    const { page, end } = await open(withGoals([goal('touchdown', five, { try: { kind: 'place', topic: 'touchdownPlace', values: { point, before }, history: null, count: null, ofLast: null } })]));
+    assert.deepEqual(focus(page), ['Soft or good touchdown', '5 of your last 5', words]);
     end();
   }
   const { page, end } = await open(withGoals([goal('stable', five, { try: slower })]));

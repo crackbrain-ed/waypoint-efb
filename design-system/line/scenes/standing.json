@@ -344,6 +344,234 @@
   },
   "clock": "10:00Z"
  },
+ "apps": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "Newer versions are out: Example Tracker, Example Weather, Example Charts and 2 more.",
+   "actions": [
+    {
+     "text": "Show in Flows",
+     "press": "fly.apps.show"
+    },
+    {
+     "text": "Not now",
+     "press": "fly.apps.later"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "apps-phone": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "Newer versions are out: Example Tracker 1.4.2, Example Weather 4.1.4 and Example Charts 3.0.",
+   "actions": [
+    {
+     "text": "Not now",
+     "press": "fly.apps.later"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "apps-several": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Example Tracker has changed since you added it. An update does that too. Start it?",
+   "actions": [
+    {
+     "text": "Start",
+     "press": "app.answer"
+    },
+    {
+     "text": "Don't start",
+     "press": "app.answer"
+    },
+    {
+     "text": "2 more",
+     "press": "line.more",
+     "opens": true
+    }
+   ]
+  },
+  "clock": "10:00Z",
+  "opens": "line.more",
+  "panel": {
+   "kind": "panel",
+   "title": "Also about wayPoint",
+   "inside": [
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "plain",
+        "data-v": "apps.line"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-info",
+            "xlink:href": "#wl-i-info"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "Newer versions are out: Example Tracker 1.4.2 and Example Weather 4.1.4."
+           ]
+          ]
+         ]
+        ],
+        [
+         "span",
+         {
+          "class": "wl-banner__actions"
+         },
+         [
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "fly.apps.show"
+           },
+           [
+            "Show in Flows"
+           ]
+          ],
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "fly.apps.later"
+           },
+           [
+            "Not now"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    [
+     "div",
+     {
+      "class": "wl-page-around__also"
+     },
+     [
+      [
+       "div",
+       {
+        "class": "wl-banner wl-banner--panel",
+        "data-tone": "plain",
+        "data-v": "crash.ask"
+       },
+       [
+        [
+         "svg",
+         {
+          "class": "wl-icon wl-icon--s",
+          "viewBox": "0 0 24 24",
+          "aria-hidden": "true"
+         },
+         [
+          [
+           "use",
+           {
+            "href": "#wl-i-info",
+            "xlink:href": "#wl-i-info"
+           },
+           []
+          ]
+         ]
+        ],
+        [
+         "p",
+         {
+          "class": "wl-banner__text"
+         },
+         [
+          [
+           "span",
+           {
+            "role": "status"
+           },
+           [
+            "wayPoint stopped unexpectedly last time."
+           ]
+          ]
+         ]
+        ],
+        [
+         "span",
+         {
+          "class": "wl-banner__actions"
+         },
+         [
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "report.crash"
+           },
+           [
+            "Report it"
+           ]
+          ],
+          [
+           "button",
+           {
+            "type": "button",
+            "class": "wl-button wl-button--link",
+            "data-press": "report.crashSeen"
+           },
+           [
+            "Not now"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ },
  "several": {
   "banner": {
    "tone": "caution",

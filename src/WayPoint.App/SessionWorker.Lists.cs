@@ -313,7 +313,7 @@ internal static class CommandAnswers
             "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."),
         CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
         CommandResult.BadGoal => Failure(400, "bad-goal", "Pick one or two goals from the list. Nothing was changed."),
-        CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 20 flights."),
+        CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 10 flights on one type, or 20 in all."),
         CommandResult.CoachingChanged => Failure(409, "coaching-changed",
             "Your goals have changed since this page showed them. Nothing was saved: check them and try again."),
         CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),

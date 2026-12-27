@@ -126,8 +126,8 @@ public class LockHostTests
                     Assert.Contains("\"code\":\"locked\"", text);
                 }
         }
-        // The tablet's small app may ask whether wayPoint runs. Its answer is empty.
-        Assert.Equal(["GET /api/lock", "GET /tablet/here", "POST /api/lock/unlock"], open.Keys.Order(StringComparer.Ordinal).ToList());
+        // The tablet's small app may ask whether wayPoint runs, with an empty answer, and for its cards, which only the sim's pages get.
+        Assert.Equal(["GET /api/lock", "GET /tablet/cards", "GET /tablet/here", "POST /api/lock/unlock"], open.Keys.Order(StringComparer.Ordinal).ToList());
         Assert.Empty(await host.Http.GetStringAsync("/tablet/here"));
         // An open route is open for every one of the three callers, never for one of them only.
         Assert.All(open.Values, tokens => Assert.Equal(3, tokens.Count));
