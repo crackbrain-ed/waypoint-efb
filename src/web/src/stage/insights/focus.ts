@@ -6,7 +6,7 @@ import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, Me
 import { formatNumber } from '../../wire/format.ts';
 import { isAnswered, questionOf } from './answers.ts';
 import { gateOf, type GateSaid } from './last20.ts';
-import { lateBy, measures } from './measures.ts';
+import { EVENING_AIM, lateBy, measures } from './measures.ts';
 import { GOOD } from './touch.ts';
 import { wayTo, type Way } from './ways.ts';
 
@@ -34,7 +34,7 @@ const goals: Record<GoalId, { name: string; aim: string; q: Question }> = {
   rate: { name: 'Landing rate', aim: 'in a band', q: 'landing' },
   threshold: { name: 'Past the threshold', aim: '2,500 ft or less', q: 'runway' },
   centreline: { name: 'Off the centreline', aim: '20 ft or less', q: 'runway' },
-  pushback: { name: 'Dispatch to off blocks', aim: '45 min or less', q: 'evening' },
+  pushback: { name: 'Dispatch to off blocks', aim: `${EVENING_AIM} min or less`, q: 'evening' },
 };
 const ORDER = Object.keys(goals) as GoalId[];
 const bandText = ({ from, to }: Band) => `${from} to ${to} ft/min`;
@@ -56,7 +56,7 @@ export const drawn: Record<Exclude<GoalId, 'stable' | 'rate'>, Drawn> = {
   touchdown: { by: 'touchdown', label: 'G at touchdown', head: 'G at touchdown', scale: { from: 1, to: 1.7 }, band: { from: 1, to: GOOD.to }, side: [{ at: GOOD.to, text: `${GOOD.to} G` }, { at: GOOD.from, text: `${GOOD.from} G` }], key: `${GOOD.to} G or less` },
   threshold: { by: 'point', label: 'Feet past the threshold', head: 'Past the threshold', scale: { from: 0, to: 3000 }, band: { from: 0, to: 2500 }, side: [{ at: 2500, text: '2,500 ft' }, { at: 0, text: '0 ft' }], key: '2,500 ft or less' },
   centreline: { by: 'centreline', label: 'Feet off the centreline', head: 'Off the centreline', scale: { from: 0, to: 40 }, band: { from: 0, to: 20 }, side: [{ at: 20, text: '20 ft' }, { at: 0, text: '0 ft' }], key: '20 ft or less' },
-  pushback: { by: 'pushback', label: 'Minutes from Dispatch to off blocks', head: 'Dispatch to off blocks', scale: { from: 0, to: 70 }, band: { from: 0, to: 45 }, side: [{ at: 45, text: '45 min' }, { at: 0, text: '0 min' }], key: '45 min or less' },
+  pushback: { by: 'pushback', label: 'Minutes from Dispatch to off blocks', head: 'Dispatch to off blocks', scale: { from: 0, to: 70 }, band: { from: 0, to: EVENING_AIM }, side: [{ at: EVENING_AIM, text: `${EVENING_AIM} min` }, { at: 0, text: '0 min' }], key: `${EVENING_AIM} min or less` },
 };
 function drawnBy({ id, from, to }: GoalView): Drawn {
   if (id !== 'rate') return drawn[id as keyof typeof drawn];

@@ -5,7 +5,9 @@ import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMid
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
 import { CHANGED_FROM } from './answers/words.ts';
+import { changedOf } from './changed.ts';
 import { measuredBy } from './measured.ts';
+import { EVENING_AIM } from './measures.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
 export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, its end can't be told.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
@@ -80,8 +82,10 @@ export function ticksOf(most: number) {
   return Array.from({ length: Math.max(1, Math.ceil(most / step)) + 1 }, (_, i) => i * step).map((at) => ({ at, text: !at ? '0' : step < 60 ? `${at} min` : `${at / 60} h` }));
 }
 
-/** A middle is said, and a chart drawn, from the fifth flight and two evenings on. */
-const isReady = ({ flights, evenings: { bars, median } }: Insights) => flights >= 5 && bars.length >= 2 && median.value !== null;
+/** From so many flights on a middle is said. */
+const TOLD_FROM = 5;
+/** A chart is drawn from two evenings on. */
+const isReady = ({ flights, evenings: { bars, median } }: Insights) => flights >= TOLD_FROM && bars.length >= 2 && median.value !== null;
 
 /** Each evening as a point with the middle of the five up to it. */
 export function dotsOf(evenings: readonly EveningOn[], today: string) {
@@ -95,6 +99,23 @@ export function dotsOf(evenings: readonly EveningOn[], today: string) {
   };
 }
 export const dotsLabel = (shown: number) => `Minutes from Dispatch to off blocks on ${plural(shown, 'evening')}, with the middle of the last 5`;
+
+const OF = 'Dispatch to off blocks';
+export interface EveningFigure { id: string; label: string; figure: string; unit: string; under: string }
+/** The last ten evenings beside what is usual, the aim where the pilot has set it, and what changed. */
+export function habitOf(view: Insights): { figures: EveningFigure[]; changed: string[] } {
+  const { last10: { value, counted }, first10, told } = view.home.form.pushback, usual = view.last?.usual.measures.find((m) => m.id === 'pushback')?.usual, unit = 'min', ten = value === null ? null : Math.round(value);
+  const aim = view.coaching.goals.some((g) => g.id === 'pushback' && g.chosen);
+  return {
+    figures: [
+      ...(ten === null || counted < TOLD_FROM ? [] : told >= CHANGED_FROM && first10 !== null ? [{ id: 'tens', label: 'First ten and last ten', figure: `${formatNumber(first10)} and ${formatNumber(ten)}`, unit, under: `${OF}, the middle of each` }]
+        : [{ id: 'ten', label: `Your last ${counted}`, figure: formatNumber(ten), unit, under: `${OF}, the middle` }]),
+      ...(usual ? [{ id: 'usual', label: 'Your usual', figure: usual.from === usual.to ? formatNumber(usual.from) : `${formatNumber(usual.from)} to ${formatNumber(usual.to)}`, unit, under: `${usual.inside} of the ${usual.all} before the last flight` }] : []),
+      ...(aim ? [{ id: 'aim', label: 'Your aim', figure: `up to ${EVENING_AIM}`, unit, under: ten === null ? '' : `${ten <= EVENING_AIM ? 'in' : 'outside'} your aim: ${formatNumber(ten)} min, last ${counted}` }] : []),
+    ],
+    changed: changedOf(view, 'evening'),
+  };
+}
 
 function barsOf(view: Insights) {
   const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;

@@ -26,7 +26,9 @@ test("every habit has today's figure and tape", () => {
 
 test('risk 3: with 19 flights, 4 or one there is no "was", no word of change, no first point and no key for it', () => {
   for (const flights of [19, 4, 1] as const) for (const { signs, row: r } of habits(few(flights))) {
+    const { counted } = few(flights).home.form[r.id as (typeof BOTH)[number]].last10;
     assert.deepEqual(signs.map((s) => s.kind), ['newest', 'band'], `${flights}`);
+    assert.deepEqual(signs.map((s) => s.text), [flights === 1 ? 'your flight' : `last ${counted}`, 'your aim']);
     assert.equal(r.first, undefined);
     assert.doesNotMatch(`${r.before} ${r.after} ${r.said}`, /was|first 10/);
     assert.ok([undefined, 'In your aim'].includes(r.word), r.word);
@@ -44,6 +46,7 @@ test('E5: on their pages the approach and the descent are of the type, without a
   const said = (id: 'approach' | 'descent', of: ReturnType<typeof form>) => { const habit = habitOf(view, id, of); return habit && [habit.title, habit.signs.length, habit.row.first ?? null, habit.row.word, [habit.row.before, habit.row.value].filter(Boolean).join(' ') + habit.row.after]; };
   assert.deepEqual(said('approach', form(9, 9, 60)), ['First 10 and last 10 flights', 3, 60, 'In your aim', 'Stable by 1,000 ft 9 of 9, was 6']);
   assert.match(habitOf(view, 'approach', form(9, 9, 60))!.row.said, /first 10/);
+  assert.deepEqual(habitOf(view, 'approach', form(9, 9, 60))!.signs.map((s) => s.text), ['first 10 flights', 'last 9', 'your aim']);
   assert.deepEqual(said('approach', form(9, 9, 59)), ['Last 9 flights', 2, null, 'In your aim', 'Stable by 1,000 ft 9 of 9']);
   assert.doesNotMatch(habitOf(view, 'approach', form(9, 9, 59))!.row.said, /first 10|was/);
   assert.deepEqual(said('descent', form(7, 10, 60, 2)), ['First 10 and last 10 flights', 3, 75, undefined, 'Descent 7 min off plan, was 2']);

@@ -29,7 +29,7 @@ export interface AtcLanesProps extends Data {
   empty: string;
 }
 
-const LANE = 36, FIRST = 14, FOOT = 26, THICK = 8, LEAST = 4;
+const LANE = 36, FIRST = 14, FOOT = 26, THICK = 8, LEAST = 4, TALL = 20;
 /** The names stand whole where the longest takes at most this share of the width. */
 const SHARE = 0.36;
 const room = (words: readonly string[]) => Math.ceil(Math.max(0, ...words.map((w) => wordWidth(w, true)))) + 16;
@@ -42,9 +42,9 @@ function Span({ state, from, to, y }: { state: AtcState; from: number; to: numbe
   const width = Math.max(1, to - from);
   if (state === 'online') return <rect className="wl-atc-lanes__online" x={from} y={y - THICK / 2} width={width} height={THICK} />;
   if (state === 'noneSeen') return <path className="wl-atc-lanes__none" d={`M${from} ${y}H${to}`} />;
-  // Narrower it would be no box. It grows back over the span before it, which is drawn first.
-  const box = Math.max(LEAST, width);
-  return <rect className="wl-atc-lanes__unknown" x={to - box + 0.5} y={y - THICK / 2 + 0.5} width={box - 1} height={THICK - 1} />;
+  // Narrower it would be no box. Its height shows it then: its start and its end stay where they were.
+  if (to - from < LEAST) return <rect className="wl-atc-lanes__unknown" data-short="" x={from} y={y - TALL / 2} width={to - from} height={TALL} />;
+  return <rect className="wl-atc-lanes__unknown" x={from + 0.5} y={y - THICK / 2 + 0.5} width={to - from - 1} height={THICK - 1} />;
 }
 
 function draw(data: Data, box: Box) {

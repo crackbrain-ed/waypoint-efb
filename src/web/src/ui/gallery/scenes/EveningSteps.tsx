@@ -27,6 +27,8 @@ export function check(view = 'middles'): string[] {
     const room = row.getBoundingClientRect(), scale = row.querySelector('.wl-evening-steps__scale')?.getBoundingClientRect(), mark = row.querySelector('.wl-evening-steps__mark')?.getBoundingClientRect(), { mark: at } = rows[i];
     if (Boolean(row.querySelector('.wl-evening-steps__bar')) !== (rows[i].bar ?? 0) > 0) wrong.push(`"${rows[i].name}": a bar too many or too few`);
     if (Boolean(mark) !== (at !== undefined)) wrong.push(`"${rows[i].name}": a mark too many or too few`);
+    const bar = row.querySelector('.wl-evening-steps__bar')?.getBoundingClientRect();
+    if (bar && scale && (Math.abs(bar.left - scale.left) > 0.5 || Math.abs(bar.width - rows[i].bar! * scale.width) > 0.5)) wrong.push(`"${rows[i].name}": its bar does not go from zero to its value`);
     if (mark && scale && Math.abs((mark.left + mark.right) / 2 - scale.left - at! * scale.width) > 1) wrong.push(`"${rows[i].name}": its mark is not at its value`);
     if (mark && (mark.left < room.left - 0.5 || mark.right > room.right + 0.5)) wrong.push('a mark stands outside of its row');
   });

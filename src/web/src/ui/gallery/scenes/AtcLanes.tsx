@@ -20,6 +20,12 @@ export default function Scene() {
 export function check(): string[] {
   const wrong = apart(), stretches = [...document.querySelectorAll('svg.wl-chart [data-lane] :is(rect, path)')], wanted = SHOWN.flatMap(([, lanes]) => lanes).reduce((n, l) => n + l.spans.length, 0);
   if (stretches.length !== wanted) wrong.push(`${stretches.length} stretches, not ${wanted}`);
-  for (const s of stretches) { const at = s.getBoundingClientRect(), name = s.parentElement!.querySelector('text')!.getBoundingClientRect(), room = s.closest('svg')!.getBoundingClientRect(); if (at.left < name.right || at.right > room.right + 1) wrong.push('a stretch stands on its name or outside'); if (s.matches('.wl-atc-lanes__unknown') && at.width < 3) wrong.push('a box of what is not known is too narrow to be seen'); }
+  for (const s of stretches) { const at = s.getBoundingClientRect(), name = s.parentElement!.querySelector('text')!.getBoundingClientRect(), room = s.closest('svg')!.getBoundingClientRect(); if (at.left < name.right || at.right > room.right + 1) wrong.push('a stretch stands on its name or outside'); if (s.matches('.wl-atc-lanes__unknown') && at.width < 3 && at.height < 16) wrong.push('a box of what is not known is too narrow to be seen'); }
+  // Each lane from its first span to its last: every span starts and ends at its own share.
+  const lanes = SHOWN.flatMap(([, all]) => all);
+  document.querySelectorAll('svg.wl-chart [data-lane]').forEach((g, i) => {
+    const svg = g.closest('svg')!.getBoundingClientRect(), left = Math.min(...[...g.closest('svg')!.querySelectorAll('[data-lane] :is(rect, path)')].map((s) => s.getBoundingClientRect().left)), wide = svg.right - left;
+    g.querySelectorAll(':is(rect, path)').forEach((s, j) => { const at = s.getBoundingClientRect(), { from, to } = lanes[i].spans[j]; if (Math.abs(at.left - left - from * wide) > 1.1 || Math.abs(at.right - left - to * wide) > 1.1) wrong.push(`${lanes[i].name}: a stretch is not at its place`); });
+  });
   return wrong;
 }

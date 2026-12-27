@@ -10,6 +10,7 @@ import { settle } from './logbook.ts';
 const entries = (await Promise.all(['evening', 'atc'].map((id) => source(`/src/pages/logbook/answers/${id}.ts`)))).map((m) => (m as { default: AnyAnswer }).default);
 const { pageOf, words } = await source('/src/stage/insights/answers.ts') as typeof import('../stage/insights/answers.ts');
 const evenings = await source('/src/stage/insights/evenings.ts') as typeof import('../stage/insights/evenings.ts');
+const { CHANGED } = await source('/src/stage/insights/changed.ts') as typeof import('../stage/insights/changed.ts');
 const { atcDrawn, lanes, positions } = await source('/src/stage/insights/atc.ts') as typeof import('../stage/insights/atc.ts');
 
 type Two = 'evening' | 'atc';
@@ -31,6 +32,6 @@ function drawnOf({ insights, given: { answer: { id }, page } }: TwoCase) {
   const { question, title, how } = pageOf(id, insights), base = { question, answer: title, how };
   if ('positions' in page!) return { ...base, atc: atcDrawn(page, insights) };
   const { account, steps, evenings: all } = page!, { title: dots, ...chart } = evenings.dotsOf(all, insights.today);
-  return { ...base, evening: { steps: evenings.stepsOf(account, steps), title: dots, ...(all.length > 1 && { chart: { ...chart, label: evenings.dotsLabel(all.length) } }) } };
+  return { ...base, evening: { habit: evenings.habitOf(insights), steps: evenings.stepsOf(account, steps), title: dots, ...(all.length > 1 && { chart: { ...chart, label: evenings.dotsLabel(all.length) } }) } };
 }
-export const drawnTwo = () => ({ words: { back: 'Insights', how: words.how, last: evenings.words.last, fact: evenings.words.fact, open: evenings.words.open, steps: evenings.stepWords, dots: evenings.dotWords, lanes, positions }, drawn: Object.fromEntries(Object.entries(twoCases).map(([name, make]) => [name, drawnOf(make())])) });
+export const drawnTwo = () => ({ words: { back: 'Insights', how: words.how, last: evenings.words.last, changed: CHANGED, fact: evenings.words.fact, open: evenings.words.open, steps: evenings.stepWords, dots: evenings.dotWords, lanes, positions }, drawn: Object.fromEntries(Object.entries(twoCases).map(([name, make]) => [name, drawnOf(make())])) });
