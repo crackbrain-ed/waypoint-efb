@@ -5,6 +5,7 @@ import { ideas, wayBack } from './goSays.ts';
 import { closed, coached, measured, named } from './goals.ts';
 import { slip } from '../ui/gallery/slip.ts';
 import { historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
+import { agreed } from './momentViews.ts';
 import { load, loadDebrief, loadInsights } from './snapshots.ts';
 
 /** The days of the calendar as the core counts them: those of the flights in the logbook. */
@@ -37,7 +38,7 @@ function accountOf({ plan, flown }: Flown): Account {
   const off = flown.map((m, i) => m - plan[i]), [evening] = flown;
   return {
     parts: PARTS.map((id, i) => part(id, off[i], { took: i ? flown[i] : null, ...(id === 'air' && { inside: [part('wind', off[2] - 1), part('rest', 1)] }) })), atStand: off.reduce((a, b) => a + b), evening,
-    steps: [part('waypoint', 9), part('tool', 6), part('services', evening - 33), part('pilot', 8), part('unknown', 10)], services: [], largest: 'services', pushback: null, newPlanAt: [], servicesOverlap: false,
+    steps: [part('waypoint', 9), part('tool', 6), part('services', evening - 33), part('pilot', 8), part('unknown', 10)], services: [['boarding', 18], ['fuel', 9], ['catering', 12]].map(([service, minutes]) => ({ service, minutes, runs: 1, whole: 1, counted: 1 })), largest: 'services', pushback: null, newPlanAt: [], servicesOverlap: true,
   };
 }
 
@@ -131,6 +132,7 @@ export function odd(): Insights {
   return beside(answered(view), view.last!.usual, { atStand: null, parts: [before, out, { ...air, ...lost }, { ...back, ...lost }] });
 }
 const at = (insights: Insights): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
+const UNREAD = "wayPoint can't read the flight file.";
 const GAP = [after(120), after(135)];
 export const homeViews = {
   last: () => at(latest()),
@@ -147,6 +149,13 @@ export const homeViews = {
   waiting: () => at(waiting()),
   odd: () => at(odd()),
   unread: () => at(unread()),
+  'value opened': () => ({ ...at(agreed(latest())), pressed: { value: 'touchdown', part: 'out' } }),
+  'part opened': () => ({ ...at(latest()), pressed: { part: 'before' } }),
   first: () => at(loadInsights('none')),
   imported: () => logbookViews.imported(),
 } satisfies Record<string, () => LogbookView>;
+/** Drawn for the check of the maps alone: the page of a flight has their pictures. */
+export const moreHome: Record<string, () => LogbookView> = {
+  'minutes unread': () => ({ ...at(latest()), minutes: { refused: UNREAD } }),
+  'inside unread': () => ({ ...at(latest()), page: { refused: UNREAD }, pressed: { part: 'air' } }),
+};

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { click, createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
+import { act, click, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
 import { broken, EVENING_1, FAST, LATE_DOWN, LONG, SHORT, slip, unknown } from '../gallery/slip.ts';
 
 const EveningSlip = await part('data/EveningSlip');
@@ -119,4 +119,43 @@ test('nothing known says so, all moments in one minute draw without a fault, and
   const { place, again } = show(), first = drawingOf(place);
   again(h(EveningSlip, { ...slip(EVENING_1), value: null, press: 'example', onPick: () => {} }));
   assert.ok(drawingOf(place) === first);
+});
+
+/** The aircraft along the evening, a place for each minute. */
+const along = (now: number, moved: number[] = []) => ({ moves: { at: Array.from({ length: 186 }, (_, i) => i), now, name: 'The minutes', words: 'Example', press: 'move', onPick: (at: number) => moved.push(at) } });
+
+test('the aircraft, the marks and the parts stand at their true minute', () => {
+  const { place } = show({ ...along(130), mark: LATE_DOWN, value: 'air' });
+  const dots = all(place, `${svg}.wl-chart__dot`).map((d) => Number(d.getAttribute('cx'))), flown = evening.moments.map((m) => m.flown!), left = dots[0], wide = (dots[4] - left) / (flown[4] - flown[0]);
+  const x = (minute: number) => left + minute * wide, near = (found: number, minute: number, what: string) => assert.ok(Math.abs(found - x(minute)) < 0.1, `${what}: ${found}, not ${x(minute)}`);
+  flown.forEach((minute, i) => near(dots[i], minute, `moment ${i}`));
+  const [from, , to] = numbers(place.querySelector(`${svg}[data-kind="stretch"]`)!);
+  near(from, LATE_DOWN.kind === 'stretch' ? LATE_DOWN.plan : NaN, 'the plan of the mark');
+  near(to, LATE_DOWN.kind === 'stretch' ? LATE_DOWN.flown : NaN, 'the mark');
+  const part = numbers(place.querySelector('.wl-evening-slip__chosen')!);
+  assert.ok(part.some((v) => Math.abs(v - x(flown[2])) < 0.1) && part.some((v) => Math.abs(v - x(flown[3])) < 0.1), 'the part begins at take-off and ends at the landing');
+  for (const minute of [0, 63, 64, 90, 130, 179, 185]) {
+    const one = show(along(minute)).place;
+    near(Number(one.querySelector('.wl-evening-slip__now-at')!.getAttribute('cx')), minute, 'the dot');
+    near(Number(/translate\(([\d.]+)/.exec(one.querySelector('.wl-evening-slip__aircraft')!.getAttribute('transform')!)![1]), minute, 'the aircraft');
+  }
+});
+
+test('risk 2: a finger that moves sideways moves the aircraft, one that moves up leaves it and the page scrolls', () => {
+  const moved: number[] = [], { find } = show(along(100, moved)), control = find('[role="slider"]');
+  control.getBoundingClientRect = () => ({ left: 0, width: 700, top: 0, height: 320 }) as DOMRect;
+  const tell = (type: string, x: number, y: number) => act(() => { control.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y, buttons: 1 }), { pointerType: 'touch' })); });
+  tell('pointerdown', 300, 200); tell('pointermove', 304, 150); tell('pointermove', 330, 60); tell('pointercancel', 330, 60);
+  // What the page has taken over moves nothing any more, and neither does the shake of a finger that rests.
+  tell('pointermove', 400, 200);
+  tell('pointerdown', 300, 200); tell('pointermove', 303, 200); tell('pointercancel', 303, 200);
+  assert.deepEqual(moved, []);
+  tell('pointerdown', 300, 200); tell('pointermove', 330, 204);
+  assert.equal(moved.length, 1);
+  tell('pointermove', 500, 120);
+  assert.ok(moved.length === 2 && moved[1] > moved[0], 'once it is moved the finger may wander');
+  tell('pointercancel', 500, 120);
+  // A tap chooses where it is.
+  tell('pointerdown', 200, 200); tell('click', 200, 200);
+  assert.ok(moved.length === 3 && moved[2] < moved[0]);
 });

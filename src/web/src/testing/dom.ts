@@ -108,6 +108,7 @@ export interface Options {
   insights?: () => Promise<Insights>;
   approaches?: InsightsCalls['approaches'];
   flightPage?: (id: string) => Promise<FlightPage>;
+  moments?: InsightsCalls['moments'];
   answerPage?: InsightsCalls['answerPage'];
   flightSet?: InsightsCalls['flightSet'];
   seen?: InsightsCalls['seen'];
@@ -124,7 +125,7 @@ export interface Options {
   actions: Actions;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, flightPage, answerPage, flightSet, seen, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, flightPage, moments, answerPage, flightSet, seen, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -165,6 +166,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
     insights: insights ?? (() => never<Insights>()),
     approaches: approaches ?? (() => never<ApproachesView>()),
     flightPage: flightPage ?? (() => never<FlightPage>()),
+    moments: moments ?? (() => never<never>()),
     answerPage: answerPage ?? (() => never<never>()),
     flightSet: flightSet ?? (() => never<never>()),
     seen: seen ?? (() => never<never>()),

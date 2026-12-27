@@ -2,6 +2,10 @@
 @layer wl-components {
   .wl-usual-strip { display: grid; grid-template-columns: minmax(0, var(--wl-size-bar-name)) minmax(0, 1fr) var(--wl-size-bar-figure); grid-template-rows: 1fr auto; gap: 0 var(--wl-space-4); align-items: center; min-height: var(--wl-size-hit); }
   .wl-usual-strip::after { content: ""; grid-column: 1 / -1; height: var(--wl-size-hair); background: var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-usual-strip[aria-pressed] { position: relative; width: 100%; text-align: left; }
+  /* The chosen one is told by its bar, not by its colour alone. */
+  .wl-usual-strip[aria-pressed="true"] .wl-usual-strip__name { color: var(--wl-color-text); }
+  .wl-usual-strip[aria-pressed="true"]::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--wl-space-2) * -1); width: var(--wl-size-line); background: var(--wl-color-text); }
   .wl-usual-strip__name { color: var(--wl-color-muted); }
   .wl-usual-strip[data-outside] .wl-usual-strip__name { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
   .wl-usual-strip__figure { font: var(--wl-type-body-strong); text-align: right; }

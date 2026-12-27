@@ -53,7 +53,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, flightPage, answerPage, flightSet, seen, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
+export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, flightPage, moments, answerPage, flightSet, seen, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; still?: boolean; actions: Actions; onPage?: () => void }) {
   useTools();
   const lastPlace = useRef<LastPlace | null>(null);
@@ -245,7 +245,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 
-  const insightsCalls = { insights, approaches, flightPage, debrief, answerPage, flightSet, seen, saveGoals, mute, unmute };
+  const insightsCalls = { insights, approaches, flightPage, moments, debrief, answerPage, flightSet, seen, saveGoals, mute, unmute };
   const newBook: Book = {
     ...insightsCalls, history, sub: here.sub, onSub: steps.to, down: steps.down, beside: steps.beside, up: steps.up, from: here.from ?? tabOf(here.sub), depth: here.depth, kept: steps.kept, open: setOpened, start: () => go(null), plan: pageFor(snapshot, null) === 'start' ? plan : null, network: () => go('settings', { plugin: withRole('network') }),
   };

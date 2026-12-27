@@ -1,26 +1,18 @@
-import { useState } from 'react';
 import book from '../../../../../../design-system/line/scenes/logbook.json';
 import data from '../../../../../../design-system/line/scenes/insights.json';
 import { Button } from '../../base/Button.tsx';
-import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
 import { FlightList, type ListedFlight } from '../../data/FlightList.tsx';
-import { EveningSlip, type EveningSlipProps } from '../../data/EveningSlip.tsx';
-import { UsualStrip, type UsualStripProps } from '../../data/UsualStrip.tsx';
 import { apart } from '../apart.ts';
 import { AnswersPart, type AnswersData } from '../answersPart.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { FocusPart, type FocusData } from '../focusPart.tsx';
+import { HeroPart, type HeroData } from '../heroPart.tsx';
 import { GoPart, type GoData } from '../goPart.tsx';
 import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, type HowWords, type Offer } from '../bookParts.tsx';
 
 /** Insights whole, from data that was worked out once. pages/logbook/homeScene.test.ts holds the data to the page. */
-interface Last {
-  head: string; say: string | null; noSlip: string | null; strip: UsualStripProps | null; presses: { flight: string; open: string };
-  lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
-  slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
-  notes: { kind: string; name: string; text: string }[];
-}
+interface Last extends HeroData { presses: { flight: string; open: string } }
 interface Drawn {
   working?: { rests: boolean; says: string; left: string };
   last?: Last;
@@ -38,28 +30,14 @@ export const views = Object.keys(drawn);
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide, narrow and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'last').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
-function Flown({ head, presses, say, noSlip, strip, slip, lead: { landing, ...lead }, notes }: Last) {
-  const [picked, pick] = useState<EveningSlipProps['value']>(null);
-  return (
-    <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby="last-flight">
-      <div className="wl-page-insights__landing">
-        <h2 className="wl-page-logbook__quiet" id="last-flight" data-v="ins.last.head">{head}</h2>
-        <LeadValue wraps wire={landing ? 'ins.g' : 'ins.last.lead'} {...lead} state={lead.sign ? 'sign' : 'ok'} />
-        {say && <div data-v="ins.last.say"><Sentence>{say}</Sentence></div>}
-        <div className="wl-page-insights__presses">
-          <Button kind="quiet" press="ins.last.flight" onPress={nothing}>{presses.flight}</Button>
-          <Button kind="quiet" press="ins.last.open" onPress={nothing}>{presses.open}</Button>
-        </div>
-      </div>
-      {strip && <div className="wl-page-insights__usual" data-v="ins.last.usual"><UsualStrip {...strip} rows={strip.rows.map((r) => ({ ...r, say: () => '' }))} /></div>}
-      <div className="wl-page-insights__wide" data-v="ins.last.profile">
-        {slip ? <EveningSlip {...slip} value={picked} press="ins.last.part" onPick={pick} /> : <p>{noSlip}</p>}
-        {slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
-      </div>
-      {notes.length > 0 && <div className="wl-page-insights__wide wl-page-insights__notes" data-v="ins.last.notes">{notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
-    </section>
-  );
-}
+const Flown = ({ presses, ...last }: Last) => (
+  <HeroPart last={last} head={last.head} wire="ins.last" headId="last-flight">
+    <div className="wl-page-insights__presses">
+      <Button kind="quiet" press="ins.last.flight" onPress={nothing}>{presses.flight}</Button>
+      <Button kind="quiet" press="ins.last.open" onPress={nothing}>{presses.open}</Button>
+    </div>
+  </HeroPart>
+);
 
 export default function Scene({ view = 'last' }: { view?: string }) {
   const { working, last, focus, answers, go, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;

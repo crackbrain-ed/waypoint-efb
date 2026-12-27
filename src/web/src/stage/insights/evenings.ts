@@ -39,7 +39,7 @@ function servicesSay({ services, servicesOverlap }: Account): string {
     unit = '';
     return text;
   }).join(', ');
-  return `${each.charAt(0).toUpperCase()}${each.slice(1)}.${servicesOverlap ? ' They overlap.' : ''}`;
+  return each && `${each.charAt(0).toUpperCase()}${each.slice(1)}.${servicesOverlap ? ' They overlap.' : ''}`;
 }
 function noteOf(middles: readonly StepMiddle[], servicesRead: boolean): string | null {
   const [whole, services] = [middles.find((m) => m.id === 'tool'), middles.find((m) => m.id === 'services')];
