@@ -8,7 +8,7 @@
    {
     "id": "last",
     "name": "Last time",
-    "says": "2 Jan, runway 24L, 9 kt across, 1.29 G."
+    "says": "2 Jan, runway 24L, 9 kt across, 1.29 G."
    },
    {
     "id": "runways",
@@ -49,7 +49,7 @@
     "to": "XEXB",
     "route": "XEXA to XEXB",
     "why": "The way you came, 1:41 h in the air.",
-    "when": "On 10 Jan.",
+    "when": "On 10 Jan.",
     "press": "Plan XEXA to XEXB"
    },
    {
@@ -57,7 +57,7 @@
     "to": "XEXC",
     "route": "XEXA to XEXC",
     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
-    "when": "Last on 17 Mar 2025.",
+    "when": "Last on 17 Mar 2025.",
     "press": "Plan XEXA to XEXC"
    },
    {
@@ -65,7 +65,7 @@
     "to": "XEXE",
     "route": "XEXA to XEXE",
     "why": "XPRP, longest not flown of 2 types with wayPoint.",
-    "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+    "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
     "press": "Plan XEXA to XEXE"
    }
   ],
@@ -93,7 +93,7 @@
    {
     "id": "last",
     "name": "Last time",
-    "says": "27 Dec 2025. The last landing that can be told: runway can't tell, wind across can't tell, 1.42 G, on the XPRP."
+    "says": "27 Dec 2025. The last landing that can be told: runway can't tell, wind across can't tell, 1.42 G, on the XPRP."
    },
    {
     "id": "goal:descent",
@@ -114,7 +114,7 @@
     "to": "XEXC",
     "route": "XEXA to XEXC",
     "why": "Longest not seen of 6 airports wayPoint knows from your flights, 2 landings there. Last seen in a session brought in. 1 more last seen that day. 3 since then may have been there: it can't be told. 1 flight can't be read, and may have been there since.",
-    "when": "Last on 17 Mar 2025.",
+    "when": "Last on 17 Mar 2025.",
     "press": "Plan XEXA to XEXC"
    }
   ],

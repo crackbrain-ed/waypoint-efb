@@ -4,7 +4,7 @@ import { reportCalls, type ListCalls, type LockState } from './answer.ts';
 import { BookContext, type Book, type InsightsCalls } from './book.ts';
 import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
 import { bookFrom, eventsFrom, tabOf, useBookAddress } from './bookAddress.ts';
-import { HOP, useBookSteps } from './bookSteps.ts';
+import { HOP, hopNow, useBookSteps } from './bookSteps.ts';
 import { titleAt } from './finger.ts';
 import { LockContext, type PhoneApi, type PinApi } from './lockContext.ts';
 import { withoutReads } from './lost.ts';
@@ -158,13 +158,16 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0), section = useRef<string | null>(null);
   // Where a plugin's row, or Fly for an idea of Insights, was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
-  const cameFrom = useRef<{ to: 'settings' | 'start'; view: OwnPage | null; line?: string } | null>(null);
+  // From Fly it may go on to a plugin's settings: `before` is the way back that waits meanwhile. After a reload on Fly the step itself says that it leads to Insights.
+  interface From { to: keyof typeof HOP; view: OwnPage | null; line?: string; before?: From; loaded?: true }
+  const [loaded] = useState((): From | null => (hopNow() === 'start' ? { to: 'start', view: 'logbook', loaded: true } : null)), cameFrom = useRef(loaded);
+  const mark = (to: From['to']) => { if (!hopNow()) window.history.pushState(HOP[to], ''); };
   const shownNow = useRef({ book, debrief: false });
   shownNow.current = { book, debrief: book && opened !== null };
-  const hop = (to: 'settings' | 'start', line?: string) => {
-    cameFrom.current = { to, view, line };
+  const hop = (to: From['to'], line?: string) => {
+    cameFrom.current = { to, view, line, ...(cameFrom.current && { before: cameFrom.current }) };
     // An account may be opened again while the step before is still taken off.
-    steps.run(() => { if (cameFrom.current && window.history.state !== HOP) window.history.pushState(HOP, ''); });
+    steps.run(() => { if (cameFrom.current) mark(cameFrom.current.before?.to ?? cameFrom.current.to); });
   };
   const go = (next: OwnPage | null, open?: OpenOnArrival) => {
     if (next === 'settings' && open?.plugin && page !== 'settings') hop('settings', open.plugin);
@@ -176,11 +179,11 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   };
   // Left by any other way than Back: the rail, a link, a Windows notification, a flight that takes the page.
   useEffect(() => {
-    if (cameFrom.current?.to === page) return;
+    if (cameFrom.current && (cameFrom.current.to === page || (cameFrom.current.loaded && !snapshot))) return;
     cameFrom.current = null;
     if (book) steps.hopOff();
     else steps.leave();
-  }, [page, book]);
+  }, [page, book, !snapshot]);
   // After that: the address of a page that is left stays until its steps are off.
   useBookAddress(!!snapshot, useMemo(() => (book ? here : view === 'events' ? { events: eventsAt.airport } : null), [book, here, view, eventsAt.airport]), steps.landed, steps.moving);
   useEffect(() => {
@@ -189,14 +192,16 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     const back = () => steps.land(() => {
       const from = cameFrom.current;
       if (from) {
-        cameFrom.current = null;
+        cameFrom.current = from.before ?? null;
+        if (from.before) mark(from.before.to);
         setThen(from.line === undefined ? null : { line: from.line, back: true });
         setView(from.view);
-        if (from.view === 'logbook') steps.follow(() => false);
+        if (from.loaded) steps.to(bookFrom(window.location.search) ?? { tab: 'home' });
+        else if (from.view === 'logbook') steps.follow(() => false);
         return;
       }
       // Forward onto a step that leads nowhere any more.
-      if (window.history.state === HOP) steps.hopOff();
+      if (hopNow()) steps.hopOff();
       else if (shownNow.current.book) steps.follow(closed);
       else steps.dead();
     });
@@ -218,19 +223,21 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   const newest = useRef({ snapshot, draft, view, go, hop });
   newest.current = { snapshot, draft, view, go, hop };
   const plan = (from: string, to: string) => {
-    const fill = (known: boolean, why: 'unknown' | 'unanswered') => {
+    // A booking that is open at the airline stands on Fly. The core tells it from what it has read already.
+    const { snapshot: s } = newest.current, booked = s?.lists && s.setup.airline === 'saved' && s.setup.bookForMe ? lists.view().then((v) => !!v.open) : false;
+    const fill = (known: boolean, booked: boolean, why: 'unknown' | 'unanswered') => {
       const now = newest.current, setup = now.snapshot?.setup;
       // The pilot has gone on meanwhile, or a flight has begun.
       if (!setup || now.view !== 'logbook' || pageFor(now.snapshot, null) !== 'start') return;
       const planner = setup[SITE.planner] === 'saved', off = !!now.snapshot!.needs?.[scenarioFor('planned', false)]?.includes(withRole('planner'));
       const held = neverByItself(now.draft ?? draftOf(now.snapshot!.offer), setup.featured, { airline: setup.airline === 'saved', planned: planner });
-      const next = known ? withRoute(held, setup, { from, to }, planner && !off) : null;
+      const next = known ? withRoute(held, setup, { from, to }, planner && !off, booked) : null;
       if (next) setDraft(next);
       else showToast(notTaken(from, to, known ? 'held' : why));
       now.hop('start');
       now.go(null);
     };
-    Promise.all([from, to].map(async (code) => (/^[A-Z0-9]{4}$/.test(code) ? lookUpAirport(code) : null))).then((found) => fill(found.every(Boolean), 'unknown'), () => fill(false, 'unanswered'));
+    Promise.all([booked, ...[from, to].map(async (code) => (/^[A-Z0-9]{4}$/.test(code) ? lookUpAirport(code) : null))] as const).then(([open, ...found]) => fill(found.every(Boolean), open, 'unknown'), () => fill(false, false, 'unanswered'));
   };
   // A Windows notification pressed: the flight at its ask, or the debrief. The setters never change, so once is enough.
   useEffect(() => listenToWindow((told) => {

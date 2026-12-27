@@ -1,6 +1,6 @@
 // The third part of Insights: what the pilot's flights say before the next one, or where to fly while none is planned. One of the two, never both.
 // Every sentence is the core's (BeforeYouGo.cs, FlyNext.cs); here stand the name of its line and the day before it.
-import { dayText, goalName } from '../../insights.ts';
+import { dayText as dayOf, goalName } from '../../insights.ts';
 import type { BeforeYouGo, FlyNext, GoalView, Insights } from '../../state.ts';
 
 export const words = {
@@ -15,6 +15,8 @@ export type Go =
   | { kind: 'before'; title: string; sub: string; lines: GoLine[]; note: string | null }
   | { kind: 'next'; title: string; sub: string; ideas: Idea[]; none: string | null };
 
+/** A day stays in one piece where the line is narrow. */
+const dayText = (date: string, today: string) => dayOf(date, today).replaceAll(' ', '\u00a0');
 const capital = /^[A-Z]/;
 /** "3 Dec, runway 24L": a sentence of its own begins anew. */
 const dated = (on: string | null, says: string, today: string) => (on ? `${dayText(on, today)}${capital.test(says) ? '.' : ','} ${says}` : says);

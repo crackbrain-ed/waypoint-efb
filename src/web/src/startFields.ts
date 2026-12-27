@@ -159,12 +159,12 @@ export function networkOn(draft: StartDraft, setup: Snapshot['setup'], of: Fligh
 
 /**
  * Fly with two airports filled in: as the pilot's own flight with a plan, or as a free one without a planner (`plans`). The airline's flights come only
- * from its list, so none of them is filled in. Null: something else is filled in already, and it stays as it is; only an idea from before makes room.
+ * from its list, so none of them is filled in. Null: something else is filled in already, or a booking is open at the airline (`booked`), and it stays as it is; only an idea from before makes room.
  */
-export function withRoute(draft: StartDraft, setup: Snapshot['setup'], { from, to }: { from: string; to: string }, plans: boolean): StartDraft | null {
+export function withRoute(draft: StartDraft, setup: Snapshot['setup'], { from, to }: { from: string; to: string }, plans: boolean, booked = false): StartDraft | null {
   const shown = switchesOf(scenarioOf(draft, setup)).kind, kind = plans && shown !== 'free' ? 'planned' : 'free', { airline, planned } = draft;
   const other = (r: RouteDraft) => (r.from !== null && r.from !== from && r.fromBy !== 'idea') || (r.to !== '' && r.to !== to && r.toBy !== 'idea'), route: RouteDraft = { from, to, fromBy: 'idea', toBy: 'idea' };
-  const held = { airline: Object.values(airline).some((v) => v !== null), planned: planned.planId !== null || other(planned), free: other(draft.free) };
+  const held = { airline: booked || Object.values(airline).some((v) => v !== null), planned: planned.planId !== null || other(planned), free: other(draft.free) };
   if (held[shown] || held[kind]) return null;
   const next = { ...draft, [kind]: { ...draft[kind], ...route } };
   return shown === kind ? next : { ...next, scenario: scenarioFor(kind, networkOn(draft, setup, kind)), ...(kind === 'planned' && { nets: { ...draft.nets, planned: networkOn(draft, setup, kind) } }) };

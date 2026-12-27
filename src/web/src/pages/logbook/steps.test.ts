@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { useState } from 'react';
 import { act, close, createElement, document, source, window, type Page } from '../../testing/dom.ts';
+import { airlineLists } from '../../testing/beforeViews.ts';
 import { goViews } from '../../testing/goViews.ts';
 import { openLine } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
@@ -277,6 +278,43 @@ test('"Plan it" fills in Fly and sends nothing, and Back is Insights at the same
   assert.deepEqual(sent.map((s) => s.url), []);
   await go(-1);
   await noneLeft('Plan it');
+});
+
+test('from Fly for an idea on to a plugin\'s settings: both ways back stand, also after a reload, and an open booking is not left for the idea', async () => {
+  const open = async (featured: string, more: object = {}) => {
+    end();
+    window.history.replaceState({ before: 1 }, '', '/');
+    window.history.pushState(null, '', '/');
+    const told = load('start-recent');
+    Object.assign(told, { needs: { simbriefVatsim: ['vatsim'] } });
+    Object.assign(told.setup, { featured, simbrief: 'saved', airline: 'saved', vatsim: 'saved', bookForMe: true });
+    told.offer!.from = null;
+    const line = await openLogbook({ told, insights: goViews.ideas(), history: historyAt() }, 'Insights', { ...core, insights: async () => goViews.ideas(), ...more });
+    end = line.end;
+    line.page.click(line.page.find('[data-press="ins.go.plan"]'));
+    await long();
+    assert.equal(rail(line.page), 'Fly');
+    return line.page;
+  };
+  let page = await open('simbriefVatsim');
+  page.click(page.find('[data-press="plg.toPlugins"]'));
+  await long();
+  assert.equal(rail(page), 'Settings');
+  await go(-1);
+  assert.deepEqual([rail(page), search()], ['Fly', '']);
+  await go(-1);
+  assert.deepEqual([rail(page), place(page), search()], ['Logbook', 'Insights', '?p=logbook&tab=Insights']);
+  await noneLeft('settings and back');
+  await open('simbriefVatsim');
+  page = await reload();
+  assert.equal(rail(page), 'Fly');
+  await go(-1);
+  assert.deepEqual([rail(page), place(page), search()], ['Logbook', 'Insights', '?p=logbook&tab=Insights']);
+  await noneLeft('reload on Fly');
+  const booking = airlineLists({ open: { from: 'XEXA', to: 'XEXD', listName: null, listCode: 'XEXA' } });
+  page = await open('vamsysVatsim', { lists: { view: async () => booking } });
+  assert.match(document.querySelector('.wl-toast')?.textContent ?? '', /XEXA to XEXB is not filled in.*It stays as you left it/);
+  assert.match(page.find('[data-press="fly.pick.way"]').textContent!, /Example Air/);
 });
 
 test('risk 2: Back over a debrief closes it and stays on the page it was opened from', async () => {
