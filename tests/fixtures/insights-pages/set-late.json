@@ -1,0 +1,60 @@
+{
+  "set": "type=XTWN;last=20;down=late",
+  "count": 8,
+  "ids": [
+    "f29",
+    "f28",
+    "f27",
+    "f26",
+    "f25",
+    "f24",
+    "f23",
+    "f22"
+  ],
+  "cantTell": 0,
+  "toCome": [],
+  "type": "XTWN",
+  "these": {
+    "count": 8,
+    "g": {
+      "value": 1.6,
+      "count": 8,
+      "of": 8,
+      "toGo": 0
+    },
+    "stable": {
+      "value": 0,
+      "count": 8,
+      "of": 8,
+      "toGo": 0
+    },
+    "descent": {
+      "value": 4,
+      "count": 8,
+      "of": 8,
+      "toGo": 0
+    }
+  },
+  "others": {
+    "count": 12,
+    "g": {
+      "value": 1.2,
+      "count": 12,
+      "of": 12,
+      "toGo": 0
+    },
+    "stable": {
+      "value": 12,
+      "count": 12,
+      "of": 12,
+      "toGo": 0
+    },
+    "descent": {
+      "value": 1,
+      "count": 12,
+      "of": 12,
+      "toGo": 0
+    }
+  },
+  "unread": 0
+}

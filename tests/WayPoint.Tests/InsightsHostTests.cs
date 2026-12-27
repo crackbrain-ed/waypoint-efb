@@ -285,6 +285,14 @@ public sealed class InsightsHostTests : IDisposable
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Told(query));
         foreach (var query in new[] { "count=0", "count=11", "count=-10", "count=010", "count=1e1", "count=99999999999", "count=", "count=ten", "count=10&count=20" })
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-count"), await Told(query));
+        // A set: the whole of it is written once more for the address. A type of none of the flights is refused as well as a part that is not known.
+        foreach (var set in new[] { null, "", "type=XNOT", "reg=XNOT", "flaps=1", "last=20;last=20", "last=20;wind=9", "from=XEXA' OR 1=1", "type=" + longId, "last=20&wind=2" })
+            Assert.Equal((set, HttpStatusCode.BadRequest, "unknown-set"), await Ask(host, "/api/insights/set" + (set is null ? "" : "?q=" + Uri.EscapeDataString(set))) is var a ? (set, a.Status, a.Code) : default);
+        Assert.Equal((HttpStatusCode.BadRequest, "unknown-set"), await Ask(host, "/api/insights/set?q=last%3D20&q=wind%3D2") is var two ? (two.Status, two.Code) : default);
+        var type = (await View(host)).GetProperty("types")[0];
+        var known = type.GetProperty("sets").GetProperty("flights").GetString()!;
+        var (status, _, flights) = await Ask(host, "/api/insights/set?q=" + Uri.EscapeDataString(known));
+        Assert.Equal((HttpStatusCode.OK, type.GetProperty("flights").GetInt32(), "f1"), (status, flights.GetProperty("count").GetInt32(), flights.GetProperty("ids")[0].GetString()));
         Assert.Equal(before, file.LoadCoaching());
 
         async Task<(string, HttpStatusCode, string?)> Told(string query) => await Ask(host, "/api/insights/approaches?" + query) is var a ? (query, a.Status, a.Code) : default;

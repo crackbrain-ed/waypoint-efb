@@ -273,6 +273,7 @@ public sealed class FirstPageValuesTests : IDisposable
         List<object> answers = [view];
         foreach (var question in Answers.Questions)
             answers.Add(session.AnswerPage(question.Id, TimeZoneInfo.Utc).View!);
+        answers.Add(session.FlightsOf(FlightSet.Read("last=20")!, TimeZoneInfo.Utc).View!);
         var (_, open) = session.OpenFlightPage("f0", TimeZoneInfo.Utc);
         while (session.ReadTrackOf(open!) is BookTurn.Again) { }
         var page = open!.WorkOut();

@@ -52,6 +52,8 @@ public sealed record BeforeView(
 {
     /// <summary>They lack the runway alone: the other lines are told.</summary>
     public bool OnlyRunways { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
     /// <summary>It as it is said.</summary>
     public IReadOnlyList<GoLine> Lines => BeforeYouGo.Say(this);
 }
@@ -102,6 +104,7 @@ public static class BeforeYouGo
         string[] others = ["flight.airTime", .. MetricKeys.Stable];
         var (ready, waiting) = (WaitFor(others) == 0, WaitFor([.. others, MetricKeys.LandingRunway]));
         var stable = LogbookQueries.StableOf(landings.Select(r => r.Stable1000).ToList());
+        var (ways, to) = (new SetWays(own.Rows, new(BookRow.CentrelineTold)), ("to", (string?)next.To));
         var taxi = LogbookQueries.MedianOf(landings.Select(TaxiIn).ToList());
         return new(next.From, next.To, next.Type, been, last,
             waiting == 0 ? RunwaysOf(landings) : null,
@@ -109,7 +112,12 @@ public static class BeforeYouGo
             next.TaxiInPlan is >= 0 and var plan && FlightWords.Sane(plan) ? Whole(plan) : null,
             ready && stable.Judged >= InsightsRules.AirportLandings ? stable : null,
             ready ? TimesOf(route, next.Type) : null,
-            waiting, goals) { OnlyRunways = ready && waiting > 0 };
+            waiting, goals)
+        {
+            OnlyRunways = ready && waiting > 0,
+            Sets = CountSets.Of([("been.landings", ways.To(landings, to)), ("been.starts", ways.To(rows.Where((_, i) => Named(starts[i])), ("from", next.To))),
+                .. ready && stable.Judged >= InsightsRules.AirportLandings ? ways.Stable(landings, to) : []]),
+        };
     }
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>

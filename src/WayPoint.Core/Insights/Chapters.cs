@@ -23,7 +23,11 @@ public sealed record MostFlown(string A, string B, int Flights, int AsOften);
 public sealed record ChapterView(
     int Year, int? Month, DateOnly From, DateOnly Through, int Flights, int Waiting, int Imported, Figure AirMinutes,
     IReadOnlyList<FirstLanding> FirstLandings, MostView Longest, MostView Across, MostFlown? Route, int Routed,
-    StableShare Stable, Figure PushbackMinutes);
+    StableShare Stable, Figure PushbackMinutes)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 
 /// <summary>The middle of a year's landings on one type. It is told and has no word: softer is not better.</summary>
 /// <param name="G">Over the landings with a G. No value: too few of them to say, or a flight on the type is still being worked out.</param>
@@ -51,6 +55,8 @@ public static class Chapters
         var sessions = counted ?? [];
         var firsts = Milestones.FirstLandings(rows, unreadable, sessions).ToDictionary(f => f.Id);
 
+        var ways = new SetWays(rows, new(BookRow.CentrelineTold));
+
         ChapterView Chapter(IReadOnlyList<BookRow> flights, int year, int? month)
         {
             var (route, routed) = Route(flights);
@@ -59,7 +65,12 @@ public static class Chapters
                 AirTime(flights), flights.Select(r => firsts.GetValueOrDefault(r.Flight.Id)).OfType<FirstLanding>().ToList(),
                 Marks.Longest(flights), Marks.Across(flights), route, routed,
                 LogbookQueries.StableOf(flights.Select(r => r.Stable1000).ToList()),
-                LogbookQueries.SumOf(flights.Select(r => Evenings.Minutes(r.Flight)).ToList()));
+                LogbookQueries.SumOf(flights.Select(r => Evenings.Minutes(r.Flight)).ToList()))
+            {
+                // A set names a month, and never a whole year.
+                Sets = month is { } m && ("month", FormattableString.Invariant($"{year:0000}-{m:00}")) is var on
+                    ? CountSets.Of([("flights", ways.To(flights, on)), .. ways.Stable(flights, on)]) : null,
+            };
         }
 
         return new(

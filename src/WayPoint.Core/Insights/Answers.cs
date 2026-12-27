@@ -37,6 +37,8 @@ public sealed record AnswerView(string Id, string Group, string State, string? T
     public bool Changed => Changes.Any(c => c.New);
     /// <summary>The date of the newest change, seen or not.</summary>
     public DateOnly? ChangedOn => Changes.Count > 0 ? Changes[0].SinceOn : null;
+    /// <summary>The ways from its counts to their flights. None for the answer of one flight alone.</summary>
+    public CountSets? Sets { get; init; }
 }
 
 /// <summary>A change without its flights: see <see cref="ChangedView"/>.</summary>
@@ -166,7 +168,7 @@ public static class Answers
         IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
     {
         var (type, one) = Asked(rows, unread, centrelineTold, seen);
-        return new(type, Questions.Select(one).ToList(), unread > 0 ? null : Together.DescentLink(rows));
+        return new(type, Questions.Select(one).ToList(), unread > 0 ? null : Together.DescentLink(rows, new(rows, new(centrelineTold))));
     }
 
     /// <summary>One of them, as <see cref="Of"/> gives it. Null: there is no such question.</summary>
@@ -187,6 +189,8 @@ public static class Answers
     {
         var (type, on) = OnType(rows);
         var last20 = on.TakeLast(InsightsRules.Last).ToList();
+        var ways = new SetWays(rows, new(centrelineTold));
+        (string, string?)[] these = [("type", type), ("last", "20")];
         return (type, One);
 
         AnswerView One((string Id, string Group, IReadOnlyList<string> Sources) q)
@@ -198,21 +202,23 @@ public static class Answers
             if (rows.Count == 0) return none with { Need = 1 };
             var answer = q.Id switch
             {
-                "landing" => Landing(none, last20),
-                "runway" => Runway(none, last20, centrelineTold),
-                "stable" => Stable(none, last20),
-                "descent" => Descent(none, last20),
-                "wind" => Wind(none, on, type, centrelineTold),
+                "landing" => Landing(none, last20, To),
+                "runway" => Runway(none, last20, centrelineTold, To),
+                "stable" => Stable(none, last20, To),
+                "descent" => Descent(none, last20, To),
+                "wind" => Wind(none, on, type, centrelineTold, ways),
                 "night" => Night(none, on, type, centrelineTold),
-                "plan" => AgainstPlan(none, last20),
-                "told" => Told(none, rows),
-                "route" => Route(none, rows),
+                "plan" => AgainstPlan(none, last20, To),
+                "told" => Told(none, rows, (_, _) => null),
+                "route" => Route(none, rows, ways),
                 "evening" => LastEvening(none, rows),
                 "atc" => Atc(none, rows),
                 _ => throw new ArgumentOutOfRangeException(nameof(q), q.Id, null),
             };
             return answer.State == Answered ? answer with { Changes = Changes(q.Id, rows, type, centrelineTold, seen.TryGetValue((q.Id, answer.Type), out var opened) ? opened : null) } : answer;
         }
+
+        string? To(IEnumerable<BookRow> counted, (string, string?)? more) => ways.To(counted, more is { } m ? [.. these, m] : these);
     }
 
     /// <summary>
@@ -220,8 +226,11 @@ public static class Answers
     /// them is still to be worked out, for one that is left out would make the rest look like all.
     /// </summary>
     /// <param name="values">Of the flights that can be told, and whether they are the last one alone.</param>
+    /// <param name="to">The way to some of the rows, by a condition beside what the rows are.</param>
+    /// <param name="sets">The ways of its values, out of the flights that can be told.</param>
     private static AnswerView Over(AnswerView none, IReadOnlyList<BookRow> rows, IReadOnlyList<string> keys, Func<BookRow, bool> told,
-        Func<BookRow, string> why, Func<IReadOnlyList<BookRow>, bool, AnswerValues> values)
+        Func<BookRow, string> why, Func<IReadOnlyList<BookRow>, bool, AnswerValues> values,
+        Way to, Func<IReadOnlyList<BookRow>, IEnumerable<(string, string?)>>? sets = null)
     {
         if (ToGo(rows, keys) is > 0 and var toGo) return none with { Of = rows.Count, ToGo = toGo };
         var counted = rows.Where(told).ToList();
@@ -234,15 +243,21 @@ public static class Answers
         return none with
         {
             State = Answered, Count = counted.Count, Of = alone ? 1 : rows.Count, Alone = alone, Flight = counted[^1].Flight.Id, Values = values(counted, alone),
+            Sets = alone ? null : CountSets.Of([("count", to(counted, null)), ("of", to(rows, null)), .. sets?.Invoke(counted) ?? []]),
         };
     }
 
-    private static AnswerView Landing(AnswerView none, IReadOnlyList<BookRow> rows) =>
+    private delegate string? Way(IEnumerable<BookRow> counted, (string Key, string? Value)? more);
+
+    /// <summary>It went around before the approach that was judged. Null: can't tell.</summary>
+    internal static bool? GoneAround(BookRow row) => row.Flight.Metric(FlightMetrics.GoArounds) is { } times ? times > 0 : null;
+
+    private static AnswerView Landing(AnswerView none, IReadOnlyList<BookRow> rows, Way to) =>
         Over(none, rows, ["landing.g"], r => r.Touchdown.G is not null, r => r.Touchdown.Reason ?? Reasons.NotRecorded, (told, alone) => alone
             ? new LandingAnswer(told[0].Touchdown.G!.Value, told[0].Touchdown.Word)
-            : new LandingAnswer(Usual.Middle(told.Select(r => r.Touchdown.G!.Value), Usual.Touchdown)!.Value, null));
+            : new LandingAnswer(Usual.Middle(told.Select(r => r.Touchdown.G!.Value), Usual.Touchdown)!.Value, null), to);
 
-    private static AnswerView Runway(AnswerView none, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
+    private static AnswerView Runway(AnswerView none, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold, Way to)
     {
         double? Point(BookRow r) => Usual.Value(r, Usual.Point, centrelineTold);
         double? Centreline(BookRow r) => Usual.Value(r, Usual.Centreline, centrelineTold);
@@ -252,21 +267,24 @@ public static class Answers
             return new RunwayAnswer(Figure(looked, alone, Point, Usual.Point), Figure(looked, alone, Centreline, Usual.Centreline),
                 told.Any(r => r.Flight.Metric(MetricKeys.LandingExact) != 1),
                 looked.Any(r => r.Flight.Metric(MetricKeys.LandingCentreline) is not null && !centrelineTold(r)));
-        });
+        }, to);
     }
 
-    private static AnswerView Stable(AnswerView none, IReadOnlyList<BookRow> rows) =>
+    private static AnswerView Stable(AnswerView none, IReadOnlyList<BookRow> rows, Way to) =>
         Over(none, rows, [.. MetricKeys.Stable, .. MetricKeys.Stable500, FlightMetrics.GoArounds], r => r.Stable1000 is not null,
             r => r.Flight.Gates.FirstOrDefault(g => g.Feet == 1000)?.Reason ?? Reasons.NotRecorded, (told, alone) =>
             {
                 var looked = alone ? told : rows;
-                var around = looked.Select(r => r.Flight.Metric(FlightMetrics.GoArounds)).OfType<double>().ToList();
                 return new StableAnswer(told.Count(r => r.Stable1000 == true),
                     alone ? told[0].Flight.Gates.First(g => g.Feet == 1000).Checks.Where(c => c.Ok == false).Select(c => c.Id).ToList() : [],
-                    looked.Count(r => r.Stable500 == false), looked.Count(r => r.Stable500 is not null), around.Count(n => n > 0), around.Count);
-            });
+                    looked.Count(r => r.Stable500 == false), looked.Count(r => r.Stable500 is not null), looked.Count(r => GoneAround(r) == true), looked.Count(r => GoneAround(r) is not null));
+            }, to, told =>
+            [
+                ("values.stable", to(told.Where(r => r.Stable1000 == true), ("app", "stable"))), ("values.notAt500", to(rows.Where(r => r.Stable500 == false), ("app", "un5"))),
+                ("values.goneAround", to(rows.Where(r => GoneAround(r) == true), ("app", "ga"))),
+            ]);
 
-    private static AnswerView Descent(AnswerView none, IReadOnlyList<BookRow> rows)
+    private static AnswerView Descent(AnswerView none, IReadOnlyList<BookRow> rows, Way to)
     {
         // As it is judged where it goes with something: on the minutes before they are rounded.
         static double? Off(BookRow r) => r.Flight.Metric("flight.topOfDescent") - r.Flight.Metric("flight.topOfDescentPlan");
@@ -275,14 +293,18 @@ public static class Answers
             var level = Figure(alone ? told : rows, alone, r => r.Flight.Metric(MetricKeys.DescentLevel) is { } m ? Whole(m) : null, null, MetricKeys.DescentLevel);
             if (alone) return new DescentAnswer(Whole(Off(told[0])!.Value), null, null, null, level);
             var late = told.Count(r => Together.IsLate(r) == true);
-            var early = told.Count(r => Off(r) < -InsightsRules.DescentMinutes);
+            var early = told.Count(r => Together.IsEarly(r) == true);
             return new DescentAnswer(null, told.Count - late - early, late, early, level);
-        });
+        }, to, told =>
+        [
+            ("values.within", to(told.Where(r => Together.IsLate(r) == false && Together.IsEarly(r) == false), ("down", "on"))),
+            ("values.late", to(told.Where(r => Together.IsLate(r) == true), ("down", "late"))), ("values.early", to(told.Where(r => Together.IsEarly(r) == true), ("down", "early"))),
+        ]);
     }
 
-    private static AnswerView Wind(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold)
+    private static AnswerView Wind(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold, SetWays ways)
     {
-        var pair = Together.CrosswindAndCentreline(on, type, centrelineTold);
+        var pair = Together.CrosswindAndCentreline(on, type, centrelineTold, ways);
         // Without the wind of any landing no group ever fills: it would wait for ever.
         if (type is not null && on.Count >= InsightsRules.GroupFlights && ToGo(on, [MetricKeys.LandingCrosswind]) == 0 && on.All(r => Together.WindAcross(r) is null))
             return Not(none, Why(on[^1], MetricKeys.LandingCrosswind));
@@ -326,7 +348,7 @@ public static class Answers
     /// <summary>The plan's wind is of its whole route and the one met of what was flown. Null: still to come, or can't tell.</summary>
     internal static bool WindCompares(BookRow r) => r.Flight.Metric(MetricKeys.WindPassed) >= InsightsRules.WindPassedShare;
 
-    private static AnswerView AgainstPlan(AnswerView none, IReadOnlyList<BookRow> rows) =>
+    private static AnswerView AgainstPlan(AnswerView none, IReadOnlyList<BookRow> rows, Way to) =>
         Over(none, rows, AirTimeKeys, r => OffPlan(r) is not null, r => Why(r, AirTimeKeys), (told, alone) =>
         {
             int Within(IEnumerable<double> off) => off.Count(o => Math.Abs(o) <= InsightsRules.PlanMinutes);
@@ -338,12 +360,12 @@ public static class Answers
             var wind = new WithoutWind(alone && enough ? CalmOff(winds[0]) : null, !alone && enough ? Within(winds.Select(r => CalmOff(r)!.Value)) : null,
                 Middle("flight.tailwindPlan"), Middle("flight.tailwind"), winds.Count, told.Count, toGo);
             return new AirTimeAnswer(alone ? OffPlan(told[0]) : null, alone ? null : Within(told.Select(r => OffPlan(r)!.Value)), wind);
-        });
+        }, to);
 
-    private static AnswerView Told(AnswerView none, IReadOnlyList<BookRow> rows) =>
+    private static AnswerView Told(AnswerView none, IReadOnlyList<BookRow> rows, Way to) =>
         Over(none, rows, ToldKeys, r => (r.Flight.Metric(MetricKeys.ToldStorm) ?? r.Flight.Metric(MetricKeys.ToldRough)) is not null,
             r => Why(r, MetricKeys.ToldStorm), (told, _) => new ToldAnswer(
-                Weather(told, MetricKeys.ToldStorm, MetricKeys.MetStorm), Weather(told, MetricKeys.ToldRough, MetricKeys.MetRough)));
+                Weather(told, MetricKeys.ToldStorm, MetricKeys.MetStorm), Weather(told, MetricKeys.ToldRough, MetricKeys.MetRough)), to);
 
     private static WeatherCounts Weather(IReadOnlyList<BookRow> rows, string told, string met)
     {
@@ -352,7 +374,7 @@ public static class Answers
         return new(All(1), Count(1, 1), Count(1, 0), Count(1, null), All(0), Count(0, 1), Count(0, null), All(null));
     }
 
-    private static AnswerView Route(AnswerView none, IReadOnlyList<BookRow> rows)
+    private static AnswerView Route(AnswerView none, IReadOnlyList<BookRow> rows, SetWays ways)
     {
         var last = rows[^1];
         var same = SameRoute.UpTo(rows, last);
@@ -366,8 +388,10 @@ public static class Answers
         var alone = rows.Count < InsightsRules.AnswerFlights;
         var before = same.SkipLast(1).TakeLast(alone ? 1 : same.Count).Select(Minutes).OfType<double>().ToList();
         if (Minutes(last) is null && before.Count == 0) return Not(none, Why(last, "flight.airTime"));
+        var way = alone ? null : ways.To(same, ("type", last.Aircraft), ("from", last.Flight.Departure), ("to", last.To));
         return none with
         {
+            Sets = CountSets.Of(("count", way), ("values.times", way)),
             State = Answered, Alone = alone, Flight = last.Flight.Id, Count = alone ? 1 : same.Count, Of = alone ? 1 : rows.Count,
             Values = new RouteAnswer(last.Flight.Departure!, last.To!, alone ? null : same.Count, Minutes(last),
                 before.Count == 0 ? null : before.Min(), before.Count == 0 ? null : before.Max(), before.Count),
