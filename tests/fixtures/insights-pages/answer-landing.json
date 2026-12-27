@@ -1,0 +1,512 @@
+{
+ "answer": {
+  "id": "landing",
+  "group": "flying",
+  "state": "answered",
+  "type": "XTRI",
+  "count": 20,
+  "of": 20,
+  "changes": [],
+  "sources": [
+   "D6"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "g": 1.21,
+   "word": null
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "landings": [
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 190,
+    "across": -12,
+    "middle": null,
+    "id": "example-logbook-01",
+    "date": "2025-05-15",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 240,
+    "across": 3,
+    "middle": null,
+    "id": "example-logbook-02",
+    "date": "2025-05-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 165,
+    "across": -12,
+    "middle": null,
+    "id": "example-logbook-03",
+    "date": "2025-06-03",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 310,
+    "across": 3,
+    "middle": null,
+    "id": "example-logbook-04",
+    "date": "2025-06-10",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 150,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-05",
+    "date": "2025-06-18",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 130,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-06",
+    "date": "2025-06-25",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 275,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-07",
+    "date": "2025-07-04",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 120,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-08",
+    "date": "2025-07-12",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 180,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-09",
+    "date": "2025-07-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": null,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-10",
+    "date": "2025-07-26",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 190,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-11",
+    "date": "2025-08-03",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 240,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-12",
+    "date": "2025-08-12",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 165,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-13",
+    "date": "2025-08-19",
+    "from": null,
+    "to": null
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 310,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-14",
+    "date": "2025-08-26",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 150,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-15",
+    "date": "2025-09-04",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 130,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-16",
+    "date": "2025-09-11",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 275,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-17",
+    "date": "2025-09-19",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 120,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-18",
+    "date": "2025-09-27",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 180,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-20",
+    "date": "2025-10-04",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 205,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-21",
+    "date": "2025-10-11",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 190,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-22",
+    "date": "2025-10-18",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 240,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 165,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-24",
+    "date": "2025-11-01",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 310,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 150,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 130,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 255,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-28",
+    "date": "2025-11-27",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 100,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 160,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-30",
+    "date": "2025-12-08",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 185,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 170,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-32",
+    "date": "2025-12-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 220,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 145,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 290,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 130,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 110,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 255,
+    "across": null,
+    "middle": 1.21,
+    "id": "example-logbook-38",
+    "date": "2026-01-02",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 100,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-39",
+    "date": "2026-01-05",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 160,
+    "across": -12,
+    "middle": 1.21,
+    "id": "example-logbook-40",
+    "date": "2026-01-07",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "g": 1.21,
+    "word": "good",
+    "rate": 185,
+    "across": 3,
+    "middle": 1.21,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "usual": {
+   "id": "touchdown",
+   "value": 1.21,
+   "before": [
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21
+   ],
+   "usual": {
+    "from": 1.21,
+    "to": 1.21,
+    "inside": 20,
+    "all": 20
+   },
+   "outside": false
+  },
+  "form": {
+   "last10": {
+    "value": 1.21,
+    "counted": 10,
+    "of": 10
+   },
+   "first10": 1.21,
+   "told": 40
+  },
+  "toGo": 0
+ }
+}

@@ -777,7 +777,13 @@ public static class WebServer
                 : Refusal(answer.Result);
         const string cantSave = "wayPoint can't save that. Nothing was changed.";
         app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), "wayPoint can't read the flight file."));
-        app.MapGet("/api/insights/approaches", async () => Told(await worker.ApproachesAsync(), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/approaches", async (string? type, string? count) =>
+            Told(await worker.ApproachesAsync(type, count), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/answer/{id}", async (string id) => Told(await worker.AnswerPageAsync(id), "wayPoint can't read the flight file."));
+        // The one that writes: when the answer was opened, and nothing the request brings along.
+        app.MapPost("/api/insights/answer/{id}/seen", async (string id) => Told(await worker.AnswerSeenAsync(id), cantSave));
+        app.MapGet("/api/insights/flight/{id}", async (string id, CancellationToken gone) =>
+            Told(await worker.FlightPageAsync(id, gone), "wayPoint can't read the flight file."));
         app.MapPost("/api/insights/goals", async (HttpRequest request) =>
             await Body<GoalsBody>(request) is { Goals: { } goals } body && goals.All(g => g is not null)
                 ? Told(await worker.SaveGoalsAsync(goals, body.Version), cantSave) : BadRequest());

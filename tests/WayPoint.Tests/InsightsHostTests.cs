@@ -215,6 +215,206 @@ public sealed class InsightsHostTests : IDisposable
         Assert.All(pick.GetProperty("goals").EnumerateArray(), g => Assert.False(g.GetProperty("chosen").GetBoolean()));
     }
 
+    private static async Task<(HttpStatusCode Status, string? Code, JsonElement Body)> Ask(Host host, string path, HttpMethod? method = null)
+    {
+        using var request = new HttpRequestMessage(method ?? HttpMethod.Get, path);
+        using var response = await host.Http.SendAsync(request);
+        var text = await response.Content.ReadAsStringAsync();
+        var body = text.StartsWith('{') ? JsonDocument.Parse(text).RootElement : default;
+        return (response.StatusCode, body.ValueKind == JsonValueKind.Object && body.TryGetProperty("error", out var e) ? e.GetProperty("code").GetString() : null, body);
+    }
+
+    [Fact]
+    public async Task The_page_of_every_answer_says_what_its_row_says_and_a_flight_has_its_page()
+    {
+        await using var host = await Start(20, workedOut: true);
+        var rows = (await View(host)).GetProperty("answers").GetProperty("answers").EnumerateArray().ToList();
+        Assert.Equal(12, rows.Count);
+        var drawn = 0;
+        foreach (var row in rows)
+        {
+            var (status, _, body) = await Ask(host, "/api/insights/answer/" + row.GetProperty("id").GetString());
+            Assert.Equal((HttpStatusCode.OK, row.GetRawText()), (status, body.GetProperty("answer").GetRawText()));
+            var page = body.GetProperty("page").ValueKind;
+            if (row.GetProperty("state").GetString() != "answered") Assert.Equal(JsonValueKind.Null, page);
+            else if (page == JsonValueKind.Object) drawn++;
+        }
+        Assert.InRange(drawn, 2, 12);
+
+        var (_, _, flight) = await Ask(host, "/api/insights/flight/f7");
+        Assert.Equal(("f7", "f8", "f6"), (flight.GetProperty("flight").GetProperty("id").GetString(), flight.GetProperty("before").GetString(), flight.GetProperty("after").GetString()));
+        foreach (var name in new[] { "usual", "account", "landing", "score", "gates", "place", "weather", "wind", "gaps", "real" })
+            Assert.Equal((name, false), (name, flight.GetProperty(name).ValueKind is JsonValueKind.Null or JsonValueKind.Undefined));
+        Assert.Equal(JsonValueKind.Null, (await Ask(host, "/api/insights/flight/f20")).Body.GetProperty("before").ValueKind);
+    }
+
+    [Fact]
+    public async Task Risk_2_an_id_a_type_or_a_count_from_outside_is_refused_and_writes_no_row()
+    {
+        Flights(20, workedOut: true);
+        // A flight of the file that is not in this book: another source's, and one that was not completed.
+        using (var store = QuickStore.Open(_folder.Db))
+        {
+            DebriefSessionTests.Store(store, "elsewhere", 30);
+            DebriefSessionTests.Store(store, "incomplete", 31, source: "replay", status: FlightStatus.Incomplete);
+        }
+        await using var host = await Start(20);
+        await View(host);
+        using var file = FlightStore.Open(_folder.Db);
+        var before = file.LoadCoaching();
+        var longId = new string('a', 2000);
+        foreach (var id in new[] { "flaps", "Landing", "landing%7CXTWN", longId, "a/b", "a%2Fb", "..%2Flanding", "f1", "' OR 1=1" })
+        {
+            Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, "/api/insights/answer/" + id)).Status));
+            Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, $"/api/insights/answer/{id}/seen", HttpMethod.Post)).Status));
+        }
+        foreach (var id in new[] { "nothing", "F1", "elsewhere", "incomplete", longId, "a/b", "f1%2Fx", "..%2Ff1", "' OR 1=1" })
+            Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, "/api/insights/flight/" + id)).Status));
+        // Two dots are the address above, before any route is asked: no page of an answer or a flight comes, and nothing is opened.
+        foreach (var path in new[] { "answer/..", "answer/%2E%2E", "flight/.." })
+        {
+            var above = (await Ask(host, "/api/insights/" + path)).Body;
+            Assert.False(above.ValueKind == JsonValueKind.Object && (above.TryGetProperty("page", out _) || above.TryGetProperty("gaps", out _)), path);
+        }
+        Assert.Equal(HttpStatusCode.OK, (await Ask(host, "/api/insights/answer/../answer/landing")).Status);
+        Assert.NotEqual(HttpStatusCode.OK, (await Ask(host, "/api/insights/answer/../seen", HttpMethod.Post)).Status);
+        // The server itself takes no address with a zero in it.
+        foreach (var path in new[] { "answer/%00", "answer/landing%00", "flight/f1%00" })
+            Assert.Equal((path, HttpStatusCode.BadRequest), (path, (await Ask(host, "/api/insights/" + path)).Status));
+        foreach (var query in new[] { "type=XNOT", "type=", "type=" + longId, "type=XTWN&type=XNOT" })
+            Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Told(query));
+        foreach (var query in new[] { "count=0", "count=11", "count=-10", "count=010", "count=1e1", "count=99999999999", "count=", "count=ten", "count=10&count=20" })
+            Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-count"), await Told(query));
+        Assert.Equal(before, file.LoadCoaching());
+
+        async Task<(string, HttpStatusCode, string?)> Told(string query) => await Ask(host, "/api/insights/approaches?" + query) is var a ? (query, a.Status, a.Code) : default;
+    }
+
+    [Fact]
+    public async Task Risk_3_a_page_from_elsewhere_marks_no_answer_as_opened_on_either_listener()
+    {
+        var (host, pc, phone, device) = await PhoneHostTests.Open();
+        await using var _h = host;
+        foreach (var (client, token) in new[] { (host.Http, pc), (phone, device) })
+        {
+            async Task<(HttpStatusCode, string?)> Seen(string? origin)
+            {
+                using var ask = new HttpRequestMessage(HttpMethod.Post, "/api/insights/answer/landing/seen");
+                ask.Headers.Add("X-WayPoint-Token", token);
+                ask.Headers.Add("Origin", origin ?? client.BaseAddress!.GetLeftPart(UriPartial.Authority));
+                using var response = await client.SendAsync(ask);
+                return (response.StatusCode, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetProperty("code").GetString());
+            }
+            Assert.Equal((HttpStatusCode.Forbidden, "origin-refused"), await Seen("http://evil.example"));
+            // From its own page it comes through: this book has no answer yet.
+            Assert.Equal((HttpStatusCode.Conflict, "answer-not-yet"), await Seen(null));
+        }
+    }
+
+    private sealed class Presses(IFlightStore inner) : Wrapped(inner)
+    {
+        public int Written;
+        public override void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) { Written++; base.SaveCoaching(kind, rows); }
+    }
+
+    [Fact]
+    public async Task Risk_4_a_thousand_presses_leave_one_row_for_each_question_and_type()
+    {
+        Presses presses = null!;
+        CoachingRow goal = new("goal", "pushback", At(0), null, null, null);
+        Flights(20, workedOut: true);
+        using (var store = QuickStore.Open(_folder.Db)) store.SaveCoaching("goal", [goal]);
+        await using var host = await Start(20, inner => presses = new(inner));
+        var rows = (await View(host)).GetProperty("answers").GetProperty("answers").EnumerateArray().ToList();
+        var answered = rows.Where(r => r.GetProperty("state").GetString() == "answered").Select(r => r.GetProperty("id").GetString()!).ToList();
+        Assert.Contains("landing", answered);
+        for (var i = 0; i < 1000; i++)
+        {
+            var id = rows[i % rows.Count].GetProperty("id").GetString()!;
+            // What a page sends along is not read: the type is the answer's own.
+            using var response = await host.Http.PostAsync($"/api/insights/answer/{id}/seen?type=X{i}", new StringContent("{ nonsense " + i, Encoding.UTF8, "application/json"));
+            Assert.Equal(answered.Contains(id) ? HttpStatusCode.OK : HttpStatusCode.Conflict, response.StatusCode);
+        }
+        // And the disk is not written a thousand times.
+        Assert.InRange(presses.Written, answered.Count, 100);
+        using var file = FlightStore.Open(_folder.Db);
+        var kept = file.LoadCoaching();
+        Assert.Equal(answered.Order(StringComparer.Ordinal), kept.Where(r => r.Kind == "seen").Select(r => r.Topic.Split('|')[0]).Order(StringComparer.Ordinal));
+        Assert.Contains(goal, kept);
+    }
+
+    /// <summary>Notes what is read of the long flight's track, and how much of it at once.</summary>
+    private sealed class Parts(IFlightStore inner, string flight) : Wrapped(inner), IFlightStore
+    {
+        public int Read, Largest;
+        public override IReadOnlyList<TrackRow> LoadTrack(string id) => Note(id, base.LoadTrack(id));
+        IReadOnlyList<TrackRow> IFlightStore.LoadTrack(string id, long after, int count) => Note(id, inner.LoadTrack(id, after, count));
+        private IReadOnlyList<TrackRow> Note(string id, IReadOnlyList<TrackRow> rows)
+        {
+            if (id != flight) return rows;
+            Largest = Math.Max(Largest, rows.Count);
+            Interlocked.Increment(ref Read);
+            // As on a slow disk.
+            Thread.Sleep(5);
+            return rows;
+        }
+    }
+
+    [Fact]
+    public async Task Risk_5_ten_looks_at_a_flight_of_16_hours_hold_back_no_sample_of_the_recording()
+    {
+        const int hours = 16;
+        using (var store = QuickStore.Open(_folder.Db))
+        {
+            DebriefSessionTests.Store(store, "f1", 1, source: "replay");
+            var (flight, rows) = (store.Load("f1")!, store.LoadTrack("f1"));
+            // One hour of it is flown sixteen times: its samples in the middle are drawn out.
+            var cut = rows[rows.Count / 2];
+            var more = TimeSpan.FromHours(hours);
+            DateTimeOffset Later(DateTimeOffset at) => at > cut.At ? at + more : at;
+            var drawn = rows.Where(r => r.At <= cut.At).Concat(Enumerable.Range(1, hours * 3600).Select(s => cut with { At = cut.At.AddSeconds(s) }))
+                .Concat(rows.Where(r => r.At > cut.At).Select(r => r with { At = r.At + more })).Select((r, i) => r with { Seq = i }).ToList();
+            store.Save(new(flight with { Id = "long", StartedAt = flight.StartedAt.AddDays(-3), EndedAt = Later(flight.EndedAt!.Value).AddDays(-3) },
+                drawn.Select(r => r with { At = r.At.AddDays(-3) }).ToList(),
+                flight.Stages.Select(s => s with { At = s.At is { } at ? Later(at).AddDays(-3) : null, NoticedAt = Later(s.NoticedAt).AddDays(-3) }).ToList(), []));
+            new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet).WorkOutBook();
+        }
+        Parts parts = null!;
+        var source = new PumpedSource();
+        List<DateTimeOffset> sent = [];
+        string id;
+        {
+            await using var host = await Host.Start(source, "none", store: _ => parts = new(FlightStore.Open(_folder.Db), "long"));
+            var sink = await source.Sink;
+            async Task Sample()
+            {
+                source.Hand.Advance(TimeSpan.FromSeconds(1));
+                var at = source.Hand.GetUtcNow();
+                sent.Add(at);
+                sink.TryWrite(new SimSampled(at, Air(5000 + sent.Count, sent.Count)));
+                await host.SampleIn(at);
+            }
+            sink.TryWrite(new SimConnected(source.Hand.GetUtcNow(), "Example sim"));
+            for (var i = 0; i < 10; i++) await Sample();
+            id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
+
+            var looks = Task.WhenAll(Enumerable.Range(0, 10).Select(async _ =>
+            {
+                using var client = new HttpClient { BaseAddress = host.Address, Timeout = TimeSpan.FromMinutes(2) };
+                return await client.GetFromJsonAsync<JsonElement>("/api/insights/flight/long");
+            }));
+            HashSet<int> between = [];
+            while (!looks.IsCompleted) { await Sample(); between.Add(parts.Read); }
+            Assert.All(await looks, page => Assert.Equal(("long", JsonValueKind.Object), (page.GetProperty("flight").GetProperty("id").GetString(), page.GetProperty("gaps").ValueKind)));
+            // Never the whole track in one turn, and the samples went in between the parts.
+            Assert.InRange(parts.Largest, 1000, 4000);
+            Assert.InRange(parts.Read, 140, 200);
+            Assert.InRange(between.Count, 20, 200);
+        }
+        using var file = FlightStore.Open(_folder.Db);
+        Assert.Equal(sent, file.LoadTrack(id).Select(r => r.At));
+    }
+
     private sealed class NoLogbook(IFlightStore inner, bool read) : Wrapped(inner)
     {
         public override IReadOnlyList<EarlierFlight> LoadCompleted(string source) =>
