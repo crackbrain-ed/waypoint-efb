@@ -119,7 +119,7 @@ public static class PlanRoute
     }
 
     /// <summary>The navlog starts after take-off and need not reach the airport, so both airports end the route.</summary>
-    private static List<PlanFix> WithAirports(PlanSummary plan)
+    internal static List<PlanFix> WithAirports(PlanSummary plan)
     {
         List<PlanFix> fixes = [.. plan.Fixes];
         if (plan.Origin is { Lat: { } oy, Lon: { } ox } && Geo.DistanceNm(oy, ox, fixes[0].Lat, fixes[0].Lon) > AtAirportNm)

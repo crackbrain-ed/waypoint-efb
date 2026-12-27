@@ -24,4 +24,9 @@ public static class MetricKeys
     public const string DescentLevel = "descent.level";
     /// <summary>Storms at the landing and rough air on the way, 1 or 0: told or not, came or not. See <see cref="ToldAndMet"/>.</summary>
     public const string ToldStorm = "told.storm", MetStorm = "met.storm", ToldRough = "told.rough", MetRough = "met.rough";
+    /// <summary>
+    /// The share of the plan's points with a wind that were passed, 0 to 1. The plan's average wind is of its whole route and the
+    /// one met of what was flown: they are of the same way only from <see cref="InsightsRules.WindPassedShare"/> on.
+    /// </summary>
+    public const string WindPassed = "flight.windPassed";
 }

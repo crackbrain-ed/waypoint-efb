@@ -126,8 +126,8 @@ public sealed partial class FlightSession
         {
             var minute = new DateTimeOffset(now.UtcTicks / TimeSpan.TicksPerMinute * TimeSpan.TicksPerMinute, TimeSpan.Zero);
             // The first stretch is the one that is told of: a second does not take its place.
-            if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) };
-            else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = kept.Rough with { To = minute.AddMinutes(1) } };
+            if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) { On = plan.RequestId, FromNm = rough.FromNm, ToNm = rough.ToNm } };
+            else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = Longer(kept.Rough, rough, plan.RequestId) with { To = minute.AddMinutes(1) } };
         }
         if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Given: true, Report: { } report } weather)
         {
@@ -141,6 +141,11 @@ public sealed partial class FlightSession
         }
         Keep(flight, state, kept, now);
     }
+
+    /// <summary>The whole of what was told, where a later read has it longer. The miles of two plans are not the same.</summary>
+    private static RoughStretch Longer(RoughStretch kept, RouteWarning told, string plan) => kept.On == plan
+        ? kept with { FromNm = Math.Min(kept.FromNm ?? told.FromNm, told.FromNm), ToNm = Math.Max(kept.ToNm ?? told.ToNm, told.ToNm) }
+        : kept with { On = null, FromNm = null, ToNm = null };
 
     private void Keep(StoredFlight flight, BriefState state, BriefingRecord kept, DateTimeOffset now)
     {

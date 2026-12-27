@@ -3,6 +3,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
 
 namespace WayPoint.Core.Insights;
 
@@ -68,7 +69,7 @@ public static class ToldAndMet
         if (plan is null) return Both(noPlan);
         if (plan.Destination is not { Lat: { } lat, Lon: { } lon }
             || rows.LastOrDefault(r => r.At <= landing && r.Sample is { Latitude: not null, Longitude: not null })?.Sample is not { } there) return Both(Reasons.PlaceUnsure);
-        if (Geo.DistanceNm(there.Latitude!.Value, there.Longitude!.Value, lat, lon) > InsightsRules.ArrivedNm) return Both(Reasons.NotThere);
+        if (Geo.DistanceNm(there.Latitude!.Value, there.Longitude!.Value, lat, lon) > InsightsRules.ArrivedNm) return Both(Reasons.OtherWay);
 
         var spell = briefing.Storms;
         var told = briefing.AtLanding switch
@@ -118,8 +119,8 @@ public static class ToldAndMet
             var to = (gate ?? landed) is { } end && end < stretch.To ? end : stretch.To;
             return (ToldSide.Yes, In(from, to), stretches);
         }
-        // Told of, and the aircraft was never seen there.
-        if (briefing?.RoughToldOn is { } on && on == plan?.RequestId) return (ToldSide.Yes, ToldSide.None(Reasons.NotThere), stretches);
+        // Told of, on this plan or on one before it, and the aircraft was never seen there.
+        if (briefing?.RoughToldOn is not null) return (ToldSide.Yes, ToldSide.None(Reasons.NotThere), stretches);
 
         var told = briefing switch
         {
@@ -127,8 +128,10 @@ public static class ToldAndMet
             _ when plan is null => noPlan,
             { AtLanding: null } => Reasons.NotKept,
             { AtLanding.WarningsRead: false } => Reasons.NotRead,
+            // One on a plan before this: its level or its place was not told, so nobody knows whether it was on the way.
+            { RoughUnplacedOn: not null } => Reasons.NotKept,
             // The warnings were looked for along the planned route only.
-            _ => OnRoute(plan, rows, takeOff, landed) ? null : Reasons.NotThere,
+            _ => OnRoute(plan, rows, takeOff, landed) ? null : Reasons.OtherWay,
         };
         return (told is null ? ToldSide.No : ToldSide.None(told), Anywhere(), stretches);
 
@@ -136,12 +139,16 @@ public static class ToldAndMet
         {
             if (from >= to) return ToldSide.None(Reasons.NotRecorded);
             if (plan is null) return ToldSide.None(noPlan);
-            if (!OnRoute(plan, rows, from, to)) return ToldSide.None(Reasons.NotThere);
+            // Flown is also what is not looked at for its G: the first minute and the last 1,000 ft.
+            var (seen, flown) = Flown(plan, rows, stretch, stretch.From, landed < stretch.To ? landed.Value : stretch.To);
+            if (!seen) return ToldSide.None(Reasons.NotThere);
             var within = air.Between(from, to);
             // One second is enough here.
             if (within.Any(s => s.Felt == Felt.Rough)) return ToldSide.Yes;
             if (air.Fault(from, to) is { } fault) return ToldSide.None(fault);
             if (within.Any(s => s.Felt == Felt.Unsure)) return ToldSide.None(Reasons.PlaceUnsure);
+            if (flown is null) return ToldSide.None(Reasons.NotKept);
+            if (flown < InsightsRules.RoughFlownShare) return ToldSide.None(Reasons.NotThere);
             // Only the first stretch that was told is kept: what came elsewhere may have been in a second one.
             return stretches.Count > 0 ? ToldSide.None(Reasons.NotKept) : ToldSide.No;
         }
@@ -172,22 +179,91 @@ public static class ToldAndMet
         return found;
     }
 
-    /// <summary>No minute of the flight in this time was farther than <see cref="PassedNm"/> from the planned route.</summary>
-    private static bool OnRoute(PlanSummary plan, IReadOnlyList<TrackRow> rows, DateTimeOffset? from, DateTimeOffset? to)
+    /// <summary>
+    /// How much of the told stretch was flown, by the miles of its plan. <c>Seen</c>: the aircraft was within <see cref="PassedNm"/> of the
+    /// planned route all that time. Null where the length told was not kept, or was of another plan.
+    /// </summary>
+    private static (bool Seen, double? Share) Flown(PlanSummary plan, IReadOnlyList<TrackRow> rows, RoughStretch stretch, DateTimeOffset from, DateTimeOffset to)
     {
         var points = PlanRoute.Planned(plan);
+        List<double> miles = [];
+        var looked = (DateTimeOffset?)null;
+        foreach (var row in rows)
+        {
+            if (row.At < from || row.At > to || row.Paused || (row.At - looked)?.TotalSeconds < LookSeconds || row.Sample is not { Latitude: { } lat, Longitude: { } lon }) continue;
+            looked = row.At;
+            if (PlanRoute.Along(plan, lat, lon) is not { } nm || !points.Any(p => Math.Abs(p.Nm - nm) <= PassedNm && Geo.DistanceNm(lat, lon, p.Lat, p.Lon) <= PassedNm)) return (false, null);
+            miles.Add(nm);
+        }
+        if (stretch is not { FromNm: { } start, ToNm: { } end } || stretch.On != plan.RequestId) return (miles.Count > 0, null);
+        // One that was found at a single point of the route.
+        if (end - start < NextNm) return (miles.Count > 0, miles.Any(nm => nm >= start - RouteWarnings.EdgeNm && nm <= end + RouteWarnings.EdgeNm) ? 1 : 0);
+        miles.Sort();
+        var flown = miles.Zip(miles.Skip(1)).Where(m => m.Second - m.First <= NextNm).Sum(m => Math.Max(0, Math.Min(m.Second, end) - Math.Max(m.First, start)));
+        return (miles.Count > 0, flown / (end - start));
+    }
+
+    /// <summary>Looked at every few seconds, two places this near have nothing left out between them.</summary>
+    private const double LookSeconds = 5, NextNm = 3;
+
+    /// <summary>
+    /// No minute of the flight in this time was farther than <see cref="PassedNm"/> from the plan: from one of its legs, or from the
+    /// straight way between any two of its points, because a direct leaves out what lies between.
+    /// </summary>
+    private static bool OnRoute(PlanSummary plan, IReadOnlyList<TrackRow> rows, DateTimeOffset? from, DateTimeOffset? to)
+    {
+        var fixes = PlanRoute.WithAirports(plan).Select(f => Direct.At(f.Lat, f.Lon)).ToList();
+        // The legs first, then the directs, the short ones before the long ones.
+        var ways = Enumerable.Range(1, fixes.Count - 1).SelectMany(over => Enumerable.Range(0, fixes.Count - over).Select(i => new Direct(fixes[i], fixes[i + over]))).ToList();
         var (near, looked) = (0, (DateTimeOffset?)null);
         foreach (var row in rows)
         {
             if (row.At < from || row.At > to || (row.At - looked)?.TotalSeconds < 60 || row.Sample is not { Latitude: { } lat, Longitude: { } lon }) continue;
             looked = row.At;
+            var here = Direct.At(lat, lon);
             // The one that was near a minute ago comes first.
-            var k = Enumerable.Range(0, points.Count).Select(i => (near + i) % points.Count).Where(i => Geo.DistanceNm(lat, lon, points[i].Lat, points[i].Lon) <= PassedNm)
-                .Cast<int?>().FirstOrDefault();
-            if (k is not { } found) return false;
-            near = found;
+            if (ways[near].Nm(here) <= PassedNm) continue;
+            if ((near = ways.FindIndex(w => w.Nm(here) <= PassedNm)) < 0) return false;
         }
         return true;
+    }
+
+    /// <summary>The shortest way between two places on the globe.</summary>
+    private readonly struct Direct
+    {
+        private const double EarthNm = 3440.065;
+        private readonly (double X, double Y, double Z) _a, _b, _side, _after, _before;
+
+        public Direct((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+        {
+            (_a, _b) = (a, b);
+            var side = Cross(a, b);
+            var length = Math.Sqrt(Dot(side, side));
+            _side = length < 1e-9 ? default : (side.X / length, side.Y / length, side.Z / length);
+            (_after, _before) = (Cross(_side, a), Cross(b, _side));
+        }
+
+        public static (double X, double Y, double Z) At(double lat, double lon)
+        {
+            var (y, x) = (lat * Math.PI / 180, lon * Math.PI / 180);
+            return (Math.Cos(y) * Math.Cos(x), Math.Cos(y) * Math.Sin(x), Math.Sin(y));
+        }
+
+        public double Nm((double X, double Y, double Z) place)
+        {
+            if (Dot(_side, _side) > 0 && Dot(_after, place) >= 0 && Dot(_before, place) >= 0) return EarthNm * Math.Asin(Math.Min(1, Math.Abs(Dot(_side, place))));
+            return EarthNm * Math.Min(Between(_a, place), Between(_b, place));
+        }
+
+        private static double Between((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+        {
+            var off = (X: a.X - b.X, Y: a.Y - b.Y, Z: a.Z - b.Z);
+            return 2 * Math.Asin(Math.Min(1, Math.Sqrt(Dot(off, off)) / 2));
+        }
+
+        private static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+        private static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b) =>
+            (a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
     }
 
     private enum Felt { Calm, Unsure, Rough }

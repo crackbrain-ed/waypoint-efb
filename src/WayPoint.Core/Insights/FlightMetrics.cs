@@ -160,6 +160,10 @@ public static class FlightMetrics
         Late("offBlocksLate", view.OffBlocksAt, times?.SchedOut, 0);
         Late("onBlocksLate", view.OnBlocksAt, times?.SchedIn, loop.Seconds);
 
+        var points = plan is not null && view.TakeOffAt is { } left && view.LandedAt is { } down ? ToldAndMet.WindAlong(plan, rows, left, down).Where(p => p.ToldKt is not null).ToList() : [];
+        Flight("windPassed", "share", Both, Confidence.Computed, points.Count == 0 ? null : points.Count(p => p.MetKt is not null) / (double)points.Count,
+            plan is null ? noPlan : view.TakeOffAt is null || view.LandedAt is null ? noAirTime : Reasons.NoPlanWind);
+
         var weather = ToldAndMet.Of(rows, timeline, flight.Stages, briefing, plan, noPlan, view.TakeOffAt, view.LandedAt, final, noTouchdown);
         void Weather(string key, string unit, string sources, Confidence confidence, ToldSide side) =>
             Add(key, unit, sources, confidence, side.Value, side.Reason ?? Reasons.NotRecorded, null);
