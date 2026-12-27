@@ -9,6 +9,7 @@ Bypassed
 Cancel
 Cancelling
 Card
+Clear
 Community
 Complete
 Connecting

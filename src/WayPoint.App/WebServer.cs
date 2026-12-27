@@ -579,6 +579,7 @@ public static class WebServer
         AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
         AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
         AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
+        AppResult.TooManyProjects => Failure(409, "too-many-projects", $"wayPoint asks about {AppProjects.Most} projects at most. Clear one first."),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),

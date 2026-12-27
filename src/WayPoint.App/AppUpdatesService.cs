@@ -67,16 +67,21 @@ public sealed class AppUpdatesService : IAsyncDisposable
     /// <summary>Longer than this no save waits for GitHub; the answer comes to the row all the same.</summary>
     private static readonly TimeSpan SaveWaits = TimeSpan.FromSeconds(8);
 
+    /// <summary>What the pilot said to this app's versions goes: the app was forgotten, or is compared with another project now.</summary>
+    public void Forget(string id)
+    {
+        lock (_gate)
+        {
+            _answers.Drop(id);
+            Look();
+        }
+    }
+
     /// <summary>The pilot saved the project of this app.</summary>
     /// <param name="another">It is another one than before, or none.</param>
     public async Task ProjectSavedAsync(string id, bool another)
     {
-        if (another)
-            lock (_gate)
-            {
-                _answers.Drop(id);
-                Look();
-            }
+        if (another) Forget(id);
         if (_projects is null) return;
         try { await _projects.SavedAsync(id).WaitAsync(SaveWaits); }
         catch (TimeoutException) { }
