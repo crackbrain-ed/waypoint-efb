@@ -39,6 +39,15 @@ test('it stays while the focus or a finger is on it, and a new text has its own 
   again(null);
 });
 
+test('a text to read stays eight seconds', (t) => {
+  const { gone, props, pass } = run(t), { again } = draw(h(Toast, { text: 'Your landing', second: 'Landing rate 182 ft/min, 1.2 G.', lasting: true, ...props }));
+  pass(7999);
+  assert.equal(gone(), 0);
+  pass(1);
+  assert.equal(gone(), 1);
+  again(null);
+});
+
 test('its press and its close button, each with a name', (t) => {
   let undone = 0;
   const { gone, props } = run(t), { again } = draw(h(Toast, { text: '<b>Saved</b>', second: 'XAMPLE1', action: { text: 'Undo', press: 'undo', onPress: () => { undone++; } }, ...props }));
