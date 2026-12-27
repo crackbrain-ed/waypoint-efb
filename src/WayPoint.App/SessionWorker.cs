@@ -826,10 +826,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public async Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id)
     {
-        await LookAtLandings(id);
+        await LookAtLandings();
         var seen = await WithPlans((s, now) => s.Debrief(id, now));
         // Its own runway may be known only since that look.
-        return await LookAtLandings(id) ? await WithPlans((s, now) => s.Debrief(id, now)) : seen;
+        return await LookAtLandings() ? await WithPlans((s, now) => s.Debrief(id, now)) : seen;
     }
 
     /// <param name="book">The press was "Book it for me", and no other that opens the page.</param>

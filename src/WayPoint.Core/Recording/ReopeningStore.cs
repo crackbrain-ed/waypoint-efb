@@ -87,7 +87,7 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => Inner.LoadEarlier(flightId);
     public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Inner.LoadCompleted(source);
     public IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => Inner.LoadCutOff(source);
-    public IReadOnlyList<LandingOff> LoadLandings(string source, double runway) => Inner.LoadLandings(source, runway);
+    public IReadOnlyList<LandingOff> LoadLandings(string source) => Inner.LoadLandings(source);
     public TrackEnds LoadEnds(string id) => Inner.LoadEnds(id);
     public IReadOnlyList<CoachingRow> LoadCoaching() => Inner.LoadCoaching();
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => Inner.SaveCoaching(kind, rows);

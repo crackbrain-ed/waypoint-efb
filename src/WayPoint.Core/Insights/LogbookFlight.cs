@@ -177,8 +177,10 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <param name="since">When the book came to 1.0.16: see <see cref="ScoreContext.Counts"/>.</param>
     /// <param name="unread">Of the completed ones, those still to be read.</param>
     /// <param name="places">Where a flight that ended elsewhere landed. Null: such a landing is on no known runway.</param>
+    /// <param name="beside">The flights whose landing is on a runway whose scenery does not fit the list, by all landings of the file.</param>
     public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
-        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since, int unread = 0, PlacesFlown? places = null)
+        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since, int unread = 0, PlacesFlown? places = null,
+        IReadOnlySet<string>? beside = null)
     {
         var codeOfTitle = AircraftOf.Codes(completed);
 
@@ -202,9 +204,10 @@ public sealed record BookRow(LogbookFlight Flight)
                 NumberOnType = onType + 1,
                 Local = TimeZoneInfo.ConvertTime(flight.At, zone).DateTime,
                 Unread = unread,
+                SceneryBeside = beside?.Contains(flight.Id) == true,
             });
         }
-        WithScenery(rows, places, unread);
+        WithCentrelinesToCome(rows, places, unread);
         for (var i = 0; i < rows.Count; i++)
         {
             var (row, flight) = (rows[i], rows[i].Flight);
@@ -216,10 +219,10 @@ public sealed record BookRow(LogbookFlight Flight)
     }
 
     /// <summary>
-    /// Marks the landings on a runway end whose scenery does not fit the list. All landings of the book on that end say it together, so
-    /// while one of them can still come, and those there are leave it open, the centreline of each is still to come.
+    /// All landings on a runway end say together whether its scenery fits the list. So while one of them can still come, and those there
+    /// are leave it open, the centreline of each is still to come.
     /// </summary>
-    private static void WithScenery(List<BookRow> rows, PlacesFlown? places, int unread)
+    private static void WithCentrelinesToCome(List<BookRow> rows, PlacesFlown? places, int unread)
     {
         string? At(BookRow r) => places is null ? r.To : places.EndOf(r);
         string[] keys = [MetricKeys.LandingRunway, MetricKeys.LandingCentreline];
@@ -231,9 +234,9 @@ public sealed record BookRow(LogbookFlight Flight)
             var off = end.Select(l => l.Off!.Value).ToList();
             if (end.Key.Airport is not { } airport || !RunwayMatch.SceneryMayBeBeside(off)) continue;
             waiting ??= rows.Where(r => r.Flight.WaitsFor(keys)).Select(At).ToList();
-            var (beside, toCome) = (RunwayMatch.SceneryIsBeside(off), unread > 0 || waiting.Any(w => w is null || w == airport));
+            if (unread == 0 && !waiting.Any(w => w is null || w == airport)) continue;
             foreach (var l in end)
-                rows[l.At] = l.Row with { SceneryBeside = beside, Flight = toCome ? l.Row.Flight with { CentrelineToCome = true } : l.Row.Flight };
+                rows[l.At] = l.Row with { Flight = l.Row.Flight with { CentrelineToCome = true } };
         }
     }
 }
