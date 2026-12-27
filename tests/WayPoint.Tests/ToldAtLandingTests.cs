@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Weather;
@@ -146,7 +147,7 @@ public sealed class ToldAtLandingTests
         await using var host = await Host.Start(new QuietSource(), "none", store: _ => FlightStore.Open(folder.Db));
         var paths = JsonNode.Parse(File.ReadAllText(Path.Combine(PinnedFile.Folder, "routes.json")))!.AsArray().Select(r => r!.GetValue<string>())
             .Where(r => r.StartsWith("GET /api/insights", StringComparison.Ordinal) || r is "GET /api/flights/{id}/debrief" or "GET /api/history" or "GET /api/state")
-            .Select(r => r[4..].Replace("{id}", "f1", StringComparison.Ordinal)).ToList();
+            .SelectMany(r => r.Contains("/answer/", StringComparison.Ordinal) ? Answers.Questions.Select(q => r[4..].Replace("{id}", q.Id, StringComparison.Ordinal)) : [r[4..].Replace("{id}", "f1", StringComparison.Ordinal)]).ToList();
         Assert.True(paths.Count >= 5, string.Join(' ', paths));
         foreach (var path in paths)
         {
