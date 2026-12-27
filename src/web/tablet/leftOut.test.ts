@@ -1,0 +1,29 @@
+// What the tablet's build leaves out of the script (vite.config.ts) is nothing the tablet shows.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import type { Plugin } from 'vite';
+import type { PhoneTold } from '../src/stage/setPhone.ts';
+import { phoneAndPin } from '../src/stage/setPhone.ts';
+import config from './vite.config.ts';
+
+const plugin = (name: string) => (config.plugins as Plugin[]).find((p) => p?.name === name)!.transform as unknown as (code: string, id: string) => { code: string } | null;
+
+test("the code for a phone's camera is left out: the tablet's settings never hold one", () => {
+  const phone = { on: true, url: 'http://192.0.2.1:48800', address: '192.0.2.1', pinSet: true, listening: true, addresses: [], problem: null };
+  const told = (where: PhoneTold['where']) => JSON.stringify(phoneAndPin({ phone, pin: null, why: { phone: null, pin: null }, where, area: null } as unknown as PhoneTold));
+  assert.match(told('pc'), /"code":\{/);
+  assert.doesNotMatch(told('tablet'), /"code":\{/);
+  assert.equal(plugin('no-phone-code')('', 'C:/x/src/ui/data/QrCode.tsx')!.code, 'export const QrCode = () => null;');
+  assert.equal(plugin('no-phone-code')('', 'C:/x/src/ui/data/Value.tsx'), null);
+});
+
+test('the presses lose only what the map says of them: every row and all else of it stay', () => {
+  const folder = new URL('../src/wire/presses/', import.meta.url), lines = (text: string) => text.split('\n').filter((l) => /^ {2}'[\w.]+': \{/.test(l)).length;
+  for (const file of readdirSync(folder).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))) {
+    const whole = readFileSync(new URL(file, folder), 'utf8'), left = plugin('presses-unsaid')(whole, `C:/x/src/wire/presses/${file}`)!.code;
+    assert.equal(lines(left), lines(whole), file);
+    assert.doesNotMatch(left, /\bon: ['"`].*\bdoes: ['"`]/, file);
+    for (const word of ['send:', 'who:', 'works:', 'snapshot:', 'newest:', 'each:', 'opens:']) assert.equal(left.split(word).length, whole.split(word).length, `${file}: ${word}`);
+  }
+});
