@@ -1,0 +1,411 @@
+{
+  "id": "f0",
+  "from": "2026-03-01T18:00:00\u002B00:00",
+  "to": "2026-03-01T18:24:00\u002B00:00",
+  "every": 1,
+  "rows": [
+    {
+      "minute": 0,
+      "phase": 0,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 1,
+      "phase": 1,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 2,
+      "phase": 1,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 3,
+      "phase": 1,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 4,
+      "phase": 0,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 5,
+      "phase": 0,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 6,
+      "phase": 0,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 7,
+      "phase": 0,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 0
+    },
+    {
+      "minute": 8,
+      "phase": 2,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 1
+    },
+    {
+      "minute": 9,
+      "phase": 2,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 1
+    },
+    {
+      "minute": 10,
+      "phase": 3,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 1
+    },
+    {
+      "minute": 11,
+      "phase": 3,
+      "height": 5500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 1
+    },
+    {
+      "minute": 12,
+      "phase": 4,
+      "height": 10500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 2
+    },
+    {
+      "minute": 13,
+      "phase": 4,
+      "height": 10500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 3
+    },
+    {
+      "minute": 14,
+      "phase": 4,
+      "height": 10500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 3
+    },
+    {
+      "minute": 15,
+      "phase": 4,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 3
+    },
+    {
+      "minute": 16,
+      "phase": 4,
+      "height": null,
+      "ground": null,
+      "speed": null,
+      "wind": null,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 3
+    },
+    {
+      "minute": 17,
+      "phase": 4,
+      "height": 10500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 4
+    },
+    {
+      "minute": 18,
+      "phase": 5,
+      "height": 10500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 4
+    },
+    {
+      "minute": 19,
+      "phase": 5,
+      "height": 8000,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 4
+    },
+    {
+      "minute": 20,
+      "phase": 6,
+      "height": 5500,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 5
+    },
+    {
+      "minute": 21,
+      "phase": 6,
+      "height": 3000,
+      "ground": false,
+      "speed": 432,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 5
+    },
+    {
+      "minute": 22,
+      "phase": 7,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": 35,
+      "across": 20,
+      "plan": null,
+      "atc": 5
+    },
+    {
+      "minute": 23,
+      "phase": 7,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 5
+    },
+    {
+      "minute": 24,
+      "phase": 8,
+      "height": 500,
+      "ground": true,
+      "speed": 0,
+      "wind": 40,
+      "along": null,
+      "across": null,
+      "plan": null,
+      "atc": 5
+    }
+  ],
+  "phases": [
+    {
+      "stage": "prepare",
+      "step": "unknown"
+    },
+    {
+      "stage": "prepare",
+      "step": "services"
+    },
+    {
+      "stage": "taxiOut",
+      "step": null
+    },
+    {
+      "stage": "climb",
+      "step": null
+    },
+    {
+      "stage": "cruise",
+      "step": null
+    },
+    {
+      "stage": "descent",
+      "step": null
+    },
+    {
+      "stage": "approach",
+      "step": null
+    },
+    {
+      "stage": "taxiIn",
+      "step": null
+    },
+    {
+      "stage": "onStand",
+      "step": null
+    }
+  ],
+  "atc": [
+    {
+      "state": "notKept",
+      "kind": null,
+      "callsign": null,
+      "name": null
+    },
+    {
+      "state": "station",
+      "kind": "tower",
+      "callsign": "XEXA_TWR",
+      "name": "Example Tower"
+    },
+    {
+      "state": "station",
+      "kind": "approach",
+      "callsign": "XEXX_APP",
+      "name": null
+    },
+    {
+      "state": "station",
+      "kind": "centre",
+      "callsign": "XEXX_CTR",
+      "name": null
+    },
+    {
+      "state": "unknown",
+      "kind": null,
+      "callsign": null,
+      "name": null
+    },
+    {
+      "state": "noneSeen",
+      "kind": null,
+      "callsign": null,
+      "name": null
+    }
+  ],
+  "marks": {
+    "offBlocks": 8,
+    "takeOff": 10,
+    "descent": null,
+    "gate": 21.6,
+    "touchdown": 22,
+    "onBlocks": 24
+  },
+  "touchdown": {
+    "wind": 14,
+    "along": -8,
+    "across": -12,
+    "reason": null
+  },
+  "rough": {
+    "stretch": null,
+    "told": {
+      "value": null,
+      "reason": "notKept"
+    },
+    "came": {
+      "value": null,
+      "reason": "gap"
+    },
+    "met": []
+  },
+  "reason": null
+}

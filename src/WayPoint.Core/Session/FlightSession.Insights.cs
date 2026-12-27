@@ -1,16 +1,22 @@
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Insights;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Session;
 
-/// <summary>The page of a flight whose track is still to be read, a part at a time. <see cref="WorkOut"/> then runs beside the session.</summary>
-public sealed record FlightPageWork(string FlightId, Func<IReadOnlyList<TrackRow>?, FlightPageView> With)
+/// <summary>A flight whose track is still to be read for a page, a part at a time.</summary>
+public abstract record TrackWork(string FlightId)
 {
     internal List<TrackRow> Rows { get; } = [];
     /// <summary>Its track is damaged: the page is told without it.</summary>
     internal bool Unreadable { get; set; }
-    public FlightPageView WorkOut() => With(Unreadable ? null : Rows);
+}
+
+/// <summary>What a page draws of such a flight. <see cref="WorkOut"/> runs beside the session, once the track is read.</summary>
+public sealed record FlightPageWork<TView>(string FlightId, Func<IReadOnlyList<TrackRow>?, TView> With) : TrackWork(FlightId)
+{
+    public TView WorkOut() => With(Unreadable ? null : Rows);
 }
 
 /// <summary>
@@ -283,22 +289,15 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// The page of a flight of the book without what its track says: see <see cref="ReadTrackOf(FlightPageWork)"/>. An id that is not in
+    /// The page of a flight of the book without what its track says: see <see cref="ReadTrackOf(TrackWork)"/>. An id that is not in
     /// the book is looked up nowhere else.
     /// </summary>
-    public (CommandResult Result, FlightPageWork? Page) OpenFlightPage(string id, TimeZoneInfo zone)
+    public (CommandResult Result, FlightPageWork<FlightPageView>? Page) OpenFlightPage(string id, TimeZoneInfo zone)
     {
         try
         {
             var store = _recorder.Store;
-            var ids = store.LoadCompleted(_source).Select(f => f.Id).Where(f => !_unreadableFlights.Contains(f)).ToList();
-            if (!ids.Contains(id)) return (CommandResult.NoFlight, null);
-            // While the book is still being read it goes before the others.
-            FromBook(id);
-            var (rows, _, _) = Book(zone, ScoreDraft.Current);
-            var at = rows.ToList().FindIndex(r => r.Flight.Id == id);
-            if (at < 0 || store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
-            var plan = PlanOf(flight, store.LoadPlan(id));
+            if (OpenInBook(id, zone) is not var (ids, rows, at, flight, plan)) return (CommandResult.NoFlight, null);
             var (events, since) = (store.LoadEvents(id), store.LoadSince(FlightStore.Since1016));
             // The flights beside it may still be to be read: their ids are known.
             ids.RemoveAll(_unreadableFlights.Contains);
@@ -315,8 +314,39 @@ public sealed partial class FlightSession
         }
     }
 
+    /// <summary>The minutes of a flight of the book, read as <see cref="OpenFlightPage"/> is.</summary>
+    public (CommandResult Result, FlightPageWork<MomentsView>? Moments) OpenMoments(string id, TimeZoneInfo zone)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            if (OpenInBook(id, zone) is not var (_, rows, at, flight, plan)) return (CommandResult.NoFlight, null);
+            var (row, events, briefing) = (rows[at], store.LoadEvents(id), store.LoadBriefing(id));
+            return (CommandResult.Ok, new(id, track => FlightMoments.Of(row, flight, plan.Plan, plan.Unread, briefing, track, events)));
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>A flight of this book that is over, among the others. Null: there is none of this id.</summary>
+    /// <returns>The ids of the book, its rows and which of them it is.</returns>
+    private (List<string> Ids, IReadOnlyList<BookRow> Rows, int At, StoredFlight Flight, KeptPlan Plan)? OpenInBook(string id, TimeZoneInfo zone)
+    {
+        var store = _recorder.Store;
+        var ids = store.LoadCompleted(_source).Select(f => f.Id).Where(f => !_unreadableFlights.Contains(f)).ToList();
+        if (!ids.Contains(id)) return null;
+        // While the book is still being read it goes before the others.
+        FromBook(id);
+        var (rows, _, _) = Book(zone, ScoreDraft.Current);
+        var at = rows.ToList().FindIndex(r => r.Flight.Id == id);
+        if (at < 0 || store.Load(id) is not { } flight) return null;
+        return (ids, rows, at, flight, PlanOf(flight, store.LoadPlan(id)));
+    }
+
     /// <summary>Reads the next part of its track, also while a flight is recorded. Again: there is more. Later: the flight file can't be used.</summary>
-    public BookTurn ReadTrackOf(FlightPageWork page)
+    public BookTurn ReadTrackOf(TrackWork page)
     {
         try
         {

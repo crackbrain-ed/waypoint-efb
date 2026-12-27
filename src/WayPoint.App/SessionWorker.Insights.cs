@@ -69,7 +69,14 @@ public sealed partial class SessionWorker
     /// it is worked out off the session's thread. Also while a flight is recorded.
     /// </summary>
     /// <param name="gone">The page that asked has closed.</param>
-    public async Task<(CommandResult Result, FlightPageView? View)> FlightPageAsync(string id, CancellationToken gone)
+    public Task<(CommandResult Result, FlightPageView? View)> FlightPageAsync(string id, CancellationToken gone) =>
+        WithTrack(s => s.OpenFlightPage(id, Zone), gone);
+
+    /// <summary>The minutes of a flight, read the same way.</summary>
+    public Task<(CommandResult Result, MomentsView? View)> MomentsAsync(string id, CancellationToken gone) =>
+        WithTrack(s => s.OpenMoments(id, Zone), gone);
+
+    private async Task<(CommandResult Result, TView? View)> WithTrack<TView>(Func<FlightSession, (CommandResult Result, FlightPageWork<TView>? Page)> open, CancellationToken gone) where TView : class
     {
         await LookAtBook();
         // Its score is the one its debrief has.
@@ -78,7 +85,7 @@ public sealed partial class SessionWorker
         await _flightPages.WaitAsync(over.Token);
         try
         {
-            var (result, page) = await WithPlans((s, _) => s.OpenFlightPage(id, Zone));
+            var (result, page) = await WithPlans((s, _) => open(s));
             if (page is null) return (result, null);
             BookTurn turn;
             do

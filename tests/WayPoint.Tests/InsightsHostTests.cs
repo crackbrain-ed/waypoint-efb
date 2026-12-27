@@ -246,6 +246,9 @@ public sealed class InsightsHostTests : IDisposable
         foreach (var name in new[] { "usual", "account", "landing", "score", "gates", "place", "weather", "wind", "gaps", "real" })
             Assert.Equal((name, false), (name, flight.GetProperty(name).ValueKind is JsonValueKind.Null or JsonValueKind.Undefined));
         Assert.Equal(JsonValueKind.Null, (await Ask(host, "/api/insights/flight/f20")).Body.GetProperty("before").ValueKind);
+        var (_, _, moments) = await Ask(host, "/api/insights/flight/f7/moments");
+        Assert.Equal(("f7", 1, JsonValueKind.Null), (moments.GetProperty("id").GetString(), moments.GetProperty("every").GetInt32(), moments.GetProperty("reason").ValueKind));
+        Assert.Contains(moments.GetProperty("rows").EnumerateArray(), r => r.GetProperty("height").ValueKind == JsonValueKind.Number);
     }
 
     [Fact]
@@ -269,7 +272,10 @@ public sealed class InsightsHostTests : IDisposable
             Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, $"/api/insights/answer/{id}/seen", HttpMethod.Post)).Status));
         }
         foreach (var id in new[] { "nothing", "F1", "elsewhere", "incomplete", longId, "a/b", "f1%2Fx", "..%2Ff1", "' OR 1=1" })
+        {
             Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, "/api/insights/flight/" + id)).Status));
+            Assert.Equal((id, HttpStatusCode.NotFound), (id, (await Ask(host, $"/api/insights/flight/{id}/moments")).Status));
+        }
         // Two dots are the address above, before any route is asked: no page of an answer or a flight comes, and nothing is opened.
         foreach (var path in new[] { "answer/..", "answer/%2E%2E", "flight/.." })
         {
@@ -369,7 +375,7 @@ public sealed class InsightsHostTests : IDisposable
     }
 
     [Fact]
-    public async Task Risk_5_ten_looks_at_a_flight_of_16_hours_hold_back_no_sample_of_the_recording()
+    public async Task Risk_5_ten_looks_at_a_flight_of_16_hours_and_ten_at_its_minutes_hold_back_no_sample_of_the_recording()
     {
         const int hours = 16;
         using (var store = QuickStore.Open(_folder.Db))
@@ -406,18 +412,20 @@ public sealed class InsightsHostTests : IDisposable
             for (var i = 0; i < 10; i++) await Sample();
             id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
 
-            var looks = Task.WhenAll(Enumerable.Range(0, 10).Select(async _ =>
+            var looks = Task.WhenAll(Enumerable.Range(0, 20).Select(async i =>
             {
                 using var client = new HttpClient { BaseAddress = host.Address, Timeout = TimeSpan.FromMinutes(2) };
-                return await client.GetFromJsonAsync<JsonElement>("/api/insights/flight/long");
+                return await client.GetFromJsonAsync<JsonElement>("/api/insights/flight/long" + (i % 2 == 0 ? "" : "/moments"));
             }));
             HashSet<int> between = [];
             while (!looks.IsCompleted) { await Sample(); between.Add(parts.Read); }
-            Assert.All(await looks, page => Assert.Equal(("long", JsonValueKind.Object), (page.GetProperty("flight").GetProperty("id").GetString(), page.GetProperty("gaps").ValueKind)));
+            var pages = await looks;
+            Assert.All(pages.Where((_, i) => i % 2 == 0), page => Assert.Equal(("long", JsonValueKind.Object), (page.GetProperty("flight").GetProperty("id").GetString(), page.GetProperty("gaps").ValueKind)));
+            Assert.All(pages.Where((_, i) => i % 2 == 1), page => Assert.Equal(("long", JsonValueKind.Null), (page.GetProperty("id").GetString(), page.GetProperty("reason").ValueKind)));
             // Never the whole track in one turn, and the samples went in between the parts.
             Assert.InRange(parts.Largest, 1000, 4000);
-            Assert.InRange(parts.Read, 140, 200);
-            Assert.InRange(between.Count, 20, 200);
+            Assert.InRange(parts.Read, 280, 400);
+            Assert.InRange(between.Count, 40, 400);
         }
         using var file = FlightStore.Open(_folder.Db);
         Assert.Equal(sent, file.LoadTrack(id).Select(r => r.At));
