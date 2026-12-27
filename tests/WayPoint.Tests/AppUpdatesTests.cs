@@ -221,7 +221,7 @@ public sealed class AppUpdatesTests
         world.List.Start();
         await Until(() => world.Host.Latest.AppUpdates is not null);
 
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 0)];
         await world.Look();
         Assert.Equal("3.13.0", world.Host.Latest.AppUpdates!.Apps.Single(a => a.Id == Vpilot).Newest);
 
@@ -238,7 +238,7 @@ public sealed class AppUpdatesTests
     {
         await using var world = await World.Start();
         world.Source.Apps.Clear();
-        world.Source.Apps[Vpilot] = [("3.12.2", 2)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 0)];
         await world.Look();
         Assert.Null(world.Host.Latest.AppUpdates);
         world.Clock.Advance(TimeSpan.FromDays(1));
@@ -583,10 +583,10 @@ public sealed class AppUpdatesTests
         Assert.Equal([Traffic, Toolkit], world.Host.Latest.AppUpdates!.Apps.Select(a => a.Id).Order());
 
         // A higher one waits its days like any other, and is told then.
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 0)];
         await world.Look();
         Assert.Equal("leftOut", (await world.Said(Vpilot)).Verdict);
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 3)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
         await world.Look();
         Assert.Equal(("3.12.1", "newer", "3.13.0"), await world.Said(Vpilot));
     }
