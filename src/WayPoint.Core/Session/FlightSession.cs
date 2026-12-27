@@ -1072,6 +1072,7 @@ public sealed partial class FlightSession
         JudgeOnStand(now);
         LookAtAtc(now);
         LookAtAltimeter(now);
+        LookAtDescent(now);
         KeepBriefing(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
