@@ -1,4 +1,4 @@
-// The flight the website shows: Sofia to Amsterdam, by an airline and a callsign that do not exist. The pages are those of the
+// The flight the README shows: Sofia to Amsterdam, by an airline and a callsign that do not exist. The pages are those of the
 // example flight (src/testing); what they say is changed here, in the copy they are given, so nothing the tests read is touched.
 import { pageViews } from '../src/testing/pageViews.ts';
 
@@ -65,49 +65,5 @@ export function cruising(toGo, held = pageViews.cruise.flying(), warned = false)
   const starts = [toGo - 62, toGo - 11], stations = spans.filter((x) => x.kind === 'station' && !x.here), first = spans.find((x) => x.here);
   f.atc.spans = [{ ...first, fromNm: 0, toNm: starts[0] }, ...stations.map((x, n) => ({ ...x, fromNm: starts[n], toNm: toGo }))];
   later.forEach((x, n) => Object.assign(x, { distanceNm: starts[n], minutes: Math.round(starts[n] / 6.9) }));
-  // Away since three minutes ago, and back by the top of descent.
-  if (f.away) {
-    const since = new Date(Date.parse(now) - 180000).toISOString();
-    Object.assign(f.away, { since, callsign: FLIGHT.callsign, type: FLIGHT.type, backBy: { ...f.away.backBy, about: f.place.todAbout, nm: TOD - done } });
-    f.aways = f.aways.map((x) => ({ ...x, from: since, fromShare: (done - 22) / whole }));
-  }
   return { ...held, told: s };
 }
-
-export function ready() {
-  const held = pageViews.before.ready(), earlier = (value) => JSON.parse(JSON.stringify(renamed(value)).replace(/T09:(50|49|48):00/g, (_, m) => `T09:${m - 10}:00`));
-  const answers = earlier(held.answers), lists = answers['airline/'], told = earlier(held.told);
-  // The four apps that start with it.
-  const four = ['msfs2024', 'activeSky', 'vpilot', 'pegasus'];
-  for (const tool of answers.setup.tools) tool.ticked = four.includes(tool.id);
-  answers.setup.starting.tools = four.map((id) => ({ id, start: true }));
-  Object.assign(lists.flights[0], { duration: '2:45' });
-  Object.assign(lists.fleet.figures, { passengers: String(FLIGHT.passengers), level: String(FLIGHT.level), alternate: FLIGHT.alternate });
-  const spot = { LBSF: [42.695, 23.408], EHAM: [52.308, 4.764], EDDL: [51.289, 6.767] };
-  for (const value of Object.values(answers)) for (const p of Object.values(value ?? {})) if (p && spot[p.icao]) [p.lat, p.lon] = spot[p.icao];
-  return { ...held, told, answers };
-}
-/** The moments of the example flight, and when this one has them. */
-const MOMENTS = [['10:00:00', '09:56:00'], ['10:03:09', '10:03:00'], ['10:07:51', when(0).slice(11, 19)], ['10:19:56', when(TOC).slice(11, 19)], ['10:29:23', when(TOD).slice(11, 19)], ['10:44:20', when(whole).slice(11, 19)], ['10:47:10', '12:48:00'], ['10:48:00', '12:49:00']].map((pair) => pair.map((x) => Date.parse(`${DAY}${x}Z`)));
-/** A flight that is over, as long and as high as this one: the example's times and heights, stretched between its moments. */
-const over = (value) => JSON.parse(JSON.stringify(value).replace(/2026-01-10T10:\d\d:\d\d[^"]*/g, (text) => {
-  const now = Date.parse(text), n = MOMENTS.findIndex(([was], i) => i && now <= was);
-  if (n < 1) return text;
-  const [[a, b], [c, d]] = [MOMENTS[n - 1], MOMENTS[n]];
-  return new Date(b + (now - a) / (c - a) * (d - b)).toISOString().replace('.000Z', '+00:00');
-}), (key, x) => (/^(height|altitude|pressureAltitude)Ft$/.test(key) && x > 3000 ? 3000 + (x - 3000) * 33000 / 22000 : key === 'distanceNm' && x > 190 && x < 200 ? Math.round(whole) : x));
-/** Any other page of the program, with this flight's codes and names in place of the example's: for the pictures of the website. */
-const named = (held) => { const told = flight(held.told); return { ...held, told, answers: held.answers && renamed(held.answers) }; };
-export const flownAlready = (held) => { const { told, answers } = named({ ...held, told: over(held.told), answers: over(held.answers) }), plan = told.flight.plan, air = minutes(whole);
-  // The flight's own record, on the debrief and first in the logbook, says the same.
-  for (const one of [answers['flights/'], answers.insights?.home.latest]) if (one) {
-    Object.assign(one.plan, { times: plan.times, fixes: plan.fixes, initialAltitudeFt: 36000, durations: { taxiOutMin: 11, airMin: Math.round(air), taxiInMin: 7, blockMin: Math.round(air) + 18 } });
-    one.flownLevelFt &&= 36000;
-    const say = { airTime: air, airTimePlan: air, airTimeExpected: air, topOfClimb: minutes(TOC), topOfClimbPlan: minutes(TOC), topOfDescent: minutes(TOD), topOfDescentPlan: minutes(TOD), level: 36000, levelPlan: 36000 };
-    for (const [key, value] of Object.entries(say)) if (one.metrics?.[`flight.${key}`]) one.metrics[`flight.${key}`].value = value;
-    const row = answers.insights?.logbook[0];
-    if (row) Object.assign(row, { from: FLIGHT.from, to: FLIGHT.to, g: one.figures.touchdown.g, blockMinutes: Math.round(air) + 18 });
-  }
-  told.now = time('12:49');
-  return { ...held, told, answers };
-};

@@ -1,0 +1,448 @@
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], calm = matchMedia("(prefers-reduced-motion: reduce)");
+const FL = JSON.parse($("#flight").textContent);
+const SCENES = { cover: "scenes/cover.js", seat: "scenes/seat.js", blocks: "scenes/blocks.js", call: "scenes/call.js", touchdown: "scenes/touchdown.js", room: "scenes/room.js", seams: "scenes/seams.js", takeoff: "scenes/takeoff.js", tablet: "scenes/tablet.js" };
+const got = {}, load = (n) => got[n] ??= new Promise((ok, no) => {
+  const s = document.createElement("script");
+  s.src = SCENES[n];
+  s.onload = ok;
+  s.onerror = no;
+  document.head.append(s);
+});
+const jobs = [], near = (e, fn) => {
+  const j = { e, go() {
+    jobs.splice(jobs.indexOf(j), 1);
+    io.disconnect();
+    return fn();
+  } }, io = new IntersectionObserver((x) => {
+    if (x.some((v) => v.isIntersecting) && jobs.includes(j)) j.go();
+  }, { rootMargin: "700px 0px" });
+  jobs.push(j);
+  io.observe(e);
+};
+let quiet;
+const later = (t = 450) => {
+  clearTimeout(quiet);
+  quiet = setTimeout(() => {
+    if (!jobs.length || navigator.connection?.saveData) return;
+    const far = (j2) => {
+      const r = j2.e.getBoundingClientRect();
+      return r.top > 0 ? r.top : 1e5 - r.top;
+    }, j = jobs.reduce((a, b) => far(b) < far(a) ? b : a);
+    (window.requestIdleCallback || setTimeout)(() => {
+      if (jobs.includes(j)) Promise.resolve(j.go()).catch(() => {
+      }).then(() => later(250));
+      else later();
+    });
+  }, t);
+};
+addEventListener("scroll", () => later(), { passive: true });
+addEventListener("load", () => begun.then(() => later(900)));
+const begun = new Promise((ok) => {
+  if (scrollY > 2 || location.hash) return ok();
+  for (const k of ["scroll", "pointerdown", "keydown"]) addEventListener(k, ok, { once: true, passive: true });
+});
+begun.then(() => {
+  const late = $(".late");
+  late.outerHTML = late.textContent;
+  for (const box of ["#press", "#flows", "#away"]) new IntersectionObserver((x, io) => {
+    if (!x.some((v) => v.isIntersecting)) return;
+    io.disconnect();
+    for (const e of $$("[data-srcset],[data-src]", $(box))) for (const a of ["srcset", "src"]) if (e.dataset[a]) e[a] = e.dataset[a];
+  }, { rootMargin: box == "#flows" ? "900px 0px" : "-40px 0px" }).observe($(box));
+});
+const slim = matchMedia("(max-width:1039px)"), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (v, a, b) => {
+  const u = clamp((v - a) / (b - a));
+  return u * u * (3 - 2 * u);
+};
+const stages = [], awake = () => document.dispatchEvent(new Event("visibilitychange"));
+function turns(moving) {
+  if (calm.matches) return;
+  const H = innerHeight, W = stages.map((s) => {
+    const b = s.e.getBoundingClientRect();
+    return Math.max(0, Math.min(H, b.bottom) - Math.max(0, b.top));
+  }), m = Math.max(...W);
+  let look;
+  stages.forEach((s, i) => {
+    const go = W[i] > 0 && s.may() && (moving ? W[i] == m && W[i] > 0.7 * Math.min(H, s.e.offsetHeight) : W[i] > 40);
+    if (go != s.on) {
+      s.on = go;
+      s.set(go);
+      look = true;
+    }
+  });
+  if (look) awake();
+}
+let rest;
+const moved = () => {
+  turns(true);
+  clearTimeout(rest);
+  rest = setTimeout(() => turns(false), 160);
+};
+const stage = (e, o, may = () => true) => {
+  stages.push({ e, may, on: true, set: (v) => {
+    o.still = !v;
+  } });
+  place();
+}, plays = (e, s, may = () => true) => {
+  stages.push({ e, may, on: true, set: (v) => v ? s.play() : s.pause() });
+  place();
+};
+let pin, pin2, cover, desk, sill, off;
+if (!calm.matches && !slim.matches) {
+  const s = document.createElement("div");
+  pin = document.createElement("div");
+  s.className = "stage";
+  pin.className = "pin wait";
+  $("#top").before(s);
+  s.append($("#top"), pin);
+  pin.append($("#cover"), $("#press"));
+  const q = document.createElement("div");
+  pin2 = document.createElement("div");
+  q.className = "stage2";
+  pin2.className = "pin";
+  $("#notes").before(q);
+  q.append(pin2);
+  pin2.append($("#notes"), $("#film"));
+}
+const unpin = () => {
+  if (!pin) return;
+  const s = pin.parentNode;
+  $("#top").prepend($("#cover"));
+  s.replaceWith($("#top"), $("#press"));
+  pin = null;
+  unpin2();
+  for (const e of [$("#cover"), $("#press"), $(".taxi")]) e.style.transform = "";
+  $("#screen").style.setProperty("--on", 1);
+  $(".press .said").style.visibility = "";
+  cover?.play();
+  desk?.redraw();
+};
+const unpin2 = () => {
+  if (!pin2) return;
+  const s = pin2.parentNode;
+  s.replaceWith($("#notes"), $("#film"));
+  pin2 = null;
+  for (const e of [$("#notes"), $("#takeoff"), $(".when")]) {
+    e.style.transform = "";
+    e.classList.toggle("gone", false);
+  }
+  $("#monitor").style.opacity = "";
+  sill?.redraw();
+};
+load("cover").then(() => {
+  cover = wayPointCover.mount($("#cover"), { still: false, words: () => $(innerWidth < 1040 ? "h1" : ".does").getBoundingClientRect().bottom - $("#top").getBoundingClientRect().top });
+});
+near($("#press"), () => load("room").then(() => {
+  const m = wayPointRoom.mount;
+  desk = m($("#desk"), { mode: "day", open: !!pin, screen: $("#screen"), words: $(".intro p"), hint: $(".pressit span"), label: "Drawing: a desk in the late afternoon. Low sun comes through the window and falls on the wall behind the screen; " + (innerWidth < 1040 ? "" : "a model airliner hangs on two strings; ") + "a side stick and a cup of coffee stand on the table." });
+  m($("#table"), { mode: "top", paper: $("#paper"), label: "Drawing: the same table from above, with a tablet, a list on a sheet of paper, a pencil and coffee. The shade of the model airliner lies across it." });
+  pin?.classList.remove("wait");
+  place();
+  sill = m($("#window"), { mode: "sill", open: !!pin2, screen: $("#monitor"), label: "Drawing: the window of the same room from the front, a runway outside, and a large screen before it." });
+  near($("#night"), () => {
+    const o = { mode: "night", paper: $("#facts"), label: "Drawing: the same room at night, a desk lamp is on." };
+    if (!calm.matches) {
+      m($("#night"), { ...o, label: "", dim: true });
+      lit = Object.assign(document.createElement("div"), { className: "scene lit" });
+      $("#night").after(lit);
+    }
+    m(lit || $("#night"), o);
+    place();
+  });
+}), () => unpin());
+near($("#seat"), () => load("seat").then(() => {
+  const o = { still: false };
+  wayPointSeat.mount($("#seat"), o);
+  stage($("#seat"), o);
+}));
+near($("#film"), () => {
+  if ($("[data-film]").dataset.film) return;
+  return load("takeoff").then(() => {
+    off = { still: true, t: calm.matches ? void 0 : 0.6 };
+    const s = wayPointTakeoff.mount($("#takeoff"), off);
+    if (calm.matches) return;
+    waits.push(() => {
+      const b = $("#takeoff").getBoundingClientRect();
+      if (b.bottom < 0 || (pin2 ? through() < 0.97 : b.bottom > innerHeight + 8 || b.top < -innerHeight * 0.5)) return;
+      off.still = false;
+      off.t = void 0;
+      s.at(0.6);
+      stage($("#takeoff"), off, () => !pin2 || through() >= 0.97);
+      return true;
+    });
+    place();
+  });
+});
+near($("#cabin"), () => load("tablet").then(() => {
+  const e = $("#cabin"), s = wayPointTablet.mount(e, { still: calm.matches });
+  if (!calm.matches) plays(e, s);
+}));
+near($("#lake"), () => load("call").then(() => {
+  const s = wayPointCall.mount($("#lake"), { still: false, words: () => Math.max(...$$(".freq,.calling h2").map((e) => e.getBoundingClientRect().bottom)) - $("#call").getBoundingClientRect().top });
+  plays($("#lake"), s);
+}));
+const waits = [], arrive = (host, sec, file, name, start, done, from) => near($(host), () => {
+  const e = $(sec), r = $(host), o = { still: !calm.matches, t: calm.matches ? void 0 : from, [done]() {
+    e.classList.remove("inair");
+  } };
+  if (!calm.matches) e.classList.add("inair");
+  r.addEventListener(start, () => e.classList.add("inair"));
+  load(file).then(() => {
+    o.words = () => {
+      const a = $(sec + " p").getBoundingClientRect(), b = r.getBoundingClientRect();
+      return { right: a.right - b.left, bottom: a.bottom - b.top + 8 };
+    };
+    const s = window[name].mount(r, o);
+    if (!calm.matches) {
+      waits.push(() => {
+        const b = r.getBoundingClientRect();
+        if (b.bottom < innerHeight * 0.4) {
+          e.classList.remove("inair");
+          return;
+        }
+        if (b.bottom > innerHeight + 8 && b.top > 60) return;
+        o.still = false;
+        o.t = void 0;
+        s.play();
+        s.at(from);
+        stage(r, o);
+        return true;
+      });
+      place();
+    }
+  });
+});
+for (const [b, h] of [["#landagain", "#runway"], ["#parkagain", "#stand"]]) {
+  $(b).hidden = false;
+  $(b).onclick = () => {
+    const y = topOf($(h)) - 52;
+    if (y < 0) scrollBy({ top: y, behavior: "instant" });
+    requestAnimationFrame(() => requestAnimationFrame(() => $(h + " canvas")?.click()));
+  };
+}
+arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTouchdown", 3.4);
+arrive("#stand", "#blocks", "blocks", "wayPointBlocks", "parking", "onBlocks", 4.4);
+const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = [$(".dispatch", screen), $(".check", screen)];
+const SAY = [
+  ["The flight is chosen. Nothing is booked yet.", "Press Dispatch on the screen."],
+  ["vAMSYS asks if you are a person.", "Its page comes forward and you answer it yourself. Press the blue button."],
+  ["Booked. Nothing to press.", "vAMSYS has the booking and SimBrief has the plan. wayPoint reads it, then files it on VATSIM."],
+  ["The programs start, one after the other.", "Active Sky first, then MSFS 2024, then vPilot, which connects, then Pegasus."],
+  ["On the stand in " + FL.fromCity + ", on VATSIM.", "Boarding and refuelling have begun. wayPoint reads GSX. It never commands it."]
+];
+const next = $("#next"), GO = [, , "Next: the apps start", "Next: at the stand", "Back to the start"];
+const TIME = [FL.readyT, FL.checkT, FL.planT, FL.appsT, FL.standT];
+let step = 0;
+function show(n) {
+  step = n;
+  screen.dataset.step = n;
+  shots.forEach((s, i) => {
+    s.classList.toggle("on", i == n);
+    s.toggleAttribute("aria-hidden", i != n);
+    if (i != n) s.setAttribute("aria-hidden", "true");
+  });
+  steps.forEach((b, i) => i == n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  said.replaceChildren(...SAY[n].map((t, i) => Object.assign(document.createElement("p"), { className: i ? "plain" : "pilot", textContent: t })));
+  hot.forEach((b, i) => b.hidden = i != n);
+  $("#press").dataset.clock = TIME[n];
+  tell();
+  next.hidden = n < 2;
+  next.textContent = GO[n] || "";
+}
+const see = () => {
+  const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
+  if (Math.abs(y) > 12) scrollBy({ top: y, behavior: calm.matches ? "auto" : "smooth" });
+};
+hot[0].onclick = () => {
+  show(1);
+  hot[1].focus({ preventScroll: true });
+  see();
+};
+hot[1].onclick = () => {
+  show(2);
+  next.focus({ preventScroll: true });
+  see();
+};
+next.onclick = () => {
+  show((step + 1) % 5);
+  if (!step) hot[0].focus({ preventScroll: true });
+  see();
+};
+steps.forEach((b, i) => b.onclick = () => show(i));
+$("#steps").hidden = false;
+const page = $("#flowpage"), wide = matchMedia("(min-width:1300px)"), NAME = ["Book the flight", "File the plan", "Start your apps", "Connect to the network", "Send the report"], mine = [1, 1, 1, 1, 1], ALT = page.alt;
+const sw = NAME.map((n, i) => {
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "hot switch" });
+  b.setAttribute("role", "switch");
+  b.setAttribute("aria-label", n);
+  b.onclick = () => {
+    mine[i] ^= 1;
+    b.setAttribute("aria-checked", String(!!mine[i]));
+    const k = mine.join(""), p = new Image();
+    p.src = "img/flows/" + (wide.matches ? "w" : "p") + k + ".webp";
+    p.decode().catch(() => {
+    }).then(() => k == mine.join("") && flows(true));
+  };
+  $("#glass").append(b);
+  return b;
+});
+function flows(told) {
+  const k = mine.join(""), A = FL.flows[wide.matches ? "w" : "p"][k], no = NAME.filter((n, i) => !mine[i]);
+  if (told) {
+    page.previousElementSibling.srcset = "img/flows/w" + k + ".webp";
+    page.src = "img/flows/p" + k + ".webp";
+  }
+  page.alt = no.length ? "Flows in wayPoint. wayPoint does " + (6 - no.length) + " of 6 steps. Yours: " + no.join(", ").toLowerCase() + "." : ALT;
+  if (told) $("#flowsaid").textContent = "wayPoint does " + (6 - no.length) + " of 6 steps.";
+  page.style.aspectRatio = "100/" + A.h;
+  sw.forEach((b, i) => {
+    b.setAttribute("aria-checked", String(!!mine[i]));
+    Object.assign(b.style, { left: A.x + "%", width: A.w + "%", top: A.y[i] + "%", height: A.s + "%" });
+  });
+}
+flows();
+wide.addEventListener("change", () => flows());
+const swap = (box, b) => {
+  box.classList.toggle("changed", b);
+  $$(".shot", box).forEach((s, i) => i == +b ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true"));
+};
+$$(".try").forEach((e) => e.hidden = false);
+const phone = $("#phone"), back = $(".back"), again = $(".again"), away = (v) => {
+  swap(phone, !v);
+  back.hidden = !v;
+  again.hidden = v;
+  $("#away").dataset.clock = v ? FL.awayT : FL.backT;
+  tell();
+};
+back.onclick = () => {
+  away(true);
+  away(false);
+  again.focus({ preventScroll: true });
+  $("#backsaid").textContent = `${FL.backT}Z. On VATSIM again. ${FL.radar}, ${FL.freq}, likely in ${FL.backMin} min.`;
+};
+again.onclick = () => {
+  away(true);
+  back.focus({ preventScroll: true });
+  $("#backsaid").textContent = `${FL.awayT}Z. Away. Be back in about ${FL.awayMin} min.`;
+};
+let lit;
+const SEAM = [["up", "#sim"], ["cabin", "#away"], ["climb", "#call"], ["descend", "#landing"], ["lamps", "#blocks"], ["wet", "#approaches"], ...pin ? [] : [["blind", "#press"], ["frame", "#film"]]], seams = [];
+if (!calm.matches) begun.then(() => {
+  for (const [k, id] of SEAM) near($(id), () => load("seams").then(() => {
+    seams.push([$(id), wayPointSeams.mount(k, $(id))]);
+    place();
+  }));
+});
+const topOf = (e) => e.getBoundingClientRect().top;
+function view(M, q, wall, scene, h) {
+  const W = innerWidth, H = innerHeight, P = M.pane, l = Math.max(P[0][0], P[3][0]), r = Math.min(P[1][0], P[2][0]), t = Math.max(P[0][1], P[1][1]), b = Math.min(P[2][1], P[3][1]);
+  const cx = (l + r) / 2, cy = (t + b) / 2, Z = Math.max(W / (r - l), H / (b - t)) * 1.03, z = Math.pow(Z, 1 - q), k = (z - 1) / (Z - 1), x = k * (W / 2 - Z * cx), y = k * (H / 2 - Z * cy);
+  wall.style.transform = k ? "translate(" + x + "px," + y + "px) scale(" + z + ")" : "none";
+  const [A, B, C, D] = M.hole, f = Math.max((D - B) / h * 1.04, scene.id == "takeoff" ? (C - A) / W * 1.02 : 0), X0 = Math.max(0, x + z * A), X1 = Math.min(W, x + z * C), Y0 = Math.max(0, y + z * B), Y1 = Math.min(H, y + z * D), s = Math.max(1 + (f - 1) * (1 - k), (Y1 - Y0 + 2) / h, (X1 - X0 + 2) / W), mid = (v, a, b2) => Math.max(b2, Math.min(a, v));
+  scene.style.transform = "translate(" + mid((1 - k) * (C - W * f), X0, X1 - W * s) + "px," + mid((1 - k) * (B - (D - B) * 0.02), Y0, Y1 - h * s) + "px) scale(" + s + ")";
+  return z;
+}
+function room() {
+  const M = desk?.view();
+  if (!pin || !M?.pane) return;
+  const h = $("#top").offsetHeight, p = clamp(scrollY / h), z = view(M, ease(p, 0.03, 1), $("#press"), $("#cover"), h);
+  $("#screen").style.setProperty("--on", (1 - ease(z, 2.1, 3.3)).toFixed(3));
+  $(".press .said").style.visibility = z > 1.35 ? "hidden" : "";
+  $(".taxi").style.transform = "translateY(" + -Math.round(p * h * 1.1) + "px)";
+  desk.hold(p < 1);
+  if (cover?.play) p < 0.03 ? cover.play() : cover.pause();
+}
+const through = () => pin2 ? clamp(-topOf(pin2.parentNode) / innerHeight) : 1;
+function leave() {
+  const M = sill?.view(), p = through(), n = $("#notes");
+  if (!pin2) return;
+  if (!M?.pane) {
+    n.classList.toggle("gone", p >= 0.6);
+    return;
+  }
+  const z = view(M, 1 - ease(p, 0.1, 0.97), n, $("#takeoff"), $("#takeoff").offsetHeight);
+  $("#monitor").style.opacity = (1 - ease(z, 1.25, 1.9)).toFixed(3);
+  n.classList.toggle("gone", p >= 0.97);
+  $(".when").classList.toggle("gone", p < 0.97);
+  sill.hold(p > 0);
+}
+let due;
+function place() {
+  if (due) return;
+  due = requestAnimationFrame(() => {
+    due = 0;
+    const H = innerHeight;
+    room();
+    leave();
+    for (const [e, s] of seams) {
+      const p = 1 - topOf(e) / H;
+      if (p > -0.6 && p < 1.8) s.update(p);
+    }
+    if (!calm.matches) {
+      const c = $("#seat canvas"), p = 1 - topOf($("#seat")) / H;
+      if (c && p > -0.2 && p < 2) {
+        c.style.transformOrigin = "50% 34%";
+        c.style.transform = `scale(${1 + (slim.matches ? 0.3 : 0.55) * (1 - ease(p, 0.15, 1))})`;
+      }
+      if (lit) {
+        const p2 = 1 - topOf($("#facts")) / H;
+        lit.style.opacity = ease(p2, -0.12, 0.14);
+      }
+    }
+    for (let i = waits.length; i--; ) if (waits[i]()) waits.splice(i, 1);
+    moved();
+    where();
+  });
+}
+addEventListener("scroll", place, { passive: true });
+addEventListener("resize", place);
+slim.addEventListener("change", () => {
+  unpin();
+  unpin2();
+  place();
+});
+const toDesk = () => scrollTo({ top: $("#top").offsetHeight, behavior: "instant" });
+addEventListener("click", (e) => {
+  if (pin && e.target.closest('a[href="#press"]')) {
+    e.preventDefault();
+    toDesk();
+    $("#screen").querySelector(".dispatch").focus({ preventScroll: true });
+  }
+});
+$("#press").addEventListener("focusin", (e) => {
+  if (pin && e.target.matches(":focus-visible") && scrollY < $("#top").offsetHeight - 2) toDesk();
+});
+if (pin && location.hash == "#press") toDesk();
+const min = (t) => +t.slice(0, 2) * 60 + +t.slice(3), bar = $("#bar");
+let here = $("#top");
+function tell() {
+  const t = here.dataset.clock, p = Math.max(0, Math.min(1, (min(t) - min(FL.readyT)) / (min(FL.blocksT) - min(FL.readyT))));
+  $("#clock").textContent = t + "Z";
+  bar.style.setProperty("--p", p);
+}
+const ALL = $$("main section");
+function where() {
+  const y = innerHeight * 0.45;
+  let n = ALL[0];
+  for (const e of ALL) {
+    const t = pin && e.id == "press" ? $("#top").offsetHeight - scrollY : pin2 && e.id == "film" ? topOf(pin2.parentNode) + innerHeight : topOf(e);
+    if (t <= y) n = e;
+  }
+  if (n != here) {
+    here = n;
+    tell();
+  }
+  const s = n.id != "top";
+  bar.classList.toggle("shown", s);
+  bar.inert = !s;
+}
+show(0);
+away(true);
+place();
+const film = $("[data-film]");
+if (film.dataset.film) {
+  const v = Object.assign(document.createElement("video"), { src: film.dataset.film, poster: "img/takeoff-still.webp", controls: true, preload: "none", playsInline: true });
+  v.setAttribute("aria-label", "Film: one flight with wayPoint");
+  film.replaceChildren(v);
+  $(".when").hidden = true;
+}

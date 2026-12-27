@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9D8FF"/><stop offset="1" stop-color="#5FAEF0"/></linearGradient>
+    <linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FAEF0"/><stop offset="1" stop-color="#1F7BCB"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2C86D3"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
+    <linearGradient id="d" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A4F8F"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
+    <mask id="m"><rect width="256" height="256" fill="#fff"/><circle cx="128" cy="128" r="30" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#m)">
+    <path d="M128 8 128 128 8 128Z" fill="url(#a)"/>
+    <path d="M128 8 248 128 128 128Z" fill="url(#b)"/>
+    <path d="M8 128 128 128 128 248Z" fill="url(#c)"/>
+    <path d="M248 128 128 128 128 248Z" fill="url(#d)"/>
+  </g>
+</svg>

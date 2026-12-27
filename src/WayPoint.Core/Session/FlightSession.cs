@@ -956,7 +956,7 @@ public sealed partial class FlightSession
                     _servicesUnjudged = null;
                     if (!flight.Active) KeepServices(flight, ServiceWatch.SameVisit(flight.Services, _servicesAsOf, at));
                 }
-                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf, again: !flight.Active));
+                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf));
             }
         }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
@@ -1134,6 +1134,7 @@ public sealed partial class FlightSession
         JudgeOnStand(now);
         LookAtAtc(now);
         LookAtAltimeter(now);
+        LookAtDescent(now);
         KeepBriefing(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
