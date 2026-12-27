@@ -1,119 +1,96 @@
-// The top of Insights: how the last flight went, its score, its profile and two notes; and what stands there before the first flight. The
-// verdicts are the core's; here they become figures and sentences. What the recording does not hold says so.
+// The top of Insights: what was different on the last flight, its values beside what is usual, its evening and two notes; and what stands
+// there before the first flight. The verdicts are the core's; here they become figures and sentences. What the recording does not hold says so.
 import { dayText, plural, RUN_RULE } from '../../insights.ts';
-import { against, answers, homeNotes, PARTS, planNodes } from '../../insightsHome.ts';
-import { REASON_WORDS } from '../../score.ts';
-import type { Debrief, ImportedView, Insights, Score } from '../../state.ts';
+import { homeNotes } from '../../insightsHome.ts';
+import type { Debrief, ImportedView, Insights, LogRow, Measure } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
-import { altitudeText, formatNumber, formatTime } from '../../wire/format.ts';
 import { flownRoute } from '../logbook.ts';
 import { measuredBy } from './measured.ts';
-import { G_METHOD, limitSay, runText, touchOf } from './touch.ts';
+import { countSay, measures, stripOf, type Strip } from './measures.ts';
+import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
+import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
-export interface Small { id: string; label: string; figure: string | null; unit?: string; sign?: string; under?: { text: string } }
-export interface LastPart { id: string; name: string; points: string | null; of: string; why?: string; max: number; got: number | null }
-export interface LastScore { number?: { figure: string; of: string }; none: string; label: string; head: readonly [string, string, string]; parts: LastPart[] }
-export interface LastMark { id: string; flown: number; height: number; text: string; words?: string; side: 'start' | 'end' }
-export interface LastProfile {
-  label: string;
-  /** Minutes from take-off. */
-  scale: { from: number; to: number };
-  flown: { at: number; height: number | null }[];
-  plan: { at: number; height: number }[];
-  gaps: { from: number; to: number; words: string }[];
-  marks: LastMark[];
-  from: string; to: string; lineWords: string;
-}
+/** `landing`: it is the landing itself, as nothing was different or it can't be told. */
+export interface Lead { figure: string | null; unit?: string; sign?: string; landing: boolean }
 export interface LastFlight {
   id: string; head: string;
-  lead: { figure: string | null; unit?: string; sign?: string };
-  /** The run, where there is one. */
+  lead: Lead;
+  /** The line under the figure. It counts the same value. */
   say: string | null;
-  small: Small[];
-  score: LastScore | null;
-  profile: LastProfile | null;
-  /** In the place of the profile. */
-  noProfile: string | null;
+  /** Null: the core has no values of this flight. */
+  strip: Strip | null;
+  slip: Slip | null;
+  /** In the place of the evening. */
+  noSlip: string | null;
   notes: { kind: 'good' | 'try'; name: string; text: string }[];
   /** The two ends, for the drawings. */
   ends: { from: string | null; to: string | null };
 }
 
-export const lastWords = { open: 'Open debrief', unread: "The recording of this flight can't be read.", noHeight: 'The altitude of this flight was not recorded.' };
-const none = 'Not recorded';
+export const lastWords = { open: 'Open debrief', flight: 'Open this flight', unread: "The recording of this flight can't be read." };
+export const stripWords = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] as [string, string] } };
 
-function scoreOf(score: Score | null): LastScore | null {
-  if (!score) return null;
-  const scored = score.state === 'scored' && score.number !== null;
+/** The landing, where nothing else leads. */
+function landingLead(row: LogRow, view: Insights): Lead {
+  const touch = touchOf(row, view.band);
+  if (!touch) return { figure: null, sign: 'Landing not recorded', landing: true };
+  return { figure: touch.figure, unit: touch.by === 'g' ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}`, landing: true };
+}
+/** Nothing was outside. Only a value that has a usual can be inside it. */
+function insideSay(counted: number, all: number): string {
+  if (!counted) return 'None of its values has a usual yet.';
+  if (counted === all) return `All ${all} values inside your usual.`;
+  return counted === 1 ? 'The one value that has a usual is inside it.' : `All ${counted} values that have a usual are inside it.`;
+}
+
+/** What leads, the line under it, and the measure both speak of. */
+function leadOf(row: LogRow, view: Insights, last: Insights['last']): { lead: Lead; say: string | null; of: Measure | null } {
+  const landing = { lead: landingLead(row, view), say: null, of: null };
+  if (!last) return landing;
+  const { usual, account } = last, of = usual.measures.find((m) => m.id === usual.stoodOut);
+  if (of && of.value !== null) return { lead: { ...measures[of.id].lead(of.value, { exact: row.exact === true, word: row.word }), landing: false }, say: countSay(of, view.types.length), of };
+  if (usual.ready && usual.waits) return { ...landing, say: view.waiting ? `What was different shows when your older flights are worked out: ${plural(view.waiting, 'flight')} to go.` : null };
+  if (usual.ready) return { ...landing, say: insideSay(usual.counted, usual.measures.length) };
+  const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
+  if (atStand === null || far === null) return { ...landing, say: why ? `The minutes against the plan can't be told. ${whyNot(why)}` : null };
   return {
-    ...(scored && { number: { figure: `${score.number}`, of: score.counted < score.of ? `landing score, from ${score.counted} of ${score.of} parts` : 'landing score' } }),
-    none: 'No landing score yet', label: 'The parts of the landing score', head: ['Part', 'Points', 'Why'],
-    // The centreline goes with the touchdown point: what one is left out for, the other is too.
-    parts: score.parts.filter((p) => p.id !== 'centreline' || p.points !== null).map((p, i, all) => ({
-      id: p.id, name: PARTS[p.id] ?? 'Centreline', points: p.points === null ? null : formatNumber(Math.round(p.points)), of: `of ${p.max}`, max: p.max, got: p.points,
-      // One reason for several in a row is said once, at the first of them.
-      ...(p.points === null && !(all[i - 1]?.points === null && all[i - 1].reason === p.reason) && { why: p.reason === 'noRunwayData' ? 'no runway data' : REASON_WORDS[p.reason ?? 'notRecorded'] }),
-    })),
+    lead: { figure: `${Math.abs(atStand)}`, unit: atStand ? `min ${atStand > 0 ? 'after' : 'before'} the plan on stand` : 'min off the plan on stand', landing: false },
+    say: parts.every((p) => p.shown === 0) ? 'Every part was as planned.' : againstPlan(account, far), of: null,
   };
 }
 
-function smallOf(d: Debrief): Small[] {
-  const [, stable, air] = answers(d), told = (key: string) => { const value = d.metrics[key]?.value ?? null; return value === null ? null : Math.round(value); };
-  const time = against(told('flight.airTime'), told('flight.airTimePlan')), { flight } = d;
-  return [
-    { id: 'stable', label: 'Stable', figure: stable.value && (/^\d/.test(stable.value) ? `by ${stable.value}` : stable.value), sign: stable.value ? undefined : stable.none, ...(stable.flag && { under: { text: stable.flag } }) },
-    { id: 'air', label: 'Air time', figure: air.value, unit: air.unit, sign: air.value ? undefined : air.none, ...(air.value && time && { under: { text: time } }) },
-    flight?.state === 'scored' && flight.number !== null ? { id: 'score', label: 'Flight score', figure: `${flight.number}` } : { id: 'score', label: 'Flight score', figure: null, sign: flight?.state === 'partsOnly' ? 'No total yet' : 'No score' },
-  ];
-}
-
-/** Height over the time in the air, over the plan's from its own take-off. Null: no height between take-off and landing. */
-function profileOf(d: Debrief, from: string | null, to: string | null): LastProfile | null {
-  const { takeOffAt, landedAt, distanceNm } = d.figures;
-  if (!takeOffAt || !landedAt) return null;
-  const start = Date.parse(takeOffAt), minute = (at: string) => (Date.parse(at) - start) / 60_000, end = minute(landedAt), { points } = d.profile;
-  if (!(end > 0)) return null;
-  const flown = points.map((p) => ({ at: minute(p.at), height: p.heightFt })).filter((p) => p.at >= 0 && p.at <= end), known = flown.flatMap((p) => (p.height === null ? [] : [{ at: p.at, height: p.height }]));
-  if (known.length < 2) return null;
-  // The plan's heights are over the sea and the flown ones over the field.
-  const field = points.find((p) => p.altitudeFt !== null && p.heightFt !== null), ground = field ? field.altitudeFt! - field.heightFt! : 0;
-  const plan = d.plan ? planNodes(d.plan).map(([at, feet]) => ({ at, height: Math.max(0, feet - ground) })) : [];
-  const gaps = d.profile.gaps.map((g) => ({ from: Math.max(0, minute(g.from)), to: Math.min(end, minute(g.to)), words: `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.` })).filter((g) => g.to > g.from);
-  const level = d.flownLevelFt == null ? null : altitudeText(d.flownLevelFt, d.flownLevelFt), reached = level && [level.text, level.unit].filter(Boolean).join(' ');
-  const mark = (id: string, at: string | null, name: string, key: string, planKey: string, side: LastMark['side']): LastMark[] => {
-    if (at === null || minute(at) < 0 || minute(at) > end) return [];
-    // The point stands on the line: at the last height that was recorded before it.
-    const height = known.filter((p) => p.at <= minute(at)).at(-1)?.height, words = against(d.metrics[key]?.value ?? null, d.metrics[planKey]?.value ?? null);
-    return height === undefined ? [] : [{ id, flown: minute(at), height, text: `${name} ${formatTime(at)}`, ...(words && { words }), side }];
-  };
-  const marks = [...mark('climb', d.topOfClimbAt, reached ?? 'Top of climb', 'flight.topOfClimb', 'flight.topOfClimbPlan', 'start'), ...mark('descent', d.topOfDescentAt, 'Down', 'flight.topOfDescent', 'flight.topOfDescentPlan', 'end')], planned = plan.length > 1;
-  const distance = distanceNm === null ? 'flown' : `flown ${formatNumber(Math.round(distanceNm))} NM`;
-  return {
-    label: `${planned ? 'The altitude that was flown, over the plan' : 'The altitude that was flown'}${reached ? `: up to ${reached}` : ''}.`,
-    scale: { from: 0, to: Math.max(end, ...plan.map((p) => p.at)) }, flown, plan: planned ? plan : [], gaps, marks, from: from ?? none, to: to ?? none, lineWords: planned ? `${distance}, with the plan dotted` : distance,
-  };
+/** A soft or good landing went well, with its rate beside it. The rest is the core's notes, one of each at most. */
+function notesOf(d: Debrief | null, row: LogRow, view: Insights): LastFlight['notes'] {
+  const touch = touchOf(row, view.band), landed = touch?.by === 'g' && touch.held ? `${touch.figure} G${touch.rate ? ` and ${touch.rate}` : ''}, a ${touch.word} landing.` : null;
+  const notes = d ? homeNotes(d) : [], text = (kind: 'good' | 'try') => notes.find((n) => n.kind === kind)?.text;
+  // The core's note on the landing would say it a second time.
+  const well = [landed, landed && d?.notes.find((n) => n.kind === 'good')?.topic === 'inBand' ? null : text('good')].filter(Boolean).join(' '), aim = text('try');
+  return [...(well ? [{ kind: 'good' as const, name: 'Went well.', text: well }] : []), ...(aim ? [{ kind: 'try' as const, name: 'To try.', text: aim }] : [])];
 }
 
 /** Null without a flight. The recording may be missing: then the row of the logbook still says the landing. */
 export function lastFlight(view: Insights): LastFlight | null {
   const row = view.logbook[0], d = view.home.latest;
   if (!row) return null;
-  const touch = touchOf(row, view.band), byG = touch?.by === 'g';
-  const profile = d?.figures.readable ? profileOf(d, row.from, row.to) : null;
+  const last = view.last?.id === row.id ? view.last : null, { lead, say, of } = leadOf(row, view, last);
+  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.` }) : null;
   return {
-    id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
-    lead: touch ? { figure: touch.figure, unit: byG ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}` } : { figure: null, sign: 'Landing not recorded' },
-    say: byG && touch.held ? runText(view.home.run) : null,
-    small: [...(byG ? [touch.rate ? { id: 'rate', label: 'Landing rate', figure: touch.rate.split(' ')[0], unit: 'ft/min' } : { id: 'rate', label: 'Landing rate', figure: null, sign: none }] : []), ...(d ? smallOf(d) : [])],
-    score: d ? scoreOf(d.landing) : null, profile, noProfile: profile ? null : d?.figures.readable ? lastWords.noHeight : lastWords.unread,
-    notes: d ? homeNotes(d).map(({ kind, text }) => ({ kind, name: kind === 'good' ? 'Went well.' : 'To try.', text })) : [], ends: { from: row.from, to: row.to },
+    id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
+    lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },
   };
 }
 
 /** Before the first flight: what the scores will show, and what comes when. */
 export const firstPage = {
   scores: { title: 'Your scores', none: 'Fly once and your landing, your approach and your flight against the plan show up here.' },
-  coming: { title: 'Milestones', rows: [{ name: 'First flight in your logbook', when: 'After your first flight' }, { name: 'Trends', when: 'After 5 flights' }, { name: 'Goals and your own range', when: 'After 20 flights' }] },
+  coming: {
+    title: 'What comes when',
+    rows: [
+      { when: 'After 1 flight', name: 'The evening beside its plan, your landing on the runway, told and met' },
+      { when: 'After 10 on one type', name: 'Your usual, and one thing for the next flight. That one also after 20 in all' },
+      { when: 'After 60 on one type', name: 'What has changed' },
+    ],
+  },
 };
 /** With an import and no flight of its own. */
 export const importedSay = ({ onlineMinutes }: ImportedView) =>
@@ -122,6 +99,8 @@ export const importedSay = ({ onlineMinutes }: ImportedView) =>
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, 'The last flight is as its debrief has it. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
-    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. They count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
+  measure: measuredBy(view, 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
+    + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. '
+    + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
+    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

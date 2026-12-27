@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { close, source, window, type Page } from '../../testing/dom.ts';
 import { SCENARIO } from '../../oldNames.ts';
-import { homeViews, landed, latest, unscored } from '../../testing/homeViews.ts';
+import { homeViews, landed, latest, odd } from '../../testing/homeViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
@@ -16,16 +16,40 @@ const open = (view: ReturnType<typeof latest>, options = {}) => openLogbook({ to
 
 test('the last flight stands first, and Open debrief opens it and comes back', async () => {
   const { page, end } = await open(latest(), { debrief: async () => loadDebrief('example') });
-  assert.equal(text(page, 'ins.last.head'), 'Last flight, 10 Jan, XEXB to XEXA');
-  assert.match(text(page, 'ins.last.notes'), /^Went well\. Landing in your band\. ?To try\. Slow a little earlier/);
+  assert.equal(text(page, 'ins.last.head'), 'Last flight, 10 Jan, XEXB to XEXA, XTWN');
+  assert.match(text(page, 'ins.last.notes'), /^Went well\. 1\.24 G and 150 ft\/min, a good landing\. ?To try\. Slow a little earlier/);
   assert.equal(page.all('[data-v="ins.last.notes"] svg').length, 0, 'no icon before a note');
-  assert.equal(page.all('.wl-profile-chart__city').length, 2);
   page.click(page.find('[data-press="ins.last.open"]'));
   await settle();
   assert.deepEqual(page.asked, ['f0']);
   page.click(page.button('Back'));
   await settle(); await settle();
   assert.equal(page.find('[role="tab"][aria-selected="true"]').textContent, 'Insights');
+  end();
+});
+
+test('every time, height and value stands at its true place, and a press says another part', async () => {
+  const view = latest(), { page, end } = await open(view), svg = page.find('.wl-page-insights__last svg.wl-chart'), dots = [...svg.querySelectorAll('.wl-chart__dot')].map((d) => Number(d.getAttribute('cx')));
+  // Dispatch at 0 and on stand at 185 min: everything else lies between them by its minutes.
+  const near = (now: number, then: number, what: string) => assert.ok(Math.abs(now - then) < 0.6, `${what}: ${now}, not ${then}`), at = (minute: number) => dots[0] + (minute / 185) * (dots[4] - dots[0]);
+  [0, 64, 78, 179, 185].forEach((m, i) => near(dots[i], at(m), `moment ${i}`));
+  const [a, , b] = svg.querySelector('.wl-evening-slip__mark[data-kind="stretch"]')!.getAttribute('d')!.match(/[\d.]+/g)!.map(Number);
+  near(a, at(153), 'the planned start of descent'); near(b, at(159), 'the flown one');
+  for (const [i, row] of page.all('.wl-usual-strip').entries()) {
+    const x = (kind: string, end = 'x1') => parseFloat(row.querySelector(`.wl-usual-strip__${kind}`)!.getAttribute(end)!), m = view.last!.usual.measures[i], all = [...m.before, m.value!], [low, high] = [Math.min(...all), Math.max(...all)];
+    const place = (v: number) => x('range') + ((v - low) / (high - low)) * (x('range', 'x2') - x('range'));
+    for (const [now, value] of [[x('usual'), m.usual!.from], [x('usual', 'x2'), m.usual!.to], [x('flight'), m.value!]]) assert.ok(Math.abs(now - place(value)) < 0.02, `${m.id}: ${now}, not ${place(value)}`);
+  }
+  assert.match(text(page, 'ins.last.profile'), /Off blocks was 15 min late\./);
+  page.click(page.find('[data-press="ins.last.part"][value="air"]'));
+  assert.match(text(page, 'ins.last.profile'), /Air time was 4 min less than planned\./);
+  end();
+});
+
+test('risk 3: odd letters of a type are drawn as letters, and a flight without a destination has its words', async () => {
+  const { page, end } = await open(odd());
+  assert.equal(text(page, 'ins.last.head'), 'Last flight, 10 Jan, XEXB to no airport, <b>XTWN</b> & "Example" <i>Aircraft Type 40');
+  assert.equal(page.find('[data-v="ins.last.head"]').children.length, 0);
   end();
 });
 
@@ -68,25 +92,7 @@ test('the places of the sections: their order', () => {
   assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'next', 'passport', 'rhythm']);
 });
 
-test('risk 1: no run and no record that is not there', async () => {
-  const view = latest();
-  view.home.run = null;
-  const { page, end } = await open(view);
-  assert.doesNotMatch(page.find('.wl-page-insights__last').textContent!, /in a row|longest/);
-  end();
-});
-
-test('risk 3: without a score there is no number and no bar', async () => {
-  for (const state of ['none', 'partsOnly'] as const) {
-    const { page, end } = await open(unscored(state));
-    assert.match(text(page, 'ins.last.ring'), /^No landing score yet/);
-    assert.equal(page.all('.wl-page-insights__last .wl-score-bar__number, .wl-page-insights__last .wl-score-bar__bar').length, 0);
-    assert.doesNotMatch(text(page, 'ins.last.answers'), /Flight score ?\d/);
-    end();
-  }
-});
-
-test("risk 4: when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {
+test("when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {
   const { page, end } = await open(homeViews.unread().insights as ReturnType<typeof latest>);
   assert.match(text(page, 'ins.last.head'), /^Last flight, 10 Jan/);
   assert.equal(text(page, 'ins.last.profile'), "The recording of this flight can't be read.");
@@ -94,7 +100,7 @@ test("risk 4: when the newest flight can't be read the head, its sentence and th
   end();
 });
 
-test('risk 5: imported flights alone show their hours, the panel and the start button, and no figure of a landing', async () => {
+test('imported flights alone show their hours, the panel and the start button, and no figure of a landing', async () => {
   const { page, end } = await open(loadInsights('imported'));
   assert.match(text(page, 'ins.imported'), /hours? online before your first flight with wayPoint\. Imported history fills the calendar/);
   assert.equal(page.all('[data-v="hist.in"]').length, 1);
@@ -106,9 +112,9 @@ test('risk 5: imported flights alone show their hours, the panel and the start b
   end();
 });
 
-test('risk 6: a hard landing has its word, and no tone or word of a fault', async () => {
+test('a hard landing has its word, and no tone or word of a fault', async () => {
   const { page, end } = await open(landed('hard', 1.92, 640)), hero = page.find('.wl-page-insights__last');
-  assert.match(text(page, 'ins.g'), /1\.92.*hard landing/);
+  assert.match(text(page, 'ins.last.lead'), /1\.92.*hard landing/);
   assert.doesNotMatch(hero.textContent!, /damage|inspection|unsafe/i);
   assert.equal(hero.querySelectorAll('[data-tone="caution"], [data-tone="failed"], [data-tone="danger"], [data-state="failed"]').length, 0);
   end();
@@ -117,7 +123,7 @@ test('risk 6: a hard landing has its word, and no tone or word of a fault', asyn
 test('the first page: the sentence, one filled button, what comes when, and the offer of the history', async () => {
   const { page, end } = await open(loadInsights('none'));
   assert.match(text(page, 'ins.first'), /Nothing here yet, and that is fine.*Start a flight$/);
-  assert.deepEqual(page.all('.wl-page-insights__coming').map((e) => e.lastChild!.textContent), ['After your first flight', 'After 5 flights', 'After 20 flights']);
+  assert.deepEqual(page.all('.wl-page-insights__coming').map((e) => e.firstChild!.textContent), ['After 1 flight', 'After 10 on one type', 'After 60 on one type']);
   assert.equal(page.all('[data-v="hist.offer"]').length, 1);
   assert.equal(page.all('.wl-page-insights__last').length, 0);
   end();
