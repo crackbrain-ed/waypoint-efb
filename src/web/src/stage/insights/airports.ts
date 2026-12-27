@@ -7,7 +7,7 @@ import { say } from '../../wire/names.ts';
 import { isSpot, type Spot } from '../sun.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
-import { landedAt, onRunway, pastOf, runwayWords } from './onRunway.ts';
+import { besideSay, landedAt, landedOn, onRunway, pastOf, runwayWords } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 
@@ -241,7 +241,7 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
 function runwayOf({ code, runways }: AirportStats, view: Insights) {
   const ends = runways?.runways ?? [], beside = new Set(ends.filter((r) => r.sceneryBeside).map((r) => r.runway)), names = [...beside];
   const all = landingsAt(view, code), rows = all.filter((r) => r.runway !== null).slice(0, DRAWN), newest = rows.every((r, i) => r === all[i]);
-  const drawn = onRunway(rows, view, (r) => r.runway !== null && beside.has(r.runway)), note = names.length ? `The scenery of runway ${joined(names)} doesn't fit wayPoint's data, so nothing is said of the centreline there.` : null;
+  const drawn = onRunway(rows.map((r) => landedOn(r, view, r.runway !== null && beside.has(r.runway))), view), note = besideSay(names);
   if (!drawn && !note) return null;
   // Each without a place, or without its centreline, by its own reason; the scenery has its sentence under the drawing.
   const bare = rows.filter((r) => pastOf(r, view) === null), later = bare.filter((r) => r.runwayToCome).length, never = bare.length - later;

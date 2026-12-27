@@ -204,6 +204,11 @@ export function ChartKey({ signs }: { signs: Signs }) {
 /** Under a drawing: what lies beyond it, with its true values. */
 export const Beyond = ({ text }: { text: string }) => <div data-beyond=""><ChartKey signs={[{ kind: { drawn: <path className="wl-chart__dot" data-sign="in" d={outward(9, 8, { x: 1, y: 0 })} />, air: 4 }, text }]} /></div>;
 
+/** So many of them are named there. */
+const NAMED = 3;
+/** The words for `Beyond`: the first of `far` with their true values, and how many more there are, between the two words of `more`. */
+export const beyondSay = (before: string, far: readonly string[], [and, more]: readonly [string, string]) => `${before} ${far.slice(0, NAMED).join('; ')}${far.length > NAMED ? `; ${and} ${far.length - NAMED} ${more}` : ''}.`;
+
 // ---- What a drawing is made of. Each stands where the box of the drawing says, in pixels.
 
 /** The good range, the same tone in every chart. Both ends stand at their value: the scale has to hold them. */

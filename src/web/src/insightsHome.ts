@@ -118,22 +118,13 @@ function formLine(id: string, icon: string, name: string, last: Figure, first: n
 }
 
 export function formLines(view: Insights): FormLine[] {
-  const { form } = view.home, { rate } = view.you, { band } = view;
+  const { form } = view.home;
   const bare = (v: number) => String(Math.round(v));
   const stable = form.approach.last10;
   const ofTen: Figure = { ...stable, value: stable.value === null || !stable.counted ? null : (stable.value / stable.counted) * 10 };
-  const landing = formLine('touchdown', 'landing', 'Touchdown', rate.last10, rate.first10,
-    { at: (v) => clamp((v / STRIP_TOP) * 100), aim: [(band.from / STRIP_TOP) * 100, (band.to / STRIP_TOP) * 100] },
-    { before: 'Landing', after: '', value: (v) => `${numberText(v)} ft/min`, was: numberText, better: '', worse: '', least: Infinity });
-  // Softer is not better: the band, not the direction.
-  if (rate.last10.value !== null) {
-    const now = Math.round(rate.last10.value);
-    landing.word = now >= band.from && now <= band.to ? { icon: 'check', text: 'In your band' } : { icon: 'minus', text: 'Outside your band', quiet: true };
-  }
   return [
     formLine('approach', 'stage-approach', 'Approach', ofTen, form.approach.first10, { at: (v) => clamp(v * 10), aim: [80, 100] },
       { before: 'Stable by 1,000 ft', after: '', value: () => `${stable.value} of ${stable.counted}`, was: bare, better: 'Steadier', worse: 'Less steady lately', least: 1, moreIsBetter: true }),
-    landing,
     formLine('descent', 'stage-descent', 'Descent', form.descent.last10, form.descent.first10, less(8, 2),
       { before: 'Descent', after: 'off plan', value: blockText, was: bare, better: 'Closer', worse: 'Further off lately', least: 1 }),
     formLine('air', 'clock', 'Air time', form.airTime.last10, form.airTime.first10, less(12, 3),

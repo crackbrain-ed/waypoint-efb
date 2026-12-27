@@ -154,7 +154,7 @@ export function YouPart({ words, titles, how: { link, close, words: facts }, lef
         {section('hours', hours, <><div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} /><Bars {...hours.byDay} /></div>}</div><Notes notes={[hours.note]} /></>)}
         {flown && section('scores', flown.scores, <Trend {...flown.scores} wire="you.scores" form="scores" press="you.score" />)}
         {flown && section('months', flown.months, <><div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>{flown.months.note && <Notes notes={[flown.months.note]} />}</>)}
-        {flown && section('landings', flown.landings, <><Trend {...flown.landings} wire="you.rates" form="dots" press="you.landing" /><Notes notes={flown.landings.notes} /></>)}
+        {flown?.landings && section('landings', flown.landings, <><Trend {...flown.landings} wire="you.rates" form="dots" press="you.landing" /><Notes notes={flown.landings.notes} /></>)}
         {flown && section('milestones', flown.milestones, (
           <>
             <ul data-v="you.milestones" tabIndex={-1}>

@@ -73,7 +73,8 @@ test('a landing beyond the drawing is a triangle at the edge, and its true place
   // A sign beyond a side is farther off than a point at 40 ft, not nearer.
   const [at40] = dots(place), middle = (top + bottom) / 2;
   assert.ok(tips[2][1] - 7 - middle > at40.y - middle && middle - (tips[3][1] + 7) > at40.y - middle);
-  assert.equal(place.querySelector('div[data-beyond]')!.textContent, 'Beyond the drawing: 6 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 50 ft left; 3 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 150 ft right; 2 Dec, XEXB to XEXA, about 6,100 ft past the threshold, on the centreline; 1 Dec, XEXB to XEXA, about 1,200 ft before the threshold, on the centreline.');
+  assert.equal(place.querySelector('div[data-beyond]')!.textContent, 'Beyond the drawing: 6 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 50 ft left; 3 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 150 ft right; 2 Dec, XEXB to XEXA, about 6,100 ft past the threshold, on the centreline; and 1 more.', 'three at most, the newest first, then their count');
+  assert.match(show([1, 2, 3].map((i) => landing(i, 9000, 0, 1.2))).place.querySelector('div[data-beyond]')!.textContent!, /4 Dec.*3 Dec.*2 Dec[^;]*\.$/, 'three need no count');
   assert.equal(show(LANDINGS).place.querySelector('div[data-beyond]'), null);
   // Without the caller's words the place is there all the same.
   assert.match(show([landing(0, 1500, 150, 1.2)], { words: { ...RUNWAY.words, beyond: '' } }).place.querySelector('div[data-beyond]')!.textContent!, /150 ft right/);
