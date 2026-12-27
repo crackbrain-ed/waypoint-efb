@@ -72,7 +72,9 @@ public static class FlightMoments
         // Two are left for the first row and for the end.
         var every = Math.Max(1, (int)Math.Ceiling(whole / (InsightsRules.MomentRows - 2)));
         var minutes = Enumerable.Range(0, (int)(whole / every) + 1).Select(i => (double)i * every).ToList();
-        if (minutes[^1] < whole) minutes.Add(whole);
+        // An end within seconds of the last whole minute is that minute: no two rows say the same one.
+        if (Tenth(whole) > minutes[^1]) minutes.Add(whole);
+        else minutes[^1] = whole;
 
         var pieces = EveningAccount.Split(row.Flight);
         var air = new Samples(rows, plan, takeOff, landed);

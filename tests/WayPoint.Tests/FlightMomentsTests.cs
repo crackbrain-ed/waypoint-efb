@@ -28,12 +28,12 @@ public sealed class FlightMomentsTests
     private static string Sent(MomentsView view) => JsonSerializer.Serialize(view, Snapshot.Json);
 
     /// <summary>Two minutes straight on from a place on the equator, <paramref name="way"/> degrees from true north, about 430 kt.</summary>
-    private static MomentsView Straight(double way, double from, double kt = 10, double headingOff = 0, double step = 0.002)
+    private static MomentsView Straight(double way, double from, double kt = 10, double headingOff = 0, double step = 0.002, double startLon = 20)
     {
         var turn = way * Math.PI / 180;
         var rows = Enumerable.Range(0, 121).Select(s => new TrackRow(s, At(0).AddSeconds(s), false, 0, Support.Air(30000, 0) with
         {
-            Latitude = s * step * Math.Cos(turn), Longitude = 20 + s * step * Math.Sin(turn), HeadingMagneticDeg = (way + headingOff) % 360, WindFromDeg = from, WindSpeedKt = kt,
+            Latitude = s * step * Math.Cos(turn), Longitude = (startLon + s * step * Math.Sin(turn) + 540) % 360 - 180, HeadingMagneticDeg = (way + headingOff) % 360, WindFromDeg = from, WindSpeedKt = kt,
         })).ToList();
         return Of(Flight(null, Stage(S.TaxiOut, 0), Stage(S.Climb, 0.5)), rows);
     }
@@ -56,6 +56,8 @@ public sealed class FlightMomentsTests
         for (var way = 0; way < 360; way += 45)
             for (var turned = 0; turned < 16; turned++)
                 Assert.Equal((way, turned, (100d, along[turned], across[turned])), (way, turned, Wind(Straight(way, (way + turned * 22.5) % 360, 100))));
+        // East over the date line, at the minute that is asked.
+        Assert.Equal((100d, 71d, 71d), Wind(Straight(90, 315, 100, startLon: 179.88)));
         // Too near to say which way: only how strong it is.
         Assert.Equal((100, null, null), Wind(Straight(45, 270, 100, step: 0.00005)));
     }
@@ -146,6 +148,11 @@ public sealed class FlightMomentsTests
         var open = Flight(null, [.. flight.Stages.Where(s => s.Stage is not (S.TaxiIn or S.OnStand))]);
         var view = Of(open, rows);
         Assert.Equal((At(8), At(20.5), 12.5, S.TaxiOut, null), (view.From, view.To, view.Rows[^1].Minute, view.Phases[view.Rows[0].Phase].Stage, view.Marks.Touchdown));
+        // A second after a whole minute the end is that minute, and not one more row of it.
+        rows.RemoveAll(r => r.At > At(20).AddSeconds(1));
+        var close = Of(open, rows);
+        Assert.Equal((At(20).AddSeconds(1), 13), (close.To, close.Rows.Count));
+        Assert.Equal([11d, 12d], close.Rows.TakeLast(2).Select(r => r.Minute));
         // Picked up in the air: nobody knows what was before.
         Assert.Null(Of(Flight(0, Stage(S.Cruise, 5)), rows).Phases[0].Stage);
     }
