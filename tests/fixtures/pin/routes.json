@@ -13,6 +13,8 @@
   "POST /api/apps/browse (this PC only)",
   "GET /api/apps/choices (this PC only)",
   "POST /api/apps/notices/{key} (this PC only)",
+  "POST /api/apps/updates/later",
+  "POST /api/apps/updates/skip (this PC only)",
   "GET /api/backup",
   "POST /api/backup/again (this PC only)",
   "POST /api/backup/folder (this PC only)",

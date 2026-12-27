@@ -38,12 +38,17 @@ public static class VersionCompare
     /// <summary>Below 0 for a day that is still to come.</summary>
     private static int Days(DateOnly from, DateOnly to) => to.DayNumber - from.DayNumber;
 
-    private static string? Bare(AppVersionWay way, string? installed)
+    /// <summary>The installed text without the prefix and the mark of the build that the app's way takes off.</summary>
+    internal static string? Bare(AppVersionWay way, string? installed)
     {
         if (installed is null) return null;
         if (way.Prefix is { } prefix && installed.StartsWith(prefix, StringComparison.Ordinal)) installed = installed[prefix.Length..];
         return way.CutAtPlus && installed.IndexOf('+') is var plus and >= 0 ? installed[..plus] : installed;
     }
+
+    /// <summary>Whether an answer to one listed version holds for another: for the same and a lower one. A text that is no version holds for none.</summary>
+    internal static bool Covers(AppVersionWay way, string? answered, string version) =>
+        way.Listed.Numbers(answered) is { } one && way.Listed.Numbers(version) is { } two && Compare(one, two) >= 0;
 
     private static int Compare(IReadOnlyList<int> one, IReadOnlyList<int> other)
     {
