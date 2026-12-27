@@ -530,7 +530,19 @@ States: airport, chosen airport, route. Where: Logbook.
 
 The time from Dispatch to off blocks, in pieces. Use it to show where an evening went. Not for the flight itself; that is the Line.
 
-States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan. Where: Logbook.
+States: wayPoint's step, a wait for a tool, the services at the stand, your own time, not told apart, a new plan. Where: Logbook.
+
+### EveningSteps
+
+The steps before off blocks, each with its middle. Use it to put one evening beside the evenings before it. Not for the order of the steps; that is the EveningLine.
+
+States: with a middle, without one, can't tell, a line under the name. Where: Logbook.
+
+### AtcLanes
+
+Where ATC was online along each flight. Use it for several flights, a line for each. It says who was online, never that you spoke to anyone. Not for one flight on the way; that is the Line.
+
+States: online, none seen, not known, no flight. Where: Logbook.
 
 ### EveningSlip
 

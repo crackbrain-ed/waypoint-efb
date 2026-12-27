@@ -86,6 +86,7 @@ test('few landings stand alone: no range and no counts under five, the first ten
   assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));
   assert.match(page.text('[data-v="ins.landing.drawing"]'), /10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1\.24 G/);
+  assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   page.click(page.find('[data-press="ins.landing.open"]'));
   await until(() => page.all('#flight').length === 1);
   assert.equal(openFlight(), landingCases['runway one']().insights.logbook[0].id);

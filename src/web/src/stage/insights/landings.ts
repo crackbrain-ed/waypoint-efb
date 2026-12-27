@@ -1,8 +1,8 @@
 // What the four pages of a landing share: how it touches down, where on the runway, with the wind across and at night. Each page is figures,
 // sentences, a drawing to pick a landing from, and for two groups of landings their rows. What none of them can tell says so.
 import { dayText, plural } from '../../insights.ts';
-import type { Answer, Insights, LogRow, MeasureId, PageFlight, Pair } from '../../state.ts';
-import { answerIn } from './answers.ts';
+import type { Insights, LogRow, PageFlight, Pair } from '../../state.ts';
+import { CHANGED } from './changed.ts';
 import { flightName, landedAt, runwayWords, type onRunway } from './onRunway.ts';
 
 export interface LandingFigure { id: string; label: string; figure?: string; unit?: string; sign?: string; under?: string }
@@ -36,7 +36,7 @@ export interface LandingDrawn {
   notes: string[];
   groups: { title: string; table: { head: string[]; rows: Row[]; least: number }; note: string } | null;
 }
-export const landingWords = { changed: 'Changed.', open: runwayWords.open };
+export const landingWords = { changed: CHANGED, open: runwayWords.open };
 
 /** Under so many flights each landing stands alone: no range, no counts. */
 export const ALONE = 5;
@@ -51,15 +51,6 @@ export function nameOf(one: PageFlight, view: Insights): string {
 }
 /** Over the figures of the newest one: "Last flight", or its day where a newer flight is not among them. */
 export const lastLabel = ({ id, date }: PageFlight, view: Insights) => (id === view.logbook[0]?.id ? 'Last flight' : `On ${dayText(date, view.today)}`);
-
-const OVER: Partial<Record<MeasureId, [over: string, under: string]>> = {
-  touchdown: ['higher in G than', 'lower in G than'], point: ['farther past the threshold than', 'nearer to the threshold than'], centreline: ['farther off the centreline than', 'nearer to the centreline than'],
-};
-/** What the core says changed, with its rule. No word of better or worse. */
-export const changedOf = (view: Insights, id: 'landing' | 'runway'): string[] => ((answerIn(view, id) as Answer).changes).flatMap(({ measure, over, count, gaps, sinceOn }) => {
-  const words = OVER[measure as MeasureId];
-  return words ? [`${count} of your last 20 landings${gaps ? ' that can be told' : ''} were ${words[over ? 0 : 1]} 30 of the 40 before them, since ${dayText(sinceOn, view.today)}.`] : [];
-});
 
 const FEW = 'too few to say';
 interface Group { name: string; off: Pair['first']; touch: Pair['first'] }

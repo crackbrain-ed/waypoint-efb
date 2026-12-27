@@ -4,7 +4,7 @@ import { apart } from '../apart.ts';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { RhythmPart, type RhythmData } from '../passportPart.tsx';
 
-/** The rhythm of Insights alone, in the columns it has in the page. pages/logbook/passportScene.test.ts holds the data to the page. */
+/** The rhythm of Evenings alone, in the columns it has in the page. pages/logbook/passportScene.test.ts holds the data to the page. */
 const { frame } = book as unknown as { frame: BookFrame }, drawn = data as unknown as Record<string, RhythmData>;
 
 export const views = Object.keys(drawn), stillAlike = true;
@@ -13,7 +13,7 @@ export const kept = Object.fromEntries(views.filter((v) => v !== 'full').map((v)
 
 export default function Scene({ view = 'full' }: { view?: string }) {
   const { rhythm } = drawn[view];
-  return <BookPage frame={frame} tab="home"><div className="wl-page-logbook" key={view}><RhythmPart {...rhythm} /></div></BookPage>;
+  return <BookPage frame={frame} tab="evenings"><div className="wl-page-logbook" key={view}><RhythmPart {...rhythm} /></div></BookPage>;
 }
 
 /** Each of the ten weeks has its column or its point. */

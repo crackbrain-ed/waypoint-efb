@@ -728,10 +728,145 @@
           "step": null
         }
       ],
-      "newPlanAt": []
+      "newPlanAt": [],
+      "account": {
+        "parts": [
+          {
+            "id": "beforeOffBlocks",
+            "shown": 0,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "taxiOut",
+            "shown": 0,
+            "reason": null,
+            "took": 5,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "air",
+            "shown": 0,
+            "reason": null,
+            "took": 71,
+            "inside": [],
+            "whole": "noWind"
+          },
+          {
+            "id": "taxiIn",
+            "shown": 1,
+            "reason": null,
+            "took": 3,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "atStand": 1,
+        "evening": 34,
+        "steps": [
+          {
+            "id": "waypoint",
+            "shown": 3,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "tool",
+            "shown": 22,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "services",
+            "shown": null,
+            "reason": "notKept",
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "pilot",
+            "shown": 5,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "unknown",
+            "shown": 4,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "services": [
+          {
+            "service": "boarding",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "fuel",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "catering",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          }
+        ],
+        "largest": "tool",
+        "pushback": null,
+        "newPlanAt": [],
+        "servicesOverlap": false
+      },
+      "middles": [
+        {
+          "id": "waypoint",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "tool",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "services",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "pilot",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "unknown",
+          "middle": null,
+          "of": 0
+        }
+      ]
     },
     "bars": [
       {
+        "id": "example-logbook-01",
         "date": "2026-01-09",
         "minutes": 33.983333333333334,
         "median": null,
@@ -1002,7 +1137,8 @@
       ],
       "largest": "tool",
       "pushback": null,
-      "newPlanAt": []
+      "newPlanAt": [],
+      "servicesOverlap": false
     }
   },
   "before": null,

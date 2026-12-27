@@ -96,3 +96,6 @@ export function positionText(latitude: number, longitude: number): string {
   };
   return `${part(latitude, 'NS', 2)} ${part(longitude, 'EW', 3)}`;
 }
+
+/** The short sign of a value that can't be read. Why stands beside it: never this alone. */
+export const CANT_TELL = "can't tell";

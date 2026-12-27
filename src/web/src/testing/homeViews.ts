@@ -37,7 +37,7 @@ function accountOf({ plan, flown }: Flown): Account {
   const off = flown.map((m, i) => m - plan[i]), [evening] = flown;
   return {
     parts: PARTS.map((id, i) => part(id, off[i], { took: i ? flown[i] : null, ...(id === 'air' && { inside: [part('wind', off[2] - 1), part('rest', 1)] }) })), atStand: off.reduce((a, b) => a + b), evening,
-    steps: [part('waypoint', 9), part('tool', 6), part('services', evening - 33), part('pilot', 8), part('unknown', 10)], services: [], largest: 'services', pushback: null, newPlanAt: [],
+    steps: [part('waypoint', 9), part('tool', 6), part('services', evening - 33), part('pilot', 8), part('unknown', 10)], services: [], largest: 'services', pushback: null, newPlanAt: [], servicesOverlap: false,
   };
 }
 

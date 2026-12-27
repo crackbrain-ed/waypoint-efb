@@ -188,7 +188,7 @@ const piece = (word: string, minutes: number, kind: EveningPiece['kind'] = 'wayp
 export const evening = [piece('Book', 2), piece('Plan', 3), piece('File', 1), piece('Start', 4), piece('Connect', 2, 'tool'), piece('Board', 12, 'pilot')];
 export const EVENING = {
   label: 'From Dispatch at 18:08Z to off blocks at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight from Dispatch to off blocks yet.',
-  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
+  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', services: 'services at the stand', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
 };
 export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));
 

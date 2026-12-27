@@ -1,4 +1,0 @@
-/* Your form, in the Insights page. */
-@layer wl-pages {
-  .wl-page-insights-form__rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-4); }
-}
