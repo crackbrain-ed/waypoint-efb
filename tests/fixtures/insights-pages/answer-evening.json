@@ -1,0 +1,354 @@
+{
+ "answer": {
+  "id": "evening",
+  "group": "evening",
+  "state": "answered",
+  "type": null,
+  "count": 20,
+  "of": 40,
+  "changes": [],
+  "sources": [
+   "D9",
+   "D10",
+   "D11",
+   "D12",
+   "N8"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "step": "tool",
+   "minutes": 25,
+   "evening": 38,
+   "middle": 26,
+   "middleOf": 20
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "account": {
+   "parts": [
+    {
+     "id": "beforeOffBlocks",
+     "shown": 0,
+     "reason": null,
+     "took": null,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "taxiOut",
+     "shown": 0,
+     "reason": null,
+     "took": 5,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "air",
+     "shown": 0,
+     "reason": null,
+     "took": 106,
+     "inside": [
+      {
+       "id": "wind",
+       "shown": 1,
+       "reason": null,
+       "took": null,
+       "inside": [],
+       "whole": null
+      },
+      {
+       "id": "rest",
+       "shown": -2,
+       "reason": null,
+       "took": null,
+       "inside": [],
+       "whole": null
+      },
+      {
+       "id": "paused",
+       "shown": 1,
+       "reason": null,
+       "took": null,
+       "inside": [],
+       "whole": null
+      }
+     ],
+     "whole": null
+    },
+    {
+     "id": "taxiIn",
+     "shown": 1,
+     "reason": null,
+     "took": 3,
+     "inside": [],
+     "whole": null
+    }
+   ],
+   "atStand": 1,
+   "evening": 38,
+   "steps": [
+    {
+     "id": "waypoint",
+     "shown": 3,
+     "reason": null,
+     "took": null,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "tool",
+     "shown": 25,
+     "reason": null,
+     "took": null,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "services",
+     "shown": null,
+     "reason": "notRecorded",
+     "took": null,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "pilot",
+     "shown": 6,
+     "reason": null,
+     "took": null,
+     "inside": [],
+     "whole": null
+    },
+    {
+     "id": "unknown",
+     "shown": 4,
+     "reason": null,
+     "took": null,
+     "inside": [],
+     "whole": null
+    }
+   ],
+   "services": [
+    {
+     "service": "boarding",
+     "minutes": null,
+     "runs": null,
+     "whole": 0,
+     "counted": false
+    },
+    {
+     "service": "fuel",
+     "minutes": null,
+     "runs": null,
+     "whole": 0,
+     "counted": false
+    },
+    {
+     "service": "catering",
+     "minutes": null,
+     "runs": null,
+     "whole": 0,
+     "counted": false
+    }
+   ],
+   "largest": "tool",
+   "pushback": null,
+   "newPlanAt": []
+  },
+  "steps": [
+   {
+    "id": "waypoint",
+    "middle": 3,
+    "of": 20
+   },
+   {
+    "id": "tool",
+    "middle": 26,
+    "of": 20
+   },
+   {
+    "id": "services",
+    "middle": null,
+    "of": 0
+   },
+   {
+    "id": "pilot",
+    "middle": 5,
+    "of": 20
+   },
+   {
+    "id": "unknown",
+    "middle": 4,
+    "of": 20
+   }
+  ],
+  "evenings": [
+   {
+    "minutes": 31,
+    "middle": null,
+    "id": "example-logbook-22",
+    "date": "2025-10-18",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 34,
+    "middle": null,
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "minutes": 41,
+    "middle": null,
+    "id": "example-logbook-24",
+    "date": "2025-11-01",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "minutes": 28,
+    "middle": null,
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "minutes": 52,
+    "middle": 34,
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 38,
+    "middle": 38,
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "minutes": 47,
+    "middle": 41,
+    "id": "example-logbook-28",
+    "date": "2025-11-27",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "minutes": 31,
+    "middle": 38,
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 34,
+    "middle": 38,
+    "id": "example-logbook-30",
+    "date": "2025-12-08",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 41,
+    "middle": 38,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 28,
+    "middle": 34,
+    "id": "example-logbook-32",
+    "date": "2025-12-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 52,
+    "middle": 34,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 38,
+    "middle": 38,
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "minutes": 47,
+    "middle": 41,
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "minutes": 31,
+    "middle": 38,
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 34,
+    "middle": 38,
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "minutes": 41,
+    "middle": 38,
+    "id": "example-logbook-38",
+    "date": "2026-01-02",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "minutes": 28,
+    "middle": 34,
+    "id": "example-logbook-39",
+    "date": "2026-01-05",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 52,
+    "middle": 34,
+    "id": "example-logbook-40",
+    "date": "2026-01-07",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 38,
+    "middle": 38,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ]
+ }
+}

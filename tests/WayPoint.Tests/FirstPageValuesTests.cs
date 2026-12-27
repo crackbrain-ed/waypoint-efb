@@ -234,6 +234,14 @@ public sealed class FirstPageValuesTests : IDisposable
         Assert.Equal((false, true), (Landing(session).Changed, Landing(session).ChangedOn is not null));
         // The time is in the flight file: a program started again knows it.
         Assert.False(Landing(Session(store)).Changed);
+
+        // The page of an older flight, the first with the higher G, is as it was when its flight was the newest.
+        var page = session.OpenFlightPage("f19", TimeZoneInfo.Utc).Page!.WorkOut();
+        for (var i = 0; i < 19; i++) store.Discard("f" + i);
+        var then = View(Session(store));
+        Assert.Equal(("f19", Usual.Touchdown, Usual.Touchdown), (then.Last!.Id, page.Usual.StoodOut, page.Flight.StoodOut));
+        Assert.Equal(JsonSerializer.Serialize((object)then.Last.Usual, Snapshot.Json), JsonSerializer.Serialize((object)page.Usual, Snapshot.Json));
+        Assert.Equal(then.Logbook[0].StoodOut, page.Flight.StoodOut);
     }
 
     [Fact]

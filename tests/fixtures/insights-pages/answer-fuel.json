@@ -1,0 +1,23 @@
+{
+ "answer": {
+  "id": "fuel",
+  "group": "plan",
+  "state": "cantTell",
+  "type": null,
+  "count": 0,
+  "of": 40,
+  "changes": [],
+  "sources": [
+   "D3"
+  ],
+  "alone": false,
+  "flight": null,
+  "need": null,
+  "toGo": 0,
+  "reason": "fuelUnproven",
+  "values": null,
+  "changed": false,
+  "changedOn": null
+ },
+ "page": null
+}

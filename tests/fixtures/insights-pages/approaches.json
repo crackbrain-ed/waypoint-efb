@@ -1,0 +1,347 @@
+{
+ "approaches": [
+  {
+   "id": "example-logbook-41",
+   "date": "2026-01-09",
+   "from": "XQAB",
+   "to": "XQAA",
+   "aircraft": "XTRI",
+   "touchdownSpeedKt": 135,
+   "stable1000": true,
+   "stable500": true,
+   "flapsReason": null,
+   "gearReason": null,
+   "points": [
+    {
+     "distanceNm": 10,
+     "heightFt": 3208,
+     "speedKt": 194.1,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 9.75,
+     "heightFt": 3115,
+     "speedKt": 193.8,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 9.5,
+     "heightFt": 3022,
+     "speedKt": 193.4,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 9.25,
+     "heightFt": 2960,
+     "speedKt": 193.1,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 9,
+     "heightFt": 2867,
+     "speedKt": 192.8,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 8.75,
+     "heightFt": 2774,
+     "speedKt": 192.4,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 8.5,
+     "heightFt": 2681,
+     "speedKt": 192,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 8.25,
+     "heightFt": 2588,
+     "speedKt": 191.6,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 8,
+     "heightFt": 2495,
+     "speedKt": 191.2,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 7.75,
+     "heightFt": 2402,
+     "speedKt": 190.9,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 7.5,
+     "heightFt": 2309,
+     "speedKt": 190.5,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 7.25,
+     "heightFt": 2216,
+     "speedKt": 190.1,
+     "sinkFpm": 1800,
+     "flaps": 0,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 7,
+     "heightFt": 2135,
+     "speedKt": 187.3,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 6.75,
+     "heightFt": 2061,
+     "speedKt": 183.3,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 6.5,
+     "heightFt": 1987,
+     "speedKt": 179.3,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": false
+    },
+    {
+     "distanceNm": 6.25,
+     "heightFt": 1912,
+     "speedKt": 175.3,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 6,
+     "heightFt": 1825,
+     "speedKt": 170.7,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 5.75,
+     "heightFt": 1751,
+     "speedKt": 166.7,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 5.5,
+     "heightFt": 1677,
+     "speedKt": 162.7,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 5.25,
+     "heightFt": 1590,
+     "speedKt": 158,
+     "sinkFpm": 742,
+     "flaps": 2,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 5,
+     "heightFt": 1515,
+     "speedKt": 154,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 4.75,
+     "heightFt": 1441,
+     "speedKt": 150,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 4.5,
+     "heightFt": 1354,
+     "speedKt": 145.4,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 4.25,
+     "heightFt": 1280,
+     "speedKt": 141.6,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 4,
+     "heightFt": 1205,
+     "speedKt": 137.6,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 3.75,
+     "heightFt": 1131,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 3.5,
+     "heightFt": 1044,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 3.25,
+     "heightFt": 970,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 3,
+     "heightFt": 896,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 2.75,
+     "heightFt": 809,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 2.5,
+     "heightFt": 734,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 2.25,
+     "heightFt": 660,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 2,
+     "heightFt": 573,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 1.75,
+     "heightFt": 499,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 1.5,
+     "heightFt": 424,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 1.25,
+     "heightFt": 350,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 1,
+     "heightFt": 263,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 0.75,
+     "heightFt": 189,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 0.5,
+     "heightFt": 114,
+     "speedKt": 137,
+     "sinkFpm": 742,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 0.25,
+     "heightFt": 34,
+     "speedKt": 136.2,
+     "sinkFpm": 200,
+     "flaps": 3,
+     "gearDown": true
+    },
+    {
+     "distanceNm": 0,
+     "heightFt": 0,
+     "speedKt": 135,
+     "sinkFpm": 0,
+     "flaps": 3,
+     "gearDown": true
+    }
+   ]
+  }
+ ],
+ "leftOut": 0
+}

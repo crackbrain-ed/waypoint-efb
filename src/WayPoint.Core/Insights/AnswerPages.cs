@@ -22,7 +22,7 @@ public abstract record PageFlight(string Id, DateOnly Date, string? From, string
 
 /// <param name="Landings">Every landing on the type with a G.</param>
 /// <param name="Usual">The newest flight's G beside what is usual before it.</param>
-/// <param name="Form">The middle of the first ten against the last ten.</param>
+/// <param name="Form">The middle of the first ten against the last ten; null under 5.</param>
 /// <param name="ToGo">Flights on the type that are still to be worked out for it.</param>
 public sealed record LandingPage(IReadOnlyList<TouchdownOn> Landings, MeasureView? Usual, FormRow Form, int ToGo) : AnswerPage;
 /// <param name="Middle">Of the ten up to it; null under 5, and while a landing is still to come.</param>
@@ -153,10 +153,13 @@ public static class AnswerPages
     {
         var told = on.Where(r => G(r, centrelineTold) is not null).ToList();
         var toGo = Answers.ToGo(on, ["landing.g"]);
+        var form = LogbookQueries.Touchdowns(on);
+        // Under five the landings stand alone.
+        if (form.Last10.Counted < InsightsRules.AnswerFlights) form = form with { Last10 = form.Last10 with { Value = null } };
         var middles = toGo == 0 ? LogbookQueries.Rolling(told.Select(r => G(r, centrelineTold)!.Value).ToList(), InsightsRules.Window) : new double?[told.Count];
         return new(told.Select((r, i) => new TouchdownOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, G(r, centrelineTold)!.Value, r.Touchdown.Word, Told(r, "landing.rate"),
                 Told(r, MetricKeys.LandingCrosswind), middles[i])).ToList(),
-            Usual.Of(on, centrelineTold)[^1].Measures.Single(m => m.Id == Usual.Touchdown), LogbookQueries.Touchdowns(on), toGo);
+            Usual.Of(on, centrelineTold)[^1].Measures.Single(m => m.Id == Usual.Touchdown), form, toGo);
     }
 
     private static PlaceOn Place(BookRow r, Func<BookRow, bool> centrelineTold) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, BeforeYouGo.RunwayOf(r),

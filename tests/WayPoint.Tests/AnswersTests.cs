@@ -325,6 +325,8 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var landing = Page<LandingPage>("landing");
         Assert.Equal((70, 1.2, 1.4, null, 1.4), (landing.Landings.Count, landing.Form.First10, landing.Form.Last10.Value, landing.Landings[3].Middle, landing.Landings[^1].Middle));
         Assert.Equal((-13d, "f0", 1.4), (landing.Landings[0].Across, landing.Landings[0].Id, landing.Usual!.Value));
+        double? Middle(int of) => Assert.IsType<LandingPage>(AnswerPages.Of(One("landing", rows.Take(of).ToList()), rows.Take(of).ToList(), _ => true).Page).Form.Last10.Value;
+        Assert.Equal((null, 1.2), (Middle(4), Middle(5)));
         var runway = Page<RunwayPage>("runway");
         Assert.Equal((20, 5, 20, 19, 1, 20), (runway.Landings.Count, runway.Beyond, runway.BeyondOf, runway.Left, runway.Right, runway.SideOf));
         Assert.Equal(20, runway.Landings[^1].Side);
