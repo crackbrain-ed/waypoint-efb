@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ChartKey } from './Chart.tsx';
+import { ordinary, outward } from '../lib/chart.ts';
+import { Beyond, ChartKey } from './Chart.tsx';
 
 /** So many values before this flight make a usual; below it each stands there by itself. */
 export const USUAL_FROM = 10;
@@ -19,39 +20,67 @@ export interface UsualRow {
   outside: boolean;
   /** The strip in words, for who can't see it: "18 of your last 20 were between 4 min early and 5 min late." */
   said: string;
+  /** How a value of the row is written, for one that lies beyond the strip: "70 min late". */
+  say: (value: number) => string;
 }
 export interface UsualStripProps {
   rows: readonly UsualRow[];
-  signs: { usual: string; flight: string };
+  /** `beyond` stands before the values that lie beyond their strip: "Beyond the strip:". */
+  signs: { usual: string; flight: string; beyond: string; /** Before the values of the flights before this one, for one and for more: "an earlier flight", "earlier flights". */ earlier: readonly [string, string] };
   /** Where there is no usual yet: after how many flights there is, and how many there are. */
   note?: string;
 }
 
 /** The mark and the ticks keep off the ends by so many percent. */
 const AIR = 2;
+/** At an end with values beyond it there is room for their sign. */
+const ROOM = 12;
+/** From so many percent on a usual is wider than it is thick, also on a phone. */
+const WIDE = 10;
 /** An SVG that takes the width it gets: all places along it are in percent, so nothing is measured. */
 const upright = (kind: string, x: string, half: number, key?: number): ReactNode => <line className={`wl-usual-strip__${kind}`} x1={x} x2={x} y1={12 - half} y2={12 + half} key={key} />;
+/** A triangle at an end of the strip. That of this flight is larger and lies under that of the ones before, so both are seen. */
+const beyond = (kind: 'before' | 'newest', way: number, size: number): ReactNode => (
+  <svg x={way > 0 ? '100%' : '0%'} overflow="visible" key={`${kind}${way}`}><path className="wl-usual-strip__beyond" data-kind={kind} d={outward(way * -size, 12, { x: way, y: 0 }, size)} /></svg>
+);
 const hasUsual = ({ before, usual }: UsualRow) => usual !== null && before.length >= USUAL_FROM;
 
+/** The scale of a row, and what lies beyond it. */
+function scaleOf(row: UsualRow) {
+  const { value, before } = row, usual = hasUsual(row) ? row.usual : null, { from: low, to: high } = ordinary(value === null ? before : [...before, value], usual), way = (v: number) => (v < low ? -1 : v > high ? 1 : 0);
+  return { usual, low, high, flight: value === null ? 0 : way(value), before: before.filter((v) => way(v) !== 0), way };
+}
+/** "Past the threshold, this flight about 9,000 ft, earlier flights about 7,000 ft, about 8,000 ft". */
+function farOf(row: UsualRow, { flight, earlier }: UsualStripProps['signs']): string[] {
+  if (row.before.length === 0) return [];
+  const far = scaleOf(row), told = [...(far.flight ? [`${flight} ${row.figure}`] : []), ...(far.before.length ? [`${earlier[far.before.length > 1 ? 1 : 0]} ${far.before.map(row.say).join(', ')}`] : [])];
+  return told.length ? [`${row.name}, ${told.join(', ')}`] : [];
+}
+
 function Strip({ row }: { row: UsualRow }) {
-  const { value, before, usual } = row, all = value === null ? before : [...before, value];
-  if (before.length === 0) return null;
+  const { value } = row;
+  if (row.before.length === 0) return null;
+  const { usual, low, high, flight, before: far, way } = scaleOf(row), before = row.before.filter((v) => way(v) === 0), has = (end: number) => flight === end || far.some((v) => way(v) === end);
   // With one value alone, or all the same, there is no way from the lowest to the highest: they stand in the middle.
-  const low = all.reduce((a, b) => Math.min(a, b)), high = all.reduce((a, b) => Math.max(a, b));
-  const at = (v: number) => (high > low ? AIR + ((Math.max(low, Math.min(high, v)) - low) / (high - low)) * (100 - 2 * AIR) : 50), pc = (share: number) => `${+share.toFixed(2)}%`;
-  // A narrow usual is drawn wider than the mark of this flight, so that it is seen under it.
-  const middle = usual ? (at(usual.from) + at(usual.to)) / 2 : 50, half = usual ? Math.max(high > low ? 3 : 8, (at(usual.to) - at(usual.from)) / 2) : 0;
+  const left = has(-1) ? ROOM : AIR, right = 100 - (has(1) ? ROOM : AIR);
+  const at = (v: number) => (high > low ? left + ((v - low) / (high - low)) * (right - left) : 50), pc = (share: number) => `${+share.toFixed(2)}%`;
+  const [from, to] = usual ? [at(usual.from), at(usual.to)] : [0, 0];
   return (
     <svg className="wl-usual-strip__strip" aria-hidden="true">
-      <line className="wl-usual-strip__range" x1={pc(AIR)} x2={pc(100 - AIR)} y1="12" y2="12" />
-      {usual && hasUsual(row) ? <line className="wl-usual-strip__usual" x1={pc(middle - half)} x2={pc(middle + half)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
-      {value !== null && upright('flight', pc(at(value)), 10)}
+      <line className="wl-usual-strip__range" x1={pc(left)} x2={pc(right)} y1="12" y2="12" />
+      {/* Everything stands at its value. A piece as wide as the usual is thick, around its true middle, shows also a slim one on both sides of the mark. */}
+      {usual ? <line className="wl-usual-strip__usual" x1={pc(from)} x2={pc(to)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
+      {usual && to - from < WIDE && upright('middle', pc((from + to) / 2), 4)}
+      {value !== null && !flight && upright('flight', pc(at(value)), 10)}
+      {flight !== 0 && beyond('newest', flight, 7)}
+      {[-1, 1].map((end) => far.some((v) => way(v) === end) && beyond('before', end, 4))}
     </svg>
   );
 }
 
 /** The values of one flight, a row each: all there were, where most of them lie, and this one. A name turns bold where its value is outside. */
 export function UsualStrip({ rows, signs, note }: UsualStripProps) {
+  const far = rows.flatMap((row) => farOf(row, signs));
   return (
     <div>
       <ul>
@@ -65,6 +94,7 @@ export function UsualStrip({ rows, signs, note }: UsualStripProps) {
         ))}
       </ul>
       {rows.some(hasUsual) && <ChartKey signs={[{ kind: { drawn: <path className="wl-usual-strip__usual" d="M1 8H23" /> }, text: signs.usual }, { kind: { drawn: <path className="wl-usual-strip__flight" d="M12 0V16" />, air: 10 }, text: signs.flight }]} />}
+      {far.length > 0 && <Beyond text={`${signs.beyond} ${far.join('; ')}.`} />}
       {note && <p className="wl-usual-strip__note">{note}</p>}
     </div>
   );

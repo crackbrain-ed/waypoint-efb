@@ -452,7 +452,7 @@ States: in the band, outside it, newest, chosen, not recorded, recorded in anoth
 
 Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full; a column marked, stacked, not recorded. Where: Logbook.
+States: empty, part filled, full; a column marked, chosen, stacked, not recorded. Where: Logbook.
 
 ### ScoreBar
 
@@ -482,13 +482,13 @@ States: height, speed, gates. Where: Logbook, Fly after landing.
 
 The last approaches over each other, the newest bright. Use it to see a habit. Not to look into one landing; that is the ApproachChart.
 
-States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
+States: newest, earlier, gear and flaps, a lane not recorded, beyond the drawing. Where: Logbook.
 
 ### GateDots
 
 Whether each approach was stable at 1,000 and 500 ft. Use it for a row of approaches. Not to give a count; say that in words.
 
-States: stable, not yet, not recorded. Where: Logbook.
+States: stable, not yet, not recorded, chosen. Where: Logbook.
 
 ### FormTape
 
@@ -542,7 +542,7 @@ States: a part filled, what stood out as a stretch or a point on the way, nothin
 
 The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
 
-States: inside, outside, too few for a usual, can't tell. Where: Logbook.
+States: inside, outside, beyond the strip, too few for a usual, can't tell. Where: Logbook.
 
 ### TwoCounts
 
@@ -560,7 +560,7 @@ States: last flight, each flight, the middle, can't tell. Where: Logbook.
 
 The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
 
-States: soft or good, firm or hard, the newest, touchdown not told, beyond the drawing. Where: Logbook.
+States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, beyond the drawing. Where: Logbook.
 
 ### Stamps
 

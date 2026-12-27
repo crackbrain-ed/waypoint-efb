@@ -220,12 +220,12 @@ public sealed class FlightStore : IFlightStore
         INSERT INTO coaching VALUES ('{Since}', '{Since1016}', CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER), NULL, NULL, NULL);
         """;
 
-    /// <summary>When the services at the stand and the pushback ran, by the source that said so.</summary>
+    /// <summary>When the services at the stand and the pushback ran, a row for each run, by the source that said so. A phase names no service.</summary>
     private const string ServicesTable = """
         CREATE TABLE service_times (
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, source TEXT NOT NULL, service TEXT,
-            from_at INTEGER, to_at INTEGER, phase TEXT, final INTEGER NOT NULL,
-            PRIMARY KEY (flight_id, seq));
+            run INTEGER NOT NULL, from_at INTEGER, to_at INTEGER, phase TEXT, final INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, source, service, run));
         """;
 
     private const string CancelledTable = """
@@ -474,12 +474,18 @@ public sealed class FlightStore : IFlightStore
     {
         List<TrackRow> rows = [];
         using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
-        using var row = command.ExecuteReader();
-        while (row.Read())
+        using var reader = command.ExecuteReader();
+        // Thousands of rows of thirty columns: a column's place is looked up once, and each row is fetched once.
+        Dictionary<string, int> places = [];
+        for (var i = 0; i < reader.FieldCount; i++) places[reader.GetName(i)] = i;
+        var values = new object[reader.FieldCount];
+        object Value(string c) => places.TryGetValue(c, out var at) ? values[at] : reader[c];
+        while (reader.Read())
         {
-            double? Number(string c) => row[c] is DBNull ? null : (double)row[c];
-            bool? Flag(string c) => row[c] is DBNull ? null : (long)row[c] != 0;
-            var (running, known) = ((long)row["engines_running_mask"], (long)row["engines_known_mask"]);
+            reader.GetValues(values);
+            double? Number(string c) => Value(c) is DBNull ? null : (double)Value(c);
+            bool? Flag(string c) => Value(c) is DBNull ? null : (long)Value(c) != 0;
+            var (running, known) = ((long)Value("engines_running_mask"), (long)Value("engines_known_mask"));
             var sample = new SimSample
             {
                 Latitude = Number("latitude"), Longitude = Number("longitude"), AltitudeFt = Number("altitude_ft"),
@@ -487,17 +493,17 @@ public sealed class FlightStore : IFlightStore
                 IndicatedSpeedKt = Number("indicated_speed_kt"), GroundSpeedKt = Number("ground_speed_kt"),
                 VerticalSpeedFpm = Number("vertical_speed_fpm"), HeadingMagneticDeg = Number("heading_magnetic_deg"),
                 WindFromDeg = Number("wind_from_deg"), WindSpeedKt = Number("wind_speed_kt"), FuelKg = Number("fuel_kg"),
-                OnGround = row["on_ground"] is DBNull ? null : (long)row["on_ground"] != 0,
+                OnGround = Value("on_ground") is DBNull ? null : (long)Value("on_ground") != 0,
                 TouchdownVelocityFps = Number("touchdown_velocity_fps"), TouchdownPitchDeg = Number("touchdown_pitch_deg"),
                 TouchdownBankDeg = Number("touchdown_bank_deg"),
-                PeakG = Number("peak_g"), FlapsIndex = row["flaps_index"] is DBNull ? null : (int)(long)row["flaps_index"],
+                PeakG = Number("peak_g"), FlapsIndex = Value("flaps_index") is DBNull ? null : (int)(long)Value("flaps_index"),
                 GearDown = Flag("gear_down"), SimRate = Number("sim_rate"), Slew = Flag("slew"),
                 LocaliserNeedle = Number("nav_cdi"), GlideSlopeNeedle = Number("nav_gsi"), HasGlideSlope = Flag("nav_has_gs"),
                 EnginesRunning = Enumerable.Range(0, 4)
                     .Select(i => (known & (1 << i)) == 0 ? (bool?)null : (running & (1 << i)) != 0).ToArray(),
             };
-            rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
-                (long)row["paused"] != 0, (int)(long)row["segment"], sample));
+            rows.Add(new((long)Value("seq"), DateTimeOffset.FromUnixTimeMilliseconds((long)Value("at")),
+                (long)Value("paused") != 0, (int)(long)Value("segment"), sample));
         }
         return rows;
     }
@@ -601,7 +607,8 @@ public sealed class FlightStore : IFlightStore
         {
             var (service, phase) = (OldNames.Read<StandService>(row["service"] as string), row["phase"] as string);
             if (OldNames.Read<ServiceSource>(row["source"] as string) is { } source && (source == ServiceSource.Handling ? service is not null : phase is not null))
-                services[(string)row["flight_id"]].Add(new(source, service, Time("from_at"), Time("to_at"), phase) { Final = row["final"] is not 0L });
+                services[(string)row["flight_id"]].Add(new(source, service, Time("from_at"), Time("to_at"), phase)
+                    { Run = row["run"] is long run ? (int)run : 1, Final = row["final"] is not 0L });
         }
         foreach (var flight in flights)
             if (services.TryGetValue(flight.Id, out var own)) flight.Services = own;
@@ -612,7 +619,7 @@ public sealed class FlightStore : IFlightStore
         if (_at < WithServices) return;
         Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
         for (var i = 0; i < services.Count; i++)
-            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), Ms(services[i].From), Ms(services[i].To), services[i].Phase, services[i].Final);
+            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), services[i].Run, Ms(services[i].From), Ms(services[i].To), services[i].Phase, services[i].Final);
     }
 
     /// <summary>Nothing of a flight that is over stays open: it ends at the last sample. What began only then is none.</summary>

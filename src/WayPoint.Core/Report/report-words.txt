@@ -1059,6 +1059,7 @@ takes
 tap
 taxi
 tell
+tells
 temperature
 tempo
 tendency

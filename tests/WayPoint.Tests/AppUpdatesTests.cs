@@ -20,13 +20,20 @@ public sealed class AppUpdatesTests
     private sealed class Written(TimeProvider time) : IAppVersionsSource
     {
         public Dictionary<string, (string Version, int DaysAgo)[]> Apps { get; } = [];
+        public int Reads { get; private set; }
+        /// <summary>How long ago the list was made.</summary>
+        public int Age { get; set; }
         public DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
 
-        public Task<ReadOnlyMemory<byte>?> ReadAsync(CancellationToken ct) => Task.FromResult<ReadOnlyMemory<byte>?>(JsonSerializer.SerializeToUtf8Bytes(new
+        public Task<ReadOnlyMemory<byte>?> ReadAsync(CancellationToken ct)
         {
-            made = $"{Today:yyyy-MM-dd}",
-            apps = Apps.ToDictionary(a => a.Key, a => new { version = a.Value[^1].Version, seen = a.Value.Select(s => new { version = s.Version, day = $"{Today.AddDays(-s.DaysAgo):yyyy-MM-dd}" }) }),
-        }));
+            Reads++;
+            return Task.FromResult<ReadOnlyMemory<byte>?>(JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                made = $"{Today.AddDays(-Age):yyyy-MM-dd}",
+                apps = Apps.ToDictionary(a => a.Key, a => new { version = a.Value[^1].Version, seen = a.Value.Select(s => new { version = s.Version, day = $"{Today.AddDays(-s.DaysAgo):yyyy-MM-dd}" }) }),
+            }));
+        }
     }
 
     private sealed class World : IAsyncDisposable
@@ -38,7 +45,6 @@ public sealed class AppUpdatesTests
         public AppVersions List { get; private set; } = null!;
         public InstalledVersions Installed { get; private set; } = null!;
         public AppUpdatesService Service { get; private set; } = null!;
-        public bool On { get; set; } = true;
         public int TablesAsked;
         public string Told => Path.Combine(Host.DataFolder, VersionAnswers.FileName);
 
@@ -74,9 +80,9 @@ public sealed class AppUpdatesTests
                 Interlocked.Increment(ref world.TablesAsked);
                 return WayPoint.App.Services.AppVersionWays;
             }
-            world.List = new(world.Source, Path.Combine(host.DataFolder, AppVersionsFile.FileName), Flight, () => world.On, clock, host.Log.Enqueue);
+            world.List = AppUpdatesService.ListOf(world.Source, host.Setup, host.Hub, host.DataFolder, clock, host.Log.Enqueue);
             world.Installed = new(pc.Pc, host.Apps!, Ways, Flight, clock, host.Log.Enqueue);
-            world.Service = new(host.Apps!, host.Setup, host.Hub, world.List, world.Installed, Ways, host.DataFolder, () => world.On, clock, host.Log.Enqueue);
+            world.Service = new(host.Apps!, host.Setup, host.Hub, world.List, world.Installed, Ways, host.DataFolder, clock, host.Log.Enqueue);
             if (bare) return world;
             await world.List.LookAsync(default);
             world.Installed.Start();
@@ -100,6 +106,9 @@ public sealed class AppUpdatesTests
             var row = await Row(id);
             return (Text(row, "version"), Text(row, "verdict"), Text(row, "newest"));
         }
+
+        /// <summary>The switch in Settings.</summary>
+        public async Task<JsonElement> Tell(bool on) => (await Host.Setup("app-versions", new { on })).GetProperty("appVersions");
 
         public async Task SwitchOn(string id) => await Host.Setup("apps/app", new { id, on = true });
 
@@ -385,14 +394,67 @@ public sealed class AppUpdatesTests
     public async Task With_the_switch_off_the_installed_version_stands_alone()
     {
         await using var world = await World.Start();
-        world.On = false;
-        // The switch is a setting: its change looks anew.
-        await world.Host.Setup("window", new { on = true });
+        Assert.False((await world.Tell(false)).GetProperty("on").GetBoolean());
+        // The save itself does it: nothing is waited for.
+        Assert.Null(world.Host.Latest.AppUpdates);
         await Silent(world);
-        world.On = true;
-        await world.Host.Setup("window", new { on = false });
+        Assert.True((await world.Tell(true)).GetProperty("on").GetBoolean());
         Assert.NotNull(world.Host.Latest.AppUpdates);
         Assert.Equal("newer", (await world.Said(Vpilot)).Verdict);
+    }
+
+    // K5-R1: off does not stop the call.
+
+    [Fact]
+    public async Task With_the_switch_off_nothing_is_fetched_and_on_again_the_next_look_does()
+    {
+        await using var world = await World.Start();
+        Assert.Equal(1, world.Source.Reads);
+        await world.Tell(false);
+        for (var i = 0; i < 3; i++) await world.Look();
+        Assert.Equal(1, world.Source.Reads);
+        // A new version of the list is none of what is told either.
+        await Silent(world);
+        await world.Tell(true);
+        await world.List.LookAsync(default);
+        Assert.Equal(2, world.Source.Reads);
+    }
+
+    /// <summary>The pilot may have it off: nothing goes out on a guess.</summary>
+    [Fact]
+    public async Task While_the_settings_can_t_be_read_nothing_is_fetched()
+    {
+        using var folder = new TempFolder();
+        // It is there, and Windows gives it to nobody.
+        Directory.CreateDirectory(Path.Combine(folder.Path, "settings.json"));
+        var setup = new SetupService(new WayPoint.Core.Setup.JsonSettingsStore(folder.Path, _ => { }), null!, new WayPoint.Core.Setup.FixedProgramDetector(Support.Programs));
+        var source = new Written(new ManualClock());
+        await using var list = AppUpdatesService.ListOf(source, setup, new SnapshotHub(), folder.Path, new ManualClock(), _ => { });
+        await list.LookAsync(default);
+        Assert.Equal((false, false, 0), (setup.Loaded, setup.TellsVersions, source.Reads));
+    }
+
+    [Fact]
+    public async Task Settings_tell_the_day_of_the_list_and_when_it_is_too_old()
+    {
+        await using var world = await World.Start(bare: true);
+        async Task<(bool On, string? Made, string? TooOld)> Now()
+        {
+            var now = (await world.Setup()).GetProperty("appVersions");
+            return (now.GetProperty("on").GetBoolean(), Text(now, "made"), Text(now, "tooOld"));
+        }
+        Assert.Equal((true, null, null), await Now());
+        world.Source.Age = AppVersions.OldAfterDays;
+        world.Source.Apps.Clear();
+        world.Source.Apps[Vpilot] = [("3.12.2", 20)];
+        await world.List.LookAsync(default);
+        var made = $"{world.Source.Today.AddDays(-AppVersions.OldAfterDays):yyyy-MM-dd}";
+        Assert.Equal((true, made, null), await Now());
+        world.Clock.Advance(TimeSpan.FromDays(1));
+        Assert.Equal((true, made, "True"), await Now());
+        // The list stays while the switch is off.
+        await world.Tell(false);
+        Assert.Equal((false, made, "True"), await Now());
     }
 
     private static async Task Silent(World world)

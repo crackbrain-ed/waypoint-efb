@@ -15,6 +15,10 @@ public sealed record EveningFacts(
     public static EveningFacts None { get; } = new([], [], [], null, null, [], []);
 }
 
+/// <summary>The estimated times of the plan a flight has, all from the same plan.</summary>
+/// <param name="PickedAt">When it was read for the flight.</param>
+public sealed record AccountPlan(DateTimeOffset PickedAt, DateTimeOffset? OffBlocks, DateTimeOffset? TakeOff, DateTimeOffset? Landing, DateTimeOffset? OnBlocks);
+
 /// <summary>One completed flight as the logbook holds it: what of it never changes once it is done.</summary>
 public sealed record LogbookFlight
 {
@@ -43,6 +47,8 @@ public sealed record LogbookFlight
     public DateTimeOffset? OnBlocks { get; init; }
     public double? PlannedBlockMinutes { get; init; }
     public bool HasPlan { get; init; }
+    /// <summary>Null without a plan, or with one that can't be read now.</summary>
+    public AccountPlan? PlanTimes { get; init; }
     /// <summary>It has a plan that can't be read now: what is here is without it, and is not kept.</summary>
     public bool PlanUnread { get; init; }
     /// <summary>The plugins it was flown with.</summary>
@@ -50,11 +56,16 @@ public sealed record LogbookFlight
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
     public IReadOnlyList<GateView> Gates { get; init; } = [];
     public EveningFacts Evening { get; init; } = EveningFacts.None;
+    /// <summary>When the services at the stand and the pushback ran. One without a row was not called or not read: it can't be told which.</summary>
+    public IReadOnlyList<ServiceRow> Services { get; init; } = [];
+    /// <summary>It is from before the book kept them.</summary>
+    public bool ServicesNotKept { get; init; }
 
     public double? Metric(string key) => Metrics.FirstOrDefault(m => m.Key == key)?.Value;
 
+    /// <param name="servicesSince">From when the book kept the times of the services; null when it does not say.</param>
     public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
-        IReadOnlyList<EventRow> events, NetworkRows network, FlightPlugins on)
+        IReadOnlyList<EventRow> events, NetworkRows network, FlightPlugins on, DateTimeOffset? planPickedAt, DateTimeOffset? servicesSince)
     {
         var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
         static string? Code(params string?[] codes) =>
@@ -82,12 +93,15 @@ public sealed record LogbookFlight
             OffBlocks = offBlocks, TakeOff = takeOff, Landed = landed, OnBlocks = onBlocks,
             PlannedBlockMinutes = times is { EstOut: { } estOut, EstIn: { } estIn } && estIn > estOut ? (estIn - estOut).TotalMinutes : null,
             HasPlan = plan is not null,
+            PlanTimes = times is not null && planPickedAt is { } picked ? new(picked, times.EstOut, times.EstOff, times.EstOn, times.EstIn) : null,
             Metrics = metrics,
             Gates = FlightScores.Gates(metrics, ScoreDraft.Current),
             Evening = new((flight.State.Starts?.Tools ?? []).Where(m => m.Name is null).ToList(), network.Asks, network.Checks,
                 flight.State.Booking?.PressedAt, flight.State.Booking?.BookedAt,
                 events.Where(e => e.Kind == EventKind.PlanPressed).Select(e => e.At).ToList(),
                 events.Where(e => e.Kind == EventKind.PlanPicked).Select(e => e.At).ToList(), flight.State.Filing?.PressedAt),
+            Services = flight.Services,
+            ServicesNotKept = flight.StartedAt < servicesSince,
         };
     }
 

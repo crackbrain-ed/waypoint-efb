@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { HOURS } from '../gallery/measures.ts';
 
 const Bars = await part('data/Bars');
 
@@ -84,4 +85,13 @@ test('the numbers over the columns are fewer where they have no room, the marked
       }
     }
   } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+});
+
+test('a column is picked over its whole height, also one of none, and the page gives the way on', () => {
+  let value = 'h7';
+  const at = () => h(Bars, { ...HOURS, pick: { value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, way: (id: string) => h('a', { href: '#' }, `the flights of ${id}`) } }), { place, find, again } = draw(at());
+  assert.deepEqual([find('[role="status"]').textContent, find('.wl-chart__on a').textContent], ["19 to 20 o'clock: 9 flights.", 'the flights of h7']);
+  act(() => { find('[role="slider"]').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true })); });
+  assert.deepEqual([find('[role="status"]').textContent, place.querySelectorAll('.wl-chart__picked').length, find('.wl-chart__picked').getAttribute('x')], ["12 to 13 o'clock: no flights.", 1, '1']);
+  assert.equal(draw(h(Bars, HOURS)).place.querySelector('[role="slider"], .wl-chart__picked, .wl-chart__on'), null);
 });

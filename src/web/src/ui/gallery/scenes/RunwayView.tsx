@@ -21,7 +21,7 @@ export default function Scene({ view = 'twenty' }: { view?: string }) {
 export function check(view = 'twenty'): string[] {
   const wrong = apart(), points = document.querySelectorAll('svg.wl-chart .wl-chart__dot'), wanted = VIEWS[view].flatMap(([, all]) => all).filter((l) => l.past !== null).length;
   if (points.length !== wanted) wrong.push(`${points.length} touchdowns, not ${wanted}`);
-  for (const p of points) { const at = p.getBoundingClientRect(), room = p.closest('svg')!.querySelector('rect.wl-runway-view__ground')!.getBoundingClientRect(); if (at.left < room.left || at.right > room.right + 1 || at.top < room.top || at.bottom > room.bottom) wrong.push('a touchdown stands beside the runway'); }
+  for (const p of points) if (!p.closest('[data-beyond]')) { const at = p.getBoundingClientRect(), room = p.closest('svg')!.querySelector('rect.wl-runway-view__ground')!.getBoundingClientRect(); if (at.left < room.left || at.right > room.right + 1 || at.top < room.top || at.bottom > room.bottom) wrong.push('a touchdown stands beside the runway'); }
   if (view === 'far' && (document.querySelectorAll('[data-beyond] path').length !== 4 || document.querySelectorAll('div[data-beyond]').length !== 1)) wrong.push('a landing beyond the drawing has no sign or no words');
   const said = [...document.querySelectorAll('.wl-runway-view__larger')];
   if (said.length !== document.querySelectorAll('svg.wl-chart').length || !said.every((s) => /drawn \d+ times larger/.test(s.textContent!))) wrong.push('a drawing does not say how much larger sideways is');

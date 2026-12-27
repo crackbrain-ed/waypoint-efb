@@ -147,7 +147,7 @@ public sealed record EveningsView(EveningView? Last, IReadOnlyList<EveningBar> B
 public sealed record EveningView(
     string Id, DateOnly Date, DateTimeOffset Start, DateTimeOffset Pushback, double Minutes, IReadOnlyList<Piece> Pieces,
     IReadOnlyList<double> NewPlanAt);
-/// <param name="Kind">waypoint, pilot, tool or unknown.</param>
+/// <param name="Kind">waypoint, pilot, tool or unknown; from <see cref="EveningAccount"/> also services.</param>
 public sealed record Piece(string Kind, double From, double To)
 {
     /// <summary>Which step of wayPoint's own it was: book, plan or file, by the press that is stored. Null for the other kinds.</summary>
