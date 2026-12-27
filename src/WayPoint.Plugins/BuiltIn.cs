@@ -19,6 +19,9 @@ public static class BuiltIn
     /// <summary>The apps that are only started and closed, as the text of their file.</summary>
     public static string KnownApps => BuiltInFile.Text(typeof(BuiltIn), "Apps/known-apps.json");
 
+    /// <summary>How an app's version is read and compared, as the text of its file.</summary>
+    public static string AppVersionWays => BuiltInFile.Text(typeof(BuiltIn), "Apps/app-version-ways.json");
+
     /// <summary>The products' names that a report may hold, one a line.</summary>
     public static string ReportWords => BuiltInFile.Text(typeof(BuiltIn), "Report/report-words.txt");
 

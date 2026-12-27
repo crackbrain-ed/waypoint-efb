@@ -32,7 +32,7 @@ Each account sheet in **Flows** and the first run has a **Where do I find it?** 
 
 Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Plugins/Vatsim/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
 
-Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`.
+Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`. The runways come from the same source: `node tools/airports/build-runways.mjs <runways.csv> <airports.csv> --date <day>`, both files of one day, after the airports, whose list says which runways are kept.
 
 ## You need
 

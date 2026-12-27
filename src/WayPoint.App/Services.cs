@@ -131,6 +131,9 @@ public sealed record Services(
     /// <summary>The apps this wayPoint knows without a plugin: built in, and read from no file beside it.</summary>
     public static KnownApps KnownApps { get; } = KnownApps.Read(WayPoint.Plugins.BuiltIn.KnownApps);
 
+    /// <summary>The apps whose version this wayPoint can compare: built in too.</summary>
+    public static AppVersionWays AppVersionWays { get; } = AppVersionWays.Read(WayPoint.Plugins.BuiltIn.AppVersionWays);
+
     /// <summary>What free text may pass into a report, with the names of the products this wayPoint has plugins for.</summary>
     public static WayPoint.Core.Report.ReportWords ReportWords { get; } = new(WayPoint.Plugins.BuiltIn.ReportWords);
 
