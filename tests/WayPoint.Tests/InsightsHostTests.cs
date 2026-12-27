@@ -300,6 +300,8 @@ public sealed class InsightsHostTests : IDisposable
             Assert.Equal((path, HttpStatusCode.BadRequest), (path, (await Ask(host, "/api/insights/" + path)).Status));
         foreach (var query in new[] { "type=XNOT", "type=", "type=" + longId, "type=XTWN&type=XNOT" })
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-type"), await Told(query));
+        foreach (var query in new[] { "range=50", "type=XTWN&range=20", "type=XTWN&range=", "type=XTWN&range=1000", "type=XTWN&range=50&range=all" })
+            Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-choice"), await Told(query));
         foreach (var query in new[] { "count=0", "count=11", "count=-10", "count=010", "count=1e1", "count=99999999999", "count=", "count=ten", "count=10&count=20" })
             Assert.Equal((query, HttpStatusCode.BadRequest, "unknown-count"), await Told(query));
         // What a question does not have is refused as what nobody knows, and an unknown question stays one.

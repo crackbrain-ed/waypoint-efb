@@ -100,6 +100,9 @@ public sealed record ApproachesView(IReadOnlyList<FlownApproach> Approaches, int
     /// <summary>Flights of the book that are still to be read, so there may be more. Not sent when there is none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Unread { get; init; }
+    /// <summary>Only when a range was asked for.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BandOfApproaches? Band { get; init; }
 }
 /// <param name="TouchdownSpeedKt">The pilot's own: the aircraft's approach speed is not read.</param>
 /// <param name="FlapsReason">Why no point has a flap position, or null; the same for the gear.</param>

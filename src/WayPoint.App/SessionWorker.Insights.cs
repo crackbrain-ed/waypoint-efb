@@ -111,8 +111,10 @@ public sealed partial class SessionWorker
     /// <summary>The last approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
     /// <param name="type">A type of the book. Null: all of them.</param>
     /// <param name="count">One of <see cref="InsightsRules.ApproachCounts"/>, as the page wrote it. Null: ten.</param>
-    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync(string? type = null, string? count = null)
+    /// <param name="range">One of <see cref="Split.Bands"/>, for the band of a type's approaches. Null: none.</param>
+    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync(string? type = null, string? count = null, string? range = null)
     {
+        if (range is not null && (type is null || !Split.Bands.Contains(range))) return (CommandResult.UnknownChoice, null);
         if (count is not null && !InsightsRules.ApproachCounts.Any(c => c.ToString(System.Globalization.CultureInfo.InvariantCulture) == count))
             return (CommandResult.UnknownCount, null);
         var most = count is null ? InsightsRules.Approaches : int.Parse(count, System.Globalization.CultureInfo.InvariantCulture);
@@ -131,7 +133,13 @@ public sealed partial class SessionWorker
             if (filled != CommandResult.Ok) return (filled, null);
             if (!more) break;
         }
-        return await Command((s, _) => s.Approaches(Zone, type, most));
+        if (range is not null)
+        {
+            // What is kept is read in moments. An older flight without it is worked out from its samples: what is not done in time is not in the band's count.
+            var (began, ranged) = (Stopwatch.GetTimestamp(), on!.Take(Split.MostOf(range)).ToList());
+            while (Stopwatch.GetElapsedTime(began) < LongestLook && await Command((s, _) => s.FillApproaches(ApproachesATurn, ranged, int.MaxValue)) is (CommandResult.Ok, true)) { }
+        }
+        return await Command((s, _) => s.Approaches(Zone, type, most, range));
     }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>

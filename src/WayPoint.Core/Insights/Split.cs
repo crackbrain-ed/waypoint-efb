@@ -47,6 +47,11 @@ public static class Split
     public static bool Fits(string id, AnswerChoice choice) =>
         (choice.Type is null || Answers.IsOfOneType(id)) && (choice.Range is null || (HasRange(id) && Ranges.Contains(choice.Range))) && (choice.By is null || Keys(id).Contains(choice.By));
 
+    /// <summary>The ranges with more flights than the usual, whose approaches make a band of their own.</summary>
+    public static IReadOnlyList<string> Bands { get; } = Ranges.Where(r => r != $"{InsightsRules.Last}").ToList();
+
+    public static int MostOf(string? range) => range == All ? int.MaxValue : Last(range);
+
     internal static IReadOnlyList<BookRow> In(IReadOnlyList<BookRow> on, string? range) => range == All ? on : on.TakeLast(Last(range)).ToList();
 
     private static int Last(string? range) => range is null ? InsightsRules.Last : InsightsRules.SetLasts.Single(n => $"{n}" == range);

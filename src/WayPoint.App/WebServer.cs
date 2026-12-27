@@ -778,8 +778,8 @@ public static class WebServer
                 : Refusal(answer.Result);
         const string cantSave = "wayPoint can't save that. Nothing was changed.";
         app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), "wayPoint can't read the flight file."));
-        app.MapGet("/api/insights/approaches", async (string? type, string? count) =>
-            Told(await worker.ApproachesAsync(type, count), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/approaches", async (string? type, string? count, string? range) =>
+            Told(await worker.ApproachesAsync(type, count, range), "wayPoint can't read the flight file."));
         app.MapGet("/api/insights/answers", async (string? type) => Told(await worker.AnswersAsync(type), "wayPoint can't read the flight file."));
         app.MapGet("/api/insights/answer/{id}", async (string id, string? type, string? range, string? split) =>
             Told(await worker.AnswerPageAsync(id, new(type, range, split)), "wayPoint can't read the flight file."));
