@@ -1,0 +1,478 @@
+{
+  "answer": {
+    "id": "landing",
+    "group": "flying",
+    "state": "answered",
+    "type": "XTWN",
+    "count": 24,
+    "of": 24,
+    "changes": [],
+    "sources": [
+      "D6"
+    ],
+    "alone": false,
+    "flight": "f23",
+    "need": null,
+    "toGo": 0,
+    "reason": null,
+    "values": {
+      "g": 1.2,
+      "word": null
+    },
+    "changed": false,
+    "changedOn": null,
+    "sets": {
+      "count": "type=XTWN",
+      "of": "type=XTWN"
+    }
+  },
+  "page": {
+    "landings": [
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": null,
+        "id": "f0",
+        "date": "2026-03-01",
+        "from": "XEXA",
+        "to": "XEXA"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": null,
+        "id": "f1",
+        "date": "2026-03-02",
+        "from": "XEXA",
+        "to": "XEXB"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": null,
+        "id": "f2",
+        "date": "2026-03-03",
+        "from": "XEXA",
+        "to": "XEXC"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": null,
+        "id": "f3",
+        "date": "2026-03-04",
+        "from": "XEXA",
+        "to": "XEXD"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f4",
+        "date": "2026-03-05",
+        "from": "XEXA",
+        "to": "XEXE"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f5",
+        "date": "2026-03-06",
+        "from": "XEXA",
+        "to": "XEXF"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f6",
+        "date": "2026-03-07",
+        "from": "XEXA",
+        "to": "XEXG"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f7",
+        "date": "2026-03-08",
+        "from": "XEXA",
+        "to": "XEXA"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f8",
+        "date": "2026-03-09",
+        "from": "XEXA",
+        "to": "XEXB"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f9",
+        "date": "2026-03-10",
+        "from": "XEXA",
+        "to": "XEXC"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f10",
+        "date": "2026-03-11",
+        "from": "XEXA",
+        "to": "XEXD"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f11",
+        "date": "2026-03-12",
+        "from": "XEXA",
+        "to": "XEXE"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f12",
+        "date": "2026-03-13",
+        "from": "XEXA",
+        "to": "XEXF"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f13",
+        "date": "2026-03-14",
+        "from": "XEXA",
+        "to": "XEXG"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f14",
+        "date": "2026-03-15",
+        "from": "XEXA",
+        "to": "XEXA"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f15",
+        "date": "2026-03-16",
+        "from": "XEXA",
+        "to": "XEXB"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f16",
+        "date": "2026-03-17",
+        "from": "XEXA",
+        "to": "XEXC"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f17",
+        "date": "2026-03-18",
+        "from": "XEXA",
+        "to": "XEXD"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f18",
+        "date": "2026-03-19",
+        "from": "XEXA",
+        "to": "XEXE"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f19",
+        "date": "2026-03-20",
+        "from": "XEXA",
+        "to": "XEXF"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f20",
+        "date": "2026-03-21",
+        "from": "XEXA",
+        "to": "XEXG"
+      },
+      {
+        "g": 1.6,
+        "word": "firm",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f21",
+        "date": "2026-03-22",
+        "from": "XEXA",
+        "to": "XEXG"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f22",
+        "date": "2026-03-23",
+        "from": "XEXA",
+        "to": "XEXG"
+      },
+      {
+        "g": 1.2,
+        "word": "good",
+        "rate": null,
+        "across": null,
+        "middle": 1.2,
+        "id": "f23",
+        "date": "2026-03-24",
+        "from": "XEXA",
+        "to": "XEXG"
+      }
+    ],
+    "usual": {
+      "id": "touchdown",
+      "value": 1.2,
+      "before": [
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2,
+        1.2,
+        1.6,
+        1.2
+      ],
+      "usual": {
+        "from": 1.2,
+        "to": 1.6,
+        "inside": 20,
+        "all": 20
+      },
+      "outside": false,
+      "reason": null
+    },
+    "form": {
+      "last10": {
+        "value": 1.2,
+        "counted": 10,
+        "of": 10
+      },
+      "first10": 1.2,
+      "told": 24
+    },
+    "toGo": 0
+  },
+  "asked": {
+    "type": "XTWN",
+    "range": "all",
+    "flights": 24,
+    "ranges": [
+      "20",
+      "all"
+    ],
+    "splits": [
+      "wind",
+      "to",
+      "down",
+      "len",
+      "eve",
+      "reg",
+      "app"
+    ],
+    "split": {
+      "by": "to",
+      "groups": [
+        {
+          "id": "XEXG",
+          "count": 6,
+          "middle": {
+            "value": null,
+            "count": 6,
+            "of": 6,
+            "toGo": 0
+          },
+          "values": [
+            1.6,
+            1.2,
+            1.2,
+            1.6,
+            1.2,
+            1.2
+          ],
+          "sets": {
+            "count": "type=XTWN;to=XEXG"
+          }
+        },
+        {
+          "id": "XEXA",
+          "count": 3,
+          "middle": {
+            "value": null,
+            "count": 3,
+            "of": 3,
+            "toGo": 0
+          },
+          "values": [
+            1.6,
+            1.2,
+            1.2
+          ],
+          "sets": {
+            "count": "type=XTWN;to=XEXA"
+          }
+        },
+        {
+          "id": "XEXB",
+          "count": 3,
+          "middle": {
+            "value": null,
+            "count": 3,
+            "of": 3,
+            "toGo": 0
+          },
+          "values": [
+            1.2,
+            1.2,
+            1.6
+          ],
+          "sets": {
+            "count": "type=XTWN;to=XEXB"
+          }
+        },
+        {
+          "id": "XEXC",
+          "count": 3,
+          "middle": {
+            "value": null,
+            "count": 3,
+            "of": 3,
+            "toGo": 0
+          },
+          "values": [
+            1.2,
+            1.6,
+            1.2
+          ],
+          "sets": {
+            "count": "type=XTWN;to=XEXC"
+          }
+        },
+        {
+          "id": "XEXD",
+          "count": 3,
+          "middle": {
+            "value": null,
+            "count": 3,
+            "of": 3,
+            "toGo": 0
+          },
+          "values": [
+            1.6,
+            1.2,
+            1.2
+          ],
+          "sets": {
+            "count": "type=XTWN;to=XEXD"
+          }
+        },
+        {
+          "id": null,
+          "count": 6,
+          "middle": {
+            "value": null,
+            "count": 6,
+            "of": 6,
+            "toGo": 0
+          },
+          "values": [
+            1.2,
+            1.2,
+            1.2,
+            1.6,
+            1.6,
+            1.2
+          ],
+          "sets": null
+        }
+      ],
+      "cantTell": 0,
+      "toCome": 0
+    }
+  }
+}

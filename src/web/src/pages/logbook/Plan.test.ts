@@ -32,6 +32,7 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
   assert.equal(says(20), '9 of 20 flights were at most 2 min from the planned air time. With the wind taken out it is 14.');
   assert.match(says(20, (_, n) => (n < 3 ? { calm: null } : {})), /With the wind taken out it is 1\d of the 17 whose wind can be compared\.$/);
   assert.match(says(20, () => ({ calm: null })), /How much of it was the wind can't be told\.$/);
+  assert.deepEqual([true, false].map((all) => planDrawn(planPage(latest(), 20), latest(), all).title), ['Against the plan, all 20 flights with this type', 'Against the plan, last 20 flights with this type']);
   const waits = latest();
   answerIn(waits, 'plan')!.values = { minutes: null, within: 13, wind: { minutes: null, within: null, told: null, met: null, count: 0, of: 20, toGo: 3 } };
   assert.equal(planDrawn(planPage(waits, 20, (_, n) => (n < 3 ? { calm: null } : {})), waits).says.at(-1), 'The wind is still being worked out: 3 flights to go.');

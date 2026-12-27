@@ -3,7 +3,14 @@
   "back": "Insights",
   "unread": "This answer can't be read now.",
   "again": "Try again",
-  "how": "How this is measured"
+  "how": "How this is measured",
+  "plain": "Show it without this choice",
+  "list": {
+   "close": "Close",
+   "reading": "",
+   "none": "Nothing matches.",
+   "most": "More with another letter."
+  }
  },
  "drawn": {
   "answer": {
@@ -35,6 +42,792 @@
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
    }
+  },
+  "split": {
+   "question": "Am I stable at 1,000 ft?",
+   "title": "130 of 179 times. 19 times still not stable at 500 ft, and landed. Gone around 11 times.",
+   "ways": [],
+   "how": {
+    "title": "Am I stable at 1,000 ft?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "choices": {
+    "type": {
+     "label": "Type",
+     "value": "XTWN",
+     "options": [
+      {
+       "id": "XTWN",
+       "text": "XTWN"
+      },
+      {
+       "id": "XPRP",
+       "text": "Example Turboprop"
+      }
+     ]
+    },
+    "range": {
+     "label": "Flights",
+     "value": "all",
+     "options": [
+      {
+       "id": "20",
+       "text": "Last 20"
+      },
+      {
+       "id": "50",
+       "text": "Last 50"
+      },
+      {
+       "id": "all",
+       "text": "All 179"
+      }
+     ]
+    },
+    "of": "All 179 flights with the XTWN."
+   },
+   "split": {
+    "title": "Split",
+    "by": {
+     "label": "Split by",
+     "value": "to",
+     "options": [
+      {
+       "id": "wind",
+       "text": "Wind across"
+      },
+      {
+       "id": "to",
+       "text": "Airport"
+      },
+      {
+       "id": "down",
+       "text": "Start of descent"
+      },
+      {
+       "id": "len",
+       "text": "Length"
+      },
+      {
+       "id": "eve",
+       "text": "Hour of Start"
+      },
+      {
+       "id": "reg",
+       "text": "Airframe"
+      }
+     ]
+    },
+    "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
+    "signs": null,
+    "notes": [
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+    ],
+    "rows": [
+     {
+      "id": "XEXA",
+      "name": "To XEXA",
+      "count": {
+       "text": "73 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "73",
+         "name": "73, show these flights: XTWN, to XEXA, for the split by airport",
+         "n": 73,
+         "set": "type=XTWN;to=XEXA"
+        }
+       ]
+      },
+      "figure": "49 of 73 stable",
+      "share": {
+       "count": 49,
+       "of": 73
+      }
+     },
+     {
+      "id": "XEXD",
+      "name": "To XEXD",
+      "count": {
+       "text": "28 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "28",
+         "name": "28, show these flights: XTWN, to XEXD, for the split by airport",
+         "n": 28,
+         "set": "type=XTWN;to=XEXD"
+        }
+       ]
+      },
+      "figure": "17 of 28 stable",
+      "share": {
+       "count": 17,
+       "of": 28
+      }
+     },
+     {
+      "id": "XEXB",
+      "name": "To XEXB",
+      "count": {
+       "text": "17 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "17",
+         "name": "17, show these flights: XTWN, to XEXB, for the split by airport",
+         "n": 17,
+         "set": "type=XTWN;to=XEXB"
+        }
+       ]
+      },
+      "figure": "14 of 17 stable",
+      "share": {
+       "count": 14,
+       "of": 17
+      }
+     },
+     {
+      "id": "XEXE",
+      "name": "To XEXE",
+      "count": {
+       "text": "14 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "14",
+         "name": "14, show these flights: XTWN, to XEXE, for the split by airport",
+         "n": 14,
+         "set": "type=XTWN;to=XEXE"
+        }
+       ]
+      },
+      "figure": "13 of 14 stable",
+      "share": {
+       "count": 13,
+       "of": 14
+      }
+     },
+     {
+      "id": "XEXC",
+      "name": "To XEXC",
+      "count": {
+       "text": "11 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "11",
+         "name": "11, show these flights: XTWN, to XEXC, for the split by airport",
+         "n": 11,
+         "set": "type=XTWN;to=XEXC"
+        }
+       ]
+      },
+      "figure": "9 of 11 stable",
+      "share": {
+       "count": 9,
+       "of": 11
+      }
+     },
+     {
+      "id": "",
+      "name": "All other airports",
+      "count": {
+       "text": "36 flights"
+      },
+      "figure": "28 of 36 stable",
+      "share": {
+       "count": 28,
+       "of": 36
+      }
+     }
+    ],
+    "more": null
+   }
+  },
+  "ticks": {
+   "question": "How do I touch down?",
+   "title": "1.25 G in the middle of 49 of your last 50.",
+   "ways": [],
+   "how": {
+    "title": "How do I touch down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "choices": {
+    "type": null,
+    "range": {
+     "label": "Flights",
+     "value": "50",
+     "options": [
+      {
+       "id": "20",
+       "text": "Last 20"
+      },
+      {
+       "id": "50",
+       "text": "Last 50"
+      },
+      {
+       "id": "all",
+       "text": "All 179"
+      }
+     ]
+    },
+    "of": "Your last 50 flights with the XTWN."
+   },
+   "split": {
+    "title": "Split",
+    "by": {
+     "label": "Split by",
+     "value": "wind",
+     "options": [
+      {
+       "id": "wind",
+       "text": "Wind across"
+      },
+      {
+       "id": "to",
+       "text": "Airport"
+      },
+      {
+       "id": "down",
+       "text": "Start of descent"
+      },
+      {
+       "id": "len",
+       "text": "Length"
+      },
+      {
+       "id": "eve",
+       "text": "Hour of Start"
+      },
+      {
+       "id": "reg",
+       "text": "Airframe"
+      },
+      {
+       "id": "app",
+       "text": "Approach"
+      }
+     ]
+    },
+    "what": "Touchdown. Your last 50 flights with the XTWN, by wind across.",
+    "signs": {
+     "each": "a flight",
+     "middle": "the middle, from 8 flights on"
+    },
+    "notes": [
+     "1 flight can't be told and is in no group.",
+     "1 flight is still being worked out and in no group yet.",
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+    ],
+    "rows": [
+     {
+      "id": "0",
+      "name": "Under 5 kt across",
+      "count": {
+       "text": "29 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "29",
+         "name": "29, show these flights: XTWN, the last 50, under 5 kt across, for the split by wind across",
+         "n": 29,
+         "set": "type=XTWN;last=50;wind=0"
+        }
+       ]
+      },
+      "figure": "1.25 G",
+      "values": {
+       "each": [
+        1.12,
+        1.2,
+        1.28,
+        1.36,
+        1.1,
+        1.19,
+        1.27,
+        1.35,
+        1.09,
+        1.17,
+        1.26,
+        1.34,
+        1.08,
+        1.16,
+        1.25,
+        1.33,
+        1.41,
+        1.15,
+        1.23,
+        1.32,
+        1.4,
+        1.14,
+        1.22,
+        1.3,
+        1.39,
+        1.13,
+        1.21,
+        1.29,
+        1.37
+       ],
+       "middle": 1.25,
+       "said": "From 1.08 G to 1.41 G."
+      }
+     },
+     {
+      "id": "1",
+      "name": "5 to 9 kt across",
+      "count": {
+       "text": "12 flights, 11 with a value",
+       "ways": [
+        {
+         "before": "",
+         "text": "12",
+         "name": "12, show these flights: XTWN, the last 50, 5 to 9 kt across, for the split by wind across",
+         "n": 12,
+         "set": "type=XTWN;last=50;wind=1"
+        }
+       ]
+      },
+      "figure": "1.37 G",
+      "values": {
+       "each": [
+        1.27,
+        1.62,
+        1.42,
+        1.22,
+        1.57,
+        1.37,
+        1.17,
+        1.52,
+        1.32,
+        1.12,
+        1.47
+       ],
+       "middle": 1.37,
+       "said": "From 1.12 G to 1.62 G."
+      }
+     },
+     {
+      "id": "2",
+      "name": "10 kt across and more",
+      "count": {
+       "text": "7 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "7",
+         "name": "7, show these flights: XTWN, the last 50, 10 kt across and more, for the split by wind across",
+         "n": 7,
+         "set": "type=XTWN;last=50;wind=2"
+        }
+       ]
+      },
+      "figure": "too few to say",
+      "quiet": true,
+      "values": {
+       "each": [
+        1.31,
+        1.31,
+        1.31,
+        1.31,
+        1.31,
+        1.31,
+        1.31
+       ],
+       "middle": null,
+       "said": "1.31 G each."
+      }
+     }
+    ],
+    "more": null
+   }
+  },
+  "airframes": {
+   "question": "Where do I start down?",
+   "title": "Within 2 min of the plan on 51 of 114 flights, late on 40.",
+   "ways": [],
+   "how": {
+    "title": "Where do I start down?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "choices": {
+    "type": null,
+    "range": {
+     "label": "Flights",
+     "value": "all",
+     "options": [
+      {
+       "id": "20",
+       "text": "Last 20"
+      },
+      {
+       "id": "50",
+       "text": "Last 50"
+      },
+      {
+       "id": "all",
+       "text": "All 114"
+      }
+     ]
+    },
+    "of": "All 114 flights with the XTWN."
+   },
+   "split": {
+    "title": "Split",
+    "by": {
+     "label": "Split by",
+     "value": "reg",
+     "options": [
+      {
+       "id": "wind",
+       "text": "Wind across"
+      },
+      {
+       "id": "to",
+       "text": "Airport"
+      },
+      {
+       "id": "len",
+       "text": "Length"
+      },
+      {
+       "id": "eve",
+       "text": "Hour of Start"
+      },
+      {
+       "id": "reg",
+       "text": "Airframe"
+      }
+     ]
+    },
+    "what": "Start of descent against the plan. All 114 flights with the XTWN, by airframe.",
+    "signs": {
+     "each": "a flight",
+     "middle": "the middle, from 8 flights on"
+    },
+    "notes": [
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+    ],
+    "rows": [
+     {
+      "id": "XX-AAA",
+      "name": "XX-AAA",
+      "count": {
+       "text": "31 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "31",
+         "name": "31, show these flights: XTWN, XX-AAA, for the split by airframe",
+         "n": 31,
+         "set": "type=XTWN;reg=XX-AAA"
+        }
+       ]
+      },
+      "figure": "4 min late",
+      "values": {
+       "each": [
+        -4,
+        0.67,
+        5.33,
+        10,
+        -6,
+        -1.33,
+        3.33,
+        8,
+        12.67,
+        -3.33,
+        1.33,
+        6,
+        10.67,
+        -5.33,
+        -0.67,
+        4,
+        8.67,
+        13.33,
+        -2.67,
+        2,
+        6.67,
+        11.33,
+        -4.67,
+        0,
+        4.67,
+        9.33,
+        14,
+        -2,
+        2.67,
+        7.33,
+        12
+       ],
+       "middle": 4,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAC",
+      "name": "XX-AAC",
+      "count": {
+       "text": "12 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "12",
+         "name": "12, show these flights: XTWN, XX-AAC, for the split by airframe",
+         "n": 12,
+         "set": "type=XTWN;reg=XX-AAC"
+        }
+       ]
+      },
+      "figure": "4 min late",
+      "values": {
+       "each": [
+        -0.55,
+        12.18,
+        3.09,
+        -6,
+        6.73,
+        -2.36,
+        10.36,
+        1.27,
+        14,
+        4.91,
+        -4.18,
+        8.55
+       ],
+       "middle": 4,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAE",
+      "name": "XX-AAE",
+      "count": {
+       "text": "24 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "24",
+         "name": "24, show these flights: XTWN, XX-AAE, for the split by airframe",
+         "n": 24,
+         "set": "type=XTWN;reg=XX-AAE"
+        }
+       ]
+      },
+      "figure": "4 min late",
+      "values": {
+       "each": [
+        -3.39,
+        2.7,
+        8.78,
+        -6,
+        0.09,
+        6.17,
+        12.26,
+        -2.52,
+        3.57,
+        9.65,
+        -5.13,
+        0.96,
+        7.04,
+        13.13,
+        -1.65,
+        4.43,
+        10.52,
+        -4.26,
+        1.83,
+        7.91,
+        14,
+        -0.78,
+        5.3,
+        11.39
+       ],
+       "middle": 4,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAF",
+      "name": "XX-AAF",
+      "count": {
+       "text": "8 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "8",
+         "name": "8, show these flights: XTWN, XX-AAF, for the split by airframe",
+         "n": 8,
+         "set": "type=XTWN;reg=XX-AAF"
+        }
+       ]
+      },
+      "figure": "4 min late",
+      "values": {
+       "each": [
+        2.57,
+        -0.29,
+        -3.14,
+        -6,
+        14,
+        11.14,
+        8.29,
+        5.43
+       ],
+       "middle": 4,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAH",
+      "name": "XX-AAH",
+      "count": {
+       "text": "17 flights, 13 with a value",
+       "ways": [
+        {
+         "before": "",
+         "text": "17",
+         "name": "17, show these flights: XTWN, XX-AAH, for the split by airframe",
+         "n": 17,
+         "set": "type=XTWN;reg=XX-AAH"
+        }
+       ]
+      },
+      "figure": "not worked out yet",
+      "quiet": true,
+      "values": {
+       "each": [
+        -1,
+        10.67,
+        0.67,
+        12.33,
+        2.33,
+        14,
+        4,
+        -6,
+        5.67,
+        -4.33,
+        7.33,
+        -2.67,
+        9
+       ],
+       "middle": null,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAI",
+      "name": "XX-AAI",
+      "count": {
+       "text": "3 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "3",
+         "name": "3, show these flights: XTWN, XX-AAI, for the split by airframe",
+         "n": 3,
+         "set": "type=XTWN;reg=XX-AAI"
+        }
+       ]
+      },
+      "figure": "too few to say",
+      "quiet": true,
+      "values": {
+       "each": [
+        -6,
+        4,
+        14
+       ],
+       "middle": null,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAJ",
+      "name": "XX-AAJ",
+      "count": {
+       "text": "5 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "5",
+         "name": "5, show these flights: XTWN, XX-AAJ, for the split by airframe",
+         "n": 5,
+         "set": "type=XTWN;reg=XX-AAJ"
+        }
+       ]
+      },
+      "figure": "too few to say",
+      "quiet": true,
+      "values": {
+       "each": [
+        9,
+        -6,
+        4,
+        14,
+        -1
+       ],
+       "middle": null,
+       "said": "From 6 min early to 14 min late."
+      }
+     },
+     {
+      "id": "XX-AAK",
+      "name": "XX-AAK",
+      "count": {
+       "text": "9 flights",
+       "ways": [
+        {
+         "before": "",
+         "text": "9",
+         "name": "9, show these flights: XTWN, XX-AAK, for the split by airframe",
+         "n": 9,
+         "set": "type=XTWN;reg=XX-AAK"
+        }
+       ]
+      },
+      "figure": "4 min late",
+      "values": {
+       "each": [
+        1.5,
+        -3.5,
+        14,
+        9,
+        4,
+        -1,
+        -6,
+        11.5,
+        6.5
+       ],
+       "middle": 4,
+       "said": "From 6 min early to 14 min late."
+      }
+     }
+    ],
+    "more": "Show all 12 airframes"
+   }
+  },
+  "unknown": {
+   "question": "How do I touch down?",
+   "title": "wayPoint can't show this answer",
+   "cant": "The address asks for something that this question or your flights do not have."
   },
   "reading": {
    "question": "How do I touch down?",

@@ -1263,7 +1263,11 @@ export interface LogRow {
   side: number | null; exact: boolean | null;
 }
 /** The last approaches, newest first (`GET /api/insights/approaches`), of one type when it is asked for. `leftOut`: newer flights without an approach to draw. `unread`: flights still to be read, so there may be more; not sent when there is none. */
-export interface ApproachesView { approaches: FlownApproach[]; leftOut: number; unread?: number }
+export interface ApproachesView { approaches: FlownApproach[]; leftOut: number; unread?: number; band?: BandOfApproaches | null }
+/** Where the approaches of a longer range were, when one was asked for: `flights` of the range, `toGo` of them not read yet, and of each lane how many are in it. Feet over a 3 degree path, and knots over the own touchdown speed. */
+export interface BandOfApproaches { range: '50' | 'all'; flights: number; toGo: number; height: BandLane; speed: BandLane }
+export interface BandLane { approaches: number; points: BandPoint[] }
+export interface BandPoint { nm: number; from: number | null; to: number | null }
 export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
@@ -1385,7 +1389,7 @@ export interface PositionOn { kind: 'centre' | 'approach' | 'tower'; callsign: s
 /** A step of the evening over the `of` evenings before on which it is known; `middle` is null under 8. */
 export interface StepMiddle { id: string; middle: number | null; of: number }
 
-/** Every landing on the type with a G. `usual`: the newest flight's G. `toGo`: flights still to be worked out for it. */
+/** Every landing on the type with a G; with a range asked for, those of the range. `usual`: the newest flight's G. `toGo`: flights still to be worked out for it. */
 export interface LandingPage { landings: TouchdownOn[]; usual: Measure | null; form: FormRow; toGo: number }
 /** The last 20 with a place. `beyond`: more than 2,500 ft past the threshold; it and the two sides are null under 10. */
 export interface RunwayPage { landings: PlaceOn[]; beyond: number | null; beyondOf: number; left: number | null; right: number | null; sideOf: number }
@@ -1409,7 +1413,21 @@ export interface AnswerPages {
   fuel: never; evening: EveningPage; atc: AtcPage;
 }
 /** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer; that of `stable` is there also while it waits or can't be told. */
-export interface AnswerPageOf<Id extends QuestionId> { answer: AnswerOf<Id>; page: AnswerPages[Id] | null }
+export interface AnswerPageOf<Id extends QuestionId> { answer: AnswerOf<Id>; page: AnswerPages[Id] | null; /** Only when something was asked for beside the question. */ asked?: Asked | null }
+/** The newest flights on the type that are counted. */
+export type AnswerRange = '20' | '50' | 'all';
+/** What the flights are split by: the key of a set. Wind across, airport landed at, start of descent, length, hour of Start, airframe, approach. */
+export type SplitBy = 'wind' | 'to' | 'down' | 'len' | 'eve' | 'reg' | 'app';
+/** A value of a set. Null: all other airports, and they have no way. `middle` of the stable ones is how many; it is null under 8 flights that can be told. `values`: each flight that can be told, oldest first, 1 for stable. */
+export interface SplitGroup { id: string | null; count: number; middle: AnswerFigure; values: number[]; sets: Sets<'count'> | null }
+/** The groups, `cantTell` and `toCome` add up to the flights in the range. `groups` null: under 10 of them, or the book is still being read. */
+export interface Split { by: SplitBy; groups: SplitGroup[] | null; cantTell: number; toCome: number }
+/** As the address has it: the core refuses what the question does not have. */
+export interface AnswerAsk { type?: string; range?: string; split?: string }
+/** `flights`: all on the type. `ranges` and `splits`: what this question offers with the flights there are. `range` null: it has none. */
+export interface Asked { type: string | null; range: AnswerRange | null; flights: number; ranges: AnswerRange[]; splits: SplitBy[]; split: Split | null }
+/** `GET /api/insights/answers?type=`: the rows of the first page, those that count inside one type for this one. */
+export interface AnswersView { type: string | null; answers: Answer[]; goesWith: { pair: Pair; types: number; ofTypes: number; words: string } | null }
 /** `POST /api/insights/answer/{id}/seen`: when it was opened last. */
 export interface Seen { id: QuestionId; type: string | null; at: string }
 
@@ -1531,7 +1549,7 @@ export interface Insights {
   /** Of the flight that is planned or booked; without one `flyNext` is set. Never both. */
   before: BeforeYouGo | null; flyNext: FlyNext | null;
   /** `goesWith` counts over all types: `ofTypes` of the `types` flown. */
-  answers: { type: string | null; answers: Answer[]; goesWith: { pair: Pair; types: number; ofTypes: number; words: string } | null };
+  answers: AnswersView;
   /** The newest first. Empty until `unread` is 0. */
   chapters: { months: Chapter[]; years: ChapterYear[]; unreadable: number; unread: number };
   /** Null with too few flights, and while some are still to be read. */

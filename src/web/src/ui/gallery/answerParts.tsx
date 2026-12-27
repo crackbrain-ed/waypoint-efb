@@ -3,12 +3,13 @@ import { Button } from '../base/Button.tsx';
 import { ChartKey, type Signs } from '../data/Chart.tsx';
 import { FormTape, type FormTapeProps } from '../data/FormTape.tsx';
 import { TwoCounts, type Count } from '../data/TwoCounts.tsx';
+import { ChoicesPart, SplitPart, type ChoicesData, type ListWords, type SplitData } from './choicePart.tsx';
 import { How, nothing, Numbers, type HowFacts, type HowWords, type Way } from './bookParts.tsx';
 
 /** What several scenes of the questions' pages draw, from data that was worked out once: the frame, what goes with it, and the habit. */
-export interface FrameData { question: string; title: string; ways?: Way[]; how: HowFacts }
-export interface FrameWords { back: string; how: string }
-export const AnswerFrame = ({ question, title, ways, how, words, measured, children }: FrameData & { words: FrameWords; measured: HowWords; children: ReactNode }) => (
+export interface FrameData { question: string; title: string; ways?: Way[]; how: HowFacts; choices?: ChoicesData; split?: SplitData }
+export interface FrameWords { back: string; how: string; list?: ListWords }
+export const AnswerFrame = ({ question, title, ways, how, choices, split, words, measured, children }: FrameData & { words: FrameWords; measured: HowWords; children: ReactNode }) => (
   <>
     <section className="wl-page-insights__section" aria-labelledby="answer">
       <div><Button kind="link" icon="chevron-left" press="ins.answer.back" onPress={nothing}>{words.back}</Button></div>
@@ -16,8 +17,10 @@ export const AnswerFrame = ({ question, title, ways, how, words, measured, child
         <p className="wl-page-logbook__quiet" id="answer-question">{question}</p>
         <h2 className="wl-page-insights__answer" id="answer" aria-describedby="answer-question" tabIndex={-1}><Numbers text={title} ways={ways} /></h2>
       </div>
+      {choices && <ChoicesPart {...choices} list={words.list!} />}
     </section>
     {children}
+    {split && <SplitPart {...split} list={words.list!} />}
     <div data-v="ins.answer.how"><How {...how} said={{ ...measured, link: words.how }} /></div>
   </>
 );

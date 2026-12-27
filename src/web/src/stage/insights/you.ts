@@ -18,7 +18,7 @@ import { marksOf, storyOf } from './year.ts';
 
 export type Measure = ReturnType<typeof measuredBy>;
 interface How { title: string; measure: Measure }
-export interface Figure { id: string; label: string; figure?: string; ways?: Way[]; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; text: string } }
+export interface Figure { id: string; label: string; figure?: string; ways?: Way[]; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; range: 'all'; text: string } }
 
 export const words = {
   close: 'Close', landings: 'Every landing', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
@@ -72,8 +72,8 @@ function landingFigures(view: Insights): Figure[] {
 }
 
 /** Only while the question has a page. */
-const touchdown = (view: Insights) => (hasPage(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
-const approaches = (view: Insights) => (hasPage(view, 'stable') ? { asks: { id: 'stable' as const, text: 'All approaches' } } : {});
+const touchdown = (view: Insights) => (hasPage(view, 'landing') ? { asks: { id: 'landing' as const, range: 'all' as const, text: 'All landings' } } : {});
+const approaches = (view: Insights) => (hasPage(view, 'stable') ? { asks: { id: 'stable' as const, range: 'all' as const, text: 'All approaches' } } : {});
 
 /** The figures under the sentence. Before the first recorded flight only what counts an import is there. */
 export function figuresOf(view: Insights): Figure[] {

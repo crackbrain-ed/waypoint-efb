@@ -31,7 +31,7 @@ export const answers = (): Record<Answer, [string, unknown][]> => ({
 export const holds = (value: unknown): boolean =>
   value !== null && value !== undefined && (!Array.isArray(value) || value.some((v) => v !== null && v !== undefined));
 
-const flight = 'example-flight', version = 'v1', on = { version, on: true };
+const flight = 'example-flight', version = 'v1', ask = { type: 'XTWN', range: '50', split: 'to' }, on = { version, on: true };
 /** A field of a plugin as the catalogue names it, one of each way: plain, with a value of its own, and the general route. */
 const saves = { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, key = { route: '/api/setup/fr24', field: 'token' };
 const question = { cause: 'simClosed', at: '2026-01-02T10:00:00Z' };
@@ -88,6 +88,8 @@ export const samples: Record<string, unknown[]> = {
   'first.save.name': [{ version, value: 'example' }, { version, value: '' }],
   'first.save.scenarios': [{ version, scenarios: ['justFly'] }], 'first.save.tools': [{ version, ticked: ['example'] }], 'first.done': [{ version, later: false }],
   'ins.goals.save': [{ goals: [{ id: 'stable', from: null, to: null }], version }],
+  'ins.answers.open': [{ q: 'landing' }, { q: 'landing', type: 'XTWN' }], 'ins.answers.type': [{ type: 'XTWN' }], 'ins.answer.again': [{ q: 'landing' }, { q: 'landing', ask }],
+  'ins.answer.type': [{ q: 'landing', ask }], 'ins.answer.range': [{ q: 'landing', ask }], 'ins.answer.split': [{ q: 'landing', ask }],
 };
 /** For the rows not named above: a value where one is typed, the version where the setup takes it, else the flight. */
 const typed = /^first\.save\./, ofSetup = /^(flows|acct|set|first|more\.figures)/;

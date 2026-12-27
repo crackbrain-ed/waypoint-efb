@@ -45,20 +45,29 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>What the page of an answer draws. No track is read for it.</summary>
-    public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id)
+    public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id, AnswerChoice choice)
     {
         if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        if (!Split.Fits(id, choice)) return (CommandResult.UnknownChoice, null);
         await LookAtBook();
         await LookAtLandings();
-        return await Command((s, _) => s.AnswerPage(id, Zone));
+        return await Command((s, _) => s.AnswerPage(id, Zone, choice));
     }
 
-    public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id)
+    public async Task<(CommandResult Result, AnswersView? View)> AnswersAsync(string? type)
     {
-        if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
         await LookAtBook();
         await LookAtLandings();
-        return await Command((s, now) => s.SeeAnswer(id, now, Zone));
+        return await Command((s, _) => s.AnswersFor(type, Zone));
+    }
+
+    public async Task<(CommandResult Result, SeenView? View)> AnswerSeenAsync(string id, string? type)
+    {
+        if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
+        if (!Split.Fits(id, new(type))) return (CommandResult.UnknownChoice, null);
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, now) => s.SeeAnswer(id, now, Zone, type));
     }
 
     /// <summary>One track at a time is held in memory for the pages, however many ask.</summary>
@@ -102,8 +111,10 @@ public sealed partial class SessionWorker
     /// <summary>The last approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
     /// <param name="type">A type of the book. Null: all of them.</param>
     /// <param name="count">One of <see cref="InsightsRules.ApproachCounts"/>, as the page wrote it. Null: ten.</param>
-    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync(string? type = null, string? count = null)
+    /// <param name="range">One of <see cref="Split.Bands"/>, for the band of a type's approaches. Null: none.</param>
+    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync(string? type = null, string? count = null, string? range = null)
     {
+        if (range is not null && (type is null || !Split.Bands.Contains(range))) return (CommandResult.UnknownChoice, null);
         if (count is not null && !InsightsRules.ApproachCounts.Any(c => c.ToString(System.Globalization.CultureInfo.InvariantCulture) == count))
             return (CommandResult.UnknownCount, null);
         var most = count is null ? InsightsRules.Approaches : int.Parse(count, System.Globalization.CultureInfo.InvariantCulture);
@@ -122,7 +133,13 @@ public sealed partial class SessionWorker
             if (filled != CommandResult.Ok) return (filled, null);
             if (!more) break;
         }
-        return await Command((s, _) => s.Approaches(Zone, type, most));
+        if (range is not null)
+        {
+            // What is kept is read in moments. An older flight without it is worked out from its samples: what is not done in time is not in the band's count.
+            var (began, ranged) = (Stopwatch.GetTimestamp(), on!.Take(Split.MostOf(range)).ToList());
+            while (Stopwatch.GetElapsedTime(began) < LongestLook && await Command((s, _) => s.FillApproaches(ApproachesATurn, ranged, int.MaxValue)) is (CommandResult.Ok, true)) { }
+        }
+        return await Command((s, _) => s.Approaches(Zone, type, most, range));
     }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>

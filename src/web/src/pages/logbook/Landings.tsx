@@ -56,7 +56,7 @@ function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, o
   );
 }
 
-export const Landing = ({ page, view, down }: AnswerProps<'landing'>) => <Landings drawn={useMemo(() => landingDrawn(page, view), [page, view])} down={down} />;
-export const Runway = ({ page, view, down }: AnswerProps<'runway'>) => <Landings drawn={useMemo(() => runwayDrawn(page, view), [page, view])} down={down} />;
+export const Landing = ({ page, view, down, choice }: AnswerProps<'landing'>) => <Landings drawn={useMemo(() => landingDrawn(page, view, choice), [page, view, choice])} down={down} />;
+export const Runway = ({ page, view, down, choice }: AnswerProps<'runway'>) => <Landings drawn={useMemo(() => runwayDrawn(page, view, choice), [page, view, choice])} down={down} />;
 export const Wind = ({ page, view, down }: AnswerProps<'wind'>) => <Landings drawn={useMemo(() => windDrawn(page, view), [page, view])} down={down} />;
 export const Night = ({ page, view, down }: AnswerProps<'night'>) => <Landings drawn={useMemo(() => nightDrawn(page, view), [page, view])} down={down} />;

@@ -7,7 +7,7 @@ export type Answered<Id extends QuestionId> = AnswerOf<Id> & { values: AnswerVal
 export interface QuestionWords<Id extends QuestionId> {
   question: string;
   /** The answer. Its row on Insights and the title of its page are this one text. */
-  say: (answer: Answered<Id>, view: Insights) => string;
+  say: (answer: Answered<Id>, view: Insights, /** Of every flight on the type, and not of the last so many. */ all?: boolean) => string;
   /** While flights are still to be flown for it. Left out where the general sentence does. */
   waits?: (answer: AnswerOf<Id>, view: Insights) => string;
   /** Why it can't be told, where it has more to say than the reason. */
