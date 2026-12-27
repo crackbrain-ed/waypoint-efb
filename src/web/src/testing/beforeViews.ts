@@ -157,6 +157,8 @@ export const beforeViews = {
   plan: () => before('simbriefVatsim', { to: 'XEXB', planId: 'p1' }, { plan: { id: 'p1', from: 'XEXA', to: 'XEXB', madeAt: '2026-06-10T09:12:00Z', callsign: 'XAMPLE1', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T10:15:00Z', blockMinutes: 41 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }),
   free: () => before('justFly'),
   events: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), events: events() }),
+  // MSFS is off, so the way to a jumpseat stands beside the link to the events.
+  eventsJump: () => { const v = before('vamsysVatsim', flown); return { ...told(v, { sim: { ...v.snapshot.sim, state: 'off', flightLoaded: false } }), events: manyEvents() }; },
   offAirline: () => off(before('vamsysVatsim', flown), ['vamsys']),
   off: () => off(before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), ['vatsim']),
   device: () => ({ ...before('vamsysVatsim'), device: true as const }),

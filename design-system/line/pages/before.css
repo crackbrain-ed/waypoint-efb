@@ -26,10 +26,14 @@
     .wl-page-before__way[data-wide="true"] { grid-column: 1 / -1; }
     /* Dispatch is in the first screen: links alone stand beside each other, and two links of a note under its words. */
     .wl-page-before__under { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--wl-space-3); }
-    .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]) { grid-column: 1 / -1; }
+    .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]), .wl-page-before__line[data-row] { grid-column: 1 / -1; }
     .wl-page-before__line { font: var(--wl-type-label); }
     /* The controls stand closer here: a link reaches as far as the gap. */
     .wl-page-before__links { margin-block: calc(var(--wl-space-2) * -1); }
+    /* Links that find no room beside each other stand under each other, each with its whole height. */
+    .wl-page-before__line[data-row] .wl-page-before__links { display: block; flex: 1; min-width: 0; white-space: normal; }
+    .wl-page-before__line[data-row] .wl-page-before__links > [data-press] { margin-right: var(--wl-space-3); vertical-align: top; white-space: nowrap; }
+    .wl-page-before__line[data-row] .wl-page-before__links > :last-child { margin-right: 0; }
     .wl-page-before__line[data-links="2"] { display: grid; gap: 0; }
     .wl-page-before__line[data-tone][data-links="2"] { grid-template-columns: var(--wl-size-icon-s) minmax(0, 1fr); column-gap: var(--wl-space-3); }
     .wl-page-before__line[data-tone] .wl-page-before__links { grid-column: 1 / -1; }
