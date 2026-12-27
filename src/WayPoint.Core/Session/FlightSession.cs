@@ -1133,6 +1133,7 @@ public sealed partial class FlightSession
         LookAtAtc(now);
         LookAtAltimeter(now);
         LookAtDescent(now);
+        LookAtArrival(now);
         KeepBriefing(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
