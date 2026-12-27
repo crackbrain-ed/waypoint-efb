@@ -5,7 +5,7 @@ import type { AtcMoment, FlightMoments, Moment, MomentPhase } from '../../state.
 import { stageName } from '../../viewModel.ts';
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { alongText } from './flight.ts';
-import { STEPS } from './slip.ts';
+import { spanOf, STEPS, type PartId, type Slip } from './slip.ts';
 
 export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight…', unread: "The minutes of this flight can't be read now.", again: 'Try again', nothing: 'Nothing was recorded at this minute.' };
 
@@ -23,13 +23,22 @@ function windOf({ wind, along, across, plan }: Moment): Pick<Value, 'text' | 'un
   return { text: parts.join(', ') || 'none', under };
 }
 
+/** The core rounds the minute of the stand to a tenth. */
+const ROUNDED = 0.05;
 /** The minutes after Dispatch the aircraft can stand at, with the row of each. `base`: the Dispatch. Before it, and after `end`, there is no place in the drawing. */
 export function placesOf({ from, rows }: FlightMoments, { base, end }: { base: number; end: number | null }) {
   const shift = (Date.parse(from) - base) / 60_000;
-  return rows.map((row) => ({ at: row.minute + shift, row })).filter(({ at }) => at >= 0 && (end === null || at <= end));
+  return rows.map((row) => ({ at: row.minute + shift, row })).filter(({ at }) => at >= 0 && (end === null || at <= end + ROUNDED + 1e-6)).map(({ at, row }) => ({ at: end === null ? at : Math.min(at, end), row }));
 }
 /** The first of them at or after a minute, else the last. */
 export const standsAt = (all: readonly { at: number }[], minute: number) => { const found = all.findIndex(({ at }) => at >= minute); return found < 0 ? all.length - 1 : found; };
+/** Where the aircraft stands, at a minute or in a pressed part: there in its last minute, so that its stage is that of the part. `now`: which of the places. */
+export function standing(moments: Slip['moments'], places: readonly { at: number }[], to: number | PartId | 'stand' | null): { now: number; at: number | null } {
+  const span = typeof to === 'string' ? spanOf(moments, to) : null, end = span ? Math.ceil(span.end) : typeof to === 'number' ? to : null;
+  if (!places.length) return { now: -1, at: span && to !== 'stand' && end! - 1 >= span.from ? end! - 1 : end };
+  const last = span ? places.reduce((found, { at }, i) => (at >= span.from && at < span.end ? i : found), -1) : -1, now = last < 0 ? standsAt(places, end ?? 0) : last;
+  return { now, at: places[now].at };
+}
 
 /** While they are read, and where they can't be read, only the time is known. */
 export const timeAt = (base: number, at: number): Value => ({ id: 'time', name: 'Time', text: formatTime(new Date(base + at * 60_000).toISOString()) });

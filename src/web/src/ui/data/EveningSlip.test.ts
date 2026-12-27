@@ -146,6 +146,9 @@ test('risk 2: a finger that moves sideways moves the aircraft, one that moves up
   control.getBoundingClientRect = () => ({ left: 0, width: 700, top: 0, height: 320 }) as DOMRect;
   const tell = (type: string, x: number, y: number) => act(() => { control.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y, buttons: 1 }), { pointerType: 'touch' })); });
   tell('pointerdown', 300, 200); tell('pointermove', 304, 150); tell('pointermove', 330, 60); tell('pointercancel', 330, 60);
+  // What the page has taken over moves nothing any more, and neither does the shake of a finger that rests.
+  tell('pointermove', 400, 200);
+  tell('pointerdown', 300, 200); tell('pointermove', 303, 200); tell('pointercancel', 303, 200);
   assert.deepEqual(moved, []);
   tell('pointerdown', 300, 200); tell('pointermove', 330, 204);
   assert.equal(moved.length, 1);

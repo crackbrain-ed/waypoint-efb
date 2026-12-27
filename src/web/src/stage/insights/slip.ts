@@ -107,11 +107,18 @@ export function momentOf({ moments, mark, farthest }: Slip, landing: boolean, on
   return mark?.part === 'air' ? middleOf(moments) : endOf(moments, mark?.part ?? farthest ?? 'stand');
 }
 const middleOf = ([, , up, down]: Slip['moments']) => (up.flown === null || down.flown === null ? null : Math.round((up.flown + down.flown) / 2));
-/** A pressed part puts the aircraft at its end. */
 export function endOf(moments: Slip['moments'], part: PartId | 'stand'): number | null {
   const end = moments[part === 'stand' ? 4 : ORDER.indexOf(part) + 1].flown;
   return end === null ? null : Math.ceil(end);
 }
+
+/** From where to where a part goes. Null: its end is not known. The sum is the stand itself. */
+export function spanOf(moments: Slip['moments'], part: PartId | 'stand'): { from: number; end: number } | null {
+  const i = part === 'stand' ? 4 : ORDER.indexOf(part) + 1, end = moments[i].flown;
+  return end === null ? null : { from: part === 'stand' ? end : moments[i - 1].flown ?? -Infinity, end };
+}
+/** On the ground, as far as the times of the evening say. */
+export const isDown = ([, , up, down]: Slip['moments'], at: number) => (up.flown !== null && at < up.flown) || (down.flown !== null && at >= down.flown);
 
 /** `led`: the measure that leads the page, its value and its words, and the line under them. A part does not say that line again. */
 export function slipOf(d: Debrief, account: Account, pushback: Measure | undefined, led: { id: MeasureId | null; value: number | null; said: string; under?: string | null }): Slip {

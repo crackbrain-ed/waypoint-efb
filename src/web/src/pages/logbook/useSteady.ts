@@ -1,9 +1,9 @@
 // What the pilot presses stays where it is on the screen when something opens, closes or changes its length above it.
-import { useLayoutEffect, useRef, type RefObject, type SyntheticEvent } from 'react';
+import { useLayoutEffect, useReducer, useRef, type RefObject, type SyntheticEvent } from 'react';
 
 /** The handler goes on the block that holds the presses. */
 export function useSteady(block: RefObject<HTMLElement | null>): (e: SyntheticEvent) => void {
-  const held = useRef<{ button: HTMLElement; top: number } | null>(null);
+  const held = useRef<{ button: HTMLElement; top: number } | null>(null), [, drawn] = useReducer((n: number) => n + 1, 0);
   useLayoutEffect(() => {
     const was = held.current, own = block.current, main = own?.closest('main');
     held.current = null;
@@ -21,5 +21,7 @@ export function useSteady(block: RefObject<HTMLElement | null>): (e: SyntheticEv
   return (e) => {
     const button = (e.target as Element).closest<HTMLElement>('button[aria-pressed]');
     held.current = button && { button, top: button.getBoundingClientRect().top };
+    // Drawn with every press, also one that changes nothing: a place is never held until a later drawing.
+    if (button) drawn();
   };
 }

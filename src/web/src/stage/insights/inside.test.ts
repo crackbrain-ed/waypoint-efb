@@ -1,13 +1,15 @@
 // What is inside a part of the evening, and the flights a pressed value is held against.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Insights } from '../../state.ts';
+import type { FlightMoments, Insights } from '../../state.ts';
 import { flightOf } from '../../testing/flightViews.ts';
 import { latest } from '../../testing/homeViews.ts';
-import { insideFor } from '../../testing/momentViews.ts';
+import { insideFor, momentsOf } from '../../testing/momentViews.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { chosenOf } from './chosen.ts';
 import { insideOf } from './inside.ts';
+import { lastFlight } from './last.ts';
+import { placesOf, standing } from './minutes.ts';
 
 const pageWith = (evenings: number, taxis: number) => { const view = latest(); return flightOf(view, view.home.latest!, 0, { inside: insideFor(evenings, taxis) }); };
 const texts = (part: Parameters<typeof insideOf>[0], page: ReturnType<typeof pageWith>) => { const { steps, rows, notes } = insideOf(part, page, page); return { steps: steps?.rows.map((r) => r.beside), rows: rows.map((r) => [r.name, r.text, r.under]), notes }; };
@@ -17,6 +19,9 @@ test('risk 3: 7 evenings and 7 taxis have no middle, 8 have one', () => {
   assert.ok(texts('before', seven).steps!.every((beside) => beside === undefined));
   assert.deepEqual(texts('before', seven).notes, ['The middle of each step shows after 8 evenings, over all aircraft. 7 so far.']);
   assert.ok(texts('before', eight).steps!.every((beside) => /^, the middle \d+$/.test(beside!)));
+  // The services are read on fewer evenings: their middle waits for 8 of its own.
+  const services = (of: number) => { const page = pageWith(20, 14); Object.assign(page.inside.steps.find((s) => s.id === 'services')!, { of, middle: of < 8 ? null : 14 }); const { steps } = insideOf('before', page, page); return [steps!.rows.find((r) => r.id === 'services')!.beside, steps!.note!.includes('after 8 evenings where the services were read. 7 so far.')]; };
+  assert.deepEqual([services(7), services(8)], [[undefined, true], [', the middle 14', false]]);
   assert.deepEqual(['out', 'in'].map((part) => texts(part as 'out', seven).rows.find(([name]) => name!.endsWith('the middle'))!.slice(1)), [['too few to say', 'of 7 flights'], ['too few to say', 'of 7 flights']]);
   assert.deepEqual(texts('out', eight).rows.find(([name]) => name!.endsWith('the middle')), ['At XEXB, the middle', '13 min', 'of 8 flights']);
 });
@@ -42,4 +47,11 @@ test('the flights before a pressed value are those the core has counted', () => 
     assert.deepEqual(last?.points.slice(0, -1).map((p) => p.value) ?? [], m.before, m.id);
     if (last) assert.deepEqual([last.points.at(-1)!.id, last.points.at(-1)!.value], [row.id, m.value]);
   }
+});
+
+test('the last place is the stand, though its minute is told to a tenth', () => {
+  const { slip } = lastFlight(latest())!, row = momentsOf(latest().home.latest!).rows[0], from = new Date(slip!.base).toISOString();
+  const places = placesOf({ from, rows: [184, 185, 185.1].map((minute) => ({ ...row, minute })) } as FlightMoments, { base: slip!.base, end: 185.05 });
+  assert.deepEqual(places.map((p) => p.at), [184, 185, 185.05]);
+  assert.deepEqual((['in', 'stand'] as const).map((part) => standing(slip!.moments.map((m, i) => (i === 4 ? { ...m, flown: 185.05 } : m)) as typeof slip.moments, places, part).at), [185, 185.05]);
 });

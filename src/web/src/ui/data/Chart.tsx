@@ -152,6 +152,7 @@ export function Chart<D>({ label: named, data: given, draw, over, table, short, 
             // A mouse or a pen that is not down is only on its way.
             if (pick.pressed && !e.buttons) return;
             const down = finger.current;
+            if (pick.drag && e.pointerType !== 'mouse' && !down) return;
             if (down && !down.along) {
               const far = Math.abs(e.clientX - down.x);
               if (far <= DRAG || far <= Math.abs(e.clientY - down.y)) return;

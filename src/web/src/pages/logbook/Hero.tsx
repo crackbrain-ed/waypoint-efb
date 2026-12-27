@@ -2,8 +2,8 @@
 // Its values, the parts of its evening and the line are pressed: the choices are those of one flight, and a page that is opened anew has none.
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { stripWords, type LastFlight } from '../../stage/insights/last.ts';
-import { minuteWords, nowOf, placesOf, standsAt, timeAt } from '../../stage/insights/minutes.ts';
-import { endOf, slipWords } from '../../stage/insights/slip.ts';
+import { minuteWords, nowOf, placesOf, standing, timeAt } from '../../stage/insights/minutes.ts';
+import { isDown, slipWords, spanOf, type PartId } from '../../stage/insights/slip.ts';
 import type { Account, FlightPage, MeasureId, UsualOfFlight } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
@@ -12,7 +12,7 @@ import { EveningSlip, type EveningSlipProps } from '../../ui/data/EveningSlip.ts
 import { UsualStrip } from '../../ui/data/UsualStrip.tsx';
 import { usePhone } from '../../ui/lib/phone.ts';
 import { skylineOf } from '../../ui/lib/skyline.ts';
-import { Explored, Inside, type Wire } from './Explored.tsx';
+import { Explored, Inside, Ways, type Wire } from './Explored.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
 import { useRead } from './useRead.ts';
@@ -51,9 +51,12 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
   // The larger answer, asked for once there is a drawing for it.
   const drawn = !!slip, { told, failed, again } = useRead(useCallback(() => (drawn ? moments(id) : never()), [drawn, moments, id]), newest);
   const places = useMemo(() => (told && base !== undefined ? placesOf(told, { base, end }) : []), [told, base, end]);
-  const stands = moved === null ? last?.stands ?? null : Number(moved), at = standsAt(places, stands ?? 0), here = places[at], now = told && here && nowOf(told, here, base!);
-  const explored = last?.chosen && <Explored chosen={last.chosen} wire={wire} id={id} different={of(null)!.lead.landing === false && !!from?.usual.stoodOut} back={() => { setValue(null); move(null); }} down={down} key={last.chosen.id} />;
-  const minute = here ? here.at : stands;
+  // Kept as the part that was pressed, or as a minute.
+  const to = moved === null ? last?.stands ?? null : slip && moved in slip.parts ? moved as PartId | 'stand' : Number(moved);
+  const { now: at, at: minute } = slip ? standing(slip.moments, places, to) : { now: -1, at: null }, here = places[at], now = told && here && nowOf(told, here, base!);
+  const explored = last?.chosen?.last && <Explored chosen={last.chosen} wire={wire} id={id} down={down} key={last.chosen.id} />;
+  // Its own press is gone then: the keyboard goes on at the row that was chosen.
+  const back = () => { setValue(null); move(null); place.current?.querySelector<HTMLElement>('.wl-usual-strip[aria-pressed="true"]')?.focus(); };
   return (
     <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby={headId} ref={place} onClickCapture={hold}>
       <div className="wl-page-insights__landing">
@@ -62,6 +65,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
         {last?.say && <div data-v={`${wire}.say`}><Sentence>{last.say}</Sentence></div>}
         {!phone && explored}
         {children}
+        {last?.chosen && <Ways chosen={last.chosen} wire={wire} different={of(null)!.lead.landing === false && !!from?.usual.stoodOut} back={back} down={down} />}
       </div>
       {last?.strip && (
         <div className="wl-page-insights__usual" data-v={`${wire}.usual`}>
@@ -72,9 +76,9 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
         <div className="wl-page-insights__wide" data-v={`${wire}.profile`}>
           {slip ? (
             <EveningSlip {...slipWords} {...slip} cities={{ from: drawing(last.ends.from), to: drawing(last.ends.to) }} value={part} press={`${wire}.part`}
-              onPick={(one) => { const close = one === part, ends = endOf(slip.moments, one); setPart(close ? null : one); if (!close && ends !== null) move(`${ends}`); }}
+              onPick={(one) => { const close = one === part; setPart(close ? null : one); if (!close && spanOf(slip.moments, one)) move(one); }}
               aircraft={minute} moves={now ? { at: places.map((p) => p.at), now: at, name: minuteWords.control, words: now.words, press: `${wire}.move`, onPick: (to) => move(`${to}`) } : undefined}
-              now={{ wire: `${wire}.now`, values: now ? now.values : minute === null ? [] : [timeAt(base!, minute)], ground: now ? now.ground : false, children: (
+              now={{ wire: `${wire}.now`, values: now ? now.values : minute === null ? [] : [timeAt(base!, minute)], ground: now ? now.ground : minute !== null && isDown(slip.moments, minute), children: (
                 <>
                   {now?.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
                   {!told && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{minuteWords.reading}</Sentence>}

@@ -16,21 +16,22 @@ import { useRead } from './useRead.ts';
 
 export type Wire = 'ins.last' | 'fl';
 
-export function Explored({ chosen, wire, id, different, back, down }: { chosen: Chosen; wire: Wire; id: string; /** Something was different on it. */ different: boolean; back: () => void } & Pick<TabProps, 'down'>) {
-  const [picked, pick] = useKept<string | null>('last.dot', null), { last, ask } = chosen;
+export function Explored({ chosen, wire, id, down }: { chosen: Chosen; wire: Wire; id: string } & Pick<TabProps, 'down'>) {
+  const [picked, pick] = useKept<string | null>('last.dot', null), { last } = chosen;
+  return last && (
+    <div className="wl-page-insights__explored" data-v={`${wire}.dots`}>
+      <p className="wl-page-logbook__quiet">{last.title}</p>
+      <TrendLine form={words.form} signs={words.signs} label={dotsSay(last.title)} head={last.head} points={last.points} side={last.side} scale={last.scale} goal={last.goal} value={last.points.some((p) => p.id === picked) ? picked! : id}
+        press={`${wire}.dots.pick`} onPick={pick} onOpen={(flight) => down({ tab: 'logbook', flight })} open={{ text: words.open, press: `${wire}.dots.open` }} stays={id} />
+    </div>
+  );
+}
+/** From a pressed value to its question, and back. */
+export function Ways({ chosen: { ask }, wire, different, back, down }: { chosen: Chosen; wire: Wire; /** Something was different on it. */ different: boolean; back: () => void } & Pick<TabProps, 'down'>) {
   return (
-    <div className="wl-page-insights__explored">
-      {last && (
-        <div data-v={`${wire}.dots`}>
-          <p className="wl-page-logbook__quiet">{last.title}</p>
-          <TrendLine form={words.form} signs={words.signs} label={dotsSay(last.title)} head={last.head} points={last.points} side={last.side} scale={last.scale} goal={last.goal} value={last.points.some((p) => p.id === picked) ? picked! : id}
-            press={`${wire}.dots.pick`} onPick={pick} onOpen={(flight) => down({ tab: 'logbook', flight })} open={{ text: words.open, press: `${wire}.dots.open` }} stays={wire === 'fl' ? id : undefined} />
-        </div>
-      )}
-      <div className="wl-page-insights__ways">
-        {ask && isMade({ tab: 'home', q: ask.q }) && <Button kind="link" start press={`${wire}.ask`} onPress={() => down({ tab: 'home', q: ask.q })}>{ask.text}<Icon name="chevron-right" size={18} /></Button>}
-        <Button kind="link" start press={`${wire}.different`} onPress={back}>{different ? words.back : words.first}</Button>
-      </div>
+    <div className="wl-page-insights__ways">
+      {ask && isMade({ tab: 'home', q: ask.q }) && <Button kind="link" start press={`${wire}.ask`} onPress={() => down({ tab: 'home', q: ask.q })}>{ask.text}<Icon name="chevron-right" size={18} /></Button>}
+      <Button kind="link" start press={`${wire}.different`} onPress={back}>{different ? words.back : words.first}</Button>
     </div>
   );
 }

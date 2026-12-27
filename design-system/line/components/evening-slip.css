@@ -31,6 +31,7 @@
     .wl-evening-slip__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wl-evening-slip__now[data-ground] [data-air] { display: none; }
     .wl-evening-slip__now { min-height: calc(var(--wl-size-hit) * 5.5); }
+    .wl-evening-slip__now[data-ground] { min-height: calc(var(--wl-size-hit) * 3); }
     .wl-evening-slip__parts { grid-auto-flow: row; }
     .wl-evening-slip__part { grid-template: auto 1fr / 1fr auto; align-items: center; margin: 0; padding: 0 var(--wl-space-2); }
     .wl-evening-slip__part::before { grid-column: 1 / -1; height: var(--wl-size-hair); margin: 0 calc(var(--wl-space-2) * -1); }

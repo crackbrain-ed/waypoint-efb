@@ -23,18 +23,16 @@ export interface HeroData {
   notes: { kind: string; name: string; text: string }[];
 }
 
-const Explored = ({ chosen: { last, open, ask, back }, id, wire }: { chosen: NonNullable<HeroData['chosen']>; id: string; wire: string }) => (
-  <div className="wl-page-insights__explored">
-    {last && (
-      <div data-v={`${wire}.dots`}>
-        <p className="wl-page-logbook__quiet">{last.title}</p>
-        <TrendLine {...last} form="dots" label={() => last.label} value={id} press={`${wire}.dots.pick`} onPick={nothing} onOpen={nothing} open={{ text: open, press: `${wire}.dots.open` }} stays={wire === 'fl' ? id : undefined} />
-      </div>
-    )}
-    <div className="wl-page-insights__ways">
-      {ask && <Button kind="link" start press={`${wire}.ask`} onPress={nothing}>{ask}<Icon name="chevron-right" size={18} /></Button>}
-      <Button kind="link" start press={`${wire}.different`} onPress={nothing}>{back}</Button>
-    </div>
+const Explored = ({ chosen: { last, open }, id, wire }: { chosen: NonNullable<HeroData['chosen']>; id: string; wire: string }) => last && (
+  <div className="wl-page-insights__explored" data-v={`${wire}.dots`}>
+    <p className="wl-page-logbook__quiet">{last.title}</p>
+    <TrendLine {...last} form="dots" label={() => last.label} value={id} press={`${wire}.dots.pick`} onPick={nothing} onOpen={nothing} open={{ text: open, press: `${wire}.dots.open` }} stays={id} />
+  </div>
+);
+const Ways = ({ chosen: { ask, back }, wire }: { chosen: NonNullable<HeroData['chosen']>; wire: string }) => (
+  <div className="wl-page-insights__ways">
+    {ask && <Button kind="link" start press={`${wire}.ask`} onPress={nothing}>{ask}<Icon name="chevron-right" size={18} /></Button>}
+    <Button kind="link" start press={`${wire}.different`} onPress={nothing}>{back}</Button>
   </div>
 );
 const Inside = ({ inside: { steps, rows, notes }, wire }: { inside: NonNullable<HeroData['inside']>; wire: string }) => (
@@ -55,7 +53,7 @@ const Inside = ({ inside: { steps, rows, notes }, wire }: { inside: NonNullable<
 /** `last` missing: it is still to be read. */
 export function HeroPart({ last, head, wire, headId, own, children }: { last?: HeroData; head: string; wire: 'ins.last' | 'fl'; headId: string; own?: true; children: ReactNode }) {
   const phone = usePhone(), { landing = false, ...lead } = last?.lead ?? { figure: null }, { now, slip, strip } = last ?? {};
-  const explored = last?.chosen && <Explored chosen={last.chosen} id={last.id} wire={wire} />, moves = now?.moves, at = moves && Array.from({ length: moves.to - moves.from + 1 }, (_, i) => moves.from + i);
+  const explored = last?.chosen?.last && <Explored chosen={last.chosen} id={last.id} wire={wire} />, moves = now?.moves, at = moves && Array.from({ length: moves.to - moves.from + 1 }, (_, i) => moves.from + i);
   return (
     <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby={headId}>
       <div className="wl-page-insights__landing">
@@ -64,6 +62,7 @@ export function HeroPart({ last, head, wire, headId, own, children }: { last?: H
         {last?.say && <div data-v={`${wire}.say`}><Sentence>{last.say}</Sentence></div>}
         {!phone && explored}
         {children}
+        {last?.chosen && <Ways chosen={last.chosen} wire={wire} />}
       </div>
       {strip && <div className="wl-page-insights__usual" data-v={`${wire}.usual`}><UsualStrip signs={strip.signs} note={strip.note} rows={strip.rows.map((r) => ({ ...r, say: () => '' }))} pick={{ value: strip.value, press: `${wire}.value`, label: strip.label, onPick: nothing }} under={phone && explored} /></div>}
       {last && (
