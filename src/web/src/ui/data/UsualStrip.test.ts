@@ -36,7 +36,9 @@ test('under ten values there are only ticks, also when a usual is handed in', ()
 
 test('risk 2: all values equal, one value, none and one that can\'t be told draw without a fault', () => {
   const alike = show([{ ...first, value: 3, before: Array(12).fill(3), usual: { from: 3, to: 3 }, outside: false }]);
-  assert.deepEqual([ends(alike, 'flight'), ends(alike, 'usual')], [[50, 50], [49, 51]]);
+  assert.deepEqual([ends(alike, 'flight'), ends(alike, 'usual')], [[50, 50], [42, 58]]);
+  const narrow = ends(show([{ ...first, value: 6, before: [0, 12, ...Array(10).fill(6)], usual: { from: 6, to: 6 }, outside: false }]), 'usual');
+  assert.ok(narrow[1] - narrow[0] >= 6, 'a narrow usual is wider than the mark on it');
   assert.deepEqual(ends(show([{ ...first, value: 3, before: [3], usual: null }]), 'tick'), [50, 50]);
   assert.equal(show([{ ...first, before: [], usual: null }]).querySelectorAll('li svg').length, 0);
   const unknown = show([{ ...first, value: null, figure: "can't tell", before: [3], usual: null }]);

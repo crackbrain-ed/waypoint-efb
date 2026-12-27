@@ -560,7 +560,7 @@ States: last flight, each flight, the middle, can't tell. Where: Logbook.
 
 The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
 
-States: soft or good, firm or hard, the newest, touchdown not told. Where: Logbook.
+States: soft or good, firm or hard, the newest, touchdown not told, beyond the drawing. Where: Logbook.
 
 ### Stamps
 

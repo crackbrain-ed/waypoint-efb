@@ -39,11 +39,12 @@ function Strip({ row }: { row: UsualRow }) {
   // With one value alone, or all the same, there is no way from the lowest to the highest: they stand in the middle.
   const low = all.reduce((a, b) => Math.min(a, b)), high = all.reduce((a, b) => Math.max(a, b));
   const at = (v: number) => (high > low ? AIR + ((Math.max(low, Math.min(high, v)) - low) / (high - low)) * (100 - 2 * AIR) : 50), pc = (share: number) => `${+share.toFixed(2)}%`;
+  // A narrow usual is drawn wider than the mark of this flight, so that it is seen under it.
+  const middle = usual ? (at(usual.from) + at(usual.to)) / 2 : 50, half = usual ? Math.max(high > low ? 3 : 8, (at(usual.to) - at(usual.from)) / 2) : 0;
   return (
     <svg className="wl-usual-strip__strip" aria-hidden="true">
       <line className="wl-usual-strip__range" x1={pc(AIR)} x2={pc(100 - AIR)} y1="12" y2="12" />
-      {/* A usual of one value alone has its width too, so that it is seen. */}
-      {usual && hasUsual(row) ? <line className="wl-usual-strip__usual" x1={pc(at(usual.from) - (usual.from === usual.to ? 1 : 0))} x2={pc(at(usual.to) + (usual.from === usual.to ? 1 : 0))} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
+      {usual && hasUsual(row) ? <line className="wl-usual-strip__usual" x1={pc(middle - half)} x2={pc(middle + half)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
       {value !== null && upright('flight', pc(at(value)), 10)}
     </svg>
   );

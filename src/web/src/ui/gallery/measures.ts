@@ -33,13 +33,13 @@ export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
 const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
 export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({
   id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? "can't tell" : `${g.toFixed(2)} G`,
-  place: past === null || side === null ? "can't tell" : past < 0 ? `about ${-past} ft before the threshold, ${aside(side)}` : `about ${past.toLocaleString('en-US')} ft past the threshold, ${aside(side)}`,
+  place: past === null || side === null ? "can't tell" : past < 0 ? `about ${(-past).toLocaleString('en-US')} ft before the threshold, ${aside(side)}` : `about ${past.toLocaleString('en-US')} ft past the threshold, ${aside(side)}`,
 });
 const PLACES: [past: number, side: number, g: number][] = [
   [1200, -10, 1.21], [1300, 0, 1.18], [1300, 10, 1.55], [1300, 20, 1.3], [1400, -10, 1.24], [1400, 20, 1.2], [1500, 20, 1.33], [1600, -30, 1.41], [1600, -10, 1.27], [1600, 0, 1.19], [1700, 0, 1.72], [1800, -10, 1.36], [1800, 10, 1.22], [1800, 20, 1.25], [2100, 10, 1.31], [2200, -10, 1.29], [2300, 10, 1.62], [2100, 0, 1.24],
 ];
 export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side, g));
 export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
-  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] }, head: ['Flight', 'Place', 'Touchdown'],
+  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:' }, head: ['Flight', 'Place', 'Touchdown'],
   signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded' }, empty: 'No landing has a place on its runway.',
 };
