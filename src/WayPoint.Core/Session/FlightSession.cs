@@ -635,7 +635,7 @@ public sealed partial class FlightSession
         _recorder.Begin(flight, saved, stored: true);
         (_flight, _takenUp) = (flight, flight.Id);
         // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
-        _servicesAsOf = flight.State.Detector.LastAt;
+        (_servicesAsOf, _servicesUnjudged) = (flight.State.Detector.LastAt, flight.Id);
         var services = ServiceWatch.Ended(flight.Services);
         KeepServices(flight, flight.Status == FlightStatus.Open ? services : ServiceWatch.Cut(services));
 
@@ -948,7 +948,14 @@ public sealed partial class FlightSession
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
             // Until the take-off: what is called at the stand after the landing is no service of this departure.
             if (usable && !_presence.MainMenu && !flight.State.Detector.AirborneSeen && !HasFlown(flight))
+            {
+                if (_servicesUnjudged == flight.Id)
+                {
+                    _servicesUnjudged = null;
+                    if (!flight.Active) KeepServices(flight, ServiceWatch.SameVisit(flight.Services, _servicesAsOf, at));
+                }
                 KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf, again: !flight.Active));
+            }
         }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
         if (_presence.MainMenu || FlightPresence.AtNullIsland(sample)) return;
@@ -1095,6 +1102,8 @@ public sealed partial class FlightSession
 
     /// <summary>When the sim was last read before the restart this flight was taken up in.</summary>
     private DateTimeOffset? _servicesAsOf;
+    /// <summary>The flight taken up then, until its first sample says whether the sim can still be the same one.</summary>
+    private string? _servicesUnjudged;
 
     private void KeepServices(StoredFlight flight, IReadOnlyList<ServiceRow> services)
     {

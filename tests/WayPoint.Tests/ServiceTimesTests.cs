@@ -490,6 +490,25 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Empty(Kept("a"));
     }
 
+    /// <summary>The sim was closed too, and nothing says so: the times of the visit before never stand beside those of this one.</summary>
+    [Theory]
+    [InlineData(100 + 86_400, false)]
+    [InlineData(100 + 301, false)]
+    [InlineData(100 + 300, true)]
+    public void Risk5_finished_times_of_an_earlier_visit_to_the_sim_go_with_the_first_sample(int back, bool same)
+    {
+        Dispatched(Row(StandService.Boarding, 10, 50), Row(StandService.Fuel, 20, 90), Phase("Loads", 5, 90));
+        Open();
+        // Asked before the sim is there: this phase is of today.
+        for (_t = back - 10; _t < back; _t += 5) _session.LoaderArrived(_session.Generation, Answer.Of(new LoadingStatus(_t == back - 10 ? "Idles" : "Waits", null)), At(_t));
+        Connect();
+        Run(5);
+        var from = Says(5, s => s with { Boarding = Running });
+        var to = Says(5, s => s with { Boarding = Done });
+        var (boarding, waits) = (Row(StandService.Boarding, from, to), Phase("Waits", back - 5, null));
+        Assert.Equal(same ? [boarding, Row(StandService.Fuel, 20, 90, true), Phase("Loads", 5, 90) with { Final = true }, waits] : [waits, boarding], Kept("a"));
+    }
+
     [Fact]
     public void A_restart_whose_rows_are_read_only_later_keeps_the_finished_times_too()
     {

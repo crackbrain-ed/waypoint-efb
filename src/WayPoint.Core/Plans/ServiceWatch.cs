@@ -13,7 +13,7 @@ public sealed class ServiceWatch
     private static readonly TimeSpan Near = TimeSpan.FromSeconds(10);
     /// <summary>The same for the loading program, which is asked every 5 seconds: its moments are that much less exact.</summary>
     private static readonly TimeSpan NearPhase = TimeSpan.FromSeconds(30);
-    /// <summary>A service that ran when wayPoint stopped is the same one after the restart when no more time than this has passed.</summary>
+    /// <summary>After a restart the sim and its services are the same ones when no more time than this has passed: it takes longer to close and load a sim.</summary>
     public static readonly TimeSpan SameRun = TimeSpan.FromMinutes(5);
     /// <summary>A phase is a word from outside.</summary>
     public const int PhaseLength = 40, MaxPhases = 12;
@@ -32,6 +32,13 @@ public sealed class ServiceWatch
 
     /// <summary>What has ended by the time of a restart stays as it is.</summary>
     public static IReadOnlyList<ServiceRow> Ended(IReadOnlyList<ServiceRow> rows) => Each(rows, r => r.To is null ? r : r with { Final = true });
+
+    /// <summary>
+    /// For an aircraft that has not moved, at the first sample after a restart: what was kept before it stays only when the sim was read
+    /// a moment ago. After longer the sim may have been closed and opened again, and its services are others.
+    /// </summary>
+    public static IReadOnlyList<ServiceRow> SameVisit(IReadOnlyList<ServiceRow> rows, DateTimeOffset? asOf, DateTimeOffset at) =>
+        Within(asOf, at, SameRun) ? rows : [.. rows.Where(r => r.From > asOf)];
 
     /// <summary>
     /// A sim that is gone takes its services with it: what has ended stays as it is, and when one ends after that is not the end
