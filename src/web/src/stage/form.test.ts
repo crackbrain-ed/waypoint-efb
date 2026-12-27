@@ -1,10 +1,9 @@
 // The form before a flight without its page: what it says of the line, the foot and the light, and what it does with odd answers.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emptyDraft } from '../startFields.ts';
+import { emptyDraft, neverByItself, withRoute } from '../startFields.ts';
 import { loadSetup } from '../testing/snapshots.ts';
 import { planned } from '../testing/start.ts';
-import { neverByItself } from './form.ts';
 import { aroundForm, fromSetup } from './formLine.ts';
 
 const told = (now = '2026-06-10T09:50:00Z') => { const s = planned({}); s.now = now; if (s.values) Object.assign(s.values, { simTime: undefined }); return s; };
@@ -53,4 +52,18 @@ test('risk 2: before the first flight the network is Offline until it is chosen;
   // Chosen for one way, it is the choice for the other too.
   assert.deepEqual(nets({ nets: { planned: true } }, null), [true, true]);
   assert.deepEqual(nets({}, 'vamsysVatsim'), [undefined, undefined]);
+});
+
+test('an idea of Insights is filled in where nothing is, and never over what the pilot or a cancelled flight left', () => {
+  const setup = (featured: string) => ({ featured, airline: 'saved', simbrief: 'saved', vatsim: 'saved' }) as never, idea = { from: 'XEXA', to: 'XEXB' }, { airline, planned, free } = emptyDraft;
+  const into = (draft: object, featured = 'simbriefVatsim', plans = true) => { const d = withRoute({ ...emptyDraft, ...draft }, setup(featured), idea, plans); return d && [d.scenario, ...(d.planned.to ? ['planned', d.planned.from, d.planned.to] : ['free', d.free.from, d.free.to])]; };
+  // The airline's flights come from its list: the route is one of the pilot's own.
+  for (const [draft, featured, plans, there] of [
+    [{}, 'simbriefVatsim', true, [null, 'planned', 'XEXA', 'XEXB']], [{}, 'justFly', true, [null, 'free', 'XEXA', 'XEXB']], [{}, 'vamsysVatsim', true, ['simbriefVatsim', 'planned', 'XEXA', 'XEXB']], [{}, 'vamsysVatsim', false, ['justFly', 'free', 'XEXA', 'XEXB']],
+    // An idea from before makes room, and an aircraft that was picked stays.
+    [{ planned: { ...planned, from: 'XEXA', to: 'XEXC', fromBy: 'idea', toBy: 'idea', airframe: 'a1' } }, 'simbriefVatsim', true, [null, 'planned', 'XEXA', 'XEXB']],
+    [{ planned: { ...planned, to: 'XEXC', toBy: 'typed' } }, 'simbriefVatsim', true, null], [{ planned: { ...planned, from: 'XEXD', fromBy: 'typed' } }, 'vamsysVatsim', true, null], [{ planned: { ...planned, planId: 'p1' } }, 'simbriefVatsim', true, null],
+    [{ free: { ...free, from: 'XEXD', to: 'XEXC', fromBy: 'kept', toBy: 'kept' } }, 'justFly', true, null], [{ airline: { ...airline, row: { to: 'XEXC', callsign: null, departs: null } } }, 'vamsysVatsim', true, null],
+  ] as const) assert.deepEqual(into(draft, featured, plans), there, JSON.stringify(draft) + featured);
+  assert.equal(withRoute({ ...emptyDraft, planned: { ...planned, airframe: 'a1' } }, setup('simbriefVatsim'), idea, true)!.planned.airframe, 'a1');
 });

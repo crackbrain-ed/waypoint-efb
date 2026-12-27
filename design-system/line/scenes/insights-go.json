@@ -1,0 +1,139 @@
+{
+ "planned": {
+  "kind": "before",
+  "title": "Before you go: XEXA to XEXC",
+  "sub": "5 landings there in 40 flights with wayPoint.",
+  "note": null,
+  "lines": [
+   {
+    "id": "last",
+    "name": "Last time",
+    "says": "2 Jan, runway 24L, 9 kt across, 1.29 G."
+   },
+   {
+    "id": "runways",
+    "name": "Runway",
+    "says": "24L on 4 of 5 landings, 06R on 1."
+   },
+   {
+    "id": "taxiIn",
+    "name": "Taxi in",
+    "says": "6 min, the middle of 5 landings. The plan gives 5 min."
+   },
+   {
+    "id": "stable",
+    "name": "At 1,000 ft",
+    "says": "Stable at 1,000 ft on 4 of 5 landings."
+   },
+   {
+    "id": "airTime",
+    "name": "Air time",
+    "says": "1:38 h to 1:46 h over 4 flights on this route on the XTWN."
+   },
+   {
+    "id": "goal:descent",
+    "name": "Your goal",
+    "says": "Top of descent within 2 min of plan.",
+    "more": "Met on 3 of your last 5 flights that can be judged, on the XTWN."
+   }
+  ]
+ },
+ "ideas": {
+  "kind": "next",
+  "title": "Fly next",
+  "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+  "none": null,
+  "ideas": [
+   {
+    "from": "XEXA",
+    "to": "XEXB",
+    "route": "XEXA to XEXB",
+    "why": "The way you came, 1:41 h in the air.",
+    "when": "On 10 Jan.",
+    "press": "Plan XEXA to XEXB"
+   },
+   {
+    "from": "XEXA",
+    "to": "XEXC",
+    "route": "XEXA to XEXC",
+    "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+    "when": "Last on 17 Mar 2025.",
+    "press": "Plan XEXA to XEXC"
+   },
+   {
+    "from": "XEXA",
+    "to": "XEXE",
+    "route": "XEXA to XEXE",
+    "why": "XPRP, longest not flown of 2 types with wayPoint.",
+    "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+    "press": "Plan XEXA to XEXE"
+   }
+  ],
+  "plan": "Plan it"
+ },
+ "first time": {
+  "kind": "before",
+  "title": "Before you go: XEXA to XEXB",
+  "sub": "Sampleville International",
+  "note": null,
+  "lines": [
+   {
+    "id": "been",
+    "name": "The airport",
+    "says": "First time for you."
+   }
+  ]
+ },
+ "waiting": {
+  "kind": "before",
+  "title": "Before you go: XEXC",
+  "sub": "5 landings there in 40 flights with wayPoint. 2 other flights may have been there. 1 more can't be read, or was not recorded to the end.",
+  "note": "Still being worked out: 3 flights. Until then nothing is said of what is usual there.",
+  "lines": [
+   {
+    "id": "last",
+    "name": "Last time",
+    "says": "27 Dec 2025. The last landing that can be told: runway can't tell, wind across can't tell, 1.42 G, on the XPRP."
+   },
+   {
+    "id": "goal:descent",
+    "name": "Your goal",
+    "says": "Top of descent within 2 min of plan.",
+    "more": "No flight yet that can be judged."
+   }
+  ]
+ },
+ "can't be told since": {
+  "kind": "next",
+  "title": "Fly next",
+  "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+  "none": null,
+  "ideas": [
+   {
+    "from": "XEXA",
+    "to": "XEXC",
+    "route": "XEXA to XEXC",
+    "why": "Longest not seen of 6 airports wayPoint knows from your flights, 2 landings there. Last seen in a session brought in. 1 more last seen that day. 3 since then may have been there: it can't be told. 1 flight can't be read, and may have been there since.",
+    "when": "Last on 17 Mar 2025.",
+    "press": "Plan XEXA to XEXC"
+   }
+  ],
+  "plan": "Plan it"
+ },
+ "no place": {
+  "kind": "next",
+  "title": "Fly next",
+  "sub": "Can't tell where your last flight ended. The sim is not read now.",
+  "none": null,
+  "ideas": [],
+  "plan": "Plan it"
+ },
+ "no other airport": {
+  "kind": "next",
+  "title": "Fly next",
+  "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+  "none": "Your flights have no other airport that wayPoint knows.",
+  "ideas": [],
+  "plan": "Plan it"
+ }
+}
