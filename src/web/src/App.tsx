@@ -33,7 +33,6 @@ export interface Core extends InsightsCalls {
   wallpaper: (id: string) => Promise<Blob | null>;
   wallpaperThumb: (id: string) => Promise<Blob | null>;
   lists: ListCalls;
-  debrief: (flightId: string) => Promise<Debrief>;
   history: () => Promise<HistoryState>;
   setup: () => Promise<SetupView>;
   report?: ReportCalls;
@@ -51,7 +50,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
+export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, flightPage, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; still?: boolean; actions: Actions; onPage?: () => void }) {
   useTools();
   const lastPlace = useRef<LastPlace | null>(null);
@@ -103,8 +102,8 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     if (lock.locked) { shown.current = 'locked'; return; }
     if (!snapshot) return;
     if (shown.current && shown.current !== page) {
-      // The page before a flight has put the cursor there itself (pages/fly/useBefore.ts).
-      if (!document.activeElement?.matches('.wl-where-to__field')) document.querySelector<HTMLElement>('.wl-app-shell h1')?.focus();
+      // The page before a flight has put the cursor there itself (pages/fly/useBefore.ts), and the Logbook on the press that opened a debrief.
+      if (!document.activeElement?.matches('.wl-where-to__field, [role="tabpanel"] *')) document.querySelector<HTMLElement>('.wl-app-shell h1')?.focus();
       if (page !== 'start') flownOn.current = false;
     }
     shown.current = page;
@@ -217,9 +216,9 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 
-  const insightsCalls = { insights, approaches, saveGoals, mute, unmute };
+  const insightsCalls = { insights, approaches, flightPage, debrief, saveGoals, mute, unmute };
   const newBook: Book = {
-    ...insightsCalls, history, sub: here.sub, onSub: steps.to, down: steps.down, up: steps.up, from: here.from ?? tabOf(here.sub), depth: here.depth, kept: steps.kept, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }),
+    ...insightsCalls, history, sub: here.sub, onSub: steps.to, down: steps.down, beside: steps.beside, up: steps.up, from: here.from ?? tabOf(here.sub), depth: here.depth, kept: steps.kept, open: setOpened, start: () => go(null), network: () => go('settings', { plugin: withRole('network') }),
   };
   const between: EventsBetween = {
     ...eventsAt, wanted: eventsWanted, back: () => go(null),

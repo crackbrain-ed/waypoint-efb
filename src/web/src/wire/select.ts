@@ -5,7 +5,7 @@ import type { BackupView, LockState, NotifySent, NotifySim, PhoneView, PinSettin
 import type { AirportInfo } from '../airports.ts';
 import type { EventsView } from '../events.ts';
 import type {
-  AirlineLists, ApproachesView, Debrief, HistoryState, Insights, PluginCatalogue, ProfilesView, RoutePlace, SetupView, Snapshot,
+  AirlineLists, ApproachesView, Debrief, FlightPage, HistoryState, Insights, PluginCatalogue, ProfilesView, RoutePlace, SetupView, Snapshot,
 } from '../state.ts';
 
 /** Where the aircraft is on the plan's route; null while it can't be placed. */
@@ -450,6 +450,20 @@ export const insights = {
   importedRows: (i: Insights) => i.imported?.rows,
 };
 
+/** The page of one flight. */
+export const flight = {
+  flight: (p: FlightPage) => p.flight,
+  usual: (p: FlightPage) => p.usual,
+  account: (p: FlightPage) => p.account,
+  landing: (p: FlightPage) => p.landing,
+  score: (p: FlightPage) => p.score,
+  place: (p: FlightPage) => p.place,
+  toldAndMet: (p: FlightPage) => p.weather,
+  wind: (p: FlightPage) => p.wind,
+  gaps: (p: FlightPage) => p.gaps,
+  real: (p: FlightPage) => p.real,
+};
+
 export const approaches = {
   flown: (v: ApproachesView) => v.approaches,
   points: (v: ApproachesView) => v.approaches.map((a) => a.points),
@@ -494,7 +508,7 @@ export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletVie
 /** Every reader, by the answer it reads. */
 /** Where the notifications can go now, and where the test went. */
 export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
-export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
+export const readers = { live, lists, setup, plugins, events, debrief, insights, flight, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;
 /** "live.now": the answer and the reader in it. */
 export type ReaderId = { [A in keyof Readers]: `${A}.${keyof Readers[A] & string}` }[keyof Readers];

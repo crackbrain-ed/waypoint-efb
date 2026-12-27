@@ -10736,7 +10736,8 @@
        "to": 1.42
       },
       "outside": false,
-      "said": "16 of your last 20 were between 1.19 and 1.42 G."
+      "said": "16 of your last 20 were between 1.19 and 1.42 G.",
+      "why": "This flight has no reading of it."
      },
      {
       "id": "point",
@@ -12082,7 +12083,8 @@
       "before": [],
       "usual": null,
       "outside": false,
-      "said": ""
+      "said": "",
+      "why": "There is no plan."
      },
      {
       "id": "speed",
@@ -12132,7 +12134,8 @@
       "before": [],
       "usual": null,
       "outside": false,
-      "said": ""
+      "said": "",
+      "why": "There is no plan."
      },
      {
       "id": "pushback",
@@ -17221,7 +17224,8 @@
        "to": 5
       },
       "outside": false,
-      "said": "16 of your last 20 started down between 4 min early and 5 min late."
+      "said": "16 of your last 20 started down between 4 min early and 5 min late.",
+      "why": "wayPoint can't read the recorded track."
      },
      {
       "id": "speed",
@@ -17255,7 +17259,8 @@
        "to": 21
       },
       "outside": false,
-      "said": "16 of your last 20 were between 5 and 21 kt over the touchdown speed there."
+      "said": "16 of your last 20 were between 5 and 21 kt over the touchdown speed there.",
+      "why": "wayPoint can't read the recorded track."
      },
      {
       "id": "touchdown",
@@ -17323,7 +17328,8 @@
        "to": 2200
       },
       "outside": false,
-      "said": "16 of your last 20 came down about 1,100 to 2,200 ft past the threshold."
+      "said": "16 of your last 20 came down about 1,100 to 2,200 ft past the threshold.",
+      "why": "wayPoint can't read the recorded track."
      },
      {
       "id": "centreline",
@@ -17357,7 +17363,8 @@
        "to": 30
       },
       "outside": false,
-      "said": "18 of your last 20 were about 0 to 30 ft off it."
+      "said": "18 of your last 20 were about 0 to 30 ft off it.",
+      "why": "wayPoint can't read the recorded track."
      },
      {
       "id": "airTime",
@@ -17391,7 +17398,8 @@
        "to": 4
       },
       "outside": false,
-      "said": "16 of your last 20 were between 3 min under and 4 min over the planned air time."
+      "said": "16 of your last 20 were between 3 min under and 4 min over the planned air time.",
+      "why": "wayPoint can't read the recorded track."
      },
      {
       "id": "pushback",

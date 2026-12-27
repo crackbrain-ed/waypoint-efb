@@ -2,13 +2,18 @@
 // there before the first flight. The verdicts are the core's; here they become figures and sentences. What the recording does not hold says so.
 import { dayText, plural, RUN_RULE } from '../../insights.ts';
 import { homeNotes } from '../../insightsHome.ts';
-import type { Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
+import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute } from '../logbook.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, stripOf, underUsual, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
+
+/** One flight as it was, whichever of the book it is. */
+export interface Flown { row: LogRow; d: Debrief | null; last: { usual: UsualOfFlight; account: Account } | null }
+/** What its words take from the book. `types`: how many there are, up to this flight. `waiting`: flights to be worked out. */
+export interface Around { band: Insights['band']; types: number; waiting: number }
 
 /** `landing`: it is the landing itself, as nothing was different or it can't be told. */
 export interface Lead { figure: string | null; unit?: string; sign?: string; landing: boolean }
@@ -31,7 +36,7 @@ export const lastWords = { open: 'Open debrief', flight: 'Open this flight', unr
 export const stripWords = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] as [string, string] } };
 
 /** The landing, where nothing else leads. */
-function landingLead(row: LogRow, view: Insights): Lead {
+function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
   const touch = touchOf(row, view.band);
   if (!touch) return { figure: null, sign: 'Landing not recorded', landing: true };
   return { figure: touch.figure, unit: touch.by === 'g' ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}`, landing: true };
@@ -50,11 +55,11 @@ function insideSay({ counted, measures: all }: UsualOfFlight): string {
 }
 
 /** What leads, the line under it, and the measure both speak of. */
-function leadOf(row: LogRow, view: Insights, last: Insights['last']): { lead: Lead; say: string | null; of: Measure | null } {
+function leadOf(row: LogRow, view: Around, last: Flown['last']): { lead: Lead; say: string | null; of: Measure | null } {
   const landing = { lead: landingLead(row, view), say: null, of: null };
   if (!last) return landing;
   const { usual, account } = last, of = usual.measures.find((m) => m.id === usual.stoodOut);
-  if (of && of.value !== null) return { lead: { ...measures[of.id].lead(of.value, { exact: row.exact === true, word: row.word }), landing: false }, say: countSay(of, view.types.length), of };
+  if (of && of.value !== null) return { lead: { ...measures[of.id].lead(of.value, { exact: row.exact === true, word: row.word }), landing: false }, say: countSay(of, view.types), of };
   if (usual.ready && usual.waits) return { ...landing, say: view.waiting ? `What was different shows when your older flights are worked out: ${plural(view.waiting, 'flight')} to go.` : null };
   if (usual.ready) return { ...landing, say: insideSay(usual) };
   const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
@@ -66,7 +71,7 @@ function leadOf(row: LogRow, view: Insights, last: Insights['last']): { lead: Le
 }
 
 /** A soft or good landing went well, with its rate beside it. The rest is the core's notes, one of each at most. */
-function notesOf(d: Debrief | null, row: LogRow, view: Insights): LastFlight['notes'] {
+function notesOf(d: Debrief | null, row: LogRow, view: Around): LastFlight['notes'] {
   const touch = touchOf(row, view.band), landed = touch?.by === 'g' && touch.held ? `${touch.figure} G${touch.rate ? ` and ${touch.rate}` : ''}, a ${touch.word} landing.` : null;
   const notes = d ? homeNotes(d) : [], text = (kind: 'good' | 'try') => notes.find((n) => n.kind === kind)?.text;
   // The core's note on the landing would say it a second time.
@@ -74,16 +79,24 @@ function notesOf(d: Debrief | null, row: LogRow, view: Insights): LastFlight['no
   return [...(well ? [{ kind: 'good' as const, name: 'Went well.', text: well }] : []), ...(aim ? [{ kind: 'try' as const, name: 'To try.', text: aim }] : [])];
 }
 
-/** Null without a flight. The recording may be missing: then the row of the logbook still says the landing. */
-export function lastFlight(view: Insights): LastFlight | null {
-  const row = view.logbook[0], d = view.home.latest;
-  if (!row) return null;
-  const last = view.last?.id === row.id ? view.last : null, { lead, say, of } = leadOf(row, view, last);
+/** "10 Jan, XEXB to XEXA, XTWN, on VATSIM". `day` as the page says it. */
+export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
+  [day, flownRoute(row), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
+
+/** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. */
+export function heroOf({ row, d, last }: Flown, view: Around, day: string): LastFlight {
+  const { lead, say, of } = leadOf(row, view, last);
   const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.` }) : null;
   return {
-    id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
+    id: row.id, head: headOf(day, row, d),
     lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },
   };
+}
+
+/** Null without a flight. */
+export function lastFlight(view: Insights): LastFlight | null {
+  const row = view.logbook[0];
+  return row ? heroOf({ row, d: view.home.latest, last: view.last?.id === row.id ? view.last : null }, { band: view.band, types: view.types.length, waiting: view.waiting }, `Last flight, ${dayText(row.date, view.today)}`) : null;
 }
 
 /** Before the first flight: what the scores will show, and what comes when. */
@@ -102,11 +115,14 @@ export const firstPage = {
 export const importedSay = ({ onlineMinutes }: ImportedView) =>
   `${plural(Math.round(onlineMinutes / 60), 'hour')} online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.`;
 
+/** What is usual, on every page that says it. */
+export const USUAL_RULE = 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
+  + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.';
+
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
-    + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. '
+  measure: measuredBy(view, `${USUAL_RULE} `
     + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. '
     + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

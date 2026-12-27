@@ -2,7 +2,7 @@
 // off those that were made, as leaving the Logbook does, so that no Back is left that leads nowhere. App.tsx says where the pilot is.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Kept, Sub } from './book.ts';
-import { bookFrom, bookInto, placeFrom, same, stateWith, stepIn, tabOf, type Here } from './bookAddress.ts';
+import { bookFrom, bookInto, leftFrom, placeFrom, same, stateWith, stepIn, tabOf, type Here } from './bookAddress.ts';
 
 /** The mark of wayPoint's own step in the browser's history that leads to a plugin's settings. It stands over the steps of the Logbook. */
 export const HOP = 'waypoint-plugin';
@@ -38,9 +38,15 @@ export function useBookSteps(addressed: Sub | null) {
         const next = placeFrom(sub), was = now.current;
         if (!next) return off(tabOf(sub));
         if (same(next, was.sub)) return;
-        window.history.replaceState(stateWith(window.history.state, was, true), '');
+        window.history.replaceState(stateWith(window.history.state, { ...was, kept: leftFrom(kept.current[was.depth]) }, true), '');
         put({ sub: next, depth: was.depth + 1, from: was.sub });
         window.history.pushState(stateWith(null, now.current), '', window.location.pathname + bookInto(window.location.search, next) + window.location.hash);
+      }),
+      beside: (sub: Sub) => run(() => {
+        const next = placeFrom(sub), was = now.current;
+        if (!next || same(next, was.sub)) return;
+        kept.current.splice(was.depth);
+        put({ ...was, sub: next });
       }),
       up: () => {
         // Pressed twice: one step.
@@ -63,6 +69,8 @@ export function useBookSteps(addressed: Sub | null) {
         if (depth === was.depth) return;
         if (closed() && depth < was.depth) return own(was.depth - depth);
         kept.current.splice(Math.min(depth, was.depth) + 1);
+        // After a reload the state alone knows how the page was left.
+        if (step?.kept) kept.current[depth] ??= { choices: new Map(step.kept.choices), left: step.kept.left };
         put({ sub: step?.sub ?? bookFrom(window.location.search) ?? tabOf(was.sub), depth, from: depth === was.depth + 1 ? was.sub : step?.from });
       },
       /** The browser tells a step. `pilots`: it was not wayPoint's own. */

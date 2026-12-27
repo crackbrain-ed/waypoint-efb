@@ -48,10 +48,17 @@ const noStartPicture = (): Plugin => ({
   transformIndexHtml: { order: 'pre', handler: withoutStartPicture },
 });
 
+/** What the map of the presses says of each, for its tests alone, stays out: the tablet reads its whole script before it draws. */
+const noDescriptions = (): Plugin => ({
+  name: 'no-descriptions',
+  enforce: 'pre',
+  transform: (code, id) => (/\/src\/wire\/presses\/[\w.]+\.ts$/.test(id) ? { code: code.replace(/\b(on|does): (?:'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")/g, "$1: ''"), map: null } : null),
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), noStartPicture(), tabletPage()],
+  plugins: [noDescriptions(), react(), noStartPicture(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,

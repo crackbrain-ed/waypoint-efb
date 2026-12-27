@@ -12,6 +12,7 @@ import { logbookAircraft } from './logbook.aircraft.ts';
 import { logbookAirports } from './logbook.airports.ts';
 import { logbookApproach } from './logbook.approach.ts';
 import { logbookEvenings } from './logbook.evenings.ts';
+import { logbookFlight } from './logbook.flight.ts';
 import { logbookFocus } from './logbook.focus.ts';
 import { logbookHome } from './logbook.home.ts';
 import { logbookLast20 } from './logbook.last20.ts';
@@ -24,7 +25,7 @@ import { weather } from './weather.ts';
 
 export const values = {
   ...always, ...before, ...events, ...dispatch, ...flying, ...atc, ...debrief, ...weather, ...pages, ...plugins, ...settings,
-  ...logbook, ...logbookHome, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
+  ...logbook, ...logbookHome, ...logbookFlight, ...logbookLast20, ...logbookFocus, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type ValueId = keyof typeof values;
 export const valueRow = (id: ValueId): ValueRow => values[id];

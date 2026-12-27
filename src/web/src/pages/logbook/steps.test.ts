@@ -40,7 +40,7 @@ const Stand = ({ sub, from, up, down, network, open }: TabProps) => {
 };
 const make = (...ids: TabEntry['id'][]) => { for (const id of ids) parts.push({ id, load: async () => ({ default: Stand }) }); };
 /** Every page is made, "stable" by the frame of all questions too. */
-const makeAll = () => { parts.splice(parts.findIndex((e) => e.answers === 'stable'), 1); make('answer', 'flight', 'set', 'goal', 'year'); };
+const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'flight')); make('answer', 'flight', 'set', 'goal', 'year'); };
 
 /** The page as a reload opens it, at the address and the state that are there. */
 async function reload() {
@@ -89,6 +89,7 @@ test('risk 1: every address of 1.0.14 opens what it opened', async () => {
 });
 
 test('E0.5: until its page is made an address opens its tab, whole and without a word of a fault, and a press makes no step', async () => {
+  parts.splice(parts.findIndex((e) => e.id === 'flight'), 1);
   for (const [at, name] of [...questions.filter((q) => q !== 'stable').map((q) => [`tab=Insights&q=${q}`, 'Insights']), ['tab=Flights&flight=f-1', 'Flights'], ['tab=Flights&set=type%3DXTWN', 'Flights']]) {
     const page = await openAt(`/?p=logbook&${at}`);
     assert.equal(place(page), name, at);
@@ -178,18 +179,22 @@ test('risk 2: Back, Forward and Back again find the height and the press each ti
   assert.deepEqual([title(page), main(page).scrollTop, document.activeElement!.textContent], ['stable', 0, 'stable']);
 });
 
-test('risk 2: after a reload Back opens the page before at its top', async () => {
+test('risk 2: after a reload Back finds the height, the press and the choice of the page before too', async () => {
   makeAll();
   await openStable();
   let page = await reload();
   main(page).scrollTop = 250;
   await go(-1);
-  assert.deepEqual([page.all('#last-20').length, main(page).scrollTop], [1, 0]);
-  await press(await openStable(), 'flight');
+  assert.deepEqual([page.all('#last-20').length, main(page).scrollTop], [1, 120]);
+  assert.ok(document.activeElement === page.find('[data-press="ins.20.depth"]'));
+  page = await openStable();
+  await press(page, 'choose');
+  main(page).scrollTop = 70;
+  await press(page, 'flight');
   page = await reload();
   main(page).scrollTop = 250;
   await go(-1);
-  assert.deepEqual([title(page), main(page).scrollTop], ['stable', 0]);
+  assert.deepEqual([title(page), main(page).scrollTop, page.text('[data-press="test.choose"]'), (document.activeElement as HTMLElement).dataset.press], ['stable', 70, 'second', 'test.flight']);
 });
 
 test('risk 2: a page that reads for itself has its height and its press once that is there, unless the pilot has gone on', async () => {
@@ -315,6 +320,19 @@ test('risk 3: what is foreign in an address opens a page of wayPoint and is neve
   const page = await openAt('/?p=logbook&tab=Insights&q=plan');
   await press(page, 'long');
   assert.deepEqual([place(page), search()], ['Flights', '?p=logbook&tab=Flights']);
+});
+
+test('risk 4: how a page was left is trusted only when it is whole', async () => {
+  makeAll();
+  const left = { scroll: 70, press: 'test.flight', nth: 0 }, whole = { choices: [['chosen', 'second']], left };
+  for (const [kept, stands] of [[whole, true], ['x', false], [{ left }, false], [{ choices: [['chosen', { a: 1 }]], left }, false], [{ choices: [], left: { ...left, scroll: -1 } }, false], [{ choices: [], left: { ...left, press: '"], *' } }, false], [{ choices: Array(21).fill(['chosen', 'second']), left }, false]] as const) {
+    end();
+    window.history.replaceState({ waypointPlace: { at: { tab: 'home', q: 'plan' }, depth: 0, kept } }, '', '/?p=logbook&tab=Insights&q=plan');
+    window.history.pushState({ waypointPlace: { at: { tab: 'logbook', flight: 'f-1' }, depth: 1, from: { tab: 'home', q: 'plan' } } }, '', '/?p=logbook&tab=Flights&flight=f-1');
+    const page = await reload();
+    await go(-1);
+    assert.deepEqual([title(page), main(page).scrollTop, page.text('[data-press="test.choose"]')], stands ? ['plan', 70, 'second'] : ['plan', 0, 'none'], JSON.stringify(kept).slice(0, 80));
+  }
 });
 
 test('risk 4: a state of another shape or of another page is not trusted: the page opens as by its address', async () => {

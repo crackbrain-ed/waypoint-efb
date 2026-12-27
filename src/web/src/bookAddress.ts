@@ -3,7 +3,7 @@
 // (&tab=Flights&flight=<id>) or a set of flights (&tab=Flights&set=<set>), and nothing else. A tab is written over the address that is there: Back is not
 // a way through the tabs. A step down to a page has a step of the browser's history (bookSteps.ts), whose state holds the place here too.
 import { useEffect } from 'react';
-import { questions, type Question, type Sub, type Tab } from './book.ts';
+import { questions, type Kept, type Question, type Sub, type Tab } from './book.ts';
 
 const names: [Tab, string][] = [['home', 'Insights'], ['logbook', 'Flights'], ['you', 'You'], ['aircraft', 'Aircraft'], ['airports', 'Airports'], ['evenings', 'Evenings']];
 /** A list, and the page of one of its codes. */
@@ -93,8 +93,21 @@ export function placeFrom(kept: unknown): Sub | null {
   return (tab === 'home' && page === 'goal') || (tab === 'you' && page === 'year') ? { tab, page } : null;
 }
 
-/** A place, how many steps down it is, and the place the last of them began at. */
-export interface Here { sub: Sub; depth: number; from?: Sub }
+/** How a page was left, in a state of the browser's history. */
+export interface LeftSo { choices: [string, string | boolean][]; left: NonNullable<Kept['left']> }
+/** A place, how many steps down it is, and the place the last of them began at. `kept`: a step has led away from it. */
+export interface Here { sub: Sub; depth: number; from?: Sub; kept?: LeftSo | null }
+const NAME = /^[A-Za-z0-9.-]{1,40}$/, MOST = 20;
+const isCount = (n: unknown, most: number): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= most;
+const isChoice = (one: unknown): one is [string, string | boolean] => Array.isArray(one) && one.length === 2 && NAME.test(one[0]) && (typeof one[1] === 'boolean' || (typeof one[1] === 'string' && one[1].length <= 100));
+/** What of it a state can hold: where the page stood, the press that led away, and the simple choices. */
+export const leftFrom = (kept: Kept | undefined): LeftSo | null => leftIn(kept?.left && { choices: [...kept.choices].filter(isChoice).slice(0, MOST), left: { ...kept.left, scroll: Math.round(kept.left.scroll) } });
+/** The same read again: null for anything that is not whole. */
+function leftIn(kept: unknown): LeftSo | null {
+  if (!isObject(kept) || !isObject(kept.left) || !Array.isArray(kept.choices) || kept.choices.length > MOST || !kept.choices.every(isChoice)) return null;
+  const { scroll, press, nth } = kept.left;
+  return isCount(scroll, 1e6) && isCount(nth, 1e4) && (press === null || (typeof press === 'string' && NAME.test(press))) ? { choices: kept.choices, left: { scroll, press, nth } } : null;
+}
 const MARK = 'waypointPlace';
 const isObject = (state: unknown): state is Record<string, unknown> => !!state && typeof state === 'object' && !Array.isArray(state);
 
@@ -102,8 +115,8 @@ const isObject = (state: unknown): state is Record<string, unknown> => !!state &
 export function stepIn(state: unknown, length: number): Here | null {
   const mark = isObject(state) ? state[MARK] : null;
   if (!isObject(mark)) return null;
-  const sub = placeFrom(mark.at), from = placeFrom(mark.from), depth = mark.depth as number;
-  return sub && Number.isInteger(depth) && depth >= 0 && depth < length ? { sub, depth, ...(from && { from }) } : null;
+  const sub = placeFrom(mark.at), from = placeFrom(mark.from), depth = mark.depth as number, kept = leftIn(mark.kept);
+  return sub && Number.isInteger(depth) && depth >= 0 && depth < length ? { sub, depth, ...(from && { from }), ...(kept && { kept }) } : null;
 }
 /** The state with this place in it, or with none. What else it holds stays, and a state that needs no change is the same one. */
 export function stateWith(state: unknown, here: Here | null, always = false): unknown {
@@ -115,7 +128,7 @@ export function stateWith(state: unknown, here: Here | null, always = false): un
   }
   // A tab has a place in its state only once a step has led away from it.
   if (!has && !here.depth && !always) return state;
-  const mark = { at: here.sub, depth: here.depth, ...(here.from && { from: here.from }) };
+  const mark = { at: here.sub, depth: here.depth, ...(here.from && { from: here.from }), ...(here.kept && { kept: here.kept }) };
   return has && JSON.stringify(state[MARK]) === JSON.stringify(mark) ? state : { ...(isObject(state) ? state : {}), [MARK]: mark };
 }
 
