@@ -40,7 +40,7 @@
       {"id": "simbrief-downloader", "name": "SimBrief Downloader", "names": ["SimBrief Downloader"], "moment": "onStart"}
     ] },
     { "id": "aircraft", "title": "Aircraft and ground", "apps": [
-      {"id": "gsx", "name": "GSX", "names": ["GSX"], "moment": "simRuns", "tool": "gsx"},
+      {"id": "gsx", "name": "GSX", "names": ["GSX"], "moment": "simRuns", "tool": "gsx", "noVersion": true},
       {"id": "any2gsx", "name": "Any2GSX", "names": ["Any2GSX"], "moment": "simRuns", "tool": "any2gsx"},
       {"id": "fenix2gsx", "name": "Fenix2GSX", "names": ["Fenix2GSX"], "moment": "simRuns"},
       {"id": "fenix", "name": "Fenix", "names": ["Fenix", "Fenix App"], "moment": "simRuns"},

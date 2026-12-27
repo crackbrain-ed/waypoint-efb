@@ -17,7 +17,32 @@ public sealed record AppsParts(
 /// <param name="Moment">withWayPoint, beforeSim or simRuns: with wayPoint, or its side of MSFS in a flight.</param>
 /// <param name="Options">The start options, empty for none. Only for an app the pilot added, and only on the PC.</param>
 public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null)
+{
+    /// <summary>The installed version as it is shown. Left out when it could not be read, or was not looked at yet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>Left out while nothing is said: before the first look, while a flight is open and with the switch off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AppVerdict? Verdict { get; init; }
+
+    /// <summary>The newest version, only with newer and leftOut.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Newest { get; init; }
+
+    /// <summary>wayPoint can compare this app's version, and has looked for it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Listed { get; init; }
+
+    /// <summary>What the app does by itself about a newer version, only where its maker says so.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public AppSaysItself SaysItself { get; init; }
+
+    /// <summary>The maker's page, from wayPoint's own table and only on the PC.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? Page { get; init; }
+}
 
 public sealed record AppGroupView(string Id, string Title, IReadOnlyList<AppRowView> Apps);
 
@@ -51,6 +76,12 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     private int _browsing;
 
     public AppsParts Parts => parts;
+
+    /// <summary>What there is to say of versions; null where nothing reads them.</summary>
+    public AppUpdatesService? Updates { get; set; }
+
+    /// <summary>The name of an app as its row has it; null for one that is neither known nor the pilot's.</summary>
+    internal string? NameOf(string id) => _known.Find(id)?.Name ?? Stored.FirstOrDefault(a => a.Id == id)?.Name;
 
     public ScanResult? LastScan => _scan;
 
@@ -150,11 +181,17 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             !parts.Sources.Exists(path) ? "missing"
                 : State(running.GetValueOrDefault(path), bySim.Any(p => SamePath(p, path))));
 
+        AppRowView Versioned(AppRowView row) => Updates?.Of(row.Id) is not { } said ? row : row with
+        {
+            Version = said.Version, Verdict = said.Verdict, Newest = said.Newest, Listed = said.Way is not null, SaysItself = said.Way?.SaysItself ?? AppSaysItself.None,
+            Page = onThisPc ? said.Way?.Page : null,
+        };
+
         var groups = _known.Groups.Select(g => new AppGroupView(g.Id, g.Title,
             _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
         groups.Add(new(Own, "Added by you",
             stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with { Options = onThisPc ? a.Options : null }).ToList()));
-        return new(_asked && scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
+        return new(_asked && scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).Select(g => g with { Apps = g.Apps.Select(Versioned).ToList() }).ToList());
     }
 
     internal static bool SamePath(string one, string other) =>
