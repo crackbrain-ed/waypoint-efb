@@ -6,7 +6,7 @@ import { loadInsights } from './snapshots.ts';
 
 const of = (value: number | null, counted = 10): Figure => ({ value, counted: value === null ? 0 : counted, of: 10 });
 const row = (value: number | null, first10: number | null, counted = 10): FormRow => ({ last10: of(value, counted), first10, told: 20 });
-export const goal = (id: GoalId, last: boolean[], more: Partial<GoalView> = {}): GoalView => ({ id, chosen: true, from: null, to: null, last, met: last.filter(Boolean).length, unjudged: 0, try: null, ...more });
+export const goal = (id: GoalId, last: boolean[], more: Partial<GoalView> = {}): GoalView => ({ id, chosen: true, type: null, from: null, to: null, last, met: last.filter(Boolean).length, unjudged: 0, try: null, ...more });
 const met = [true, true, true, true, true];
 
 function flown(change: (view: Insights) => void = () => {}, goals: GoalView[] = [goal('stable', met, { chosen: false })], coaching: Partial<Coaching> = {}): Insights {
