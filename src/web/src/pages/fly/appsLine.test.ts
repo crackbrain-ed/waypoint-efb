@@ -5,7 +5,7 @@ import type { AppUpdates, Snapshot } from '../../state.ts';
 import { before, beforeViews, withApps, type BeforeView } from '../../testing/beforeViews.ts';
 import { close, document } from '../../testing/dom.ts';
 import { openFlowsPage, row, step } from '../../testing/flowsLine.ts';
-import { flowsViews } from '../../testing/flowsViews.ts';
+import { flowsViews, newer, versions } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { openBefore } from '../../testing/openBefore.ts';
 import { tick } from '../../testing/line.ts';
@@ -70,6 +70,7 @@ test('P1-R3: a name and a version are text', async () => {
 test('"Show in Flows" opens the first named app in "Start your apps" of that flow, also one with a step of its own', async () => {
   for (const [id, name] of [['x-1', 'Example Moving Map'], ['chat', 'Example Client']] as const) {
     const told = flowsViews.line();
+    versions(told.view, { [id]: newer('1.0', '1.1', 'https://example.com/app') });
     Object.assign(told.snapshot, { flight: null, appUpdates: { flows: { [told.scenario]: [id, 'wx'], justFly: [] }, apps: [out('wx', 'Example Weather'), out(id, name)] } });
     const { page, sent, end } = await openFlowsPage(told);
     ends.push(end);
@@ -81,6 +82,7 @@ test('"Show in Flows" opens the first named app in "Start your apps" of that flo
     assert.ok(document.activeElement!.matches(`[data-opens="${id}"]`), `${id}: the focus is at its row`);
     assert.equal(step(page, 'start').querySelector(':scope > [aria-expanded]')!.getAttribute('aria-expanded'), 'true');
     assert.equal(row(page, name).querySelector('[data-opens]')!.getAttribute('aria-expanded'), 'true');
+    assert.match(row(page, name).querySelector('.wl-app-rows__more')!.textContent!, /Version1\.01\.1 is out\. wayPoint does not install it\./);
     assert.deepEqual(sent.slice(before).map((s) => s.url), []);
     ends.pop();
     end();

@@ -294,7 +294,6 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
-    '/api/apps/updates/skip': 'its press comes with the row in Flows (P2)',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));
