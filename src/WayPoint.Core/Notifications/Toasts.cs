@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -19,6 +19,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
     public string Launch => Buttons.LastOrDefault()?.Action ?? ToastPress.OpenAction;
     /// <summary>Shown without Windows' sound.</summary>
     public bool Silent { get; init; }
+    /// <summary>The title on a card in the sim, where it is another: a card is not drawn anew every second.</summary>
+    public string? CardTitle { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }
@@ -33,7 +35,8 @@ public interface IToastSender
 
 public abstract record ToastChange
 {
-    public sealed record Show(Toast Toast) : ToastChange;
+    public sealed record Show(Toast Toast, Place Place) : ToastChange;
+    /// <summary>Goes to both places: the one that does not hold it does nothing.</summary>
     public sealed record Hide(string Tag) : ToastChange;
 }
 
@@ -84,8 +87,10 @@ public sealed class ToastRules
     private bool _looked;
 
     /// <param name="locked">A PIN is set and no screen is unlocked: of the messages only their number is told.</param>
-    public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false)
+    /// <param name="facts">What decides the place beside <paramref name="inFront"/>, which is the one that counts. Left out: only Windows.</param>
+    public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false, PlaceFacts facts = default)
     {
+        facts = facts with { OursInFront = inFront };
         var now = Wanted(snapshot).ToList();
         var changes = new List<ToastChange>();
         if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
@@ -106,9 +111,11 @@ public sealed class ToastRules
         }
         foreach (var toast in now)
         {
-            if (!_told.Add(toast.Tag) || !_looked || inFront && !(locked && toast.Kind >= ToastKind.AtcMessage) || !Allowed(toast.Kind, on)) continue;
+            if (!_told.Add(toast.Tag) || !_looked || !Allowed(toast.Kind, on)) continue;
+            var place = Places.Of(toast.Kind, on.Where, facts, locked);
+            if (!place.Any) continue;
             _shown.Add(toast.Tag);
-            changes.Add(new ToastChange.Show(toast));
+            changes.Add(new ToastChange.Show(toast, place));
         }
         _looked = true;
         return changes;
@@ -125,6 +132,10 @@ public sealed class ToastRules
         ToastKind.OffNetwork => on.OffNetwork,
         ToastKind.WrongAltimeter => on.WrongAltimeter,
         ToastKind.Away => on.Away,
+        ToastKind.Landing => on.Landing,
+        ToastKind.TopOfDescent => on.TopOfDescent,
+        ToastKind.ArrivalChanged => on.ArrivalChanged,
+        ToastKind.StandReady => on.StandReady,
         _ => on.FlightDone,
     };
 
@@ -148,7 +159,8 @@ public sealed class ToastRules
                 yield return new($"countdown-{flight.Id}-{ask.Id}-{count.Round}", ToastKind.Countdown,
                     Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} in {count.SecondsLeft} s", TitleLength),
                     Clip($"{who} {(connect ? "goes on" : "leaves")} {count.Names.Network} unless you stop it.", BodyLength),
-                    [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)]);
+                    [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)])
+                    { CardTitle = Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} shortly", TitleLength) };
             }
             // wayPoint working in its own window is not the pilot's to do.
             else if (ask.Window != "working")

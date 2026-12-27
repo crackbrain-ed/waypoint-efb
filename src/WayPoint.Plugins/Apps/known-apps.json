@@ -18,7 +18,7 @@
       {"id": "fshud", "name": "FSHud", "names": ["FSHud"], "moment": "simRuns"}
     ] },
     { "id": "traffic", "title": "Traffic", "apps": [
-      {"id": "fsltl", "name": "FSLTL Traffic Injector", "names": ["FSLTL Traffic Injector"], "moment": "simRuns"},
+      {"id": "fsltl", "name": "FSLTL Traffic Injector", "names": ["FSLTL Traffic Injector", "fsltl-trafficinjector"], "moment": "simRuns"},
       {"id": "aig", "name": "AIG AI Manager", "names": ["AIG AI Manager", "AIG Manager"], "moment": "simRuns"},
       {"id": "psxseecontraffic", "name": "PSXSeeconTraffic", "names": ["PSXSeeconTraffic"], "moment": "simRuns"}
     ] },

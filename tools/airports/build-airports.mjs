@@ -46,8 +46,8 @@ const records = (text) => {
 const clean = (s) => s.replace(/[\t\r\n]+/g, ' ').trim();
 const coord = (s) => (Number.isFinite(Number(s)) && s !== '' ? Number(Number(s).toFixed(4)) : null);
 
-/** The trimmed file as text: a header line, the countries, then one airport per line, sorted by code. */
-export function build(airportsCsv, countriesCsv, date) {
+/** The airports that are kept, by their code: the ident the source knows each by, and its row of the file. */
+function keep(airportsCsv) {
   const seen = new Map();
   const rank = { L: 0, M: 1, S: 2, W: 3 };
   for (const a of records(airportsCsv)) {
@@ -61,10 +61,18 @@ export function build(airportsCsv, countriesCsv, date) {
     const row = [icao, iata, clean(a.name), clean(a.municipality), a.iso_country.trim().toUpperCase(), lat, lon, type];
     // Two entries with one code: the larger airport stays.
     const held = seen.get(icao);
-    if (!held || rank[type] < rank[held[7]]) seen.set(icao, row);
+    if (!held || rank[type] < rank[held.row[7]]) seen.set(icao, { ident: a.ident.trim().toUpperCase(), row });
   }
+  return seen;
+}
+
+/** The code wayPoint has for an airport, by its ident: the source's other files name an airport by that, and it is not always the code. */
+export const codesByIdent = (airportsCsv) => new Map([...keep(airportsCsv)].map(([icao, a]) => [a.ident, icao]));
+
+/** The trimmed file as text: a header line, the countries, then one airport per line, sorted by code. */
+export function build(airportsCsv, countriesCsv, date) {
   const countries = records(countriesCsv).filter((c) => /^[A-Z]{2}$/.test(c.code)).map((c) => `${c.code}\t${clean(c.name)}`);
-  const airports = [...seen.values()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map((r) => r.join('\t'));
+  const airports = [...keep(airportsCsv).values()].map((a) => a.row).sort((x, y) => (x[0] < y[0] ? -1 : 1)).map((r) => r.join('\t'));
   return [
     `# wayPoint airports from OurAirports (ourairports.com/data), Public Domain. Source date ${date}. ${airports.length} airports.`,
     '# countries',

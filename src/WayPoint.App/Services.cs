@@ -68,6 +68,9 @@ public sealed record Services(
     /// <summary>Which wayPoint is the latest; nothing is read on the fake source.</summary>
     public WayPoint.Core.Updates.ILatestSource? Latest { get; init; }
 
+    /// <summary>The list of the apps' newest versions; nothing is read on the fake source.</summary>
+    public WayPoint.Core.Updates.IAppVersionsSource? AppVersions { get; init; }
+
     /// <summary>The one without a key; the same rule.</summary>
     public required IFreeSource FreeFlights { get; init; }
 
@@ -130,6 +133,10 @@ public sealed record Services(
 
     /// <summary>The apps this wayPoint knows without a plugin: built in, and read from no file beside it.</summary>
     public static KnownApps KnownApps { get; } = KnownApps.Read(WayPoint.Plugins.BuiltIn.KnownApps);
+
+    /// <summary>The apps whose version this wayPoint can compare: built in too, and made at the first comparison, not at the start.</summary>
+    public static AppVersionWays AppVersionWays => VersionWays.Value;
+    private static readonly Lazy<AppVersionWays> VersionWays = new(() => AppVersionWays.Read(WayPoint.Plugins.BuiltIn.AppVersionWays));
 
     /// <summary>What free text may pass into a report, with the names of the products this wayPoint has plugins for.</summary>
     public static WayPoint.Core.Report.ReportWords ReportWords { get; } = new(WayPoint.Plugins.BuiltIn.ReportWords);
@@ -325,6 +332,7 @@ public sealed record Services(
             NetworkEvents = member is null ? new NoNetwork() : member,
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
+            AppVersions = new WayPoint.Core.Updates.AppVersionsFile(WayPoint.Core.Updates.AppVersionsFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),
         };
     }
