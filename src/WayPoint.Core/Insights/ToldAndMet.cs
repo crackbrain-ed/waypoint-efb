@@ -23,6 +23,10 @@ public sealed record RoughAir(DateTimeOffset From, DateTimeOffset To, double Pea
 /// <param name="Stretches">Every stretch of rough air that was met, told or not.</param>
 public sealed record WeatherMet(ToldSide StormTold, ToldSide StormMet, ToldSide RoughTold, ToldSide RoughMet, IReadOnlyList<RoughAir> Stretches);
 
+/// <summary>Whether the rough air the briefing told of came, as "told and met" has it.</summary>
+/// <param name="Strongest">Its strongest second there.</param>
+public sealed record RoughCame(bool Came, TrackRow? Strongest);
+
 /// <summary>The wind at a point of the plan, along the way: plus is from behind.</summary>
 /// <param name="Nm">Along the planned route.</param>
 /// <param name="ToldKt">Null where the plan gives no wind.</param>
@@ -108,10 +112,9 @@ public static class ToldAndMet
     private static (ToldSide Told, ToldSide Met, IReadOnlyList<RoughAir> Stretches) Rough(IReadOnlyList<TrackRow> rows, Timeline timeline, IReadOnlyList<StageRow> stages,
         BriefingRecord? briefing, PlanSummary? plan, string noPlan, DateTimeOffset? takeOff, DateTimeOffset? landed, FinalApproach? final, string noTouchdown)
     {
-        var approach = stages.FirstOrDefault(s => s.Stage == FlightStage.Approach) is { } row ? row.At ?? row.NoticedAt : (DateTimeOffset?)null;
-        var air = new Air(rows, timeline, approach);
-        var gate = final?.Crossing(ApproachFt) is { } crossing ? final.Points[crossing].Row.At : (DateTimeOffset?)null;
-        var begins = takeOff is { } off ? rows.FirstOrDefault(r => r.At > off && timeline.Seconds(off, r.At) >= AfterTakeOffSeconds)?.At : null;
+        var air = new Air(rows, timeline, ApproachOf(stages));
+        var gate = GateOf(final);
+        var begins = Begins(rows, timeline, takeOff);
 
         var whole = takeOff is null ? Reasons.NoTakeOff : landed is null ? noTouchdown : final is null ? Reasons.NotRecorded
             : gate is null ? Reasons.BeganBelow : begins is null || begins >= gate ? Reasons.NotRecorded : null;
@@ -120,8 +123,7 @@ public static class ToldAndMet
 
         if (briefing?.Rough is { } stretch)
         {
-            var from = begins > stretch.From ? begins.Value : stretch.From;
-            var to = (gate ?? landed) is { } end && end < stretch.To ? end : stretch.To;
+            var (from, to) = Within(stretch, begins, gate, landed);
             return (ToldSide.Yes, In(from, to), stretches);
         }
         // Told of, on this plan or on one before it, and the aircraft was never seen there.
@@ -148,8 +150,7 @@ public static class ToldAndMet
             var (seen, flown) = Flown(plan, rows, stretch, stretch.From, landed < stretch.To ? landed.Value : stretch.To);
             var within = air.Between(from, to);
             // One second by the route is enough here, wherever the aircraft was in the rest of that time.
-            var points = PlanRoute.Planned(plan);
-            if (within.Any(s => s.Felt == Felt.Rough && s.Row.Sample is { Latitude: { } lat, Longitude: { } lon } && points.Any(p => Geo.DistanceNm(lat, lon, p.Lat, p.Lon) <= PassedNm))) return ToldSide.Yes;
+            if (ByRoute(within, plan).Any()) return ToldSide.Yes;
             if (!seen) return ToldSide.None(Reasons.NotThere);
             if (air.Fault(from, to) is { } fault) return ToldSide.None(fault);
             if (within.Any(s => s.Felt == Felt.Unsure)) return ToldSide.None(Reasons.PlaceUnsure);
@@ -166,6 +167,34 @@ public static class ToldAndMet
             if (air.Fault(begins!.Value, gate!.Value) is { } fault) return ToldSide.None(fault);
             return Stretches(seconds.Where(s => s.Felt != Felt.Calm).Select(s => s.Row).ToList(), timeline).Count > 0 ? ToldSide.None(Reasons.PlaceUnsure) : ToldSide.No;
         }
+    }
+
+    /// <summary>The strongest second of the rough air that was told, one that no turn and no pull explains. Null: there is none.</summary>
+    public static TrackRow? Strongest(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, RoughStretch told, PlanSummary plan)
+    {
+        var timeline = new Timeline(rows, events);
+        var view = FlightFigures.From(rows, flight.Stages).View(flight);
+        var (from, to) = Within(told, Begins(rows, timeline, view.TakeOffAt), GateOf(view.Touchdown is { } contact ? FinalApproach.From(rows, contact.At) : null), view.LandedAt);
+        return ByRoute(new Air(rows, timeline, ApproachOf(flight.Stages)).Between(from, to), plan).MaxBy(r => r.Sample.PeakG);
+    }
+
+    /// <summary>When the first approach began.</summary>
+    private static DateTimeOffset? ApproachOf(IReadOnlyList<StageRow> stages) => stages.FirstOrDefault(s => s.Stage == FlightStage.Approach) is { } row ? row.At ?? row.NoticedAt : null;
+    /// <summary>When the last 1,000 ft began.</summary>
+    private static DateTimeOffset? GateOf(FinalApproach? final) => final?.Crossing(ApproachFt) is { } crossing ? final.Points[crossing].Row.At : null;
+    /// <summary>The part of the stretch that is looked at: after the take-off, and before the last 1,000 ft or, where these are not known, the landing.</summary>
+    private static (DateTimeOffset From, DateTimeOffset To) Within(RoughStretch told, DateTimeOffset? begins, DateTimeOffset? gate, DateTimeOffset? landed) =>
+        (begins > told.From ? begins.Value : told.From, (gate ?? landed) is { } end && end < told.To ? end : told.To);
+
+    /// <summary>The take-off itself is over.</summary>
+    private static DateTimeOffset? Begins(IReadOnlyList<TrackRow> rows, Timeline timeline, DateTimeOffset? takeOff) =>
+        takeOff is { } off ? rows.FirstOrDefault(r => r.At > off && timeline.Seconds(off, r.At) >= AfterTakeOffSeconds)?.At : null;
+
+    /// <summary>The rough seconds that were flown by the planned route.</summary>
+    private static IEnumerable<TrackRow> ByRoute(IReadOnlyList<(TrackRow Row, Felt Felt)> seconds, PlanSummary plan)
+    {
+        var points = PlanRoute.Planned(plan);
+        return seconds.Where(s => s.Felt == Felt.Rough && s.Row.Sample is { Latitude: { } lat, Longitude: { } lon } && points.Any(p => Geo.DistanceNm(lat, lon, p.Lat, p.Lon) <= PassedNm)).Select(s => s.Row);
     }
 
     /// <summary>Seconds that lie close enough together, with those they share a second with.</summary>

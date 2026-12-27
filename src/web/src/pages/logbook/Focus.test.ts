@@ -4,6 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { act, close, document, media, source, window, type Page } from '../../testing/dom.ts';
 import { answer, pageFor, withOne } from '../../testing/answerViews.ts';
 import { FEW_SINCE, focusViews, GOES, newer, SINCE } from '../../testing/focusViews.ts';
+import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { formViews } from '../../testing/formViews.ts';
 import { coached, counted, measured, named, since } from '../../testing/goals.ts';
 import { latest } from '../../testing/homeViews.ts';
@@ -64,8 +65,8 @@ test('a goal of the touchdown says the place on the runway too, and one flight h
   assert.equal(last(true).drawing!.kind, 'alone');
 });
 
-test('the points stand at their values in the aim that is drawn, a press names a flight, and a second one opens it', async () => {
-  const { page, end } = await open(focusViews.named()), svg = page.find('[data-v="ins.focus.points"] svg.wl-chart'), dots = [...svg.querySelectorAll('.wl-chart__dot')], y = (n: number) => Number(dots[n].getAttribute('cy'));
+test('the points stand at their values in the aim that is drawn, a press names a flight, and a second one opens its page, from which Back leads to that point', async () => {
+  const { page, end } = await open(focusViews.named(), flightCalls(flightViews.last())), svg = page.find('[data-v="ins.focus.points"] svg.wl-chart'), dots = [...svg.querySelectorAll('.wl-chart__dot')], y = (n: number) => Number(dots[n].getAttribute('cy'));
   const [plan, five] = ['plan', '+5'].map((text) => Number([...svg.querySelectorAll('text')].find((t) => t.textContent === text)!.getAttribute('y')) - 5), minute = (plan - five) / 5, band = svg.querySelector('.wl-chart__band')!;
   assert.equal(dots.length, 20);
   // Minutes from the plan's point, the oldest first.
@@ -77,9 +78,13 @@ test('the points stand at their values in the aim that is drawn, a press names a
   slider.focus();
   act(() => { slider.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); });
   assert.match(says(), /: 1 min late, stable at 1,000 ft\.$/);
-  // Until a flight has its page this leads where "Open this flight" of the last flight leads.
+  page.find('main').scrollTop = 420;
   act(() => { slider.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
-  await wait(() => page.find('[role="tab"][aria-selected="true"]').textContent === 'Flights');
+  await wait(() => page.all('[data-press="fl.back"]').length === 1);
+  page.click(page.find('[data-press="fl.back"]'));
+  await wait(() => page.all('[data-press="ins.focus.pick"]').length === 1 && page.find('main').scrollTop === 420);
+  assert.ok(document.activeElement === page.find('[data-press="ins.focus.pick"]'));
+  assert.match(says(), /: 1 min late, stable at 1,000 ft\.$/);
   end();
 });
 

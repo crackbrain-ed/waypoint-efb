@@ -59,20 +59,20 @@ public static class FlightWords
     /// the turbulence the briefing told of. Null when nothing was recorded to say.
     /// </summary>
     /// <param name="briefing">Null for a flight from before it was kept: then the two lines are left out.</param>
+    /// <param name="rough">Null where it can't be told if it came: then its line is left out.</param>
     /// <param name="nameOf">What the weather program with this id is called; null when it is not known.</param>
-    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> track, Func<string, string?>? nameOf = null)
+    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, RoughCame? rough, Func<string, string?>? nameOf = null)
     {
         List<BriefLine> lines = [];
         List<BriefRow> rows = [];
         string? Name(string id) => nameOf?.Invoke(id);
         if (words.Landing is { } landing) lines.Add(new("landing", landing));
         if (words.Stable is { } stable) lines.Add(new("stable", stable));
-        if (briefing?.Rough is { } rough && Rough(rough, track) is { } peak)
+        if (briefing?.Rough is { Near: var near } && rough is not null)
         {
-            var felt = peak.Sample.PeakG >= RoughG;
-            var value = felt ? $"{G(peak.Sample.PeakG!.Value)} at {peak.At.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture)}" : null;
-            lines.Add(new("turbulence", value is null ? $"No turbulence near {rough.Near}." : $"Turbulence near {rough.Near}: up to {value}."));
-            rows.Add(new("turbulence", $"Turbulence near {rough.Near}", value ?? "None"));
+            var peak = rough.Strongest is { Sample.PeakG: { } g } row ? $"{G(g)} at {row.At.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture)}" : null;
+            lines.Add(new("turbulence", !rough.Came ? $"No turbulence near {near}." : peak is null ? $"The turbulence told near {near} came." : $"Turbulence near {near}: up to {peak}."));
+            rows.Add(new("turbulence", $"Turbulence near {near}", !rough.Came ? "None" : peak ?? "Yes"));
         }
         if (briefing is { Storms: not null, Report: { } report })
         {
@@ -85,13 +85,6 @@ public static class FlightWords
         {
             "Recorded flight", planned ? "plan" : null, briefing is { Storms: not null, Report: { } r } ? r.Source == "atis" ? "last ATIS" : Name(r.Source) ?? AirportWeather.Unnamed : null,
         }.OfType<string>()));
-    }
-
-    /// <summary>The strongest moment of the stretch, or null where none was recorded.</summary>
-    private static TrackRow? Rough(RoughStretch stretch, IReadOnlyList<TrackRow> rows)
-    {
-        var within = rows.Where(r => !r.Paused && r.At >= stretch.From && r.At <= stretch.To && r.Sample.PeakG is { } g && Sane(g)).ToList();
-        return within.MaxBy(r => r.Sample.PeakG);
     }
 
     private static string Storms(LastReport report, Func<string, string?> name)

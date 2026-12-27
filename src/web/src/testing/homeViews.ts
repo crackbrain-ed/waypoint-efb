@@ -1,5 +1,5 @@
 // What the top of Insights is drawn from in its tests, its scene and the check of the maps: the invented flights of the Logbook with a debrief.
-import type { Account, AccountPart, Debrief, Insights, Measure, MeasureId, UsualOfFlight } from '../state.ts';
+import type { Account, AccountPart, Debrief, Insights, Measure, MeasureId, Reason, UsualOfFlight } from '../state.ts';
 import { answer, answered, pair, withOne } from './answerViews.ts';
 import { ideas, wayBack } from './goSays.ts';
 import { closed, coached, measured, named } from './goals.ts';
@@ -51,7 +51,7 @@ export const ORDER = Object.keys(BEFORE) as MeasureId[];
 /** The usual as the core takes it from the values before the flight. */
 function measureOf(id: MeasureId, value: number | null, before: number[]): Measure {
   const drop = before.length < 20 ? 1 : 2, sorted = [...before].sort((a, b) => a - b), [from, to] = [sorted[drop], sorted.at(-1 - drop)!], usual = before.length < 10 ? null : { from, to, inside: before.filter((v) => v >= from && v <= to).length, all: before.length };
-  return { id, value, before, usual, outside: value === null || !usual ? null : value > to || (value < from && id !== 'centreline') };
+  return { id, value, before, usual, reason: value === null ? 'notRecorded' : null, outside: value === null || !usual ? null : value > to || (value < from && id !== 'centreline') };
 }
 /** `onType`: the flights before it. */
 export function usualOf(values: Partial<Record<MeasureId, number | null>>, stoodOut: MeasureId | null, onType = 40, more: Partial<UsualOfFlight> = {}): UsualOfFlight {
@@ -111,16 +111,17 @@ export function withoutG(): Insights {
   Object.assign(view.logbook[0], { g: null, word: null, gReason: 'notRecorded', rate: 220 });
   return withOne(view, answer('runway', { type: view.answers.type, state: 'cantTell', count: 0, reason: 'sceneryBeside' }));
 }
+const because = (usual: UsualOfFlight, reason: Reason): UsualOfFlight => ({ ...usual, measures: usual.measures.map((m) => (m.value === null ? { ...m, reason } : m)) });
 /** The first flight, without a plan. */
 export function noPlan(): Insights {
   const view = first();
   view.home.latest!.plan = null;
-  return beside(view, usualOf({ ...VALUES, descent: null, airTime: null }, null, 0), { atStand: null, parts: view.last!.account.parts.map((p) => ({ ...p, shown: null, reason: 'noPlan', inside: [], whole: 'noPlan' })) });
+  return beside(view, because(usualOf({ ...VALUES, descent: null, airTime: null }, null, 0), 'noPlan'), { atStand: null, parts: view.last!.account.parts.map((p) => ({ ...p, shown: null, reason: 'noPlan', inside: [], whole: 'noPlan' })) });
 }
 /** Its recording can't be read: what the logbook keeps of it stands. */
 export function unread(): Insights {
   const view = nothing();
-  return { ...beside(view, usualOf({ touchdown: 1.24, pushback: 45 }, null)), home: { ...view.home, latest: null } };
+  return { ...beside(view, because(usualOf({ touchdown: 1.24, pushback: 45 }, null), 'unreadable')), home: { ...view.home, latest: null } };
 }
 /** A type with signs of markup, 40 letters long, and no destination. */
 export function odd(): Insights {

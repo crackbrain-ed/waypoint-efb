@@ -128,7 +128,7 @@ test('with more than one type flown the count says of which flights it is', () =
   const [descent, pushback] = [0, 6].map((i) => usualOf({ descent: 6, pushback: 64 }, null).measures[i]);
   assert.match(countSay(descent, 2)!, /^16 of your last 20 on this type started down/);
   assert.match(countSay(pushback, 2)!, /^16 of your last 20 took/);
-  const rows = stripOf(usualOf({ centreline: 0, descent: 6, touchdown: 1.24 }, 'descent'), latest().logbook[0], { waiting: 0, types: [] }).rows;
+  const rows = stripOf(usualOf({ centreline: 0, descent: 6, touchdown: 1.24 }, 'descent'), latest().logbook[0], { waiting: 0, types: 0 }).rows;
   assert.deepEqual([rows[0], rows[2], rows[1]].map((r) => r.said.split(':')[0]), ['Outside your usual', 'Inside your usual', '16 of your last 20 were between 5 and 21 kt over the touchdown speed there.']);
 });
 

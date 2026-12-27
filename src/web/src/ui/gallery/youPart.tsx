@@ -80,7 +80,7 @@ export function YearPart({ words, how: { link: _, close, words: facts }, year }:
         <div data-v="year.months"><Bars {...chart as BarsProps & { columns: [] }} pick={{ value, press: 'year.month', onPick: setValue }} /></div>
       </section>
       <ul className="wl-page-insights-you__lines wl-page-insights-you__year" id="year-lines" data-v="year.lines">
-        <Facts facts={year.rows} />
+        <Facts facts={year.rows} opens />
         <li>
           <div className="wl-page-insights-you__line">
             <span className="wl-page-insights-you__quiet">{touchdown.name}</span>
@@ -88,7 +88,7 @@ export function YearPart({ words, how: { link: _, close, words: facts }, year }:
             {touchdown.note && <span className="wl-page-insights-you__quiet wl-page-insights-you__more">{touchdown.note}</span>}
           </div>
         </li>
-        <Facts facts={year.last} />
+        <Facts facts={year.last} opens />
       </ul>
       <div><HowMeasured label={words.how} title={year.how.title} measure={year.how.measure} words={facts} close={close} press="log.measured" /></div>
     </>
