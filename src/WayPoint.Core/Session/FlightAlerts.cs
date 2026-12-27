@@ -26,6 +26,9 @@ public sealed class FlightAlerts
         if (_held.All(a => a.Id != alert.Id)) _held.Add(alert);
     }
 
+    /// <summary>It is held, and was shown.</summary>
+    public bool Told(string id) => _told.Contains(id);
+
     /// <summary>No longer true: its notification goes too.</summary>
     public void Drop(string id) => Forget(a => a.Id == id);
 

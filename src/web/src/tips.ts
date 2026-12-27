@@ -47,5 +47,6 @@ export const flightNotes = [
   { key: 'away', title: "While I'm away", help: 'After Step away: before top of descent and before ATC.' },
   { key: 'landing', title: 'Your landing', help: 'The landing rate and G, once you taxi in.' },
   { key: 'topOfDescent', title: 'Top of descent', help: "5 minutes before the plan's top of descent." },
+  { key: 'arrivalChanged', title: 'Arrival changed', help: 'A new ATIS at your destination with another runway or QNH.' },
 ] as const;
 export const noteFoot = 'Shown only when the wayPoint window is not in front.';

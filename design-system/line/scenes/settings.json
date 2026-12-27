@@ -820,6 +820,20 @@
      }
     },
     {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -2547,6 +2561,20 @@
      }
     },
     {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4206,6 +4234,20 @@
      }
     },
     {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4587,6 +4629,20 @@
        "which": "topOfDescent"
       },
       "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
       "on": true
      }
     },
@@ -6081,6 +6137,20 @@
      }
     },
     {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -6982,6 +7052,20 @@
        "which": "topOfDescent"
       },
       "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
       "on": true
      }
     },
@@ -7914,6 +7998,20 @@
        "which": "topOfDescent"
       },
       "name": "Top of descent",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-arrivalChanged",
+     "label": "Arrival changed",
+     "note": "A new ATIS at your destination with another runway or QNH.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "arrivalChanged"
+      },
+      "name": "Arrival changed",
       "on": true
      }
     },

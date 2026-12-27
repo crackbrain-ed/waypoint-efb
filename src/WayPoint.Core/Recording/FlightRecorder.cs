@@ -19,6 +19,7 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
         public NetworkRows SavedNetwork = NetworkRows.None;
         public IReadOnlyList<GapRow> SavedGaps = [];
         public IReadOnlyList<ServiceRow> SavedServices = [];
+        public IReadOnlyList<AtcSpanRow> SavedAtc = [];
     }
 
     private readonly List<Pending> _queue = [];
@@ -36,7 +37,7 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
     public void Begin(StoredFlight flight, DateTimeOffset now, bool stored = false)
     {
         _queue.RemoveAll(p => !p.Dirty);
-        _queue.Add(new Pending(flight) { Dirty = !stored, Saved = stored, SavedPlan = stored ? flight.Plan : null, SavedGaps = stored ? flight.Gaps : [], SavedServices = stored ? flight.Services : [] });
+        _queue.Add(new Pending(flight) { Dirty = !stored, Saved = stored, SavedPlan = stored ? flight.Plan : null, SavedGaps = stored ? flight.Gaps : [], SavedServices = stored ? flight.Services : [], SavedAtc = stored ? flight.Atc : [] });
         _lastSave = now - TimeSpan.FromSeconds(1);
         _lastSample = null;
         LastSavedAt = flight.LastSavedAt;
@@ -128,6 +129,7 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
                 var plan = p.Flight.Plan;
                 var gaps = p.Flight.Gaps;
                 var services = p.Flight.Services;
+                var atc = p.Flight.Atc;
                 var network = new NetworkRows(p.Flight.External, p.Flight.Checks, p.Flight.Asks);
                 var changed = !ReferenceEquals(network.External, p.SavedNetwork.External)
                     || !ReferenceEquals(network.Checks, p.SavedNetwork.Checks) || !ReferenceEquals(network.Asks, p.SavedNetwork.Asks);
@@ -135,8 +137,9 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
                 {
                     Plan = ReferenceEquals(plan, p.SavedPlan) ? null : plan, Network = changed ? network : null, Replace = p.Replace,
                     Gaps = ReferenceEquals(gaps, p.SavedGaps) ? null : gaps, Services = ReferenceEquals(services, p.SavedServices) ? null : services,
+                    Atc = ReferenceEquals(atc, p.SavedAtc) ? null : atc,
                 });
-                (p.SavedPlan, p.SavedNetwork, p.SavedGaps, p.SavedServices) = (plan, network, gaps, services);
+                (p.SavedPlan, p.SavedNetwork, p.SavedGaps, p.SavedServices, p.SavedAtc) = (plan, network, gaps, services, atc);
             }
             catch (StoreException e)
             {
