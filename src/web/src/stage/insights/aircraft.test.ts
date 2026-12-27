@@ -81,6 +81,10 @@ test('H7.4: the airframes add up to the type, a G is the median of all their fli
   const short = { ...view, logbook: view.logbook.slice(1) }, first = typeOf(short, 'XTWN')!.airframes.rows[0];
   assert.deepEqual([first.figure, first.rate], [`${Math.round(a.rate.value!)} ft/min`, 'G not recorded']);
   assert.deepEqual(typeOf(view, 'XTRI')!.airframes.rows.map((r) => r.route).sort(), ['No registration recorded', 'XX-CCA']);
+  const waits = typeOf({ ...view, withoutValues: 1 }, 'XTWN')!;
+  assert.deepEqual([waits.airframes.rows[0].figure, waits.airframes.rows[0].under.figure], ['Not yet', 'Counted once your flights are worked out'], 'nothing from half a book');
+  assert.deepEqual(waits.trend.chart!.points.filter((p) => p.usual), []);
+  assert.equal(aircraftOf({ ...view, withoutValues: 1 })!.top.say, null);
 });
 
 test('the last 20 on the type: a gap stays one, the usual starts with the fifth, and few flights have the words', () => {

@@ -4,6 +4,7 @@ import { blockText, dayText, numberText, plural, shareText, untold } from '../..
 import { REASON_WORDS } from '../../score.ts';
 import type { Insights, LandingLimit, LogRow, TypeCard } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
+import { COUNTED_ONCE } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
@@ -49,7 +50,7 @@ export function steadiest(types: readonly TypeCard[]): string | null {
 }
 
 function topOf(view: Insights, most: TypeCard) {
-  const { value } = most.blockMinutes, hours = value === null ? 0 : Math.round(value / 60), steady = steadiest(view.types), left = most.blockMinutes.of - most.blockMinutes.counted;
+  const { value } = most.blockMinutes, hours = value === null ? 0 : Math.round(value / 60), steady = view.withoutValues ? null : steadiest(view.types), left = most.blockMinutes.of - most.blockMinutes.counted;
   const known = most.name !== null && value !== null && value > 0;
   return {
     title: known ? `${hours > 0 ? plural(hours, 'hour') : blockText(value)} on the ${most.name}` : 'Your aircraft',
@@ -126,9 +127,11 @@ export function airframesOf(view: Insights, type: TypeCard) {
     rows: type.airframes.map((a) => {
       // The core has the rate of an airframe; the G comes from its flights, and only where all of them are here.
       const own = flown.filter((r) => r.registration === a.registration), gs = own.flatMap((r) => (r.g === null ? [] : [r.g])), g = own.length === a.flights ? middle(gs) : null;
+      const row = { id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${whole(dayText(a.lastFlown, view.today))}` };
+      if (view.withoutValues) return { ...row, figure: 'Not yet', rate: undefined, recorded: false, under: { date: upper(blockOf(a)), figure: COUNTED_ONCE }, opens: false };
       const byRate = a.rate.value === null ? NO_RATE : `${numberText(a.rate.value)} ft/min`, recorded = g !== null || a.rate.value !== null;
       return {
-        id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${whole(dayText(a.lastFlown, view.today))}`,
+        ...row,
         figure: g !== null ? `${g.toFixed(2)} G` : recorded ? byRate : NONE, rate: g !== null ? byRate : recorded ? 'G not recorded' : undefined, recorded,
         under: { date: upper(blockOf(a)), figure: list(g !== null && missing({ counted: gs.length, of: a.flights }, 'G'), a.rate.value !== null && missing(a.rate, 'a rate')) || undefined }, opens: false,
       };
@@ -153,7 +156,7 @@ export interface TypePoint { id: string; value: number | null; other?: boolean; 
 /** The last 20 landings on the type, in G; for a type without G by the rate. */
 export function trendOf(view: Insights, type: TypeCard) {
   const all = rowsOf(view, type).reverse(), rows = all.slice(-LAST), { band } = view, inG = rows.filter((r) => r.g !== null && r.word !== null).length, byG = inG >= 2 || rows.filter((r) => r.rate !== null).length < 2;
-  const values = all.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = rolling(values), from = all.length - rows.length, figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
+  const values = all.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = view.withoutValues ? values.map(() => null) : rolling(values), from = all.length - rows.length, figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
   const points = rows.map((row, i): TypePoint => {
     const touch = touchOf(byG ? row : { g: null, word: null, rate: row.rate }, band), name = dayText(row.date, view.today), said = touch && `${touch.figure} ${touch.unit}`, other = byG && touch?.by === 'rate', median = usual[from + i];
     return {
@@ -161,7 +164,7 @@ export function trendOf(view: Insights, type: TypeCard) {
       said: touch ? `${name}: ${list(said, touch.word, touch.rate, other && 'G not recorded')}.` : `${name}: the landing was not recorded.`, usual: median === null ? null : { value: median, figure: figure(median) },
     };
   });
-  const recorded = points.filter((p) => p.value !== null || p.other).length, ready = type.flights >= FIRST && recorded >= 2, unrated = missing(type.rate, '') && plural(type.rate.of - type.rate.counted, 'landing');
+  const recorded = points.filter((p) => p.value !== null || p.other).length, ready = type.flights >= FIRST && recorded >= 2, unrated = !view.withoutValues && missing(type.rate, '') && plural(type.rate.of - type.rate.counted, 'landing');
   const mixed = points.some((p) => p.other), hard = rows.some((r) => r.word === 'hard'), common = { usual: 'Usual, last 10', none: 'Not yet' }, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10' };
   const drawing = byG ? {
     ...common, label: 'G at touchdown of your last # flights on this type', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Landing rate', none: NONE },

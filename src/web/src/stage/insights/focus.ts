@@ -14,6 +14,8 @@ export const words = {
   reading: 'Reading the goals.', none: 'Nothing matches.', lost: "wayPoint isn't answering. Nothing was changed.",
   other: 'wayPoint is still at another change. Nothing was changed.',
 };
+/** In the place of a figure that rests on flights which have no values yet. */
+export const COUNTED_ONCE = 'Counted once your flights are worked out';
 /** The second goal's id when there is none. */
 export const NO_SECOND = 'none';
 
@@ -32,7 +34,7 @@ export function goalsSay(coaching: Coaching): GoalSay[] {
     const { last, met, unjudged, type, waits } = goal, on = type ? ` on the ${type}` : '';
     return {
       id: goal.id, name: goalName(goal),
-      count: waits ? 'Counted once your flights are worked out' : !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}${on}` : `Not yet in your last ${last.length}${on}`,
+      count: waits ? COUNTED_ONCE : !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}${on}` : `Not yet in your last ${last.length}${on}`,
       notes: [...(unjudged > 0 ? [`${plural(unjudged, 'flight')} can't be judged and ${unjudged === 1 ? 'is' : 'are'} not counted.`] : []), ...(goal.try ? [goal.try.kind === 'place' ? placeSay(goal.try) : noteText(goal.try).line] : [])],
     };
   });

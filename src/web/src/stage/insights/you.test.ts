@@ -93,6 +93,8 @@ test('every landing: a point for each, on its own scale, and never a figure for 
   assert.match(nothing.said, /the landing was not recorded\.$/);
   for (const p of points) if (p.value !== null) assert.equal(p.inBand, p.value <= 1.5, p.said);
   assert.equal(points.filter((p) => p.best).length, 1);
+  const half = landingsOf({ ...youViews.full(), withoutValues: 1 }).chart!.points;
+  assert.deepEqual([half.length, half.filter((p) => p.usual)], [40, []], 'no usual line over half a book');
 });
 
 test('the usual line is the core\'s rule: the median of the last ten recorded, from the fifth on', () => {

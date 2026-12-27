@@ -137,7 +137,7 @@ public sealed partial class FlightSession
             return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), metrics, store.LoadEvents(id), store.LoadNetwork(id), Scenarios.Of(flight.Start),
                 record?.PickedAt, store.LoadSince(FlightStore.Since1016)) with { PlanUnread = plan.Unread, PlanGivenUp = givenUp, NotWorkedOut = metrics.Count == 0 };
         }
-        catch (StoreException e) when (e.Code == "store-unreadable")
+        catch (StoreException e) when (IsOfFlight(e))
         {
             _log?.Invoke($"A flight can't be read for the logbook: {e.Message}");
             _unreadableFlights.Add(id);
@@ -250,7 +250,8 @@ public sealed partial class FlightSession
         try
         {
             if (ReadForBook(id, worked) is { } flight) _book[id] = flight;
-            else _book.Remove(id);
+            // It can't be read any more: it is out of the book, and the next flight has its turn.
+            else if (_book.Remove(id)) _bookVersion++;
         }
         catch (StoreException e) { _log?.Invoke($"A flight can't be read for the logbook: {e.Message}"); }
     }

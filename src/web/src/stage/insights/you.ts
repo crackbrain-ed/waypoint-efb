@@ -120,7 +120,7 @@ const same = (a: Band, b: Band) => a.from === b.from && a.to === b.to;
 const bandText = ({ from, to }: Band) => `${numberText(from)} to ${numberText(to)} ft/min`;
 
 function dotsOf(rows: readonly LogRow[], view: Insights, byG: boolean): Dot[] {
-  const values = rows.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = rolling(values), figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
+  const values = rows.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = view.withoutValues ? values.map(() => null) : rolling(values), figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
   const best = view.you.trend.points.find((p) => p.best)?.id;
   return rows.map((row, i) => {
     const touch = touchOf(byG ? row : { g: null, word: null, rate: row.rate }, view.band), name = dayText(row.date, view.today), said = touch && `${touch.figure} ${touch.unit}`, other = byG && touch?.by === 'rate', median = usual[i];
@@ -159,7 +159,7 @@ export function landingsOf(view: Insights) {
       `Your band is ${bandText(band)}. Anywhere in it is fine; softer is not better.`,
       ...(goal ? [same(goal, band) ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
       ...(rangeFrom !== null && rangeTo !== null ? [`Your own range: ${bandText({ from: rangeFrom, to: rangeTo })}, the middle half of your last 20.`] : []),
-      ...(without > 0 ? [`${plural(without, 'landing')} without a landing rate.`] : []),
+      ...(without > 0 && !view.withoutValues ? [`${plural(without, 'landing')} without a landing rate.`] : []),
       ...(you.trend.bestMixed && points.some((p) => p.best) ? [TWO_KINDS] : []),
     ],
     how: {
