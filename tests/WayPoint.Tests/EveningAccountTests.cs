@@ -64,6 +64,8 @@ public sealed class EveningAccountTests
         {
             Assert.Equal(Steps, view.Steps.Select(s => s.Id));
             Assert.Equal(evening, view.Steps.Sum(s => s.Shown ?? 0));
+            // Also before the rounding, which could hide a minute that counts twice.
+            Assert.Equal((row.Flight.OffBlocks!.Value - row.Flight.StartAt!.Value).TotalMinutes, view.Steps.Sum(s => s.Minutes ?? 0), 6);
             Assert.All(view.Steps, s => Assert.False(s.Shown < 0));
         }
         else Assert.Empty(view.Steps);
@@ -125,7 +127,6 @@ public sealed class EveningAccountTests
             var exact = (row.Flight.OnBlocks!.Value - row.Flight.PlanTimes!.OnBlocks!.Value).TotalMinutes;
             Assert.Equal(exact, view.Parts.Sum(p => p.Minutes!.Value), 6);
             Assert.Equal((int)Math.Round(Math.Round(exact, 6), MidpointRounding.AwayFromZero), view.AtStand);
-            Assert.Equal((row.Flight.OffBlocks!.Value - row.Flight.StartAt!.Value).TotalMinutes, view.Steps.Sum(s => s.Minutes ?? 0), 6);
             if (Part(view, EveningAccount.Air).Inside is { Count: > 0 } inside)
             {
                 cut++;
