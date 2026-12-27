@@ -852,7 +852,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -1794,7 +1794,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -2736,7 +2736,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -3678,7 +3678,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -4626,7 +4626,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -5517,7 +5517,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
@@ -6508,7 +6508,7 @@
        },
        {
         "id": "=on",
-        "text": "Within 2 min"
+        "text": "At most 2 min off"
        },
        {
         "id": "=late",
