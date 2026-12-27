@@ -94,9 +94,9 @@ const known: Record<string, string> = {
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
-  LogRow: 'id date from to toReason landedAt aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runway across side exact',
+  LogRow: 'id date from to toReason landedAt aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across side exact',
   TrendPoint: 'id date rate inBand median latest best g word',
-  TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit',
+  TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit sets',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
   PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress reads mayBeFiled canRetry inRest activity',
@@ -169,7 +169,7 @@ test('a new field where one is awaited is looked at, also under another name tha
 const pageAnswers = under('tests/fixtures/insights-pages/', /\.json$/).map((path): [string, string, unknown] => {
   const name = /([^/]+)\.json$/.exec(path)![1], id = /^answer-(\w+)/.exec(name)?.[1];
   const body = JSON.parse(file(path)) as { page?: unknown };
-  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : body];
+  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name.startsWith('moments-') ? 'FlightMoments' : name.startsWith('set-') ? 'FlightSetView' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : body];
 });
 /** The core's record of each of their types, and its file. `Seen.id` is a question and `kind` is an enum: the answers hold these. */
 const pageRecords: Record<string, [record: string, file: string]> = {
@@ -177,8 +177,12 @@ const pageRecords: Record<string, [record: string, file: string]> = {
     'LandingPage', 'RunwayPage', 'StablePage', 'DescentPage', 'WindPage', 'NightPage', 'PlanPage', 'ToldPage', 'RoutePage', 'EveningPage', 'AtcPage'].map((n) => [n, [n, 'Insights/AnswerPages.cs']])),
   Seen: ['SeenView', 'Insights/AnswerPages.cs'], AnswerPageOf: ['AnswerPageView', 'Insights/AnswerPages.cs'], StepMiddle: ['StepMiddle', 'Insights/Answers.cs'],
   FlightPage: ['FlightPageView', 'Insights/FlightPage.cs'], PlaceView: ['PlaceView', 'Insights/FlightPage.cs'], WayWind: ['WayWind', 'Insights/FlightPage.cs'], GapsView: ['GapsView', 'Insights/FlightPage.cs'],
+  InsideParts: ['InsideView', 'Insights/InsideParts.cs'], TaxiInside: ['TaxiInside', 'Insights/InsideParts.cs'], BesideFlights: ['BesideView', 'Insights/Beside.cs'],
+  ...Object.fromEntries(['BesideFlight', 'HeightPoint', 'HeightLine'].map((n) => [n, [n, 'Insights/Beside.cs']])),
   Gap: ['Gap', 'Insights/Gaps.cs'], ToldSide: ['ToldSide', 'Insights/ToldAndMet.cs'], WindPoint: ['WindPoint', 'Insights/ToldAndMet.cs'],
   RealTable: ['RealTableView', 'Session/RealViews.cs'], ComparedValues: ['ComparedValues', 'RealWorld/RealComparison.cs'],
+  FlightSetView: ['FlightSetView', 'Insights/FlightSet.cs'], SetSide: ['SetSide', 'Insights/FlightSet.cs'], AnswerFigure: ['AnswerFigure', 'Insights/Answers.cs'],
+  FlightMoments: ['MomentsView', 'Insights/FlightMoments.cs'], ...Object.fromEntries(['Moment', 'MomentPhase', 'AtcMoment', 'MomentMarks', 'TouchdownWind', 'MinuteSpan', 'RoughMet', 'RoughMoments'].map((n) => [n, [n, 'Insights/FlightMoments.cs']])),
   ApproachesView: ['ApproachesView', 'Insights/InsightsView.cs'], FlownApproach: ['FlownApproach', 'Insights/InsightsView.cs'],
 };
 const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
@@ -189,7 +193,7 @@ const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(
 });
 
 test('the pages of an answer and of a flight are typed as the core sends them, with null just where it can be null', () => {
-  assert.ok(pageAnswers.length === 17 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
+  assert.ok(pageAnswers.length === 21 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
   assert.deepEqual(answersWrong(), []);
   assert.deepEqual(recordsWrong(), []);
   // A field too many, one too few and a null that is not typed are found.
@@ -197,6 +201,12 @@ test('the pages of an answer and of a flight are typed as the core sends them, w
   assert.deepEqual([answersWrong(less), recordsWrong(less)], [['runway: RunwayPage.beyondOf is not typed'].map((w) => `answer-${w}`), ["RunwayPage.beyondOf is the core's"]]);
   assert.deepEqual(recordsWrong(never), ["StepMiddle.middle? is the core's", "StepMiddle.middle is the page's"]);
   assert.ok(answersWrong(planted(pageTypes, /interface GapsView \{/, ' planted: string;')).includes('flight-first: FlightPage.gaps.planted is not sent'));
+});
+
+test('the counts with a way to their flights have the names the core gives them', () => {
+  const typed = [...pageTypes.matchAll(/\bSets<('[^>]*)>/g)].flatMap(([, names]) => parts(names, '|').map((n) => n.slice(1, -1)));
+  const given = under('src/WayPoint.Core/Insights/', /\.cs$/).flatMap((path) => [...file(path).matchAll(/\("([\w.]+)", (?:ways\.)?(?:To|to|Group|Met|Way|way\w*)\b/g)].map(([, name]) => name));
+  assert.deepEqual(sorted([...new Set(typed)]), sorted([...new Set(given)]));
 });
 
 test('a function that shapes a value is where the map says', () => {

@@ -110,7 +110,11 @@ public sealed record FlownApproach(
 public sealed record YouView(
     DateOnly? Since, int Online, int ScenarioUnknown, Figure BlockMinutes, DateOnly LatelySince, double LatelyMinutes,
     RateView Rate, StableShare Stable, int Airports, TrendView Trend, IReadOnlyList<Square> Squares, CalendarView Calendar,
-    HoursView Hours, IReadOnlyList<Milestone> Milestones, NextMilestone? Next, AircraftHours ByAircraft);
+    HoursView Hours, IReadOnlyList<Milestone> Milestones, NextMilestone? Next, AircraftHours ByAircraft)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 
 /// <param name="First10">This and the range are null below 20 told rates.</param>
 public sealed record RateView(Figure Last10, double? First10, double? RangeFrom, double? RangeTo);
@@ -132,10 +136,25 @@ public sealed record Square(DateOnly Date, bool? High, bool? Low, bool Latest);
 
 public sealed record CalendarView(DateOnly From, DateOnly To, IReadOnlyList<DayCount> Days);
 /// <param name="Imported">Imported sessions that began on it.</param>
-public sealed record DayCount(DateOnly Date, int Flights, int Imported);
+public sealed record DayCount(DateOnly Date, int Flights, int Imported)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 
 /// <summary>Flights by weekday (0 is Monday) and two hour block of the local Start.</summary>
-public sealed record HoursView(int FirstHour, int LastHour, IReadOnlyList<HourCell> Cells, int NoStart);
+public sealed record HoursView(int FirstHour, int LastHour, IReadOnlyList<HourCell> Cells, int NoStart)
+{
+    /// <summary>The same flights by each hour of the day, 0 to 23, and by weekday, Monday first.</summary>
+    public required IReadOnlyList<StartCount> ByHour { get; init; }
+    public required IReadOnlyList<StartCount> ByWeekday { get; init; }
+}
+/// <param name="At">The hour, or the weekday.</param>
+public sealed record StartCount(int At, int Flights, int Imported)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 public sealed record HourCell(int Weekday, int Hour, int Flights, int Imported);
 
 /// <summary>Block hours per month, oldest month first, "yyyy-MM".</summary>
@@ -163,10 +182,16 @@ public sealed record TypeCard(
     /// <summary>Each landing with a G reading, oldest first, also one without a rate.</summary>
     public required IReadOnlyList<LandingPoint> Landings { get; init; }
     public required TouchdownLimit Limit { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
 }
 public sealed record RatePoint(double Rate, bool InBand);
 public sealed record LandingPoint(double G, string Word);
-public sealed record Airframe(string? Registration, int Flights, Figure BlockMinutes, Figure Rate, DateOnly LastFlown);
+public sealed record Airframe(string? Registration, int Flights, Figure BlockMinutes, Figure Rate, DateOnly LastFlown)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 
 public sealed record AirportsView(
     IReadOnlyList<AirportView> Airports, IReadOnlyList<RouteView> Routes, IReadOnlyList<MapPlace> Places, string? Home);
@@ -183,11 +208,17 @@ public sealed record AirportView(
     public RunwaysThere? Runways { get; init; }
     /// <summary>The most wind across at a landing there. Null without a landing.</summary>
     public MostView? Across { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
 }
 /// <summary>Taxi in of one landing, and taxi out of the next departure from there before another landing there.</summary>
 public sealed record Visit(DateOnly Date, double? In, double? Out);
 /// <summary>Both directions together. <paramref name="Weight"/> is 1 to 4; a local flight has one code twice.</summary>
-public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local);
+public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 /// <summary>Its place as a globe draws it: to about a mile.</summary>
 public sealed record MapPlace(string Code, double Lat, double Lon, int Flights);
 
@@ -253,7 +284,11 @@ public sealed record CoachingView(
     public IReadOnlyList<GoalMisses> Missed { get; init; } = [];
 }
 /// <param name="Misses">Null: one of these flights is still to come.</param>
-public sealed record GoalMisses(string Id, double? From, double? To, string? Type, MissView? Misses);
+public sealed record GoalMisses(string Id, double? From, double? To, string? Type, MissView? Misses)
+{
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
+}
 /// <param name="Met">Null: it can't be judged.</param>
 public sealed record GoalFlight(string Id, bool? Met);
 /// <param name="Chosen">False for wayPoint's own pick.</param>
@@ -271,6 +306,8 @@ public sealed record GoalView(
     public MissView? Misses { get; init; }
     /// <summary>Its misses since the pilot picked it, and before. Null for wayPoint's own pick.</summary>
     public SinceView? Since { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
 }
 /// <param name="Until">Null: for good.</param>
 public sealed record MutedView(string Topic, DateOnly? Until);

@@ -55,6 +55,10 @@ public static class InsightsRules
     public const double PlanMinutes = 5;
     /// <summary>Evenings of the last 20 before one that the middle of a step needs.</summary>
     public const int StepEvenings = 8;
+    /// <summary>Taxis at an airport before one that their middle needs, and that the longest of them needs.</summary>
+    public const int TaxiMiddle = 8, TaxiLongest = 2;
+    /// <summary>The flights of each kind that can be put beside one, and the most points of a line of its height.</summary>
+    public const int BesideFlights = 6, HeightPoints = 120;
     /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
     public const double CrosswindFrom = 10, CrosswindUnder = 5;
     /// <summary>Night is the sun more than this many degrees under the horizon.</summary>
@@ -94,6 +98,13 @@ public static class InsightsRules
     public const double DirectLeavesOutNm = 60;
     /// <summary>How many of the plan's points with a wind have to be passed before its wind is set beside the one met. First value.</summary>
     public const double WindPassedShare = 0.8;
+    /// <summary>The newest flights a set may be cut to, and the most signs it may be written in.</summary>
+    public static readonly IReadOnlyList<int> SetLasts = [Last, 50];
+    public const int SetLength = 400;
+    /// <summary>The most rows the minutes of a flight have. A longer one has a row every few minutes.</summary>
+    public const int MomentRows = 1000;
+    /// <summary>A Start from this hour on is one of the evening, and a flight this long in the air is a long one.</summary>
+    public const int EveningHour = 18, LongAirMinutes = 120;
     public const int CaughtDays = 30;
     public const int MuteDays = 30;
 }

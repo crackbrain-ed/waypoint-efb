@@ -250,7 +250,8 @@ public sealed class LogbookBookTests : IDisposable
         Save(store, "b", 0);
         Plan(store, "a", "XEXC", "XEXE");
         Plan(store, "b", "XEXC", "XEXD", -30, -21);
-        var view = View(Session(store));
+        var session = Session(store);
+        var view = View(session);
         var row = view.Logbook[0];
         Assert.Equal(("b", null, "endedElsewhere", "XEXE"), (row.Id, row.To, row.ToReason, row.LandedAt));
         Assert.Null(view.Logbook[1].LandedAt);
@@ -258,6 +259,9 @@ public sealed class LogbookBookTests : IDisposable
         Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
         // The plan was for another airport: only the other flight is held against its own.
         Assert.Equal((2, 1), view.Airports.Routes.Select(r => (r.Flights, r.AgainstPlan.Counted)).Single());
+        Assert.Equal(("to=XEXE", "route=XEXC-XEXE"), (view.Airports.Airports.Single(a => a.Code == "XEXE").Sets!["visits"], view.Airports.Routes.Single().Sets!["flights"]));
+        // Opened, each holds both flights.
+        Assert.All(new[] { "to=XEXE", "route=XEXC-XEXE" }, set => Assert.Equal(["b", "a"], session.FlightsOf(FlightSet.Read(set)!, TimeZoneInfo.Utc).View!.Ids));
         Assert.Equal(2, view.You.Airports);
     }
 

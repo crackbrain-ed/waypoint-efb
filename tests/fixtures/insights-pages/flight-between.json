@@ -688,6 +688,721 @@
  },
  "before": "example-logbook-35",
  "after": "example-logbook-37",
+ "inside": {
+  "steps": [
+   {
+    "id": "waypoint",
+    "middle": 3,
+    "of": 20
+   },
+   {
+    "id": "tool",
+    "middle": 26,
+    "of": 20
+   },
+   {
+    "id": "services",
+    "middle": null,
+    "of": 0
+   },
+   {
+    "id": "pilot",
+    "middle": 5,
+    "of": 20
+   },
+   {
+    "id": "unknown",
+    "middle": 4,
+    "of": 20
+   }
+  ],
+  "toGo": 0,
+  "taxiOut": {
+   "airport": "XQAD",
+   "plan": 5,
+   "middle": {
+    "value": null,
+    "count": 3,
+    "of": 3,
+    "toGo": 0
+   },
+   "longest": 5,
+   "sets": {
+    "middle.of": "before=1766946730000;from=XQAD"
+   }
+  },
+  "taxiIn": {
+   "airport": "XQAA",
+   "plan": 2,
+   "middle": {
+    "value": 3,
+    "count": 12,
+    "of": 12,
+    "toGo": 0
+   },
+   "longest": 3,
+   "sets": {
+    "middle.of": "before=1766946730000;to=XQAA"
+   }
+  },
+  "level": {
+   "value": 0,
+   "reason": null
+  }
+ },
+ "beside": {
+  "sameRoute": [
+   {
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-15",
+    "date": "2025-09-04",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-05",
+    "date": "2025-06-18",
+    "from": "XQAD",
+    "to": "XQAA"
+   }
+  ],
+  "sameLanding": [
+   {
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-21",
+    "date": "2025-10-11",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-10",
+    "date": "2025-07-26",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ]
+ },
+ "height": {
+  "points": [
+   {
+    "minute": -112.9,
+    "feet": 500,
+    "gap": false
+   },
+   {
+    "minute": -111.9,
+    "feet": 2400,
+    "gap": false
+   },
+   {
+    "minute": -111,
+    "feet": 4300,
+    "gap": false
+   },
+   {
+    "minute": -110,
+    "feet": 6200,
+    "gap": false
+   },
+   {
+    "minute": -109.1,
+    "feet": 8100,
+    "gap": false
+   },
+   {
+    "minute": -108.1,
+    "feet": 10000,
+    "gap": false
+   },
+   {
+    "minute": -107.2,
+    "feet": 11900,
+    "gap": false
+   },
+   {
+    "minute": -106.2,
+    "feet": 13800,
+    "gap": false
+   },
+   {
+    "minute": -105.3,
+    "feet": 15700,
+    "gap": false
+   },
+   {
+    "minute": -104.3,
+    "feet": 17600,
+    "gap": false
+   },
+   {
+    "minute": -103.4,
+    "feet": 19500,
+    "gap": false
+   },
+   {
+    "minute": -102.4,
+    "feet": 21400,
+    "gap": false
+   },
+   {
+    "minute": -101.5,
+    "feet": 23300,
+    "gap": false
+   },
+   {
+    "minute": -100.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -99.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -98.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -97.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -96.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -95.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -94.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -93.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -92.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -91.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -91,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -89.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -89,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -88.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -87.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -86.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -85.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -84.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -83.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -82.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -81.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -80.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -79.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -78.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -77.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -76.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -75.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -74.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -73.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -72.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -72,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -71.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -70,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -69.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -68.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -67.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -66.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -65.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -64.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -63.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -62.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -61.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -60.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -59.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -58.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -57.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -56.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -55.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -54.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -54,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -53,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -52.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -51.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -50.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -49.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -48.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -47.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -46.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -45.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -44.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -43.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -42.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -41.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -40.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -39.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -38.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -37.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -36.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -35.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -35,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -34.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -33,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -32.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -31.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -30.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -29.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -28.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -27.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -26.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -25.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -24.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -23.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -22.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -21.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -20.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -19.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -19,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -18,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -17.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -16.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -15.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -14.2,
+    "feet": 23500,
+    "gap": false
+   },
+   {
+    "minute": -13.3,
+    "feet": 21800,
+    "gap": false
+   },
+   {
+    "minute": -12.3,
+    "feet": 20000,
+    "gap": false
+   },
+   {
+    "minute": -11.4,
+    "feet": 18200,
+    "gap": false
+   },
+   {
+    "minute": -10.4,
+    "feet": 16500,
+    "gap": false
+   },
+   {
+    "minute": -9.5,
+    "feet": 14700,
+    "gap": false
+   },
+   {
+    "minute": -8.5,
+    "feet": 13000,
+    "gap": false
+   },
+   {
+    "minute": -7.6,
+    "feet": 11200,
+    "gap": false
+   },
+   {
+    "minute": -6.6,
+    "feet": 9400,
+    "gap": false
+   },
+   {
+    "minute": -5.7,
+    "feet": 7700,
+    "gap": false
+   },
+   {
+    "minute": -4.7,
+    "feet": 5900,
+    "gap": false
+   },
+   {
+    "minute": -3.8,
+    "feet": 4100,
+    "gap": false
+   },
+   {
+    "minute": -2.8,
+    "feet": 2600,
+    "gap": false
+   },
+   {
+    "minute": -1.9,
+    "feet": 1900,
+    "gap": false
+   },
+   {
+    "minute": -0.9,
+    "feet": 1100,
+    "gap": false
+   },
+   {
+    "minute": 0,
+    "feet": 500,
+    "gap": false
+   }
+  ],
+  "reason": null
+ },
  "waits": false,
  "unread": 0
 }

@@ -169,6 +169,8 @@ public sealed record BookRow(LogbookFlight Flight)
     public bool ScoreWaits => Flight.WaitsFor(MetricKeys.Score)
         || (Landing.Parts.Any(p => p.Id is "aiming" or "centreline" && p.Reason != Reasons.Before1016) && Flight.WaitsFor(MetricKeys.Place));
     public DateOnly Date => DateOnly.FromDateTime(Local);
+    /// <summary>The local weekday (0 is Monday) and hour of its Start. Null without one.</summary>
+    public (int Weekday, int Hour)? Began => Flight.StartAt is null ? null : (((int)Local.DayOfWeek + 6) % 7, Local.Hour);
     public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
     public double? Rate => Flight.Metric("landing.rate");
     public TouchdownG Touchdown => Insights.Touchdown.Judge(Flight.Metric("landing.g"), Aircraft,

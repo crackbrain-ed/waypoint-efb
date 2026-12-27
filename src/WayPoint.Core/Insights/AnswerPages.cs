@@ -120,16 +120,17 @@ public static class AnswerPages
         if (answer.State != Answers.Answered) return new(answer, null);
         var (type, on) = Answers.OnType(rows);
         var last20 = on.TakeLast(InsightsRules.Last).ToList();
+        var ways = new SetWays(rows, new(centrelineTold));
         return new(answer, answer.Id switch
         {
             "landing" => Landing(rows, on, centrelineTold),
             "runway" => Runway(last20, centrelineTold),
             "stable" => new StablePage(last20.Select(r => new GatesOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.Flight.Gates,
-                r.Flight.Metric(FlightMetrics.GoArounds) is { } n ? n > 0 : null)).ToList(), Together.DescentAndStable(on, type)),
+                Answers.GoneAround(r))).ToList(), Together.DescentAndStable(on, type, ways)),
             "descent" => new DescentPage(last20.Select(r => new DescentOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Usual.Value(r, Usual.Descent, centrelineTold),
-                Told(r, MetricKeys.DescentLevel), r.Stable1000)).ToList(), Together.DescentAndStable(on, type)),
+                Told(r, MetricKeys.DescentLevel), r.Stable1000)).ToList(), Together.DescentAndStable(on, type, ways)),
             "wind" => new WindPage(on.Where(r => Told(r, MetricKeys.LandingCrosswind) is not null).TakeLast(InsightsRules.DrawnLandings)
-                .Select(r => Place(r, centrelineTold)).ToList(), Together.CrosswindAndTouchdown(on, type)),
+                .Select(r => Place(r, centrelineTold)).ToList(), Together.CrosswindAndTouchdown(on, type, ways)),
             "night" => new NightPage(on.Where(r => Together.AtNight(r) is not null).TakeLast(InsightsRules.DrawnLandings).Select(r => new NightOn(r.Flight.Id, r.Date,
                 r.Flight.Departure, r.To, Together.AtNight(r)!.Value, G(r, centrelineTold), r.Touchdown.Word, Told(r, "landing.rate"),
                 LogbookQueries.SideOf(r, centrelineTold), LogbookQueries.ExactOf(r))).ToList()),
