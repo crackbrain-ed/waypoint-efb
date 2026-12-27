@@ -67,7 +67,7 @@ public sealed record AppChoices(IReadOnlyList<AppChoice> Apps);
 
 public sealed record AppChange(bool? On, AppMoment? Moment, bool? Close, string? Options = null);
 
-public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable, NoOptions, BadOptions, NoProject, BadProject }
+public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable, NoOptions, BadOptions, NoProject, BadProject, TooManyProjects }
 
 /// <summary>
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
@@ -349,14 +349,22 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         var project = AppProject.Parse(typed);
         if (project is null && !string.IsNullOrWhiteSpace(typed)) return AppResult.BadProject;
         if (Stored.FirstOrDefault(a => a.Id == id) is not { } kept) return AppResult.UnknownApp;
+        if (project is not null && !MayAsk(id, project)) return AppResult.TooManyProjects;
         var result = Told(await setup.AppsAsync(s => s with { Apps = (s.Apps ?? []).Select(a => a.Id == id ? a with { Project = project?.Text ?? "" } : a).ToList() }, shown));
         if (result == AppResult.Ok && Updates is { } updates) await updates.ProjectSavedAsync(id, another: AppProject.Parse(kept.Project)?.Key != project?.Key);
         return result;
     }
 
+    /// <summary>Whether this project would be one of those that are asked for. Two apps of one project count once, and one that is asked for already may be saved again.</summary>
+    private bool MayAsk(string id, AppProject project)
+    {
+        var others = setup.Projects.Where(p => p.App != id).Select(p => p.Project.Key).ToHashSet();
+        return others.Count < AppProjects.Most || setup.Projects.Select(p => p.Project.Key).Distinct().Take(AppProjects.Most).Contains(project.Key);
+    }
+
     /// <summary>
-    /// Everything wayPoint keeps of an app the pilot added goes: its entry, its place in the order and what is remembered of its
-    /// file here. The app itself is not touched, and nothing is started or closed by it.
+    /// Everything wayPoint keeps of an app the pilot added goes: its entry, its place in the order, the answers to its versions and what is
+    /// remembered of its file here. The app itself is not touched, and nothing is started or closed by it.
     /// </summary>
     public async Task<AppResult> ForgetAsync(string id, string? shown)
     {
@@ -368,6 +376,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         if (_scan is { } scan) _scan = scan with { Found = scan.Found.Where(f => !SamePath(f.Path, app.Path)).ToList() };
         _listed = _listed.Where(a => !SamePath(a.Value.Path, app.Path)).ToDictionary(a => a.Key, a => a.Value);
         if (_browsed is { } browsed && SamePath(browsed.Path, app.Path)) _browsed = null;
+        Updates?.Forget(id);
         Looked?.Invoke();
         log?.Invoke("An app you added was forgotten.");
         return result;

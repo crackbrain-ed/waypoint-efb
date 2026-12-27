@@ -664,6 +664,39 @@ public sealed class AppProjectTests : IDisposable
         Assert.Empty(letters.Source.Asked);
     }
 
+    /// <summary>H1-R6: one more than are asked for is refused with a reason of its own, and nothing of it is kept or asked.</summary>
+    [Fact]
+    public async Task An_eleventh_project_is_refused_when_it_is_saved()
+    {
+        PilotApp App(int i, string project) => new($"x-{i}", $"Example {i}", $@"C:\ExampleApps\{i}.exe", "ab", true, AppMoment.OnStart, false, Project: project);
+        await using var world = await World.Start(_folder);
+        async Task Have(int projects) => Assert.Equal(SetupResult.Ok, await world.Host.Setup.AppsAsync(s => s with
+        {
+            Apps = [s.Apps!.Single(a => a.Id == Tool) with { Project = "" }, .. Enumerable.Range(1, projects).Select(i => App(i, $"example/tool{i}")), App(99, "Example/Tool1")],
+        }, world.Host.Setup.Version));
+        string Now(string id) => world.Host.Setup.Settings.Apps!.Single(a => a.Id == id).Project;
+
+        await Have(10);
+        var (status, body) = await world.Save(Project);
+        Assert.Equal((HttpStatusCode.Conflict, "too-many-projects"), (status, body.Code()));
+        Assert.Equal("wayPoint asks about 10 projects at most. Clear one first.", body.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal("", Now(Tool));
+        Assert.Empty(world.Source.Asked);
+        // One that is asked for already is no other one, and a project may be changed for another.
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("EXAMPLE/tool2")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("example/changed", "x-3")).Status);
+        // Room again.
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("", "x-4")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await world.Save(Project)).Status);
+
+        // A file with more: one of the first ten may be saved again, one behind them not.
+        await Have(12);
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("example/tool10", "x-10")).Status);
+        Assert.Equal("too-many-projects", (await world.Save("example/tool11", "x-11")).Body.Code());
+        Assert.Equal(HttpStatusCode.OK, (await world.Save("", "x-11")).Status);
+    }
+
     /// <summary>H1-R1: refused when it is saved, with nothing kept and nothing asked.</summary>
     [Fact]
     public async Task What_is_no_project_is_refused_by_the_route()
@@ -782,8 +815,14 @@ public sealed class AppProjectTests : IDisposable
         await world.Save(Project);
         var file = Path.Combine(world.Host.DataFolder, AppProjects.FileName);
         Assert.Contains(Project, await File.ReadAllTextAsync(file));
+        // The id is made of the program's place: added again it is the same, so an answer that stayed would hold for the new app.
+        world.Clock.Advance(TimeSpan.FromDays(1));
+        await world.Host.Ok("/api/apps/updates/skip", new { id = Tool });
+        var answers = Path.Combine(world.Host.DataFolder, VersionAnswers.FileName);
+        Assert.Contains(Tool, await File.ReadAllTextAsync(answers));
         await world.Host.Setup("apps/app", new { id = Tool, forget = true });
         Assert.False(File.Exists(file));
+        Assert.DoesNotContain(Tool, await File.ReadAllTextAsync(answers));
         Assert.DoesNotContain("example-air", await File.ReadAllTextAsync(Path.Combine(_folder.Path, "replay", "settings.json")));
     }
 

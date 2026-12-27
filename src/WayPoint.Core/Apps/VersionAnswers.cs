@@ -50,7 +50,7 @@ public sealed class VersionAnswers(string folder, Action<string> log)
         }
     }
 
-    /// <summary>The app is compared with another project now: what the pilot said to the versions of the one before says nothing any more.</summary>
+    /// <summary>The app was forgotten, or is compared with another project now: what the pilot said to its versions says nothing any more.</summary>
     public void Drop(string id)
     {
         lock (_gate)
