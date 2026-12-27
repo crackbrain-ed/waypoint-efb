@@ -59,7 +59,10 @@ public sealed record LogbookFlight
     public bool Waits => NotWorkedOut || (PlanUnread && !PlanGivenUp) || Metrics.Any(m => m.Method != FlightMetrics.Method);
     /// <summary>One of these is still to come. A value of a method before this one's is there when <see cref="MetricMethods"/> says it stands.</summary>
     public bool WaitsFor(params IReadOnlyList<string> keys) => keys.Count > 0 && (NotWorkedOut || (PlanUnread && !PlanGivenUp)
+        || (CentrelineToCome && keys.Contains(MetricKeys.LandingCentreline))
         || (Metrics.FirstOrDefault(m => m.Method != FlightMetrics.Method) is not null && keys.Any(StillToCome)));
+    /// <summary>Whether its centreline can be told turns on landings that are still to come: see <see cref="BookRow.SceneryBeside"/>.</summary>
+    public bool CentrelineToCome { get; init; }
     private bool StillToCome(string key) =>
         Metrics.FirstOrDefault(m => m.Key == key) is { } held ? !MetricMethods.Stands(held.Method, key) : MetricMethods.Has(key);
     /// <summary>The plugins it was flown with.</summary>
@@ -142,6 +145,10 @@ public sealed record BookRow(LogbookFlight Flight)
     public int NumberOnType { get; init; } = 1;
     /// <summary>The next completed flight can't be read, so it has no row: no run goes on across it.</summary>
     public bool UnreadableAfter { get; init; }
+    /// <summary>It landed on a runway whose scenery does not fit the list, so its centreline can't be told: see <see cref="RunwayMatch.SceneryIsBeside"/>.</summary>
+    public bool SceneryBeside { get; init; }
+    /// <summary>What the pages ask of a landing before its centreline is counted anywhere.</summary>
+    public static bool CentrelineTold(BookRow row) => !row.SceneryBeside;
     public ScoreView Landing { get; init; } = new("landing", "none", null, 0, 0, []);
     public ScoreView Score { get; init; } = new("flight", "none", null, 0, 0, []);
     /// <summary>The PC's local time of <see cref="LogbookFlight.At"/>.</summary>
@@ -169,8 +176,11 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <param name="read">The flights whose rows could be read.</param>
     /// <param name="since">When the book came to 1.0.16: see <see cref="ScoreContext.Counts"/>.</param>
     /// <param name="unread">Of the completed ones, those still to be read.</param>
+    /// <param name="places">Where a flight that ended elsewhere landed. Null: such a landing is on no known runway.</param>
+    /// <param name="beside">The flights whose landing is on a runway whose scenery does not fit the list, by all landings of the file.</param>
     public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
-        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since, int unread = 0)
+        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since, int unread = 0, PlacesFlown? places = null,
+        IReadOnlySet<string>? beside = null)
     {
         var codeOfTitle = AircraftOf.Codes(completed);
 
@@ -186,20 +196,47 @@ public sealed record BookRow(LogbookFlight Flight)
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
             var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, type, flight.PlanUnread,
-                ScoreContext.Counts(flight.FirstSampleAt, since)), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {
                 To = to, ToReason = why,
                 Aircraft = type,
                 NumberOnType = onType + 1,
-                Landing = landing,
-                Score = score,
                 Local = TimeZoneInfo.ConvertTime(flight.At, zone).DateTime,
                 Unread = unread,
+                SceneryBeside = beside?.Contains(flight.Id) == true,
             });
         }
+        WithCentrelinesToCome(rows, places, unread);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var (row, flight) = (rows[i], rows[i].Flight);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(row.NumberOnType - 1, flight.On, flight.HasPlan, row.Aircraft, flight.PlanUnread,
+                ScoreContext.Counts(flight.FirstSampleAt, since), row.SceneryBeside), draft);
+            rows[i] = row with { Landing = landing, Score = score };
+        }
         return rows;
+    }
+
+    /// <summary>
+    /// All landings on a runway end say together whether its scenery fits the list. So while one of them can still come, and those there
+    /// are leave it open, the centreline of each is still to come.
+    /// </summary>
+    private static void WithCentrelinesToCome(List<BookRow> rows, PlacesFlown? places, int unread)
+    {
+        string? At(BookRow r) => places is null ? r.To : places.EndOf(r);
+        string[] keys = [MetricKeys.LandingRunway, MetricKeys.LandingCentreline];
+        List<string?>? waiting = null;
+        var landings = rows.Select((r, i) => (Row: r, At: i, End: r.Flight.Metric(MetricKeys.LandingRunway), Off: r.Flight.Metric(MetricKeys.LandingCentreline)))
+            .Where(l => l.End is not null && l.Off is not null);
+        foreach (var end in landings.GroupBy(l => (Airport: At(l.Row), l.End)))
+        {
+            var off = end.Select(l => l.Off!.Value).ToList();
+            if (end.Key.Airport is not { } airport || !RunwayMatch.SceneryMayBeBeside(off)) continue;
+            waiting ??= rows.Where(r => r.Flight.WaitsFor(keys)).Select(At).ToList();
+            if (unread == 0 && !waiting.Any(w => w is null || w == airport)) continue;
+            foreach (var l in end)
+                rows[l.At] = l.Row with { Flight = l.Row.Flight with { CentrelineToCome = true } };
+        }
     }
 }

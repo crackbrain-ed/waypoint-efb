@@ -41,6 +41,7 @@ export const REASON_WORDS: Record<Reason, string> = {
   notRead: "wayPoint couldn't read all of it.",
   notThere: "wayPoint didn't see the whole told stretch flown.",
   otherWay: "The flight didn't follow its plan.",
+  sceneryBeside: "The scenery of this runway doesn't fit wayPoint's data.",
 };
 
 export const PART_NAMES: Record<PartId, string> = {

@@ -57,6 +57,14 @@ public interface IFlightStore : IDisposable
     /// <see cref="LoadEarlier"/>. Incomplete ones are not among them, and cancelled ones are not in the file.
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadCompleted(string source);
+    /// <summary>When each flight of a source began that moved and was never recorded to its end, oldest first: at its Start, else at its first sample.</summary>
+    IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => LoadNewest(source, int.MaxValue)
+        .Where(f => f.Status == FlightStatus.Incomplete && (f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or Stages.FlightStage.Prepare)) || f.State.Flown.Any(m => m.Segment == 0)))
+        .Select(f => f.Start?.At ?? f.StartedAt).Order().ToList();
+    /// <summary>The kept landings of a source's completed flights that have both a runway and a place across it.</summary>
+    IReadOnlyList<LandingOff> LoadLandings(string source) => LoadCompleted(source).Select(f => (f.Id, Metrics: LoadMetrics(f.Id)))
+        .Select(f => (f.Id, End: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingRunway), Off: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingCentreline)))
+        .Where(f => f.End?.Value is not null && f.Off?.Value is not null).Select(f => new LandingOff(f.Id, f.End!.Value!.Value, f.Off!.Value!.Value, (f.End.Method, f.Off.Method))).ToList();
     /// <summary>The first and last recorded position of the flight's own segment.</summary>
     TrackEnds LoadEnds(string id);
     /// <summary>Goals and mutes, in the order they were written.</summary>
@@ -865,6 +873,37 @@ public sealed class FlightStore : IFlightStore
         }
         return flights;
     }
+
+    // CASE, as above: one broken document would lose the list.
+    public IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => Flights<IReadOnlyList<DateTimeOffset>>(() =>
+    {
+        List<DateTimeOffset> began = [];
+        using var command = Command("""
+            SELECT COALESCE(f.start_pressed_at, f.started_at) FROM flights f
+            WHERE f.status = 'incomplete' AND f.source = $source
+              AND (EXISTS (SELECT 1 FROM stage_changes s WHERE s.flight_id = f.id AND s.segment = 0 AND s.stage IS NOT NULL AND s.stage <> 'prepare')
+                OR EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(f.detector_state) THEN f.detector_state ELSE '{}' END, '$.Flown') m
+                    WHERE json_extract(m.value, '$.Segment') = 0))
+            ORDER BY 1
+            """, null, ("$source", source));
+        using var row = command.ExecuteReader();
+        while (row.Read()) began.Add(DateTimeOffset.FromUnixTimeMilliseconds((long)row[0]));
+        return began;
+    });
+
+    public IReadOnlyList<LandingOff> LoadLandings(string source) => Flights<IReadOnlyList<LandingOff>>(() =>
+    {
+        List<LandingOff> landings = [];
+        using var command = Command("""
+            SELECT f.id, r.value, c.value, r.method, c.method FROM flights f
+            JOIN metrics r ON r.flight_id = f.id AND r.key = $end AND r.value IS NOT NULL
+            JOIN metrics c ON c.flight_id = f.id AND c.key = $off AND c.value IS NOT NULL
+            WHERE f.status = 'completed' AND f.source = $source
+            """, null, ("$source", source), ("$end", Insights.MetricKeys.LandingRunway), ("$off", Insights.MetricKeys.LandingCentreline));
+        using var row = command.ExecuteReader();
+        while (row.Read()) landings.Add(new((string)row[0], (double)row[1], (double)row[2], ((string)row[3], (string)row[4])));
+        return landings;
+    });
 
     public TrackEnds LoadEnds(string id) => Flights(() =>
     {

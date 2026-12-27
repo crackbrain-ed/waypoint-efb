@@ -38,8 +38,9 @@ public sealed partial class FlightSession
             var completed = store.LoadCompleted(flight.Source);
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
+            var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
             var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
-                ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016))), draft);
+                counts, counts && flight.Source == _source && BesideScenery((id, metrics)).Contains(id)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;

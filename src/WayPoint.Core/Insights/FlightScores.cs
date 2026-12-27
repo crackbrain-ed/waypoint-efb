@@ -7,7 +7,8 @@ namespace WayPoint.Core.Insights;
 /// <param name="Type">The type as the logbook groups it: its limit judges the G at touchdown.</param>
 /// <param name="On">The flight's plugins: they say whether it was on a network, and whether an airline gave its times.</param>
 /// <param name="PlaceCounts">The flight began in 1.0.16 or later. Only then does the place on the runway count: no older score changes.</param>
-public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, string? Type, bool PlanUnread = false, bool PlaceCounts = false)
+/// <param name="SceneryBeside">The scenery of the runway does not fit the list: how far off the centreline can't be told, so it does not count.</param>
+public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, string? Type, bool PlanUnread = false, bool PlaceCounts = false, bool SceneryBeside = false)
 {
     /// <param name="started">The flight's first sample.</param>
     /// <param name="since">When the book came to 1.0.16. Null: the file can't say, and the place doesn't count.</param>
@@ -141,6 +142,7 @@ public static class FlightScores
         if (!context.PlaceCounts) return LeftOut("centreline", draft.CentrelineWeight, Reasons.Before1016);
         if (values[MetricKeys.LandingCentreline] is not { } off)
             return LeftOut("centreline", draft.CentrelineWeight, values.Why(MetricKeys.LandingCentreline));
+        if (context.SceneryBeside) return LeftOut("centreline", draft.CentrelineWeight, Reasons.SceneryBeside);
         var about = values[MetricKeys.LandingExact] == 1 ? 0 : RunwayMatch.AboutAcrossFt;
         return Counted("centreline", draft.CentrelineWeight, Within(Math.Abs(off), draft.CentrelineFullFt + about, draft.CentrelineNoneFt + about));
     }

@@ -173,7 +173,7 @@ export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
   | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016'
-  | 'notKept' | 'notRead' | 'notThere' | 'otherWay';
+  | 'notKept' | 'notRead' | 'notThere' | 'otherWay' | 'sceneryBeside';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
 export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
@@ -1216,7 +1216,13 @@ export interface AirportStats {
   imported: number;
   /** The median G at touchdown. */
   g: Figure;
+  /** The runways landed on. Null without a landing, and while one of them is still to be worked out. */
+  runways: RunwaysThere | null;
+  /** The most wind across at a landing there. Null without a landing. */
+  across: Most | null;
 }
+/** Landings by runway, the most landed on first. `counted`: landings whose runway is known. `sceneryBeside`: how far off its centreline a landing was can't be told; null while a landing that decides it is still to come. */
+export interface RunwaysThere { runways: { runway: string; landings: number; sceneryBeside: boolean | null }[]; counted: number; of: number }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
 /** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
@@ -1229,6 +1235,14 @@ export interface LogRow {
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
   /** The G at touchdown and its word; both null without a reading, with the reason. */
   g: number | null; word: LandingWord | null; gReason: Reason | null;
+  /** The measure that stood out; `nothing`: all that can be told were inside the usual; `tooFew` flights on the type before it; `waits`: something it rests on is still to come. */
+  stoodOut: MeasureId | 'nothing' | 'tooFew' | 'waits';
+  /** Each measure as it is shown, in the order of `Insights.measures`. Null: can't tell. */
+  measures: (number | null)[];
+  /** "24L", and the wind across it in whole knots without its side. */
+  runway: string | null; across: number | null;
+  /** Feet from the centreline, plus to the right. `exact`: the place is the sim's own; false is "about", null is no place. */
+  side: number | null; exact: boolean | null;
 }
 /** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
 export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }
@@ -1240,14 +1254,95 @@ export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback' | 
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 /** The place of the last touchdown, beside a goal of the touchdown: feet past the threshold. */
 export interface PlaceNote { kind: 'place'; topic: 'touchdownPlace'; values: { point: number; before: number }; history: null; count: null; ofLast: null }
-export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null; /** A flight of the last five is still to come: none is counted. */ waits: boolean }
+export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null; /** A flight of the last five is still to come: none is counted. */ waits: boolean;
+  /** The last 20 flights it is counted over, oldest first, and how often it was missed on them. Empty and null while one is still to come. */
+  flights: { id: string; met: boolean | null }[]; misses: Misses | null;
+  /** Since the pilot picked it, and in the 20 flights before that. Null for wayPoint's own pick. */
+  since: SincePicked | null }
+export interface Misses { missed: number; judged: number; unjudged: number }
+export interface SincePicked { since: Misses; before: Misses; type: string | null; mixed: boolean; waits: boolean; enough: boolean; words: string }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
 export interface Coaching {
   version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];
   muted: { topic: MuteTopic; until: string | null }[];
   /** Flights still to be read or worked out that wayPoint's own pick has to look at. Until it is 0 it picks no goal. */
   waiting: number;
+  /** How often each goal on offer was missed in the last 20 flights on the type flown last (null: of all types). `misses` is null while one is still to come. */
+  missed: { id: GoalId; from: number | null; to: number | null; type: string | null; misses: Misses | null }[];
 }
+/** `usual` is null with too few values before it; `outside` without a value or a usual. `before`: the values that count, oldest first. */
+export type MeasureId = 'descent' | 'speed' | 'touchdown' | 'point' | 'centreline' | 'airTime' | 'pushback';
+export interface Measure { id: MeasureId; value: number | null; before: number[]; usual: { from: number; to: number; inside: number; all: number } | null; outside: boolean | null }
+/** `onType`: flights on its type before it. `counted`: the measures that have a value and a usual. With `ready` false or `waits` true a null `stoodOut` says nothing yet. */
+export interface UsualOfFlight { onType: number; ready: boolean; counted: number; stoodOut: MeasureId | null; measures: Measure[]; waits: boolean }
+/** Whole minutes, longer than planned is plus; `inside` cuts the air into the wind, the rest and a pause, and `whole` says why it is not cut. */
+export interface AccountPart { id: string; shown: number | null; reason: Reason | 'planReadLate' | 'planOfAnotherDay' | 'endedElsewhere' | 'noAirport' | null; took: number | null; inside: AccountPart[]; whole: Reason | 'goAround' | null }
+/** The minutes between the plan and the stand in parts that add up to `atStand`, and those before off blocks in steps that add up to `evening`. */
+export interface Account {
+  parts: AccountPart[]; atStand: number | null; evening: number | null; steps: AccountPart[];
+  services: { service: string; minutes: number | null; runs: number | null; whole: number; counted: boolean }[];
+  largest: string | null; pushback: number | null; newPlanAt: number[];
+}
+/** What the pilot's flights say of the one that is planned or booked. `lines` is all of it as it is said. */
+export interface BeforeYouGo {
+  from: string | null; to: string; type: string | null;
+  been: { landings: number; starts: number; flights: number; mayHaveBeen: number; notRecorded: number; toCome: number; sessionsHere: number; sessionsUnknown: number; first: boolean };
+  last: { id: string; date: string; type: string | null; runway: string | null; across: number | null; g: number | null; sure: boolean } | null;
+  runways: RunwaysThere | null; taxiIn: Figure | null; taxiInPlan: number | null; stable: StableShare | null;
+  airTime: { from: number; to: number; counted: number; of: number; type: string } | null;
+  waiting: number; onlyRunways: boolean; lines: { id: string; on: string | null; words: string }[];
+}
+/** Up to three ideas from where the pilot stands. `words` says each as it is said. */
+export interface FlyNext {
+  stand: { code: string | null; fromSim: boolean; reason: 'noFlight' | 'reading' | 'endUnknown' | 'notKnown' | 'simUnsure' | null; on: string | null; words: string };
+  offers: {
+    kind: 'way' | 'place' | 'type'; from: string; to: string; on: string; airMinutes: number | null; landings: number; type: string | null; routeOn: string | null;
+    of: number; asLong: number; unknown: number; unreadable: number; leftOut: boolean; bySession: boolean; words: string;
+  }[];
+  toCome: number;
+}
+/** Two groups side by side. `enough`: both have the flights for it, and none is still to come. */
+export interface Pair {
+  first: { id: string; count: number; met: number | null; middle: number | null }; second: { id: string; count: number; met: number | null; middle: number | null };
+  waits: boolean; difference: 'there' | 'mayBeChance' | 'not' | null; enough: boolean;
+}
+export interface AnswerFigure { value: number | null; count: number; of: number; toGo: number }
+export interface WeatherCounts { told: number; came: number; didNotCome: number; cantTell: number; noneTold: number; cameNotTold: number; noneToldCantTell: number; notKnown: number }
+/** What each question's answer holds: `Insights/Answers.cs`. */
+export interface AnswerValues {
+  landing: { g: number; word: LandingWord | null };
+  runway: { point: AnswerFigure; centreline: AnswerFigure; about: boolean; sceneryBeside: boolean };
+  stable: { stable: number; out: string[]; notAt500: number; known500: number; goneAround: number; knownGoAround: number };
+  descent: { minutes: number | null; within: number | null; late: number | null; early: number | null; level: AnswerFigure };
+  wind: { centreline: Pair };
+  night: { touchdown: Pair; centreline: Pair; difference: Pair['difference'] };
+  plan: { minutes: number | null; within: number | null; wind: { minutes: number | null; within: number | null; told: number | null; met: number | null; count: number; of: number; toGo: number } };
+  told: { storm: WeatherCounts; rough: WeatherCounts };
+  route: { departure: string; arrival: string; times: number | null; minutes: number | null; from: number | null; to: number | null; before: number };
+  fuel: never;
+  evening: { step: string; minutes: number; evening: number; middle: number | null; middleOf: number | null };
+  atc: { of100: number };
+}
+export type QuestionId = keyof AnswerValues;
+/** `need`: it waits for so many flights to be flown; `toGo`: for so many still to be read. `alone`: it is that of `flight` alone. `changes`: the newest first. */
+export interface AnswerOf<Id extends QuestionId> {
+  id: Id; group: 'flying' | 'plan' | 'evening'; state: 'answered' | 'waiting' | 'cantTell'; type: string | null; count: number; of: number;
+  changes: { measure: string; over: boolean; count: number; gaps: boolean; since: string; sinceOn: string; new: boolean }[]; sources: string[];
+  alone: boolean; flight: string | null; need: number | null; toGo: number; reason: Reason | 'endedElsewhere' | 'noAirport' | null;
+  values: AnswerValues[Id] | null; changed: boolean; changedOn: string | null;
+}
+export type Answer = { [Id in QuestionId]: AnswerOf<Id> }[QuestionId];
+/** The flight that has the most of something, over the `counted` it can be told of. `asMuch`: later flights with the same. */
+export interface Most { flight: { id: string; date: string; from: string | null; to: string | null; value: number; g: number | null } | null; counted: number; of: number; asMuch: number; waits: boolean }
+/** A month, or a year with `month` null. */
+export interface Chapter {
+  year: number; month: number | null; from: string; through: string; flights: number; waiting: number; imported: number; airMinutes: Figure;
+  firstLandings: { id: string; date: string; code: string; withWayPoint: boolean; earlierUnknown: boolean }[]; longest: Most; across: Most;
+  route: { a: string; b: string; flights: number; asOften: number } | null; routed: number; stable: StableShare; pushbackMinutes: Figure;
+}
+/** `airMinutes`: January to December. */
+export interface ChapterYear { year: Chapter; airMinutes: Figure[]; touchdowns: { type: string; g: Figure; rate: Figure }[]; noType: number }
+export interface Marks { longest: Most; across: Most; ahead: Most; run: number | null; next: { flights: number; toGo: number }; waiting: number; unreadable: number }
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   /** Flights that are still being worked out. `withoutValues`: of these, the ones no middle, no run and no best can rest on yet; the others lack only what is new, such as the runway. `unread`: the ones still to be read. */
@@ -1274,6 +1369,18 @@ export interface Insights {
   coaching: Coaching;
   /** Null without an import. */
   imported: ImportedView | null;
+  /** The newest flight beside the ones before it. Null without a flight. */
+  last: { id: string; usual: UsualOfFlight; account: Account } | null;
+  /** Of the flight that is planned or booked; without one `flyNext` is set. Never both. */
+  before: BeforeYouGo | null; flyNext: FlyNext | null;
+  /** `goesWith` counts over all types: `ofTypes` of the `types` flown. */
+  answers: { type: string | null; answers: Answer[]; goesWith: { pair: Pair; types: number; ofTypes: number; words: string } | null };
+  /** The newest first. Empty until `unread` is 0. */
+  chapters: { months: Chapter[]; years: ChapterYear[]; unreadable: number; unread: number };
+  /** Null with too few flights, and while some are still to be read. */
+  marks: Marks | null;
+  /** The order of `LogRow.measures`. */
+  measures: MeasureId[];
 }
 export interface ImportedRow { date: string; from: string | null; to: string | null; onlineMinutes: number }
 /** The VATSIM sessions brought in; `sessions` leaves out those wayPoint also recorded, which `alsoRecorded` counts. */

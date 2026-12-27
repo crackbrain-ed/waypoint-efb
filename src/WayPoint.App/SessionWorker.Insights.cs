@@ -25,6 +25,7 @@ public sealed partial class SessionWorker
     {
         _ = ReadAheadAsync();
         await LookAtBook();
+        await LookAtLandings();
         var (result, view) = await Command((s, now) => s.Insights(now, Zone));
         if (view is not { Logbook: [var newest, ..] }) return (result, view);
         // In a turn of its own, so the sim's samples get through. A debrief that can't be read leaves the rest as it is.
@@ -133,6 +134,21 @@ public sealed partial class SessionWorker
         while (Stopwatch.GetElapsedTime(began) < LongestLook && (await Command((s, _) => s.FillBook(FlightsATurn))).More)
             if (_session.KeptPlans.Reading is { } reading && LongestLook - Stopwatch.GetElapsedTime(began) is { Ticks: > 0 } left)
                 await Task.WhenAny(reading, Task.Delay(left, _stop.Token));
+    }
+
+    /// <summary>The same for the landings that say whether the scenery of a runway fits. True when flights came.</summary>
+    private async Task<bool> LookAtLandings()
+    {
+        var (began, any) = (Stopwatch.GetTimestamp(), false);
+        while (Stopwatch.GetElapsedTime(began) < LongestLook)
+        {
+            var (read, more) = await Command((s, _) => s.FillLandings(FlightsATurn));
+            any |= read;
+            if (!more) break;
+            if (_session.KeptPlans.Reading is { } reading && LongestLook - Stopwatch.GetElapsedTime(began) is { Ticks: > 0 } left)
+                await Task.WhenAny(reading, Task.Delay(left, _stop.Token));
+        }
+        return any;
     }
 
     /// <summary>It waits off the channel. The planner's guard ends each reading.</summary>

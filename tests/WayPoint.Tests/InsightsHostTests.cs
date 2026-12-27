@@ -78,10 +78,18 @@ public sealed class InsightsHostTests : IDisposable
         var view = await View(host);
         Assert.Equal(("insights 1", "draft 3", 6), (view.GetProperty("method").GetString(),
             view.GetProperty("scoreMethod").GetString(), view.GetProperty("flights").GetInt32()));
-        foreach (var name in new[] { "now", "unreadable", "through", "band", "home", "you", "types", "airports", "evenings", "logbook", "coaching" })
+        foreach (var name in new[] { "now", "unreadable", "through", "band", "home", "you", "types", "airports", "evenings", "logbook", "coaching",
+            "last", "before", "flyNext", "answers", "chapters", "marks", "measures" })
             Assert.True(view.TryGetProperty(name, out _), name);
         Assert.Equal("f1", view.GetProperty("logbook")[0].GetProperty("id").GetString());
         Assert.False(view.GetProperty("coaching").GetProperty("open").GetBoolean());
+
+        // It is packed for a browser that can unpack it.
+        using var ask = new HttpRequestMessage(HttpMethod.Get, "/api/insights") { Headers = { { "Accept-Encoding", "gzip" } } };
+        using var packed = await host.Http.SendAsync(ask);
+        Assert.Equal(["gzip"], packed.Content.Headers.ContentEncoding);
+        using var whole = new System.IO.Compression.GZipStream(await packed.Content.ReadAsStreamAsync(), System.IO.Compression.CompressionMode.Decompress);
+        Assert.Equal(6, (await JsonSerializer.DeserializeAsync<JsonElement>(whole)).GetProperty("logbook").GetArrayLength());
     }
 
     private static JsonElement Latest(JsonElement view) => view.GetProperty("home").GetProperty("latest");
