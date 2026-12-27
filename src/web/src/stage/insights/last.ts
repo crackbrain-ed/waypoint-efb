@@ -6,7 +6,7 @@ import type { Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } 
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute } from '../logbook.ts';
 import { measuredBy } from './measured.ts';
-import { countSay, measures, stripOf, type Strip } from './measures.ts';
+import { countSay, measures, stripOf, underUsual, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
@@ -36,13 +36,16 @@ function landingLead(row: LogRow, view: Insights): Lead {
   if (!touch) return { figure: null, sign: 'Landing not recorded', landing: true };
   return { figure: touch.figure, unit: touch.by === 'g' ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}`, landing: true };
 }
-/** Nothing was outside. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. */
+/** Nothing stood out. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. One under its usual is counted apart. */
 function insideSay({ counted, measures: all }: UsualOfFlight): string {
   const told = all.filter((m) => m.value !== null).length;
   if (!told) return 'None of its values can be told.';
   if (!counted) return 'None of its values can be compared with a usual.';
+  const which = counted === told ? 'told' : 'compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
+  const apart = under.map((u) => `${u.name} is ${u.word}`).join(', ');
+  if (under.length && !inside) return `Of the values that can be ${which} none is inside your usual: ${apart}.`;
+  if (under.length) return `${inside} of ${counted === all.length ? `${counted} values` : `the ${counted} values that can be ${which}`} ${inside === 1 ? 'is' : 'are'} inside your usual, ${apart}.`;
   if (counted === all.length) return `All ${counted} values inside your usual.`;
-  const which = counted === told ? 'told' : 'compared';
   return counted === 1 ? `The one value that can be ${which} is inside your usual.` : `All ${counted} values that can be ${which} are inside your usual.`;
 }
 

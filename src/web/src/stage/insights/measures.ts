@@ -21,6 +21,8 @@ interface MeasureWords {
   name: string;
   /** Compared inside one type alone. */
   oneType: boolean;
+  /** Under its usual it does not stand out, and is not inside it either: what it is then, and the word for it. */
+  under?: { name: string; word: string };
   /** At the end of its row. `exact`: the sim gave the place; without it a place is "about". */
   figure: (value: number, exact: boolean) => string;
   /** The large figure and the words beside it. */
@@ -52,7 +54,7 @@ export const measures: Record<MeasureId, MeasureWords> = {
     usual: (a, b) => `came down about ${between(a, b, 'ft', 'before', 'past').replace('between ', '').replace(' and ', ' to ')} the threshold`,
   },
   centreline: {
-    name: 'Off the centreline', oneType: true, figure: (v, exact) => (v ? `${about(exact)}${formatNumber(v)} ft` : 'under 5 ft'),
+    name: 'Off the centreline', oneType: true, under: { name: 'the centreline', word: 'closer than usual' }, figure: (v, exact) => (v ? `${about(exact)}${formatNumber(v)} ft` : 'under 5 ft'),
     lead: (v, { exact }) => ({ figure: formatNumber(v), unit: `ft off the centreline${exact ? '' : ' (about)'}` }),
     usual: (a, b) => `were ${b === 0 ? 'under 5' : `about ${a === b ? formatNumber(a) : `${formatNumber(a)} to ${formatNumber(b)}`}`} ft off it`,
   },
@@ -73,6 +75,9 @@ export function countSay({ id, usual }: Measure, types: number, noun = ''): stri
   return usual && `${usual.inside} of your last ${usual.all}${noun}${measures[id].oneType && types > 1 ? ' on this type' : ''} ${measures[id].usual(usual.from, usual.to)}.`;
 }
 
+/** Under its usual, on the side that does not stand out: the words for it. */
+export const underUsual = ({ id, value, usual, outside }: Measure) => (value !== null && usual && !outside && value < usual.from ? measures[id].under ?? { name: measures[id].name, word: 'less than usual' } : null);
+
 export interface MeasureRow { id: MeasureId; name: string; figure: string; value: number | null; before: number[]; usual: { from: number; to: number } | null; outside: boolean; said: string; say: (value: number) => string }
 export interface Strip { rows: MeasureRow[]; note?: string }
 /** The short sign of a value that can't be told. */
@@ -81,17 +86,21 @@ const unknown = 'not known';
 function rowSaid(m: Measure, types: number): string {
   const count = countSay(m, types);
   if (!count) return m.before.length ? `${m.before.length === 1 ? '1 flight' : `${m.before.length} flights`} before it.` : '';
-  // Nearer to the centreline than usual is not outside, and not inside either.
-  return m.value === null ? count : m.outside ? `Outside your usual: ${count}` : m.value < m.usual!.from ? `Less than usual: ${count}` : `Inside your usual: ${count}`;
+  const under = underUsual(m);
+  return m.value === null ? count : m.outside ? `Outside your usual: ${count}` : under ? `${under.word.replace(/^./, (c) => c.toUpperCase())}: ${count}` : `Inside your usual: ${count}`;
 }
 
 function noteOf({ onType, ready, waits, measures: all }: UsualOfFlight, { aircraft }: LogRow, waiting: number): string | undefined {
   const toGo = `${waiting === 1 ? '1 flight' : `${formatNumber(waiting)} flights`} to go`;
-  const there = all.filter((m) => m.usual).length;
-  if (waits && waiting && there < all.length) return there ? `Your usual is there for ${there} of ${all.length} values. The rest comes when your older flights are worked out: ${toGo}.` : `Your usual comes when your older flights are worked out: ${toGo}.`;
+  const there = all.filter((m) => m.usual).length, typed = all.filter((m) => measures[m.id].oneType).length;
+  if (waits && waiting && there < all.length) {
+    // On a new type the older flights are not all that is missing.
+    const also = aircraft === null ? ` The type of this flight is not known, so ${typed} values are compared with no other flight.` : onType < USUAL_FROM ? ` For ${typed} values it also takes ${USUAL_FROM} flights on this type.` : '';
+    return `${there ? `Your usual is there for ${there} of ${all.length} values. The rest` : 'Your usual'} comes when your older flights are worked out: ${toGo}.${also}`;
+  }
   if (ready) return undefined;
   // Two of the values count the flights of all types, and may have their usual before the type has one.
-  const typed = all.filter((m) => measures[m.id].oneType).length, rest = there + typed === all.length ? `the other ${typed}` : `${typed} of the other`;
+  const rest = there + typed === all.length ? `the other ${typed}` : `${typed} of the other`;
   if (aircraft === null) return there ? `The type of this flight is not known, so ${rest} values are compared with no other flight.` : 'The type of this flight is not known, so it is compared with no other.';
   return `${there ? `For ${rest} values your` : 'Your'} usual shows after ${USUAL_FROM} flights on this type. ${onType + 1} so far${onType + 1 === USUAL_FROM ? ', so it is there with the next one' : ''}.`;
 }

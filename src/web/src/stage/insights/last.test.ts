@@ -2,7 +2,7 @@
 // said where something is missing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Debrief, Insights, MeasureId } from '../../state.ts';
+import type { Debrief, Insights, Measure, MeasureId } from '../../state.ts';
 import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
@@ -89,10 +89,39 @@ test('as usual: only a value that is told and has a usual is said to be inside i
     'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
 });
 
+test('the line under the figure and the rows never contradict: a value under its usual is counted apart', () => {
+  const book = (change: (m: Measure, i: number) => Partial<Measure>) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => { const now = { ...m, ...change(m, i) }; return now.value === null || !now.usual ? { ...now, outside: null } : now; });
+    return lastFlight({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted: measures.filter((m) => m.outside !== null).length } } })!;
+  };
+  const close = (m: Measure): Partial<Measure> => (m.id === 'centreline' ? { value: 0, usual: { ...m.usual!, from: 10 } } : {}), lacks = (from: number) => (m: Measure, i: number) => ({ ...close(m), ...(i >= from && { value: null }) });
+  assert.deepEqual([7, 5].map((n) => book(lacks(n)).say), ['6 of 7 values are inside your usual, the centreline is closer than usual.', '4 of the 5 values that can be told are inside your usual, the centreline is closer than usual.']);
+  assert.equal(book((m) => (m.id === 'centreline' ? close(m) : { value: null })).say, 'Of the values that can be told none is inside your usual: the centreline is closer than usual.');
+  assert.match(book(close).strip!.rows[4].said, /^Closer than usual: /);
+  // Books by chance, the same ones each time: a value or its usual may be missing, and a value lies anywhere in its usual, the centreline also under it.
+  let seed = 7;
+  const chance = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let n = 0; n < 3000; n++) {
+    const { say, strip } = book((m) => { const usual = { ...m.usual!, ...(m.id === 'centreline' && { from: 10 }) }, low = m.id === 'centreline' ? 0 : usual.from; return { value: chance() < 0.3 ? null : low + chance() * (usual.to - low), usual: chance() < 0.3 ? null : usual }; });
+    const { rows } = strip!, starts = (words: string) => rows.filter((r) => r.said.startsWith(words)).length, inside = starts('Inside your usual'), closer = starts('Closer than usual'), told = rows.filter((r) => r.value !== null).length;
+    const number = /^None|^Of the values that can be \w+ none/.test(say!) ? 0 : say!.startsWith('The one') ? 1 : Number(/\d/.exec(say!)![0]);
+    assert.equal(number, inside, say!);
+    assert.equal(/closer than usual/.test(say!), closer === 1, say!);
+    if (/can be told (are|is|none)/.test(say!)) assert.equal(told, inside + closer, say!);
+    if (/ (of|All) 7 values/.test(` ${say}`)) assert.equal(inside + closer, 7, say!);
+  }
+});
+
 test('while older flights are worked out it says what is there and how many are to go, and nothing leads', () => {
   const last = lastFlight(waiting())!;
   assert.deepEqual([last.lead.landing, last.say], [true, 'What was different shows when your older flights are worked out: 12 flights to go.']);
   assert.equal(last.strip!.note, 'Your usual is there for 5 of 7 values. The rest comes when your older flights are worked out: 12 flights to go.');
+  // On a new type that is not all that is missing.
+  const other = newType();
+  Object.assign(other, { waiting: 12 }); other.last!.usual.waits = true;
+  assert.equal(lastFlight(other)!.strip!.note, 'Your usual is there for 2 of 7 values. The rest comes when your older flights are worked out: 12 flights to go. For 5 values it also takes 10 flights on this type.');
+  other.logbook[0].aircraft = null;
+  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. The type of this flight is not known, so 5 values are compared with no other flight\.$/);
 });
 
 test('with more than one type flown the count says of which flights it is', () => {
