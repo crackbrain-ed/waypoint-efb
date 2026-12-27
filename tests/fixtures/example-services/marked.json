@@ -3238,6 +3238,8 @@
         "stoodOut": "tooFew",
         "measures": [null,26,null,null,null,null,3],
         "landedAt": null,
+        "plannedTo": null,
+        "atStand": null,
         "runwayToCome": false,
         "runway": null,
         "across": null,

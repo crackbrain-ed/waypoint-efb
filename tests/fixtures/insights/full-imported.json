@@ -3949,6 +3949,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -3990,6 +3992,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4031,6 +4035,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4072,6 +4078,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4113,6 +4121,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4154,6 +4164,8 @@
         31
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4195,6 +4207,8 @@
         47
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4236,6 +4250,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4277,6 +4293,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4318,6 +4336,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4359,6 +4379,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4400,6 +4422,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4441,6 +4465,8 @@
         31
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4482,6 +4508,8 @@
         47
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4523,6 +4551,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4564,6 +4594,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4605,6 +4637,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4646,6 +4680,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4687,6 +4723,8 @@
         34
       ],
       "landedAt": "XQAF",
+      "plannedTo": "XQAA",
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4728,6 +4766,8 @@
         31
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4769,6 +4809,8 @@
         47
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4810,6 +4852,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4851,6 +4895,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4892,6 +4938,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4933,6 +4981,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -4974,6 +5024,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5015,6 +5067,8 @@
         31
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5056,6 +5110,8 @@
         null
       ],
       "landedAt": "XQAC",
+      "plannedTo": null,
+      "atStand": null,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5097,6 +5153,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5138,6 +5196,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5179,6 +5239,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5220,6 +5282,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5261,6 +5325,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5302,6 +5368,8 @@
         31
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5343,6 +5411,8 @@
         47
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5384,6 +5454,8 @@
         38
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5425,6 +5497,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5466,6 +5540,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5507,6 +5583,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -5548,6 +5626,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,

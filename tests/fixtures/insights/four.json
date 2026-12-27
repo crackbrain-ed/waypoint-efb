@@ -1374,6 +1374,8 @@
         52
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -1415,6 +1417,8 @@
         28
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -1456,6 +1460,8 @@
         41
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,
@@ -1497,6 +1503,8 @@
         34
       ],
       "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
       "runwayToCome": false,
       "runway": null,
       "across": null,

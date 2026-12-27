@@ -1,9 +1,9 @@
 // The last 20 flights in words (H2): the risks of the plan, and what is said where something is missing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { last20Views } from '../../testing/last20Views.ts';
+import { landed, last20Views } from '../../testing/last20Views.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
-import { chart, gatesSay, last20, words } from './last20.ts';
+import { chart, gatesSay, last20, newestLanded, words } from './last20.ts';
 
 const newestFirst = (view: Parameters<typeof last20>[0]) => last20(view)!.points.toReversed();
 const hardOf = (side: { at: number; text: string }[]) => side.find((s) => s.text === 'hard')?.at;
@@ -11,16 +11,22 @@ const hardOf = (side: { at: number; text: string }[]) => side.find((s) => s.text
 test('the flights from the oldest to the newest, each with its figures', () => {
   const { points } = last20(last20Views.full())!, said = points.map((p) => p.said);
   assert.equal(points.length, 20);
-  assert.deepEqual([said[19], said[18]], ['10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92.', '2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91.']);
-  assert.equal(said[11], '6 Dec 2025: landing not recorded, stable by 1,000 ft, no score.');
-  assert.equal(said[1], '20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74.');
-  assert.equal(last20(loadInsights('none')), null);
+  assert.deepEqual([said[19], said[18]], ['10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92.', '2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91.']);
+  assert.equal(said[11], '6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score.');
+  assert.equal(said[1], '20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74.');
+  // Of one flight the list says it all.
+  assert.deepEqual([last20(loadInsights('none')), last20(last20Views.one())], [null, null]);
+  const away = last20Views.full();
+  Object.assign(away.logbook[0], { to: null, toReason: 'endedElsewhere', landedAt: 'XEXC' });
+  assert.match(newestFirst(away)[0].said, /^10 Jan, XEXB to XEXC: /);
+  // The newest that was recorded is chosen first.
+  assert.deepEqual([newestLanded(last20(last20Views['not recorded']())!.points).id, newestLanded(points.map((p) => ({ ...p, value: null, other: undefined }))).id], ['f1', 'f0']);
 });
 
 test("risk 1: the sentence of every flight has the point's own figures, and its fill goes with its word", () => {
-  for (const [name, view] of Object.entries(last20Views)) for (const p of last20(view())!.points) {
+  for (const name of landed) for (const p of last20(last20Views[name]())!.points) {
     const says = (text: string) => assert.ok(p.said.includes(text), `${name}: "${p.said}" has no "${text}"`), word = /, (soft|good|firm|hard|in your band|outside your band),/.exec(p.said)?.[1];
-    assert.ok(p.said.startsWith(`${p.name}: `));
+    assert.ok(p.said.startsWith(`${p.name}, `) || p.said.startsWith(`${p.name}: `));
     says(p.value === null && !p.other ? 'landing not recorded' : p.figure);
     if (p.value !== null) assert.equal(p.figure, `${p.value.toFixed(2)} G`);
     if (p.value !== null) says(p.also ?? 'landing rate not recorded');
@@ -44,14 +50,14 @@ test('risk 2: each gate has three states with a word each, and one that was not 
 
 test('nothing that was not recorded is a zero: a landing, a rate and a score say so', () => {
   const [none, noRate] = newestFirst(last20Views['not recorded']());
-  assert.deepEqual([none.value, none.other, none.figure, none.also, none.score, none.said], [null, undefined, 'Not recorded', null, null, '10 Jan: landing not recorded, gates not recorded, no score.']);
-  assert.deepEqual([noRate.figure, noRate.also, noRate.said], ['1.29 G', null, '2 Jan: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91.']);
+  assert.deepEqual([none.value, none.other, none.figure, none.also, none.score, none.said], [null, undefined, 'Not recorded', null, null, '10 Jan, XEXB to XEXA: landing not recorded, gates not recorded, no score.']);
+  assert.deepEqual([noRate.figure, noRate.also, noRate.said], ['1.29 G', null, '2 Jan, XEXA to XEXC: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91.']);
 });
 
 test('H2.7: a landing without a G is off the scale and has its rate and its band word; the key then says so', () => {
   const view = last20Views['without a G'](), { all, few } = last20(view)!, [first, , , far] = newestFirst(view);
   assert.deepEqual([first.value, first.other, first.inBand, first.figure, first.also], [null, true, true, '220 ft/min', '220 ft/min']);
-  assert.equal(first.said, '10 Jan: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92.');
+  assert.equal(first.said, '10 Jan, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92.');
   assert.deepEqual([far.inBand, /outside your band/.test(far.said)], [false, true]);
   assert.match(all.signs.in + few.signs.in, /in your band.*in your band/);
   // Only the older ten have one: the phone's key does not speak of it.

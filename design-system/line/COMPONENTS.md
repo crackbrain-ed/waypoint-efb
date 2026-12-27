@@ -606,9 +606,9 @@ States: with a page of its own, still, a figure missing, phone. Where: Logbook.
 
 ### FlightList
 
-Your flights, one per row. Use it to find and open a flight. G comes first, ft/min and its word after it. Not to compare them; that is a chart.
+Your flights, one per row. Use it to find and open a flight. G comes first, ft/min and its word after it. With columns of its own it has what stood out, the block time and the score too. Not to compare them; that is a chart.
 
-States: recorded, not recorded, phone. Where: Logbook.
+States: recorded, not recorded, with columns, phone. Where: Logbook.
 
 ### EventList
 

@@ -44,11 +44,12 @@ export const answerOf = ({ approaches }: ApproachCase) => (): Promise<Approaches
 /** What the core gives the page of a question. */
 const pageWith = (answer: Answer, page: unknown) => (async () => structuredClone({ answer, page })) as unknown as InsightsCalls['answerPage'];
 
-/** The page on Approach in depth, by its press on Insights. */
-export async function openApproaches(one: ApproachCase, options: Parameters<typeof openLogbook>[2] = {}) {
+/** The page on Approach in depth, by its address, or by its press on Flights. */
+export async function openApproaches(one: ApproachCase, options: Parameters<typeof openLogbook>[2] = {}, byPress = false) {
   const { insights } = one, answer = insights.answers.answers.find((a) => a.id === 'stable')!;
-  const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Insights', { approaches: answerOf(one), answerPage: pageWith(answer, one.page), seen: async () => ({ id: 'stable', type: null, at: insights.now }), ...options }), { page } = line;
-  page.click(page.button('Approach in depth'));
+  if (!byPress) window.history.replaceState(null, '', '/?p=logbook&tab=Insights&q=stable');
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, null, { approaches: answerOf(one), answerPage: pageWith(answer, one.page), seen: async () => ({ id: 'stable', type: null, at: insights.now }), ...options }, !byPress), { page } = line;
+  if (byPress) page.click(page.button('Approach in depth'));
   // Its code comes when it is first shown.
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#approach').length;) await settle();
   await settle();
@@ -56,8 +57,13 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
 }
 
 /** The page on the start of descent, by its question on Insights. */
-export const openDescent = ({ insights, page }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) =>
-  openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, page), ...options }, answerParts.filter((e) => e.id === 'descent'), '#logbook-part [data-v="ans.goes"]');
+export async function openDescent({ insights, page: given }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) {
+  const line = await openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, given), ...options }, answerParts.filter((e) => e.id === 'descent')), { page } = line;
+  // Its code comes when it is first shown.
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('[data-v="ans.goes"]').length;) await settle();
+  await settle();
+  return line;
+}
 
 /** The page of a flight, by its address: the Logbook opens on it. */
 export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {

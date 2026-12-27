@@ -4,12 +4,12 @@ import { dayText, plural, RUN_RULE } from '../../insights.ts';
 import { homeNotes } from '../../insightsHome.ts';
 import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
-import { flownRoute } from '../logbook.ts';
+import { flownRoute, plannedSay } from '../logbook.ts';
 import { changedRule } from './answers.ts';
 import { measuredBy } from './measured.ts';
-import { countSay, measures, stripOf, underUsual, type Strip } from './measures.ts';
+import { countSay, measures, standSay, stripOf, underUsual, USUAL_RULE, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
-import { G_METHOD, limitSay, touchOf } from './touch.ts';
+import { G_METHOD, leadUnit, limitSay, touchOf } from './touch.ts';
 
 /** One flight as it was, whichever of the book it is. */
 export interface Flown { row: LogRow; d: Debrief | null; last: { usual: UsualOfFlight; account: Account } | null }
@@ -40,7 +40,7 @@ export const stripWords = { signs: { usual: 'your usual', flight: 'this flight',
 function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
   const touch = touchOf(row, view.band);
   if (!touch) return { figure: null, sign: 'Landing not recorded', landing: true };
-  return { figure: touch.figure, unit: touch.by === 'g' ? `G, a ${touch.word} landing` : `ft/min, ${touch.word}`, landing: true };
+  return { figure: touch.figure, unit: leadUnit(touch), landing: true };
 }
 /** Nothing stood out. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. One under its usual is counted apart. */
 function insideSay({ counted, measures: all }: UsualOfFlight): string {
@@ -65,8 +65,9 @@ function leadOf(row: LogRow, view: Around, last: Flown['last']): { lead: Lead; s
   if (usual.ready) return { ...landing, say: insideSay(usual) };
   const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
   if (atStand === null || far === null) return { ...landing, say: why ? `The minutes against the plan can't be told. ${whyNot(why)}` : null };
+  const [figure, unit] = standSay(atStand);
   return {
-    lead: { figure: `${Math.abs(atStand)}`, unit: atStand ? `min ${atStand > 0 ? 'after' : 'before'} the plan on stand` : 'min off the plan on stand', landing: false },
+    lead: { figure, unit, landing: false },
     say: parts.every((p) => p.shown === 0) ? 'Every part was as planned.' : againstPlan(account, far), of: null,
   };
 }
@@ -82,7 +83,7 @@ function notesOf(d: Debrief | null, row: LogRow, view: Around): LastFlight['note
 
 /** "10 Jan, XEXB to XEXA, XTWN", and the network where it was flown on one. `day` as the page says it. */
 export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
-  [day, flownRoute(row), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
+  [day, flownRoute(row), ...(row.plannedTo ? [plannedSay(row)!] : []), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
 
 /** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. */
 export function heroOf({ row, d, last }: Flown, view: Around, day: string): LastFlight {
@@ -115,10 +116,6 @@ export const firstPage = {
 /** With an import and no flight of its own. */
 export const importedSay = ({ onlineMinutes }: ImportedView) =>
   `${plural(Math.round(onlineMinutes / 60), 'hour')} online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.`;
-
-/** What is usual, on every page that says it. */
-export const USUAL_RULE = 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
-  + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.';
 
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({

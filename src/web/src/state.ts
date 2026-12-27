@@ -1239,6 +1239,10 @@ export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
   /** Where it landed, when `to` has none. Null: it can't be told. */
   landedAt: string | null;
+  /** Where it was going, when it ended elsewhere. */
+  plannedTo: string | null;
+  /** Minutes on stand against the plan, plus is late. Only with `tooFew` in `stoodOut`; null also when it can't be told. */
+  atStand: number | null;
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
   /** The G at touchdown and its word; both null without a reading, with the reason. */

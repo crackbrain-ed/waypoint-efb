@@ -16,7 +16,6 @@ const hist = await source('/src/stage/history.ts') as typeof import('../../stage
 const home = await source('/src/stage/insights/last.ts') as typeof import('../../stage/insights/last.ts');
 const { groupsOf, words: answerWords } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 const { slipWords } = await source('/src/stage/insights/slip.ts') as typeof import('../../stage/insights/slip.ts');
-const { chart, last20, words: words20 } = await source('/src/stage/insights/last20.ts') as typeof import('../../stage/insights/last20.ts');
 const { skylineOf } = await source('/src/ui/lib/skyline.ts') as typeof import('../../ui/lib/skyline.ts');
 const { airportLine } = await source('/src/airports.ts') as typeof import('../../airports.ts');
 const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === code)), city = (code: string | null) => code && skylineOf(code).replace('sky-', '');
@@ -26,8 +25,8 @@ function drawnOf({ told, insights: view, history }: LogbookView) {
   const last = home.lastFlight(view), { imported } = view;
   if (last) {
     const working = log.waitingSay(view, log.isRecording(told)) ?? undefined;
-    const { id, ends, slip, strip, ...said } = last, { label, ...line } = chart;
-    return { working, last: { ...said, presses: { flight: home.lastWords.flight, open: home.lastWords.open }, strip: strip && { ...home.stripWords, ...strip }, slip: slip && { ...slipWords, ...slip, cities: { from: city(ends.from), to: city(ends.to) } } }, focus: drawnFocus(view), answers: { title: answerWords.title, groups: groupsOf(view) }, last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, go: drawnGo(view, false), how: home.howHome(view) };
+    const { id, ends, slip, strip, ...said } = last;
+    return { working, last: { ...said, presses: { flight: home.lastWords.flight, open: home.lastWords.open }, strip: strip && { ...home.stripWords, ...strip }, slip: slip && { ...slipWords, ...slip, cities: { from: city(ends.from), to: city(ends.to) } } }, focus: drawnFocus(view), answers: { title: answerWords.title, groups: groupsOf(view) }, go: drawnGo(view, false), how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };
   return { start: log.words.none, imported: { says: home.importedSay(imported), name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf), broughtIn: { ...hist.broughtIn(imported, view.now, history), step: undefined, ask: hist.removal.ask } } };
