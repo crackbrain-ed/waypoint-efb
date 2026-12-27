@@ -83,20 +83,50 @@ public sealed class GapsTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_flight_from_before_has_its_last_time_away_alone_and_says_so(bool unknown)
+    public void A_flight_from_before_the_rows_has_every_time_away_its_state_has(bool unknown)
     {
         var flight = Flight();
         flight.State.Away = new(At(590), "XAMPLE1", "XTWN", null, null, null, false) { GoneAt = At(600), BackAt = At(650), EndedAt = At(700) };
         DateTimeOffset? since = unknown ? null : At(1);
+        // The last one alone, from before 1.0.14: it says so.
         var only = Gaps.Of(flight, Track(), [], since);
         Assert.Equal([Told(GapKind.Away, S.Cruise, 600, 650)], only.All);
         Assert.True(only.OnlyLastAway);
 
         flight.State.Aways = [new(At(200), At(250), null, null), new(At(600), At(655), null, null)];
-        Assert.Equal([Told(GapKind.Away, S.Cruise, 600, 655)], Gaps.Of(flight, Track(), [], since).All);
-        Assert.Empty(Gaps.Of(Flight(), Track(), [], since).All);
-        // One that began at the moment itself is a new one.
-        Assert.False(Gaps.Of(Flight(), Track(), [], At(0)).OnlyLastAway);
+        var each = Gaps.Of(flight, Track(), [], since);
+        Assert.Equal([Told(GapKind.Away, S.Climb, 200, 250), Told(GapKind.Away, S.Cruise, 600, 655)], each.All);
+        Assert.False(each.OnlyLastAway);
+        // One that has a row by now, whose time is to the millisecond, is told once.
+        flight.State.Aways = [new(At(200), At(250), null, null), new(At(600).AddTicks(7), At(655), null, null)];
+        flight.Gaps = [new(GapKind.Away, At(600), At(655), S.Cruise, 0)];
+        Assert.Equal(each.All, Gaps.Of(flight, Track(), [], since).All);
+        Assert.Single(Gaps.WithAways(flight.Gaps, [flight.State.Aways[1]], []), g => g.Stage == S.Cruise);
+
+        var none = Gaps.Of(Flight(), Track(), [], since);
+        Assert.Equal((0, false), (none.All.Count, none.OnlyLastAway));
+    }
+
+    [Fact]
+    public void A_flight_from_before_the_rows_has_its_lost_contact_from_the_events()
+    {
+        var events = Events((150, EventKind.SilentFrom), (180, EventKind.SilentTo), (300, EventKind.Interrupted), (610, EventKind.Interrupted),
+            (609, EventKind.SilentFrom), (640, EventKind.SilentTo), (700, EventKind.Interrupted), (1000, EventKind.Interrupted));
+        // A silence, a close, a load that is noted as both, a load at once, and what ended the flight.
+        var track = Track((150, 180), (300, 400), (609, 640));
+        Gap[] told = [Told(GapKind.NoContact, S.Climb, 150, 180), Told(GapKind.NoContact, S.Climb, 300, 400), Told(GapKind.NoContact, S.Cruise, 609, 640)];
+        Assert.Equal(told, Gaps.Of(Flight(), track, events, At(1)).All);
+        Assert.Equal(TimeSpan.FromSeconds(161), Gaps.Of(Flight(), track, events, At(1)).Total);
+
+        // Under way at the step: what has a row is told once, as the row has it, and what came before it is not lost.
+        var flight = Flight(NoContact(299, 400, S.Climb), NoContact(609, 640, S.Cruise));
+        Assert.Equal([told[0], Told(GapKind.NoContact, S.Climb, 299, 400), told[2]], Gaps.Of(flight, track, events, At(1)).All);
+        // One that began since has its rows, and nothing else counts.
+        Assert.Equal(2, Gaps.Of(flight, track, events, Before).All.Count);
+        // A silence that began before the flight is not the flight's; that of a paused sim is the pause.
+        Assert.Empty(Gaps.Of(Flight(), Track(), Events((-50, EventKind.SilentFrom), (0, EventKind.SilentTo)), At(1)).All);
+        Assert.Equal([Told(GapKind.Paused, S.Climb, 150, 180)], Gaps.Of(Flight(), Track((149, 181)),
+            Events((150, EventKind.PauseOn), (180, EventKind.PauseOff), (149, EventKind.SilentFrom), (181, EventKind.SilentTo)), At(1)).All);
     }
 
     private Rig Start(int t = 0)
@@ -371,5 +401,56 @@ public sealed class GapsTests : IDisposable
         Directory.Delete(FlightStore.CopyOf(_folder.Db, 10) + ".part");
         using var again = FlightStore.Open(_folder.Db);
         Assert.NotNull(again.LoadSince(FlightStore.Since1016));
+    }
+
+    [Fact]
+    public void Risk3_a_file_left_at_version_10_takes_a_restart_a_close_a_Resume_and_an_End()
+    {
+        using (FlightStore.Open(_folder.Db)) { }
+        using (var made = new Rig(_folder)) made.Query(OldBooks.Back(10));
+        Directory.CreateDirectory(FlightStore.CopyOf(_folder.Db, 10) + ".part");
+        void Works()
+        {
+            Assert.False(_rig!.Recorder.Failed);
+            Assert.Equal([10L], _rig.Query("PRAGMA user_version")[0]);
+            Assert.Empty(_rig.Query("SELECT name FROM sqlite_master WHERE name = 'gaps'"));
+        }
+
+        // Held anew before it moved: its rows are written afresh.
+        var rig = Start();
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(new StartRequest("justFly", "XEXA", "XEXB"), At(0)));
+        rig.Connect().Parked().Load().Parked();
+        Works();
+        rig.Taxi().Climb(60);
+        var id = rig.Id;
+        rig.T += 30;
+        rig.Climb(20, 3000);
+        rig.Session.Shutdown(At(rig.T));
+        // A restart and Resume.
+        rig = Start(rig.T + 100);
+        rig.Connect().Climb(5, 3800);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, At(rig.T)));
+        rig.Climb(5, 4000);
+        Works();
+        // The sim closes, and Resume.
+        rig.Close();
+        rig.T += 40;
+        rig.Connect().Climb(5, 4200);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, At(rig.T)));
+        rig.Climb(5, 4400);
+        Works();
+        // It closes for good while another flight is flown, and End.
+        rig.Close();
+        rig.T += 40;
+        rig.Connect().Run(6, _ => Ground(lat: 20, lon: 20)).Run(10, t => Ground(10, true, 20, 20 + t * 1e-5));
+        Assert.Equal(CommandResult.Ok, rig.Session.EndAsIncomplete(id, At(rig.T)));
+        rig.Session.Shutdown(At(rig.T));
+        Works();
+        Assert.NotEqual(id, rig.Id);
+        var flight = rig.Store.Load(id)!;
+        Assert.Equal((FlightStatus.Incomplete, 0), (flight.Status, flight.Gaps.Count));
+        // What the events hold is told all the same: the silence, the restart and the close.
+        var told = Gaps.Of(flight, rig.Store.LoadTrack(id), rig.Store.LoadEvents(id), rig.Store.LoadSince(FlightStore.Since1016));
+        Assert.Equal(3, told.All.Count(g => g.Kind == GapKind.NoContact));
     }
 }

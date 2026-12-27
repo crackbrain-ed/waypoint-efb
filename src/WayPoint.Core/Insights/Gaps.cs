@@ -8,7 +8,7 @@ namespace WayPoint.Core.Insights;
 public sealed record Gap(GapKind Kind, FlightStage? Stage, DateTimeOffset From, DateTimeOffset To);
 
 /// <param name="Total">All of them together; a moment in two of them counts once.</param>
-/// <param name="OnlyLastAway">The flight began before each stretch was kept: of its times away the last alone is told, and no lost contact.</param>
+/// <param name="OnlyLastAway">The flight is from before 1.0.14, which kept the last time away alone: there may have been others.</param>
 public sealed record FlightGaps(IReadOnlyList<Gap> All, TimeSpan Total, bool OnlyLastAway);
 
 /// <summary>What interrupted a flight. Pure.</summary>
@@ -40,9 +40,12 @@ public static class Gaps
     public static IReadOnlyList<GapRow> WithAways(IReadOnlyList<GapRow> rows, IReadOnlyList<NetworkClient.AwayStretch> aways, IReadOnlyList<StageRow> stages) =>
     [
         .. rows.Where(r => r.Kind != GapKind.Away),
-        .. aways.Select(a => rows.FirstOrDefault(r => r.Kind == GapKind.Away && r.From == a.From) is { } kept
+        .. aways.Select(a => rows.FirstOrDefault(r => r.Kind == GapKind.Away && Same(r.From, a.From)) is { } kept
             ? kept with { To = a.To } : new GapRow(GapKind.Away, a.From, a.To, StageAt(stages, a.From), 0)),
     ];
+
+    /// <summary>The file of the rows holds milliseconds, the flight's state more.</summary>
+    private static bool Same(DateTimeOffset a, DateTimeOffset b) => a.ToUnixTimeMilliseconds() == b.ToUnixTimeMilliseconds();
 
     /// <summary>
     /// The rows of a flight split off another: those of its own segment since it began, and the loss of contact that ended it
@@ -56,7 +59,8 @@ public static class Gaps
     }
 
     /// <param name="rows">The samples and events in seq order. Those under an open question are not the flight's yet.</param>
-    /// <param name="since">When this book began to keep each stretch; null when it does not.</param>
+    /// <param name="since">When this book began to keep each stretch as a row; null when it does not. For a flight that began before, what
+    /// has no row is told from its events and its state.</param>
     public static FlightGaps Of(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, DateTimeOffset? since)
     {
         var track = rows.Where(r => r.Segment == 0).ToList();
@@ -68,31 +72,67 @@ public static class Gaps
         var old = since is not { } from || flight.StartedAt < from;
 
         var lost = kept.Where(g => g.Kind == GapKind.NoContact).Select(g => new Gap(g.Kind, g.Stage, g.From, g.To ?? last)).ToList();
+        if (old) lost.AddRange(Noted(flight, track, told, stages).Where(n => !lost.Any(g => g.From < n.To && n.From < g.To)).ToList());
         var pauses = Pauses(track, told, [.. lost.Select(g => g.From), .. told.Where(e => e.Kind == EventKind.Interrupted).Select(e => e.At)], last)
             .Select(p => new Gap(GapKind.Paused, StageAt(stages, p.From), p.From, p.To)).ToList();
         var aways = kept.Where(g => g.Kind == GapKind.Away).Select(g => new Gap(g.Kind, g.Stage, g.From, g.To ?? last)).ToList();
-        if (old && aways.Count == 0 && LastAway(flight, stages, last) is { } away) aways.Add(away);
+        var lastAlone = false;
+        if (old)
+        {
+            aways.AddRange(flight.State.Aways.Where(a => !aways.Any(g => Same(g.From, a.From))).Select(a => Away(a.From, a.To)).ToList());
+            if (aways.Count == 0 && flight.State.Away is { GoneAt: { } gone } away)
+            {
+                aways.Add(Away(gone, away.BackAt ?? away.EndedAt));
+                lastAlone = true;
+            }
+        }
 
         // The sim sends nothing while it is paused: that silence is the pause.
         lost.RemoveAll(g => (g.To - g.From) - Covered([.. pauses.Select(p => Cut(p, g))]) <= Silence);
         var all = lost.Concat(pauses).Concat(aways).Where(g => g.To > g.From).OrderBy(g => g.From).ToList();
-        return new(all, Covered(all), old);
+        return new(all, Covered(all), lastAlone);
+
+        // An answer that ends the flight can come long after it.
+        Gap Away(DateTimeOffset began, DateTimeOffset? to)
+        {
+            var end = to ?? last;
+            return new(GapKind.Away, StageAt(stages, began), began, flight.EndedAt is { } ended && end > ended ? ended : end);
+        }
     }
 
     /// <summary>As long a silence as is noted as one, and no contact at all.</summary>
     private static readonly TimeSpan Silence = new Session.SessionRules().NoDataAfter;
 
-    private static Gap? LastAway(StoredFlight flight, IReadOnlyList<StageRow> stages, DateTimeOffset last)
+    /// <summary>
+    /// Lost contact as the events have it: each silence, and from an interruption to the next sample. A load is noted as both, so
+    /// what overlaps is one.
+    /// </summary>
+    private static List<Gap> Noted(StoredFlight flight, IReadOnlyList<TrackRow> track, IReadOnlyList<EventRow> events, IReadOnlyList<StageRow> stages)
     {
-        var (from, to) = flight.State switch
+        List<(DateTimeOffset From, DateTimeOffset To)> found = [];
+        DateTimeOffset? silent = null;
+        foreach (var e in events)
         {
-            { Aways: [.., var stretch] } => (stretch.From, stretch.To),
-            { Away: { GoneAt: { } gone } away } => (gone, away.BackAt ?? away.EndedAt),
-            _ => ((DateTimeOffset?)null, (DateTimeOffset?)null),
-        };
-        if (from is not { } began) return null;
-        var end = to ?? last;
-        return new(GapKind.Away, StageAt(stages, began), began, flight.EndedAt is { } ended && end > ended ? ended : end);
+            if (e.Kind == EventKind.SilentFrom) silent = e.At;
+            else if (e.Kind == EventKind.SilentTo && silent is { } from)
+            {
+                Add(from, e.At);
+                silent = null;
+            }
+            // Without a sample after it, it is the end of the flight.
+            else if (e.Kind == EventKind.Interrupted && track.FirstOrDefault(r => r.At > e.At) is { } next) Add(e.At, next.At);
+        }
+        List<Gap> gaps = [];
+        foreach (var (from, to) in found.OrderBy(f => f.From))
+            if (gaps is [.., var before] && from <= before.To) gaps[^1] = before with { To = to > before.To ? to : before.To };
+            else gaps.Add(new(GapKind.NoContact, StageAt(stages, from), from, to));
+        return gaps;
+
+        // A silence can have begun before the flight did.
+        void Add(DateTimeOffset from, DateTimeOffset to)
+        {
+            if (from >= flight.StartedAt) found.Add((from, to));
+        }
     }
 
     /// <summary>A pause nobody saw end lasts until contact is lost, or until the aircraft is seen unpaused.</summary>
