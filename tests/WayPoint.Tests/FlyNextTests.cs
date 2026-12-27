@@ -52,7 +52,7 @@ public sealed class FlyNextTests
         var view = View(own);
         Assert.Equal([("place", "XEXC")], view.Offers.Select(o => (o.Kind, o.To)));
         Assert.Equal(1, view.Offers[0].Of);
-        Assert.Equal("The one other airport from your flights with wayPoint, of those wayPoint knows, 1 landing there. 1 since then may have been there: it can't be told.", FlyNext.Say(view.Offers[0]));
+        Assert.Equal("The one other airport wayPoint knows from your flights, 1 landing there. 1 since then may have been there: it can't be told.", FlyNext.Say(view.Offers[0]));
         // From there nothing is offered either.
         Assert.Equal("Your last flight ended at an airport wayPoint does not know. The sim is not read now.", Nothing(View(GoBook.Own(Flight(0, "XEXA", "XOLD")))));
         // Placed by a plan it is the airport the file has under another code: that one is offered.

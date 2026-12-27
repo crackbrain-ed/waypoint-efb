@@ -109,18 +109,24 @@ public sealed class BeforeYouGoTests
         NotFirst(None1 + " 2 more can't be read, or were not recorded to the end.", GoBook.Own(one) with { Unreadable = 1, Unfinished = [Books.Day0.AddDays(-3)] });
         NotFirst(None1 + " Still to be read: 40 flights.", GoBook.Own(one) with { ToCome = 40 });
         // No airport and no place; cut off in the air, far away; and one that began there.
-        const string May = " 1 other flight may have been there.";
+        const string May = " 1 of them may have been there.";
         NotFirst(None2 + May, GoBook.Own(Flight(0, null), Flight(1, "XEXB")));
         NotFirst(None2 + May, GoBook.Own(GoBook.Flight(0, "XEXA", "XEXC", ended: GoBook.At("XEXA", 20), landed: false), Flight(1, "XEXB")));
         NotFirst(None2 + " 1 flight began there.", GoBook.Own(GoBook.Flight(0, "XEXC", "XEXB"), Flight(1, "XEXB")));
-        NotFirst("No landing there is known in 3 flights with wayPoint. 2 other flights may have been there.", GoBook.Own(Flight(0, null), Flight(1, null), Flight(2, "XEXB")));
+        NotFirst("No landing there is known in 3 flights with wayPoint. 2 of them may have been there.", GoBook.Own(Flight(0, null), Flight(1, null), Flight(2, "XEXB")));
+        NotFirst("No landing there is known in 3 flights with wayPoint. 1 of them may have been there.", GoBook.Own(Flight(0, null), Flight(1, "XEXB"), Flight(2, "XEXB")));
+        // Beside flights that were there it is another one.
+        NotFirst("No landing there is known in 3 flights with wayPoint. 1 flight began there. 1 other flight may have been there.",
+            GoBook.Own(Flight(0, null), GoBook.Flight(1, "XEXC", "XEXB"), Flight(2, "XEXB")));
+        Assert.Equal("1 landing there in 3 flights with wayPoint. 2 other flights may have been there.", Line(View(GoBook.Own(Flight(0, null), Flight(1), Flight(2, null))), "been"));
         // No flight that counts is not no flight.
         const string Uncounted = "No flight with wayPoint that can be counted yet.";
         NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unreadable = 1 });
         NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unfinished = [Books.Day0] });
         NotFirst(Uncounted + " Still to be read: 3 flights.", GoBook.Own() with { ToCome = 3 });
         // It began nobody knows where.
-        NotFirst(None1 + May, GoBook.Own(GoBook.Flight(0, null, "XEXB")));
+        NotFirst("Your 1 flight with wayPoint may have been there.", GoBook.Own(GoBook.Flight(0, null, "XEXB")));
+        NotFirst("Your 1 flight with wayPoint may have been there. 1 more can't be read, or was not recorded to the end.", GoBook.Own(Flight(0, null)) with { Unreadable = 1 });
 
         // It landed for certain, at no known airport, and far from this one.
         Assert.True(View(GoBook.Own(GoBook.Flight(0, "XEXA", "XEXB", ended: GoBook.At("XEXB", 30)))).Been.First);

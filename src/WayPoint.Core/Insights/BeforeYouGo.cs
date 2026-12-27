@@ -153,15 +153,19 @@ public static class BeforeYouGo
     private static string Say(BeenThere been)
     {
         if (been.First) return "First time for you.";
+        // The one flight there is: said once, so that it does not read as two.
+        var onlyOne = been is { Flights: 1, MayHaveBeen: 1 };
         List<string> said =
         [
             been.Flights == 0 ? been.NotRecorded + been.ToCome == 0 ? "No flight with wayPoint yet." : "No flight with wayPoint that can be counted yet."
+                : onlyOne ? "Your 1 flight with wayPoint may have been there."
                 : been.Landings > 0 ? Text($"{Of(been.Landings, "landing")} there in {Of(been.Flights, "flight")} with wayPoint.")
                 : Text($"No landing there is known in {Of(been.Flights, "flight")} with wayPoint."),
         ];
         // Beside landings the starts are nothing new.
         if (been is { Landings: 0, Starts: > 0 }) said.Add(Text($"{Of(been.Starts, "flight")} began there."));
-        if (been.MayHaveBeen > 0) said.Add(Text($"{Of(been.MayHaveBeen, "other flight")} may have been there."));
+        if (been.MayHaveBeen > 0 && !onlyOne)
+            said.Add(been.Landings + been.Starts > 0 ? Text($"{Of(been.MayHaveBeen, "other flight")} may have been there.") : Text($"{been.MayHaveBeen} of them may have been there."));
         if (been.NotRecorded > 0) said.Add(Text($"{been.NotRecorded}{(been.Flights == 0 ? "" : " more")} can't be read, or {(been.NotRecorded == 1 ? "was" : "were")} not recorded to the end."));
         if (been.ToCome > 0) said.Add(Text($"Still to be read: {Of(been.ToCome, "flight")}."));
         if (been.SessionsHere > 0) said.Add(Text($"Brought in with this airport: {Of(been.SessionsHere, "session")}."));

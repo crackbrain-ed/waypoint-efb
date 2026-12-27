@@ -171,7 +171,7 @@ public static class FlyNext
         {
             Way => "The way you came, " + (offer.AirMinutes is { } air ? $"{BeforeYouGo.Hours(air)} in the air." : "the air time can't be told."),
             Place => (offer.Of == 1 ? "The one other airport" : BeforeYouGo.Text($"Longest not seen of {offer.Of} airports"))
-                + " from your flights with wayPoint" + (offer.LeftOut ? ", of those wayPoint knows" : "")
+                + (offer.LeftOut ? " wayPoint knows from your flights" : " from your flights with wayPoint")
                 // Without a known landing there is no number: one that was cut off may have landed there.
                 + (offer.Landings == 0 ? "." : BeforeYouGo.Text($", {BeforeYouGo.Of(offer.Landings, "landing")} there."))
                 + (offer.BySession ? " Last seen in a session brought in." : "") + Same(offer, "last seen") + Since(offer, "there"),
