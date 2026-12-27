@@ -15,6 +15,8 @@
   "A controller writes to you, names your callsign or sends a SELCAL.",
   "While I'm away",
   "After Step away: before top of descent and before ATC.",
+  "Your landing",
+  "The landing rate and G, once you taxi in.",
   { "says": "Connection to {network} lost", "reads": "Connection to VATSIM lost" },
   "The connection ended during a flight and wayPoint did not end it.",
   "Windows notification: {title}. {body}",
