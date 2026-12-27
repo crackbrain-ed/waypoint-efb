@@ -12,7 +12,7 @@ export interface AtcWords { lanes: Pick<AtcLanesProps, 'signs' | 'ends' | 'head'
 export interface AtcData { title: string; label: string; lanes: AtcLanesProps['lanes']; last: { title: string; rows: FigureTableProps['rows']; none: string | null } }
 
 export const StepsPart = ({ rows, note, words }: StepsData & { words: EveningWords }) => (
-  <div data-v="ev.steps"><EveningSteps {...words.steps} rows={rows} />{note && <p className="wl-page-insights__sub">{note}</p>}</div>
+  <div data-v="ev.steps"><EveningSteps {...words.steps} rows={rows} note={note} /></div>
 );
 export const DotsPart = ({ points, side, scale, label, words }: DotsData & { words: EveningWords }) => (
   <div data-v="ev.bars"><TrendLine {...words.dots} label={() => label} points={points} side={side} scale={scale} value={points.at(-1)!.id} press="ev.dots.pick" onPick={nothing} onOpen={nothing} open={{ text: words.open, press: 'ev.dots.open' }} /></div>

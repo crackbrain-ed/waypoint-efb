@@ -20,17 +20,19 @@ export interface EveningStepsProps {
   rows: readonly EveningStep[];
   /** What the mark is, in the key: "the middle". */
   sign: string;
+  /** Which evenings the middles are of. */
+  note?: string | null;
 }
 
 const share = (at: number) => `${+(at * 100).toFixed(2)}%`;
 /** The steps of one evening as rows, each with its bar and, where there is one, the mark of the evenings before it. */
-export function EveningSteps({ label, rows, sign }: EveningStepsProps) {
+export function EveningSteps({ label, rows, sign, note }: EveningStepsProps) {
   return (
     <div className="wl-evening-steps">
       <ul aria-label={label}>
         {rows.map(({ id, name, under, figure, beside, bar, mark }) => (
           <li className="wl-evening-steps__row" key={id}>
-            <span>{name}{under && <> <span className="wl-evening-steps__under">{under}</span></>}</span> <span><b>{figure}</b>{beside && <span className="wl-evening-steps__middle">{beside}</span>}</span>
+            <span>{name}</span> <span><b>{figure}</b>{beside && <span className="wl-evening-steps__middle">{beside}</span>}</span>{under && <> <span className="wl-evening-steps__under">{under}</span></>}
             {bar !== undefined && (
               <span className="wl-evening-steps__scale" aria-hidden="true">
                 <span className="wl-evening-steps__bar" style={{ width: share(bar) }} />
@@ -40,7 +42,8 @@ export function EveningSteps({ label, rows, sign }: EveningStepsProps) {
           </li>
         ))}
       </ul>
-      {rows.some((r) => r.mark !== undefined) && <ChartKey signs={[{ kind: { drawn: <path className="wl-evening-steps__sign" d="M12 0V16" />, air: 11 }, text: sign }]} />}
+      {rows.some((r) => r.mark !== undefined) && <ChartKey signs={[{ kind: { drawn: <path className="wl-evening-steps__sign" d="M12 0V16" />, air: 10 }, text: sign }]} />}
+      {note && <p className="wl-evening-steps__note">{note}</p>}
     </div>
   );
 }

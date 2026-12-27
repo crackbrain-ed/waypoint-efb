@@ -5,7 +5,7 @@ import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import { useKept } from './useKept.ts';
 
 export const Steps = ({ rows, note }: ReturnType<typeof stepsOf>) => (
-  <div data-v="ev.steps"><EveningSteps {...stepWords} rows={rows} />{note && <p className="wl-page-insights__sub">{note}</p>}</div>
+  <div data-v="ev.steps"><EveningSteps {...stepWords} rows={rows} note={note} /></div>
 );
 
 export function Dots({ points, side, scale, open }: Omit<ReturnType<typeof dotsOf>, 'title'> & { open: (id: string) => void }) {
