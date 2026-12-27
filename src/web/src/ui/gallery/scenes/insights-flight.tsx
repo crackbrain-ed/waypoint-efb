@@ -8,14 +8,19 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { EveningSlip, type EveningSlipProps } from '../../data/EveningSlip.tsx';
 import { RunwayView, type RunwayViewProps } from '../../data/RunwayView.tsx';
 import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
+import { TwoHeights, type TwoHeightsProps } from '../../data/TwoHeights.tsx';
 import { UsualStrip, type UsualStripProps } from '../../data/UsualStrip.tsx';
+import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
 import { apart } from '../apart.ts';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { How, nothing, type HowFacts, type HowWords } from '../bookParts.tsx';
 
 /** The page of one flight, from data that was worked out once. pages/logbook/flightScene.test.ts holds the data to the page. */
 interface Line { id: string; name: string; text: string; quiet?: boolean; note?: string }
+interface Cell { text: string; missing: boolean }
+interface BesideDrawn { names: string[]; heights: TwoHeightsProps; notes: string[]; rows: { id: string; name: string; own: Cell; other: Cell; notes: string[] }[] }
 interface Drawn {
+  choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
   back: string; head: string; reading?: string; none?: string; unread?: string; before?: boolean; after?: boolean;
   last?: {
     say: string | null; noSlip: string | null; strip: UsualStripProps | null; lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
@@ -28,11 +33,13 @@ interface Drawn {
 }
 type Words = Record<'unread' | 'again' | 'open' | 'before' | 'after' | 'told' | 'runway' | 'gaps' | 'real' | 'parts', string> & { table: string[]; partsHead: [string, string, string] };
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
-const { words, runwayWords, drawn } = data as unknown as { words: Words; runwayWords: Pick<RunwayViewProps, 'signs' | 'head' | 'words'>; drawn: Record<string, Drawn> };
+type BesideWords = Record<'title' | 'choose' | 'label' | 'explain' | 'close' | 'reading' | 'unread' | 'again' | 'open' | 'value', string>;
+const { words, besideWords, runwayWords, drawn } = data as unknown as { words: Words; besideWords: BesideWords; runwayWords: Pick<RunwayViewProps, 'signs' | 'head' | 'words'>; drawn: Record<string, Drawn> };
 
 /** From further down: the name of the view, whose it is, and the heading it begins at. */
 const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'] };
 export const views = [...Object.keys(drawn), ...Object.keys(LOWER)];
+const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].beside ? [view, 'beside'] as const : undefined);
 /** Only the ring moves, and it keeps its still picture itself. */
 export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide and on a phone. */
@@ -67,7 +74,39 @@ function Top({ head, last, children }: Pick<Drawn, 'head' | 'last'> & { children
   );
 }
 
-function Below({ told, score, runway, gaps, real }: Required<Pick<Drawn, 'told' | 'score' | 'runway' | 'gaps' | 'real'>>) {
+function Beside({ choices = [], chosen: first, beside }: Pick<Drawn, 'choices' | 'chosen' | 'beside'>) {
+  const [id, setId] = useState(first), chosen = choices.find((c) => c.id === id);
+  if (!choices.length) return null;
+  return (
+    <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="flight-beside" id="beside" data-v="fl.beside">
+      <div className="wl-page-insights-flight__beside">
+        <h2 className="wl-page-logbook__title" id="flight-beside">{besideWords.title}</h2>
+        <SelectBox label={besideWords.label} explain={besideWords.explain} placeholder={besideWords.choose} value={chosen && { id: chosen.id, text: chosen.text }} options={choices} words={{ close: besideWords.close, reading: besideWords.reading, none: '', most: '', count: String }} press="fl.beside.pick" onPick={setId} />
+      </div>
+      {beside === 'reading' && <Sentence tone="working" icon="logbook">{besideWords.reading}</Sentence>}
+      {typeof beside === 'object' && 'unread' in beside && <div className="wl-page-logbook__group"><Sentence tone="failed" icon="failed" second={beside.unread}>{besideWords.unread}</Sentence><div><Button kind="quiet" press="fl.beside.again" onPress={nothing}>{besideWords.again}</Button></div></div>}
+      {typeof beside === 'object' && 'rows' in beside && (
+        <>
+          <TwoHeights {...beside.heights} />
+          {beside.notes.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
+          <table className="wl-page-insights-flight__table wl-page-insights-flight__table--beside" aria-labelledby="flight-beside">
+            <thead><tr><th className="wl-page-insights-flight__over" scope="col"><span className="wl-said">{besideWords.value}</span></th>{beside.names.map((name) => <th className="wl-page-insights-flight__over" scope="col" key={name}>{name}</th>)}</tr></thead>
+            <tbody>{beside.rows.map((r) => (
+              <tr key={r.id}>
+                <th className="wl-page-insights-flight__name" scope="row">{r.name}{r.notes.map((note) => <span className="wl-page-insights-flight__note" key={note}> {note}</span>)}</th>
+                <td className="wl-page-insights-flight__cell" data-quiet={r.own.missing || undefined}>{r.own.missing ? r.own.text : <b>{r.own.text}</b>}</td>
+                <td className="wl-page-insights-flight__cell" data-quiet={r.other.missing || undefined}>{r.other.text}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </>
+      )}
+      {beside && <div><Button kind="link" start press="fl.beside.open" onPress={nothing}>{besideWords.open}<Icon name="chevron-right" size={18} /></Button></div>}
+    </section>
+  );
+}
+
+function Below({ told, score, runway, gaps, real, ...others }: Required<Pick<Drawn, 'told' | 'score' | 'runway' | 'gaps' | 'real'>> & Pick<Drawn, 'choices' | 'chosen' | 'beside'>) {
   const [part, setPart] = useState(score.open);
   return (
     <>
@@ -84,6 +123,7 @@ function Below({ told, score, runway, gaps, real }: Required<Pick<Drawn, 'told' 
         {runway.say && <p>{runway.say}</p>}
         <p className="wl-page-logbook__quiet">{runway.wind}</p>
       </section>
+      <Beside {...others} />
       <Half id="flight-gaps" title={words.gaps} wire="fl.gaps">
         {gaps.say ? <p>{gaps.say}</p> : <Lines lines={gaps.rows} />}
         {gaps.older && <p className="wl-page-insights-flight__note">{gaps.older}</p>}
@@ -104,9 +144,9 @@ function Below({ told, score, runway, gaps, real }: Required<Pick<Drawn, 'told' 
 }
 
 export default function Scene({ view = 'last' }: { view?: string }) {
-  const { back, head, reading, none, unread, before, after, last, told, score, runway, gaps, real, how } = drawn[LOWER[view]?.[0] ?? view];
+  const { back, head, reading, none, unread, before, after, last, told, score, runway, gaps, real, how, choices, chosen, beside } = drawn[LOWER[view]?.[0] ?? view];
   useLayoutEffect(() => {
-    const lower = LOWER[view];
+    const lower = lowerOf(view);
     if (!lower) return;
     // The pictures are taken in one page of many sizes, and a chart takes its height a moment later.
     const main = document.querySelector('main')!, down = () => { main.scrollTop = lower[1] ? main.scrollTop + document.getElementById(lower[1])!.getBoundingClientRect().top - main.getBoundingClientRect().top : main.scrollHeight; }, sizes = new ResizeObserver(down);
@@ -129,7 +169,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
             {unread && <div className="wl-page-logbook__group" data-v="fl.state"><Sentence tone="failed" icon="failed" second={unread}>{words.unread}</Sentence><div><Button press="fl.again" onPress={nothing}>{words.again}</Button></div></div>}
             {last && <div className="wl-page-insights__presses"><Button kind="quiet" press="fl.open" onPress={nothing}>{words.open}</Button></div>}
           </Top>
-          {told && score && runway && gaps && real && <Below told={told} score={score} runway={runway} gaps={gaps} real={real} key={view} />}
+          {told && score && runway && gaps && real && <Below told={told} score={score} runway={runway} gaps={gaps} real={real} choices={choices} chosen={chosen} beside={beside} key={view} />}
         </div>
       </div>
       {how && <div data-v="fl.how"><How title={how.title} measure={how.measure} said={{ ...measured, link: how.link }} /></div>}

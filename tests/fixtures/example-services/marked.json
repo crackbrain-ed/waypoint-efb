@@ -2361,6 +2361,10 @@
       "levelFt": 500,
       "needleShare": 0.5,
       "speedChangeKt": 5,
+      "speedSpreadKt": 10,
+      "sinkFpm": 1000,
+      "sinkSpreadFpm": 400,
+      "rateNoneFpm": 600,
       "place": {"aimingNoneFrom":500,"aimingFullFrom":1000,"aimingFullTo":2000,"aimingNoneTo":3500,"centrelineFull":15,"centrelineNone":60,"aboutAlong":150,"aboutAcross":15}
     },
     "band": {"from":100,"to":300},
@@ -2905,6 +2909,10 @@
           "levelFt": 500,
           "needleShare": 0.5,
           "speedChangeKt": 5,
+          "speedSpreadKt": 10,
+          "sinkFpm": 1000,
+          "sinkSpreadFpm": 400,
+          "rateNoneFpm": 600,
           "place": {"aimingNoneFrom":500,"aimingFullFrom":1000,"aimingFullTo":2000,"aimingNoneTo":3500,"centrelineFull":15,"centrelineNone":60,"aboutAlong":150,"aboutAcross":15}
         },
         "band": {"from":100,"to":300},

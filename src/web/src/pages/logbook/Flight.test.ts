@@ -8,7 +8,7 @@ import { latest } from '../../testing/homeViews.ts';
 import { openLine } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
-import { openFlight } from '../../testing/openBook.ts';
+import { chooseBeside, openFlight } from '../../testing/openBook.ts';
 import { load } from '../../testing/snapshots.ts';
 
 after(close);
@@ -115,6 +115,33 @@ test('from Insights to its flight, to the one before it and back: height, focus 
     assert.ok(document.activeElement === page.find('[data-press="ins.last.flight"]'), here);
     end();
   }
+});
+
+test('another flight is read only when it is chosen, says when it can not be, and the way back from it leads to the place it was opened from', async () => {
+  const { insights, calls } = anyFlight(), asked: string[] = [];
+  let refuse = true;
+  const flightPage = (id: string) => { asked.push(id); return id === 'f6' && refuse ? Promise.reject(new Error('No answer.')) : calls.flightPage(id); };
+  const page = await open({ ...flightViews.last(), insights }, { ...calls, flightPage }), box = () => page.text('.wl-select-box[data-press="fl.beside.pick"] .wl-select-box__value');
+  assert.deepEqual([asked, box(), page.all('[data-press="fl.after"]').length], [['f0'], 'Choose a flight', 0]);
+  await chooseBeside(page, 'f6');
+  assert.match(text(page, 'fl.beside'), /The other flight can't be read now. ?No answer. ?Try again ?Open the other flight$/);
+  refuse = false;
+  await press(page, 'fl.beside.again');
+  assert.deepEqual([asked, page.all('[data-v="fl.beside"] tbody th[scope="row"]').length > 7], [['f0', 'f6', 'f6'], true]);
+  page.find('main').scrollTop = 700;
+  await press(page, 'fl.beside.open');
+  assert.deepEqual([title(page), page.text('[data-press="fl.back"]'), box()], ['13 Dec 2025, XEXB to XEXA, XTWN', '10 Jan 2026', 'Choose a flight']);
+  await press(page, 'fl.back');
+  for (let i = 0; i < 6; i++) await settle();
+  assert.deepEqual([title(page), box(), page.find('main').scrollTop], ['10 Jan 2026, XEXB to XEXA, XTWN', '13 Dec 2025, XEXB to XEXA', 700]);
+  assert.ok(document.activeElement === page.find('[data-press="fl.beside.open"]'));
+  // The third one before could have the same flight beside it, and still begins without one.
+  for (let i = 0; i < 3; i++) await press(page, 'fl.before');
+  assert.deepEqual([title(page), box(), asked.at(-1)], ['20 Dec 2025, XEXD to XEXA, XTWN', 'Choose a flight', 'f3']);
+  end(); await settle();
+  const alone = flightViews.last();
+  (alone.page as FlightPage).beside = { sameRoute: [], sameLanding: [] };
+  assert.equal((await open(alone)).all('[data-v="fl.beside"]').length, 0);
 });
 
 test('after its debrief the page stands as it was left', async () => {

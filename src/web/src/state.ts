@@ -204,6 +204,10 @@ export interface Note {
 /** `gMax`: up to this G a touchdown has full marks; the type's own limit is in `Touchdown.limit`. */
 export interface Limits {
   pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number;
+  /** Between the fastest and the slowest, and the sink rate with its own. */
+  speedSpreadKt: number; sinkFpm: number; sinkSpreadFpm: number;
+  /** A landing judged by its rate has no points from here on. */
+  rateNoneFpm: number;
   /** Feet past the threshold and off the centreline. A place that is "about" has `aboutAlong` and `aboutAcross` feet of room at each limit. */
   place: {
     aimingNoneFrom: number; aimingFullFrom: number; aimingFullTo: number; aimingNoneTo: number;

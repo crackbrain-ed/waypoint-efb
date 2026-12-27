@@ -574,6 +574,12 @@ Two values of each flight, one along and one up. Use it to show whether two valu
 
 States: each flight, the newest, the chosen one, the second value not told, beyond the drawing. Where: Logbook.
 
+### TwoHeights
+
+The heights of two flights, the landings one above the other. Use it to set one flight beside another. Both have one scale, and a break stays a break. Not for a flight over its plan; that is the ProfileChart.
+
+States: both flights, one without a height, a break, neither. Where: Logbook.
+
 ### Stamps
 
 Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.

@@ -519,6 +519,10 @@
     "levelFt": 500,
     "needleShare": 0.5,
     "speedChangeKt": 5,
+    "speedSpreadKt": 10,
+    "sinkFpm": 1000,
+    "sinkSpreadFpm": 400,
+    "rateNoneFpm": 600,
     "place": {
       "aimingNoneFrom": 500,
       "aimingFullFrom": 1000,

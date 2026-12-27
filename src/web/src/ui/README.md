@@ -67,6 +67,7 @@ There is one way to draw a chart. `Chart` (`data/Chart.tsx`) is the frame: it me
 - A line draws itself once when its chart enters. That is in the style; nothing else moves. Less movement, by Windows or by the setting, stands on the root as `data-wl-motion="still"`, as for every part.
 - A word from a flight is a text of React, in the SVG and in the table.
 - In the scene, `check()` starts with `apart()` of `gallery/apart.ts`: no word outside, no two on each other.
+- `TwoHeights` has one scale for both flights, given by the page: minutes to the landing along, feet up. The other flight is dotted and thinner, so the two are told apart without colour. `gap` and a height that is not known break the line.
 
 `ProfileChart` has its own frame, as it is read along and has its foot, but the same method: pixels, and drawn again only for new data or a new width. The reading lies over the drawing.
 

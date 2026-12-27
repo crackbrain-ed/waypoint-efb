@@ -345,8 +345,15 @@ public sealed record DebriefView(
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
 /// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
+/// <param name="RateNoneFpm">A landing judged by its rate has no points from here on.</param>
 public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt,
-    PlaceLimitsView Place);
+    double SpeedSpreadKt, double SinkFpm, double SinkSpreadFpm, double RateNoneFpm, PlaceLimitsView Place)
+{
+    public static LimitsView Of(ScoreDraft draft) => new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare,
+        draft.SpeedChangeKt, draft.SpeedSpreadKt, draft.SinkFpm, draft.SinkSpreadFpm, draft.BandToFpm + draft.RateFalloffFpm,
+        new(draft.AimingNoneFromFt, draft.AimingFullFromFt, draft.AimingFullToFt, draft.AimingNoneToFt, draft.CentrelineFullFt,
+            draft.CentrelineNoneFt, RunwayMatch.AboutAlongFt, RunwayMatch.AboutAcrossFt));
+}
 /// <summary>The limits of the place on the runway, in feet: past the threshold, and off the centreline.</summary>
 /// <param name="AboutAlong">Each limit is wider by this for a place that is only "about", along the runway and across it.</param>
 public sealed record PlaceLimitsView(double AimingNoneFrom, double AimingFullFrom, double AimingFullTo, double AimingNoneTo,
