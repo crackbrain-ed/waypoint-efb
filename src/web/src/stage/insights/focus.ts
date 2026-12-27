@@ -26,7 +26,7 @@ function placeSay({ values: { point, before } }: PlaceNote): string {
 /** One or two goals, or why there is none. */
 export function goalsSay(coaching: Coaching): GoalSay[] {
   if (!coaching.open) return [{ id: 'closed', name: 'No goal yet', count: 'Goals after 10 flights on one type, or 20 in all', notes: ['wayPoint needs to know your own range before it suggests one. Nothing to set up.'] }];
-  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['None of the goals wayPoint picks by itself was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change.'] }];
+  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['In the flights wayPoint looked at, it found no goal missed 3 times. You can still choose one with Change.'] }];
   return coaching.goals.map((goal) => {
     const { last, met, unjudged, type } = goal, on = type ? ` on the ${type}` : '';
     return {

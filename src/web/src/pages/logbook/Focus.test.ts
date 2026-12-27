@@ -26,7 +26,7 @@ const REFUSED = { error: { code: 'coaching-changed', message: 'Your goals have c
 test("risk 5: every state of the focus has today's words", async () => {
   const cases: [Insights, string[]][] = [
     [few(19), ['No goal yet', 'Goals after 10 flights on one type, or 20 in all', 'wayPoint needs to know your own range before it suggests one. Nothing to set up.']],
-    [withGoals([]), ["wayPoint can't pick a goal yet", 'None of the goals wayPoint picks by itself was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change.']],
+    [withGoals([]), ["wayPoint can't pick a goal yet", 'In the flights wayPoint looked at, it found no goal missed 3 times. You can still choose one with Change.']],
     [withGoals([goal('stable', five)]), ['Stable by 1,000 ft', '5 of your last 5']],
     [withGoals([goal('rate', [true, false], { from: 150, to: 250 }), goal('pushback', [false, false, false])]), ['Landing rate 150 to 250 ft/min', '1 of your last 2', 'Off blocks within 45 min of Dispatch', 'Not yet in your last 3']],
     [withGoals([goal('descent', [], { unjudged: 4 })]), ['Top of descent within 2 min of plan', 'Not known yet', "4 flights can't be judged and are not counted."]],
