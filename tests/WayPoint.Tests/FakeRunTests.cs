@@ -418,8 +418,8 @@ public sealed class WiringTests : IDisposable
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
-        // Neither wayPoint's own version nor the list of the apps' versions is read.
-        Assert.True(s.Latest is null && s.AppVersions is null && s.AppProjects is null);
+        // Neither wayPoint's own version nor a project is asked for, and the list of the apps' versions is the example's own.
+        Assert.True(s.Latest is null && s.AppProjects is null && s.AppVersions is WayPoint.Core.Apps.ExampleVersions);
         // One watch for all, so a started program is seen.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Same(s.Watch, s.StartingWatch);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { BackupNotice, UpdateView } from '../../state.ts';
 import type { TabletView } from '../../answer.ts';
+import { BUILD } from '../../version.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
@@ -48,7 +49,7 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
     ...[...noteSettings, ...flightNotes].flatMap(({ title, help }) => [title, help]).filter((words) => !/VATSIM|Pegasus/.test(words)), noteFoot, 'How they look in Windows', 'Keep wayPoint on top', 'Keep the PC awake during a flight',
     'From Dispatch until 30 minutes after you park. The screen may still turn off.', 'Open wayPoint on my phone or tablet', 'Open this on the phone', 'Signed-in phones and tablets', 'Sign out all', 'Current PIN', 'New PIN', '4 to 8 digits.', 'Repeat the PIN',
     'Lock after', 'Back up after every completed flight', 'A backup holds the same as your logbook', 'It stays on this PC and is never sent.', 'Open the folder', 'Reset settings', 'Erase everything',
-    'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.', 'The same, plus the logbook, its backups, recorded flights and logs.', 'Report a problem', 'Suggest an improvement', 'MIT licence', 'build 1',
+    'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.', 'The same, plus the logbook, its backups, recorded flights and logs.', 'Report a problem', 'Suggest an improvement', 'MIT licence', `build ${BUILD}`,
   ];
   assert.deepEqual(today.filter((words) => !text.includes(words)), []);
   end();
