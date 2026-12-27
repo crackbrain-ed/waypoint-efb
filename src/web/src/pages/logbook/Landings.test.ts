@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { openLanding } from '../../testing/landingPages.ts';
+import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { drawnFor } from '../../testing/landingScene.ts';
 import { bookOf, landingCases, landingPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
 import { settle } from '../../testing/logbook.ts';
-import { loadDebrief } from '../../testing/snapshots.ts';
 
 after(close);
 const { answerSay, pageOf } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
@@ -36,28 +36,28 @@ test('risk 1: "about" stands in every sentence with a place that was worked out,
 });
 
 const chartOf = (page: Page): HTMLElement => page.find('[data-press="ins.landing.pick"]'), said = (page: Page) => page.text('.wl-chart__say').replace(/\s+/g, ' ');
+const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); for (let i = 0; i < 4; i++) await settle(); };
+const openFlight = () => new URLSearchParams(window.location.search).get('flight');
 const key = (page: Page, name: string) => act(() => { chartOf(page).dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 test('risk 2: of 300 landings the newest is named first, and each is reached by the arrow keys', async () => {
   const view = bookOf(300), base = landingCases.touchdown(), one: LandingCase = { ...base, insights: { ...base.insights, logbook: view.logbook }, given: { ...base.given, page: landingPage(view) } as LandingCase['given'] };
-  const { page, end } = await openLanding(one, { debrief: async () => loadDebrief('example') }), rows = [...view.logbook], seen = new Set<string>();
+  const { page, end } = await openLanding(one, flightCalls(flightViews.last())), rows = [...view.logbook], seen = new Set<string>();
   assert.equal(said(page), '10 Jan, XEXB to XEXA: 1.24 G, good, 168 ft/min, 9 kt across.');
   for (const row of rows) { assert.ok(said(page).includes(`${row.from} to ${row.to}: ${row.g!.toFixed(2)} G`), row.id); seen.add(chartOf(page).getAttribute('aria-valuenow')!); key(page, 'ArrowLeft'); }
   assert.equal(seen.size, 300);
   key(page, 'End');
   key(page, 'ArrowLeft');
   page.click(page.find('[data-press="ins.landing.open"]'));
-  await settle();
-  assert.deepEqual(page.asked, [rows[1].id]);
+  await until(() => page.all('#flight').length === 1);
+  assert.equal(openFlight(), rows[1].id);
   // Enter on the drawing opens it too, and the way back finds the drawing.
-  page.click(page.find('[data-press="deb.back"]'));
-  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('.wl-page-insights__landings').length;) await settle();
-  for (let i = 0; i < 4; i++) await settle();
+  page.click(page.find('[data-press="fl.back"]'));
+  await until(() => page.all('.wl-page-insights__landings').length === 1);
   chartOf(page).focus();
   key(page, 'Enter');
-  await settle();
-  page.click(page.find('[data-press="deb.back"]'));
-  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('.wl-page-insights__landings').length;) await settle();
-  for (let i = 0; i < 4; i++) await settle();
+  await until(() => page.all('#flight').length === 1);
+  page.click(page.find('[data-press="fl.back"]'));
+  await until(() => page.all('.wl-page-insights__landings').length === 1);
   assert.ok(document.activeElement === chartOf(page), document.activeElement?.outerHTML.slice(0, 80));
   assert.ok(said(page).includes('G'));
   end();
@@ -84,11 +84,11 @@ test('few landings stand alone: no range and no counts under five, the first ten
   assert.match(drawnFor(landingCases.runway()).figures.at(-1)!.under!, /^\d+ under 5 ft, of 20 with a centreline$/);
   const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
   assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
-  const { page, end } = await openLanding(landingCases['runway one'](), { debrief: async () => loadDebrief('example') });
+  const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));
   assert.match(page.text('[data-v="ins.landing.drawing"]'), /10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1\.24 G/);
   page.click(page.find('[data-press="ins.landing.open"]'));
-  await settle();
-  assert.deepEqual(page.asked, [landingCases['runway one']().insights.logbook[0].id]);
+  await until(() => page.all('#flight').length === 1);
+  assert.equal(openFlight(), landingCases['runway one']().insights.logbook[0].id);
   end();
 });
 

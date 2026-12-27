@@ -456,9 +456,9 @@ States: empty, part filled, full; a column marked, chosen, stacked, not recorded
 
 ### ScoreBar
 
-A score as a number and one bar cut into its parts. Use it for the flight score. Not without a word on how it is scored.
+A score as a number and one bar cut into its parts. Use it for the flight score. Not without a word on how it is scored. Where there is little room its parts are pressed, one open at a time.
 
-States: scored, part not measured. Where: Logbook, Fly after landing.
+States: scored, part not measured, parts to press. Where: Logbook, Fly after landing.
 
 ### ScoreParts
 
@@ -542,7 +542,7 @@ States: a part filled, what stood out as a stretch or a point on the way, nothin
 
 The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
 
-States: inside, outside, beyond the strip, too few for a usual, can't tell. Where: Logbook.
+States: inside, outside, beyond the strip, too few for a usual, can't tell and why. Where: Logbook.
 
 ### TwoCounts
 

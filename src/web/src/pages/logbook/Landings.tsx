@@ -15,7 +15,6 @@ import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import type { AnswerProps } from './answerPart.ts';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
-import { useLeft } from './useLeft.ts';
 
 function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen: (id: string) => void } }) {
   if (kind === 'runway') return <RunwayView {...line} pick={pick} />;
@@ -24,11 +23,11 @@ function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen:
   return <TrendLine {...more} label={(shown) => label.replace('#', `${shown}`)} {...pick} />;
 }
 
-function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, only, notes, groups }, open }: { drawn: LandingDrawn } & Pick<TabProps, 'open'>) {
+function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, only, notes, groups }, down }: { drawn: LandingDrawn } & Pick<TabProps, 'down'>) {
   // The drawing chooses the newest first.
-  const [picked, pick] = useKept('answer.landing', ''), { page, opens } = useLeft(open, 'ins.landing.open', 'ins.landing.pick', 'answer.left');
+  const [picked, pick] = useKept('answer.landing', ''), opens = (flight: string) => down({ tab: 'logbook', flight });
   return (
-    <div className="wl-page-insights__landings" ref={page}>
+    <div className="wl-page-insights__landings">
       {(figures.length > 0 || says.length > 0) && (
         <div className="wl-page-insights__section">
           {figures.length > 0 && <ul className="wl-page-insights__figures">{figures.map(({ id, sign, under, ...f }) => <li key={id}><Value wire="ins.landing.figures" {...f} state={sign ? 'sign' : 'ok'} sign={sign} under={under ? { text: under, whole: true } : undefined} /></li>)}</ul>}
@@ -56,7 +55,7 @@ function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, o
   );
 }
 
-export const Landing = ({ page, view, open }: AnswerProps<'landing'>) => <Landings drawn={useMemo(() => landingDrawn(page, view), [page, view])} open={open} />;
-export const Runway = ({ page, view, open }: AnswerProps<'runway'>) => <Landings drawn={useMemo(() => runwayDrawn(page, view), [page, view])} open={open} />;
-export const Wind = ({ page, view, open }: AnswerProps<'wind'>) => <Landings drawn={useMemo(() => windDrawn(page, view), [page, view])} open={open} />;
-export const Night = ({ page, view, open }: AnswerProps<'night'>) => <Landings drawn={useMemo(() => nightDrawn(page, view), [page, view])} open={open} />;
+export const Landing = ({ page, view, down }: AnswerProps<'landing'>) => <Landings drawn={useMemo(() => landingDrawn(page, view), [page, view])} down={down} />;
+export const Runway = ({ page, view, down }: AnswerProps<'runway'>) => <Landings drawn={useMemo(() => runwayDrawn(page, view), [page, view])} down={down} />;
+export const Wind = ({ page, view, down }: AnswerProps<'wind'>) => <Landings drawn={useMemo(() => windDrawn(page, view), [page, view])} down={down} />;
+export const Night = ({ page, view, down }: AnswerProps<'night'>) => <Landings drawn={useMemo(() => nightDrawn(page, view), [page, view])} down={down} />;

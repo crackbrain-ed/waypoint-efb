@@ -1,6 +1,6 @@
 // One airport, one press from Airports: its city, how often the pilot landed there, how those landings went, where on the runway, each of them,
 // and the taxi times.
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { airportOf, FEW, tables, words, type AirportPage } from '../../stage/insights/airports.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -12,11 +12,10 @@ import { All } from './Airports.tsx';
 import { placeOf } from './airportPlace.ts';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
-import { useKept } from './useKept.ts';
-import { useLeft } from './useLeft.ts';
+import { useKept, useReading } from './useKept.ts';
 import { useInfo } from './useNames.ts';
 
-type Open = Pick<TabProps, 'open'>;
+type Open = { open: (flight: string) => void };
 function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway']> & Open) {
   // The drawing chooses the newest first.
   const [picked, pick] = useKept('ap.runway', '');
@@ -44,14 +43,18 @@ function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> }
   );
 }
 
-export default function OneAirport({ view, code, onSub, open }: TabProps) {
-  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), { page, opens } = useLeft(open, 'ap.landing', 'ap.runway', 'ap.left');
+export default function OneAirport({ view, code, onSub, down }: TabProps) {
+  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), [drawn, setDrawn] = useState(false);
+  // What is drawn by its width knows it only now, and is drawn again: a phone's list in place of the table. The way back from a flight waits for it.
+  useLayoutEffect(() => setDrawn(true), []);
+  useReading(!drawn);
+  const opens = (flight: string) => down({ tab: 'logbook', flight });
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
   if (!airport) return null;
   const { figures, runway, landings, taxi } = airport, city = `#${skylineOf(airport.code)}`;
   return (
-    <div className="wl-page-logbook" ref={page}>
+    <div className="wl-page-logbook">
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-airport">
         <div className="wl-page-insights__head"><div><Button kind="link" icon="chevron-left" press="ap.back" onPress={() => { placeOf(view).back = airport.code; onSub({ tab: 'airports' }); }}>{words.back}</Button></div>{figures.length > 0 && <Measured {...airport.how} />}</div>
         <div className="wl-page-insights-airports__place" data-v="ap.one">

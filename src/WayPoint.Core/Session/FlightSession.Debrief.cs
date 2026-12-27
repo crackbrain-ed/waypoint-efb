@@ -48,6 +48,10 @@ public sealed partial class FlightSession
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
                 times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
             var g = metrics.FirstOrDefault(m => m.Key == "landing.g");
+            var briefing = store.LoadBriefing(id);
+            // The line says what the flight's page says.
+            var rough = briefing?.Rough is not { } told ? null : metrics.FirstOrDefault(m => m.Key == MetricKeys.MetRough)?.Value is not { } came || plan is null ? null
+                : new RoughCame(came == 1, came != 1 ? null : ToldAndMet.Strongest(flight, rows, store.LoadEvents(id), told, plan));
             return (CommandResult.Ok, debrief with
             {
                 Figures = figures with
@@ -56,7 +60,7 @@ public sealed partial class FlightSession
                 },
                 Plan = times,
                 Words = words,
-                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows, id => _programs.Find(id)?.Name),
+                Summary = FlightWords.Summary(words, times is not null, briefing, rough, id => _programs.Find(id)?.Name),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,

@@ -3,7 +3,8 @@ import type { ApproachesView, Insights } from '../state.ts';
 import type { AircraftView } from './aircraftViews.ts';
 import { directory, type AirportsCase } from './airportsViews.ts';
 import type { ApproachCase } from './approachViews.ts';
-import { act, source } from './dom.ts';
+import { act, source, window } from './dom.ts';
+import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
@@ -43,6 +44,15 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
   page.click(page.button('Approach in depth'));
   // Its code comes when it is first shown.
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#approach').length;) await settle();
+  await settle();
+  return line;
+}
+
+/** The page of a flight, by its address: the Logbook opens on it. */
+export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {
+  window.history.replaceState(null, '', `/?p=logbook&tab=Flights&flight=${one.id}`);
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
   await settle();
   return line;
 }

@@ -67,12 +67,23 @@ test('four months stand there and one press shows all; a mark opens its flight; 
   for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#year').length;) await settle();
   assert.equal(document.activeElement!.id, 'year');
   assert.match(main(page), /^You2025 ?36 flights, 57 hours of air time ?First landings with wayPoint at /);
+  // A line of a year that is one flight opens it, and its way back is that year.
+  const line = page.find('[data-v="year.lines"] [data-press="you.mark"]');
+  line.focus();
+  page.click(line);
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#flight').length;) await settle();
+  assert.equal(page.text('[data-press="fl.back"]'), '2025');
+  page.click(page.find('[data-press="fl.back"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#year').length;) await settle();
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'you.mark');
   page.click(page.find('[data-press="year.back"]'));
   for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#story').length;) await settle();
   assert.equal(months().length, 9);
   page.click(page.find('[data-press="you.mark"]'));
-  await settle();
-  assert.deepEqual(page.asked, [youViews.full().marks!.longest.flight!.id]);
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#flight').length;) await settle();
+  assert.equal(window.location.search, `?p=logbook&tab=Flights&flight=${youViews.full().marks!.longest.flight!.id}`);
+  assert.equal(page.text('[data-press="fl.back"]'), 'You');
+  window.history.replaceState(null, '', '/');
   end();
 });
 

@@ -13,7 +13,6 @@
   "The altitude that was flown, over the plan",
   "The altitude that was flown",
   "{}, with the plan dotted",
-  "Last flight, {}, {}",
   "on {}",
   "G, a {} landing",
   "ft/min, {}",
@@ -134,5 +133,7 @@
   "On time",
   "evenings",
   "{}: {} on stand.",
-  "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. {changedRule} The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. {}"
+  "Last flight, {}",
+  "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.",
+  "{} {} The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. {}"
 ]

@@ -9,8 +9,8 @@ export const logbookAirports = {
   'ap.open': { on: 'The arrow at the end of an airport, a newest place', does: 'open the page of the airport', who: 'all' },
   'ap.back': { on: '"Airports" over one airport', does: 'go back to the airports', who: 'all' },
   'ap.all': { on: '"Show all" under the airports', does: 'show all of them', who: 'all' },
-  'ap.runway': { on: 'A landing on the runway of one airport', does: 'choose it and say its place; a second press opens its debrief', who: 'all' },
-  'ap.landing': { on: 'A landing at one airport, and "Open this flight"', does: 'open its debrief', who: 'all' },
+  'ap.runway': { on: 'A landing on the runway of one airport', does: 'choose it and say its place; a second press opens its page', who: 'all' },
+  'ap.landing': { on: 'A landing at one airport, and "Open this flight"', does: 'open its page', who: 'all' },
   'ap.landings.all': { on: '"Show all" under the landings', does: 'show all of them', who: 'all' },
   'ap.routes.all': { on: '"Show all" under the routes', does: 'show all of them', who: 'all' },
 } as const satisfies Record<string, PressRow>;

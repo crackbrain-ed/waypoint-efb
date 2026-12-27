@@ -2,6 +2,6 @@
 import type { PressRow } from '../rows.ts';
 
 export const logbookAnswerLanding = {
-  'ins.landing.pick': { on: 'A landing in the drawing of a landing page', does: 'choose it and say it under the drawing; a second press opens its debrief', who: 'all' },
-  'ins.landing.open': { on: '"Open this flight" under the drawing', does: 'open its debrief', who: 'all' },
+  'ins.landing.pick': { on: 'A landing in the drawing of a landing page', does: 'choose it and say it under the drawing; a second press opens its page', who: 'all' },
+  'ins.landing.open': { on: '"Open this flight" under the drawing', does: 'open its page', who: 'all' },
 } as const satisfies Record<string, PressRow>;
