@@ -67,7 +67,7 @@ internal sealed class WindowsToasts : IToastSender
         }
     }
 
-    /// <summary>The notification's XML: title and body, then the buttons. Every press comes back to wayPoint.</summary>
+    /// <summary>The notification's XML: title and body, the buttons, and no sound where the pilot wants none. Every press comes back to wayPoint.</summary>
     internal static string Xml(Toast toast)
     {
         static string E(string text) => SecurityElement.Escape(Allowed(text)) ?? "";
@@ -76,7 +76,8 @@ internal sealed class WindowsToasts : IToastSender
         var scenario = toast.Kind == ToastKind.Countdown ? " scenario=\"reminder\"" : "";
         return $"<toast launch=\"{E(toast.Launch)}\" activationType=\"foreground\"{scenario}><visual><binding template=\"ToastGeneric\">"
             + $"<text>{E(toast.Title)}</text><text>{E(toast.Body)}</text></binding></visual>"
-            + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
+            + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "")
+            + (toast.Silent ? "<audio silent=\"true\"/>" : "") + "</toast>";
     }
 
     /// <summary>Without what XML does not allow: one such character, and Windows would not show the notification.</summary>
@@ -93,11 +94,11 @@ internal sealed class WindowsToasts : IToastSender
 
     private static bool Refusal(Exception e) => e is COMException or InvalidCastException or ArgumentException;
 
-    public void Show(Toast toast)
+    public bool Show(Toast toast)
     {
         lock (_gate)
         {
-            if (_broken) return;
+            if (_broken) return false;
             IntPtr notifier;
             try
             {
@@ -109,16 +110,21 @@ internal sealed class WindowsToasts : IToastSender
                 // Once broken, it says so once and stays quiet: the bar still has everything.
                 _broken = true;
                 _log($"Notifications are off: Windows refused them ({e.GetType().Name} {e.HResult:X8}).");
-                return;
+                return false;
             }
             try
             {
                 var notification = _send(notifier, toast);
                 if (_shown.Remove(toast.Tag, out var old)) Marshal.Release(old);
                 _shown[toast.Tag] = notification;
+                return true;
             }
             // Only this one: the next may be shown.
-            catch (Exception e) when (Refusal(e)) { _log($"A notification was not shown: Windows refused it ({e.GetType().Name} {e.HResult:X8})."); }
+            catch (Exception e) when (Refusal(e))
+            {
+                _log($"A notification was not shown: Windows refused it ({e.GetType().Name} {e.HResult:X8}).");
+                return false;
+            }
         }
     }
 
@@ -321,6 +327,10 @@ internal sealed class WindowsToasts : IToastSender
 /// <summary>For a test run: nothing reaches Windows; each notification is written to the log.</summary>
 internal sealed class LoggedToasts(Action<string> log) : IToastSender
 {
-    public void Show(Toast toast) => log(toast.Kind == ToastKind.AtcMessage ? "Notification of an ATC message." : $"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
+    public bool Show(Toast toast)
+    {
+        log(toast.Kind == ToastKind.AtcMessage ? "Notification of an ATC message." : $"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
+        return true;
+    }
     public void Hide(string tag) => log($"Notification taken away: {tag}");
 }

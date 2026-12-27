@@ -4,7 +4,7 @@ const flight = (id: string, route: string, date: string, aircraft: string, figur
 const ROWS = [flight('1', 'XEXB to XEXA', '10 Jan', 'Example Twinjet', '1.24 G', '150 ft/min, good'), flight('2', 'XEXA to XEXB', '2 Jan', 'Example Twinjet', '1.62 G', '390 ft/min, firm'), flight('3', 'XEXD to XEXA', '27 Dec', 'Example Prop', 'Not recorded', '', { recorded: false })];
 const under = (date: string, aircraft: string, figure: string) => ({ date, aircraft, figure });
 const WHOLE = [
-  flight('1', 'XEXB to XEXA', '10 Jan', 'Example Twinjet', '1.24 G', '150 ft/min, good', { names: 'Sampleville to Exampleton', under: under('0:52 h', 'XX-AAA, XAMPLE1', 'Score 88') }), flight('2', 'XEXA to XEXC', '2 Jan', 'Type not told', '390 ft/min', '', { under: under('1:10 h', 'XAMPLE2', 'Parts only') }),
+  flight('1', 'XEXB to XEXA', '10 Jan', 'Example Twinjet', '1.24 G', '150 ft/min, good', { names: 'Sampleville to Exampleton', under: under('0:52 h', 'XX-AAA, XAMPLE1', 'Score 88') }), flight('2', 'XEXA to XEXC', '2 Jan', 'Type not told', '390 ft/min', '', { under: under('1:10 h', 'XAMPLE2', 'Parts scored, no total') }),
   flight('3', 'XEXC to XEXF', '14 Dec 2025', '', '', '', { names: 'Testford to XEXF', recorded: false, opens: false, mark: 'Imported from the network' }), flight('4', 'XEXD to XEXA', '27 Dec 2025', 'Example Prop', 'Not recorded', '', { recorded: false, under: under('0:36 h', 'XX-AAB, XAMPLE1', 'No score') }),
   flight('5', 'XEXA to XEXB, by way of XEXC', '30 September 2026', 'Example Twinjet with a name that goes on', '1.21 G', '1,150 ft/min, hard', { names: 'Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport', under: under('12:36 h', 'UnbrokenUnbrokenUnbroken', 'Score 100') }),
 ];

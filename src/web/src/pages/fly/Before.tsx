@@ -3,7 +3,7 @@
 import { useContext, useMemo, type ReactNode } from 'react';
 import { useAirport } from '../../airports.ts';
 import type { FormBox, FormLine, FormLink } from '../../stage/form.ts';
-import { linkWords } from '../../stage/events.ts';
+import { eventTexts, linkWords } from '../../stage/events.ts';
 import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
 import { useTools } from '../../tools.ts';
@@ -36,7 +36,7 @@ import { underStop, wordsOf } from './steps.ts';
 import { useBefore } from './useBefore.ts';
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
-const MODES = { label: 'Weather as', brief: 'Brief', press: 'wx.side' } as const;
+const MODES = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' } as const;
 /** With so many boxes the network is the last of their one row, and who controls stands under it. */
 const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;
@@ -65,12 +65,19 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
   const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && drawSentence(sentence, lost);
   // The way to fly there all the same stands with the sentence that names it, beside the large field there is no room on a tablet.
-  const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way)}>{way.text}</Button>;
+  const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || form.case?.press ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way)}>{way.text}</Button>;
+  // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
+  const low = form.case?.id === 'unsent' && !!form.case?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={() => held.press(l)}>{l.text}</Button>);
+  const ask = form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={() => held.press(form.case!.press!)}>{form.case.press.text}</Button>;
+  // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
+  const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
   const lead: ReactNode = form.first
     ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={held.where} onChange={held.typed}
       ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
     : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title!} />} />, { recent } = held;
   const across = useContext(StartContext)?.events, toEvents = (airport: string | null) => { if (!fly.busy) across?.open(flight, airport); }, its = form.case, small = underStop(steps, phone, sentence?.text);
+  // The event at an airport of the flight has a line of its own: the link to the page does not say it again.
+  const eventsLink = linkWords(fly.events, fly.served, flight, eventTexts(form.lines));
   // Who controls stands under the network where that is the fifth in the boxes' row.
   const beside = (!!nets && form.boxes.length === BESIDE) || undefined, atc = form.lines.filter((l) => l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />);
   return (
@@ -80,10 +87,10 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {its?.press && <Button icon={its.press.icon} press={its.press.press} disabled={its.press.disabled} onPress={() => held.press(its.press!)}>{its.press.text}</Button>}
+            {pair ? <div className="wl-app-shell__pair">{ask}{more}</div> : ask}
             {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={held.dispatch}>Dispatch</Button>}
             {!alone && on}
-            {form.more.map((l) => <Button key={l.text} kind="link" press={l.press} onPress={() => held.press(l)}>{l.text}</Button>)}
+            {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Box box={box} held={held} /></div> : <Box key={box.id} box={box} held={held} />))}
@@ -92,9 +99,9 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
           set: <>
             <div className="wl-page-before__under" data-beside={beside}>
               {held.looking && <Under line={{ key: 'sessions', text: 'Looking whether you are signed in', act: 'act.sessions', work: true, links: [] }} onPress={held.press} />}
-              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : linkWords(fly.events, fly.served, flight)} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
+              {(!phone || set) && <div className="wl-page-before__set" data-v={phone ? undefined : 'evt.link'}><SetBy by={set?.by ?? ''} facts={set?.facts.map((f) => ({ ...f, wire: 'pre.set' })) ?? []} events={phone ? undefined : eventsLink} press="evt.open" onEvents={() => toEvents(null)} disabled={fly.busy} /></div>}
               {/* On a phone it stands beside the link to a plan, so that Dispatch is in the first screen. */}
-              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{linkWords(fly.events, fly.served, flight)}</Button></span></div>}
+              {phone && <div className="wl-page-before__line" data-align="note" data-linked="alone" data-v="evt.link"><span className="wl-page-before__links"><Button kind="link" press="evt.open" disabled={fly.busy} onPress={() => toEvents(null)}>{eventsLink}</Button></span></div>}
               {form.nothingSet && <p className="wl-page-before__line" data-align="note">{form.nothingSet}</p>}
               {form.lines.filter((l) => !l.atc).map((one) => <Under key={one.key} line={one} onPress={held.press} />)}
               {!beside && atc}

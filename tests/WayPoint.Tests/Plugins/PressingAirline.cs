@@ -57,10 +57,10 @@ internal sealed class PressingAirline : IPlugin, IAirline, IAirlinePages, IBooki
     }
 
     /// <summary>The airline as the core has it with this plugin in use.</summary>
-    /// <param name="wait">How long a call is waited for.</param>
-    public AirlineSource? At(BookingSite site, TimeSpan? wait = null, TimeProvider? clock = null)
+    /// <param name="clock">What its calls are timed with.</param>
+    public AirlineSource? At(BookingSite site, TimeProvider? clock = null)
     {
-        if (_registry is null) (_registry, Log) = TestPlugin.Started([this], new() { Elsewhere = wait ?? TimeSpan.FromSeconds(10) }, clock);
+        if (_registry is null) (_registry, Log) = TestPlugin.Started([this], new() { Elsewhere = TimeSpan.FromSeconds(10) }, clock);
         var roles = new FlightRoles(_registry);
         Assert.Equal(RoleChoice.Chosen, roles.Choose<IAirline>(Manifest.Id));
         return new(_registry.Filling<IAirline>().Single(), _registry.Filling<IAirlinePages>().Single(), VamsysPages.At(site)!.Place)
@@ -84,6 +84,7 @@ internal sealed class PressedPages : IPageWindowHost, IPageWindow
     public bool Breaks, Closed;
     private int _document = 1;
     public readonly List<string> Pressed = [];
+    public bool HasPress { get { lock (Pressed) return Pressed.Count > 0; } }
 
     public Func<bool> MayShow { get; set; } = () => true;
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)

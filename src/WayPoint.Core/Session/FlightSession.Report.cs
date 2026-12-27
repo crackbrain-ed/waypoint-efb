@@ -1,4 +1,5 @@
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Tracking;
@@ -16,6 +17,20 @@ public sealed partial class FlightSession
     private (string FlightId, string Callsign)? _unsentReport;
     /// <summary>The tracker of that flight.</summary>
     private string? _unsentTo;
+    /// <summary>The tracker of the reminder's flight, while it can be opened: here and in use. No other is given for it.</summary>
+    private PluginEntry? UnsentTracker =>
+        _unsentReport is not null && _plugins?.Filler<IFlightTracker>(_unsentTo)?.Plugin is { Usable: true } its ? its : null;
+
+    /// <summary>
+    /// The tracker that a press of this flight may open: the reminder's own, else the one of the flight held. A flight that was put away
+    /// has none, but for its reminder. Known false: the flight is neither.
+    /// </summary>
+    public (bool Known, string? Tracker, string Called) TrackerToOpen(string id) => _unsentReport?.FlightId == id
+        ? (true, UnsentTracker?.Id, UnsentTracker?.Called ?? "your tracker") : (HoldsFlight(id) && id != _doneId, TrackerId, TrackerName);
+
+    /// <summary>This flight is the reminder's, and its tracker can be opened.</summary>
+    public bool ReminderOpens(string id) => _unsentReport?.FlightId == id && UnsentTracker is not null;
+
     /// <summary>The finished flight taken up from the file: for its report and for nothing else.</summary>
     private ReportKept? _takenForReport;
     private ReportKept? _reportWritten;

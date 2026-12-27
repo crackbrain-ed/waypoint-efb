@@ -823,6 +823,7 @@ public sealed partial class PlanFlow
                     : id == AskId.SubmitFiling ? FilingOpenWords
                     : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
+                OpenPress = id == AskId.MakePlan && _airline && ask.Open ? OpenPressShown : null,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
                 Reads = id == AskId.MakePlan && _airline && ask.Open && BookedNoPlan,
@@ -881,8 +882,8 @@ public sealed partial class PlanFlow
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
             AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
-            AskId.MakePlan when NotThere && !BooksInWindow && NoPlanWindow => NotThereWords(),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
                 $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),
@@ -893,7 +894,7 @@ public sealed partial class PlanFlow
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the filing", FileYourself),
+            AskId.SubmitFiling => ("Submit the flight plan", FileYourself),
             AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
@@ -929,7 +930,7 @@ public sealed partial class PlanFlow
                 ? new("atOrigin", "cantTell", $"Can't tell: the plan has no position for {at}")
             : Standing && FromOriginNm is { } nm
                 ? nm <= AtOriginNm ? new("atOrigin", "matches", $"at {at}")
-                    : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} nm from {at}", nm)
+                    : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} NM from {at}", nm)
                 : new("atOrigin", "waiting", "no flight loaded yet");
         return _airline && _pick is not null ? [tonights, origin, AircraftCheck()] : [tonights, origin];
     }
@@ -972,7 +973,7 @@ public sealed partial class PlanFlow
             };
         }
         var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
-        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuel done");
+        var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuelling done");
         return new(boarding, refuel,
             _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,

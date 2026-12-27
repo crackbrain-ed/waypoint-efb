@@ -5,6 +5,7 @@ import { after, test } from 'node:test';
 import { close, source } from '../testing/dom.ts';
 import { change, flowsCatalogue, flowsSetup, flowsViews } from '../testing/flowsViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
+import { pressesIn, sameTwice } from '../testing/onceInAView.ts';
 import { load, loadSetup } from '../testing/snapshots.ts';
 import type { ScenarioId } from '../viewModel.ts';
 import type { Flow, FlowTold } from './flows.ts';
@@ -28,7 +29,7 @@ test('risk 7: with other names the sentences have those, and none of the shipped
   }
   const f = flow();
   assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
-  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your filing is on ExNet/);
+  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your flight plan is on ExNet/);
 });
 
 test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {
@@ -115,13 +116,74 @@ test('what there is to know of the apps stands under them', () => {
   assert.deepEqual(app(flow({ view }), 'x-1').notes, ['Needs MSFS running. Move it below MSFS.']);
 });
 
+test('V1e: signed out, a step has the way to sign in and keeps its switch; its account is led to once in every state', () => {
+  const named = { site: 'book', plans: 'plan', live: 'file' } as const;
+  for (const [id, name] of Object.entries(named)) for (const [state, session] of [['account', 'signedOut'], ['account', 'signedIn'], ['account', 'cantTell'], ['notSetUp', 'signedOut']] as const) for (const browser of [false, true]) {
+    const view = flowsSetup(), s = load('start-empty'), say = `${id} ${state} ${session} ${browser}`;
+    view.simBriefInBrowser = browser;
+    change(view, id, { state });
+    s.sessions = { [id]: session } as unknown as typeof s.sessions;
+    s.setup.fileForMe = true;
+    const one = step(flow({ view, s, scenario: id === 'plan' || id === 'plans' ? 'simbriefVatsim' : 'vamsysVatsim' }), name), leads = (all: unknown) => sameTwice(pressesIn(all));
+    const shut = pressesIn([one.link, one.fix]), opened = pressesIn([one.link, one.rows]);
+    assert.ok(shut.length <= 1 && opened.length === 1, say);
+    assert.deepEqual([leads(shut), leads(opened)], [[], []], say);
+    assert.deepEqual(opened[0].args, { plugin: id }, say);
+    if (session === 'signedOut' && state === 'account' && !(browser && id === 'plans')) {
+      assert.deepEqual([one.fix?.text, one.link, one.state?.text], ['Sign in', undefined, 'Not signed in'], say);
+      assert.equal(one.on, true, `${say}: the switch stays`);
+    } else assert.equal(one.fix, undefined, say);
+    if (state === 'notSetUp') assert.equal(one.link?.text, 'Set up', say);
+  }
+});
+
+test('V1e: an app closes when MSFS closes, and says so in the words of the rule for all of them', () => {
+  const f = flow(), rule = step(f, 'start').rows.find((r) => r.key === 'flow-closing')!;
+  assert.match(rule.label, /when MSFS closes$/);
+  for (const id of ['x-1', 'wx', 'load']) assert.equal(app(f, id).rows.find((r) => r.key === `app-${id}-close`)!.label, 'Close it when MSFS closes', id);
+  assert.doesNotMatch(JSON.stringify(f), /after the flight/i);
+});
+
+test('the rule for all of them says which apps close without it, true on and off, and only with an app it is true of', () => {
+  const at = (closes: boolean, own = true) => {
+    const view = flowsSetup();
+    view.closing.on = closes;
+    if (!own) for (const g of view.apps!.groups) for (const a of g.apps) if (!a.tool) a.on = false;
+    const f = flow({ view });
+    return { note: step(f, 'start').rows.find((r) => r.key === 'flow-closing')!.note, shown: step(f, 'start').apps!.filter((a) => a.rows.some((r) => r.key === `app-${a.id}-close`)).map((a) => a.id) };
+  };
+  for (const closes of [true, false]) assert.equal(at(closes).note, 'Switched off, apps from your own list still close by their own switch.');
+  assert.ok(['wx', 'load'].every((id) => at(true).shown.includes(id)));
+  // The core leaves its own tools open then: none of them shows its switch.
+  assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));
+  assert.equal(at(false, false).note, undefined);
+});
+
+test('V1f.18: the line of the apps says how many are on and how many were found, two figures and never one out of the other', () => {
+  const by = (f: Flow) => { const [on, found] = [true, false].map((only) => step(f, 'start').apps!.filter((a) => a.state?.text !== 'Not found' && (!only || a.on)).length); return [step(f, 'start').by, `${on} on, ${found} found`, on < found]; };
+  const [says, counted, some] = by(flow());
+  assert.deepEqual([says, some], [counted, true]);
+});
+
+test('V1f.18: an app that is missing is not counted as found while its plugin is off either', () => {
+  for (const id of ['track', 'load']) {
+    const own = { view: flowsSetup(), catalogue: flowsCatalogue() };
+    change(own.view, id, { pluginOut: true, byWayPoint: false, control: null });
+    const found = () => { const f = flow(own); assert.match(app(f, id).state!.text, /off$/, id); return Number(/(\d+) found$/.exec(step(f, 'start').by)![1]); }, there = found();
+    change(own.view, id, { state: 'missing' });
+    assert.equal(found(), there - 1, id);
+  }
+});
+
 test('N5: the file names no app of its own', () => {
   assert.doesNotMatch(readFileSync(new URL('flows.ts', import.meta.url), 'utf8'), /simapp|winctrl|reshade|inject64/i);
 });
 
 test('the real flight has a row under the steps: no key, the end of the key, and it is no step', () => {
   const f = flow(), view = flowsSetup();
-  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('No key')], [1, 6, true]);
+  assert.deepEqual([f.after.length, f.steps.length, words(f.after).includes('Add key')], [1, 6, true]);
+  // V1f.26: a key is added on the PC only.
+  for (const more of [{ place: 'device' }, { tablet: true }] as const) assert.ok(words(flow(more).after).includes('No key'));
   change(view, 'real', { state: 'account' });
   view.realWorld = { ...view.realWorld!, hasKey: true, last4: 'abcd' };
   assert.ok(words(flow({ view }).after).includes('Key, ending abcd'));

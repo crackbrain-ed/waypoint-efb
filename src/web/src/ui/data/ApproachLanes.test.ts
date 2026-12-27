@@ -14,7 +14,7 @@ test('two lanes on one axis, nine lines and the newest over them, with the gates
   const { place, find } = draw(at()), text = find('svg.wl-chart').textContent!;
   assert.deepEqual([names(place), lines(place)], [['Height against a 3 degree path', 'Speed above your own touchdown speed'], [18, 2]]);
   assert.equal(place.querySelectorAll('svg.wl-chart .wl-approach-lanes__gate').length, 4);
-  for (const word of ['1,000 ft', '500 ft', 'about 50 ft above', 'still slowing', '10 nm', 'runway', 'gear down', 'your usual landing flaps', 'Flaps 1', 'Flaps full']) assert.ok(text.includes(word), word);
+  for (const word of ['1,000 ft', '500 ft', 'about 50 ft above', 'still slowing', '10 NM', 'runway', 'gear down', 'your usual landing flaps', 'Flaps 1', 'Flaps full']) assert.ok(text.includes(word), word);
   assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ['last night', 'your 9 before', 'settled', 'gate', 'gear down', 'usual landing flaps']);
   assert.deepEqual(above(last)!.nm, atGate(last, 1000)!.nm);
 });
@@ -31,8 +31,8 @@ test('risk 1: its name is a sentence, and the newest is a table with each of its
   assert.equal(find('[role="img"]').getAttribute('aria-label'), LANES.label);
   assert.deepEqual([...place.querySelectorAll('thead th')].map((c) => c.textContent), ['Distance', LANES.height.name, LANES.speed.name, 'flaps', 'gear']);
   // The words in the drawing are heard too, each under its own column.
-  assert.deepEqual(rows.slice(41).map(([nm, ...r]) => [/^[\d.]+ nm$/.test(nm!), ...r]), [[true, 'about 50 ft above', '', '', ''], [true, '', 'still slowing', '', ''], [true, '', '', 'your usual landing flaps', '']]);
-  assert.deepEqual([rows.length, rows[0], rows[40]], [44, ['10.00 nm', '+62 ft', '+50 kt', 'Flaps 1', 'up'], ['0.00 nm', '0 ft', '0 kt', 'Flaps full', 'down']]);
+  assert.deepEqual(rows.slice(41).map(([nm, ...r]) => [/^[\d.]+ NM$/.test(nm!), ...r]), [[true, 'about 50 ft above', '', '', ''], [true, '', 'still slowing', '', ''], [true, '', '', 'your usual landing flaps', '']]);
+  assert.deepEqual([rows.length, rows[0], rows[40]], [44, ['10.00 NM', '+62 ft', '+50 kt', 'Flaps 1', 'up'], ['0.00 NM', '0 ft', '0 kt', 'Flaps full', 'down']]);
 });
 
 test('risk 2: without a touchdown speed the speed lane is not drawn and its reason is said; with one its last point is 0', () => {

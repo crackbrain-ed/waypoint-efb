@@ -2,7 +2,7 @@
   "Keys for the PIN",
   "Clear",
   "Delete",
-  "wayPoint isn't answering.",
+  "wayPoint isn't answering. Check that it is running on the PC, then enter the PIN again.",
   "Unlock wayPoint",
   "PIN",
   "Unlock",

@@ -101,7 +101,7 @@ function away(c: Case): Says {
 
 type Name = 'leave' | 'gone' | 'look' | 'connect' | 'file' | 'plan';
 const LEAVE: Name[] = ['leave', 'gone'], BACK: Name[] = ['look', 'connect', 'plan'], FILES: Name[] = ['look', 'connect', 'file', 'plan'];
-const names: Record<Name, string> = { leave: 'Disconnect', gone: 'Off {network}', look: 'Look who is online', connect: 'Connect', file: 'File it again', plan: 'Flight plan found' };
+const names: Record<Name, string> = { leave: 'Disconnect', gone: 'Off {network}', look: 'Look who is online', connect: 'Connect', file: 'File it again', plan: 'Check the flight plan' };
 
 /** Every step of the core. One that is not here has the core's own line. */
 export const awayRows: Record<AwayStep, Row> = {
@@ -137,15 +137,15 @@ export const awayRows: Record<AwayStep, Row> = {
   },
   cantTellAtc: {
     says: () => caution('unknown', "wayPoint doesn't know who is online here.", say("Look at {client}'s controller list before you connect.")), values: 'away',
-    filled: connect, link: stop, at: ['look', 'failed'],
+    filled: connect, link: stop, at: ['look', 'unknown'],
   },
   connecting: { says: ({ away: a }) => work(`Connecting as ${a.callsign}.`), values: 'own', link: stop, at: ['connect', 'work'] },
   connectByHand: {
     says: ({ away: a }) => turn('hand', say('Connect in {client}.'), a.line ?? 'wayPoint goes on once you are connected.'), values: 'away', link: stop, copies: true, at: ['connect', 'turn'],
   },
   lookingForPlan: { says: () => work('Looking for your flight plan.'), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
-  planUnread: { says: () => caution('unknown', "Can't tell if your flight plan is attached.", say("{network}'s data can't be read. wayPoint keeps looking.")), values: 'own', filled: mine, link: carryOn, at: ['plan', 'failed'] },
-  planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'turn'] },
+  planUnread: { says: () => caution('unknown', "Can't tell if your flight plan is attached.", say("{network}'s data can't be read. wayPoint keeps looking.")), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
+  planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'work'] },
   planChanged: {
     says: (c) => turn('mismatch', say('Your flight plan on {network} has changed.'), `It now reads ${c.away.mine}. ${before(c)} ${c.away.theirs}.`), values: 'own',
     filled: press('away.keep', 'Keep this plan', 'check', { again: true }), quiet: (c) => (c.away.fileByHand || c.away.byHand ? myself(c) : fileAgain(c)), at: ['plan', 'turn'],
@@ -153,7 +153,7 @@ export const awayRows: Record<AwayStep, Row> = {
   planGone: {
     says: (c) => (c.away.mine ? turn('mismatch', say('Your flight plan is no longer on {network}.'), say(`${before(c)} ${c.away.mine}. The plan from {planner} says ${c.away.theirs}.`))
       : turn('mismatch', say('No flight plan of yours is on {network}.'), say(`The plan from {planner} says ${c.away.theirs}. wayPoint files it once.`))),
-    values: 'own', filled: fileAgain, quiet: myself, link: carryOn, at: ['plan', 'failed'],
+    values: 'own', filled: fileAgain, quiet: myself, link: carryOn, at: ['plan', 'turn'],
   },
   planByHand: { says: () => turn('mismatch', say('Your flight plan is no longer on {network}.'), 'wayPoint does not file this one. It will see yours.'), values: 'own', filled: myself, link: carryOn, at: ['plan', 'turn'] },
   // With a button it waits for the pilot, and the core's line says for what.
@@ -163,7 +163,7 @@ export const awayRows: Record<AwayStep, Row> = {
   },
   filingUnknown: {
     says: () => caution('unknown', "Can't tell if the plan was filed.", say('{network} does not show it yet. wayPoint keeps looking.')), values: 'own',
-    filled: press('dis.filingOpen', 'Look at {network}', 'external'), link: carryOn, at: ['file', 'failed'],
+    filled: press('dis.filingOpen', 'Look at {network}', 'external'), link: carryOn, at: ['file', 'unknown'],
   },
   back: {
     says: ({ away: a }) => ({ tone: 'plain', icon: 'headset', text: a.attached ? say('Back on {network}, plan attached. Check your squawk.') : say('Back on {network}. Check your squawk.'), ...(a.filed && { second: 'wayPoint filed your flight plan again.' }) }),
@@ -184,14 +184,13 @@ function rowOf(a: AwayView | null | undefined): Row | null {
   return a.step === 'away' && a.quiet ? quietOff : Object.hasOwn(awayRows, a.step) ? awayRows[a.step] : unknown;
 }
 
-/** Every step up to where it stands is behind it. The plan is only found once the core says that the pilot is back with it. */
+/** Every step up to where it stands is behind it. The plan is only checked once the core says that the pilot is back with it. */
 function stepsOf({ away: a }: Case, { at }: Row): SmallStep[] {
   if (!at) return [];
   const [name, state] = at, list = LEAVE.includes(name) ? LEAVE : name === 'file' || a.filed ? FILES : BACK, here = list.indexOf(name);
   if (a.step === 'back' && !a.attached) return [];
-  // The core's own line says why the client did not do it.
-  const failed = a.step === 'connectByHand' && !!a.line, asks = a.step === 'filing' && !!a.button;
-  return list.map((n, i) => ({ name: say(names[n]), state: i < here ? 'done' : i > here ? 'toCome' : failed ? 'failed' : asks ? 'turn' : state, ...(i === here && failed && { words: a.line! }) }));
+  const asks = a.step === 'filing' && !!a.button;
+  return list.map((n, i) => ({ name: say(names[n]), state: i < here ? 'done' : i > here ? 'toCome' : asks ? 'turn' : state }));
 }
 
 // ---- The values
@@ -229,7 +228,7 @@ function nextValue(s: Snapshot, page: Page): StageValue | null {
   if (!next || page.lost || !fresh(s) || placedNow(s, page).state !== 'ok' || live.awayBackBy(s)?.nm === 0) return null;
   const rows = [row('away.natc', next.name ?? next.callsign, next.frequency)];
   if (next.minutes !== null) return value('away.natc', 'Next ATC in', next.minutes < 1 ? 'under 1' : `about ${Math.floor(next.minutes)}`, 'min', rows);
-  return next.distanceNm === null ? null : value('away.natc', 'Next ATC in', `about ${formatNumber(next.distanceNm)}`, 'nm', rows);
+  return next.distanceNm === null ? null : value('away.natc', 'Next ATC in', `about ${formatNumber(next.distanceNm)}`, 'NM', rows);
 }
 /** "0:34". Nobody knows it where the connection ended unseen. */
 function goneValue(s: Snapshot, page: Page): StageValue | null {
@@ -246,7 +245,7 @@ export function squawkValue(s: Snapshot): StageValue {
 
 function valuesOf(c: Case, page: Page, { values, call }: Row, own: (StageValue | null)[], here: number): (StageValue | null)[] {
   const { s, away: { here: station } } = c, mine = own.filter((v) => v !== null), has = (wire: string) => mine.find((v) => v.wire === wire) ?? null;
-  const leads = call && station ? value('atc.here', 'Call on', station.frequency, undefined, [row('atc.here', nameHere(c)!, station.frequency)], { code: true }) : null;
+  const leads = call && station ? value('atc.here', 'Contact on', station.frequency, undefined, [row('atc.here', nameHere(c)!, station.frequency)], { code: true }) : null;
   const rest = leads ? mine.filter((v) => v.wire !== 'air.fuel') : mine;
   if (values === 'back') return [rest[0] ?? null, squawkValue(s), ...rest.slice(1).filter((v) => v.wire !== 'air.fuel')];
   if (values === 'own') return [leads, ...rest];
@@ -294,8 +293,8 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
   };
 }
 
-/** Where on the line the pilot has to be back. Already needed, or not known: no mark. */
+/** Where on the line the pilot has to be back. Already needed, not known, or off by the pilot's own choice: no mark. */
 export function awayMark(s: Snapshot, page: Page, here: number): LineAway | null {
   const back = live.awayBackBy(s), by = need(s, page), place = milesAhead(s, here);
-  return back && by && place && !by.already && live.awayStep(s) ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
+  return back && by && place && !by.already && live.awayStep(s) && !live.away(s)?.quiet ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
 }

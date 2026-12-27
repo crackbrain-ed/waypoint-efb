@@ -18,7 +18,7 @@ export default function Scene({ view }: { view?: string }) {
     return (
       <div className="g-states g-states--one">
         <State name="what it was, under a value for a moment">
-          <ValueGrid lead={<LeadValue wire="x.run" label="Runway 14 in" figure="34" unit="nm" under={{ text: 'plan 16' }} was="was 27" more={more} />}>
+          <ValueGrid lead={<LeadValue wire="x.run" label="Runway 14 in" figure="34" unit="NM" under={{ text: 'plan 16' }} was="was 27" more={more} />}>
             <Value wire="x.rwy" label="Runway" figure="09" unit="wind 8 kt from the left" was="was 27" more={more} /><Value wire="x.gs" label="Ground speed" figure="12" unit="kt" more={more} /><Value wire="x.alt" label="Altimeter" tag={{ text: 'QNH' }} figure="1009" more={more} />
             <Value wire="x.sq" label="Squawk" figure="1200" under={{ text: 'sent 4321' }} was="was 4321" more={more} /><Value wire="x.ias" label="IAS" figure="280" unit="kt" more={more} />
           </ValueGrid>

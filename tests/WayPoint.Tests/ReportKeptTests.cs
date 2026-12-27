@@ -129,6 +129,8 @@ public sealed class ReportKeptTests : IDisposable
         Assert.False(Snap().Flight!.Closed);
         Assert.Equal(before.Asks.Single(a => a.Id == "completePegasus"), Snap().Flight!.Asks.Single(a => a.Id == "completePegasus"));
         Assert.Null(Snap().UnsentReport);
+        // C1-R1: its report is still watched, so the end of wayPoint would cut it.
+        Assert.True(_session.FlightUnderWay);
 
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
         var callsign = before.Plan!.Callsign;
@@ -140,6 +142,8 @@ public sealed class ReportKeptTests : IDisposable
             // The flight itself does not come back: the pilot finished it.
             Assert.NotEqual(id, Snap().Flight?.Id);
             Assert.Equal((callsign, id), (Snap().UnsentReport, Snap().UnsentReportFlight));
+            // Only the reminder is left, with an aircraft that stands in the sim: it is kept over a restart.
+            Assert.False(_session.FlightUnderWay);
         }
         Assert.Equal(CommandResult.AskClosed, _session.ReportSent("other"));
         Assert.NotNull(Snap().UnsentReport);
@@ -186,6 +190,7 @@ public sealed class ReportKeptTests : IDisposable
         SimAgain();
         var flight = Snap().Flight!;
         Assert.Equal((id, FlightStatus.Completed, false), (flight.Id, flight.Status, flight.Closed));
+        Assert.True(_session.FlightUnderWay);
         Assert.Equal(new ReportView(false, true, true), flight.Report);
         Assert.Null(_session.NetworkRequest());
         for (var i = 0; i < 120; i++) Second();
@@ -433,6 +438,58 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Null(Turns(End(), 90));
         Assert.Equal(0, _presses);
         Assert.True(File.Exists(Kept));
+    }
+
+    /// <summary>C3-R1 and C3-R2: the reminder's own tracker is named while it can be opened, and no other flight's or program's.</summary>
+    [Fact]
+    public void The_reminder_names_the_tracker_of_its_flight_only_while_it_can_be_opened()
+    {
+        var id = Fly();
+        // On the stand the flight's own question has it, and there is no reminder.
+        Assert.Null(Snap().UnsentReportTracker);
+        Assert.Equal((true, "pegasus", "Pegasus"), _session.TrackerToOpen(id));
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal("pegasus", Snap().UnsentReportTracker);
+            Assert.Equal((true, "pegasus", "Pegasus"), _session.TrackerToOpen(id));
+            Assert.False(_session.TrackerToOpen("other").Known);
+            _plugins.SwitchedOn = p => p.Id != "pegasus";
+            Assert.Equal((id, null), (Snap().UnsentReportFlight, Snap().UnsentReportTracker));
+            Assert.Null(_session.TrackerToOpen(id).Tracker);
+            _plugins.SwitchedOn = _ => true;
+            if (i == 0) Restart();
+        }
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Null(Snap().UnsentReportTracker);
+        Assert.False(_session.TrackerToOpen(id).Known);
+    }
+
+    /// <summary>The same in the run that flew it: the flight that was put away is still held, and its tracker is not opened after "It's sent".</summary>
+    [Fact]
+    public void A_flight_put_away_has_a_tracker_to_open_only_by_its_reminder()
+    {
+        var id = Fly();
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.True(_session.HoldsFlight(id) && _session.TrackerToOpen(id).Known);
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.True(_session.HoldsFlight(id));
+        Assert.False(_session.TrackerToOpen(id).Known);
+    }
+
+    /// <summary>C3-R2: refused, failed or gone, there is nothing to open, and the reminder stands.</summary>
+    [Theory]
+    [InlineData("refused")]
+    [InlineData("failed")]
+    [InlineData("gone")]
+    public void A_reminder_whose_tracker_is_not_here_names_none(string how)
+    {
+        var id = Fly();
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        _plugins = Without(how);
+        Restart();
+        Assert.Equal((id, null), (Snap().UnsentReportFlight, Snap().UnsentReportTracker));
+        Assert.Equal((true, null), (_session.TrackerToOpen(id).Known, _session.TrackerToOpen(id).Tracker));
     }
 
     /// <summary>X9.</summary>

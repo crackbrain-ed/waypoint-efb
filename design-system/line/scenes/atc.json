@@ -46,7 +46,7 @@
   },
   "lead": {
    "wire": "atc.calls",
-   "label": "Call on",
+   "label": "Contact on",
    "figure": "126.700",
    "more": {
     "press": "more.value",
@@ -58,7 +58,7 @@
     "wire": "air.togo",
     "label": "To go",
     "figure": "107",
-    "unit": "nm",
+    "unit": "NM",
     "more": {
      "press": "more.value",
      "open": false
@@ -125,13 +125,6 @@
    }
   ],
   "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   },
    {
     "kind": "link",
     "label": "Clear",
@@ -233,7 +226,7 @@
      },
      {
       "wire": "more.sector.read",
-      "label": "Real-world warnings",
+      "label": "Real-world SIGMETs",
       "text": "read 10:00Z"
      },
      {
@@ -276,24 +269,24 @@
      },
      {
       "wire": "more.oat",
-      "label": "Outside air",
+      "label": "OAT",
       "text": "-34 °C"
      },
      {
       "wire": "more.method",
-      "label": "How the outside air is read",
-      "text": "The outside air the sim has at the aircraft."
+      "label": "How the outside air temperature is read",
+      "text": "The outside air temperature the sim has at the aircraft."
      },
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 nm, under 1 min, FL250",
+      "text": "2 NM, under 1 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 nm, 3 min, FL250",
+      "text": "21 NM, 3 min, FL250",
       "tag": "plan"
      }
     ]
@@ -304,12 +297,12 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      }
     ]
    },
@@ -391,7 +384,7 @@
      {
       "wire": "more.wind.nose",
       "label": "Against the track",
-      "text": "30 kt from behind"
+      "text": "tailwind 30 kt"
      },
      {
       "wire": "more.source",
@@ -411,7 +404,7 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -523,7 +516,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 NM, in 4 min"
      }
     ]
    },
@@ -548,7 +541,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 NM, in 15 min"
      }
     ]
    },
@@ -739,7 +732,7 @@
     {
      "at": 6.424418426015772,
      "kind": "point",
-     "label": "XAAAC, 2 nm"
+     "label": "XAAAC, 2 NM"
     },
     {
      "at": 7.692690775498772,
@@ -754,7 +747,7 @@
      "kt": -30,
      "plan": false,
      "old": false,
-     "label": "Wind at the aircraft: 30 kt from behind"
+     "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
      "from": 6.810402129717301,
@@ -762,7 +755,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAC, plan: 18 kt from behind"
+     "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
      "from": 7.058554600757272,
@@ -770,7 +763,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAD, plan: 18 kt from behind"
+     "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
      "from": 7.9463453877493855,
@@ -778,7 +771,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at the top of descent, plan: 18 kt from behind"
+     "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
    "away": null,
@@ -847,23 +840,23 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "No ATC seen online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
-   "Next point XAAAC, 2 nm",
-   "Wind at the aircraft: 30 kt from behind",
-   "Wind at XAAAC, plan: 18 kt from behind",
-   "Wind at XAAAD, plan: 18 kt from behind",
-   "Wind at the top of descent, plan: 18 kt from behind"
+   "Next waypoint XAAAC, 2 NM",
+   "Wind at the aircraft: tailwind 30 kt",
+   "Wind at XAAAC, plan: tailwind 18 kt",
+   "Wind at XAAAD, plan: tailwind 18 kt",
+   "Wind at the top of descent, plan: tailwind 18 kt"
   ],
   "around": {
    "sky": {
@@ -931,7 +924,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -1016,7 +1009,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ]
@@ -1028,7 +1021,7 @@
       },
       "zulu": "10:24Z",
       "note": "now",
-      "said": "Local 08:24, 10:24 Zulu, now"
+      "said": "Local 08:24, 10:24 UTC, now"
      },
      "first": false,
      "city": "off",
@@ -1042,13 +1035,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -1068,7 +1061,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -1137,7 +1130,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -1151,7 +1144,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -1163,7 +1156,7 @@
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "said": "Local 08:39, 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -1225,7 +1218,7 @@
    "wire": "air.togo",
    "label": "To go",
    "figure": "107",
-   "unit": "nm",
+   "unit": "NM",
    "more": {
     "press": "more.value",
     "open": false
@@ -1405,7 +1398,7 @@
      },
      {
       "wire": "more.sector.read",
-      "label": "Real-world warnings",
+      "label": "Real-world SIGMETs",
       "text": "read 10:00Z"
      },
      {
@@ -1448,35 +1441,35 @@
      },
      {
       "wire": "more.oat",
-      "label": "Outside air",
+      "label": "OAT",
       "text": "-34 °C"
      },
      {
       "wire": "more.method",
-      "label": "How the outside air is read",
-      "text": "The outside air the sim has at the aircraft."
+      "label": "How the outside air temperature is read",
+      "text": "The outside air temperature the sim has at the aircraft."
      },
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 nm, under 1 min, FL250",
+      "text": "2 NM, under 1 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 nm, 3 min, FL250",
+      "text": "21 NM, 3 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      }
     ]
    },
@@ -1558,7 +1551,7 @@
      {
       "wire": "more.wind.nose",
       "label": "Against the track",
-      "text": "30 kt from behind"
+      "text": "tailwind 30 kt"
      },
      {
       "wire": "more.source",
@@ -1590,7 +1583,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
      }
     ]
    },
@@ -1600,7 +1593,7 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -1712,7 +1705,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 NM, in 4 min"
      }
     ]
    },
@@ -1737,7 +1730,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 NM, in 15 min"
      }
     ]
    },
@@ -1928,7 +1921,7 @@
     {
      "at": 6.424418426015772,
      "kind": "point",
-     "label": "XAAAC, 2 nm"
+     "label": "XAAAC, 2 NM"
     },
     {
      "at": 7.692690775498772,
@@ -1943,7 +1936,7 @@
      "kt": -30,
      "plan": false,
      "old": false,
-     "label": "Wind at the aircraft: 30 kt from behind"
+     "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
      "from": 6.810402129717301,
@@ -1951,7 +1944,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAC, plan: 18 kt from behind"
+     "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
      "from": 7.058554600757272,
@@ -1959,7 +1952,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAD, plan: 18 kt from behind"
+     "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
      "from": 7.9463453877493855,
@@ -1967,7 +1960,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at the top of descent, plan: 18 kt from behind"
+     "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
    "away": {
@@ -2040,12 +2033,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "No ATC seen online between Top of descent and Landing",
@@ -2053,11 +2046,11 @@
    "Be back between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
-   "Next point XAAAC, 2 nm",
-   "Wind at the aircraft: 30 kt from behind",
-   "Wind at XAAAC, plan: 18 kt from behind",
-   "Wind at XAAAD, plan: 18 kt from behind",
-   "Wind at the top of descent, plan: 18 kt from behind"
+   "Next waypoint XAAAC, 2 NM",
+   "Wind at the aircraft: tailwind 30 kt",
+   "Wind at XAAAC, plan: tailwind 18 kt",
+   "Wind at XAAAD, plan: tailwind 18 kt",
+   "Wind at the top of descent, plan: tailwind 18 kt"
   ],
   "around": {
    "sky": {
@@ -2125,7 +2118,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -2210,7 +2203,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ]
@@ -2222,7 +2215,7 @@
       },
       "zulu": "10:24Z",
       "note": "now",
-      "said": "Local 08:24, 10:24 Zulu, now"
+      "said": "Local 08:24, 10:24 UTC, now"
      },
      "first": false,
      "city": "off",
@@ -2236,13 +2229,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -2262,7 +2255,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -2331,7 +2324,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -2345,7 +2338,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -2357,7 +2350,7 @@
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "said": "Local 08:39, 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -2419,7 +2412,7 @@
    "wire": "air.togo",
    "label": "To go",
    "figure": "107",
-   "unit": "nm",
+   "unit": "NM",
    "more": {
     "press": "more.value",
     "open": false
@@ -2540,7 +2533,7 @@
      },
      {
       "wire": "more.sector.read",
-      "label": "Real-world warnings",
+      "label": "Real-world SIGMETs",
       "text": "read 10:00Z"
      },
      {
@@ -2583,35 +2576,35 @@
      },
      {
       "wire": "more.oat",
-      "label": "Outside air",
+      "label": "OAT",
       "text": "-34 °C"
      },
      {
       "wire": "more.method",
-      "label": "How the outside air is read",
-      "text": "The outside air the sim has at the aircraft."
+      "label": "How the outside air temperature is read",
+      "text": "The outside air temperature the sim has at the aircraft."
      },
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 nm, under 1 min, FL250",
+      "text": "2 NM, under 1 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 nm, 3 min, FL250",
+      "text": "21 NM, 3 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      }
     ]
    },
@@ -2693,7 +2686,7 @@
      {
       "wire": "more.wind.nose",
       "label": "Against the track",
-      "text": "30 kt from behind"
+      "text": "tailwind 30 kt"
      },
      {
       "wire": "more.source",
@@ -2725,7 +2718,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
      }
     ]
    },
@@ -2735,7 +2728,7 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -2847,7 +2840,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 NM, in 4 min"
      }
     ]
    },
@@ -2872,7 +2865,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 NM, in 15 min"
      }
     ]
    },
@@ -3047,7 +3040,7 @@
     {
      "at": 6.424418426015772,
      "kind": "point",
-     "label": "XAAAC, 2 nm"
+     "label": "XAAAC, 2 NM"
     },
     {
      "at": 7.692690775498772,
@@ -3062,7 +3055,7 @@
      "kt": -30,
      "plan": false,
      "old": false,
-     "label": "Wind at the aircraft: 30 kt from behind"
+     "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
      "from": 6.810402129717301,
@@ -3070,7 +3063,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAC, plan: 18 kt from behind"
+     "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
      "from": 7.058554600757272,
@@ -3078,7 +3071,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAD, plan: 18 kt from behind"
+     "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
      "from": 7.9463453877493855,
@@ -3086,7 +3079,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at the top of descent, plan: 18 kt from behind"
+     "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
    "away": null,
@@ -3137,20 +3130,20 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Turbulence between Top of climb and Top of descent",
-   "Next point XAAAC, 2 nm",
-   "Wind at the aircraft: 30 kt from behind",
-   "Wind at XAAAC, plan: 18 kt from behind",
-   "Wind at XAAAD, plan: 18 kt from behind",
-   "Wind at the top of descent, plan: 18 kt from behind"
+   "Next waypoint XAAAC, 2 NM",
+   "Wind at the aircraft: tailwind 30 kt",
+   "Wind at XAAAC, plan: tailwind 18 kt",
+   "Wind at XAAAD, plan: tailwind 18 kt",
+   "Wind at the top of descent, plan: tailwind 18 kt"
   ],
   "around": {
    "sky": {
@@ -3244,7 +3237,7 @@
       },
       "zulu": "10:24Z",
       "note": "now",
-      "said": "Local 08:24, 10:24 Zulu, now"
+      "said": "Local 08:24, 10:24 UTC, now"
      },
      "first": false,
      "city": "off",
@@ -3290,7 +3283,7 @@
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "said": "Local 08:39, 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -3352,7 +3345,7 @@
    "wire": "air.togo",
    "label": "To go",
    "figure": "107",
-   "unit": "nm",
+   "unit": "NM",
    "more": {
     "press": "more.value",
     "open": false
@@ -3509,7 +3502,7 @@
      },
      {
       "wire": "more.sector.read",
-      "label": "Real-world warnings",
+      "label": "Real-world SIGMETs",
       "text": "read 10:00Z"
      },
      {
@@ -3552,35 +3545,35 @@
      },
      {
       "wire": "more.oat",
-      "label": "Outside air",
+      "label": "OAT",
       "text": "-34 °C"
      },
      {
       "wire": "more.method",
-      "label": "How the outside air is read",
-      "text": "The outside air the sim has at the aircraft."
+      "label": "How the outside air temperature is read",
+      "text": "The outside air temperature the sim has at the aircraft."
      },
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 nm, under 1 min, FL250",
+      "text": "2 NM, under 1 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 nm, 3 min, FL250",
+      "text": "21 NM, 3 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      }
     ]
    },
@@ -3662,7 +3655,7 @@
      {
       "wire": "more.wind.nose",
       "label": "Against the track",
-      "text": "30 kt from behind"
+      "text": "tailwind 30 kt"
      },
      {
       "wire": "more.source",
@@ -3694,7 +3687,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
      }
     ]
    },
@@ -3704,7 +3697,7 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -3841,7 +3834,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 NM, in 4 min"
      }
     ]
    },
@@ -3866,7 +3859,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 NM, in 15 min"
      }
     ]
    },
@@ -4057,7 +4050,7 @@
     {
      "at": 6.424418426015772,
      "kind": "point",
-     "label": "XAAAC, 2 nm"
+     "label": "XAAAC, 2 NM"
     },
     {
      "at": 7.692690775498772,
@@ -4072,7 +4065,7 @@
      "kt": -30,
      "plan": false,
      "old": false,
-     "label": "Wind at the aircraft: 30 kt from behind"
+     "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
      "from": 6.810402129717301,
@@ -4080,7 +4073,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAC, plan: 18 kt from behind"
+     "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
      "from": 7.058554600757272,
@@ -4088,7 +4081,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAD, plan: 18 kt from behind"
+     "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
      "from": 7.9463453877493855,
@@ -4096,7 +4089,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at the top of descent, plan: 18 kt from behind"
+     "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
    "away": null,
@@ -4159,23 +4152,23 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "No ATC seen online between Top of climb and Landing",
    "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
-   "Next point XAAAC, 2 nm",
-   "Wind at the aircraft: 30 kt from behind",
-   "Wind at XAAAC, plan: 18 kt from behind",
-   "Wind at XAAAD, plan: 18 kt from behind",
-   "Wind at the top of descent, plan: 18 kt from behind"
+   "Next waypoint XAAAC, 2 NM",
+   "Wind at the aircraft: tailwind 30 kt",
+   "Wind at XAAAC, plan: tailwind 18 kt",
+   "Wind at XAAAD, plan: tailwind 18 kt",
+   "Wind at the top of descent, plan: tailwind 18 kt"
   ],
   "around": {
    "sky": {
@@ -4243,7 +4236,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -4328,7 +4321,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ]
@@ -4340,7 +4333,7 @@
       },
       "zulu": "10:24Z",
       "note": "now",
-      "said": "Local 08:24, 10:24 Zulu, now"
+      "said": "Local 08:24, 10:24 UTC, now"
      },
      "first": false,
      "city": "off",
@@ -4354,13 +4347,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -4380,7 +4373,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -4449,7 +4442,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -4463,7 +4456,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -4475,7 +4468,7 @@
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "said": "Local 08:39, 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -4537,7 +4530,7 @@
    "wire": "air.togo",
    "label": "To go",
    "figure": "107",
-   "unit": "nm",
+   "unit": "NM",
    "more": {
     "press": "more.value",
     "open": false
@@ -4680,7 +4673,7 @@
      },
      {
       "wire": "more.sector.read",
-      "label": "Real-world warnings",
+      "label": "Real-world SIGMETs",
       "text": "read 10:00Z"
      },
      {
@@ -4723,35 +4716,35 @@
      },
      {
       "wire": "more.oat",
-      "label": "Outside air",
+      "label": "OAT",
       "text": "-34 °C"
      },
      {
       "wire": "more.method",
-      "label": "How the outside air is read",
-      "text": "The outside air the sim has at the aircraft."
+      "label": "How the outside air temperature is read",
+      "text": "The outside air temperature the sim has at the aircraft."
      },
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 nm, under 1 min, FL250",
+      "text": "2 NM, under 1 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 nm, 3 min, FL250",
+      "text": "21 NM, 3 min, FL250",
       "tag": "plan"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the plan's route: the distance between the plan's points from where you are."
+      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      }
     ]
    },
@@ -4833,7 +4826,7 @@
      {
       "wire": "more.wind.nose",
       "label": "Against the track",
-      "text": "30 kt from behind"
+      "text": "tailwind 30 kt"
      },
      {
       "wire": "more.source",
@@ -4865,7 +4858,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last point passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
      }
     ]
    },
@@ -4875,7 +4868,7 @@
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "the plan's route and the sim's position, just now"
+      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -5012,7 +5005,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 nm, in 4 min"
+      "text": "29 NM, in 4 min"
      }
     ]
    },
@@ -5037,7 +5030,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 nm, in 15 min"
+      "text": "107 NM, in 15 min"
      }
     ]
    },
@@ -5212,7 +5205,7 @@
     {
      "at": 6.424418426015772,
      "kind": "point",
-     "label": "XAAAC, 2 nm"
+     "label": "XAAAC, 2 NM"
     },
     {
      "at": 7.692690775498772,
@@ -5227,7 +5220,7 @@
      "kt": -30,
      "plan": false,
      "old": false,
-     "label": "Wind at the aircraft: 30 kt from behind"
+     "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
      "from": 6.810402129717301,
@@ -5235,7 +5228,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAC, plan: 18 kt from behind"
+     "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
      "from": 7.058554600757272,
@@ -5243,7 +5236,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at XAAAD, plan: 18 kt from behind"
+     "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
      "from": 7.9463453877493855,
@@ -5251,7 +5244,7 @@
      "kt": -18,
      "plan": true,
      "old": false,
-     "label": "Wind at the top of descent, plan: 18 kt from behind"
+     "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
    "away": null,
@@ -5302,20 +5295,20 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 107 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Turbulence between Top of climb and Top of descent",
-   "Next point XAAAC, 2 nm",
-   "Wind at the aircraft: 30 kt from behind",
-   "Wind at XAAAC, plan: 18 kt from behind",
-   "Wind at XAAAD, plan: 18 kt from behind",
-   "Wind at the top of descent, plan: 18 kt from behind"
+   "Next waypoint XAAAC, 2 NM",
+   "Wind at the aircraft: tailwind 30 kt",
+   "Wind at XAAAC, plan: tailwind 18 kt",
+   "Wind at XAAAD, plan: tailwind 18 kt",
+   "Wind at the top of descent, plan: tailwind 18 kt"
   ],
   "around": {
    "sky": {
@@ -5383,7 +5376,7 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, 8 across",
+       "text": "250° 8 kt, crosswind 8",
        "wind": {
         "toDeg": 70,
         "kt": 8,
@@ -5468,7 +5461,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ]
@@ -5480,7 +5473,7 @@
       },
       "zulu": "10:24Z",
       "note": "now",
-      "said": "Local 08:24, 10:24 Zulu, now"
+      "said": "Local 08:24, 10:24 UTC, now"
      },
      "first": false,
      "city": "off",
@@ -5494,13 +5487,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -5520,7 +5513,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -5589,7 +5582,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -5603,7 +5596,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -5615,7 +5608,7 @@
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 Zulu, landing, day"
+      "said": "Local 08:39, 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -5631,7 +5624,7 @@
   }
  },
  "stand": {
-  "title": "At the stand",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -5778,7 +5771,7 @@
   ],
   "lists": {
    "std.off": {
-    "title": "At the stand",
+    "title": "On stand",
     "rows": [
      {
       "wire": "more.planRead",
@@ -5788,7 +5781,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -5935,7 +5928,7 @@
      },
      {
       "wire": "more.wind.nose",
-      "label": "Wind against the runway",
+      "label": "Wind on the runway",
       "text": "8 kt from the right"
      },
      {
@@ -5966,7 +5959,7 @@
      {
       "wire": "atc.next",
       "label": "Example Control",
-      "text": "126.700, likely in 40 nm"
+      "text": "126.700, likely in 40 NM"
      },
      {
       "wire": "more.source",
@@ -6028,7 +6021,7 @@
      {
       "wire": "air.toc",
       "label": "Distance",
-      "text": "63 nm"
+      "text": "63 NM"
      }
     ]
    },
@@ -6043,7 +6036,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "121 nm"
+      "text": "121 NM"
      }
     ]
    },
@@ -6058,7 +6051,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "198 nm"
+      "text": "198 NM"
      }
     ]
    },
@@ -6103,7 +6096,7 @@
      },
      {
       "wire": "more.flightTime",
-      "label": "Flight time",
+      "label": "Air time",
       "text": "35 min",
       "tag": "plan"
      },
@@ -6516,12 +6509,12 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 198 nm to go",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
    "The aircraft is between Connect and Off blocks",
    "Sector ahead: Example Control, 126.700, likely, between Take-off and Top of climb"
@@ -6686,8 +6679,8 @@
        },
        {
         "wire": "wx.brief",
-        "label": "Brief read from",
-        "text": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+        "label": "Briefing read from",
+        "text": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
        },
        {
         "wire": "foot.wind",
@@ -6716,7 +6709,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "8 kt from the right"
        }
       ],
@@ -6729,7 +6722,7 @@
       },
       "zulu": "10:03Z",
       "note": "now",
-      "said": "Local 08:03, 10:03 Zulu, now"
+      "said": "Local 08:03, 10:03 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -6743,13 +6736,13 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "storms at times at landing",
+     "forecast": "thunderstorms at times at landing",
      "cells": [
       {
        "key": "arr.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "220° 12 kt, gusts 22, 10 across",
+       "text": "220° 12 kt, gusts 22, crosswind 10",
        "wind": {
         "toDeg": 40,
         "kt": 12,
@@ -6769,7 +6762,7 @@
        "icon": "cloud",
        "label": "Cloud",
        "text": "3,000 ft",
-       "muted": "storm cloud",
+       "muted": "CB",
        "then": "then 1,400"
       },
       {
@@ -6838,7 +6831,7 @@
        {
         "wire": "foot.cloud",
         "label": "Cloud",
-        "text": "Scattered clouds with storm cloud at 1,800 ft, broken cloud at 3,000"
+        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
        },
        {
         "wire": "foot.temp",
@@ -6852,7 +6845,7 @@
        },
        {
         "wire": "foot.wind",
-        "label": "Across the runway",
+        "label": "Crosswind",
         "text": "10 kt from the left, gusts 19"
        }
       ]
@@ -6864,7 +6857,7 @@
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 Zulu, landing, day"
+      "said": "Local 08:43, 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",

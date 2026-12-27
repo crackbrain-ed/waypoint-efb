@@ -60,6 +60,8 @@ export interface FlowStep {
   still?: boolean;
   word?: string;
   link?: RowPress;
+  /** What puts it right, beside its switch: under its line while it is shut. Open, its rows have it. */
+  fix?: RowPress;
   says: string[];
   apps?: FlowApp[];
   rows: SettingRow[];
@@ -184,7 +186,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
-      const says = [say('wayPoint connects {client} when your filing is on {network} and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
+      const says = [say('wayPoint connects {client} when your flight plan is on {network} and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
       return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;
@@ -199,11 +201,13 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
     };
   }
   // The three services: an account each.
-  const session = id === 'file' && !live.files(s) ? undefined : live.sessions(s)?.[line.id as keyof NonNullable<Snapshot['sessions']>], none = line.state === 'notSetUp';
+  const session = id === 'file' && !live.files(s) ? undefined : live.sessions(s)?.[line.id as keyof NonNullable<Snapshot['sessions']>], none = line.state === 'notSetUp', out = !none && session === 'signedOut';
   const seen = session === 'checking' && told.lost ? 'cantTell' : session, account = none ? 'Not set up' : seen ? signed[seen] : 'Saved';
-  const rows: SettingRow[] = [...toPlanner, { key: accountOf(id), label: 'Account', control: { kind: 'button', ...toAccount(line.id, account) } }];
+  // One way to the account at a time: where the line of the step leads there, its rows only say how it stands, or nothing more.
+  const signIn = toAccount(line.id, 'Sign in'), leads = none || (id === 'plan' && switchesOf(scenario).kind !== 'airline' && setup.plannerInBrowser(view));
+  const rows: SettingRow[] = [...toPlanner, ...(none ? [] : [{ key: accountOf(id), label: 'Account', ...(leads ? { state: account } : { control: { kind: 'button' as const, ...(out ? signIn : toAccount(line.id, account)) } }) }])];
   const state: Mark | undefined = none ? { text: 'Not set up', tone: 'caution' } : seen === 'signedOut' ? { text: signed.signedOut, tone: 'caution' } : seen === 'checking' || seen === 'cantTell' ? { text: signed[seen] } : undefined;
-  const drawn: FlowStep = { ...base, state, notes, rows };
+  const drawn: FlowStep = { ...base, state, notes, rows, ...(out && !leads && { fix: signIn }) };
   if (none) return { ...drawn, link: toAccount(line.id, 'Set up'), says: [ended(line.does)] };
   switch (id) {
     case 'book': {
@@ -234,7 +238,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const closes = (id: string, name: string): SettingRow[] => {
     const tick = !tablet && closing.on ? closing.tools.find((t) => t.id === id) : undefined;
-    return tick ? [{ key: `app-${id}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.startTool.close', args: { id }, name: `Close ${name} after the flight`, on: tick.close } }] : [];
+    return tick ? [{ key: `app-${id}-close`, label: 'Close it when MSFS closes', control: { kind: 'switch', press: 'flows.startTool.close', args: { id }, name: `Close ${name} when MSFS closes`, on: tick.close } }] : [];
   };
   /** What wayPoint starts and closes by its own rules. It goes by these ticks also while the plugin is out, or the file is not found. */
   const ticks = (id: string, name: string): SettingRow[] => {
@@ -258,7 +262,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
       ...(missing ? locate(id, name) : []),
       ...(a.on ? [
         { key: `${at}-moment`, label: 'When it starts', wide: true, control: { kind: 'box', press: 'flows.app.moment', args: { id }, value: a.moment, hint: 'Choose', options: moments, close: 'Close', none: 'None fits' } },
-        { key: `${at}-close`, label: 'Close it after the flight', control: { kind: 'switch', press: 'flows.app.close', args: { id }, name: `Close ${name} after the flight`, on: a.close } },
+        { key: `${at}-close`, label: 'Close it when MSFS closes', control: { kind: 'switch', press: 'flows.app.close', args: { id }, name: `Close ${name} when MSFS closes`, on: a.close } },
         ...(a.options !== undefined ? [{ key: `${at}-options`, label: 'Start options', wide: true,
           note: `Words this app needs after its name. Most apps need none. Example: ${OPTIONS_EXAMPLE.app}'s ${OPTIONS_EXAMPLE.file} needs ${OPTIONS_EXAMPLE.needs} here, and starts before MSFS.`,
           control: { kind: 'field', press: 'flows.app.options', args: { id }, type: 'text', value: a.options, text: 'Save', name: `Save: start options of ${name}`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
@@ -305,7 +309,9 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
     ...(setup.simListRead(view) === false ? ["wayPoint can't tell which apps the sim starts itself: the sim's start list could not be read."] : []),
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
-  const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } }];
+  // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.
+  const byItself = all.some((a) => a.on && !a.tool) ? 'Switched off, apps from your own list still close by their own switch.' : undefined;
+  const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } }];
   if (!orders) return { says, rows };
   if (place !== 'pc' || !setup.appsHere(view)) return { says: [...says, 'The start order can be changed only on the PC.'], rows };
   return { says, rows: [...rows, {
@@ -315,15 +321,17 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
 }
 
 function startOf(told: FlowTold, lines: readonly FlowLine[]): FlowStep {
-  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), found = apps.filter((a) => a.state?.text !== NOT_FOUND.text), on = savedOf(view, 'start');
-  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} of ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
+  const { view, tablet } = told, [icon, name] = words.start, apps = appsOf(told, lines), missing = new Set(lines.filter((l) => l.state === 'missing').map((l) => l.id)),
+    // One that is missing while its plugin is off says that it is off, and is not found all the same.
+    found = apps.filter((a) => a.state?.text !== NOT_FOUND.text && !missing.has(a.id)), on = savedOf(view, 'start');
+  return { id: 'start', icon, name, by: `${found.filter((a) => a.on).length} on, ${found.length} found`, on, word: tablet ? (on ? 'On' : 'Off') : undefined, notes: [], apps, ...underApps(told, lines) };
 }
 
 /** The key for the real flights has its place in Accounts; here it is said what it does. */
 function realFlight(told: FlowTold, lines: readonly FlowLine[]): SettingRow[] {
   const line = lines.find((l) => roleOf(l.id) === 'realFlights');
   if (!line) return [];
-  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? 'No key' : key ? `Key, ending ${key}` : 'Key saved';
+  const key = setup.trafficEnding(told.view), text = line.state !== 'account' ? (told.place === 'pc' && !told.tablet ? 'Add key' : 'No key') : key ? `Key, ending ${key}` : 'Key saved';
   return [{ key: 'flow-real', label: 'The real flight on your route', state: line.pluginOut ? `${nameOf(line.id)}, ${outOf(line.id, told)}` : nameOf(line.id), note: ended(line.does),
     control: { kind: 'button', ...(line.pluginOut ? toPlugins(line.id, 'Plugins', nameOf(line.id)) : toAccount(line.id, text)) } }];
 }

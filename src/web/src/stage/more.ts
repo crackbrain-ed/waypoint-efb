@@ -33,12 +33,12 @@ export const measured = (text: string, label = 'How it is measured'): StageRow =
 type Read = { at: string | null; good: { state: string } };
 export const ofSim = (s: Snapshot, r: Read): StageRow => from('the sim', readText(r.at, live.now(s), r.good.state === 'stale'));
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
-const ofPlace = (s: Snapshot, page: Page): StageRow => from("the plan's route and the sim's position", readText(live.simReadAt(s), live.now(s), old(s, page)));
+const ofPlace = (s: Snapshot, page: Page): StageRow => from("the planned route and the sim's position", readText(live.simReadAt(s), live.now(s), old(s, page)));
 
 /** The facts behind each value: what belongs to it, where it is read from and when, and how it is measured. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the plan's route: the distance between the plan's points from where you are.")],
+    title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.")],
   }),
   level: (s: Snapshot, page: Page, read: Read, high: boolean, down: boolean): StageList => ({
     title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
@@ -48,7 +48,7 @@ export const ownList = {
   }),
   groundSpeed: (s: Snapshot, _: Page, read: Read): StageList => ({ title: 'Ground speed', rows: [ofSim(s, read), measured('Ground speed as the sim reads it.')] }),
   verticalSpeed: (s: Snapshot, page: Page, read: Read, three: boolean): StageList => ({
-    title: 'Climb and descent', rows: [...(three ? threeDegrees(s, page) : []), ofSim(s, read), measured('Vertical speed as the sim reads it.')],
+    title: 'Vertical speed', rows: [...(three ? threeDegrees(s, page) : []), ofSim(s, read), measured('Vertical speed as the sim reads it.')],
   }),
   /** Against the track only while it is read now. */
   wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null, wire: 'air.wind' | 'txo.wind' = 'air.wind'): StageList => ({
@@ -65,7 +65,7 @@ export const ownList = {
         ...(landing == null ? [] : planRow('more.fuel.landing', 'Landing fuel', kilos(landing))),
         ...(unread ? [row('more.why', 'Not read now', live.toGo(s) == null ? notPlaced(s) : 'Not on the plan.')] : []),
         ...ofPlan(s),
-        measured(`The plan's fuel at the last point passed. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`),
+        measured(`The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`),
       ],
     };
   },
@@ -88,7 +88,7 @@ export function threeDegrees(s: Snapshot, page: Page): StageRow[] {
 }
 
 /** Why there is no distance to go. The core's own reason where it gives one. */
-export const notPlaced = (s: Snapshot): string => live.notPlaced(s) ?? "wayPoint can't place you on the plan's route.";
+export const notPlaced = (s: Snapshot): string => live.notPlaced(s) ?? "wayPoint can't place you on the planned route.";
 const NOT_REPORTED = "The aircraft doesn't report it.";
 /** Without the sim it is not the aircraft that keeps it back. */
 const whyNot = (s: Snapshot, v: Value | undefined): string => (v?.reason === 'simOff' ? `${reasonText(s, 'simOff')}.` : NOT_REPORTED);
@@ -115,7 +115,7 @@ const number = (v: Value | undefined): number | null => (v && v.state !== 'unava
 function unread(s: Snapshot, rate: boolean): StageRow[] {
   const gone: [label: string, there: boolean][] = [
     ['Level', number(live.pressureAltitude(s)) !== null || number(live.altitude(s)) !== null], ['IAS', number(live.indicatedSpeed(s)) !== null], ['Ground speed', number(live.groundSpeed(s)) !== null],
-    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['Outside air', number(live.outsideAir(s)) !== null], ...(rate ? [['Climb and descent', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
+    ['Wind', number(live.windFrom(s)) !== null && number(live.windSpeed(s)) !== null], ['OAT', number(live.outsideAir(s)) !== null], ...(rate ? [['Vertical speed', number(live.verticalSpeed(s)) !== null] as [string, boolean]] : []),
   ];
   return gone.filter(([, there]) => !there).map(([label]) => row('more.why', `${label}, not read now`, whyNot(s, live.groundSpeed(s))));
 }
@@ -137,11 +137,11 @@ export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ i
 /** So many of them are told. */
 const POINTS = 3;
 const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
-  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} nm`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
 
 /** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
 export function airList(s: Snapshot, page: Page, title: string, { cruise = false, ahead = cruise, more = [] }: { cruise?: boolean; /** With what the sector ahead has: in the climb and the cruise. */ ahead?: boolean; more?: StageRow[] } = {}): StageList {
-  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} nm`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
+  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
     took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = nm != null;
   const planned = !!live.plan(s) || hasPlan(live.start(s)?.scenario);
   return {
@@ -151,8 +151,8 @@ export function airList(s: Snapshot, page: Page, title: string, { cruise = false
       ...(ahead ? sectorRows(s, page) : []), ...autopilot(s, page),
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
       ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
-      ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} nm`)]),
-      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'Outside air', temperatureWords(degrees), air), measured('The outside air the sim has at the aircraft.', 'How the outside air is read')]),
+      ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)]),
+      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'OAT', temperatureWords(degrees), air), measured('The outside air temperature the sim has at the aircraft.', 'How the outside air temperature is read')]),
       ...points(s), ...more, ...unread(s, !cruise),
     ],
   };

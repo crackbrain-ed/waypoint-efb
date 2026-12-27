@@ -15,10 +15,14 @@ internal static class Win
         public bool Seen => Visible && !Cloaked;
         public bool Tool => (Style & 0x80) != 0;
         public bool NoActivate => (Style & 0x08000000) != 0;
+        public bool LetsPressesThrough => (Style & 0x20) != 0;
         public bool Topmost => (Style & 0x8) != 0;
         /// <summary>Windows' own rule for the taskbar and Alt+Tab: visible, no owner, no tool window, can be activated, or marked for it.</summary>
         public bool Listed => Visible && (Style & 0x40000 | (Tool || NoActivate || GetWindow(Handle, 4) != IntPtr.Zero ? 0 : 1)) != 0;
     }
+
+    /// <summary>How much of a window is seen, 0 to 255; 255 for one that has no such setting.</summary>
+    public static byte Opacity(IntPtr window) => GetLayeredWindowAttributes(window, out _, out var alpha, out var which) && (which & 2) != 0 ? alpha : (byte)255;
 
     public static Found Of(IntPtr window)
     {
@@ -52,7 +56,12 @@ internal static class Win
         return all;
     }
 
+    /// <summary>This thread's desktop from now on: only from there is the opacity of another program's window told.</summary>
+    public static bool Enter(string desktop) => OpenDesktop(desktop, 0, false, 0x41) is var handle && handle != IntPtr.Zero && SetThreadDesktop(handle);
+
     private delegate bool Each(IntPtr window, IntPtr l);
+    [DllImport("user32.dll")] private static extern bool SetThreadDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] private static extern bool GetLayeredWindowAttributes(IntPtr window, out int key, out byte alpha, out uint which);
     [DllImport("user32.dll")] private static extern bool EnumWindows(Each each, IntPtr l);
     [DllImport("user32.dll", EntryPoint = "OpenDesktopW", CharSet = CharSet.Unicode)] private static extern IntPtr OpenDesktop(string name, uint flags, bool inherit, uint access);
     [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr desktop);
@@ -84,12 +93,12 @@ public sealed class SplashTests : IDisposable
 
     private static readonly Rectangle Place = new(200, 200, 608, 246);
 
-    private Splash Begin(bool refused = false, Action? shown = null, Action? draw = null) => _splash = Splash.Begin(
-        new Splash.Look(() => new(Place, true, false, refused), (graphics, size, at, colours, font, still) =>
+    private Splash Begin(bool refused = false, Action? shown = null, Action? draw = null, bool still = false, Action? fading = null) => _splash = Splash.Begin(
+        new Splash.Look(() => new(Place, true, still, refused), (graphics, size, at, colours, font, still) =>
         {
             draw?.Invoke();
             SplashDrawing.Draw(graphics, size, at, colours, font, still);
-        }) { Shown = shown }, line => { lock (_log) _log.Add(line); });
+        }) { Shown = shown, Fading = fading }, line => { lock (_log) _log.Add(line); });
 
     private static List<Win.Found> Shown() => Win.Mine().Where(w => w.Title == Splash.Title).ToList();
     private static async Task<Win.Found> Window()
@@ -106,13 +115,18 @@ public sealed class SplashTests : IDisposable
         public TimeSpan Hold { get; set; }
         public int Ends;
         public void End() { Stands = false; Interlocked.Increment(ref Ends); }
+        public IntPtr Rises { get; init; }
+        public Action? Fading;
+        public int Fades;
+        public IntPtr Rise() => Rises;
+        public void Fade() { Stands = false; Interlocked.Increment(ref Fades); Fading?.Invoke(); }
     }
 
-    private DesktopWindow Behind(ISplash splash, Uri address, Func<string>? runtime = null)
+    private DesktopWindow Behind(ISplash splash, Uri address, Func<string>? runtime = null, StartMoments? moments = null)
     {
         var window = new DesktopWindow(address, _rig.Folder, _rig.Ui.Post, _rig.Opener, localOnly: true,
             line => { lock (_rig.Log) _rig.Log.Add(line); }, text => { lock (_rig.Told) _rig.Told.Add(text); },
-            () => { Assert.False(splash.Standing); Interlocked.Increment(ref _rig.Browser); }, runtime) { Splash = splash };
+            () => { Assert.False(splash.Standing); Interlocked.Increment(ref _rig.Browser); }, runtime) { Splash = splash, Moments = moments };
         _windows.Add(window);
         return window;
     }
@@ -128,6 +142,34 @@ public sealed class SplashTests : IDisposable
 
     private void End() => _rig.On(() => { foreach (var window in _windows) window.Dispose(); });
     private static Task Draws(DesktopWindow window, string root = "document.documentElement") => window.ScriptAsync($"{root}.setAttribute('data-drawn', '')");
+
+    /// <summary>Behind the picture, and in a start that has none, as beside a sim that fills the screen.</summary>
+    [RuntimeTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_moments_of_the_windows_start_are_told_once_each(bool behind)
+    {
+        await using var pages = await LocalPages.Start();
+        var log = new List<string>();
+        List<string> Told() { lock (log) return log.Select(l => l[7..l.IndexOf(" at ", StringComparison.Ordinal)]).ToList(); }
+        var moments = new StartMoments(TimeSpan.Zero);
+        moments.WriteTo(line => { lock (log) log.Add(line); });
+        var window = Behind(new StandIn { Stands = behind }, pages.Origin, moments: moments);
+        window.Open();
+        await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
+        Assert.DoesNotContain("page says it is drawn", Told());
+        await Draws(window);
+        await DesktopRig.Until(() => Told().Contains("page says it is drawn") && Told().Contains("window shown"), "the last moments");
+        string[] browser = ["process begun", "browser environment ready", "browser try 1", "browser in the window", "cache cleared", "navigation begun", "navigation done", "page says it is drawn"];
+        Assert.Equal(browser, Told().Where(name => name != "window shown"));
+        // The window is seen last behind the picture, and first without it.
+        Assert.Equal(behind ? browser.Length : 1, Told().IndexOf("window shown"));
+        _rig.On(() => window.ToggleFullScreen());
+        window.Open();
+        await Task.Delay(200);
+        Assert.Equal(browser.Length + 1, Told().Count);
+        End();
+    }
 
     [Theory]
     [InlineData(true, true, false, true)]
@@ -172,6 +214,165 @@ public sealed class SplashTests : IDisposable
         await DesktopRig.Until(() => !_splash.Standing, "the end");
         await Gone();
         Assert.Empty(_log);
+    }
+
+    [RuntimeFact]
+    public async Task It_fades_in_then_over_the_window_and_away_and_takes_no_press_meanwhile()
+    {
+        var clock = new Stopwatch();
+        var first = 255;
+        Begin(shown: () => { first = Win.Opacity(Shown()[0].Handle); clock.Start(); });
+        var window = await Window();
+        await DesktopRig.Until(() => clock.IsRunning && Win.Opacity(window.Handle) == 255, "its fade in");
+        Assert.InRange(first, 0, 60);
+        Assert.InRange(clock.ElapsedMilliseconds, 100, 500);
+        Assert.False(Win.Of(window.Handle).LetsPressesThrough);
+        await DesktopRig.Until(() => _splash!.Hold == TimeSpan.Zero, "its shortest time");
+
+        Assert.Equal(window.Handle, _splash!.Rise());
+        Assert.True(Win.Of(window.Handle) is { Topmost: false, LetsPressesThrough: true, NoActivate: true, Listed: false });
+        Assert.Equal(255, Win.Opacity(window.Handle));
+        Assert.True(_splash.Standing);
+        clock.Restart();
+        _splash.Fade();
+        _splash.Fade();
+        // From here on the window has the screen, for a notification too.
+        Assert.False(_splash.Standing);
+        var seen = new List<int>();
+        while (Shown().Count > 0 && clock.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            // One that has gone meanwhile has no opacity any more.
+            var at = Win.Opacity(window.Handle);
+            if (Shown().Count > 0) seen.Add(at);
+            await Task.Delay(5);
+        }
+        Assert.InRange(clock.ElapsedMilliseconds, 290, 900);
+        Assert.Equal(seen.OrderDescending(), seen);
+        Assert.Contains(seen, at => at is > 20 and < 230);
+        Assert.Empty(_log);
+    }
+
+    /// <summary>S1-R1. Off the screen is one thing with Over: both are set in End.</summary>
+    [RuntimeTheory]
+    [InlineData("its thread stands still")]
+    [InlineData("a step throws")]
+    [InlineData("the window closes")]
+    public async Task Whatever_happens_to_its_fade_it_is_off_the_screen_within_the_limit(string what)
+    {
+        using var free = new ManualResetEventSlim();
+        try
+        {
+            Begin(fading: what switch
+            {
+                "its thread stands still" => free.Wait,
+                "a step throws" => () => throw new InvalidOperationException("example"),
+                _ => null,
+            });
+            await Window();
+            await DesktopRig.Until(() => _splash!.Hold == TimeSpan.Zero, "its shortest time");
+            Assert.NotEqual(IntPtr.Zero, _splash!.Rise());
+            var clock = Stopwatch.StartNew();
+            _splash.Fade();
+            if (what == "the window closes") _splash.End();
+            while (!_splash.Over && clock.Elapsed < TimeSpan.FromSeconds(5)) await Task.Delay(5);
+            Assert.InRange(clock.Elapsed, TimeSpan.Zero, what == "its thread stands still" ? Splash.FadeLimit + TimeSpan.FromMilliseconds(250) : TimeSpan.FromMilliseconds(250));
+            free.Set();
+            await Gone();
+            if (what == "a step throws") Assert.Equal("The start picture ended early: InvalidOperationException", Assert.Single(_log));
+            else Assert.Empty(_log);
+        }
+        finally { free.Set(); }
+    }
+
+    [RuntimeFact]
+    public async Task It_does_not_rise_with_less_movement_after_its_end_or_when_its_thread_is_busy()
+    {
+        Begin(still: true);
+        var window = await Window();
+        Assert.Equal(255, Win.Opacity(window.Handle));
+        Assert.Equal(IntPtr.Zero, _splash!.Rise());
+        _splash.End();
+        Assert.Equal(IntPtr.Zero, _splash.Rise());
+        await Gone();
+
+        using var free = new ManualResetEventSlim();
+        try
+        {
+            Begin(shown: () => free.Wait());
+            await Window();
+            await DesktopRig.Until(() => _splash!.Hold > TimeSpan.Zero, "its first frame");
+            var clock = Stopwatch.StartNew();
+            Assert.Equal(IntPtr.Zero, _splash!.Rise());
+            Assert.InRange(clock.ElapsedMilliseconds, 0, 150);
+            // As the window does then. What was asked too late changes nothing.
+            _splash.End();
+        }
+        finally { free.Set(); }
+        await Gone();
+        Assert.Empty(_log);
+    }
+
+    /// <summary>S1.2, with the real one: whatever raises the window meanwhile, it stays right under the picture.</summary>
+    [RuntimeFact]
+    public async Task The_window_stands_under_the_splash_from_before_its_fade_until_its_end()
+    {
+        await using var pages = await LocalPages.Start();
+        var looks = new List<(bool Seen, bool Under, bool Topmost)>();
+        DesktopWindow window = null!;
+        IntPtr handle = default;
+        Begin(fading: () =>
+        {
+            var all = Win.Mine();
+            var (over, under) = (all.FindIndex(w => w.Title == Splash.Title), all.FindIndex(w => w.Handle == handle));
+            lock (looks) looks.Add((window.OnScreen, over >= 0 && over < under, all[under].Topmost));
+            if (looks.Count == 3) window.Open();
+        });
+        window = Behind(_splash!, pages.Origin);
+        window.KeepOnTop(true);
+        window.Open();
+        await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
+        handle = _rig.Handle(window);
+        await Draws(window);
+        await Gone();
+        lock (looks)
+        {
+            Assert.True(looks.Count > 3, $"{looks.Count} steps");
+            Assert.All(looks, look => Assert.Equal((true, true, false), look));
+        }
+        await DesktopRig.Until(() => Win.Of(handle).Topmost, "the window on top");
+        End();
+    }
+
+    [RuntimeFact]
+    public async Task It_fades_over_a_page_that_is_drawn_only_and_goes_with_a_window_that_goes()
+    {
+        await using var pages = await LocalPages.Start();
+        var above = _rig.On(() => { var form = new Form(); return (Form: form, form.Handle); });
+        // Closed or minimised in the middle of it: the splash goes at once.
+        foreach (var leave in new Action<Form>[] { form => form.Close(), form => form.WindowState = FormWindowState.Minimized })
+        {
+            var fades = new StandIn { Rises = above.Handle };
+            var left = await Waiting(fades, pages);
+            var before = -1;
+            fades.Fading = () => { before = fades.Ends; leave((Form)Control.FromHandle(left.Handle)!); };
+            await Draws(left);
+            await DesktopRig.Until(() => fades.Ends > 0, "the splash to go");
+            Assert.Equal((1, 0), (fades.Fades, before));
+            End();
+        }
+
+        // Asked for by a second start before its page is drawn, and a splash that has no fade: at once, as before.
+        foreach (var asked in new[] { true, false })
+        {
+            var splash = new StandIn { Rises = asked ? above.Handle : IntPtr.Zero };
+            var window = await Waiting(splash, pages);
+            if (asked) window.Open();
+            else await Draws(window);
+            await DesktopRig.Until(() => splash.Ends == 1, "the splash to go");
+            Assert.Equal(0, splash.Fades);
+            End();
+        }
+        _rig.On(above.Form.Dispose);
     }
 
     [RuntimeFact]

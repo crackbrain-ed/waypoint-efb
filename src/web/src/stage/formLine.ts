@@ -51,10 +51,10 @@ function headBefore(form: Form, { callsign, airline, type }: { callsign: string;
 }
 const netBefore = (nets: Form['nets']): { state: NetState; text: string; short?: string } | null => { const state = !nets ? null : nets.value === 'online' ? 'notYet' : 'offline'; return state && { state, text: netWords[state], short: netShort[state] }; };
 
-/** One airport of the foot. The core reads no weather before a flight, so nothing is said of it but when it comes. */
+/** One airport of the foot. The core reads no weather before a flight, so nothing is said of it but when it comes, once for the two. */
 interface PlaceBefore { end: 'from' | 'to'; icao: string; word: string | null; icon: null; age: null; none: string | null; sent: null; sentAs: 'METAR'; differs: null; cells: []; picture: object; first: boolean; city: 'dim'; onLine: null }
 function footBefore({ from, to }: Pick<Form, 'from' | 'to'>, town: (code: string) => string | null, planned: boolean): PlaceBefore[] {
-  const one = (end: 'from' | 'to', icao: string | null): PlaceBefore[] => (icao?.length === 4 ? [{ end, icao, word: town(icao), icon: null, age: null, none: planned ? 'Weather comes after Dispatch' : null, sent: null, sentAs: 'METAR', differs: null, cells: [], picture: {}, first: end === 'from' || !from, city: 'dim', onLine: null }] : []);
+  const one = (end: 'from' | 'to', icao: string | null): PlaceBefore[] => (icao?.length === 4 ? [{ end, icao, word: town(icao), icon: null, age: null, none: planned && (end === 'from' || !from) ? 'Weather comes after Dispatch' : null, sent: null, sentAs: 'METAR', differs: null, cells: [], picture: {}, first: end === 'from' || !from, city: 'dim', onLine: null }] : []);
   return [...one('from', from), ...one('to', to)];
 }
 
@@ -78,9 +78,11 @@ export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot;
   return {
     // Dots run to the stop only while wayPoint is at it.
     activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.stop, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
-    type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), net: netBefore(form.nets),
+    type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), 
+    // The last callsign is online still: that this flight is not would say the opposite.
+    net: live.stillConnected(s) ? null : netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
-    ...wayBefore(s, ends, form.minutes, off),
+    ...wayBefore(s, ends, form.minutes, off), ...(f.same && { between: null }),
     // What an event is held against: the time that is chosen, and how long the flight takes.
     flight: form.to ? { from: form.from, to: form.to, departs: off, lands: off && form.minutes !== null ? new Date(Date.parse(off) + form.minutes * 60_000).toISOString() : null, online: f.online, left: false, landed: false } satisfies EventsFlight : null,
   };

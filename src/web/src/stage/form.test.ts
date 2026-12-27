@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { emptyDraft } from '../startFields.ts';
 import { loadSetup } from '../testing/snapshots.ts';
 import { planned } from '../testing/start.ts';
-import { neverByItself, routeIn } from './form.ts';
+import { neverByItself } from './form.ts';
 import { aroundForm, fromSetup } from './formLine.ts';
 
 const told = (now = '2026-06-10T09:50:00Z') => { const s = planned({}); s.now = now; if (s.values) Object.assign(s.values, { simTime: undefined }); return s; };
@@ -26,7 +26,8 @@ test('how many apps start is said, and not when it is not known', () => {
 
 test('no weather is claimed before a flight, and an airport that is not whole is not drawn', () => {
   const foot = (more = {}) => aroundForm({ s: told(), fly, form: form(more), apps: null, ends: { from: null, to: null } as never, town: () => 'Town' }).foot;
-  assert.deepEqual(foot().map((a) => [a.icao, a.word, a.none, a.sent, a.city]), [['XEXA', 'Town', 'Weather comes after Dispatch', null, 'dim'], ['XEXB', 'Town', 'Weather comes after Dispatch', null, 'dim']]);
+  assert.deepEqual(foot().map((a) => [a.icao, a.word, a.none, a.sent, a.city]), [['XEXA', 'Town', 'Weather comes after Dispatch', null, 'dim'], ['XEXB', 'Town', null, null, 'dim']]);
+  assert.deepEqual(foot({ from: null }).map((a) => [a.icao, a.none]), [['XEXB', 'Weather comes after Dispatch']]);
   assert.deepEqual(foot({ from: 'XE', to: null }), []);
 });
 
@@ -52,8 +53,4 @@ test('risk 2: before the first flight the network is Offline until it is chosen;
   // Chosen for one way, it is the choice for the other too.
   assert.deepEqual(nets({ nets: { planned: true } }, null), [true, true]);
   assert.deepEqual(nets({}, 'vamsysVatsim'), [undefined, undefined]);
-});
-
-test('a route flown before is told from an airport', () => {
-  assert.deepEqual([routeIn('XEXB XEXC'), routeIn('XEXB'), routeIn('')], [{ from: 'XEXB', to: 'XEXC' }, null, null]);
 });

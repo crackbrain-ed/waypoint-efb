@@ -1,7 +1,7 @@
 import { WindowsNote } from '../../data/WindowsNote.tsx';
 import { State } from '../State.tsx';
 
-const one = { app: 'wayPoint', title: 'Flight done · XAMPLE1', body: 'Landing 182 ft/min, flight time 2 h 31 min.', when: '22:19', buttons: ['Open debrief'], label: 'Windows notification' };
+const one = { app: 'wayPoint', title: 'Flight done · XAMPLE1', body: 'Landing 182 ft/min, air time 2 h 31 min.', when: '22:19', buttons: ['Open debrief'], label: 'Windows notification' };
 
 export default function Scene() {
   return (

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
-import { act, close, document, source, window } from '../../testing/dom.ts';
+import { act, close, document, shownSection, source, window } from '../../testing/dom.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
-import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
+import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
@@ -28,7 +28,7 @@ test('F7.4: the groups and rows are the catalogue\'s, in its order, each with it
   assert.deepEqual(page.all('[data-v="plg.rows"] h3').map((h) => h.textContent), ['Networks', 'Apps on this PC', 'Aircraft']);
   assert.equal(page.text('[data-v="plg.rows"] .wl-row-group__note'), 'The online services wayPoint works with.');
   assert.deepEqual(rowsIn(page).map((r) => r.querySelector('.wl-row__name')!.textContent), [...switches().plugins.map((p) => p.name), 'Your own profiles are files in one folder']);
-  assert.match(row('plugin-gsx').textContent!, /^GSX1\.2\.3Boarding, refuel and pushback progress\.plugin 1\.0\.0$/);
+  assert.match(row('plugin-gsx').textContent!, /^GSX1\.2\.3Boarding, refuelling and pushback progress\.plugin 1\.0\.0$/);
   assert.equal(rowsIn(page).filter((r) => toggle(r)).length, switches().plugins.length);
   assert.match(row('plugin-charts').textContent!, /"Show the Charts button" is in Look\./);
   end();
@@ -65,11 +65,11 @@ test('PL5: one that needs another keeps its own tick, says which one, and the wo
 
 test('F7.5: not set up, a sign-in and a missing key lead to the account, which opens with the focus on its name', async () => {
   const holds = core(full({ identifier: null, simbrief: 'none', proof: null }), undefined, { ...load('start-empty'), sessions: { vatsim: 'signedOut' } });
-  const { press, row, end } = await openSettings({ holds });
-  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'No key']]) {
+  const { page, press, row, end } = await openSettings({ holds });
+  for (const [id, words] of [['simbrief', 'Not set up'], ['vatsim', 'Sign-in needed'], ['fr24', 'Add key']]) {
     assert.equal(row(`plugin-${id}`).querySelector('[data-press="plg.toAccount"]')!.textContent, words);
     await press(`plugin-${id}`, 'plg.toAccount');
-    assert.equal(document.activeElement!.id, `account-${id}`);
+    assert.deepEqual([document.activeElement!.id, shownSection(page)], [`account-${id}`, 'Accounts']);
     assert.ok(row(`account-${id}`).querySelector('.wl-row__under'), id);
   }
   end();
@@ -165,8 +165,8 @@ test('risk 6: with settings that can\'t be read no switch is drawn and nothing i
   await allOpen(page);
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) :is([role="switch"], input)').length, 0);
   assert.match(text('plugin-gsx'), /Switch not read/);
-  for (const key of ['window-onTop', 'window-keepAwake', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
-  assert.equal(page.all('[data-press="set.notify"], [data-press^="set.window"]').length, 0);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
+  assert.equal(page.all('[data-press="set.notify"], [data-press="set.notify.sound"], [data-press^="set.window"]').length, 0);
   assert.match(text('account-vatsim'), /^VATSIMAccount not read$/);
   assert.deepEqual(sent, []);
   end();
@@ -246,19 +246,31 @@ test('risk 4: every route has one control, and every control a name of its own',
   end();
 });
 
+test('V1f.26: a missing key is called the same in Plugins and in Accounts; on a device, where none can be added, the word says how it stands', async () => {
+  const holds = core(full({ identifier: null, simbrief: 'none', proof: null })), word = (at: Awaited<ReturnType<typeof openSettings>>) => at.row('plugin-fr24').querySelector('[data-press="plg.toAccount"]')!.textContent;
+  const pc = await openSettings({ holds });
+  assert.deepEqual([word(pc), pc.row('account-fr24').querySelector('[data-press="acct.open"]')!.textContent], ['Add key', 'Add key']);
+  pc.end();
+  const phone = await openSettings({ holds, lock: { here: 'device' } });
+  assert.equal(word(phone), 'No key');
+  await phone.press('plugin-fr24', 'plg.toAccount');
+  assert.match(phone.text('account-fr24'), /No key/);
+  phone.end();
+});
+
 test('risk 5: on a device no service, profile or key can be switched, and it says where; an app\'s tick can', async () => {
   const view = full(), catalogue = switches(view, true);
   catalogue.plugins.push(...ownProfiles(true));
-  const { page, row, text, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
+  const { page, row, press, sent, end } = await openSettings({ holds: core(view, catalogue), lock: { here: 'device' } });
   await allOpen(page);
   for (const p of catalogue.plugins) {
     if (p.ticked !== undefined) assert.ok(toggle(row(`plugin-${p.id}`)), p.id);
     else {
       assert.equal(toggle(row(`plugin-${p.id}`)), null, p.id);
-      if (p.state !== 'notUsed') assert.match(text(`plugin-${p.id}`), /Change this on the PC\./, p.id);
+      if (p.state !== 'notUsed') assert.ok(onlyOnPc(row(`plugin-${p.id}`)), p.id);
     }
   }
-  assert.match(text('own-profiles'), /Change this on the PC\.$/);
+  assert.ok(onlyOnPc(row('own-profiles')));
   assert.equal(page.all('[data-press="plg.folder"], [data-press="plg.use.plugin"]').length, 0);
   await press('plugin-gsx', 'plg.use.app');
   assert.equal(sent.at(-1)!.url, '/api/setup/tools');
@@ -270,7 +282,7 @@ test('risk 5: on a device no service, profile or key can be switched, and it say
 });
 
 test('F7.7: the pilot\'s own profiles say Yours, have a switch each, say why one is not used, and the folder is a press', async () => {
-  const { row, text, press, page, sent, holds, end } = await show(plugin({ id: 'known', group: 'aircraft', use: use('known') }), ...ownProfiles());
+  const { row, text, press, page, section, sent, holds, end } = await show(plugin({ id: 'known', group: 'aircraft', use: use('known') }), ...ownProfiles());
   assert.deepEqual(['example-xtwn', 'example-xjet', 'yours.3'].map((id) => [row(`plugin-${id}`).querySelector('.wl-row__state')!.textContent, checked(row(`plugin-${id}`))]), [['Yours', 'false'], ['Yours', 'true'], ['Yours, not used', null]]);
   assert.match(text('plugin-yours.3'), /It has a field wayPoint doesn't know\./);
   await press('plugin-example-xtwn', 'plg.details');
@@ -284,6 +296,7 @@ test('F7.7: the pilot\'s own profiles say Yours, have a switch each, say why one
   await press('own-profiles', 'plg.folder');
   assert.deepEqual([sent[0].url, sent[0].body], ['/api/plugins/aircraft.own/settings', { key: 'open' }]);
   const reads = holds.reads.length;
+  section('Plugins');
   page.click(page.button('Read again: aircraft profiles'));
   await tick();
   assert.deepEqual(holds.reads.slice(reads), ['plugins']);
@@ -408,7 +421,7 @@ test('Account at each step of Flows opens that account with the focus on its nam
     if (line && page.find(opener).getAttribute('aria-expanded') === 'false') page.click(page.find(opener));
     page.click(page.find(`${at} [data-press="plg.toAccount"]`));
     for (let i = 0; i < 40 && document.activeElement!.id !== `account-${id}`; i++) await tick();
-    assert.equal(document.activeElement!.id, `account-${id}`);
+    assert.deepEqual([document.activeElement!.id, shownSection(page)], [`account-${id}`, 'Accounts']);
     assert.ok(row(`account-${id}`).querySelector('.wl-row__under'), id);
     for (const s of sent.splice(0)) await s.answer(holds.view);
     await act(async () => {
@@ -451,9 +464,9 @@ test('risk 8: under an invented catalogue, one without a name, an empty one and 
 });
 
 test('each of the eight groups is there, in its order, and no way to today\'s page is left', async () => {
-  const { GROUPS, groups } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
-  assert.equal(GROUPS.length, 8);
-  assert.deepEqual(groups.map((g) => g.id), [...GROUPS]);
+  const { LIST, groups } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
+  assert.deepEqual(LIST.map((some) => some.length), [3, 3, 2]);
+  assert.deepEqual(groups.flat().map((g) => g.id), LIST.flat());
   const { page, end } = await openSettings({ holds: core(full(), switches()) });
   assert.deepEqual(page.all('.wl-page-settings h2').map((h) => h.textContent), ['Look', 'Window', 'Notifications', 'Accounts', 'Plugins', 'Phone and tablet', 'Logbook', 'wayPoint']);
   assert.doesNotMatch(page.text(), /as today|new Settings/);

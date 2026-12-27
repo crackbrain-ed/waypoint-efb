@@ -870,7 +870,7 @@
    "hint": "a number",
    "under": [
     "wayPoint reads public data for it.",
-    "What you get: Who is online, and the filing check.",
+    "What you get: Who is online, and the flight plan check.",
     "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
    ]
   },
@@ -956,32 +956,10 @@
    "title": "A PIN",
    "says": "Only if you want wayPoint on a phone or tablet.",
    "under": [
-    "With a PIN, wayPoint asks for it when it starts and after it locks."
+    "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks."
    ]
   },
-  "rows": [
-   {
-    "key": "first-pin-where",
-    "label": "",
-    "steps": {
-     "press": {
-      "press": "acct.where",
-      "args": {
-       "key": "first-pin-where"
-      },
-      "text": "Where do I find it?",
-      "name": "Where do I find it? PIN",
-      "opens": false
-     },
-     "list": [
-      "You set the PIN here: 4 to 8 digits.",
-      "It is asked only by phones and tablets on your Wi-Fi, never on this PC."
-     ],
-     "cant": "Forgot it? Set a new one here; phones and tablets then sign in again.",
-     "link": null
-    }
-   }
-  ],
+  "rows": [],
   "press": "first.done",
   "skip": "first.done",
   "pins": true

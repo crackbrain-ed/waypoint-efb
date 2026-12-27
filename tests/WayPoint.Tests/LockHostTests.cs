@@ -732,10 +732,12 @@ public class LockHostTests
         await using var host = await Host.Start(new ReplaySimSource(Example(), 120, TimeSpan.Zero));
         var made = await host.Lock.SetAsync(Pin, null, null);
         host.Lock.LockAll();
-        for (var i = 0; i < 400; i++, await Task.Delay(25))
+        // Time, not a count of looks: how long a look takes depends on the PC, how long the flight takes does not.
+        var until = DateTime.UtcNow.AddSeconds(90);
+        while (await UnlockedStage(host) != "onStand")
         {
-            var latest = await UnlockedStage(host);
-            if (latest == "onStand") break;
+            Assert.True(DateTime.UtcNow < until, "the flight never reached the stand");
+            await Task.Delay(25);
         }
         var token = await Unlock(host);
         using var state = await Send(host, HttpMethod.Get, "/api/state", token);

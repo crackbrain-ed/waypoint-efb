@@ -12,7 +12,7 @@
   "airports": 6,
   "routes": 5
  },
- "start": "No flights yet. Start one.",
+ "start": "Start a flight",
  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
  "drawn": {
   "full": {
@@ -1556,7 +1556,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
       "stale": false
      }
     },
@@ -1785,7 +1785,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
+      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
       "stale": false
      }
     },
@@ -1974,7 +1974,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
+      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 2.",
       "stale": false
      }
     },
@@ -2023,7 +2023,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
+      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
       "stale": false
      }
     },
@@ -2055,7 +2055,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
+      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 2.",
       "stale": false
      }
     },

@@ -88,21 +88,26 @@ export function useApps({ page: { lost, place, actions }, held, seen, onAdded, s
   };
   const add = ({ id }: { id: string }) => {
     setAdding(false);
+    // Where the list was shut, the button that was pressed goes with it: the focus is at the new app then.
+    focus([opener(id), adds]);
     onAdded(id);
     void save(ADD, ({ view: { version } }) => send('flows.app.on', { version, id, on: true }));
   };
+  const opens = <Button kind="quiet" press="flows.add.open" onPress={() => setAdding(true)}>Add an app</Button>, failed = (text: string) => <div className="wl-page-flows__told"><Sentence tone="failed" icon="failed">{text}</Sentence></div>;
   const looking = first || held.busy.has(SCAN), said = held.said && [ADD, SCAN].includes(held.said.key) ? held.said.text : null;
   return {
     where, press, turn, focus, adds, here, looking,
     /** Under the list: add one, look again. */
     under: here && (
       <div className="wl-page-flows__adds">
-        <Button kind="quiet" press="flows.add.open" onPress={() => setAdding(true)}>Add an app</Button>
+        {opens}
         <Button kind="link" press="flows.scan" disabled={looking} onPress={() => void held.save(SCAN, ({ view: { version } }) => send('flows.scan', { version }))}>Look again</Button>
         {looking && <div className="wl-page-flows__told" data-act="act.scan"><Sentence tone="working" icon="search" work={!lost}>Looking on this PC.</Sentence></div>}
-        {said && <div className="wl-page-flows__told"><Sentence tone="failed" icon="failed">{said}</Sentence></div>}
+        {said && failed(said)}
       </div>
     ),
+    /** While the list is shut: add one, and what became of that. */
+    shut: here && <div className="wl-page-flows__adds wl-page-flows__adds--shut">{opens}{held.said?.key === ADD && failed(held.said.text)}</div>,
     /** What lies over the page. */
     over: (
       <>

@@ -1,7 +1,7 @@
 {
   "settings": {
     "goes": [
-      "Your settings, the tool and app list, flows and switches",
+      "Your settings, the app list, flows and switches",
       "Wallpaper choices and notification switches",
       "The SimBrief profiles you chose for your aircraft",
       "The vAMSYS site, SimBrief ID, VATSIM ID and Flightradar24 key",
@@ -10,12 +10,13 @@
     ],
     "stays": ["The logbook and its backups, recorded flights and debriefs","The stored plan copies, the remembered aircraft and the logs"],
     "untouched": [
-      "The sim, your tools and their files",
+      "The sim, your apps and their files",
       "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
-      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+      "Bookings and flight plans on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
     ],
     "copyHolds": [
       "aircraft.json",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",
@@ -53,7 +54,7 @@
   },
   "everything": {
     "goes": [
-      "Your settings, the tool and app list, flows and switches",
+      "Your settings, the app list, flows and switches",
       "Wallpaper choices and notification switches",
       "The SimBrief profiles you chose for your aircraft",
       "The vAMSYS site, SimBrief ID, VATSIM ID and Flightradar24 key",
@@ -65,12 +66,13 @@
     ],
     "stays": [],
     "untouched": [
-      "The sim, your tools and their files",
+      "The sim, your apps and their files",
       "The vPilot plugin: remove it from the vPilot line in Flows if you want it gone",
-      "Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
+      "Bookings and flight plans on vAMSYS, SimBrief and VATSIM: nothing is cancelled"
     ],
     "copyHolds": [
       "aircraft.json",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",
@@ -94,6 +96,7 @@
       "aircraft.json",
       "app-profile",
       "backups",
+      "booking-presses.json",
       "devices.dat",
       "fr24.dat",
       "jumpseat.json",

@@ -77,7 +77,7 @@ export function ratesOf(view: Insights) {
     })),
   } : {
     // A logbook without G: by the rate, in the pilot's own band. No limit is known in it.
-    ...strips, label: 'Touchdown rate of every landing by aircraft type, with your band', scale: { from: 0, to: 400 }, band, zones: ['under your band', 'your band', 'over your band', ''] as [string, string, string, string],
+    ...strips, label: 'Landing rate of every landing by aircraft type, with your band', scale: { from: 0, to: 400 }, band, zones: ['under your band', 'your band', 'over your band', ''] as [string, string, string, string],
     signs: { in: 'in your band', out: 'outside your band', median: 'your typical landing' },
     types: types.map((t) => ({
       id: t.key, name: nameOf(t), landings: t.rates.map((r) => ({ value: r.rate, inBand: r.inBand, figure: `${numberText(r.rate)} ft/min` })),
@@ -85,7 +85,7 @@ export function ratesOf(view: Insights) {
     })),
   };
   return {
-    sub: byG ? 'Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : `Your own landings only, touchdown rate. The upright line is your typical landing. ${inG ? FEW_G : NO_G}`,
+    sub: byG ? 'Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : `Your own landings only, landing rate. The upright line is your typical landing. ${inG ? FEW_G : NO_G}`,
     chart, left: chart ? null : list(...types.map((t) => { const none = missing(t.g, 'G'); return none && `${nameOf(t)}: ${none}`; })) || null,
     how: { title: 'Landings by type', measure: measuredBy(view, `Every landing as a dot on one axis per type. The upright line is the median. ${byG ? '' : `${RATE} `}${G_METHOD} ${limitsOf(types)}`.trim()) },
   };
@@ -164,14 +164,14 @@ export function trendOf(view: Insights, type: TypeCard) {
   const recorded = points.filter((p) => p.value !== null || p.other).length, ready = type.flights >= FIRST && recorded >= 2, unrated = missing(type.rate, '') && plural(type.rate.of - type.rate.counted, 'landing');
   const mixed = points.some((p) => p.other), hard = rows.some((r) => r.word === 'hard'), common = { usual: 'Usual, last 10', none: 'Not yet' }, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10' };
   const drawing = byG ? {
-    ...common, label: 'G at touchdown of your last # flights on this type', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Touchdown rate', none: NONE },
+    ...common, label: 'G at touchdown of your last # flights on this type', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Landing rate', none: NONE },
     signs: { ...signs, in: mixed ? 'soft, good or in your band' : 'soft or good', out: mixed ? (hard ? 'firm, hard or outside your band' : 'firm or outside your band') : hard ? 'firm or hard' : 'firm' },
   } : {
-    ...common, label: 'Touchdown rate of your last # flights on this type', head: ['Day', 'Touchdown rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true,
+    ...common, label: 'Landing rate of your last # flights on this type', head: ['Day', 'Landing rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true,
     signs: { ...signs, in: 'in your band', out: 'outside your band', band: 'your band' },
   };
   return {
-    title: ready ? 'Your last # flights on this type' : 'Landings on this type', sub: !ready ? null : byG ? 'G at touchdown. Softer is not better.' : `Touchdown rate. ${inG ? FEW_G : NO_G}`,
+    title: ready ? 'Your last # flights on this type' : 'Landings on this type', sub: !ready ? null : byG ? 'G at touchdown. Softer is not better.' : `Landing rate. ${inG ? FEW_G : NO_G}`,
     chart: ready ? { ...drawing, points } : null, note: unrated ? `${unrated} on this type without a landing rate.` : null,
     how: { title: 'Landings on this type', measure: measuredBy(view, `One dot per landing. The quiet line is the rolling median of the last 10, from the fifth landing. ${G_METHOD} ${limitSay(nameOf(type), type.limit)} The landing rate is the vertical speed at main wheel contact.`) },
   };

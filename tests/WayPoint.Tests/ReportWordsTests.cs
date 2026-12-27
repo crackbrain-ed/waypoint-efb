@@ -143,6 +143,6 @@ public class ReportWordsTests
     [Fact]
     public void No_word_of_the_list_is_one_the_list_must_not_have()
     {
-        foreach (var name in new[] { "mark", "violet", "volanta", "discord", "navmap", "Mark", "Apple", "Facebook", "Google", "Steam", "said", "cut", "most" }) Assert.Equal("…", ReportWords.Clean(name));
+        foreach (var name in new[] { "mark", "violet", "volanta", "discord", "navmap", "Mark", "Apple", "Facebook", "Google", "Steam", "said", "cut", "most", "frame", "Frame", "www" }) Assert.Equal("…", ReportWords.Clean(name));
     }
 }

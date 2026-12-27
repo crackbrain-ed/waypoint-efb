@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
@@ -73,12 +74,16 @@ public sealed class DesktopWindow : IDisposable
     private CoreWebView2? _core;
     private ulong? _first;
     private bool _firstDone;
-    private bool _inTray, _toldTray, _toldFailure;
+    private bool _inTray, _toldTray, _toldFailure, _toldWork;
     private Drawn _look = new(null, false);
     /// <summary>The window is made, and stays unseen while the splash stands.</summary>
     private volatile bool _cloaked;
     private int _uiThread;
+    /// <summary>What the page is told once it is drawn. On the UI thread only.</summary>
+    private string? _toTell;
     private volatile bool _disposed, _onScreen, _onTop;
+    /// <summary>The splash fades over the window. On the UI thread only.</summary>
+    private bool _under;
 
     /// <param name="post">Runs an action on the UI thread without blocking.</param>
     /// <param name="localOnly">Nothing but the page's own host can be reached from the window.</param>
@@ -97,23 +102,64 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>The start picture, while the program starts; the first window waits unseen until its page is drawn.</summary>
     internal ISplash? Splash { get; init; }
 
+    /// <summary>Hears the moments of the first window's start, for the log.</summary>
+    internal StartMoments? Moments { get; init; }
+
+    /// <summary>"Close to the tray". Off: closing the window ends wayPoint, unless something is under way.</summary>
+    internal Func<bool> ToTray { get; init; } = () => true;
+
+    /// <summary>Whether the end of wayPoint would cut a flight or a job of its own.</summary>
+    internal Func<Task<bool>> UnderWay { get; init; } = () => Task.FromResult(true);
+
+    /// <summary>Ends wayPoint, as the tray's Exit does.</summary>
+    internal Action Exit { get; init; } = () => { };
+
     /// <summary>Whether the window is on the screen: visible, not cloaked and not minimised. Any thread may ask.</summary>
     public bool OnScreen => _onScreen;
 
     /// <summary>Makes or shows the window and brings it to the front. Any thread may ask.</summary>
     public void Open() => _post(OpenOnUi);
 
-    /// <summary>Tells the page what to open, after the window has come forward. A window not made yet opens where it opens.</summary>
+    /// <summary>
+    /// Tells the page what to open, after the window has come forward. The first window of a start in the tray has no page yet:
+    /// the last message waits until it is drawn. Without a window the page opens in the browser, where it opens.
+    /// </summary>
     public void Tell(string json) => _post(() =>
     {
-        try { _core?.PostWebMessageAsJson(json); }
-        catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page could not be told: {e.GetType().Name}."); }
+        if (_form is null) return;
+        var waits = _toTell is not null;
+        _toTell = json;
+        if (!waits) TellOnceDrawn();
     });
+
+    private async void TellOnceDrawn()
+    {
+        // As long as a slow first page may take; then the pilot has gone on without it.
+        for (var end = Environment.TickCount64 + 60_000; _form is { IsDisposed: false } && Environment.TickCount64 < end; await Task.Delay(100))
+        {
+            var asked = DrawnAsync();
+            // A question that a load has swallowed is never answered.
+            if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is null) continue;
+            if (_toTell is not { } json) return;
+            _toTell = null;
+            // The browser's web messages stay off, and with them its own way to do this. The text is JSON of wayPoint's own making.
+            try { if (_core is { } core) await core.ExecuteScriptAsync($"chrome.webview.dispatchEvent(new MessageEvent('message', {{ data: {json} }}))"); }
+            catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page could not be told: {e.GetType().Name}."); }
+            return;
+        }
+        _toTell = null;
+    }
 
     public void KeepOnTop(bool on)
     {
         _onTop = on;
-        _post(() => { if (_form is { } form && form.TopMost != _onTop) form.TopMost = _onTop; });
+        _post(() => { if (_form is { } form) KeepOnTop(form); });
+    }
+
+    /// <summary>Not before the splash has gone: a window on top would come over it.</summary>
+    private void KeepOnTop(AppForm form)
+    {
+        if (!_cloaked && !_under && form.TopMost != _onTop) form.TopMost = _onTop;
     }
 
     public void Dispose()
@@ -162,7 +208,12 @@ public sealed class DesktopWindow : IDisposable
             _runtime();
             form = Make();
             if (_cloaked) Wait(form);
-            else Bring(form);
+            else
+            {
+                Bring(form);
+                // Nobody else asks this page: a start without the picture, as beside a sim that fills the screen.
+                if (Moments is not null) KeepLate(form, keep: false);
+            }
             await Start(form);
         }
         catch (Exception e)
@@ -187,7 +238,7 @@ public sealed class DesktopWindow : IDisposable
         form.Place(placed);
         form.FormClosing += (_, e) =>
         {
-            // The program's end is never cancelled. Every other close only hides, so the recording goes on.
+            // The program's end is never cancelled. Every other close hides first, so nothing is cut before it is asked for.
             if (e.CloseReason is CloseReason.ApplicationExitCall or CloseReason.WindowsShutDown)
             {
                 Save(form);
@@ -199,9 +250,14 @@ public sealed class DesktopWindow : IDisposable
             // Closed from the taskbar while the splash stands: it stays closed.
             Uncloak(form);
             Save(form);
+            if (!ToTray())
+            {
+                Leave(form);
+                return;
+            }
             if (_toldTray) return;
             _toldTray = true;
-            _tell("wayPoint keeps running here and goes on tracking. Open it or exit from this icon.");
+            _tell("wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there.");
             Save(form);
         };
         form.FormClosed += (_, _) => { if (form == _form) Release(Detach(), form); };
@@ -221,6 +277,28 @@ public sealed class DesktopWindow : IDisposable
         return form;
     }
 
+    /// <summary>The longest a close waits for the answer whether something is under way.</summary>
+    internal static readonly TimeSpan AnswerWait = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// The window was closed and "Close to the tray" is off: wayPoint ends, but only when it is sure that nothing is under way. No answer
+    /// counts as something. A window opened again meanwhile is wanted.
+    /// </summary>
+    private async void Leave(AppForm form)
+    {
+        var busy = true;
+        try { busy = await UnderWay().WaitAsync(AnswerWait); }
+        catch (Exception e) { _log($"Closing the window: whether something is under way is not known ({e.GetType().Name})."); }
+        if (_disposed || form != _form || !_inTray) return;
+        if (!busy) Exit();
+        // Once a run: a pilot who wants wayPoint to end hears why it did not.
+        else if (!_toldWork)
+        {
+            _toldWork = true;
+            _tell("wayPoint is still at work, so it keeps running in the tray. Exit from its icon there.");
+        }
+    }
+
     private async Task Start(AppForm form)
     {
         bool Gone() => _disposed || _form != form;
@@ -229,15 +307,18 @@ public sealed class DesktopWindow : IDisposable
         var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = arguments, IsCustomCrashReportingEnabled = true };
         var profile = Path.Combine(_dataFolder, ProfileName);
         Directory.CreateDirectory(profile);
-        if (await WebViewStart.ControllerAsync(profile, options, form.Handle, Gone, _log, o => o.DefaultBackgroundColor = form.Colours.Back)
+        if (await WebViewStart.ControllerAsync(profile, options, form.Handle, Gone, _log, o => o.DefaultBackgroundColor = form.Colours.Back, Moments)
             is not { } controller) return;
         _controller = controller;
+        Moments?.Mark(StartMoment.BrowserInWindow);
         form.Waits = false;
         var core = _core = controller.CoreWebView2;
         Wire(form, controller);
         Follow(form);
         // The server sends no cache header: after an update an old page could ask for files that are gone.
+        var clearing = Stopwatch.GetTimestamp();
         await core.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.DiskCache);
+        Moments?.Took(StartStep.CacheCleared, clearing);
         if (Gone()) return;
         await core.AddScriptToExecuteOnDocumentCreatedAsync(PageScript);
         if (Gone()) return;
@@ -275,6 +356,7 @@ public sealed class DesktopWindow : IDisposable
             if (verdict == PageVerdict.Load)
             {
                 _first ??= e.NavigationId;
+                Moments?.Mark(StartMoment.NavigationBegun);
                 return;
             }
             e.Cancel = true;
@@ -295,7 +377,8 @@ public sealed class DesktopWindow : IDisposable
             // Only the first: a later navigation wayPoint cancels also ends as unsuccessful.
             if (form != _form || _firstDone || e.NavigationId != _first) return;
             _firstDone = true;
-            if (!e.IsSuccess) Fail(form, e.WebErrorStatus.ToString());
+            if (e.IsSuccess) Moments?.Mark(StartMoment.NavigationDone);
+            else Fail(form, e.WebErrorStatus.ToString());
         };
         core.DownloadStarting += (_, e) => e.Cancel = true;
         core.PermissionRequested += (_, e) => (e.State, e.Handled) = (CoreWebView2PermissionState.Deny, true);
@@ -328,7 +411,7 @@ public sealed class DesktopWindow : IDisposable
         form.Settle();
         if (!form.Visible) form.Show();
         // On the shown window: Windows may drop it on one that was never shown.
-        if (form.TopMost != _onTop) form.TopMost = _onTop;
+        KeepOnTop(form);
         // Back to what it was before it was minimised: normal, maximised or full screen.
         if (IsIconic(form.Handle)) ShowWindow(form.Handle, Restore);
         form.Reach();
@@ -358,6 +441,7 @@ public sealed class DesktopWindow : IDisposable
             }
             if (asked is { IsCompletedSuccessfully: true } && Read(asked.Result) is { } drawn && free is null)
             {
+                Moments?.Mark(StartMoment.PageDrawn);
                 Keep(form, drawn);
                 var hold = Splash!.Hold;
                 free = Environment.TickCount64 + (long)hold.TotalMilliseconds;
@@ -367,7 +451,7 @@ public sealed class DesktopWindow : IDisposable
             {
                 timer.Dispose();
                 if (free is null) _log(_core is null ? "The window is shown before its browser is there." : "The window is shown before its page is drawn.");
-                Reveal(form);
+                Reveal(form, fade: free is not null);
                 if (free is null) KeepLate(form);
             }
             // One question at a time: a page that is busy answers late. One that a load has swallowed is asked anew.
@@ -384,16 +468,30 @@ public sealed class DesktopWindow : IDisposable
     }
 
     /// <summary>The window takes the splash's place: seen first, then in front, then the splash goes. False when it was not waiting.</summary>
-    private bool Reveal(AppForm form)
+    /// <param name="fade">The page is drawn: the window comes under the splash, which fades. Else the splash goes at once.</param>
+    private bool Reveal(AppForm form, bool fade = false)
     {
         if (!_cloaked) return false;
         form.Settle();
+        var splash = fade ? Splash?.Rise() ?? IntPtr.Zero : IntPtr.Zero;
+        _under = splash != IntPtr.Zero;
+        if (_under) form.ComeUnder(splash);
         Uncloak(form);
         Bring(form);
         // One that is maximised was given the focus a moment before it could be seen.
         if (Form.ActiveForm == form) FocusPage(form);
-        Splash?.End();
+        if (_under) Uncover(form);
+        else Splash?.End();
         return true;
+    }
+
+    private async void Uncover(AppForm form)
+    {
+        Splash?.Fade();
+        await Task.Delay(App.Splash.FadeLimit);
+        _under = false;
+        form.ComeUnder(IntPtr.Zero);
+        if (form == _form && !form.IsDisposed) KeepOnTop(form);
     }
 
     private void Uncloak(AppForm form)
@@ -415,7 +513,8 @@ public sealed class DesktopWindow : IDisposable
     /// For a window that came before its page: the theme is kept once the page is drawn, so the next start has it also when
     /// the pilot never leaves this window. After half a minute to a minute only a pilot who leaves the window asks.
     /// </summary>
-    private async void KeepLate(AppForm form)
+    /// <param name="keep">False: only the moment is told, and nothing is kept.</param>
+    private async void KeepLate(AppForm form, bool keep = true)
     {
         for (var i = 0; i < 60; i++)
         {
@@ -424,7 +523,9 @@ public sealed class DesktopWindow : IDisposable
             var asked = DrawnAsync();
             // A question that a load has swallowed is never answered.
             if (await Task.WhenAny(asked, Task.Delay(500)) != asked || Read(await asked) is not { } drawn) continue;
-            if (form == _form && !form.IsDisposed) Keep(form, drawn);
+            if (form != _form || form.IsDisposed) return;
+            Moments?.Mark(StartMoment.PageDrawn);
+            if (keep) Keep(form, drawn);
             return;
         }
     }
@@ -441,6 +542,9 @@ public sealed class DesktopWindow : IDisposable
         if (form != _form || form.IsDisposed || form.Settling) return;
         var on = form.Visible && !IsIconic(form.Handle);
         _onScreen = on && !_cloaked;
+        // Closed or minimised under the splash's fade: nothing is left for it to uncover.
+        if (_under && !on) Splash?.End();
+        if (_onScreen) Moments?.Mark(StartMoment.WindowShown);
         if (_controller is not { } controller) return;
         try
         {
@@ -465,6 +569,7 @@ public sealed class DesktopWindow : IDisposable
     {
         if (_disposed || form != _form) return;
         Splash?.End();
+        Moments?.End();
         var closed = _inTray;
         _inTray = false;
         if (form is not null)
@@ -578,7 +683,7 @@ public sealed class DesktopWindow : IDisposable
     private sealed class AppForm : Form
     {
         private const int BarUnits = 36, ButtonUnits = 46;
-        private const int NcCalcSize = 0x83, NcHitTest = 0x84, SettingChange = 0x1A, DisplayChange = 0x7E;
+        private const int NcCalcSize = 0x83, NcHitTest = 0x84, PlaceChanging = 0x46, SettingChange = 0x1A, DisplayChange = 0x7E;
         private const int HitClient = 1, HitCaption = 2, HitTop = 12, HitTopLeft = 13, HitTopRight = 14;
 
         private readonly BarButton _minimise, _full, _close;
@@ -588,6 +693,7 @@ public sealed class DesktopWindow : IDisposable
         private BarColours.Set _colours;
         private Font _title = null!;
         private Rectangle _normal;
+        private IntPtr _above;
         private bool _maximised, _beforeFull, _changing, _quiet, _waits = true;
 
         public event Action PlaceChanged = () => { };
@@ -635,6 +741,14 @@ public sealed class DesktopWindow : IDisposable
         public bool Settling { get; private set; }
 
         protected override bool ShowWithoutActivation => _quiet;
+
+        /// <summary>However the window is raised from now on, it stays right under this one. Zero: no more.</summary>
+        public void ComeUnder(IntPtr window)
+        {
+            _above = window;
+            // No move, no size, no focus.
+            if (window != IntPtr.Zero) SetWindowPos(Handle, window, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+        }
 
         /// <summary>
         /// Shown without the focus. Windows gives it to every window it maximises, so a maximised one is shown as a normal one
@@ -934,6 +1048,11 @@ public sealed class DesktopWindow : IDisposable
                     base.WndProc(ref m);
                     if (m.Result == HitClient) m.Result = Hit(m.LParam);
                     return;
+                case PlaceChanging when _above != IntPtr.Zero && IsWindow(_above):
+                    base.WndProc(ref m);
+                    // The second field: behind which window it goes.
+                    Marshal.WriteIntPtr(m.LParam, IntPtr.Size, _above);
+                    return;
                 case SettingChange:
                     base.WndProc(ref m);
                     ThemeChanged();
@@ -968,6 +1087,9 @@ public sealed class DesktopWindow : IDisposable
 
         [DllImport("user32.dll")]
         private static extern bool IsZoomed(IntPtr window);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern int GetSystemMetricsForDpi(int index, uint dpi);

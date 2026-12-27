@@ -233,6 +233,44 @@ test('risk 5: two countdowns at once stand with a press each, and each sends its
   }
 });
 
+const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('../../stage/debrief/held.ts');
+/** What stands in the rows, in their order: the press, or "-" where only its place is kept. */
+const places = (page: Page) => page.all('.wl-app-shell__ask').map((row) => [...row.querySelectorAll('.wl-button')].map((b) => (b.tagName === 'BUTTON' ? b.getAttribute('data-press') : '-')).join(' '));
+test('a countdown that ends leaves the place of its press empty for a moment, so that a late press meets nothing', async () => {
+  for (const [name, after, row] of [['counting', 'done', ['-']], ['disconnecting', 'done', ['-']], ['counting', 'pressed', ['-']], ['counting', 'disconnecting', ['-']], ['both', 'counting', ['deb.leave', '-']], ['both', 'disconnecting', ['-', 'dis.stop']], ['both', 'done', ['-', '-']]] as const) {
+    const { page, sent, end } = await openDebrief(debriefViews[name]()), from = `${name} to ${after}`, was = page.all('.wl-app-shell__ask').length;
+    page.update(debriefViews[after]().told);
+    assert.deepEqual(places(page), row, from);
+    // The words that stood there hold the height of the row, and are not read again. What the page says now stands with them.
+    assert.equal(page.all('.wl-page-around__held-was[aria-hidden="true"]').length, row.filter((r) => r === '-').length, from);
+    assert.ok(was <= page.all('.wl-app-shell__ask').length, from);
+    assert.equal(press(page, 'deb.done').filter((b) => b.closest('.wl-app-shell__ask')).length, 0, from);
+    for (const gone of page.all('[data-gone]')) page.click(gone);
+    await tick();
+    assert.equal(sent.length, 0, from);
+    // A new second of the flight changes nothing of it.
+    page.update(debriefViews[after]().told);
+    assert.deepEqual(places(page), row, from);
+    await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
+    // Then the page stands as always, with the press of the next countdown in the place. Only over one that still counts the place stays.
+    const over = from === 'both to disconnecting';
+    assert.equal(page.all('[data-gone]').length, over ? 1 : 0, from);
+    assert.equal(press(page, 'dis.stop').length, after === 'disconnecting' ? 1 : 0, from);
+    page.update(debriefViews.done().told);
+    if (over) assert.deepEqual(places(page), ['-', '-'], from);
+    end();
+  }
+});
+test('the next round of a countdown keeps the place empty as well, and what is held goes when its time is over', async () => {
+  const { slotsOf, freeAt } = await source('/src/stage/debrief/held.ts') as typeof import('../../stage/debrief/held.ts');
+  const count = (round: number) => ({ key: 'report' as const, sentence: { text: 'x' } as never, presses: [{ label: 'Leave it to me', press: 'deb.leave', args: { round }, icon: null, kind: 'quiet' as const }] }), one = count(1), two = count(2);
+  const first = slotsOf(null, [one], 0), next = slotsOf(first, [two], 5000);
+  assert.deepEqual([first?.map((r) => !!r.gone), next?.map((r) => !!r.gone), freeAt(first, 0), freeAt(next, 5000)], [[false], [true], null, 5000 + HELD]);
+  assert.deepEqual(slotsOf(next, [two], 5000 + HELD)?.map((r) => !!r.gone), [false]);
+  assert.equal(slotsOf(slotsOf(next, [], 6000), [], 6000 + HELD), null);
+  assert.equal(slotsOf(null, [{ ...one, presses: [] }], 0), null, 'without a countdown the page keeps no place');
+});
+
 test('a time away lies on the line of the debrief', async () => {
   const { page, end } = await openDebrief(debriefViews.stored());
   assert.equal(page.all('.wl-app-shell__line .wl-line__path--away').length, 1);

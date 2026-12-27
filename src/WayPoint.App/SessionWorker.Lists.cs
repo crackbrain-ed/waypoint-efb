@@ -229,8 +229,10 @@ public sealed partial class SessionWorker
         // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
         if (MayRead(session, out var site) != ListsResult.Ok || SignInOpen || lists.Ended == ListsAt.None) return;
-        if (lists.Ended == ListsAt.Ready) events.Read(site, again);
-        else events.NotRead(Said(lists.Ended), lists.Held);
+        // How the flights stand decides: the aircraft of one of them may have been read last, and their failure is not the events'.
+        var at = lists.View.At;
+        if (at == ListsAt.Ready) events.Read(site, again);
+        else events.NotRead(Said(at), lists.Held);
     }
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>
@@ -291,6 +293,7 @@ internal static class CommandAnswers
         CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the departure time as hours and minutes, like 10:40."),
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
+        CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
         CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
         CommandResult.Jumpseating => new Named(409, "jumpseating", on => $"wayPoint is jumpseating in {on.Airline}. It takes about a minute."),
@@ -305,9 +308,9 @@ internal static class CommandAnswers
         CommandResult.ReadRefused => new Named(409, "read-refused", on => $"wayPoint reads {on.Planner} only when you ask."),
         CommandResult.NotPlanFlight => new Named(409, "not-plan-flight", on => $"This flight has no {on.Planner} plan to work with."),
         CommandResult.NoFilingLink => new Named(409, "no-filing-link", on => $"The plan has no {on.Network} filing link."),
-        CommandResult.NotOnlineFlight => new Named(409, "not-online-flight", on => $"The filing is checked before the flight moves, or only for a flight on {on.Network}."),
+        CommandResult.NotOnlineFlight => new Named(409, "not-online-flight", on => $"The flight plan is checked before the flight moves, or only for a flight on {on.Network}."),
         CommandResult.NotCancellable => Failure(409, "not-cancellable",
-            "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
+            "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."),
         CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
         CommandResult.BadGoal => Failure(400, "bad-goal", "Pick one or two goals from the list. Nothing was changed."),
         CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 20 flights."),

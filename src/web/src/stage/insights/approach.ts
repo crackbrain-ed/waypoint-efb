@@ -14,19 +14,19 @@ const USUAL_FROM = 5;
 const LAST = 20;
 
 export const words = {
-  back: 'Insights', title: 'Is your approach repeatable?', unread: "Couldn't read your approaches.", again: 'Try again', reads: 'What it shows', few: 'Too little was recorded to say.',
+  back: 'Insights', title: 'Is your approach repeatable?', unread: "Couldn't read your approaches.", again: 'Read again', reads: 'What it shows', few: 'Too little was recorded to say.',
 };
 /** The words and the scales of the drawing. */
 export const chart = {
   height: { name: 'Height against a 3 degree path', note: 'geometric, to your touchdown point', scale: { from: -200, to: 200 }, zone: { from: -60, to: 60 }, side: [{ at: 175, text: '+200 ft' }, { at: 0, text: 'on path' }, { at: -175, text: '-200 ft' }] },
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -SETTLED_KT, to: SETTLED_KT }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }] },
-  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 nm', 'runway'] as [string, string], head: 'Distance', empty: 'Your approaches show here after your first landing.',
+  gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 NM', 'runway'] as [string, string], head: 'Distance', empty: 'Your approaches show here after your first landing.',
 };
 const signed = (n: number) => { const whole = Math.round(n); return `${whole > 0 ? '+' : whole < 0 ? '-' : ''}${formatNumber(Math.abs(whole))}`; };
 /** What the drawing writes of a value. */
 export const written = {
   step: (position: number) => ({ text: `Flaps position ${position}`, short: `F${position}` }),
-  say: { nm: (at: number) => `${at.toFixed(2)} nm`, height: (feet: number) => `${signed(feet)} ft`, speed: (knots: number) => `${signed(knots)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  say: { nm: (at: number) => `${at.toFixed(2)} NM`, height: (feet: number) => `${signed(feet)} ft`, speed: (knots: number) => `${signed(knots)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
 };
 
 /**
@@ -53,7 +53,7 @@ export function headOf(flown: ApproachesView | null): { sub: string | null; line
   const count = flown?.approaches.length ?? 0, left = flown && count > 0 ? flown.leftOut : 0;
   return {
     sub: count > 1 ? `Your last ${count} approaches on one axis. Where the lines meet early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
-    line: [count ? oneType(flown!.approaches) : null, 'from 10 nm to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`].filter(Boolean).join(' · '),
+    line: [count ? oneType(flown!.approaches) : null, 'from 10 NM to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`].filter(Boolean).join(' · '),
   };
 }
 /** In place of the drawing before the first approach. */
@@ -94,5 +94,5 @@ export function gatesOf(view: Insights) {
 export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed, and settled within ${SETTLED_KT} kt of it.`) });
 export const howGates = (view: Insights) => ({
   title: 'Stable approaches',
-  measure: measuredBy(view, `Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded.${view.you.stable.judged ? ` ${shareText(view.you.stable)} were stable at 1,000 ft.` : ''}`),
+  measure: measuredBy(view, `Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded.${view.you.stable.judged ? ` ${shareText(view.you.stable)} were stable at 1,000 ft.` : ''}`),
 });

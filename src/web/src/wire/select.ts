@@ -47,6 +47,7 @@ export const live = {
   boxes: (s: Snapshot) => s.look?.panelOpacity,
   unsentReport: (s: Snapshot) => s.unsentReport,
   unsentReportFlight: (s: Snapshot) => s.unsentReportFlight,
+  unsentReportTracker: (s: Snapshot) => s.unsentReportTracker,
   stillConnected: (s: Snapshot) => s.stillConnected,
   airlineAirport: (s: Snapshot) => s.airlineAirport,
   jumpseat: (s: Snapshot) => s.jumpseat,

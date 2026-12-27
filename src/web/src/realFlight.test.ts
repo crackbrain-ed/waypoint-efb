@@ -25,5 +25,5 @@ test('a summary fact that was not given is said to be missing, and none is shown
   assert.deepEqual(summaryFacts(null), []);
   const facts = Object.fromEntries(summaryFacts(real().summary).map((f) => [f.name, f.value]));
   assert.equal(summaryFacts({ ...real().summary!, distanceNm: null })[3].value, null);
-  assert.deepEqual(facts, { 'Took off': '10:12Z', Landed: '10:50Z', Runways: "16, landing runway not in the real flight's data", Distance: '65 nm', 'In the air': '38 min' });
+  assert.deepEqual(facts, { 'Took off': '10:12Z', Landed: '10:50Z', Runways: "16, landing runway not in the real flight's data", Distance: '65 NM', 'Air time': '38 min' });
 });

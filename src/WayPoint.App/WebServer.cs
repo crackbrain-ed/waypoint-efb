@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -61,7 +62,7 @@ public static class WebServer
         /// <summary>The plugins this wayPoint was built with; none in a test that leaves it out.</summary>
         public WayPoint.Core.Plugins.PluginRegistry? Plugins { get; init; }
 
-        /// <summary>Where a plugin's path that is not used is written down, and that a name was set; none in a test that leaves it out.</summary>
+        /// <summary>Where a plugin's path that is not used is written down, that a name was set, and a route that failed; none in a test that leaves it out.</summary>
         public Action<string>? Log { get; init; }
 
         /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
@@ -199,6 +200,34 @@ public static class WebServer
         }
     }
 
+    private static readonly string[] KnownMethods = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
+
+    /// <summary>
+    /// What the log says of a route that failed. The exception's message, the path as it was sent, the query, the headers
+    /// and the body can hold the pilot's data or a key: none of them is in it.
+    /// </summary>
+    private static string FailedLine(HttpContext context, Exception e)
+    {
+        var type = e.GetType().Name;
+        if (e is BadHttpRequestException refused) return $"Route failed: {type} {refused.StatusCode}.";
+        // The method is the sender's own word, so only a known one is written.
+        var method = KnownMethods.Contains(context.Request.Method) ? context.Request.Method : "other";
+        var pattern = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "no route";
+        return $"Route failed: {method} {pattern}: {type} in {MethodOf(e)}.";
+    }
+
+    /// <summary>The page gave the request up, or its connection went: nothing of wayPoint's failed. A cancel while the request still stands is a fault.</summary>
+    private static bool GivenUp(HttpContext context, Exception e) =>
+        context.RequestAborted.IsCancellationRequested && e is (OperationCanceledException or BadHttpRequestException or Microsoft.AspNetCore.Connections.ConnectionResetException);
+
+    /// <summary>Where it was thrown. An async method and a lambda are named by the method they were written in.</summary>
+    private static string MethodOf(Exception e)
+    {
+        if (e.TargetSite is not { } thrower) return "unknown";
+        var name = thrower.Name == "MoveNext" ? thrower.DeclaringType?.Name ?? thrower.Name : thrower.Name;
+        return Regex.Match(name, "<([^<>]+)>") is { Success: true } written ? written.Groups[1].Value : name;
+    }
+
     private static void Configure(WebApplication app, Where where, WebParts parts)
     {
         var (worker, hub, broadcastInterval, webRoot, pin, setup, apps, history) =
@@ -216,6 +245,7 @@ public static class WebServer
                 if (e is BadHttpRequestException) context.Response.Headers.Connection = "close";
                 context.Response.ContentLength = 0;
                 SayWhoMayFrame(context, where);
+                if (!GivenUp(context, e)) parts.Log?.Invoke(FailedLine(context, e));
             }
         });
 
@@ -298,7 +328,8 @@ public static class WebServer
                 ? Failure(503, "store-unavailable", "wayPoint can't read the flight file.")
                 : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/plan/open", async (string id, HttpRequest request) =>
+            Answer(await worker.OpenPlanPageAsync(id, (await Body<PlanOpenBody>(request))?.Book == true))).WithMetadata(new OpensWindow());
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
             ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/events/read", async (HttpContext c) =>
@@ -324,7 +355,7 @@ public static class WebServer
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
         app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker)).WithMetadata(new OpensWindow());
-        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync(parts.Opening is { } pc ? pc.Early : null))).WithMetadata(new OpensWindow());
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
@@ -335,6 +366,9 @@ public static class WebServer
             await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
                 : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id))).WithMetadata(new OpensWindow());
+        // The time of the press as the page was given it. Nothing is opened: the next press on the ask looks first.
+        app.MapPost("/api/flights/{id}/booking/none", async (string id, HttpRequest request) =>
+            await Body<NoBookingBody>(request) is { } said ? Answer(await worker.NoBookingThereAsync(id, said.Press)) : BadRequest());
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
@@ -346,7 +380,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/plan/read", async (string id, HttpRequest request) =>
             (await Body<ReadBody>(request))?.Reason switch
             {
-                "made" when worker.PlanHeld is { } held => TooEarly(held),
+                "made" when worker.PlanHeld is { } held && await worker.SaidBookedAsync(id) => TooEarly(held),
                 "made" => Answer(await worker.PlanReadAsync(id, ReadReason.MadeThePlan)),
                 _ => Refusal(CommandResult.ReadRefused),
             });
@@ -443,7 +477,9 @@ public static class WebServer
 
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);
+    private sealed record NoBookingBody(DateTimeOffset? Press);
     private sealed record FilingOpenBody(bool? Site);
+    private sealed record PlanOpenBody(bool? Book);
     private sealed record ReadListsBody(bool? Again);
     private sealed record JumpseatBody(string? Icao, bool? NotThrough);
     private sealed record SwitchBody(string? Id, string? Name);
@@ -463,7 +499,7 @@ public static class WebServer
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
     internal sealed record WindowBody(bool? On, string? Version);
-    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, string? Version);
+    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, bool? CloseToTray, string? Version, bool? StartWithWindows = null);
     private sealed record NameBody(string? Name, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
@@ -602,8 +638,8 @@ public static class WebServer
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
-            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake) is not null
-                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version)) : BadRequest()), "Window settings are changed on the PC.");
+            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake ?? body.CloseToTray ?? body.StartWithWindows) is not null
+                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version, body.CloseToTray, body.StartWithWindows)) : BadRequest()), "Window settings are changed on the PC.");
         const string NameOnThePc = "What wayPoint calls you is changed in its window on the PC.";
         PcOnlyRoute(app.MapPost("/api/setup/name", async (HttpRequest request) =>
         {
@@ -641,6 +677,10 @@ public static class WebServer
                 ? Told(await setup.WallpaperAsync(body.Picture, body.Strength, body.Tint, body.PlainInFlight, body.ShowAircraft, body.Version, body.PanelOpacity, body.ShowTips, body.ReduceMotion)) : BadRequest());
         app.MapPost("/api/setup/notifications", async (HttpRequest request) =>
             await Body<NotificationsBody>(request) is { Empty: false } body ? Told(await body.SaveAsync(setup)) : BadRequest());
+        // The notifications are the PC's, so their sound is too.
+        PcOnlyRoute(app.MapPost("/api/setup/notifications/sound", async (HttpRequest request) =>
+            await Body<WindowBody>(request) is { On: { } on } body
+                ? Told(await setup.SoundAsync(on, body.Version)) : BadRequest()), "The sound of the notifications is changed on the PC.");
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();

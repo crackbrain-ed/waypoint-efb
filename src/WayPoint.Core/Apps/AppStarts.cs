@@ -9,8 +9,9 @@ public sealed record AppNotice(string Key, string Id, string Kind, string? Why, 
 
 /// <param name="Over">The key is no longer a question.</param>
 /// <param name="Start">Set when the pilot answered Start: the file they approve.</param>
-/// <param name="Flight">The flight a changed file's start is for.</param>
-public sealed record AppAnswer(bool Over, string? Id = null, string? Start = null, string? Flight = null);
+/// <param name="Flight">The flight a changed file's start, or a second try, is for.</param>
+/// <param name="Again">The pilot wants a second try of the file they have: Windows' prompt was not accepted.</param>
+public sealed record AppAnswer(bool Over, string? Id = null, string? Start = null, string? Flight = null, bool Again = false);
 
 /// <summary>
 /// The apps that start with wayPoint, and what became of every app's start. An app of a flight is started by the flight's
@@ -61,6 +62,9 @@ public sealed class AppStarts
         return now;
     }
 
+    /// <summary>A flight's own run attempts it: until that is answered no answer to a notice starts it as well.</summary>
+    public void Attempting(string id) => _trying.Add(id);
+
     /// <summary>What became of an attempt.</summary>
     /// <param name="hash">The file found, for a changed one.</param>
     public void Answered(string id, AppStartResult result, string? hash, AppRun? run, string? flight = null)
@@ -101,11 +105,12 @@ public sealed class AppStarts
     public AppAnswer Answer(string key, bool start)
     {
         if (_notices.Values.FirstOrDefault(n => n.Key == key) is not { } notice) return new(true);
-        if (start && notice.Kind == "changed")
+        var again = notice is { Kind: "failed", Why: "needsAdmin" };
+        if (start && (again || notice.Kind == "changed"))
         {
             if (!_trying.Add(notice.Id)) return new(true);
             _notices.Remove(notice.Id);
-            return new(false, notice.Id, notice.Hash, notice.Flight);
+            return new(false, notice.Id, notice.Hash, notice.Flight, again);
         }
         _notices.Remove(notice.Id);
         return new(false, notice.Id, Flight: notice.Kind == "changed" ? notice.Flight : null);

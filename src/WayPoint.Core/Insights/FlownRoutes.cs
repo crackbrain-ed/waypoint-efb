@@ -8,9 +8,15 @@ public sealed record FlownRoute(string From, string To, int Times, DateOnly Last
 
 public static class FlownRoutes
 {
-    /// <summary>Completed flights, and the imported sessions that name both airports (their online time stands for block time).</summary>
+    /// <summary>The most routes offered from one airport.</summary>
+    public const int PerAirport = 5;
+    /// <summary>The most departure airports offered beside the suggested one: those flown from last.</summary>
+    public const int Airports = 8;
+
+    /// <summary>Completed flights, and the imported sessions that name both airports (their online time stands for block time).
+    /// The suggested From's first, then by the last flight. The limits hold the size down: the offer goes out with the snapshot.</summary>
     public static IReadOnlyList<FlownRoute> From(
-        IEnumerable<LogbookFlight> rows, string? from, int max = 5, IEnumerable<CountedSession>? imported = null)
+        IEnumerable<LogbookFlight> rows, string? from, IEnumerable<CountedSession>? imported = null)
     {
         var flown = rows
             .Where(f => f.OnBlocks is not null && f.Departure is { Length: > 0 } && f.Destination is { Length: > 0 })
@@ -23,10 +29,15 @@ public static class FlownRoutes
             .Select(g => new FlownRoute(g.Key.From, g.Key.To, g.Count(), DateOnly.FromDateTime(g.Max(f => f.On)),
                 Median(g.Select(f => f.Minutes))))
             .ToList();
+        bool Suggested(string airport) => airport.Equals(from, StringComparison.OrdinalIgnoreCase);
         return routes
-            .OrderByDescending(r => from is not null && r.From.Equals(from, StringComparison.OrdinalIgnoreCase))
+            .GroupBy(r => r.From)
+            .OrderByDescending(g => g.Max(r => r.Last)).ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Where((g, i) => i < Airports || Suggested(g.Key))
+            .SelectMany(g => g.OrderByDescending(r => r.Last).ThenBy(r => r.To, StringComparer.Ordinal).Take(PerAirport))
+            .OrderByDescending(r => Suggested(r.From))
             .ThenByDescending(r => r.Last).ThenBy(r => r.From, StringComparer.Ordinal).ThenBy(r => r.To, StringComparer.Ordinal)
-            .Take(max).ToList();
+            .ToList();
     }
 
     /// <summary>The airlines each registration was flown for, as the callsigns of the completed flights name them.</summary>

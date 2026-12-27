@@ -130,16 +130,16 @@ public sealed class RealWeatherTests
             "! XEXB: thunderstorms at times 10 to 12Z, rain and gusts. Landing 10:43Z.",
             $"Landing fuel {Math.Round(Plan.Fuel.LandingKg!.Value):N0} kg. Alternate XEXC.",
         ], Lines(brief));
-        Assert.Equal("Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z", brief.Foot);
+        Assert.Equal("Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z", brief.Foot);
     }
 
     [Fact]
     public void What_was_not_read_is_said_and_no_warnings_only_when_both_lists_were()
     {
         string[] Said(Func<RealWeatherRead, RealWeatherRead> change) => Lines(FlightBrief.Flight(Plan, Now, null, Read(change)))[1..3];
-        Assert.Equal(["Warnings not read.", "Forecast for XEXB not read."], Said(r => r with { Forecasts = null, Warnings = null, AllWarnings = false }));
-        Assert.Equal(["No storm or turbulence warnings on the route.", "There is no forecast for XEXB."], Said(r => r with { Forecasts = [], Warnings = [] }));
-        Assert.Equal("Warnings not read in full.", Said(r => r with { Warnings = [], AllWarnings = false })[0]);
+        Assert.Equal(["SIGMETs not read.", "Forecast for XEXB not read."], Said(r => r with { Forecasts = null, Warnings = null, AllWarnings = false }));
+        Assert.Equal(["No thunderstorm or turbulence SIGMETs on the route.", "There is no forecast for XEXB."], Said(r => r with { Forecasts = [], Warnings = [] }));
+        Assert.Equal("SIGMETs not read in full.", Said(r => r with { Warnings = [], AllWarnings = false })[0]);
         // Before the answer is in, nothing is said of it.
         Assert.Equal(2, FlightBrief.Flight(Plan, Now, null, null).Lines.Count);
     }
@@ -155,8 +155,8 @@ public sealed class RealWeatherTests
         Assert.Null(FlightBrief.Ahead(found, 0));
         // The lists end before the flight, or on the way.
         string Until(DateTimeOffset to) => Lines(FlightBrief.Flight(Plan, Now, null, Read(r => r with { Warnings = [new("storms", null, 30000, Now.AddHours(-3), to, [(60, 60), (61, 60), (61, 61)])] })))[1];
-        Assert.Equal("Warnings reach only until 10:01Z, before this flight.", Until(Now.AddMinutes(1)));
-        Assert.Equal("No storm or turbulence warnings on the route until 10:30Z.", Until(Now.AddMinutes(30)));
+        Assert.Equal("SIGMETs reach only until 10:01Z, before this flight.", Until(Now.AddMinutes(1)));
+        Assert.Equal("No thunderstorm or turbulence SIGMETs on the route until 10:30Z.", Until(Now.AddMinutes(30)));
         // One entry that can't be placed, and "none" is not said.
         Assert.NotNull(StandIns.Warnings($$"""[{"hazard":"TS","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1}]}]""", Now, out var whole));
         Assert.False(whole);
@@ -183,7 +183,7 @@ public sealed class RealWeatherTests
     {
         Assert.Equal([("Severe turbulence", "XAAAC, 10:25Z", true), ("Thunderstorms", "XAAAE, 10:35Z", true), ("Thunderstorms at XEXB", "At times, 10 to 12Z", true)],
             FlightBrief.Flight(Plan, Now, null, Read()).Rows.Select(r => (r.Name, r.Value, r.Warn)));
-        Assert.Equal([("Warnings", "Not read"), ("Forecast XEXB", "Not read")],
+        Assert.Equal([("SIGMETs", "Not read"), ("Forecast XEXB", "Not read")],
             FlightBrief.Flight(Plan, Now, null, new(null, null, false, Now)).Rows.Select(r => (r.Name, r.Value)));
         var planned = FlightBrief.Arriving(Plan, Now, Now.AddMinutes(43), At("XEXB", "XEXB 100950Z 22012KT 9999 06/04 Q1009", "activeSky"), new("25L", false), Read()).Rows;
         Assert.Contains(planned, r => r is { Name: "Runway", Value: "25L", Plan: true });

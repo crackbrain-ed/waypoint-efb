@@ -15,7 +15,7 @@ import { isOnline, knowsWay, switchesOf, type ScenarioId } from '../viewModel.ts
 import { formatTime, shortDate } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
-import type { FormLink } from './form.ts';
+import type { FormLine, FormLink } from './form.ts';
 import { headOf } from './head.ts';
 import type { InfoOf } from './insights/airports.ts';
 import { unheard } from './sentence.ts';
@@ -143,12 +143,16 @@ export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenSt
 const mine = (served: ReadonlySet<string>, f: EventsFlight | null): Set<string> => new Set([...served, ...[f?.from, f?.to].filter((c): c is string => !!c)]);
 const isOn = (e: { start: string | null; end: string | null }, now: string) => startsWords(e, now) === 'on now';
 
-/** "Event at XEXB, 2 more", "3 events", and "Events" where no flight is chosen or none is on. */
-export function linkWords(view: EventsView | null, served: ReadonlySet<string>, f: EventsFlight | null): string {
+/** The lines of a form that say an event, without who controls. */
+export const eventTexts = (lines: readonly FormLine[]): string[] => lines.filter((l) => l.key.startsWith('event-') && !l.atc).map((l) => l.text);
+
+/** "Event at XEXB, 2 more", "3 events", and "Events" where no flight is chosen or none is on. `lines`: what stands of the events beside it already, and then it says only how many more there are. */
+export function linkWords(view: EventsView | null, served: ReadonlySet<string>, f: EventsFlight | null, lines: readonly string[] = []): string {
   if (!view || !f) return 'Events';
   const to = countsFor(view, 'to', f), from = countsFor(view, 'from', f), at = to.length ? f.to : from.length ? f.from : null;
   const on = [...read.airline(view).map(ofAirline), ...networkFor(view, mine(served, f), false).map(ofNetwork)].filter((e) => isOn(e, view.now));
-  const all = new Set([...to, ...from, ...on].map((e) => e.id)).size;
+  const every = new Map([...to, ...from, ...on].map((e) => [e.id, plainly(e.name)])), all = every.size, more = [...every.values()].filter((name) => !lines.some((l) => `${l},`.includes(`, ${name},`))).length;
+  if (more < all) return more ? `Events, ${more} more` : 'Events';
   if (at) return all > 1 ? `Event at ${at}, ${all - 1} more` : `Event at ${at}`;
   return all ? plural(all, 'event') : 'Events';
 }
@@ -192,7 +196,7 @@ const airlineWords = (): EventsWords => ({
     notInUse: says("Your airline's plugin does not work.", { presses: ['open'] }),
   } satisfies Record<EventsAt, (name: string | null) => EventsState>,
   connect: say("Connect {airline} to see your airline's events."), flows: say("wayPoint reads your airline's events once Book for me in {airline} is on."), after: say('{airline} is read again after this flight.'),
-  before: (text, at) => `Couldn't read again: ${text} Showing what was read ${at}.`,
+  before: (text) => `Couldn't read again: ${text}`,
 });
 
 /** Its plugin is switched off: nothing is read for it, and it is switched on in Settings. */
@@ -265,8 +269,8 @@ function airlinePart(told: EventsTold): EventsPart {
   const said = airlineState({ view, name: airline, connected: told.connected, reads, flightOpen, signedIn: told.signedIn, refused: told.refused.airline, waits: waits.airline }, w);
   const state: EventsSay | null = !said || (said.reads && told.silent) ? null : { text: said.words, reads: !!said.reads, links: said.presses.filter((p) => !waits.airline || (p !== 'read' && p !== 'again')).map(linkFor) };
   const working = !!at && read.airlineAt(view) === 'reading' && !told.silent, wait = at ? (flightOpen ? w.after : waits.airline) : null;
-  // One press reads again: where the state has it already, it does not stand twice.
-  const again = !at || !told.connected || !reads || flightOpen || failed || working || wait || state?.links.some((l) => l.does === 'again' || l.does === 'read') ? null : linkFor('again');
+  // One press reads again: where the state has it already, it does not stand twice, and signed out nothing can be read.
+  const again = !at || !told.connected || !reads || flightOpen || failed || working || wait || state?.links.some((l) => ['again', 'read', 'signIn'].includes(l.does)) ? null : linkFor('again');
   return { ...part, read: readAt(at, view.now), again, beside: working && !flightOpen ? { text: w.states.reading(airline).words, reads: true } : wait && told.connected && reads ? { text: wait, reads: false } : null, state };
 }
 
@@ -320,16 +324,16 @@ export interface EventsPage {
   /** What counts for the flight: the name, and where and when. */
   way: { id: string; name: string; where: string }[];
   airline: EventsPart; network: EventsPart; globe: EventsGlobe | null;
-  /** All the network's events, or those at the pilot's airports. Null: its plugin is off. */
+  /** All the network's events, or those at the pilot's airports. Null: its plugin is off, or nothing was read yet. */
   whose: { all: boolean } | null;
 }
 export function eventsPage(told: EventsTold): EventsPage {
   const { view, flight: f } = told, network = networkPart(told);
   const way = f ? (f.left ? ['to'] as const : ['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => ({ id: end, name: e.name, where: `at ${f[end]}, ${end === 'to' ? words.lands : words.leaves}` }))) : [];
-  return { way, airline: airlinePart(told), network, globe: globeOf(told), whose: network.state?.links[0]?.does === 'plugin' ? null : { all: told.all } };
+  return { way, airline: airlinePart(told), network, globe: globeOf(told), whose: network.state?.links[0]?.does === 'plugin' || !read.networkReadAt(view) ? null : { all: told.all } };
 }
 
 /** What wayPoint itself says of the events before any are there. */
-export const loading = (failed: boolean): EventsSay => (failed ? { text: "Couldn't read events.", reads: false, links: [{ does: 'load', text: 'Try again', press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
+export const loading = (failed: boolean): EventsSay => (failed ? { text: "Couldn't read events.", reads: false, links: [{ does: 'load', text: words.again, press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
 /** The airline's plugin is off or does not work: nothing is asked of it. */
 export const airlineOff = (s: Snapshot, view: EventsView): boolean => isOff(s, 'airline') || read.airlineAt(view) === 'notInUse';

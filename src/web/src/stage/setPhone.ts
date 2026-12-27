@@ -4,7 +4,7 @@ import { findHelp, PIN } from '../findHelp.ts';
 import { waitWords } from '../lockWords.ts';
 import { tips } from '../tips.ts';
 import { phone as readPhone, pin as readPin } from '../wire/select.ts';
-import { ON_THE_PC, pcRow, switchRow, unreadRow, type PinFields, type SettingRow, type Where } from './settings.ts';
+import { PC_ONLY, pcRow, saidOnce, switchRow, unreadRow, type PinFields, type SettingRow, type Where } from './settings.ts';
 
 export type PhoneView = Parameters<typeof readPhone.on>[0];
 export type PinView = Parameters<typeof readPin.set>[0];
@@ -51,7 +51,9 @@ function fieldsOf(area: PinArea, { wrong, wait }: PhoneTold): SettingRow[] {
       check: check(area), wrong, waits: wait > 0 ? waitWords(wait) : undefined,
     },
   };
-  return area === 'set' ? [row, { key: 'pin-help', label: '', text: [...help.steps, help.cant].join(' ') }] : [row];
+  // Where the current PIN is typed, the way on without it.
+  const says = area === 'set' ? [...help.steps, help.cant].join(' ') : area === 'phone' ? null : help.cant;
+  return says ? [row, { key: 'pin-help', label: '', text: says }] : [row];
 }
 
 const opener = (area: PinArea, text: string, name: string, now: PinArea | null) => ({ press: 'set.pin.open', args: { area }, text: now === area ? 'Close' : text, name: now === area ? `Close: ${name}` : name, opens: now === area });
@@ -65,14 +67,15 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   const first: SettingRow = {
     ...switchRow({ ...ON, note, on, press: 'set.phone.on', mayPress: pc }),
     ...(pc && noPin && !on && { still: true }),
-    ...(pc && noPin && { more: 'Set a PIN first: phones and tablets need it.', links: [opener('phone', 'Set PIN', 'Set PIN and turn on', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
+    ...(pc && noPin && { more: 'Set a PIN first: phones and tablets need it.', links: [opener('phone', 'Set PIN and turn on', 'Set PIN and turn on', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
     ...(on && !phone.url && !stopped && { more: 'wayPoint found no address for your phone. Is this PC on your network?' }),
     ...(stopped && { more: [phone.problem!.message, phone.problem!.fix].filter(Boolean).join(' ') }),
   };
   if (!phone.url) return [first];
   const rows: SettingRow[] = [first, {
-    key: 'phone-address', label: 'Open this on the phone', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Pick another." }), ...copy('address', phone.url, 'Copy the address'),
-    under: [{ key: 'phone-code', label: '', code: { text: phone.url, label: `The address as a code for the phone's camera: ${phone.url}` } }],
+    // On a phone it is open already: its address is for another one, and its own camera can't read the code.
+    key: 'phone-address', label: pc ? 'Open this on the phone' : 'Open this on another phone or tablet', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Pick another." }), ...copy('address', phone.url, 'Copy the address'),
+    ...(pc && { under: [{ key: 'phone-code', label: '', code: { text: phone.url, label: `The address as a code for the phone's camera: ${phone.url}` } }] }),
   }];
   if (pc && (gone || phone.addresses.length > 1)) rows.push({
     key: 'phone-pick', label: 'Address', wide: true, control: {
@@ -95,18 +98,20 @@ function pinRows(told: PhoneTold): SettingRow[] {
   const { pin, why, where, area } = told;
   if (!pin) return [unreadRow(PIN_ROW.key, PIN_ROW.label, why.pin, 'set.pin.read')];
   const on = readPin.set(pin), after = readPin.lockAfter(pin), pc = where === 'pc', open = area === 'phone' ? null : area, words = times.find(([m]) => m === after)?.[1] ?? `${after} minutes`;
+  // While the PIN is typed in the row above, this row does not offer the same once more. Closed there, it is back.
+  const sets = !(area === 'phone' && !on);
   const row: SettingRow = {
-    ...PIN_ROW, state: on ? 'On' : 'Off', note: told.tips ? tips.pin : undefined, ...(!pc && { more: ON_THE_PC }),
-    ...(pc && { control: { kind: 'button', ...(on ? opener('change', 'Change', 'Change: PIN', open) : opener('set', 'Set', 'Set: PIN', open)) } }), ...(pc && on && { links: [opener('remove', 'Remove', 'Remove: PIN', open)] }),
+    ...PIN_ROW, state: on ? 'On' : 'Off', note: told.tips ? tips.pin : undefined, ...(!pc && { elsewhere: PC_ONLY }),
+    ...(pc && sets && { control: { kind: 'button', ...(on ? opener('change', 'Change', 'Change: PIN', open) : opener('set', 'Set', 'Set: PIN', open)) } }), ...(pc && on && { links: [opener('remove', 'Remove', 'Remove: PIN', open)] }),
     ...(pc && open && { under: fieldsOf(open, told) }),
   };
   if (!on) return [row];
-  if (!pc) return [row, { ...AFTER, state: words, more: ON_THE_PC }];
+  if (!pc) return [row, { ...AFTER, state: words, elsewhere: PC_ONLY }];
   const options = (times.some(([m]) => m === after) ? times : [...times, [after, words] as const]).map(([m, text]) => ({ id: String(m), text }));
   return [row, { ...AFTER, wide: true, control: { kind: 'box', press: 'set.pin.lockAfter', args: {}, value: String(after), hint: words, explain: 'After this long without a press wayPoint asks for the PIN again.', options, close: 'Close', none: 'No time' } }];
 }
 
 export function phoneAndPin(told: PhoneTold): SettingRow[] {
-  if (told.where === 'tablet') return [pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks'), pcRow('tablet-app', "In the sim's tablet")];
-  return [...phoneRows(told), ...pinRows(told)];
+  if (told.where === 'tablet') return saidOnce([pcRow(ON.key, ON.label), pcRow(PIN_ROW.key, 'PIN, and when wayPoint locks'), pcRow('tablet-app', "In the sim's tablet")]);
+  return saidOnce([...phoneRows(told), ...pinRows(told)]);
 }

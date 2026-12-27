@@ -1,7 +1,8 @@
 {
  "accounts": {
   "title": "Settings",
-  "about": "Accounts, plugins, look, window, notifications, phone and reset.",
+  "at": "accounts",
+  "open": true,
   "places": [
    {
     "id": "fly",
@@ -110,6 +111,7 @@
     }
    }
   ],
+  "over": [],
   "parts": [
    {
     "title": "Networks",
@@ -214,8 +216,8 @@
         "args": {
          "plugin": "real"
         },
-        "text": "No key",
-        "name": "No key: Example Flights"
+        "text": "Add key",
+        "name": "Add key: Example Flights"
        }
       ]
      },
@@ -225,7 +227,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -600,6 +602,18 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "control": {
+     "kind": "switch",
+     "press": "set.window.startWithWindows",
+     "args": {},
+     "name": "Start with Windows",
+     "on": false
+    }
+   },
+   {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "control": {
@@ -608,6 +622,18 @@
      "args": {},
      "name": "Keep wayPoint on top",
      "on": false
+    }
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "control": {
+     "kind": "switch",
+     "press": "set.window.closeToTray",
+     "args": {},
+     "name": "Close to the tray",
+     "on": true
     }
    },
    {
@@ -628,7 +654,7 @@
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -656,7 +682,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -678,6 +704,18 @@
        "which": "updates"
       },
       "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify.sound",
+      "args": {},
+      "name": "Sound",
       "on": true
      }
     }
@@ -790,7 +828,7 @@
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -806,7 +844,7 @@
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN",
+      "text": "Set PIN and turn on",
       "name": "Set PIN and turn on",
       "opens": false
      }
@@ -940,7 +978,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -1484,7 +1522,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "control": {
        "kind": "switch",
@@ -1531,7 +1569,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -1733,6 +1771,12 @@
   "place": "device",
   "accounts": [
    {
+    "key": "account-real-key-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "account-site",
     "label": "Example Airlines",
     "sign": {
@@ -1812,7 +1856,7 @@
       "key": "account-real-key",
       "label": "Key",
       "state": "Saved, ends in 1234",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "account-real-ceiling",
@@ -1843,7 +1887,15 @@
     },
     "label": "Example Routes: Key for the route search",
     "note": "Saved, but this plugin can't be used now.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "parts": [
@@ -1871,7 +1923,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -1891,7 +1943,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -1899,7 +1951,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "links": [
        {
@@ -1911,7 +1963,7 @@
         "name": "Sign-in needed: Example Network"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -1923,7 +1975,7 @@
       "version": "plugin 1.0.14",
       "state": "On",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -1931,12 +1983,13 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -2067,7 +2120,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -2078,7 +2131,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -2094,7 +2147,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -2254,33 +2307,230 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "elsewhere": "Changed on the PC only.",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
+   {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -2289,6 +2539,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -2309,6 +2560,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -2339,18 +2596,18 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -2591,7 +2848,7 @@
       "sign": {
        "icon": "globe"
       },
-      "note": "Who is online, and the filing check.",
+      "note": "Who is online, and the flight plan check.",
       "version": "plugin 1.0.14",
       "control": {
        "kind": "switch",
@@ -2638,7 +2895,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -2837,9 +3094,11 @@
   ]
  },
  "plugins": {
+  "at": "plugins",
   "to": "Networks"
  },
  "apps": {
+  "at": "plugins",
   "parts": [
    {
     "title": "Networks",
@@ -2944,8 +3203,8 @@
         "args": {
          "plugin": "real"
         },
-        "text": "No key",
-        "name": "No key: Example Flights"
+        "text": "Add key",
+        "name": "Add key: Example Flights"
        }
       ]
      },
@@ -2955,7 +3214,7 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
@@ -3170,9 +3429,11 @@
   "to": "Apps on this PC"
  },
  "aircraft": {
+  "at": "plugins",
   "to": "Aircraft"
  },
  "device": {
+  "at": "plugins",
   "place": "device",
   "accounts": [
    {
@@ -3252,6 +3513,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -3277,7 +3546,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -3297,7 +3566,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -3309,7 +3578,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -3329,7 +3598,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -3337,12 +3606,13 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -3473,7 +3743,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -3484,7 +3754,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -3500,12 +3770,12 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
   ],
-  "to": "Networks",
+  "to": "Plugins",
   "look": [
    {
     "key": "look-theme",
@@ -3661,33 +3931,230 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "elsewhere": "Changed on the PC only.",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
+   {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -3696,6 +4163,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -3716,6 +4184,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -3746,18 +4220,18 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -3829,16 +4303,19 @@
   ]
  },
  "top": {
+  "at": "look",
+  "open": false,
   "to": null
  },
  "samples": {
+  "at": "notifications",
   "to": "In flight",
   "notify": {
    "rows": [
     {
      "key": "notify-needsYou",
      "label": "wayPoint needs you",
-     "note": "Something only you can do, such as importing the plan in your aircraft. Open wayPoint goes straight to it.",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -3866,7 +4343,7 @@
     {
      "key": "notify-flightDone",
      "label": "Flight done",
-     "note": "The report was sent through Example Tracker, with the landing rate and the flight time.",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -3888,6 +4365,18 @@
        "which": "updates"
       },
       "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify.sound",
+      "args": {},
+      "name": "Sound",
       "on": true
      }
     }
@@ -3996,12 +4485,12 @@
         {
          "app": "wayPoint",
          "title": "wayPoint needs you",
-         "body": "Import the plan in your aircraft. Loading fuel waits for it.",
+         "body": "Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint needs you. Import the plan in your aircraft. Loading fuel waits for it."
+         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
         },
         {
          "app": "wayPoint",
@@ -4017,22 +4506,22 @@
         {
          "app": "wayPoint",
          "title": "Flight done · XAMPLE1",
-         "body": "Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min.",
+         "body": "Report sent through Example Tracker. Landing 182 ft/min, air time 2 h 31 min.",
          "when": "22:19",
          "buttons": [
           "Open debrief"
          ],
-         "label": "Windows notification: Flight done · XAMPLE1. Report sent through Example Tracker. Landing 182 ft/min, flight time 2 h 31 min."
+         "label": "Windows notification: Flight done · XAMPLE1. Report sent through Example Tracker. Landing 182 ft/min, air time 2 h 31 min."
         },
         {
          "app": "wayPoint",
-         "title": "wayPoint 1.0.2 is ready",
-         "body": "Restart wayPoint to update. Your flights and settings stay.",
+         "title": "wayPoint 1.0.2 is out",
+         "body": "Open wayPoint to update. Your flights and settings stay.",
          "when": "09:05",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint 1.0.2 is ready. Restart wayPoint to update. Your flights and settings stay."
+         "label": "Windows notification: wayPoint 1.0.2 is out. Open wayPoint to update. Your flights and settings stay."
         }
        ]
       }
@@ -4047,12 +4536,13 @@
   }
  },
  "phoneOff": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4105,17 +4595,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "control": {
-     "kind": "button",
-     "press": "set.pin.open",
-     "args": {
-      "area": "set"
-     },
-     "text": "Set",
-     "name": "Set: PIN",
-     "opens": false
-    }
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away."
    },
    {
     "key": "tablet-app",
@@ -4134,12 +4614,13 @@
   ]
  },
  "phone": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4322,12 +4803,13 @@
   ]
  },
  "pin": {
+  "at": "phone",
   "to": "Phone and tablet",
   "phone": [
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4392,6 +4874,11 @@
        },
        "wrong": null
       }
+     },
+     {
+      "key": "pin-help",
+      "label": "",
+      "text": "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray."
      }
     ]
    },
@@ -4453,12 +4940,13 @@
   ]
  },
  "logbook": {
+  "at": "logbook",
   "to": "Logbook",
   "phone": [
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "control": {
      "kind": "switch",
      "press": "set.phone.on",
@@ -4474,7 +4962,7 @@
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN",
+      "text": "Set PIN and turn on",
       "name": "Set PIN and turn on",
       "opens": false
      }
@@ -4583,6 +5071,7 @@
   ]
  },
  "waypoint": {
+  "at": "waypoint",
   "header": {
    "route": null,
    "meta": "Example flight, Example Twinjet",
@@ -4595,7 +5084,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.0.15 is out. You have 1.0.13.",
+    "note": "wayPoint 1.0.15 is out. You have 1.0.14.",
     "more": "Last checked 10:00Z",
     "control": {
      "kind": "button",
@@ -4670,7 +5159,7 @@
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -4742,6 +5231,8 @@
   ]
  },
  "topOnDevice": {
+  "at": "look",
+  "open": false,
   "place": "device",
   "accounts": [
    {
@@ -4821,6 +5312,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -4846,7 +5345,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -4866,7 +5365,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -4878,7 +5377,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -4898,7 +5397,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -4906,12 +5405,13 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -5042,7 +5542,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -5053,7 +5553,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -5069,7 +5569,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -5230,33 +5730,230 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "elsewhere": "Changed on the PC only.",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
+   {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "Off",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -5265,6 +5962,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -5285,6 +5983,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -5315,18 +6019,18 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -5398,6 +6102,7 @@
   ]
  },
  "phoneOnDevice": {
+  "at": "phone",
   "place": "device",
   "accounts": [
    {
@@ -5477,6 +6182,14 @@
     }
    }
   ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
   "parts": [
    {
     "title": "Networks",
@@ -5502,7 +6215,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-plans",
@@ -5522,7 +6235,7 @@
         "name": "Sign-in needed: Example Plans"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-live",
@@ -5534,7 +6247,7 @@
       "version": "plugin 1.0.14",
       "state": "Off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-real",
@@ -5554,7 +6267,7 @@
         "name": "No key: Example Flights"
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-sky",
@@ -5562,12 +6275,13 @@
       "sign": {
        "icon": "cloud"
       },
-      "note": "The forecast and the warnings.",
+      "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you. Change this on the PC."
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
      }
     ]
    },
@@ -5698,7 +6412,7 @@
         "opens": false
        }
       ],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-own-xjet",
@@ -5709,7 +6423,7 @@
       "note": "Types: XJET",
       "state": "Yours, off",
       "links": [],
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      },
      {
       "key": "plugin-yours.2",
@@ -5725,7 +6439,7 @@
      {
       "key": "own-profiles",
       "label": "Your own profiles are files in one folder",
-      "more": "Change this on the PC."
+      "elsewhere": "Changed on the PC only."
      }
     ]
    }
@@ -5886,30 +6600,227 @@
   ],
   "window": [
    {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
     "key": "window-onTop",
     "label": "Keep wayPoint on top",
     "state": "Off",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "window-keepAwake",
     "label": "Keep the PC awake during a flight",
     "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "elsewhere": "Changed on the PC only.",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
   "phone": [
+   {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "phone-on",
     "label": "Open wayPoint on my phone or tablet",
-    "note": "If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
     "state": "On",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "phone-address",
-    "label": "Open this on the phone",
+    "label": "Open this on another phone or tablet",
     "note": "{phone}",
     "control": {
      "kind": "button",
@@ -5920,30 +6831,20 @@
      },
      "text": "Copy",
      "name": "Copy the address"
-    },
-    "under": [
-     {
-      "key": "phone-code",
-      "label": "",
-      "code": {
-       "text": "{phone}",
-       "label": "The address as a code for the phone's camera: {phone}"
-      }
-     }
-    ]
+    }
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "On",
     "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "pin-after",
     "label": "Lock after",
     "state": "15 minutes",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    }
   ],
   "logbook": [
@@ -5952,6 +6853,7 @@
     "label": "Back up after every completed flight",
     "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
     "state": "On",
+    "elsewhere": "Changed on the PC only.",
     "more": "Change this on the PC."
    },
    {
@@ -5972,6 +6874,12 @@
    }
   ],
   "waypoint": [
+   {
+    "key": "reset-settings-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
    {
     "key": "waypoint-version",
     "label": "Version",
@@ -6002,18 +6910,18 @@
     "key": "reset-settings",
     "label": "Reset settings",
     "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-everything",
     "label": "Erase everything",
     "note": "The same, plus the logbook, its backups, recorded flights and logs.",
-    "more": "Change this on the PC."
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "reset-never",
     "label": "",
-    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your tools and the Example Client plugin stay."
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
    },
    {
     "key": "waypoint-pages",
@@ -6085,6 +6993,7 @@
   ]
  },
  "waypointInFlight": {
+  "at": "waypoint",
   "to": "wayPoint",
   "waypoint": [
    {
@@ -6092,16 +7001,7 @@
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
     "note": "wayPoint 1.0.15 is out. It can wait until after the flight.",
-    "more": "Last checked 10:00Z",
-    "control": {
-     "kind": "button",
-     "quiet": true,
-     "press": "update.press",
-     "args": {
-      "press": "check"
-     },
-     "text": "Check now"
-    }
+    "more": "Last checked 10:00Z"
    },
    {
     "key": "waypoint-report",

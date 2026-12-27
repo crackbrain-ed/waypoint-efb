@@ -51,7 +51,9 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
     page.click(one);
     await tick();
   };
-  return { ...opened, holds, row, control, press, text: (key: string) => row(key).textContent ?? '', type: (key: string, value: string) => type(row(key).querySelector('input')!, value) };
+  /** Opens a section from the list, by its name. */
+  const section = (name: string) => page.click(page.all('.wl-sections__entry').find((e) => e.textContent === name)!);
+  return { ...opened, holds, row, control, press, section, text: (key: string) => row(key).textContent ?? '', type: (key: string, value: string) => type(row(key).querySelector('input')!, value) };
 }
 /** Opens every account, its steps and every plugin. */
 export async function allOpen(page: Page) {
@@ -59,3 +61,9 @@ export async function allOpen(page: Page) {
   await tick();
 }
 export { tick };
+/** Whether a row says that only the PC changes it: its sign stands there with its word and no control beside it, and its group tells once, in words, what that is. */
+export function onlyOnPc(row: Element): boolean {
+  const own = (what: string) => [...row.querySelectorAll(what)].filter((e) => e.closest('.wl-row') === row), group = row.closest('.wl-row-group')!.textContent!;
+  return own('.wl-setting-rows__sign svg[role="img"][aria-label="Changed on the PC only."]').length === 1 && own('[role="switch"], [role="radiogroup"], input').length === 0
+    && group.split(/Changed on the PC only\.|Change this on the PC\./).length === 2;
+}

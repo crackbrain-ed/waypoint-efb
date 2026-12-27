@@ -5,7 +5,7 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>A second try: a press only after a look that found no booking.</summary>
+/// <summary>A second try after a press that was not made: a press only after a look that found no booking.</summary>
 public sealed class BookingRetryTests
 {
     private const string Base = "https://airline.example/phoenix/flight-center/";
@@ -23,7 +23,7 @@ public sealed class BookingRetryTests
 
     private sealed class Retry
     {
-        private readonly BookingSteps _steps = new(VamsysPages.Paths, Values, pressed: false, checkFirst: true);
+        private readonly BookingSteps _steps = new(VamsysPages.Paths, Values, lookOnly: false, checkFirst: true);
         private double _t;
         private string _address = "";
         private int _document;
@@ -47,9 +47,11 @@ public sealed class BookingRetryTests
     }
 
     [Fact]
-    public void No_booking_there_one_more_press()
+    public void A_press_known_not_made_is_made_once_after_a_look()
     {
-        var retry = new Retry().Show(Routes, List).Show(Form, Filled);
+        var retry = new Retry().Show(Routes, List, 1);
+        Assert.Empty(retry.Asked);
+        retry.Show(Routes, List).Show(Form, Filled);
         Assert.Single(retry.Asked.OfType<BookingNext.Press>());
     }
 

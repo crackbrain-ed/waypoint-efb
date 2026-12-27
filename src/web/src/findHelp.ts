@@ -1,13 +1,14 @@
 // "Where do I find it?": one or two plain steps, the official page (it opens in the pilot's own browser) and a line for when it isn't
 // there. Each plugin declares its own; only the PIN's is wayPoint's.
+import { forgot } from './lockWords.ts';
 import type { CatalogueHelp } from './state.ts';
 import { helpOf } from './tools.ts';
 
 export const PIN = 'pin';
 
 const pinHelp: CatalogueHelp = {
-  steps: ['You set the PIN here: 4 to 8 digits.', 'It is asked only by phones and tablets on your Wi-Fi, never on this PC.'],
-  cant: 'Forgot it? Set a new one here; phones and tablets then sign in again.',
+  steps: ['You set the PIN here: 4 to 8 digits.', 'It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks.'],
+  cant: forgot.pc,
 };
 
 /** Null where nobody says anything. */

@@ -706,7 +706,10 @@ public sealed partial class PlanSessionTests
         var id = _session.FlightId!;
         var (result, command) = _session.FlyOn(id, true, At(_t), TimeSpan.FromSeconds(_t), Connected);
         Assert.Equal((CommandResult.Ok, what != "not saved"), (result, command is not null));
+        // C1-R1: the flight is done, and its disconnect is on its way.
+        Assert.Equal(command is not null, _session.FlightUnderWay);
         if (command is not null) _session.ClientAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
+        Assert.False(_session.FlightUnderWay);
         VPilot(Connected);
         Assert.Equal(what == "taken" ? null : "XAMPLE1", _session.Snapshot(At(_t)).StillConnected);
         VPilot(what == "refused" ? new VPilotState.None() : Off);

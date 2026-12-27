@@ -161,7 +161,7 @@ test('how it is measured: what is counted, how a G is read and the limits of the
   const { map, airports, routes } = tab(), one = airportOf(full(), 'XEXA', infoOf)!;
   assert.match(map.how.measure.source, /VATSIM's public history, imported/);
   for (const { measure } of [airports.how, one.how]) assert.match(measure.method, /A visit is a landing there[.,].*G is the highest the sim reported.*hard from/);
-  assert.match(one.how.measure.method, /judged at 1,000 ft above the field\. Taxi in is landing to on blocks\. Taxi out is off blocks to take-off\./);
+  assert.match(one.how.measure.method, /judged at 1,000 ft above your touchdown point\. Taxi in is landing to on blocks\. Taxi out is off blocks to take-off\./);
   assert.match(routes!.how.measure.method, /^Flights per pair of airports in both directions, and the median block time against the plan's\./);
   assert.doesNotMatch(airportOf(airportsViews['one flight']().view, 'XEXA', infoOf)!.how.measure.method, /hard from/, 'nobody landed there');
 });

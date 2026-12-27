@@ -4,7 +4,7 @@ import { doesIt } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
 import { fields, hasAccount, missing } from './accounts.ts';
-import { NEEDS, NOT_READ, ON_THE_PC, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
+import { NEEDS, NOT_READ, overRows, PC_ONLY, saidOnce, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
 
 export interface PluginGroup { id: string; title: string; note?: string; end?: RowPress; rows: SettingRow[] }
 
@@ -40,7 +40,8 @@ const waits = (p: Plugin) => p.state === 'off' && !!p.reason?.startsWith(NEEDS);
 /** Where the state leads: to the account that is missing, or to the plugin this one needs. */
 function leadOf(p: Plugin, told: Told): RowPress | null {
   const account = (text: string) => (hasAccount(p) ? to('plg.toAccount', p.id, text, `${text}: ${p.name}`) : null);
-  if (p.state === 'notSetUp') return account(missing(p) === 'key' ? 'No key' : 'Not set up');
+  // The same word as in Accounts. A key is added on the PC only, so elsewhere it is how things stand.
+  if (p.state === 'notSetUp') return account(missing(p) !== 'key' ? 'Not set up' : told.place === 'pc' ? 'Add key' : 'No key');
   if (p.state === 'signInNeeded') return account('Sign-in needed');
   if (!waits(p)) return null;
   const names = p.reason!.slice(NEEDS.length).split(' or '), other = read.rows(told.catalogue).find((q) => names.includes(q.name));
@@ -80,20 +81,20 @@ function row(p: Plugin, told: Told): SettingRow {
   const whose = p.yours ? ['Yours', state && state[0].toLowerCase() + state.slice(1)].filter(Boolean).join(', ') : state;
   const why = p.state === 'failed' ? `${p.reason ?? ''} Its values say can't tell; its step asks you.`.trim() : p.state === 'notUsed' ? p.reason ?? undefined : undefined;
   // A switch that is not here is on the PC; a file that is not used and one without a description have none anywhere.
-  const elsewhere = !control && told.place === 'device' && p.ticked === undefined && p.state !== 'notUsed' ? ON_THE_PC : undefined;
+  const elsewhere = !control && told.place === 'device' && p.ticked === undefined && p.state !== 'notUsed' ? PC_ONLY : undefined;
   return {
     ...base, ...versions, state: whose, tone: p.state === 'failed' || p.state === 'notUsed' ? 'caution' : undefined, control,
     links: [...(lead ? [lead] : []), ...(inside.length ? [{ press: 'plg.details', args: { key }, text, name: `${text}: ${p.name}`, opens: open }] : [])],
     // What the pilot goes without, in place of what it gives. Where no switch stands the word is the state's.
     note: off && p.whenOff ? (state === undefined ? `Off. ${p.whenOff}` : p.whenOff) : base.note,
-    more: [why, p.id === CHARTS ? '"Show the Charts button" is in Look.' : undefined, elsewhere].filter(Boolean).join(' ') || undefined,
+    more: [why, p.id === CHARTS ? '"Show the Charts button" is in Look.' : undefined].filter(Boolean).join(' ') || undefined, elsewhere,
     under: open && inside.length ? inside : undefined,
   };
 }
 
 /** The pilot's own profiles are files in one folder: under the aircraft, with the way there. */
 const folder = (told: Told): SettingRow => ({
-  key: 'own-profiles', label: 'Your own profiles are files in one folder', more: told.place === 'pc' ? undefined : ON_THE_PC,
+  key: 'own-profiles', label: 'Your own profiles are files in one folder', elsewhere: told.place === 'pc' ? undefined : PC_ONLY,
   control: told.place === 'pc' ? { kind: 'button', press: 'plg.folder', args: {}, text: 'Open the folder' } : undefined,
 });
 
@@ -104,10 +105,16 @@ export const unknownKinds = (catalogue: PluginCatalogue): string[] => [...new Se
 export function pluginGroups(told: Told): PluginGroup[] {
   const groups = new Map<string, Plugin[]>();
   for (const p of read.rows(told.catalogue)) groups.set(p.group ?? '', [...groups.get(p.group ?? '') ?? [], p]);
-  return [...groups].map(([id, all]) => ({
+  const drawn = [...groups].map(([id, all]) => ({
     id, ...(Object.hasOwn(titles, id) ? titles[id] : { title: 'Other plugins' }),
     rows: [...all.map((p) => row(p, told)), ...(id === 'aircraft' && !told.stale ? [folder(told)] : [])],
     end: id === 'apps' ? { press: 'plg.toFlows', args: {}, text: 'Start and order: Flows' } : id === 'aircraft' && !told.stale ? { press: 'plg.read', args: {}, text: 'Read again', name: 'Read again: aircraft profiles' } : undefined,
   }));
+  if (overPlugins(drawn).length) return drawn;
+  // They are one group of the page: at most one row of them all says it.
+  const all = saidOnce(drawn.flatMap(({ rows }) => rows));
+  return drawn.map((group) => ({ ...group, rows: all.splice(0, group.rows.length) }));
 }
+/** The line over all of them, for a page where only the PC changes some. */
+export const overPlugins = (groups: readonly PluginGroup[]): SettingRow[] => overRows(groups.flatMap(({ rows }) => rows));
 

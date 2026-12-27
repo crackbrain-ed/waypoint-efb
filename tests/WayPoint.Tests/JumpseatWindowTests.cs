@@ -23,6 +23,8 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     private Func<bool> _may = () => true;
     private string _check = """{"done":true}""";
     private JumpseatOver? _over;
+    /// <summary>What it is told last is taken at once.</summary>
+    private bool _takes = true;
 
     public JumpseatWindowTests()
     {
@@ -58,7 +60,11 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         if (!may) _window.Stop();
         return Task.FromResult(may);
     }
-    void IJumpseatTold.Over(JumpseatOver over) => _over = over;
+    void IJumpseatTold.Over(JumpseatOver over)
+    {
+        _over = over;
+        if (_takes) _window.Took(JumpseatStepsTests.Ask);
+    }
 
     private async Task Look(int seconds)
     {
@@ -171,6 +177,18 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         Assert.True(_closed);
     }
 
+    [Fact]
+    public async Task A_window_left_for_the_pilot_whose_browser_ends_is_left_no_more()
+    {
+        _look = _look with { Known = false };
+        await Look(15);
+        var over = _over;
+        _ended!(PageEnd.Crashed);
+        Assert.Equal((false, true, false), (_window.Left, _closed, _window.Show()));
+        // It was over already: nothing more is told.
+        Assert.Same(over, _over);
+    }
+
     [Theory]
     [InlineData("""{"done":false,"same":false,"at":"XEXC"}""", JumpseatAt.OtherAirline, null)]
     [InlineData("""{"done":false,"same":true,"at":"XEXC"}""", JumpseatAt.Elsewhere, "XEXC")]
@@ -197,6 +215,33 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         await left.Look(15);
         left._window.Leave();
         Assert.Equal((false, true), (left._window.Left, left._closed));
+    }
+
+    /// <summary>1.0.15 A4: over, and still busy until its last word is taken or the window is stopped.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task It_is_busy_until_its_last_word_is_taken_or_it_is_stopped(bool left, bool stopped)
+    {
+        _takes = false;
+        if (left)
+        {
+            _look = _look with { Known = false };
+            await Look(15);
+        }
+        else _request.Hidden!();
+        Assert.NotNull(_over);
+        Assert.Equal((true, true, left), (_window.Busy, _window.Ending, _window.Left));
+        // Nothing of it is there to take back any more.
+        Assert.False(_window.StopUnpressed());
+        // Another ask's word, though it reads the same, takes nothing.
+        _window.Took(JumpseatStepsTests.Ask with { });
+        Assert.True(_window.Busy);
+        if (stopped) _window.Stop();
+        else _window.Took(JumpseatStepsTests.Ask);
+        Assert.Equal((false, false), (_window.Busy, _window.Ending));
     }
 
     [Fact]

@@ -161,7 +161,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -180,14 +180,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -240,14 +240,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -310,14 +310,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -339,14 +339,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -400,6 +400,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -423,7 +424,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -470,8 +471,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -640,7 +641,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -659,14 +660,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -719,14 +720,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -789,14 +790,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -818,14 +819,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -879,6 +880,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -902,7 +904,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -949,8 +951,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -1118,7 +1120,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -1137,14 +1139,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -1197,14 +1199,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -1267,14 +1269,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -1296,14 +1298,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -1357,6 +1359,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1380,7 +1383,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1427,8 +1430,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -1597,7 +1600,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -1616,14 +1619,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -1676,14 +1679,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -1746,14 +1749,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -1775,14 +1778,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -1836,6 +1839,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1865,7 +1869,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1912,8 +1916,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -2083,7 +2087,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -2102,14 +2106,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -2162,14 +2166,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -2232,14 +2236,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -2261,14 +2265,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -2322,6 +2326,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2345,7 +2350,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2392,8 +2397,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -2572,7 +2577,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -2591,14 +2596,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -2651,14 +2656,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -2721,14 +2726,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -2750,14 +2755,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -2811,6 +2816,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2834,7 +2840,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2881,8 +2887,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3044,7 +3050,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "3 of 8 found",
+     "by": "3 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -3063,14 +3069,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3123,14 +3129,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -3193,14 +3199,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -3224,14 +3230,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -3303,6 +3309,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3373,8 +3380,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3465,21 +3472,7 @@
      "says": [
       "You press Generate in the planner."
      ],
-     "rows": [
-      {
-       "key": "flow-plan-account",
-       "label": "Account",
-       "control": {
-        "kind": "button",
-        "press": "plg.toAccount",
-        "args": {
-         "plugin": "plans"
-        },
-        "text": "Not set up",
-        "name": "Not set up: Example Plans"
-       }
-      }
-     ],
+     "rows": [],
      "state": {
       "text": "Not set up",
       "tone": "caution"
@@ -3514,8 +3507,8 @@
         "args": {
          "plugin": "live"
         },
-        "text": "Not signed in",
-        "name": "Not signed in: ExNet"
+        "text": "Sign in",
+        "name": "Sign in: ExNet"
        }
       }
      ],
@@ -3523,13 +3516,21 @@
       "text": "Not signed in",
       "tone": "caution"
      },
+     "fix": {
+      "press": "plg.toAccount",
+      "args": {
+       "plugin": "live"
+      },
+      "text": "Sign in",
+      "name": "Sign in: ExNet"
+     },
      "does": true
     },
     {
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "2 of 5 found",
+     "by": "2 on, 5 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -3548,14 +3549,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3621,14 +3622,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -3691,14 +3692,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -3733,14 +3734,14 @@
         },
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -3779,6 +3780,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3802,7 +3804,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint can't find Example Client on this PC."
      ],
@@ -3826,8 +3828,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -3901,7 +3903,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "3 of 6 found",
+     "by": "3 on, 6 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -3920,14 +3922,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -3980,14 +3982,14 @@
         },
         {
          "key": "app-x-1-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.app.close",
           "args": {
            "id": "x-1"
           },
-          "name": "Close Example Moving Map after the flight",
+          "name": "Close Example Moving Map when MSFS closes",
           "on": true
          }
         },
@@ -4050,14 +4052,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -4095,6 +4097,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4123,8 +4126,8 @@
       "args": {
        "plugin": "real"
       },
-      "text": "No key",
-      "name": "No key: Example Flights"
+      "text": "Add key",
+      "name": "Add key: Example Flights"
      }
     }
    ]
@@ -4292,7 +4295,7 @@
      "id": "start",
      "icon": "power",
      "name": "Start your apps",
-     "by": "5 of 8 found",
+     "by": "5 on, 8 found",
      "on": true,
      "notes": [],
      "apps": [
@@ -4308,14 +4311,14 @@
        "rows": [
         {
          "key": "app-wx-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "wx"
           },
-          "name": "Close Example Weather after the flight",
+          "name": "Close Example Weather when MSFS closes",
           "on": true
          }
         }
@@ -4360,14 +4363,14 @@
        "rows": [
         {
          "key": "app-load-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "load"
           },
-          "name": "Close Example Loader after the flight",
+          "name": "Close Example Loader when MSFS closes",
           "on": true
          }
         }
@@ -4386,14 +4389,14 @@
        "rows": [
         {
          "key": "app-chat-close",
-         "label": "Close it after the flight",
+         "label": "Close it when MSFS closes",
          "control": {
           "kind": "switch",
           "press": "flows.startTool.close",
           "args": {
            "id": "chat"
           },
-          "name": "Close Example Client after the flight",
+          "name": "Close Example Client when MSFS closes",
           "on": true
          }
         }
@@ -4448,6 +4451,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
+       "note": "Switched off, apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4466,7 +4470,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your filing is on ExNet and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],

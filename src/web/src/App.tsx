@@ -153,7 +153,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   const book = view === 'logbook';
   useBookAddress(!!snapshot, useMemo(() => (book ? sub : view === 'events' ? { events: eventsAt.airport } : null), [book, sub, view, eventsAt.airport]));
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
-  const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0);
+  const [then, setThen] = useState<OpenOnArrival | null>(null), [arrived, setArrived] = useState(0), section = useRef<string | null>(null);
   // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
   // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
@@ -248,7 +248,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
       <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
         <ToastContext.Provider value={showToast}>
           <ReportContext.Provider value={reports}>
-            <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null) }}>
+            <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null), section }}>
               {lock.locked ? <Lock lock={lock} actions={actions} /> : (
                 <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}>
                   <LineApp onPage={onPage} over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={actions} still={still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }} />

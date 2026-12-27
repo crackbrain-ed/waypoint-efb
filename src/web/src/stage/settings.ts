@@ -65,6 +65,8 @@ export interface SettingRow {
   outs?: OutLink[];
   pictures?: RowPictures;
   text?: string;
+  /** Only the PC changes it: a sign stands in the place of its control, and this is the sign's word. With `text` it is the line that tells what the sign is. */
+  elsewhere?: string;
   samples?: { app: string; title: string; body: string; when: string; buttons: string[]; label: string }[];
   under?: SettingRow[];
 }
@@ -78,16 +80,38 @@ export interface PinFields {
 /** A page outside: its address for a browser, and its name for the program, which opens it from the tablet. */
 export interface OutLink { url: string; words: string; press: string; page: PcPage }
 
-export const ON_THE_PC = 'Change this on the PC.';
+export const ON_THE_PC = 'Change this on the PC.', PC_ONLY = 'Changed on the PC only.';
 export const NOT_READ = "Can't tell: not read again";
 
 /** Where the page stands. The tablet is a screen of this PC, but what a phone leaves to the PC it leaves too. */
 export type Where = 'pc' | 'device' | 'tablet';
 /** One switch; without a press where only the PC may change it. */
 export const switchRow = ({ key, label, note, on, press, args = {}, mayPress = true }: { key: string; label: string; note?: string; on: boolean; press: string; args?: Record<string, unknown>; mayPress?: boolean }): SettingRow => (
-  mayPress ? { key, label, note, control: { kind: 'switch', press, args, name: label, on } } : { key, label, note, state: on ? 'On' : 'Off', more: ON_THE_PC });
+  mayPress ? { key, label, note, control: { kind: 'switch', press, args, name: label, on } } : { key, label, note, state: on ? 'On' : 'Off', elsewhere: PC_ONLY });
 /** A row whose setting is not told here: the PC alone reads and changes it. */
-export const pcRow = (key: string, label: string): SettingRow => ({ key, label, note: ON_THE_PC });
+export const pcRow = (key: string, label: string): SettingRow => ({ key, label, elsewhere: PC_ONLY });
+
+const signs = (rows: readonly SettingRow[]): SettingRow[] => rows.flatMap((row) => [...(row.elsewhere ? [row] : []), ...signs(row.under ?? [])]);
+/**
+ * The line over a group's rows that tells once what their sign is, where several have it. `could`: the same rows with all of them open,
+ * so that the line doesn't come and go with the second sign. While no sign shows there is nothing to tell.
+ */
+export function overRows(rows: readonly SettingRow[], could = rows): SettingRow[] {
+  const [first, second] = signs(could);
+  return second && signs(rows).length ? [{ key: `${first.key}-over`, label: '', text: PC_ONLY, elsewhere: PC_ONLY }] : [];
+}
+/** The rows of a group with that line. Without it the first row with the sign says in words where it is changed, also when it is one that was opened. */
+export function saidOnce(rows: readonly SettingRow[], could = rows): SettingRow[] {
+  const over = overRows(rows, could);
+  if (over.length) return [...over, ...rows];
+  let said = false;
+  const say = (row: SettingRow): SettingRow => {
+    if (said) return row;
+    if (row.elsewhere) { said = true; return { ...row, more: [row.more, ON_THE_PC].filter(Boolean).join(' ') }; }
+    return row.under ? { ...row, under: row.under.map(say) } : row;
+  };
+  return rows.map(say);
+}
 /** Nothing was read: why, and the press that reads it again. Without a reason it is on its way. */
 export const unreadRow = (key: string, label: string, why: string | null, press: string): SettingRow => (
   why === null ? { key, label, state: 'Not read yet' } : { key, label, state: 'Could not be read', tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: 'Read again', name: `Read again: ${label}` } });

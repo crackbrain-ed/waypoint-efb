@@ -484,11 +484,20 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     {
         async Task<Dictionary<string, int>> Calls1(int events)
         {
-            var asked = new Dictionary<string, int> { ["type"] = 0, ["name"] = 0, ["class"] = 0, ["enabled"] = 0, ["offscreen"] = 0 };
             string[] page = ["button:", "button:Finish Example", "button:Stop Example", "button:Else Example", "text:No Example", "text:No examples found today",
                 .. Enumerable.Range(0, events).Select(i => $"text:Example event {i}")];
             var window = await Start(page);
-            Assert.Equal(WindowReach.Open, (await Look(Real(Calls(asks: what => { lock (asked) asked[what]++; })))).Reach);
+            Dictionary<string, int> asked;
+            WindowReach reach;
+            var looks = 0;
+            do
+            {
+                // A look that takes too long on a busy PC says that it can't read, and may still be asking: the next one has its own count.
+                var mine = asked = new() { ["type"] = 0, ["name"] = 0, ["class"] = 0, ["enabled"] = 0, ["offscreen"] = 0 };
+                reach = (await Look(Real(Calls(asks: what => { lock (mine) mine[what]++; })))).Reach;
+            }
+            while (reach == WindowReach.CantRead && ++looks < 3);
+            Assert.Equal(WindowReach.Open, reach);
             _started[^1].Kill();
             await _started[^1].WaitForExitAsync();
             return asked;

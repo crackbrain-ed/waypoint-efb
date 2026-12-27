@@ -5,7 +5,8 @@ import { after, test } from 'node:test';
 import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
 import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, type Shown } from '../../testing/aroundViews.ts';
-import { moreViews, REPORTED } from '../../testing/moreViews.ts';
+import { dispatchViews } from '../../testing/dispatchViews.ts';
+import { moreViews, REPORTED, TOO_LATE } from '../../testing/moreViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -99,7 +100,7 @@ test('the core refuses: its words stand in the dialog, which stays', async () =>
 });
 
 test('a refused cancel is told, also when the flight has left the blocks meanwhile', async () => {
-  const no = [{ error: { code: 'x', message: 'This flight has left the blocks.' }, fix: 'End it instead.' }, 409] as const;
+  const no = [TOO_LATE, 409] as const;
   const s = load('starting-tools'), left = { ...s, flight: { ...s.flight!, canCancel: false } } as Snapshot;
   for (const first of ['answer', 'snapshot']) {
     const { page, sent, end } = await asked(s, 'more.cancel');
@@ -107,8 +108,9 @@ test('a refused cancel is told, also when the flight has left the blocks meanwhi
     if (first === 'snapshot') page.update(left);
     await sent[0].answer(...no);
     if (first === 'answer') page.update(left);
-    assert.match(dialog()!.querySelector('[role="alert"]')!.textContent!, /This flight has left the blocks\. End it instead\./, first);
-    assert.equal(answer('more.cancel').disabled, true);
+    assert.match(dialog()!.querySelector('[role="alert"]')!.textContent!, /This flight can't be cancelled: it has left its stand/, first);
+    assert.equal(answer('more.cancel'), undefined, 'the press that can only be refused is gone');
+    assert.ok(focused() === dialog()!.querySelector('h2'), 'the focus is not lost with it');
     press(answer('more.keep'));
     assert.ok(!dialog());
     end();
@@ -121,7 +123,7 @@ test('a refused cancel is told, also when the flight has left the blocks meanwhi
     page.update({ ...s, flight: null } as Snapshot);
     assert.ok(!dialog());
     if (first === 'snapshot') await sent[0].answer(...no);
-    assert.match(toast()!, /This flight has left the blocks\./, first);
+    assert.match(toast()!, /This flight can't be cancelled/, first);
     end();
   }
   // Read in the dialog and closed there, they are not told again.
@@ -132,6 +134,46 @@ test('a refused cancel is told, also when the flight has left the blocks meanwhi
   page.update({ ...s, flight: null } as Snapshot);
   assert.ok(!toast());
   end();
+});
+
+test('V1-R1: a cancel that is refused for good leads to the question about ending; another refusal can be tried again', async (t) => {
+  const s = load('starting-tools'), id = s.flight!.id, { page, sent, end } = await asked(s, 'more.cancel');
+  press(answer('more.cancel'));
+  await sent[0].answer(TOO_LATE, 409);
+  assert.deepEqual([...dialog()!.querySelectorAll('.wl-dialog__actions .wl-button')].map((e) => e.textContent), ['End this flight', 'Keep the flight']);
+  press(answer('more.end'));
+  // It only asks: nothing is ended by that press, nor by the second tap of two.
+  assert.equal(sent.length, 1);
+  assert.equal(dialog()!.querySelector('h2')!.textContent, 'End this flight?');
+  assert.ok(!dialog()!.querySelector('[role="alert"]'));
+  act(() => { answer('more.end').dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 2 })); });
+  assert.equal(sent.length, 1);
+  const now = performance.now();
+  t.mock.method(performance, 'now', () => now + 600);
+  press(answer('more.end'));
+  assert.equal(sent.length, 2);
+  assert.ok(sent[1].url.includes(id) && sent[1].url.endsWith('/end-now'));
+  await sent[1].answer({});
+  assert.ok(!dialog());
+  // The refusal was read: it does not come back as a message once the flight is gone.
+  page.update({ ...s, flight: null } as Snapshot);
+  assert.ok(!toast());
+  end();
+
+  const busy = await asked(s, 'more.cancel');
+  press(answer('more.cancel'));
+  await busy.sent[0].answer({ error: { code: 'store-unavailable', message: "wayPoint can't save this. Nothing was changed." } }, 503);
+  assert.equal(answer('more.cancel').disabled, false);
+  assert.ok(!answer('more.end'));
+  busy.end();
+
+  // A flight that is over by now can't be ended either: only the way back is left.
+  const over = await asked(s, 'more.cancel');
+  press(answer('more.cancel'));
+  await over.sent[0].answer(TOO_LATE, 409);
+  over.page.update({ ...s, flight: { ...s.flight!, canCancel: false, status: 'completed' } } as Snapshot);
+  assert.deepEqual([...dialog()!.querySelectorAll('.wl-dialog__actions .wl-button')].map((e) => e.textContent), ['Keep the flight']);
+  over.end();
 });
 
 test('risk 1: the second tap of two never gives the dangerous answer', async (t) => {
@@ -151,8 +193,15 @@ test('risk 1: the second tap of two never gives the dangerous answer', async (t)
 
 test('what goes and what stays is said as today', async () => {
   const cancel = await asked(load('starting-tools'), 'more.cancel');
-  assert.match(said(), /a booking, plan or filing already made elsewhere\. wayPoint cancels nothing in any other system\./);
+  assert.match(said(), /a booking or flight plan already made elsewhere\. wayPoint cancels nothing in any other system\./);
   cancel.end();
+  // The booking of this flight may exist: that it stays is said. Of an earlier flight's press, or once none is open, it is not.
+  const stays = /wayPoint pressed Create Booking for this flight\. If vAMSYS booked it, the booking stays there: wayPoint never cancels one\./;
+  for (const [view, says] of [['looked', true], ['refused', true], ['earlierLooked', false], ['locked', false], ['notPressed', false]] as const) {
+    const pressed = await asked(dispatchViews[view]()[0], 'more.cancel');
+    assert.equal(stays.test(said()), says, view);
+    pressed.end();
+  }
   const ends = await asked(load('vatsim-cruise'), 'more.end');
   assert.match(said(), /Kept: track, times and stages since \d\d:\d\dZ\./);
   assert.match(said(), /MSFS, vPilot and Pegasus\. wayPoint presses nothing there/);
@@ -210,6 +259,7 @@ test('risk 2: what is typed, what wayPoint adds, and one link that opens GitHub;
   assert.ok((answer('report.site') as unknown) === link, 'the browser follows the same element');
   assert.equal(link.textContent, 'Open again');
   assert.deepEqual([...dialog()!.querySelectorAll('.wl-dialog__actions .wl-button:not(.wl-button--quiet)')].map((e) => e.textContent), ['Done']);
+  assert.deepEqual([...dialog()!.querySelectorAll('.wl-dialog__actions > *')].map((e) => e.textContent), ['Open again', 'Done'], 'one press closes it');
   assert.equal(focused().textContent, 'Done');
   assert.deepEqual(sent, [], 'wayPoint files nothing');
   press(focused());
@@ -249,8 +299,17 @@ test('E11a.4: Escape, a press beside the report and Close close it and keep what
     assert.equal(dialog()!.querySelector('textarea')!.value, 'After take-off the line did not move.');
   }
   await reads.at(-1)!.answer(facts);
+  // V1-R1: Close is gone once GitHub is open, and what was typed can still be kept.
+  for (const away of [() => key('Escape'), () => press(document.querySelector('.wl-scrim')!)]) {
+    press(answer('report.site'));
+    away();
+    assert.ok(!dialog());
+    page.click(opener);
+    await tick();
+    assert.equal(dialog()!.querySelector('input')!.value, 'The line stops');
+  }
   press(answer('report.site'));
-  press(answer('report.close', 1));
+  press(answer('report.close'));
   page.click(opener);
   assert.equal(dialog()!.querySelector('input')!.value, '');
   end();
@@ -337,7 +396,14 @@ test('the scenes of the gallery are what the page draws', async () => {
   }
   const open = await reportRead(); fill(); view('report');
   press(answer('report.site')); view('opened');
-  press(answer('report.copy')); await tick(); press(answer('report.close', 1)); view('toast'); open.end();
+  press(answer('report.copy')); await tick(); press(answer('report.close')); view('toast'); open.end();
   hold('around', now);
+  // V1b.3: in every dialog each press stands once, one at most is filled, and none can't be pressed.
+  for (const [name, { kind, answers = [] }] of Object.entries(now)) {
+    if (kind !== 'dialog') continue;
+    assert.equal(new Set(answers.map((a) => a.press)).size, answers.length, `${name}: a press stands there twice`);
+    assert.ok(answers.filter((a) => a.main).length <= 1, name);
+    assert.deepEqual(answers.filter((a) => a.disabled), [], `${name}: a dead press`);
+  }
   assert.equal(media.phone, false);
 });

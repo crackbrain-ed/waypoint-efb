@@ -635,13 +635,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     /// <summary>The copies of the flight file, set before Start. They are made and put in place off this channel.</summary>
     public IBackupJobs? Backups { get; set; }
+    /// <summary>The backups were told of the newest flight in the logbook: once per run.</summary>
+    private bool _newestTold;
 
     /// <summary>After each work item: a flight that was completed, and whether a copy may be made now.</summary>
     private void BackupJobs()
     {
         if (Backups is not { } jobs) return;
         if (_session.TakeCompleted() is { } flight) jobs.Completed(flight);
-        jobs.Turn(_session.NothingRecorded, _session.StoreDamaged, _session.StoreStartedBeside);
+        var mayCopy = _session.NothingRecorded;
+        if (mayCopy && !_newestTold)
+        {
+            _newestTold = true;
+            if (_session.NewestCompleted(_source.Clock.GetUtcNow()) is { } newest) jobs.Newest(newest.Name, newest.EndedAt);
+        }
+        jobs.Turn(mayCopy, _session.StoreDamaged, _session.StoreStartedBeside);
     }
 
     /// <summary>After each work item: reads of an earlier state are given up, and wanted ones started.</summary>
@@ -818,10 +826,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => WithPlans((s, now) => s.Debrief(id, now));
 
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
+    /// <param name="book">The press was "Book it for me", and no other that opens the page.</param>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id, bool book = false) => Command((s, now) =>
     {
+        if (book && s.BookForMe(id, EndBookingJob, now) is not CommandResult.Ok and var refused) return refused;
         var (result, address) = s.OpenPlanPage(id);
-        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow()))
+        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow(), show: true))
             _plans?.Opener.Open(address);
         return result;
     });
@@ -841,6 +851,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public Task<(CommandResult Result, Snapshot Snapshot)> PlanReadAsync(string id, ReadReason reason) => Command((s, now) =>
     {
         // "I've booked it", "I've generated it" with the planner switched off: nothing is read, and the flight goes on without the plan.
+        if (reason == ReadReason.MadeThePlan) SaidBooked(s, id, now);
         if (s.PlannerOff(id)) return s.DoneAsk(id, AskId.MakePlan, now);
         var (result, ticket) = s.PlanRead(id, reason);
         if (ticket is null || _plans is null) return result;

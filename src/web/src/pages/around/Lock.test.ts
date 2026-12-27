@@ -11,6 +11,7 @@ import { locked } from '../../testing/standing.ts';
 after(close);
 const PIN = newPin();
 const lockOf = (more: object = {}) => ({ locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'pc' as const, ...more });
+const FORGOT = "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.";
 const field = () => document.querySelector<HTMLInputElement>('.wl-lock-card input')!;
 const type = (pin: string) => act(() => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(field(), pin); field().dispatchEvent(new window.Event('input', { bubbles: true })); });
 const said = () => document.querySelector('.wl-pin-field__error')!.textContent;
@@ -41,7 +42,7 @@ test('risk 5: a flight that was open leaves nothing in the document once the pag
     for (const other of ['XEXA', 'XEXB', 'XAMPLE', 'XMP123', 'XTWN', 'MSFS']) assert.ok(!all.includes(other), `${name}: ${other}`);
     assert.equal(document.querySelectorAll('[data-v]:not([data-v="lock.card"], [data-v="head.clock"]), .wl-banner, .wl-toast, .wl-popover, .wl-dialog').length, 0);
     // What the lock itself told is all that is said of what waits.
-    assert.deepEqual([...document.querySelectorAll('.wl-lock-card__note')].map((e) => e.textContent), ['1 ask is waiting']);
+    assert.deepEqual([...document.querySelectorAll('.wl-lock-card__note')].map((e) => e.textContent), [FORGOT, '1 ask is waiting']);
     assert.deepEqual(sent, []);
     end();
   }
@@ -76,6 +77,18 @@ test('the PIN goes to the core once, and a wrong one is said until something is 
   end();
 });
 
+test('no answer to the PIN: it says what to check, and the next try can be typed', async () => {
+  const { end } = await locked(), real = globalThis.fetch;
+  try {
+    type(PIN);
+    globalThis.fetch = (() => Promise.reject(new TypeError('no answer'))) as typeof fetch;
+    await enter();
+    assert.equal(said(), "wayPoint isn't answering. Check that it is running on the PC, then enter the PIN again.");
+    type(PIN);
+    assert.equal(said(), '');
+  } finally { globalThis.fetch = real; end(); }
+});
+
 test('too many tries: how long to wait is said, and nothing can be pressed until then', async () => {
   const { end } = await locked({ waitSeconds: 30 });
   assert.equal(said(), 'Wait 30 s, then try again.');
@@ -87,7 +100,20 @@ test('how many asks and messages wait is on the lock, and nothing where none doe
   const notes = () => [...document.querySelectorAll('.wl-lock-card__note')].map((e) => e.textContent);
   for (const [asksWaiting, messagesWaiting, said] of [[0, 1, ['1 message is waiting']], [0, 3, ['3 messages are waiting']], [2, 1, ['2 asks are waiting', '1 message is waiting']], [0, 0, []], [0, undefined, []]] as const) {
     const { end } = await locked({ asksWaiting, messagesWaiting });
-    assert.deepEqual(notes(), said);
+    assert.deepEqual(notes(), [FORGOT, ...said]);
+    end();
+  }
+});
+
+test('V1b: the PC says how to go on without the PIN; a phone, and a page that does not know yet where it is, names the PC and no more', async () => {
+  const says = () => document.querySelector('.wl-lock-card__note')!.textContent;
+  const pc = await locked();
+  assert.equal(says(), FORGOT);
+  pc.end();
+  for (const here of ['device', undefined] as const) {
+    const { end } = await locked({ here });
+    assert.equal(says(), 'Forgot it? Look on the PC.');
+    assert.doesNotMatch(document.querySelector('.wl-lock-card')!.textContent!, /tray|Remove/i);
     end();
   }
 });

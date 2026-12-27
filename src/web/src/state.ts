@@ -315,6 +315,9 @@ export interface PlanAsk {
   open?: string;
   /** A booking is there or may be on its way: the ask does not say to press. Left out when false. */
   mayBeBooked?: boolean;
+  /** A press may have booked and has no answer, so wayPoint only looks. `of` says whose it is: this flight's, an earlier flight's, or `note`
+   * where wayPoint can't read whether there is one. `at` goes back with "No booking there", which may be said while `mayEnd` is true. */
+  openPress?: { of: 'flight' | 'earlier' | 'note'; button: string; at: string | null; mayEnd: boolean };
   /** Booked, and the plan did not come by itself: the press that reads it is the one to make now. Left out when false. */
   reads?: boolean;
   /** The plan may be filed already: the ask does not offer to file it again. Left out when false. */
@@ -607,7 +610,7 @@ export interface SetupView extends SetupBrief {
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
-    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean };
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -628,8 +631,8 @@ export interface SetupView extends SetupBrief {
   starting: { on: boolean; tools: { id: string; start: boolean }[] };
   /** "wayPoint handles Pegasus". `asks`: the buttons it doesn't know yet, so it asks the pilot for those. */
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
-  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". */
-  window: { onTop: boolean; keepAwake: boolean };
+  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". "Close to the tray", absent from a core before 1.0.15: on. "Start with Windows", absent from one: off. */
+  window: { onTop: boolean; keepAwake: boolean; closeToTray?: boolean; startWithWindows?: boolean };
   /** What wayPoint calls the pilot, null for nothing. Only wayPoint's own window on the PC gets it: for a phone, the tablet and a browser there is no such field. */
   callMe?: string | null;
   /** "Your apps". */
@@ -1008,6 +1011,8 @@ export interface Snapshot {
   unsentReport?: string;
   /** That flight, for "It's sent". */
   unsentReportFlight?: string;
+  /** The tracker of that flight, by its id, while it can be opened; absent when it is unknown or not in use. */
+  unsentReportTracker?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */

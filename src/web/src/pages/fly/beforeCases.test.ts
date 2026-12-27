@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { jumpseatSays } from '../../jumpseat.ts';
 import type { AirlineLists, AirlineSwitchAt, JumpseatAt, ListsAt, Snapshot } from '../../state.ts';
-import { airlineLists, away, before, beforeViews, caseViews, events, jumpsTo, recent, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, away, before, beforeViews, caseViews, events, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore } from '../../testing/openBefore.ts';
 import { act, close, document, pageTools } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -119,36 +119,74 @@ test('an airport near the aircraft is not another one, and a position of an earl
   }
 });
 
-test('risk 2: after an unclear answer looking comes first, and only the pilot books again', async () => {
-  const { dispatchViews } = await import('../../testing/dispatchViews.ts'), { page, sent, end } = await openLine(dispatchViews.unsure()[0]);
-  assert.match(page.text('.wl-sentence__words'), /^Can't tell if the booking was made\./);
-  const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button');
-  assert.match(first.textContent!, /^Look at vAMSYS/);
-  assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
-  assert.deepEqual(sent, []);
-  end();
+test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
+  const { dispatchViews } = await import('../../testing/dispatchViews.ts');
+  const views = { unsure: 'Try again', looked: 'Try again', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Try again', earlierLooked: 'Try again', earlierLookedAt: 'Look at vAMSYS',
+    inOwnBrowser: 'Look at vAMSYS', locked: 'Try again', unread: 'Look at vAMSYS' } as const;
+  for (const [view, button] of Object.entries(views) as [keyof typeof views, string][]) {
+    const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
+    const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button'), labels = [first, ...more].map((e) => e.textContent!.trim());
+    assert.equal(labels[0], button, view);
+    assert.equal(new Set(labels).size, labels.length, `${view}: a button twice: ${labels}`);
+    // The word that ends the press is there where a look has ended or none can be made, and is never the filled button.
+    assert.equal(labels.includes('No booking there'), !['unsure', 'earlier', 'locked'].includes(view), view);
+    // What the tracker does with a booking helps nobody while it is not known whether there is one.
+    assert.doesNotMatch(document.body.textContent!, /flies your oldest open booking/, view);
+    assert.ok(more.every((e) => !e.className.includes('wl-button') || /quiet|link/.test(e.className)));
+    // The values stay to be copied, without the press that books.
+    page.click(page.all<HTMLButtonElement>('[data-press="dis.values"]')[0]);
+    const all = document.body.textContent!;
+    assert.match(all, /Off blocks|Departure/);
+    assert.doesNotMatch(all, /Then press|[Pp]ress Create Booking|Book it for me|Choose the flight|book there/);
+    assert.deepEqual(sent, []);
+    end();
+  }
 });
 
 test('risk 2: a flight that is booked already is not dispatched, and each press is one request of today', async () => {
-  const b = await openBefore(caseViews.booked());
-  assert.deepEqual([words(b), labels(b)], ['This flight is booked in vAMSYS already.', ['Change it in vAMSYS', 'Read again']]);
+  const own = " wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself.", b = await openBefore(caseViews.booked());
+  assert.deepEqual([words(b), labels(b)], [`This flight is booked in vAMSYS already.${own}`, ['Change it in vAMSYS', 'Read again']]);
   await press(b, 'Change it in vAMSYS');
   assert.deepEqual(posts(b), [['/api/airline/open', null]]);
   b.end();
   // Its route is not told: it is not guessed. No other airline is offered while it is open.
   const lists = airlineLists({ open: { from: null, to: null, listName: '<img onerror=x>', listCode: null }, airline: { name: 'Example Air', from: 'select', choices: 2, list: [{ id: 'a1', name: 'Example Air', prefix: 'XEA', current: true }, { id: 'a2', name: 'Sample Wings', prefix: 'XWS', current: false }] } });
   const u = await openBefore({ ...before('vamsysVatsim'), lists });
-  assert.equal(words(u), 'A flight is booked in vAMSYS already.');
+  assert.equal(words(u), `A flight is booked in vAMSYS already.${own}`);
   u.page.click(u.boxOf('fly.pick.way'));
   await tick();
   assert.ok(!u.options().some((o) => /Sample Wings/.test(o.textContent!)));
+  assert.ok(u.options().some((o) => /My own route/.test(o.textContent!)), 'the way it names is there');
   u.end();
+  // Where wayPoint makes no plan that way is not there, and it is not named.
+  const n = await openBefore(switchedOff(caseViews.booked(), ['simbrief']));
+  assert.equal(words(n), "This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. Start Pegasus yourself.");
+  n.end();
+  // A planner that is not set up is asked for first, and the way over it waits.
+  const unset = caseViews.booked();
+  unset.snapshot.setup.simbrief = 'none' as never;
+  const w = await openBefore(unset);
+  assert.equal(words(w), 'SimBrief is not set up yet.');
+  assert.doesNotMatch(w.page.text(), /with the same airports/);
+  w.end();
+  // The tracker is the one of this way of flying, by its own name, and none is named where it has none.
+  for (const [other, says] of [['Example Tracker', ' Start Example Tracker yourself.'], [null, '']] as const) {
+    const c = wholeCatalogue(), way = c.page!.scenarios.find((x) => x.id === 'vamsysVatsim')!, was = c.page!.about.find((a) => a.role === 'tracker')!;
+    way.tools = way.tools.filter((id) => id !== was.id);
+    if (other) { c.plugins.push({ ...c.plugins.find((p) => p.id === was.id)!, id: 'exampleTracker', name: other }); c.page!.about.push({ ...was, id: 'exampleTracker', name: other, called: other }); way.tools.push('exampleTracker'); }
+    const view = caseViews.booked();
+    pageTools.learn(c);
+    const t = await openBefore(view);
+    assert.equal(words(t), `This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports.${says}`);
+    t.end();
+    pageTools.learn(wholeCatalogue());
+  }
 });
 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {
   const wants: [keyof typeof caseViews, string, unknown[]][] = [
     ['signedOut', 'Sign in', [['/api/sessions/vamsys/sign-in', null]]], ['asks', 'Open the window', [['/api/airline/show', null]]], ['jumping', 'Show the window', [['/api/airline/show', null]]],
-    ['unsent', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['byHand', 'Open vAMSYS', [['/api/airline/open', null]]], ['jumpFailed', 'Try again', [['/api/airline/jumpseat', { icao: 'XEXA', notThrough: false }]]],
+    ['unsent', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['unsent', 'Open Pegasus', [['/api/flights/example-9/pegasus/open', null]]], ['unsentOff', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['byHand', 'Open vAMSYS', [['/api/airline/open', null]]], ['jumpFailed', 'Try again', [['/api/airline/jumpseat', { icao: 'XEXA', notThrough: false }]]],
   ];
   for (const [view, label, want] of wants) {
     const b = await openBefore(caseViews[view]());
@@ -216,7 +254,7 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore({ ...before('vamsysVatsim'), lists: airlineLists({ at, open }) });
-    assert.match(text(b, '.wl-page-before__under'), /This flight is booked in vAMSYS already\..*Change it in vAMSYS/, at);
+    assert.match(text(b, '.wl-page-before__under'), /XEXA to XEXB is booked in vAMSYS already\..*Change it in vAMSYS/, at);
     assert.ok(!dispatch(b), at);
     b.end();
   }
@@ -224,13 +262,101 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', stillConnected: 'XAMPLE1' });
   const b = await openBefore(view);
   assert.match(text(b, '.wl-page-before__under'), /The report for XAMPLE9 was not seen as sent\..*It's sent.*XAMPLE1 is still connected\./);
-  assert.deepEqual([labels(b), !!dispatch(b)], [['Choose another way'], false]);
+  assert.deepEqual([labels(b), !!dispatch(b)], [[], false]);
   b.end();
 });
 
-test('an unsent report: Dispatch is the button, and "It\'s sent" the quieter press beside it', async () => {
-  const b = await openBefore(caseViews.unsent()), [first, second] = side(b);
-  assert.deepEqual([labels(b), first.className.includes('quiet'), second.className.includes('link')], [['Dispatch', "It's sent"], false, true]);
+/** The presses at the side with their kinds. */
+const kinds = (b: Open) => side(b).map((e) => [e.textContent!.trim(), /wl-button--(\w+)|data-kind="(\w+)"/.exec(e.outerHTML)?.slice(1).find(Boolean) ?? 'filled']);
+
+test('an unsent report: looking in its tracker is the filled button, Dispatch the quiet one that still works, and "It\'s sent" the quietest', async () => {
+  const b = await openBefore(caseViews.unsent());
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]]);
+  await press(b, 'Dispatch');
+  assert.equal(b.starts().length, 1);
+  b.end();
+  // "It's sent" ends the reminder: Dispatch is the filled one again.
+  const s = await openBefore(caseViews.unsent());
+  s.page.update({ ...caseViews.unsent().snapshot, unsentReport: undefined, unsentReportFlight: undefined, unsentReportTracker: undefined, lists: { version: 'v1', at: 'ready' } as never });
+  await tick();
+  assert.deepEqual(kinds(s), [['Dispatch', 'filled']]);
+  s.end();
+});
+
+test('C3-R2: without a tracker that can be opened there is no button for it, and Dispatch stays the filled one', async () => {
+  const b = await openBefore(caseViews.unsentOff());
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Dispatch', 'filled'], ["It's sent", 'link']]]);
+  assert.equal(b.page.all('[data-press="fly.openTracker"]').length, 0);
+  b.end();
+});
+
+test('C3-R2: the button and the sentence name the tracker of that flight, not today\'s', async () => {
+  const view = caseViews.unsent(), c = wholeCatalogue();
+  c.plugins.push({ ...c.plugins.find((p) => p.id === 'pegasus')!, id: 'othertracker', name: 'Other {airline}<b>' });
+  c.page!.about.push({ id: 'othertracker', role: 'tracker' });
+  act(() => pageTools.learn(c));
+  Object.assign(view.snapshot, { unsentReportTracker: 'othertracker' });
+  const b = await openBefore(view);
+  assert.match(words(b), /Look in Other \{airline\}<b> before you fly\./);
+  assert.equal(labels(b)[0], 'Open Other {airline}<b>');
+  b.end();
+});
+
+test('an unsent report: one filled button at most, whatever stands beside it', async () => {
+  const chosen = caseViews.unsent, nothing = () => { const v = before('vamsysVatsim'); Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }); return v; };
+  const wants: [string, BeforeView, string[][]][] = [
+    ['nothing chosen', nothing(), [['Open Pegasus', 'filled'], ["It's sent", 'link']]],
+    ['nothing chosen and an app off', switchedOff(nothing(), ['vpilot']), [['Open Pegasus', 'filled'], ["It's sent", 'link']]],
+    ['an app off', switchedOff(chosen(), ['vpilot']), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]],
+  ];
+  for (const [name, view, want] of wants) { const b = await openBefore(view); assert.deepEqual(kinds(b), want, name); b.end(); }
+  // Without the reminder the app that is off has its words and its way.
+  const b = await openBefore(switchedOff(before('vamsysVatsim', { ...booked }), ['vpilot']));
+  assert.match(words(b), /Switch it on in Settings/);
+  assert.deepEqual(kinds(b), [['Dispatch', 'filled'], ['Go to Plugins', 'link']]);
+  b.end();
+  // The jumpseat is a filled button too.
+  const jump = await openBefore(switchedOff(away(), ['vpilot']));
+  assert.deepEqual(kinds(jump).filter(([, kind]) => kind === 'filled'), [['Jumpseat', 'filled']]);
+  jump.end();
+});
+
+test('a button that is named is in the view, in every case with an unsent report, with its tracker and without', async () => {
+  const reads: ListsAt[] = ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'ready', 'signedOut', 'robotCheck'], none = { readAt: null, flights: [], fleet: null, from: null }, open = { from: null, to: null, listName: null, listCode: null };
+  const views: Record<string, () => BeforeView> = { ...caseViews, 'books alone': () => before('vamsysVatsim', null, {}, { bookForMe: false }), 'an app off': () => switchedOff(before('vamsysVatsim'), ['vpilot']), 'the network off': () => switchedOff(before('vamsysVatsim'), ['vatsim']), 'free': () => before('justFly') };
+  for (const at of reads) { views[`list ${at}`] = () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at, ...none }) }); views[`list ${at}, booked`] = () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at, ...none, open }) }); }
+  for (const at of JUMPS) views[`jumpseat ${at}, unread`] = () => jumpsTo(at, {}, { at: 'unreadable', ...none });
+  let named = 0;
+  for (const [name, view] of Object.entries(views)) for (const tracker of ['pegasus', undefined]) {
+    const v = view();
+    Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: tracker });
+    const b = await openBefore(v), of = `${name}, ${tracker}`, said = `${words(b)} ${text(b, '.wl-page-before__under')}`;
+    const there = b.page.all<HTMLButtonElement>('.wl-app-shell__stage button').filter((e) => !e.disabled).map((e) => e.textContent!.trim());
+    assert.match(said, /not seen as sent/, of);
+    if (/Press Dispatch/.test(said)) { named++; assert.ok(there.includes('Dispatch'), `${of}: ${there.join(', ')}`); }
+    if (/Open vAMSYS shows/.test(said)) assert.ok(there.includes('Open vAMSYS'), of);
+    assert.equal(there.includes('Open Pegasus'), !!tracker, of);
+    assert.ok(kinds(b).filter(([, kind]) => kind === 'filled').length <= 1, of);
+    b.end();
+  }
+  assert.ok(named > 10, `${named}`);
+  // With the reminder in front it is the start the pilot who books alone has without it.
+  const v = caseViews.byHand();
+  Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
+  const b = await openBefore(v);
+  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]);
+  await press(b, 'Dispatch');
+  assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '' }]);
+  b.end();
+});
+
+test('the tracker that can not be opened is said, and the reminder keeps its presses', async () => {
+  const b = await openBefore(caseViews.unsent());
+  await press(b, 'Open Pegasus');
+  await b.sent.find((x) => /pegasus\/open/.test(x.url))!.answer({ error: { message: "Pegasus's window is hidden: open it from its tray icon.", code: 'tool-hidden' } }, 409);
+  await tick();
+  assert.match(words(b), /^Pegasus's window is hidden: open it from its tray icon\./);
+  assert.deepEqual(labels(b), ['Open Pegasus', 'Dispatch', "It's sent"]);
   b.end();
 });
 
@@ -239,9 +365,11 @@ test('risk 7: a way this page does not know is named so, is no free flight, and 
     if (known) { const c = wholeCatalogue(); c.page!.scenarios.push({ id: 'sampleWay', tools: ['x'], asks: {} }); act(() => pageTools.learn(c)); }
     const b = await openBefore(caseViews.unknownWay());
     assert.match(words(b), /^wayPoint doesn't know this way of flying yet\./);
-    assert.deepEqual([labels(b), b.value('fly.pick.way')], [['Choose another way'], 'Choose']);
+    assert.deepEqual([labels(b), b.value('fly.pick.way')], [[], 'Choose']);
+    assert.equal(b.boxOf('fly.pick.way').dataset.need, 'true', 'the way on is lit');
     assert.equal(b.page.all('.wl-select-box').length, 1);
-    await press(b, 'Choose another way');
+    b.page.click(b.boxOf('fly.pick.way'));
+    await tick();
     assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), ['Example Air', 'My own route', 'Free flight']);
     assert.deepEqual(b.starts(), []);
     b.end();

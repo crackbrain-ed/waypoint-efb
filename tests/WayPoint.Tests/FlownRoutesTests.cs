@@ -47,6 +47,35 @@ public sealed class FlownRoutesTests
     }
 
     [Fact]
+    public void Another_airport_than_the_suggested_one_has_its_routes_too()
+    {
+        // Six newer routes from the suggested airport leave no room out for the older ones from another.
+        var flights = Enumerable.Range(0, 6).Select(i => Flight(20 + i, "XEXA", "XTA" + (char)('A' + i), 50));
+        var routes = FlownRoutes.From([.. flights, Flight(1, "XEXD", "XEXB", 40), Flight(2, "XEXD", "XEXC", 40)], "XEXA");
+        Assert.Equal(["XTAF", "XTAE", "XTAD", "XTAC", "XTAB"], routes.Take(5).Where(r => r.From == "XEXA").Select(r => r.To));
+        Assert.Equal([("XEXD", "XEXC"), ("XEXD", "XEXB")], routes.Skip(5).Select(r => (r.From, r.To)));
+    }
+
+    [Fact]
+    public void A_large_logbook_is_held_to_its_limits()
+    {
+        // 20 airports with 19 routes each, 5700 flights; the higher the letter the later the flight.
+        static string Airport(int i) => "XTA" + (char)('A' + i);
+        LogbookFlight[] book = [.. from round in Enumerable.Range(0, 15) from a in Enumerable.Range(0, 20) from b in Enumerable.Range(0, 20) where a != b
+            select Flight(round * 400 + a * 20 + b, Airport(a), Airport(b), 50)];
+        // The suggested one was flown from longest ago: it is there beside the eight.
+        var routes = FlownRoutes.From(book, Airport(0));
+        Assert.Equal([0, 19, 18, 17, 16, 15, 14, 13, 12], routes.Select(r => r.From[^1] - 'A').Distinct());
+        Assert.All(routes.GroupBy(r => r.From), g => Assert.Equal(FlownRoutes.PerAirport, g.Count()));
+        Assert.Equal(45, routes.Count);
+        Assert.True(routes.Zip(routes.Skip(1)).Where(p => p.First.From != Airport(0)).All(p => p.First.Last >= p.Second.Last));
+        // One of the eight is suggested, or none: there is no ninth.
+        Assert.Equal((40, 40), (FlownRoutes.From(book, Airport(19)).Count, FlownRoutes.From(book, null).Count));
+        // What the largest offer adds to a snapshot.
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(System.Text.Json.JsonSerializer.Serialize(routes, WayPoint.Core.Session.Snapshot.Json)), 2000, 4000);
+    }
+
+    [Fact]
     public void Imported_logbook_counts()
     {
         var session = new HistorySession("k", "XAMPLE1", Books.Day0, Books.Day0.AddMinutes(90), "XEXA", "XEXB");

@@ -26,4 +26,7 @@ public class FailedStartLogTests
 
     [Fact]
     public void A_plain_start_tells_the_pilots_own_log() => Assert.Equal(Pilots, AppOptions.FailedLogFolder([]));
+
+    [Fact]
+    public void A_start_by_Windows_at_sign_in_tells_it_too() => Assert.Equal(Pilots, AppOptions.FailedLogFolder(["--tray"]));
 }

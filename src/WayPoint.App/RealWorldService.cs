@@ -49,9 +49,10 @@ public sealed class WorkerRealStore(ISessionCommands worker, TimeProvider clock)
 /// purge of what may be kept for some days only, at start-up and hourly. It runs beside the session and reaches the store only through the worker.
 /// </summary>
 public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IRealStore store, ISessionCommands worker, SetupService setup,
-    ISecretSlot keys, TimeProvider system, Action<string> log) : IRealWorldJobs, IAsyncDisposable
+    ISecretSlot keys, StoreBackup copies, TimeProvider system, Action<string> log) : IRealWorldJobs, IAsyncDisposable
 {
     private static readonly TimeSpan RebuildAgain = TimeSpan.FromHours(24);
+    private static readonly TimeSpan LookAtFlight = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan UsageFresh = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan SweepWindow = TimeSpan.FromDays(29);
 
@@ -61,7 +62,9 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
     private readonly HashSet<string> _comparing = [];
     private readonly List<Task> _jobs = [];
     private Task _loop = Task.CompletedTask;
-    private DateTimeOffset? _rebuildFailed;
+    private DateTimeOffset? _rebuildFailed, _copiesFailed;
+    /// <summary>A flight is being recorded, as last seen: a copy being cleared is given up.</summary>
+    private volatile bool _recording;
     private bool _swept;
     private CreditUsage? _usage;
     private int? _ledger;
@@ -84,10 +87,14 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         });
     }
 
-    /// <summary>One hourly step: the purge, the flight file built anew if it still must be, and the sweep of full summaries once.</summary>
+    /// <summary>One hourly step: the purge, the flight file built anew if it still must be, the old copies of it cleared, and the sweep of full summaries once.</summary>
     public async Task TickAsync()
     {
-        if (await PurgeOnceAsync() is not null) await RebuildOnceAsync();
+        if (await PurgeOnceAsync() is not null)
+        {
+            await RebuildOnceAsync();
+            await ClearCopiesAsync();
+        }
         if (!_swept && await SweepFullAsync()) _swept = true;
     }
 
@@ -113,6 +120,36 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         if (_rebuildFailed is { } failed && now >= failed && now - failed < RebuildAgain) return;
         _rebuildFailed = await worker.Command((s, _) => s.RebuildStore()) is false ? now : null;
         if (_rebuildFailed is not null) log("The flight file could not be built anew; it is as it was, and tried again tomorrow.");
+    }
+
+    /// <summary>
+    /// The copies of the flight file from before the rule are cleared once, not during a flight: one that begins ends it, and the
+    /// next hour goes on. After a whole round with one that could not be cleared, a day passes.
+    /// </summary>
+    private async Task ClearCopiesAsync()
+    {
+        var now = system.GetUtcNow();
+        if (_copiesFailed is { } failed && now >= failed && now - failed < RebuildAgain) return;
+        async Task Look() => _recording = await worker.Command((s, _) => !s.NothingRecorded);
+        await Look();
+        if (_recording) return;
+        // Beside the session: a copy takes a while.
+        var work = Task.Run(() => copies.ClearOld(() => _recording || _stop.IsCancellationRequested));
+        ClearedCopies done;
+        try
+        {
+            while (await Task.WhenAny(work, Task.Delay(LookAtFlight)) != work) await Look();
+        }
+        finally
+        {
+            // Nothing goes on once nobody looks, and nothing is left running.
+            _recording = true;
+            done = await work;
+        }
+        if (done.Cleared > 0) log($"Old copies cleared of real-world details: {done.Cleared}.");
+        // Stopped: the ones it did not come to are due at the next hour.
+        _copiesFailed = done is { Failed: > 0, Stopped: false } ? now : null;
+        if (_copiesFailed is not null) log("Old copies that could not be cleared are as they were, and tried again tomorrow.");
     }
 
     /// <summary>Full summaries of flights found 29 days back or less whose summary is still due. False while the store is closed.</summary>
@@ -323,6 +360,13 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         RealReason.NotInUse => new(RealResult.NotInUse),
         _ => new(RealResult.Unreachable),
     };
+
+    /// <summary>
+    /// Both at once, the backups first: an old copy waits while a backup is made, so a backup that did not know yet that wayPoint
+    /// closes would be made to its end.
+    /// </summary>
+    public static Task EndAsync(BackupService backups, RealWorldService realWorld) =>
+        Task.WhenAll(backups.DisposeAsync().AsTask(), realWorld.DisposeAsync().AsTask());
 
     public async ValueTask DisposeAsync()
     {

@@ -20,7 +20,7 @@ public sealed class ResetPartsTests : IDisposable
     ];
 
     /// <summary>What stays when the settings are reset.</summary>
-    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "logs", "backups", "replay"];
+    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "logs", "backups", "replay"];
 
     private readonly TempFolder _data = new();
     public void Dispose() => _data.Dispose();
@@ -142,6 +142,7 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("example-report.json")]
     [InlineData("example-events.json")]
     [InlineData("outside-calls.json", "outside")]
+    [InlineData("booking-presses.json", "booking")]
     // Windows tells no letter case apart.
     [InlineData("oUtside-calls.json", "oUtside")]
     [InlineData("exAmple-one.json")]
@@ -192,7 +193,7 @@ public sealed class ResetPartsTests : IDisposable
         var said = Says(one);
         Assert.Contains("The Example One profiles you chose for your aircraft", said.Goes);
         Assert.Contains("The Example One key and Example One ID", said.Goes);
-        Assert.Contains(Says(one with { Capabilities = [Capability.MakePlan] }).Untouched, l => l == "Bookings, plans and filings on Example One: nothing is cancelled");
+        Assert.Contains(Says(one with { Capabilities = [Capability.MakePlan] }).Untouched, l => l == "Bookings and flight plans on Example One: nothing is cancelled");
         // A name that can't be shown is not, and with no plugin there is no line about one.
         Assert.Equal(Says().Goes, Says(one with { Name = "Example\u202e" }).Goes);
         Assert.DoesNotContain(Says().Goes, l => l.Contains("  ") || l.Contains("profiles") || l.Contains("sign-ins"));

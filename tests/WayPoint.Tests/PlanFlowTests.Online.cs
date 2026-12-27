@@ -40,7 +40,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = Online();
         Assert.Equal(["makePlan", "submitFiling", "loadAtOrigin"], Ids(flow));
-        Assert.Equal(("current", "seen", "Submit the filing"), (Ask(flow, "submitFiling").State, Ask(flow, "submitFiling").Kind, Ask(flow, "submitFiling").Title));
+        Assert.Equal(("current", "seen", "Submit the flight plan"), (Ask(flow, "submitFiling").State, Ask(flow, "submitFiling").Kind, Ask(flow, "submitFiling").Title));
 
         flow.Network(Filed with { FiledAt = At(-600) }, false, null, At(41));
         Assert.Equal("open", flow.StateOf(AskId.SubmitFiling));

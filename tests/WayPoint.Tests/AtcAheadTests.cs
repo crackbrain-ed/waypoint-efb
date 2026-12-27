@@ -56,7 +56,7 @@ public sealed class AtcAheadTests
     public void What_cant_be_told_says_why_and_the_station_here_still_shows()
     {
         var off = Look(0.5, ["XEXX_CTR", "XEYY_CTR"], plan: Plan with { Origin = new("XEXA", 5, 0), Destination = new("XEXB", 5, 4), Fixes = [.. Plan.Fixes.Select(f => f with { Lat = 5 })] }).View;
-        Assert.Equal(("cantTell", "You are more than 50 nm from the plan route.", 1, 0), (off.State, off.Why, off.Here.Count, off.Next.Count));
+        Assert.Equal(("cantTell", "You are more than 50 NM from the planned route.", 1, 0), (off.State, off.Why, off.Here.Count, off.Next.Count));
         Assert.Equal("The plan has no route to place you on.", Look(0.5, [], plan: Plan with { Fixes = [] }).View.Why);
         var nowhere = Look(null, ["XEXX_CTR"]).View;
         Assert.Equal(("cantTell", "The aircraft doesn't report its position.", false, 0), (nowhere.State, nowhere.Why, nowhere.HereKnown, nowhere.Here.Count));
@@ -269,7 +269,7 @@ public sealed class AtcAheadTests
         w.Feed(0, 0.1, "XEYY_CTR");
         w.Moved(0, 10, 1.1, "XEYY_CTR");
         var alert = Assert.Single(w.Alerts.View(false)!);
-        Assert.Equal(("ATC ahead in 9 min", "XEYY_CTR · Second · 134.350. Likely: sector heights aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
+        Assert.Equal(("ATC ahead in 9 min", "XEYY_CTR · Second · 134.350. Likely: sector levels aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
         w.Feed(15, 2.1, "XEYY_CTR");
         Assert.Empty(w.Titles);
         w.Feed(30, 3.1, "XEYY_CTR");
@@ -302,7 +302,7 @@ public sealed class AtcAheadTests
         w.Feed(0, 0.5);
         w.Feed(15, 0.5, "XEZZ_CTR", "XEXB_TWR", "XEXC_TWR", "XEXA_TWR", "XEQQ_CTR", "ZZZZ_TWR");
         Assert.Equal(["XEXB_TWR is online", "XEXC_TWR is online", "XEZZ_CTR is online"], w.Titles.Order());
-        Assert.Equal("134.350 · at XEXB, your arrival", w.Body("XEXB_TWR is online"));
+        Assert.Equal("134.350 · at XEXB, your destination", w.Body("XEXB_TWR is online"));
         Assert.Equal("134.350 · at XEXC, your alternate", w.Body("XEXC_TWR is online"));
         Assert.Equal("134.350 · on your route, likely in 26 min", w.Body("XEZZ_CTR is online"));
     }
@@ -327,7 +327,7 @@ public sealed class AtcAheadTests
         Assert.Empty(w.Titles);
         w.Feeds(255, 375, 0.5);
         Assert.Equal(["XEXB_TWR went offline"], w.Titles);
-        Assert.Equal("It was at XEXB, your arrival.", w.Body("XEXB_TWR went offline"));
+        Assert.Equal("It was at XEXB, your destination.", w.Body("XEXB_TWR went offline"));
         // Back: no longer true, and told again only ten minutes after the last time.
         w.Feeds(390, 960, 0.5, "XEXB_TWR");
         Assert.Empty(w.Titles);

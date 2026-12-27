@@ -102,7 +102,7 @@ test('risk 1 and H8.5: imported alone has the globe, the list with "No recorded 
   assert.equal(page.all('[data-press="ap.pick"]').filter((e) => /No recorded visit/.test(e.textContent!)).length, 5);
   assert.equal(page.all('[data-v="ap.routes"], [data-v="ins.g"]').length, 0);
   assert.doesNotMatch(page.text('[data-v="ap.list"]'), / G|ft\/min|\d visit/);
-  assert.equal(page.text('[data-press="log.start"]'), 'No flights yet. Start one.');
+  assert.equal(page.text('[data-press="log.start"]'), 'Start a flight');
   page.click(openOf(page, 'XEXF'));
   await until(() => page.all('#one-airport').length === 1);
   assert.match(page.text('[data-v="ap.one"]'), /XEXF.*No recorded visit.*1 session filed, imported from VATSIM/);
@@ -113,7 +113,7 @@ test('risk 1 and H8.5: imported alone has the globe, the list with "No recorded 
 
 test('without a flight and without an import: the first words and the start', async () => {
   const { page, end } = await openAirports(airportsViews.none());
-  assert.match(page.text('[role="tabpanel"]'), /Nothing here yet.*No flights yet\. Start one\./);
+  assert.match(page.text('[role="tabpanel"]'), /Nothing here yet.*Start a flight/);
   assert.equal(page.all('.wl-chart, [data-v="ap.list"]').length, 0);
   end();
 });

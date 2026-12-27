@@ -60,7 +60,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         [.. Own.Concat(Declared.SelectMany(m => (m.SetupFiles ?? []).Where(f => ManifestCheck.IsSetupFile(m.Id, f)).Append(SecretSlots.FileBeside(m)).OfType<string>())).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>wayPoint's own files that are called as a plugin's might be. They stay with the logbook, so no plugin may declare one. Windows tells no letter case apart.</summary>
-    internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
+    internal static bool IsKept(string file) => file.Equals(Outside.OutsideCalls.FileName, StringComparison.OrdinalIgnoreCase) || file.Equals(Booking.BookingPressFile.FileName, StringComparison.OrdinalIgnoreCase) || file.EndsWith(EventsEnd, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>What a network's public events are kept in, behind its id.</summary>
     public const string EventsEnd = "-events.json";
@@ -97,7 +97,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         var named = Declared.Where(m => ManifestCheck.IsName(m.Name) && m is { Settings: not null, SetupFiles: not null, Sites: not null, Capabilities: not null }).ToList();
         string[] settings =
         [
-            "Your settings, the tool and app list, flows and switches",
+            "Your settings, the app list, flows and switches",
             "Wallpaper choices and notification switches",
             .. Line(named.Where(m => m.SetupFiles.Any(f => f.EndsWith(Aircraft.ProfileShelf.FileEnd, StringComparison.Ordinal))).Select(m => m.Name), of => $"The {of} profiles you chose for your aircraft"),
             .. Line(named.SelectMany(m => m.Settings.Select(s => Saved(m, s))).OfType<string>(), all => $"The {all}"),
@@ -107,9 +107,9 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         string[] book = ["The logbook and its backups, recorded flights and debriefs", "The stored plan copies, the remembered aircraft and the logs"];
         string[] untouched =
         [
-            "The sim, your tools and their files",
+            "The sim, your apps and their files",
             .. named.Where(m => m.File is not null).Select(m => $"The {m.Name} plugin: remove it from the {m.Name} line in Flows if you want it gone"),
-            .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings, plans and filings on {at}: nothing is cancelled"),
+            .. Line(named.Where(m => m.Capabilities.Any(c => c is Capability.Book or Capability.MakePlan or Capability.File)).Select(m => m.Name), at => $"Bookings and flight plans on {at}: nothing is cancelled"),
         ];
         return kind == ResetKind.Settings
             ? new(kind, settings, [.. book, .. Line(LeftOfUnread(), files => $"Files of a plugin that can't be read now. One may be a saved key: {files}")], untouched)

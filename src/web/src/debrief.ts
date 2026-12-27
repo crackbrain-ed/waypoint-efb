@@ -34,7 +34,7 @@ export function debriefText(d: Debrief): DebriefText {
   const codes = d.start ? `from ${d.start.from}${d.start.to ? ` to ${d.start.to}` : ''}` : null;
   const sub = [
     d.start ? scenarioName(d.start.scenario) : 'Recorded by itself', codes, longDate(d.startedAt), d.aircraft,
-    f.distanceNm === null ? null : `${formatNumber(f.distanceNm)} nm`,
+    f.distanceNm === null ? null : `${formatNumber(f.distanceNm)} NM`,
     block ? `block time ${block}` : 'block time not recorded',
     plan?.durations.blockMin == null ? null : `plan ${minutes(plan.durations.blockMin)}`,
   ].filter(Boolean).join(' · ');
@@ -54,7 +54,7 @@ export function debriefText(d: Debrief): DebriefText {
   const leg = (what: string, from: string | null, to: string | null, planned: number | null | undefined): Leg =>
     ({ what: planned == null ? what : `${what}, plan ${minutes(planned)}`, duration: between(from, to) ?? none });
   const legs = [
-    leg('Taxi out', f.offBlocksAt, f.takeOffAt, plan?.durations.taxiOutMin), leg('In the air', f.takeOffAt, f.landedAt, plan?.durations.airMin),
+    leg('Taxi out', f.offBlocksAt, f.takeOffAt, plan?.durations.taxiOutMin), leg('Air time', f.takeOffAt, f.landedAt, plan?.durations.airMin),
     leg('Taxi in', f.landedAt, f.onBlocksAt, plan?.durations.taxiInMin),
   ];
   const top = (name: string, at: string | null, planned: string | null | undefined) => {
@@ -99,8 +99,8 @@ export function debriefText(d: Debrief): DebriefText {
 
   const evening = d.start && f.offBlocksAt && Date.parse(f.offBlocksAt) >= Date.parse(d.start.at)
     ? {
-      line: `${between(d.start.at, f.offBlocksAt)} from Dispatch to pushback`,
-      measure: told('wayPoint', 'From the press of Start to off blocks, the first movement seen.'),
+      line: `${between(d.start.at, f.offBlocksAt)} from Dispatch to off blocks`,
+      measure: told('wayPoint', 'From pressing Dispatch to off blocks, the first movement seen.'),
     }
     : null;
 
@@ -115,13 +115,13 @@ export function debriefText(d: Debrief): DebriefText {
     profile: {
       facts: [...tops, ...levels],
       measure: told("wayPoint's recording of the sim",
-        'Height against time. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.', 'This flight',
+        'Altitude against time. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.', 'This flight',
         'The lowest 5,000 ft are drawn larger than the rest.'),
     },
     fuel: {
       reason: FUEL_UNPROVEN,
       measure: told('None', 'Fuel by phase is left out until the reading is proven.', 'no reading'),
-      planned: plan ? [kg('Block fuel', plan.fuel.blockKg), kg('Burn', plan.fuel.burnKg), kg('Landing fuel', plan.fuel.landingKg)] : [],
+      planned: plan ? [kg('Block fuel', plan.fuel.blockKg), kg('Trip fuel', plan.fuel.burnKg), kg('Landing fuel', plan.fuel.landingKg)] : [],
     },
     evening,
   };

@@ -52,6 +52,29 @@ public sealed class NotificationSettingsTests : IDisposable
         Assert.Equal(new NotificationSetup(false, true, true), Service().View().Notifications);
     }
 
+    /// <summary>1.0.15 C1: a file from before the two switches reads them on, and each choice outlives a restart.</summary>
+    [Fact]
+    public async Task Close_to_the_tray_and_Sound_are_on_until_switched_off_and_stay_as_they_were_left()
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"),
+            """{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{"gsx":true},"keepOnTop":true,"notifications":{"needsYou":false}}""");
+        static (bool, bool, bool, bool) Of(SetupService s) => (s.View().Window.CloseToTray, s.View().Notifications.Sound, s.View().Window.OnTop, s.View().Notifications.NeedsYou);
+        var setup = Service();
+        Assert.Equal((true, true, true, false), Of(setup));
+        Assert.Equal(SetupResult.Ok, await setup.WindowAsync(null, null, setup.View().Version, closeToTray: false));
+        Assert.Equal((false, true, true, false), Of(Service()));
+        setup = Service();
+        Assert.Equal(SetupResult.Ok, await setup.SoundAsync(false, setup.View().Version));
+        Assert.Equal((false, false, true, false), Of(Service()));
+        setup = Service();
+        // The other switches leave both alone.
+        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(true, null, null, setup.View().Version));
+        Assert.Equal(SetupResult.Ok, await setup.WindowAsync(false, null, setup.View().Version));
+        Assert.Equal((false, false, false, true), Of(Service()));
+        // With a file that can't be read nothing is known: closing never ends wayPoint then.
+        Assert.True(SetupSettings.Unread.CloseToTray);
+    }
+
     [Fact]
     public async Task A_stale_version_is_refused_and_nothing_changes()
     {

@@ -20,7 +20,7 @@ export function Sky({ lights, ...more }: { lights: [Light, Light?, Light?] } & O
   return <SkyGround {...skyOf(lights)} {...more} {...useContext(Over)} />;
 }
 
-export const MODES = { label: 'Weather as', brief: 'Brief', metar: 'METAR', press: 'example' };
+export const MODES = { label: 'Weather as', brief: 'Briefing', metar: 'METAR', press: 'example' };
 export interface Airport { block: Omit<WeatherBlockProps, 'mode' | 'onMode' | 'modes'>; weather: Weather; city: string }
 const cell = (key: string, icon: WeatherCell['icon'], label: string, text: string | null, more: Partial<WeatherCell> = {}): WeatherCell => ({ key, icon, label, text, ...more });
 const wind = (from: number, kt: number, gustKt?: number) => <WindArrow toDeg={(from + 180) % 360} kt={kt} gustKt={gustKt} />;
@@ -29,16 +29,16 @@ export const DRY: Airport = {
   city: 'sofia', weather: {},
   block: {
     name: 'XEXA', word: 'dry', icon: 'weather-sun', metar: 'XEXA 100950Z 09008KT 9999 SKC 09/02 Q1013',
-    times: { local: { time: '11:50', word: 'local' }, zulu: '09:50Z', note: 'now', said: 'Local 11:50, 09:50 Zulu, now' },
-    cells: [cell('dep.wind', wind(90, 8), 'Wind', '090° 8 kt, 3 across'), cell('dep.visibility', 'eye', 'Visibility', 'over 10 km'), cell('dep.cloud', 'cloud', 'Cloud', 'clear'), cell('dep.runway', 'runway', 'Runway', '07, ILS'), cell('dep.qnh', 'gauge', '', 'QNH 1013'), cell('dep.atis', 'radio', '', 'ATIS C')],
+    times: { local: { time: '11:50', word: 'local' }, zulu: '09:50Z', note: 'now', said: 'Local 11:50, 09:50 UTC, now' },
+    cells: [cell('dep.wind', wind(90, 8), 'Wind', '090° 8 kt, crosswind 3'), cell('dep.visibility', 'eye', 'Visibility', 'over 10 km'), cell('dep.cloud', 'cloud', 'Cloud', 'clear'), cell('dep.runway', 'runway', 'Runway', '07, ILS'), cell('dep.qnh', 'gauge', '', 'QNH 1013'), cell('dep.atis', 'radio', '', 'ATIS C')],
   },
 };
 export const RAIN: Airport = {
   city: 'cologne', weather: { clouds: [{ cover: 'broken', baseFt: 1800 }], precip: { kind: 'rain', strength: 'light' } },
   block: {
     name: 'XEXB', word: 'light rain', icon: 'weather-rain', metar: 'XEXB 100950Z 29012G22KT 9999 -RA BKN018 07/05 Q1012',
-    times: { local: { time: '11:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'Local 11:39, 10:39 Zulu, landing, dark' },
-    cells: [cell('arr.wind', wind(290, 12, 22), 'Wind', '290° 12 kt, gusts 22, 9 across'), cell('arr.visibility', 'eye', 'Visibility', 'over 10 km'), cell('arr.cloud', 'cloud', 'Cloud', '1,800 ft', { muted: 'then rain, 1,400' }), cell('arr.runway', 'runway', 'Runway', '34, ILS'), cell('arr.qnh', 'gauge', '', 'QNH 1012, TL 70'), cell('arr.atis', 'radio', '', 'ATIS K')],
+    times: { local: { time: '11:39', word: 'local' }, zulu: '10:39Z', note: 'landing, dark', said: 'Local 11:39, 10:39 UTC, landing, dark' },
+    cells: [cell('arr.wind', wind(290, 12, 22), 'Wind', '290° 12 kt, gusts 22, crosswind 9'), cell('arr.visibility', 'eye', 'Visibility', 'over 10 km'), cell('arr.cloud', 'cloud', 'Cloud', '1,800 ft', { muted: 'then rain, 1,400' }), cell('arr.runway', 'runway', 'Runway', '34, ILS'), cell('arr.qnh', 'gauge', '', 'QNH 1012, TL 70'), cell('arr.atis', 'radio', '', 'ATIS K')],
   },
 };
 /** The same airport with another weather in its words and in its picture. */

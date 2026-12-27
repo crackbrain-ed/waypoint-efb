@@ -182,7 +182,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.EndsWith("wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.", Made().Line);
         // Its page opened again.
         restored.Making = new(MakingAt.Pressed);
-        Assert.Equal("wayPoint may have pressed Generate Flight and waits for SimBrief's plan. Nothing to press.", Made().Line);
+        Assert.Equal("wayPoint may have pressed Generate Flight and waits for SimBrief's plan. Nothing to press. If no plan comes, wayPoint says so here.", Made().Line);
         restored.Making = new(MakingAt.Closed);
         Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again.", Made().Line);
         // Its plugin is not there at all.
@@ -221,6 +221,57 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.Equal(PressedOnce, Ask().Line);
         _session.Making(id, new(MakingAt.NoRuntime));
         Assert.Equal(PressedOnce, Ask().Line);
+    }
+
+    /// <summary>The pilot's press of "I've generated it", as the worker makes it.</summary>
+    private ReadTicket Generated(string id)
+    {
+        var (result, ticket) = _session.PlanRead(id, ReadReason.MadeThePlan);
+        Assert.Equal(CommandResult.Ok, result);
+        _session.PlanChecking(ticket!);
+        return ticket!;
+    }
+
+    [Fact]
+    public void Without_the_browser_runtime_the_ask_says_that_the_plan_is_read_and_then_that_it_is_not_there()
+    {
+        var id = Start();
+        _session.Making(id, new(MakingAt.NoRuntime));
+        Assert.StartsWith("wayPoint's own browser can't run on this PC", Ask().Line);
+        var ticket = Generated(id);
+        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Ask().Title, Ask().Line));
+        _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(5));
+        Assert.Equal(("The new plan isn't there yet", "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made."), (Ask().Title, Ask().Line));
+        // No answer at all, on the next press.
+        _session.PlanArrived(Generated(id), new PlanAnswer.NotFound(), At(9));
+        Assert.Equal("wayPoint couldn't read the plan", Ask().Title);
+        Assert.EndsWith("Press I've generated it again once it is made.", Ask().Line);
+        Assert.DoesNotContain("Press Generate", Ask().Line);
+        Assert.Null(Ask().Open);
+    }
+
+    /// <summary>B2-R1: a plan may be there by wayPoint's press, so the words of the plan that is not there never stand alone.</summary>
+    [Theory]
+    [InlineData(true, "wayPoint pressed Generate Flight once for this Dispatch and does not press again: look in SimBrief before you make another.")]
+    [InlineData(false, "wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.")]
+    public void B2_R1_Without_the_browser_runtime_a_plan_that_is_not_there_still_names_the_press(bool thisRun, string press)
+    {
+        var flow = new PlanFlow("f1", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true };
+        AskView Made() => flow.Asks().Single(a => a.Id == "makePlan");
+        if (thisRun) flow.Press(At(1));
+        else flow.Restore(null, [new EventRow(1, At(1), EventKind.PlanPressed, "{}", 0)]);
+        flow.PageOpened();
+        flow.Making = new(MakingAt.NoRuntime);
+        Assert.StartsWith("The plan may already be in SimBrief: look there first", Made().Line);
+        foreach (PlanAnswer answer in new PlanAnswer[] { AirlinePlanTests.Older(), new PlanAnswer.NotFound() })
+        {
+            flow.Checking();
+            Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Made().Title, Made().Line));
+            flow.Read(answer, At(5));
+            Assert.EndsWith($"Press I've generated it again once it is made. {press}", Made().Line);
+            Assert.DoesNotContain("Press Generate", Made().Line);
+            Assert.Null(Made().Open);
+        }
     }
 
     [Fact]

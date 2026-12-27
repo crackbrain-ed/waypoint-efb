@@ -217,14 +217,14 @@ public sealed class PluginSettingsTests
         // The table that the page of 1.0.12 had, word by word. Today's page has none: it draws them from here (K26.1, K26.6).
         Dictionary<string, (string, string, string, string)> page = new()
         {
-            ["gsx"] = ("GSX", "truck", "sand", "Boarding, refuel and pushback progress."),
+            ["gsx"] = ("GSX", "truck", "sand", "Boarding, refuelling and pushback progress."),
             ["any2gsx"] = ("Any2GSX", "fuel", "copper", "The loading phase, and which plan it holds."),
             ["activeSky"] = ("Active Sky", "cloud", "cyan", "Started for you before MSFS, so the weather is ready."),
             ["vpilot"] = ("vPilot", "headset", "indigo", "Started for you after MSFS is ready."),
             ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "Started for you after MSFS is ready."),
             ["simbrief"] = ("SimBrief", "route", "olive", "The plan and its waypoints, and the prefilled planning page."),
             ["vamsys"] = ("vAMSYS", "ticket", "plum", "Your airline's booking page."),
-            ["vatsim"] = ("VATSIM", "globe", "teal", "Filing check, connect check, ATIS, who is online, your squawk."),
+            ["vatsim"] = ("VATSIM", "globe", "teal", "Flight plan check, connect check, ATIS, who is online, your squawk."),
             ["fr24"] = ("Flightradar24", "plane", "azure", "The real flight on your route, for the debrief."),
         };
         Assert.Equal(["adsblol", "charts", "forecast"], shown.Select(p => p.Id).Except(page.Keys).Order());

@@ -1,6 +1,6 @@
 // The first start as data: its five stops, the questions at each of them, and the apps that were found. Every field and answer of the first
 // run before it has its place at one of the stops.
-import { PIN } from '../findHelp.ts';
+import { findHelp, PIN } from '../findHelp.ts';
 import { SCENARIO } from '../oldNames.ts';
 import { doneRows, proofLine, waitingWords } from '../setup.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
@@ -138,16 +138,15 @@ export function askedOf(question: Question, view: SetupView, at: { apps: number;
     case 'history': return { title: 'Your past flights', under: [] };
     case 'pin': return !at.here ? { title: 'A PIN', says: 'It is set on the PC, in Settings, under Phone and tablet.', under: [] }
       : at.pinSet ? { title: 'The PIN is on', says: 'Change it any time in Settings, under Phone and tablet.', under: [] }
-      : { title: 'A PIN', says: 'Only if you want wayPoint on a phone or tablet.', under: ['With a PIN, wayPoint asks for it when it starts and after it locks.'] };
+      : { title: 'A PIN', says: 'Only if you want wayPoint on a phone or tablet.', under: [findHelp(PIN)!.steps[1]] };
   }
 }
 
 /** The core's own rule. */
 const isNetworkId = (typed: string) => /^[0-9]{1,10}$/.test(typed);
 const roles = { planner: 'planner', network: 'network', airline: 'airline' } as const;
-/** "Where do I find it?" for a field of a service, and for a new PIN. */
-export const whereOf = (question: Question, open: ReadonlySet<string>, asksPin: boolean): SettingRow[] => (question === 'pin' ? (asksPin ? help(PIN, 'first-pin', { open }, 'PIN') : [])
-  : question in roles ? help(withRole(roles[question as keyof typeof roles]), `first-${question}`, { open }) : []);
+/** "Where do I find it?" for a field of a service. */
+export const whereOf = (question: Question, open: ReadonlySet<string>): SettingRow[] => (question in roles ? help(withRole(roles[question as keyof typeof roles]), `first-${question}`, { open }) : []);
 
 /** What is saved for a field. */
 export const savedIn = (view: SetupView, field: FieldId): string => ({ name: setup.callMe, airline: setup.airlineSite, planner: setup.plannerName, network: setup.networkId })[field](view) ?? '';

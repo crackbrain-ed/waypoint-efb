@@ -7,7 +7,7 @@ import type { TabletView } from '../../answer.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
 import { type as into } from '../../testing/flows.ts';
-import { board, openSettings, tick } from '../../testing/settings.ts';
+import { board, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
 import { settingsViews } from '../../testing/settingsViews.ts';
 
@@ -66,9 +66,12 @@ test('risk 1: every setting of today has its row and its sentences', async () =>
 
 test('a switch of the window or of a notification goes through its route with the version, and turns when the core says so', async () => {
   const { holds, sent, press, on, text, end } = await open();
-  assert.equal(on('notify-wrongAltimeter'), 'true', 'a core that does not name it has it on');
+  delete holds.view.window.closeToTray; delete holds.view.notifications.sound; delete holds.view.window.startWithWindows;
+  assert.equal(on('window-startWithWindows'), 'false', 'a core that does not name it has it off');
+  for (const key of ['notify-wrongAltimeter', 'window-closeToTray', 'notify-sound']) assert.equal(on(key), 'true', `a core that does not name ${key} has it on`);
   for (const [key, id, url, body] of [
     ['window-onTop', 'set.window.onTop', '/api/setup/window', { on: !holds.view.window.onTop }], ['window-keepAwake', 'set.window.keepAwake', '/api/setup/window', { keepAwake: !holds.view.window.keepAwake }],
+    ['window-closeToTray', 'set.window.closeToTray', '/api/setup/window', { closeToTray: false }], ['window-startWithWindows', 'set.window.startWithWindows', '/api/setup/window', { startWithWindows: true }], ['notify-sound', 'set.notify.sound', '/api/setup/notifications/sound', { on: false }],
     ['notify-wrongAltimeter', 'set.notify', '/api/setup/notifications', { wrongAltimeter: false }], ['notify-needsYou', 'set.notify', '/api/setup/notifications', { needsYou: false }],
   ] as const) {
     const was = on(key);
@@ -80,22 +83,37 @@ test('a switch of the window or of a notification goes through its route with th
     await tick();
     assert.deepEqual([on(key), /Not saved\./.test(text(key))], [was, true]);
   }
-  holds.view = { ...holds.view, notifications: { ...holds.view.notifications, wrongAltimeter: false } };
+  holds.view = { ...holds.view, notifications: { ...holds.view.notifications, wrongAltimeter: false, sound: false }, window: { ...holds.view.window, closeToTray: false, startWithWindows: true } };
   await press('notify-wrongAltimeter', 'set.notify');
   await sent.pop()!.answer(holds.view);
   await tick();
-  assert.equal(on('notify-wrongAltimeter'), 'false');
+  assert.deepEqual([on('notify-wrongAltimeter'), on('notify-sound'), on('window-closeToTray'), on('window-startWithWindows')], ['false', 'false', 'false', 'true']);
   end();
 });
 
 test('risk 3 and 9: a phone changes only the notifications and the look, reads no reset and no tablet, and says where the rest is changed', async () => {
-  const { page, holds, has, on, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
+  const { page, holds, has, on, row, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
-  assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.theme', 'set.toLogbook']);
+  assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet'), []);
-  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, true, 'true']);
-  for (const key of ['window-onTop', 'window-keepAwake', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.match(text(key), /Change this on the PC\./, key);
+  assert.deepEqual([has('tablet-app'), page.app.textContent!.includes("In the sim's tablet"), has('phone-code'), on('notify-away')], [false, false, false, 'true']);
+  // V1f.12: the phone has wayPoint open already. The address stays for another one; the code for a camera is on the PC.
+  assert.match(text('phone-address'), /^Open this on another phone or tablethttp:\/\/192\.168\.0\.20:48800/);
+  for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'phone-on', 'pin', 'pin-after', 'backup-on', 'waypoint-version', 'reset-settings', 'reset-everything']) assert.ok(onlyOnPc(row(key)), key);
   assert.match(text('pin-after'), /15 minutes/);
+  end();
+});
+
+test('V1f.7: while the first PIN is typed at the phone, the row PIN offers it no second time; closed there, it does', async () => {
+  const { page, press, control, end } = await open();
+  const ways = () => page.all('[data-press="set.pin.open"]').map((e) => e.textContent);
+  assert.deepEqual(ways(), ['Set PIN and turn on', 'Set']);
+  await press('phone-on', 'set.pin.open');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Close'], 1]);
+  await press('phone-on', 'set.pin.open', 'Close');
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Set PIN and turn on', 'Set'], 0]);
+  await press('pin', 'set.pin.open', 'Set');
+  assert.ok(control('phone-on', 'set.pin.open', 'Set PIN and turn on'), 'from its own row the other way stays');
   end();
 });
 
@@ -154,6 +172,17 @@ test('risk 2: what was typed to change the PIN is not in the question to remove 
   into(fields('pin')[0], '1111');
   await press('pin', 'set.pin.open', 'Remove');
   assert.deepEqual(fields('pin').map((f) => f.value), ['']);
+  end();
+});
+
+test('V1b: where the current PIN is asked for, the way on without it is said once', async () => {
+  const FORGOT = "Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray.", { page, press, end } = await open(PIN), times = () => page.app.textContent!.split(FORGOT).length - 1;
+  assert.equal(times(), 0);
+  for (const name of ['Change', 'Remove']) {
+    await press('pin', 'set.pin.open', name);
+    assert.equal(times(), 1, name);
+    assert.doesNotMatch(page.app.textContent!, /You set the PIN here/);
+  }
   end();
 });
 
@@ -299,7 +328,7 @@ test('risk 5: Erase everything needs the word and the second press; a refusal st
   act(() => answer('Erase everything').click());
   await sent.pop()!.answer({ restarting: true, copy: null });
   await tick();
-  assert.match(dialog().textContent!, /wayPoint is restarting into its first-run setup/);
+  assert.match(dialog().textContent!, /wayPoint is restarting and opens its first start/);
   assert.ok(answer('Keep everything').disabled);
   end();
 });
@@ -325,7 +354,12 @@ test('the version: a check that comes too early waits, an update is put in on th
   const flying = await open({}, { update: { state: 'newer', version: '1.0.15', build: 1 }, flying: true });
   assert.match(flying.text('waypoint-version'), /It can wait until after the flight\./);
   assert.equal(!!flying.control('waypoint-version', 'update.press', 'Update and restart'), false);
+  // V1f.19: what can wait is not looked for again in flight; where no newer one is known, it can be. After the flight both are back.
+  assert.equal(!!flying.control('waypoint-version', 'update.press', 'Check now'), false);
   flying.end();
+  const latest = await open({}, { update: { state: 'latest' }, flying: true });
+  assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
+  latest.end();
 });
 
 test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {
@@ -340,8 +374,9 @@ test('what can\'t be read says so at its row with the reason, and Read again rea
 });
 
 test('without the setup the phone, the backup, the report and the reset are there all the same', async () => {
-  const { has, page, end } = await open({}, { fails: { setup: Response.json(refusal('x', 'Broken.'), { status: 500 }) } });
+  const { has, page, section, end } = await open({}, { fails: { setup: Response.json(refusal('x', 'Broken.'), { status: 500 }) } });
   assert.deepEqual([has('window-onTop'), has('phone-on'), has('backup-on'), has('reset-settings')], [false, true, true, true]);
+  section('wayPoint');
   assert.ok(page.button('Report a problem') && page.button('Suggest an improvement'));
   end();
 });

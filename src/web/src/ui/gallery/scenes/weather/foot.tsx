@@ -48,7 +48,7 @@ export default function Scene({ view = 'ready' }: { view?: string }) {
   const stage: Stage = {
     before: !stand, values: <LeadValue word wire="example" figure={to ? 'XEXA to XEXB' : 'XEXA to'} />, sentence: <Sentence>{stand ? 'Ready for the pushback.' : to ? 'Ready.' : 'Hi, where do you want to go today?'}</Sentence>,
     actions: to && <Button icon="play" {...press}>{stand ? 'Start' : 'Dispatch'}</Button>, line: <InPage {...STAGES[stand ? 'stand' : 'ready']} />,
-    foot: <><Block of={from} mode={mode} />{!one && to && <Block of={to} mode={mode} />}</>, between: to && <Between nm="190 nm" time="about 0:40 h" />, pictures: drawings(look, one),
+    foot: <><Block of={from} mode={mode} />{!one && to && <Block of={to} mode={mode} />}</>, between: to && <Between nm="190 NM" time="about 0:40 h" />, pictures: drawings(look, one),
   };
   const nav = <NavRail places={PLACES} value="fly" onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', ...press }} />;
   return (

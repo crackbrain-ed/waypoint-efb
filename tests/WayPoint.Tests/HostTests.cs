@@ -75,7 +75,7 @@ internal sealed class Host : IAsyncDisposable
         // Read only for a test that brings the plugins.
         Func<string?, WayPoint.Core.Plugins.Filled<WayPoint.Core.Plugins.Contracts.ISimWeather>?>? weather = plugins is null ? null : plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins) { AircraftProfiles = plugins.Profiles };
+            WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins, new(options.DataFolder, Note)) { AircraftProfiles = plugins.Profiles };
         plugins.SwitchedOn = setup.SwitchedOn;
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
@@ -108,13 +108,14 @@ internal sealed class Host : IAsyncDisposable
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
         var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);
-        RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, TimeProvider.System, Note);
+        var copies = backup?.Invoke(_folder) ?? new(_folder.Db, TimeProvider.System);
+        RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, copies, TimeProvider.System, Note);
         _worker.RealWorld = RealWorld;
         setup.RealWorld = RealWorld.View;
         _past = new HistoryService(past ?? services.History, pastOn ?? Support.OnVatsim, _worker, setup, TimeProvider.System, Note,
             limits ?? new() { Pause = TimeSpan.Zero });
         // The phone listener is built through the real code and bound to loopback port 0: any address the pilot picks maps there.
-        if (backup is not null) _worker.Backups = Backups = new BackupService(backup(_folder), _worker, hub, setup, FoldersOpened.Enqueue, Note);
+        if (backup is not null) _worker.Backups = Backups = new BackupService(copies, _worker, hub, setup, FoldersOpened.Enqueue, Note);
         WebServer.WebParts? parts = null;
         PhoneListener = new PhoneListener(at =>
         {
@@ -783,7 +784,7 @@ public class FlightRouteTests
         sink.TryWrite(new SimSampled(source.Hand.GetUtcNow(), Ground(0, true)));
         var running = await Until(host, s => s.GetProperty("flight").GetProperty("active").GetBoolean());
         Assert.False(running.GetProperty("flight").TryGetProperty("canCancel", out _));
-        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
+        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."),
             Refusal(await Post(host, $"/api/flights/{open}/cancel")));
     }
 

@@ -62,7 +62,7 @@ test('no arrow over the line crosses a word: it moves up or down, and with no ro
 });
 
 test('the winds over the line stand clear of the words over its stops, and only over their own part', () => {
-  const view = { width: 400, height: 300, inn: 0, end: 400, x: (at: number) => at * 40, y: () => 130 }, base = { plan: true, old: false, label: 'Wind at XAAAC, plan: 20 kt from behind' };
+  const view = { width: 400, height: 300, inn: 0, end: 400, x: (at: number) => at * 40, y: () => 130 }, base = { plan: true, old: false, label: 'Wind at XAAAC, plan: tailwind 20 kt' };
   const svg = draw(h('svg', null, h(WindArrows, { view, move: false, winds: [{ ...base, from: 1, to: 4, kt: -20 }, { ...base, from: 4, to: 9, kt: 40 }] }))).place;
   const arrows = [...svg.querySelectorAll('.wl-wind-arrow')].map((a) => ({ x: Number(a.getAttribute('x')) + Number(a.getAttribute('width')) / 2, y: Number(a.getAttribute('y')) + Number(a.getAttribute('height')) / 2, turn: a.querySelector('g')!.getAttribute('transform') }));
   assert.deepEqual(arrows.map((a) => Math.round(a.x)), [100, 260]);

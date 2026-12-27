@@ -26,12 +26,18 @@ internal static class Program
     {
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
-        // uninstall wayPoint's notification key goes; the data folder and the client's companion stay.
+        // uninstall wayPoint's notification key and its entry in Windows' start list go; the data folder and the client's
+        // companion stay. The entry goes before a change of version too, for an older wayPoint could not start with it.
         // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
             .SetAppUserModelId(WindowsToasts.AppId)
-            .OnBeforeUninstallFastCallback(_ => WindowsToasts.Unregister(_ => { }))
+            .OnBeforeUpdateFastCallback(_ => WindowsStartEntry.Leave(UnseenWindows.Test, Environment.ProcessPath, () => new WindowsStartList()))
+            .OnBeforeUninstallFastCallback(_ =>
+            {
+                WindowsStartEntry.Leave(UnseenWindows.Test, Environment.ProcessPath, () => new WindowsStartList());
+                WindowsToasts.Unregister(_ => { });
+            })
             .Run();
         AppOptions options;
         FixtureFlight? fixture = null;
@@ -70,9 +76,11 @@ internal static class Program
         CrashLine.Watch(log.Write, () => _splash?.End());
         // Before any window handle exists, or it fails.
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        var moments = StartMoments.OfThisProcess();
         // On a thread of its own from here on; nothing of the start waits for it.
-        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: true, UnseenWindows.On), options.DataFolder, options.Port, log.Write);
-        return Start(args, options, fixture, log, url, reset, second, splash);
+        using var splash = _splash = Splash.Begin(new(First: true, ShowsWindow: !options.Tray, UnseenWindows.On), options.DataFolder, options.Port, log.Write,
+            () => moments.Mark(StartMoment.FirstFrame));
+        return Start(args, options, fixture, log, url, reset, second, splash, moments);
     }
 
     /// <summary>
@@ -80,12 +88,15 @@ internal static class Program
     /// splash is on its way, not before Main begins.
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash)
+    private static int Start(string[] args, AppOptions options, FixtureFlight? fixture, FileLog log, string url, FolderReset reset, SecondStart second, Splash? splash, StartMoments moments)
     {
         if (options.Reset) reset.Ask(ResetKind.Settings);
+        var startEntry = WindowsStartEntry.For(options, UnseenWindows.Test, () => new WindowsStartList(), Environment.ProcessPath, log.Write);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
         {
+            // Both resets take the settings, and with them the switch.
+            startEntry.Set(false);
             if (done.Kind == ResetKind.Everything && !UnseenWindows.Test) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
             if (done.Unread.Count > 0)
@@ -94,6 +105,7 @@ internal static class Program
 
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
         var lastRun = LastRun.Parse(log.Tail());
+        moments.WriteTo(log.Write);
 
         // From the list wayPoint was built with, whether its plugins start or not: what is stored is cleared in any case.
         var kept = new RealAnswerRules([WayPoint.Plugins.BuiltIn.KeyedFlights, WayPoint.Plugins.BuiltIn.FreeFlights]);
@@ -120,11 +132,12 @@ internal static class Program
                 },
             };
             var setup = new SetupService(services.Settings, reader, services.Detector)
-                { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
+                { Wallpapers = new WallpaperStore(options.DataFolder, log.Write), StartEntry = startEntry };
+            setup.FollowStartEntry();
             // Before anything of a plugin is asked: the one gate goes by the pilot's switches.
             services.Plugins.SwitchedOn = setup.SwitchedOn;
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, LocalTimes = new(airports, new WindowsCountryZones(log.Write)), PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
+                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins, new(options.DataFolder, log.Write)) { Directory = airports, LocalTimes = new(airports, new WindowsCountryZones(log.Write)), PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
@@ -153,14 +166,16 @@ internal static class Program
             setup.Keys = keys.For;
             var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
                 () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
+            // One object for both: a backup is not made while an old one is cleared.
+            var copies = new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,
-                realKey, TimeProvider.System, log.Write);
+                realKey, copies, TimeProvider.System, log.Write);
             setup.RealWorld = realWorld.View;
             worker.RealWorld = realWorld;
             // Explorer opens on the PC's own data only: an example run or a test names no folder of its own.
             Action<string> openFolder = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
-            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept), worker, hub, setup, openFolder, log.Write);
+            var backups = new BackupService(copies, worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
             var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
@@ -202,6 +217,7 @@ internal static class Program
                 log.Write(e.Message);
                 return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
             }
+            moments.Mark(StartMoment.ServerListening);
             if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);
             phone.RestoreAsync().GetAwaiter().GetResult();
             worker.Start();
@@ -217,7 +233,7 @@ internal static class Program
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash };
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments, ToTray = () => setup.Settings.CloseToTray, UnderWay = worker.UnderWayAsync, Exit = TrayIcon.End };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
@@ -247,8 +263,11 @@ internal static class Program
                     WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);
                     toasts.Sender = new WindowsToasts(toasts.Pressed, log.Write);
                 }
+                tray.Way = toasts.TellAsync;
                 toasts.Start();
-                shown.Open();
+                // In the tray no window is on its way: when the pilot opens it later, that is no part of the start.
+                if (options.Tray) moments.End();
+                else shown.Open();
                 Application.Run();
                 toasts.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 // On the thread it lives on, before the other windows.
@@ -262,8 +281,7 @@ internal static class Program
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
             tablet.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            backups.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            RealWorldService.EndAsync(backups, realWorld).GetAwaiter().GetResult();
             worker.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakePage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakeBooking?.DisposeAsync().AsTask().GetAwaiter().GetResult();

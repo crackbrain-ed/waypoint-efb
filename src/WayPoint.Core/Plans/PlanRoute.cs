@@ -37,7 +37,7 @@ public static class PlanRoute
 
     public const string NoRoute = "The plan has no route to place the aircraft on.";
     public const string NoPosition = "The aircraft doesn't report its position.";
-    public const string OffRoute = "The aircraft is more than 50 nm from the plan route.";
+    public const string OffRoute = "The aircraft is more than 50 NM from the planned route.";
 
     private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
 
@@ -157,8 +157,8 @@ public static class PlanRoute
             if (d <= cross + 1e-6) (leg, share, cross, raw) = (i, k, d, unbounded);
         }
         if (cross > OffRouteNm) return new CantTellPlace(OffRoute);
-        if (!start && leg == 0 && raw < 0) return new CantTellPlace("The aircraft is before the first point of the plan route.");
-        if (!end && leg == fixes.Count - 2 && raw > 1) return new CantTellPlace("The aircraft is past the last point of the plan route.");
+        if (!start && leg == 0 && raw < 0) return new CantTellPlace("The aircraft is before the first waypoint of the planned route.");
+        if (!end && leg == fixes.Count - 2 && raw > 1) return new CantTellPlace("The aircraft is past the last waypoint of the planned route.");
         return new Located(fixes, along, leg, share);
     }
 

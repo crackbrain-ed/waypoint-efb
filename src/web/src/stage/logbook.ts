@@ -11,7 +11,7 @@ import { G_METHOD, GOOD, landingSay, limitSay, touchOf, type Touch } from './ins
 export const newestOf = (s: Snapshot): string | undefined => live.recent(s)?.[0]?.id;
 
 /** Said of the whole Logbook, on each of its tabs. */
-export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: 'Try again', none: 'No flights yet. Start one.', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
+export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: 'Read again', none: 'Start a flight', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
 /** The names of the tabs, in their order. */
 export const tabNames = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' } as const;
 
@@ -27,7 +27,7 @@ const LAST = 20;
 /** The words of the drawing. */
 export const line = {
   label: (shown: number) => `G at touchdown of your last ${shown} flights`, band: { ...GOOD, text: 'good, 1.2 to 1.5 G' }, scale: { from: 1.05, to: 1.65 }, other: { name: 'ft/min' },
-  head: ['Day', 'G at touchdown'] as const, also: { name: 'Touchdown rate', none: 'Not recorded' }, signs: { in: 'soft or good', out: 'firm or hard', none: 'not recorded', newest: 'the newest' },
+  head: ['Day', 'G at touchdown'] as const, also: { name: 'Landing rate', none: 'Not recorded' }, signs: { in: 'soft or good', out: 'firm or hard', none: 'not recorded', newest: 'the newest' },
 };
 
 const figureOf = (touch: Touch | null) => (touch ? `${touch.figure} ${touch.unit}` : 'Not recorded');
@@ -58,7 +58,7 @@ export function chosenOf(view: Insights, id: string): ChosenLanding {
 export interface FlightRow {
   id: string; route: string; names?: string; date: string; aircraft: string; figure: string; rate?: string; recorded: boolean; under?: { date?: string; aircraft?: string; figure?: string }; mark?: string; opens: boolean;
 }
-const scoreOf = (score: ScoreSummary) => (score.state === 'scored' ? `Score ${score.number} of 100` : score.state === 'partsOnly' ? 'Parts only' : 'No score');
+const scoreOf = (score: ScoreSummary) => (score.state === 'scored' ? `Score ${score.number} of 100` : score.state === 'partsOnly' ? 'Parts scored, no total' : 'No score');
 export function flownRoute({ from, to, toReason }: LogRow): string {
   if (from && to) return `${from} to ${to}`;
   if (from) return toReason === 'noAirport' ? `${from} to no airport` : `From ${from}`;
@@ -84,7 +84,7 @@ export const flightRows = (view: Insights, nameOf: NameOf): FlightRow[] => view.
 export const importedRows = (rows: readonly ImportedRow[], today: string, nameOf: NameOf): FlightRow[] => rows.map(({ date, from, to, onlineMinutes }, i) => {
   const route = from && to ? `${from} to ${to}` : from ? `From ${from}` : `To ${to}`;
   return {
-    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no filing', names: namesOf(from, to, nameOf), date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
+    id: `imported-${i}`, route: from || to ? `${route}, filed` : 'No route: no flight plan', names: namesOf(from, to, nameOf), date: dayText(date, today), aircraft: '', figure: '', recorded: false, opens: false,
     mark: say('Imported from {network}'), under: { date: `${blockText(onlineMinutes)} online` },
   };
 });

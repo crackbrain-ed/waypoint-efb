@@ -17,6 +17,7 @@
   .wl-chart[data-enter] .wl-chart__line:not([data-dash]) { animation: wl-chart-enter var(--wl-motion-long) var(--wl-motion-ease); }
   [data-wl-motion="still"] .wl-chart[data-enter] .wl-chart__line { animation: none; }
   @keyframes wl-chart-enter { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  .wl-chart__best, .wl-chart__bar { fill: var(--wl-color-chart); }
   .wl-chart__dot { fill: var(--wl-color-chart); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
   .wl-chart__dot[data-newest] { fill: var(--wl-color-chart-newest); stroke: var(--wl-color-chart-newest); }
   /* Outside the band is told by the hollow point, the newest and the chosen one too: the same colour, never amber or red. */
@@ -24,15 +25,13 @@
   .wl-chart__dot[data-sign="before"] { fill: var(--wl-color-ground); stroke: var(--wl-color-muted); }
   .wl-chart__dot[data-sign="none"] { fill: var(--wl-color-muted); stroke: none; }
   .wl-chart__mark { fill: var(--wl-color-ground); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
-  .wl-chart__best { fill: var(--wl-color-chart); }
-  .wl-chart__bar { fill: var(--wl-color-chart); }
   .wl-chart__bar[data-look="bar-quiet"] { fill-opacity: .6; }
   .wl-chart__bar[data-look="bar-white"], .wl-chart__bar[data-look="bar-marked"] { fill: var(--wl-color-chart-newest); }
   .wl-chart__bar[data-look="bar-hollow"], .wl-chart__bar[data-look="bar-ruled"] { fill: var(--wl-color-ground); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
   .wl-chart__rules { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-hair); }
-  .wl-chart__key { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-chart__key, .wl-chart__said { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-chart__sign { display: inline-flex; align-items: center; gap: var(--wl-space-1); margin-right: var(--wl-space-4); }
   .wl-chart__swatch { flex: none; width: var(--wl-size-icon); height: var(--wl-size-tick); }
-  .wl-chart__said { min-height: var(--wl-space-5); padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-chart__said { min-height: var(--wl-space-5); }
   .wl-chart__empty { color: var(--wl-color-muted); }
 }

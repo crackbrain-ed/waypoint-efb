@@ -499,7 +499,7 @@
           "id": "submitFiling",
           "state": "seen",
           "kind": "seen",
-          "title": "Submit the filing",
+          "title": "Submit the flight plan",
           "line": "File your plan on Example Net yourself.",
           "raisedAt": "2026-01-10T10:00:10+00:00",
           "closedAt": "2026-01-10T10:01:11+00:00",
@@ -553,7 +553,7 @@
         {
           "id": "filing",
           "state": "differs",
-          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, arrival filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
+          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, destination filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
           "distanceNm": null
         },
         {"id":"atOrigin","state":"matches","note":"at XEXA","distanceNm":null},
@@ -887,7 +887,7 @@
           "id": "submitFiling",
           "state": "seen",
           "kind": "seen",
-          "title": "Submit the filing",
+          "title": "Submit the flight plan",
           "line": "File your plan on Example Net yourself.",
           "raisedAt": "2026-01-10T10:00:10+00:00",
           "closedAt": "2026-01-10T10:01:11+00:00",
@@ -941,7 +941,7 @@
         {
           "id": "filing",
           "state": "differs",
-          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, arrival filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
+          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, destination filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
           "distanceNm": null
         },
         {"id":"atOrigin","state":"matches","note":"at XEXA","distanceNm":null},
@@ -1022,7 +1022,7 @@
           "id": "atc:on:Radar <b onclick=x>y</b> XEXB:1768039623",
           "kind": "atcOnline",
           "title": "Radar <b onclick=x>y</b> XEXB is online",
-          "body": "119.100 · at XEXB, your arrival",
+          "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
@@ -1238,7 +1238,7 @@
           "id": "submitFiling",
           "state": "seen",
           "kind": "seen",
-          "title": "Submit the filing",
+          "title": "Submit the flight plan",
           "line": "File your plan on Example Net yourself.",
           "raisedAt": "2026-01-10T10:00:10+00:00",
           "closedAt": "2026-01-10T10:01:11+00:00",
@@ -1292,7 +1292,7 @@
         {
           "id": "filing",
           "state": "differs",
-          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, arrival filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
+          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, destination filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
           "distanceNm": null
         },
         {"id":"atOrigin","state":"matches","note":"at XEXA","distanceNm":null},
@@ -1385,7 +1385,7 @@
           "id": "atc:on:Radar <b onclick=x>y</b> XEXB:1768039623",
           "kind": "atcOnline",
           "title": "Radar <b onclick=x>y</b> XEXB is online",
-          "body": "119.100 · at XEXB, your arrival",
+          "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
@@ -1616,7 +1616,7 @@
           "id": "submitFiling",
           "state": "seen",
           "kind": "seen",
-          "title": "Submit the filing",
+          "title": "Submit the flight plan",
           "line": "File your plan on Example Net yourself.",
           "raisedAt": "2026-01-10T10:00:10+00:00",
           "closedAt": "2026-01-10T10:01:11+00:00",
@@ -1666,7 +1666,7 @@
         {
           "id": "filing",
           "state": "differs",
-          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, arrival filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
+          "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, destination filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
           "distanceNm": null
         },
         {"id":"atOrigin","state":"matches","note":"at XEXA","distanceNm":null},
@@ -1756,7 +1756,7 @@
           "id": "atc:on:Radar <b onclick=x>y</b> XEXB:1768039623",
           "kind": "atcOnline",
           "title": "Radar <b onclick=x>y</b> XEXB is online",
-          "body": "119.100 · at XEXB, your arrival",
+          "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
         }
       ],
@@ -3082,7 +3082,7 @@
           {
             "date": "2026-01-10",
             "what": "filing",
-            "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, arrival filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
+            "note": "departure filed <B ONCLICK=X›Y</B›, plan XEXA, destination filed <B ONCLICK=X›Y</B›, plan XEXB, alternate filed <b onclick=x›y</b›, plan <img src=x onerror=alert(1)>, aircraft filed <B ONCLICK=X›Y<, plan XTWN, route filed XAAAB <img src=x onerror=alert(1)› XAAAC, plan XAAAB <img src=x onerror=alert(1)> XAAAC",
             "stillSo": true
           }
         ]

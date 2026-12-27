@@ -8,7 +8,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[] }[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Its two presses stand at the two ends of their row. */ apart?: boolean }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -50,10 +50,13 @@ export type AppShellProps = {
   banner?: ReactNode;
   /** The one ground behind everything. Without it that of the page's `Ground`, else the flat tone. */
   sky?: ReactNode;
-} & ({ stage: Stage; children?: undefined } | { stage?: undefined; children: ReactNode });
+} & ({ stage: Stage; children?: undefined; fixed?: undefined } | { stage?: undefined; children: ReactNode; /** The page itself does not scroll: a part inside it does. */ fixed?: boolean });
 
+const isLink = (p: ReactNode) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link';
+/** Three buttons leave the words beside them no room in a narrow window: there they stand under them. */
+const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !isLink(p)).length > 2;
 /** Two links in a row of their own stand beside each other from the left edge. */
-const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every((p) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link'); };
+const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
 
 function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
@@ -67,9 +70,9 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
             <div className="wl-app-shell__said">
               {sentence}
               {asks.map((a) => (
-                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
+                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} data-many={many(a.presses ?? []) || undefined} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined} data-apart={a.apart || undefined}>{a.presses}</div>}
                 </div>
               ))}
             </div>
@@ -95,7 +98,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
 export const Ground = createContext<ReactNode>(null);
 
 /** The frame of every page. It fills the window; only the page inside it scrolls. */
-export function AppShell({ title, about, place, nav, header, banner, sky, stage, children }: AppShellProps) {
+export function AppShell({ title, about, place, nav, header, banner, sky, stage, children, fixed }: AppShellProps) {
   const ground = useContext(Ground), heading = title && <h1 className="wl-said" tabIndex={-1}>{title}</h1>;
   return (
     <div className="wl-app-shell" data-place={place}>
@@ -103,7 +106,7 @@ export function AppShell({ title, about, place, nav, header, banner, sky, stage,
       <div className="wl-app-shell__nav">{nav}</div>
       <div className="wl-app-shell__main">
         <div className="wl-app-shell__head">{banner}{header}</div>
-        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page">{heading}{about && <p className="wl-app-shell__about" data-v="tips">{about}</p>}{children}</main>}
+        {stage ? <Bands title={heading} stage={stage} /> : <main className="wl-app-shell__page" data-fixed={fixed || undefined}>{heading}{about && <p className="wl-app-shell__about" data-v="tips">{about}</p>}{children}</main>}
       </div>
     </div>
   );

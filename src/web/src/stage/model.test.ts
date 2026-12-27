@@ -25,7 +25,7 @@ const set = (s: Snapshot, name: string, change: Partial<Value>) => Object.assign
 
 test('cruise on the network is the drawing\'s: its values in their order, its sentence, its button, its line', () => {
   const d = cruise();
-  assert.deepEqual(d.values.map(shown), ['To go 107 nm', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing about 10:39 Z']);
+  assert.deepEqual(d.values.map(shown), ['To go 107 NM', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing about 10:39 Z']);
   assert.deepEqual(d.values.map((v) => !!v.lead), [true, false, false, false, false, false, false]);
   assert.equal(by(d, 'air.level')!.under?.text, 'plan FL250 here');
   assert.deepEqual(d.sentence, { tone: 'caution', icon: 'turbulence', text: 'Severe turbulence near XAAAC in about 5 min.' });
@@ -156,7 +156,7 @@ test('an aircraft that can\'t be placed is held, dim, and never moves by the pla
   const s = load('vatsim-cruise'), last = remember(s, stageModel(s, here), null)!, at = cruise().line.aircraft.at;
   assert.deepEqual(last, { flight: 'example', at });
   const lose: ((s: Snapshot) => void)[] = [
-    (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' }; }, (x) => { x.flight!.place = null; },
+    (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' }; }, (x) => { x.flight!.place = null; },
     // On the route, and too slow for a time: the band would go by the plan's.
     (x) => { Object.assign(x.flight!.place!, { todMinutes: null, todAbout: null, toGoMinutes: null, landingAbout: null }); },
   ];

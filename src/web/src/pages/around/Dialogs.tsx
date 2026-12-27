@@ -23,14 +23,18 @@ type Refusal = Parameters<ContextType<typeof ToastContext>>[0];
 
 /**
  * What goes and what stays is said before the press. The press itself is a quiet button, and no Enter meant for the page reaches it. It goes
- * with its question, but not while a press is on its way or was refused: "This flight has left the blocks" comes when it can't be asked any more.
+ * with its question, but not while a press is on its way or was refused: "It has left its stand" comes when it can't be asked any more.
  */
-function End({ told, lost, actions, ending, onClose, onRefused }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void; onRefused: (says: Refusal | null) => void }) {
-  const [busy, setBusy] = useState(false), [refused, setRefused] = useState<string | null>(null);
+function End({ told, lost, actions, ending, onClose, onEnd, onRefused }: Pick<AroundProps, 'told' | 'lost' | 'actions'> & { ending: Ending; onClose: () => void; onEnd: () => void; onRefused: (says: Refusal | null) => void }) {
+  const [busy, setBusy] = useState(false), [refused, setRefused] = useState<string | null>(null), [never, setNever] = useState(false);
   const { title, text, limits, keep, go } = questionOf(told, ending), id = ending.kind === 'cancel' ? 'more.cancel' : 'more.end';
   const asked = stillAsked(told, ending), over = !asked && !busy && refused === null, here = useRef(false), show = useContext(ToastContext);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   useEffect(() => { if (over) onClose(); }, [over]);
+  // Refused for good: that press would only be refused again. A flight that can't be cancelled any more can still be ended.
+  const dead = refused !== null && !busy && (never || !asked), ends = dead && ending.kind === 'cancel' && stillAsked(told, { ...ending, kind: 'end' });
+  // The button that had the focus is gone.
+  useEffect(() => { if (dead) document.querySelector<HTMLElement>('.wl-dialog__title')?.focus(); }, [dead]);
   const send = async () => {
     setBusy(true);
     setRefused(null);
@@ -44,6 +48,7 @@ function End({ told, lost, actions, ending, onClose, onRefused }: Pick<AroundPro
     setBusy(false);
     if (went.end === 'done') onClose();
     else if (went.end === 'refused') {
+      setNever(went.code === 'not-cancellable');
       setRefused([went.says, went.fix].filter(Boolean).join(' '));
       onRefused({ title: went.says, body: went.fix ?? '', icon: 'needs-you' });
     }
@@ -51,7 +56,7 @@ function End({ told, lost, actions, ending, onClose, onRefused }: Pick<AroundPro
   if (over) return null;
   return (
     <Dialog title={title} onClose={busy ? undefined : onClose} actions={[
-      { text: go, press: id, danger: true, busy, disabled: lost || !asked, onPress: () => void send() },
+      ...(!dead ? [{ text: go, press: id, danger: true, busy, disabled: lost || !asked, onPress: () => void send() }] : ends ? [{ text: questionOf(told, { ...ending, kind: 'end' }).go, press: 'more.end', disabled: lost, onPress: onEnd }] : []),
       { text: keep, press: 'more.keep', main: true, disabled: busy, onPress: onClose },
     ]}>
       <Counting told={told} lost={lost} actions={actions} />
@@ -141,7 +146,7 @@ function useFacts(actions: Actions, kind: ReportKind, last: boolean, opening: Re
 
 /**
  * Report a problem, or suggest an improvement: what the pilot writes, what wayPoint adds, and the link that opens GitHub filled in. The pilot
- * presses Submit there. Escape and a press beside it close it like Close: what was typed is kept until Done.
+ * presses Submit there. Escape and a press beside it close it like Close, also once GitHub is open: what was typed is kept until Done.
  */
 function Report({ kind, last, draft, told, lost, actions, onKeep, onClose }: NonNullable<Over['report']> & Pick<AroundProps, 'told' | 'lost' | 'actions'> & { onKeep: (draft: ReportDraft) => void; onClose: (done: boolean) => void }) {
   const [typed, setTyped] = useState(draft), [pressed, setPressed] = useState(false), [copied, setCopied] = useState(false), [refused, setRefused] = useState(false);
@@ -182,10 +187,11 @@ function Report({ kind, last, draft, told, lost, actions, onKeep, onClose }: Non
     setPressed(true);
     if (copies) void copy().then(setCopied);
   };
-  const close = { text: 'Close', press: 'report.close', onPress: () => onClose(false) };
   return (
-    <Dialog title={reportWords[kind].heading} onClose={close.onPress} actions={[
-      close, { text: pressed ? 'Open again' : 'Open on GitHub', press: 'report.site', icon: 'external', href, main: !pressed, disabled: !ready, onPress: opened },
+    <Dialog title={reportWords[kind].heading} onClose={() => onClose(false)} actions={[
+      // Once GitHub is open Done is the one way out: two that close it can't be told apart.
+      ...(pressed ? [] : [{ text: 'Close', press: 'report.close', onPress: () => onClose(false) }]),
+      { text: pressed ? 'Open again' : 'Open on GitHub', press: 'report.site', icon: 'external', href, main: !pressed, disabled: !ready, onPress: opened },
       ...(pressed ? [{ text: 'Done', press: 'report.close', main: true, onPress: () => onClose(true) }] : []),
     ]}>
       <div className="wl-page-around__report">
@@ -279,7 +285,8 @@ export default function Dialogs({ told, lost, actions, over }: AroundProps) {
     : <Report key={`${report.kind} ${report.last}`} {...report} told={told} lost={lost} actions={actions} onKeep={over.onReportKeep} onClose={over.onReportClose} />;
   return (
     <>
-      {asks && <End key={asks.kind} told={told} lost={lost} actions={actions} ending={asks} onRefused={(says) => { refused.current = says; }} onClose={() => { refused.current = null; onEnding(null); }} />}
+      {asks && <End key={asks.kind} told={told} lost={lost} actions={actions} ending={asks} onRefused={(says) => { refused.current = says; }}
+        onEnd={() => { refused.current = null; onEnding({ ...asks, kind: 'end' }); }} onClose={() => { refused.current = null; onEnding(null); }} />}
       {open}
       {__TABLET__ && <OnThePc />}
       <Toast text={message?.title ?? null} icon={message?.icon} second={message?.body || undefined} close="Dismiss" onDismiss={over.onMessageGone} />

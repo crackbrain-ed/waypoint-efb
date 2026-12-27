@@ -191,6 +191,100 @@ public sealed class AirlineListsRoutesTests
         Assert.Empty(EventWindows(pages));
     }
 
+    private static async Task<ScriptedWindow> Aircraft(Host host, ScriptedPages pages)
+    {
+        var lists = await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists");
+        var row = lists.GetProperty("flights")[0];
+        var (status, _) = await host.Post("/api/airline/aircraft", new
+        {
+            to = row.GetProperty("to").GetString(), callsign = row.GetProperty("callsign").GetString(), departs = row.GetProperty("departs").GetString(), version = lists.GetProperty("version").GetString(),
+        });
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        return pages.Window;
+    }
+
+    /// <summary>The flights are read, and the aircraft of one are asked for while the events are being read.</summary>
+    private static async Task<ScriptedWindow> CutOffByAircraft(Host host, ScriptedPages pages, OutsideCalls? counted = null)
+    {
+        pages.Says = Page;
+        await Read(host);
+        await Until(pages, () => Task.FromResult(EventWindows(pages).Count == 1));
+        pages.Counted = counted;
+        var aircraft = await Aircraft(host, pages);
+        Assert.True(Assert.Single(EventWindows(pages)).Closed);
+        return aircraft;
+    }
+
+    [Fact]
+    public async Task Aircraft_that_can_not_be_read_do_not_take_the_events_with_them()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        var aircraft = await CutOffByAircraft(host, pages);
+        aircraft.Ended(PageEnd.Crashed);
+        await Until(pages, async () => await EventsAre(host) == "ready");
+        Assert.Equal(2, EventWindows(pages).Count);
+        var lists = await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists");
+        Assert.Equal(("ready", "noAnswer"), (lists.GetProperty("at").GetString(), lists.GetProperty("fleet").GetProperty("at").GetString()));
+    }
+
+    /// <summary>A3-R1: the aircraft take the last turn that is not a booking's.</summary>
+    [Fact]
+    public async Task After_aircraft_that_can_not_be_read_the_events_keep_their_own_limit()
+    {
+        var clock = new ManualClock();
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
+        for (var i = 0; i < 49; i++)
+        {
+            calls.Take(OutsideSite.VamsysPage);
+            clock.Advance(TimeSpan.FromSeconds(2));
+        }
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        var aircraft = await CutOffByAircraft(host, pages, calls);
+        aircraft.Ended(PageEnd.Crashed);
+        await Until(pages, async () => await EventsAre(host) == "limited");
+        var events = (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline");
+        Assert.Equal("wayPoint has read vAMSYS 50 times this hour, which is its own limit. It can read again at 11:00Z.", events.GetProperty("limit").GetString());
+        Assert.True(events.GetProperty("limitSeconds").GetInt32() > 0);
+        Assert.Single(EventWindows(pages));
+        Assert.Equal(50, calls.Today()[OutsideSite.VamsysPage]);
+    }
+
+    /// <summary>A3-R2: the flights held from before serve the pilot's pick, but their last reading failed.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Events_are_not_read_after_the_aircraft_while_the_flights_failed(bool aircraftRead)
+    {
+        const string form = "/phoenix/flight-center/dispatch/1/1";
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = a => a.AbsolutePath != form ? Page(a) : new
+        {
+            ready = true, origin = 1, path = form, signIn = false, robot = false, listRead = false, more = false, pageSize = false, mark = "1", rows = Array.Empty<object>(),
+            from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = new[] { "X-EXMP | Example type" },
+        };
+        await Read(host);
+        await Until(pages, async () => await EventsAre(host) == "ready");
+        await ReadAgain(host);
+        pages.Window.Ended(PageEnd.NotAvailable);
+        await host.Command((_, _) => true);
+        await host.Command((_, _) => true);
+        // The minute after a failed reading is over: only the flights' own state is left to hold the events back.
+        pages.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        var aircraft = await Aircraft(host, pages);
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        if (aircraftRead) aircraft.Load(new Uri(aircraft.Address, form));
+        else aircraft.Ended(PageEnd.Crashed);
+        var said = aircraftRead ? "ready" : "noAnswer";
+        await Until(pages, async () => (await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("fleet").GetProperty("at").GetString() == said);
+        await Until(pages, async () => await EventsAre(host) != "reading");
+        Assert.Equal("noWindow", await EventsAre(host));
+        Assert.Single(EventWindows(pages));
+    }
+
     [Fact]
     public async Task Signing_in_ends_the_minute_after_signed_out()
     {

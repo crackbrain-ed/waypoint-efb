@@ -18,6 +18,10 @@ public sealed class BookingWindowTests
         public readonly List<string> Commands = [];
         public bool Closed;
 
+        /// <summary>Whether the page clicks, and what happens while it answers.</summary>
+        public bool Does = true;
+        public Action OnPress = () => { };
+
         public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
         {
             using var asked = JsonDocument.Parse(command);
@@ -27,8 +31,10 @@ public sealed class BookingWindowTests
             if (what == "press") Clicks++;
             var json = what == "look"
                 ? JsonSerializer.Serialize(Look with { Path = Address.AbsolutePath }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
-                : """{"done":true}""";
-            return Task.FromResult<PageAnswer?>(Closed ? null : new(1, Address, json));
+                : Does ? """{"done":true}""" : """{"done":false}""";
+            PageAnswer? answer = Closed ? null : new(1, Address, json);
+            if (what == "press") OnPress();
+            return Task.FromResult(answer);
         }
 
         public void Go(Uri address) { Goes++; Address = address; }
@@ -67,7 +73,10 @@ public sealed class BookingWindowTests
         public int Asked, NoWindows;
         public string? Number;
         public void Step(BookingStep step) { Last = step; Steps.Add(step.At); }
-        public Task<bool> MayPressAsync(BookingValues read) { Asked++; return Held?.Task ?? Task.FromResult(May()); }
+        public async Task<DateTimeOffset?> MayPressAsync(BookingValues read) { Asked++; return await (Held?.Task ?? Task.FromResult(May())) ? Recorded : null; }
+        public static readonly DateTimeOffset Recorded = Support.At(77);
+        public readonly List<(DateTimeOffset, bool)> NotMades = [];
+        public void NotMade(DateTimeOffset recorded, bool noPart) => NotMades.Add((recorded, noPart));
         public void Booked(string number) => Number = number;
         public void NoWindow() => NoWindows++;
     }
@@ -197,6 +206,26 @@ public sealed class BookingWindowTests
         _told.Held.SetResult(true);
         await looks;
         Assert.Equal((1, 0), (_told.Asked, _pages.Last.Clicks));
+        // The yes was given and nothing went to the page: that is told, or the flight would hold a press nobody made. No step is said.
+        Assert.Equal([(Told.Recorded, true)], _told.NotMades);
+        Assert.Equal(BookingAt.Checking, _told.Steps[^1]);
+    }
+
+    /// <summary>The page says that it did not click, and the window goes before that is told: it is told all the same.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_the_page_did_not_click_is_told_also_when_the_window_goes(bool goes)
+    {
+        _window.Book(Job());
+        OnForm();
+        _pages.Last.Does = false;
+        // The answer is there, and the window goes before it is read.
+        if (goes) _pages.Last.OnPress = () => _window.Stop();
+        await Look(20);
+        Assert.Equal(1, _pages.Last.Clicks);
+        if (goes) Assert.Equal(((Told.Recorded, false), BookingAt.Checking), (Assert.Single(_told.NotMades), _told.Steps[^1]));
+        else Assert.Equal((0, Told.Recorded, BookingAt.NotPressed), (_told.NotMades.Count, _told.Last!.NotMade, _told.Last.At));
     }
 
     [Fact]
@@ -273,6 +302,36 @@ public sealed class BookingWindowTests
         OnForm();
         await Look(30);
         Assert.Equal((0, 0), (_pages.Last.Commands.Count, _told.Asked));
+    }
+
+    /// <summary>A look has a window of its own: hidden after "Try again", and in front to its end where the pilot asked for the page.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_look_never_goes_on_in_the_window_that_pressed(bool show)
+    {
+        var look = Job() with { LookOnly = true, Show = show };
+        _window.Book(Job());
+        OnForm();
+        await Look(20);
+        var pressed = _pages.Last;
+        Assert.Equal(1, pressed.Clicks);
+        Assert.True(_window.Front("f1"));
+        Assert.False(_window.Front("f2"));
+        await Look(60);
+        Assert.Equal(BookingAt.CantTell, _told.Steps[^1]);
+        Assert.False(_window.Front("f1"));
+        _window.Book(look);
+        Assert.Equal((2, true), (_pages.Opened.Count, pressed.Closed));
+        // The job that ended is heard no more, and a look is not one that pressed.
+        Assert.False(_window.Front("f1"));
+        Routes(_pages.Last.Look with { Matches = 1 });
+        await Look(30);
+        Assert.Equal((true, 0, show ? 1 : 0, 0), (_told.Last!.Looked, _pages.Last.Acts, _pages.Last.Fronts, _pages.Last.Hides));
+        // Its answer is as old as its page: asked for once more it looks anew.
+        _window.Book(look);
+        Assert.Equal((3, BookingAt.Opening), (_pages.Opened.Count, _told.Steps[^1]));
+        _window.Stop();
     }
 
     // The pilot books.

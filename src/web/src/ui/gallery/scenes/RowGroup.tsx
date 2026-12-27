@@ -11,7 +11,7 @@ import { Switch } from '../../form/Switch.tsx';
 import { TextField } from '../../form/TextField.tsx';
 import evening from '../pictures/evening.svg?no-inline';
 
-/** Groups of the Settings page as the mock has them, put together from the parts, and the head of the Flows page. */
+/** Groups of the Settings page as the mock has them, put together from the parts, as wide as in their section, and the head of the Flows page. */
 export const views = ['look', 'picture', 'plugins', 'flows'];
 
 function Look({ picture: behind }: { picture: boolean }) {
@@ -38,7 +38,7 @@ export default function Scene({ view }: { view?: string }) {
   const [on, setOn] = useState(true), [net, setNet] = useState('net');
   const plugin = <Switch on={on} press="example" onPress={setOn} />;
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ maxWidth: 688, padding: 24 }}>
       {view === 'flows' ? (
         <Choice options={[{ id: 'net', text: 'Online', icon: 'globe' }, { id: 'off', text: 'Offline', icon: 'power' }]} value={net} label="Network" press="example" onPick={setNet} />
       ) : view === 'plugins' ? (

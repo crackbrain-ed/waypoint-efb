@@ -354,7 +354,7 @@
       },
       "refuel": {
         "state": "done",
-        "words": "Refuel done in GSX"
+        "words": "Refuelling done in GSX"
       },
       "boarded": 120,
       "paxPlanned": 120,
@@ -505,7 +505,7 @@
           "warn": true
         }
       ],
-      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, warnings 10:00Z"
+      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, SIGMETs 10:00Z"
     },
     "flow": [
       "simbrief",

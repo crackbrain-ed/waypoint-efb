@@ -62,7 +62,9 @@ export function plugOff(told: Pick<FlowsView, 'view' | 'catalogue'>, id: string)
     view.starting.tools = view.starting.tools.filter((t) => t.id !== id);
     if (id !== 'track') return change(view, id, { does: 'You start it', byWayPoint: false, control: { kind: 'switch', on: false, enabled: true } });
   } else plugin.isOff = true;
-  const out: Partial<FlowLine> = { does: `${plugin.name} is off in Plugins`, byWayPoint: false, state: 'missing', control: null, pluginOut: true };
+  const out: Partial<FlowLine> = { does: `${plugin.name} is off in Plugins`, byWayPoint: false, control: null, pluginOut: true,
+    // The program itself is still on the PC.
+    ...(id !== 'track' && { state: 'missing' }) };
   change(view, id, out);
   if (role === 'tracker') change(view, 'report', out);
   if (role === 'planner') change(view, 'chat', { does: 'wayPoint starts it; you press Connect' });

@@ -13,7 +13,7 @@ export const banned = new RegExp([
 // The words of the pages (design-system/line/content-guide.md). A text comes as a source has it, "{}" where something is filled in.
 
 /** Short forms of flying and of the PC that are written in capitals. Everything else in capitals is only loud. */
-const SHORT = new Set(('STD QNH QFE IAS TAS ATC FL TL TA UTC METAR TAF ATIS SIGMET AIRMET NOTAM CAVOK RVR UNICOM CTAF SELCAL CPDLC ACARS VFR IFR ILS LOC RNAV RNP VOR NDB DME NAV GPS SID STAR '
+const SHORT = new Set(('NM CB OAT STD QNH QFE IAS TAS ATC FL TL TA UTC METAR TAF ATIS SIGMET AIRMET NOTAM CAVOK RVR UNICOM CTAF SELCAL CPDLC ACARS VFR IFR ILS LOC RNAV RNP VOR NDB DME NAV GPS SID STAR '
   + 'TOC TOD ETA ETD ETE CTOT EOBT AGL MSL CG ZFW TOW MTOW MLW APU GPU TCAS LNAV VNAV OFP ICAO IATA MSFS EFB PC PIN ID QR OK MB GB JPG PNG PDF CSV MIT CC BY SA').split(' '));
 /** The invented codes and names an example may have: XEXA, XAAAC, XX-AAA, XA101, Example Air. */
 const INVENTED = /\b(XAMPLE\d*|XA\d+|X\p{Lu}{3,4}|XX-?\p{Lu}{3})\b|\b(Example|Sample)( \p{Lu}\p{Ll}+)+/gu;

@@ -29,7 +29,13 @@ public sealed class RealWorldServiceTests : IDisposable
 
     private sealed class Direct(FlightSession session, TimeProvider clock) : ISessionCommands
     {
-        public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run) => Task.FromResult(run(session, clock.GetUtcNow()));
+        public int Commands;
+        public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
+        {
+            var result = run(session, clock.GetUtcNow());
+            Interlocked.Increment(ref Commands);
+            return Task.FromResult(result);
+        }
     }
 
     private sealed class Memory : ISettingsStore
@@ -56,12 +62,14 @@ public sealed class RealWorldServiceTests : IDisposable
     public void Dispose() { _store.Dispose(); _folder.Dispose(); }
 
     private readonly List<string> _log = [];
+    private Direct? _direct;
+    private Func<string, long?> _free = _ => null;
 
     private RealWorldService Service()
     {
-        var direct = new Direct(_session, _clock);
+        var direct = _direct = new Direct(_session, _clock);
         var calls = new RealWorldCalls(_fr24, _adsb, _keys, _flaky, () => _setup.Settings.CreditCeiling, _clock, _ => { });
-        return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, _clock, _log.Add);
+        return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, new(_folder.Db, _clock, p => _free(p), _log.Add, rules: RealSources.Rules), _clock, _log.Add);
     }
 
     private static readonly DateOnly Day = new(2026, 1, 10);
@@ -199,6 +207,113 @@ public sealed class RealWorldServiceTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Cancel(_session.Snapshot(At(1)).Flight!.Id, At(1)));
         await service.TickAsync();
         Assert.False(There());
+    }
+
+    /// <summary>A copy from before a format upgrade and a backup, as a wayPoint from before the rule left them: with the answers, unmarked.</summary>
+    private string[] OldCopies(string trace)
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin(Found() with { Number = trace, LookedAt = _clock.GetUtcNow().AddDays(-40) });
+        var backups = Path.Combine(_folder.Path, StoreBackup.FolderName);
+        Directory.CreateDirectory(backups);
+        string[] copies = [FlightStore.CopyOf(_folder.Db, 10), Path.Combine(backups, "waypoint-20251201T100000Z-v10.sqlite")];
+        foreach (var copy in copies)
+        {
+            File.WriteAllBytes(copy, RealAnswersTests.Raw(_folder.Db));
+            using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={copy};Pooling=False");
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = "PRAGMA application_id = 0";
+            command.ExecuteNonQuery();
+        }
+        return copies;
+    }
+
+    [Fact]
+    public async Task F1_R2_and_R3_one_tick_clears_the_old_copies_but_not_during_a_flight_and_the_next_writes_nothing()
+    {
+        const string trace = "TRACE-NUMBER";
+        var copies = OldCopies(trace);
+        var before = copies.Select(File.ReadAllBytes).ToList();
+        Assert.Equal(CommandResult.Ok, _session.Start(new("justFly", "XEXA", "XEXB"), At(0)));
+        var service = Service();
+        await service.TickAsync();
+        Assert.Equal(before, copies.Select(File.ReadAllBytes));
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.Snapshot(At(1)).Flight!.Id, At(1)));
+        await service.TickAsync();
+        Assert.All(copies, c => Assert.DoesNotContain(trace, System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(c))));
+        Assert.Contains("Old copies cleared of real-world details: 2.", _log);
+        Assert.DoesNotContain(_log, l => l.Contains(_folder.Path) || l.Contains(".sqlite") || l.Contains(trace));
+        foreach (var c in copies) File.SetLastWriteTimeUtc(c, new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        _clock.Advance(TimeSpan.FromHours(1));
+        await service.TickAsync();
+        Assert.All(copies, c => Assert.Equal(new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), File.GetLastWriteTimeUtc(c)));
+        Assert.Single(_log, l => l.StartsWith("Old copies"));
+    }
+
+    [Fact]
+    public async Task F1_a_flight_that_begins_while_the_old_copies_are_cleared_ends_it()
+    {
+        var copies = OldCopies("TRACE-NUMBER");
+        var before = copies.Select(File.ReadAllBytes).ToList();
+        var began = 0;
+        _free = _ =>
+        {
+            if (Interlocked.Exchange(ref began, 1) == 1) return null;
+            _session.Start(new("justFly", "XEXA", "XEXB"), At(0));
+            // Until the service has looked at the flight again, twice: the first look may have been under way.
+            var seen = _direct!.Commands;
+            Assert.True(SpinWait.SpinUntil(() => _direct.Commands >= seen + 2, TimeSpan.FromSeconds(20)));
+            return null;
+        };
+        await Service().TickAsync();
+        Assert.Equal(1, began);
+        Assert.Equal(before, copies.Select(File.ReadAllBytes));
+        Assert.DoesNotContain(_log, l => l.StartsWith("Old copies"));
+    }
+
+    [Fact]
+    public async Task F1_R1_an_old_copy_that_could_not_be_cleared_is_tried_again_after_a_day_and_not_before()
+    {
+        var copies = OldCopies("TRACE-NUMBER");
+        var before = copies.Select(File.ReadAllBytes).ToList();
+        _free = _ => 1;
+        var service = Service();
+        await service.TickAsync();
+        Assert.Equal(before, copies.Select(File.ReadAllBytes));
+        Assert.Contains("Old copies that could not be cleared are as they were, and tried again tomorrow.", _log);
+        _free = _ => null;
+        _clock.Advance(TimeSpan.FromHours(23));
+        await service.TickAsync();
+        Assert.Equal(before, copies.Select(File.ReadAllBytes));
+        _clock.Advance(TimeSpan.FromHours(1));
+        await service.TickAsync();
+        Assert.All(copies, c => Assert.DoesNotContain("TRACE-NUMBER", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(c))));
+    }
+
+    [Fact]
+    public async Task F1_after_a_round_a_flight_ended_the_rest_is_due_the_next_hour_although_one_copy_failed()
+    {
+        var copies = OldCopies("TRACE-NUMBER");
+        File.WriteAllText(copies[0], "not a database");
+        var began = 0;
+        _free = _ =>
+        {
+            if (Interlocked.Exchange(ref began, 1) == 1) return null;
+            _session.Start(new("justFly", "XEXA", "XEXB"), At(0));
+            var seen = _direct!.Commands;
+            Assert.True(SpinWait.SpinUntil(() => _direct.Commands >= seen + 2, TimeSpan.FromSeconds(20)));
+            return null;
+        };
+        var service = Service();
+        await service.TickAsync();
+        Assert.Equal(1, began);
+        Assert.Contains("TRACE-NUMBER", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(copies[1])));
+        _session.Cancel(_session.Snapshot(At(1)).Flight!.Id, At(1));
+        _clock.Advance(TimeSpan.FromHours(1));
+        await service.TickAsync();
+        Assert.DoesNotContain("TRACE-NUMBER", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(copies[1])));
+        Assert.Equal("not a database", File.ReadAllText(copies[0]));
     }
 
     [Fact]

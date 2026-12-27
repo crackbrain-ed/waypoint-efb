@@ -336,12 +336,12 @@ function flying(html) {
   for (const less of [false, true]) {
     const a = worked(html, { less }), on = () => a.all('.leg.is-on').map((l) => l.id).join(), reads = () => a.one('.reads').textContent;
     is('it does not begin at the stand', on() === 'leg-stand' && reads() === '09:40ZSofia, LBSF');
-    for (const [n, leg, says] of [[1, 'cruise', '11:41Z386 nm to go, FL360'], [2, 'away', '12:13Z151 nm to go, FL360'], [3, 'gate', '12:49ZAmsterdam, EHAM'], [0, 'stand', '09:40ZSofia, LBSF']]) {
+    for (const [n, leg, says] of [[1, 'cruise', '11:41Z386 NM to go, FL360'], [2, 'away', '12:13Z151 NM to go, FL360'], [3, 'gate', '12:49ZAmsterdam, EHAM'], [0, 'stand', '09:40ZSofia, LBSF']]) {
       a.all('.sky__stop')[n].click(); a.rest(); is(`${leg}: ${on()} ${reads()}`, on() === `leg-${leg}` && reads() === says && a.all('.sky__stop')[n].getAttribute('aria-current') === 'true');
     }
     a.point('pointermove', 500); is('it moves without being held', on() === 'leg-stand');
-    a.point('pointerdown', 100); a.point('pointermove', 600); is('it is not where it is dragged', on() === 'leg-away' && / nm to go/.test(reads()));
-    a.point('pointermove', 5000); is('it flies on past Amsterdam', on() === 'leg-gate' && a.one('.sky__plane').getAttribute('transform').startsWith('translate(900 ')); a.point('pointermove', 460); a.point('pointerup', 460); a.rest(); is('it does not come to rest at the stop', reads() === '11:41Z386 nm to go, FL360');
+    a.point('pointerdown', 100); a.point('pointermove', 600); is('it is not where it is dragged', on() === 'leg-away' && / NM to go/.test(reads()));
+    a.point('pointermove', 5000); is('it flies on past Amsterdam', on() === 'leg-gate' && a.one('.sky__plane').getAttribute('transform').startsWith('translate(900 ')); a.point('pointermove', 460); a.point('pointerup', 460); a.rest(); is('it does not come to rest at the stop', reads() === '11:41Z386 NM to go, FL360');
   }
   return wrong;
 }

@@ -13,6 +13,7 @@ import { sleep, startEdge } from './edge.mjs';
 import { linePlaces } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
+import { scriptText } from './scriptText.mjs';
 import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
@@ -126,7 +127,7 @@ const open = async (reach) => {
 const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type !== 'mouseMoved' && { button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }) });
 /** The middle of the first one, brought into sight; read once the page stands still. */
 const middle = async (selector) => {
-  const el = `document.querySelector(${JSON.stringify(selector)})`;
+  const el = `document.querySelector(${scriptText(selector)})`;
   await page.evaluate(`${el}.scrollIntoView({ block: 'center', inline: 'center' })`);
   await sleep(200);
   return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
@@ -195,7 +196,7 @@ try {
         await sleep(150);
         await reopen();
         const found = await measured(page, 600, HERE.main);
-        for (const p of [...found, ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
+        for (const p of [...found, ...await page.evaluate(`(${lost})(${scriptText(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
         await stops(problems, w, h);
         if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
       }
@@ -215,7 +216,7 @@ try {
   if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
   const reach = one('before/ready'), all = async () => [
     ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})()`)).small,
-    ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${JSON.stringify(HERE)})`), ...await hover(new Set(), async () => {}),
+    ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${scriptText(HERE)})`), ...await hover(new Set(), async () => {}),
   ];
   await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
   // From here on the program answers by itself.
@@ -272,6 +273,7 @@ try {
   // The fields of an account stand under its row in Settings.
   const press = (what) => page.until(`(() => { const e = ${inside}.querySelector('${what}'); e?.click(); return !!e; })()`, what), FIELD = 'input[data-press="acct.save"]', ROW = '[data-press="acct.open"]';
   await go('Settings');
+  await go('Accounts');
   // The first account with a field.
   await page.until(`!!${inside}.querySelector('${ROW}')`, 'the accounts');
   for (let i = 0, there = false; !there; i++) {

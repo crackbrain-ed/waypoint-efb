@@ -386,6 +386,38 @@ public sealed class DispatchGateTests
             t => t.GetProperty("id").GetString() == "volanta" && t.GetProperty("state").GetString() == "running");
     }
 
+    [Fact]
+    public async Task An_app_whose_prompt_was_not_accepted_is_tried_again_in_the_run_and_not_after_a_cancel()
+    {
+        await using var e = await Evening.Ready();
+        e.Pc.Pc.Answer = WayPoint.Core.Apps.AppStartResult.NeedsAdmin;
+        await e.Dispatch("justFly");
+        await e.Turns(4);
+        async Task<string> Notice() => (await e.Host.State()).GetProperty("appNotices").EnumerateArray().Single(n => n.GetProperty("id").GetString() == "volanta").GetProperty("key").GetString()!;
+        int Tries() => e.Pc.Pc.Started.Count(p => p == Evening.Before);
+        Assert.Equal(1, Tries());
+        // Not accepted once more, then accepted.
+        await e.Host.Ok($"/api/apps/notices/{await Notice()}", new { start = true });
+        await e.Host.AppsAnswered();
+        Assert.Equal((2, "didntStart"), (Tries(), await AppState(e)));
+        e.Pc.Pc.Answer = WayPoint.Core.Apps.AppStartResult.Started;
+        await e.Host.Ok($"/api/apps/notices/{await Notice()}", new { start = true });
+        await e.Host.AppsAnswered();
+        await e.Turns(4);
+        Assert.Equal((3, "running"), (Tries(), await AppState(e)));
+
+        await using var off = await Evening.Ready();
+        off.Pc.Pc.Answer = WayPoint.Core.Apps.AppStartResult.NeedsAdmin;
+        await off.Dispatch("justFly");
+        await off.Turns(4);
+        var key = (await off.Host.State()).GetProperty("appNotices").EnumerateArray().First().GetProperty("key").GetString();
+        var before = off.Pc.Pc.Started.Count;
+        await off.Cancel();
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, (await off.Host.Post($"/api/apps/notices/{key}", new { start = true })).Item1);
+        await off.Turns(3);
+        Assert.Equal(before, off.Pc.Pc.Started.Count);
+    }
+
     // Restart.
 
     [Theory]

@@ -40,6 +40,20 @@ test('risk 1, 4: a press goes to today\'s route once, and none is offered twice 
   end();
 });
 
+test('"No booking there" goes out once with the press the ask shows, and the page says nothing before the core does', async () => {
+  for (const [view, at] of [['looked', '2026-09-28T10:00:00+00:00'], ['unread', null]] as const) {
+    const [s] = dispatchViews[view](), { page, sent, end } = await openLine(s), words = page.text('.wl-sentence__words');
+    page.click(page.button('No booking there'));
+    await tick();
+    assert.deepEqual(sent.map(({ url, body }) => [url, body]), [[`/api/flights/${s.flight!.id}/booking/none`, { press: at }]]);
+    assert.equal(there('dis.notBooked').disabled, true);
+    assert.equal(page.text('.wl-sentence__words'), words);
+    await sent[0].answer({ error: { message: 'What this answer does has changed. Nothing was done: read it again.', code: 'question-changed' } }, 409);
+    assert.equal(there('dis.notBooked').disabled, false);
+    end();
+  }
+});
+
 test('what the core refuses keeps its words, and the press is there again', async () => {
   const { page, sent, end } = await openLine(dispatchViews.notPressed()[0]);
   page.click(page.button('Try again'));
@@ -59,6 +73,16 @@ test('risk 2: failed, at work and the pilot\'s turn are told apart on the page',
     end();
   }
   assert.deepEqual(seen, { fill: ['working', undefined], file: ['turn', 'Your turn'], failed: ['failed', undefined] });
+});
+
+test('on a phone "Done" shares a row with the way to the tracker only, and no row stands in another', async () => {
+  for (const [name, view] of Object.entries(dispatchViews)) {
+    media.phone = true;
+    const [s, lost] = view(), { end } = await openLine(s, { lost });
+    assert.equal(document.querySelectorAll('.wl-app-shell__pair .wl-app-shell__pair').length, 0, name);
+    if (['refresh', 'startThere', 'otherFlight'].includes(name)) assert.deepEqual([...document.querySelector('.wl-app-shell__pair')!.children].map((b) => b.textContent!.trim()), ['Open Pegasus', 'Done'], name);
+    end();
+  }
 });
 
 test('on a phone a press that can\'t be taken back asks once more, and Go back sends nothing', async () => {

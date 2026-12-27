@@ -12,7 +12,7 @@ export interface Fact { id: string; label: string; figure: string | null; unit?:
 const month = (date: string) => `${monthWord(date)} ${date.slice(0, 4)}`;
 const factsOf = (first: string, sessions: number, minutes: number, routes: number, since: string | null): Fact[] => [
   { id: 'sessions', label: first, figure: `${sessions}`, unit: first === 'Sessions' ? undefined : sessions === 1 ? 'session' : 'sessions' }, { id: 'hours', label: 'Hours online', figure: hoursText(minutes), unit: 'h' },
-  { id: 'routes', label: 'Filings with a route', figure: `${routes}`, unit: 'the last 50' }, since ? { id: 'since', label: 'Since', figure: month(since) } : { id: 'since', label: 'Since', figure: null, sign: told("Not in {network}'s history") },
+  { id: 'routes', label: 'Flight plans with a route', figure: `${routes}`, unit: 'the last 50' }, since ? { id: 'since', label: 'Since', figure: month(since) } : { id: 'since', label: 'Since', figure: null, sign: told("Not in {network}'s history") },
 ];
 
 export type HistoryPress = { press: 'hist.read' | 'hist.drop' | 'hist.id'; text: string; preview?: undefined } | { press: 'hist.bring'; text: string; preview: string };
@@ -54,7 +54,7 @@ function readOf(now: HistoryState): ReadStep | null {
     lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
-  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Try again' } };
+  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: 'Read again' } };
   return null;
 }
 
@@ -76,22 +76,26 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
     lines: [
       `Brought in ${at}. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.`,
       ...(view.alsoRecorded === 0 ? [] : [view.alsoRecorded === 1 ? '1 more is a flight wayPoint recorded; it counts there, once.' : `${view.alsoRecorded} more are flights wayPoint recorded; they count there, once.`]),
-      ...(view.noRoute === 0 ? [] : [`${plural(view.noRoute, 'session')} ${view.noRoute === 1 ? 'has' : 'have'} no filing, so no route. ${view.noRoute === 1 ? 'It counts' : 'They count'} for hours and days, not for airports.`]),
+      ...(view.noRoute === 0 ? [] : [`${plural(view.noRoute, 'session')} ${view.noRoute === 1 ? 'has' : 'have'} no flight plan, so no route. ${view.noRoute === 1 ? 'It counts' : 'They count'} for hours and days, not for airports.`]),
     ],
     facts: factsOf('Imported', view.sessions, view.onlineMinutes, view.withRoute, view.since), again: { press: 'hist.read', text: 'Bring in again' }, step: state && readOf(state),
     how: {
       title: 'Imported history',
       measure: {
         source: told("{network}'s public history for the {network} ID in your {network} connection"), age: `Brought in ${at}`,
-        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 filings.')} Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the filing. Method ${view.method}.`,
+        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
         footer: 'Imported history has routes, dates and hours only. It is never used for landing or fuel notes.',
       },
     },
   };
 }
 
-/** The question before the history is taken out. It names how much: the sessions, also those wayPoint recorded too. */
+/** The question before the history is taken out. It names all that goes: the sessions the page counts as imported, and those of flights wayPoint recorded too, whose flights stay. */
+const goes = ({ sessions, alsoRecorded: too }: ImportedView): string => {
+  const own = plural(sessions, 'session'), ofFlights = too === 1 ? 'of a flight wayPoint recorded too' : 'of flights wayPoint recorded too';
+  return !too ? own : sessions ? `${own}, and ${too} ${ofFlights}` : `${plural(too, 'session')} ${ofFlights}`;
+};
 export const removal = {
-  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history',
-  body: ({ sessions, alsoRecorded }: ImportedView) => `It takes out all ${plural(sessions + alsoRecorded, 'imported session')} and nothing else.`,
+  ask: 'Remove the imported history', keep: 'Keep it', title: 'Remove the imported history?',
+  body: (view: ImportedView) => `It takes out everything brought in: ${goes(view)}. The flights wayPoint recorded stay.`,
 };

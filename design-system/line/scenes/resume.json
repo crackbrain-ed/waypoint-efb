@@ -144,7 +144,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -299,7 +299,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -454,7 +454,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -609,7 +609,7 @@
             "data-v": "more.flown"
            },
            [
-            "92 nm"
+            "92 NM"
            ]
           ]
          ]
@@ -876,7 +876,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -986,7 +986,7 @@
            ]
           ],
           " ",
-          "a landing, the rest of the flight."
+          "a landing, the rest of the flight, and so no debrief and no score."
          ]
         ]
        ]
@@ -1186,7 +1186,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }
@@ -1340,7 +1340,7 @@
      "flownOffline": "offline",
      "aheadNoAtc": "No ATC seen online",
      "turbulence": "turbulence",
-     "storms": "storms"
+     "storms": "thunderstorms"
     },
     "likely": "likely"
    }

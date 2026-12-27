@@ -684,7 +684,11 @@ public sealed class VPilotHostTests
     private sealed class Toasts : WayPoint.Core.Notifications.IToastSender
     {
         public readonly List<WayPoint.Core.Notifications.Toast> Shown = [];
-        public void Show(WayPoint.Core.Notifications.Toast toast) => Shown.Add(toast);
+        public bool Show(WayPoint.Core.Notifications.Toast toast)
+        {
+            Shown.Add(toast);
+            return true;
+        }
         public void Hide(string tag) { }
     }
 

@@ -228,12 +228,12 @@ export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 export interface EventsWords {
   states: Record<EventsAt, (name: string | null) => EventsState>;
   connect: string; flows: string; after: string;
-  /** A reading that failed, over what was read before. */
-  before: (says: string, read: string) => string;
+  /** A reading that failed, over what was read before. When that was stands in the head. */
+  before: (says: string) => string;
 }
 const today: EventsWords = {
   states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  before: (says, read) => `Couldn't read again: ${says} Showing what was read ${read}.`,
+  before: (says) => `Couldn't read again: ${says}`,
 };
 
 /**
@@ -264,8 +264,9 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      words: words.before(state.words.replace(/^You're/, "you're"), readTime(readAt, view.now)),
-      presses: waits || at === 'notInUse' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
+      words: words.before(state.words.replace(/^You're/, "you're")),
+      // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
+      presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
   return at === 'ready' ? none : state;

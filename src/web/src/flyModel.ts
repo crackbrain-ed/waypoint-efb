@@ -1,12 +1,11 @@
 // Fly as a boarding pass: the words of the list's rows, the aircraft list, the chain of what Dispatch does and how far
 // it has got. Pure: the screen holds only what was picked and typed.
 import { AIRLINE_CHANGED, readingWords } from './reading.ts';
-import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
+import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, nameOf, networkOf, simComing, type ScenarioId } from './viewModel.ts';
 import { shortDate } from './wire/format.ts';
-import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 
 /** "2 h 09" from minutes; null stays null. */
@@ -112,15 +111,6 @@ export function planMeta(plan: MadePlan, now: string): string {
 export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim' | 'lastFlight' } | null | undefined, near: string[] = []): string | null {
   if (!from || from.icao === plan.from || near.includes(plan.from)) return null;
   return from.source === 'sim' ? `It departs ${plan.from}. Your aircraft stands at ${from.icao}.` : `It departs ${plan.from}. You landed last at ${from.icao}.`;
-}
-
-/** The routes flown before that match what is being typed in From and in To: by code, name, city or country. */
-export function flownMatching(flown: FlownRoute[], typing: { from: string; to: string }, placeOf: (code: string) => string[]): FlownRoute[] {
-  const fits = (code: string, text: string) => {
-    const wanted = fold(text);
-    return !wanted || [code, ...placeOf(code)].some((v) => fold(v).includes(wanted));
-  };
-  return flown.filter((r) => fits(r.from, typing.from) && fits(r.to, typing.to));
 }
 
 /** One choice of the aircraft list: registration and type together. */

@@ -65,7 +65,7 @@
   "Taxi in is landing to on blocks. Taxi out is off blocks to take-off.",
   ", first on {}",
   "Your figures at {}",
-  "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above the field. {} {} {}",
+  "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. {} {} {}",
   "Median {}, {}{}.",
   "Taxi times",
   "Where you have filed"

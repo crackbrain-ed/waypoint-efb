@@ -14,12 +14,13 @@ public sealed class BackupHostTests : IDisposable
     private readonly TempFolder _folder = new();
     private readonly ManualClock _clock = new();
     private Func<long?> _free = () => null;
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _said = new();
 
     public void Dispose() => _folder.Dispose();
 
     private string Backups => Path.Combine(_folder.Path, "backups");
     private string[] Kept() => Directory.Exists(Backups) ? Directory.GetFiles(Backups).Select(f => Path.GetFileName(f)!).Order().ToArray() : [];
-    private StoreBackup Backup(TempFolder folder) => new(folder.Db, _clock, _ => _free());
+    private StoreBackup Backup(TempFolder folder) => new(folder.Db, _clock, _ => _free(), _said.Enqueue);
 
     /// <summary>The store as the program opens it: one that can't be read stays closed.</summary>
     private static ReopeningStore Reopening(TempFolder folder)
@@ -117,6 +118,178 @@ public sealed class BackupHostTests : IDisposable
         await host.Backups!.Settled;
         Assert.Empty(Kept());
         Assert.False(host.Setup.Settings.BackUp);
+    }
+
+    /// <summary>A flight file with one completed flight, ended then.</summary>
+    private void Flown(DateTimeOffset ended, FlightStatus status = FlightStatus.Completed, string id = "a")
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        store.Save(new(new StoredFlight { Id = id, Source = "replay", StartedAt = ended.AddHours(-1), EndedAt = ended, Status = status }, [], [], []));
+    }
+
+    /// <summary>A start of the program, until every copy it makes by itself is made.</summary>
+    private async Task StartAndClose(PumpedSource? source = null)
+    {
+        await using var host = await Start(source);
+        await Quiet(host);
+        Assert.Null(Notice(await host.State()));
+        Assert.Equal("idle", (await View(host)).GetProperty("state").GetString());
+    }
+
+    /// <summary>Two turns: one that may begin a copy, and one more after it.</summary>
+    private static async Task Quiet(Host host)
+    {
+        for (var turn = 0; turn < 2; turn++)
+        {
+            await host.Command((_, _) => true);
+            await host.State();
+            await host.Backups!.Settled;
+        }
+    }
+
+    [Fact]
+    public async Task B3_a_copy_given_up_as_wayPoint_closes_is_made_at_the_next_start()
+    {
+        var source = new PumpedSource();
+        using var hold = new ManualResetEventSlim();
+        using var asked = new ManualResetEventSlim();
+        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        await using (var host = await Start(source))
+        {
+            await Fly(host, source);
+            Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+            var closing = host.Backups!.DisposeAsync().AsTask();
+            hold.Set();
+            await closing;
+        }
+        Assert.Empty(Kept());
+        _free = () => null;
+        // The next start is after the flight.
+        _clock.Advance(source.Hand.GetUtcNow() - _clock.GetUtcNow());
+        await StartAndClose();
+        var kept = Assert.Single(Kept());
+        Assert.Equal(1, Backup(_folder).NewestGood()!.Flights);
+        _clock.Advance(TimeSpan.FromHours(1));
+        await StartAndClose();
+        Assert.Equal([kept], Kept());
+    }
+
+    [Fact]
+    public async Task F1_closing_gives_a_backup_up_also_while_an_old_copy_waits_for_it_and_it_is_still_owed()
+    {
+        const string old = "waypoint-20251201T100000Z-v10.sqlite";
+        using (var other = new TempFolder())
+        {
+            FlightStore.Open(other.Db).Dispose();
+            using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={other.Db};Pooling=False"))
+            {
+                db.Open();
+                using var command = db.CreateCommand();
+                command.CommandText = "PRAGMA application_id = 0";
+                command.ExecuteNonQuery();
+            }
+            Directory.CreateDirectory(Backups);
+            File.Copy(other.Db, Path.Combine(Backups, old));
+        }
+        var source = new PumpedSource();
+        using var hold = new ManualResetEventSlim();
+        using var asked = new ManualResetEventSlim();
+        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        await using (var host = await Start(source))
+        {
+            await Fly(host, source);
+            Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+            // The old copy waits for the backup now.
+            host.RealWorld.Start();
+            Assert.True(SpinWait.SpinUntil(() => _said.Contains("Backup: 1 not yet checked for real-world details."), TimeSpan.FromSeconds(30)));
+            var closing = RealWorldService.EndAsync(host.Backups!, host.RealWorld);
+            hold.Set();
+            await closing;
+        }
+        Assert.Equal([old], Kept());
+        _free = () => null;
+        _clock.Advance(source.Hand.GetUtcNow() - _clock.GetUtcNow());
+        await StartAndClose();
+        Assert.Equal(2, Kept().Length);
+    }
+
+    [Theory]
+    [InlineData(60, true)]
+    [InlineData(0.9, false)]
+    [InlineData(-60, false)]
+    public async Task B3_a_copy_is_owed_only_for_a_flight_that_ended_after_the_newest_backup(double after, bool owed)
+    {
+        Flown(At(after));
+        Assert.Equal(BackupResult.Made, Backup(_folder).Make(() => false));
+        _clock.Advance(TimeSpan.FromHours(1));
+        await StartAndClose();
+        Assert.Equal(owed ? 2 : 1, Kept().Length);
+    }
+
+    [Theory]
+    [InlineData(FlightStatus.Completed, 1)]
+    [InlineData(FlightStatus.Incomplete, 0)]
+    public async Task B3_without_any_backup_one_is_owed_for_a_completed_flight(FlightStatus status, int copies)
+    {
+        Flown(At(-60), status);
+        await StartAndClose();
+        Assert.Equal(copies, Kept().Length);
+    }
+
+    [Fact]
+    public async Task B3_switched_off_nothing_is_owed()
+    {
+        await using (var host = await Start()) await host.Ok("/api/backup/switch", new { on = false });
+        Flown(At(-60));
+        await StartAndClose();
+        Assert.Empty(Kept());
+    }
+
+    [Fact]
+    public async Task B3_no_owed_copy_is_made_while_a_flight_waits_for_its_answer()
+    {
+        Flown(At(-7200));
+        using (var store = FlightStore.Open(_folder.Db))
+            store.Save(new(new StoredFlight { Id = "b", Source = "replay", StartedAt = At(-60), Status = FlightStatus.Interrupted, InterruptedAt = At(-30) }, [], [], []));
+        await using var host = await Start();
+        await Quiet(host);
+        Assert.Equal("b", host.Latest.Flight?.Id);
+        Assert.Empty(Kept());
+    }
+
+    [Fact]
+    public async Task B3_R1_a_clock_set_back_makes_no_copy_at_every_start()
+    {
+        // The newest backup is dated in the future.
+        Flown(At(-60));
+        _clock.SetWall(At(0).AddDays(2));
+        Assert.Equal(BackupResult.Made, Backup(_folder).Make(() => false));
+        _clock.SetWall(At(0));
+        await StartAndClose();
+        var future = Assert.Single(Kept());
+
+        // The newest flight is, and the one copy made since is older than it.
+        File.Delete(Path.Combine(Backups, future));
+        Flown(At(7200), id: "b");
+        Assert.Equal(BackupResult.Made, Backup(_folder).Make(() => false));
+        for (var start = 0; start < 3; start++)
+        {
+            _clock.Advance(TimeSpan.FromMinutes(1));
+            await StartAndClose(new PumpedSource());
+        }
+        Assert.Single(Kept());
+    }
+
+    [Fact]
+    public async Task B3_R1_after_one_made_copy_a_second_start_makes_none()
+    {
+        Flown(At(-60));
+        for (var start = 0; start < 3; start++)
+        {
+            await StartAndClose();
+            _clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        Assert.Equal(["waypoint-20260110T100000Z-v10.sqlite"], Kept());
     }
 
     [Fact]

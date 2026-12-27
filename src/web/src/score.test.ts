@@ -52,8 +52,8 @@ test('a scored flight shows parts, the number in whole points and what it is fro
 test('parts only and nothing measurable say so', () => {
   const d = loadDebrief('first');
   const landing = scorePanel(d, d.landing!);
-  assert.equal(landing.sub, 'The parts, measured tonight. A number comes later.');
-  assert.equal(landing.number, 'Parts only for now');
+  assert.equal(landing.sub, 'The parts that were measured.');
+  assert.equal(landing.number, 'No total yet');
   assert.equal(landing.of, null);
   assert.equal(landing.from, 'A score starts with your fourth flight on a type. This is your first on the XTWN.');
   d.type = { name: null, number: 2 };
@@ -139,7 +139,7 @@ test('flew the plan, air time and go-arounds', () => {
   d.metrics['flight.topOfDescent'].value = d.metrics['flight.topOfDescentPlan'].value! + 1.5;
   d.metrics['flight.level'].value = 27000;
   assert.equal(why(d, d.flight!, 'plan'),
-    'Level 27,000 ft, planned 25,000 ft. Top of climb 1 min quicker, top of descent 1 min later, counted from take-off.');
+    'FL270, planned FL250. Top of climb 1 min quicker, top of descent 1 min later, counted from take-off.');
   d.flight!.parts[0].missing = ['levels'];
   d.metrics['flight.level'].value = null;
   assert.equal(why(d, d.flight!, 'plan'),
@@ -199,9 +199,9 @@ test('every note reads as the plan words it', () => {
     'Stable at both gates.',
     'Stable at both gates again. Five in a row now.',
     'Stable at both gates again. Ten in a row now.',
-    'A tidy arrival at 150 ft/min, inside the healthy band.',
-    'A tidy arrival at 150 ft/min, inside the healthy band. | That is 5 landings in a row inside your healthy band.',
-    'A tidy arrival at 150 ft/min, inside the healthy band. | Your last 10 landings were all inside your healthy band.',
+    'A tidy landing at 150 ft/min, inside the healthy band.',
+    'A tidy landing at 150 ft/min, inside the healthy band. | That is 5 landings in a row inside your healthy band.',
+    'A tidy landing at 150 ft/min, inside the healthy band. | Your last 10 landings were all inside your healthy band.',
     "Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path. | From tonight's approach alone: there is no history to compare with yet.",
     "Tonight's approach was still slowing at 500 ft. Next time, try slowing a little earlier, before the glide path. | From tonight's approach alone.",
     "Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path. | You were stable by 1,000 ft on 4 of your last 5 approaches.",

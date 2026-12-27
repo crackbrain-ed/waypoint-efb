@@ -25,7 +25,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 - **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join, and you set when it starts and whether it closes after the flight. wayPoint asks them to close after MSFS closes, unless you press **Keep them open**.
 - **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. Both are on at first; switch them off in **Flows**.
 - **Shows the ATC ahead.** Who is likely online where you are and next on your route, with the frequency.
-- **Warns about weather.** Storms and turbulence on your route, and the forecast for your destination.
+- **Warns about weather.** Thunderstorms and turbulence on your route, and the forecast for your destination.
 - **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
 - **Tells you how it went.** The landing, your times against the plan, one thing to try, and the real flight beside yours.
 - **Keeps your logbook.** Every flight, your landings over time and your last approaches. All on your PC.
@@ -33,7 +33,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
 
-It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray.
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray. With **Close to the tray** off in Settings, closing exits it, except while a flight or a job of wayPoint is under way. With **Start with Windows** on, wayPoint starts in the tray when you sign in to Windows. It is off at first.
 
 ### Every feature
 
@@ -58,13 +58,13 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 
 - **Follows the flight** from the sim. The whole flight is one line from off blocks to on blocks, with the aircraft on it, its values above and what comes next ahead.
 - **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
-- **Briefs.** A flight brief at the stand, an arrival brief from top of descent, a summary once you are parked. They hold the forecast for your destination and the storm and turbulence warnings on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
+- **Briefings.** A flight briefing on stand, an arrival briefing from top of descent, a summary once you are parked. They hold the forecast for your destination and the thunderstorm and turbulence SIGMETs on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
 - **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect to the network** on in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
-- **Reconnect.** If the connection to VATSIM ends by itself during a flight, also at the gate once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect to the network** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
+- **Reconnect.** If the connection to VATSIM ends by itself during a flight, also on stand once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect to the network** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
-- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
+- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings, and so can their sound.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
@@ -107,8 +107,8 @@ Not tried for real yet:
 - **vPilot and VATSIM:** most of all **Step away**, which leaves and joins VATSIM in the air, then **Reconnect**, whether a controller's message reaches wayPoint, the ATC ahead, the callsign check, and the fixes of 1.0.7. Keep an eye on vPilot itself.
 - **vAMSYS:** the jumpseat, the events, and switching between several real airlines.
 - **Pegasus:** its beta page, the fixes since 1.0.7, and the question about an unsent report after a restart.
-- **The flight page:** the new design on a real flight, the altimeter setting, the pitch and the sim time as wayPoint reads them, the sky by time of day and weather, the briefs with the forecast and the warnings, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefs, the weather and the approach view were tried with the example flight.
-- **Your PC:** keeping the PC awake, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
+- **The flight page:** the new design on a real flight, the altimeter setting, the pitch and the sim time as wayPoint reads them, the sky by time of day and weather, the briefings with the forecast and the SIGMETs, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefings, the weather and the approach view were tried with the example flight.
+- **Your PC:** keeping the PC awake, **Start with Windows**, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
 - **The sim's tablet:** a trial version of the app and of the toolbar's panel worked in MSFS 2024. The version in the release was tried only outside the sim.
 
 ## Requirements

@@ -152,7 +152,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         f.SimPaused ? $"Waiting for the sim to be unpaused. Then wayPoint connects {Client}."
         : !f.SimRunning ? $"Waiting for MSFS. Then wayPoint connects {Client}. Nothing to press."
         : !f.AtOrigin || !f.OnGround ? $"Waiting for the aircraft to stand at its departure airport. Then wayPoint connects {Client}."
-        : !f.FilingAgrees ? $"{Network} doesn't show a filing that matches your plan. wayPoint connects {Client} once it does."
+        : !f.FilingAgrees ? $"{Network} doesn't show a flight plan that matches yours. wayPoint connects {Client} once it does."
         : !f.ScreenSeen ? "wayPoint waits for an open, unlocked screen before it connects." : null;
 
     /// <summary>False when nothing is held back, and no countdown began meanwhile.</summary>

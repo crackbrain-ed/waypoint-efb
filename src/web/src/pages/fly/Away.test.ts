@@ -99,7 +99,7 @@ test('E5.3: the offline part and the place to be back by are on the line, the st
   away.end();
   const back = await open('connecting');
   assert.equal(back.page.app.parentElement!.querySelector('[data-act]')!.getAttribute('data-act'), 'act.back');
-  assert.match(back.page.text(), /Look who is online.*Connect.*Flight plan found/);
+  assert.match(back.page.text(), /Look who is online.*Connect.*Check the flight plan/);
   back.end();
 });
 

@@ -18,3 +18,13 @@ test('risk 3: the tablet has no press for an app, no way to add one and no link,
   assert.deepEqual(sent, []);
   end();
 });
+
+test('risk S0.2-R1: the tablet has no way to choose a program on the PC, with the step of the apps shut and open', async () => {
+  const { page, press, end } = await openFlowsPage(flowsViews.line());
+  for (const open of ['false', 'true']) {
+    assert.equal(page.find('[data-step="start"] > [aria-expanded]').getAttribute('aria-expanded'), open);
+    assert.equal(page.all('[data-press^="flows.add"], [data-press="flows.scan"]').length, 0);
+    if (open === 'false') await press('[data-step="start"] > [aria-expanded]');
+  }
+  end();
+});

@@ -9,8 +9,24 @@ public sealed partial class FlightSession
     private string? _completed;
 
     private void FlightCompleted(StoredFlight? flight) => _completed =
-        flight is null ? "" : Plan?.Picked?.Callsign?.ToUpperInvariant()
-            ?? (flight.Start is { From: { Length: > 0 } from, To: { Length: > 0 } to } ? $"{from} to {to}" : "");
+        flight is null ? "" : Plan?.Picked?.Callsign?.ToUpperInvariant() ?? RouteOf(flight);
+
+    private static string RouteOf(StoredFlight flight) =>
+        flight.Start is { From: { Length: > 0 } from, To: { Length: > 0 } to } ? $"{from} to {to}" : "";
+
+    /// <summary>
+    /// What the newest completed flight in the logbook is called, and when it ended. Null without one, when it can't be read, and
+    /// when it ended later than now: the PC's clock was set back, and no copy made now would count as newer than that flight.
+    /// </summary>
+    public (string Name, DateTimeOffset EndedAt)? NewestCompleted(DateTimeOffset now)
+    {
+        try
+        {
+            return _recorder.Store.LoadNewest(_source, 1, completedOnly: true) is [{ EndedAt: { } ended } flight] && ended <= now
+                ? (RouteOf(flight), ended) : null;
+        }
+        catch (StoreException) { return null; }
+    }
 
     /// <summary>The flight completed since the last call, once it is saved. One that ended incomplete is not told.</summary>
     public string? TakeCompleted()

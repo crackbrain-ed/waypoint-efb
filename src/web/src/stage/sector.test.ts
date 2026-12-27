@@ -20,7 +20,7 @@ test('every warning ahead is in the list, not only the nearest', () => {
   assert.deepEqual(rows(s).filter((r) => r.wire === 'more.sector.warning'), [
     { wire: 'more.sector.warning', label: 'Severe turbulence', text: 'near XAAAC, up to FL300, until 14:00Z', iconSaid: 'caution', icon: 'turbulence' },
     { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'near XAAAE, up to FL350, from 11:00Z until 15:00Z', iconSaid: 'caution', icon: 'weather-storm' },
-    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'in 62 nm, level not told, until 15:00Z', iconSaid: 'caution', icon: 'weather-storm' },
+    { wire: 'more.sector.warning', label: 'Thunderstorms', text: 'in 62 NM, level not told, until 15:00Z', iconSaid: 'caution', icon: 'weather-storm' },
   ]);
   assert.deepEqual(text(s, 'more.sector'), ['Until top of descent.']);
   assert.deepEqual(text(s, 'more.sector.read'), ['read 10:00Z']);
@@ -28,23 +28,23 @@ test('every warning ahead is in the list, not only the nearest', () => {
 
 test('risk 1: what was not read, not in full or is over is said in the list and on the line, and "none" only when all was read', () => {
   const cases: [SectorWeather['read'], string, string[]][] = [
-    ['none', 'Warnings not read.', ['warnings not read']], ['part', 'Warnings not read in full.', ['warnings not read in full']],
-    ['over', "Can't tell the warnings: those read are over.", ["can't tell the warnings"]], ['whole', 'No storm or turbulence warnings on this stretch.', []],
+    ['none', 'SIGMETs not read.', ['SIGMETs not read']], ['part', 'SIGMETs not read in full.', ['SIGMETs not read in full']],
+    ['over', "Can't tell the SIGMETs: those read are over.", ["can't tell the SIGMETs"]], ['whole', 'No thunderstorm or turbulence SIGMETs on this stretch.', []],
   ];
   for (const name of ['vatsim-cruise', 'plan-cruise', 'vatsim-climb', 'plan-climb']) for (const [read, says, line] of cases) {
     const s = cruise({ read, warnings: [] }, name);
     s.flight!.warning = null;
     assert.deepEqual(text(s, 'more.sector'), [`Until top of ${name.endsWith('climb') ? 'climb' : 'descent'}. ${says}`], `${name} ${read}`);
     assert.deepEqual(word(s), line, `${name} ${read}`);
-    assert.equal(/\bno storm/i.test(JSON.stringify(rows(s))), read === 'whole');
+    assert.equal(/\bno thunderstorm/i.test(JSON.stringify(rows(s))), read === 'whole');
   }
   // One warning told and the rest not read: both are said.
-  assert.deepEqual([rows(cruise({ read: 'part' })).filter((r) => r.iconSaid).length, text(cruise({ read: 'part' }), 'more.sector')], [1, ['Until top of descent. Warnings not read in full.']]);
+  assert.deepEqual([rows(cruise({ read: 'part' })).filter((r) => r.iconSaid).length, text(cruise({ read: 'part' }), 'more.sector')], [1, ['Until top of descent. SIGMETs not read in full.']]);
 });
 
 test('risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place', () => {
   const lost = { lost: true }, s = cruise();
-  assert.deepEqual([text(s, 'more.sector', lost), text(s, 'more.sector.warning', lost), text(s, 'more.sector.read', lost), word(s, lost)], [["Until top of descent. Can't tell the warnings now."], [], [], []]);
+  assert.deepEqual([text(s, 'more.sector', lost), text(s, 'more.sector.warning', lost), text(s, 'more.sector.read', lost), word(s, lost)], [["Until top of descent. Can't tell the SIGMETs now."], [], [], []]);
   s.sim.state = 'noData';
   s.sim.flightLoaded = true;
   assert.match(text(s, 'more.sector')[0], /From where you were at \d\d:\d\dZ\.$/);
@@ -54,7 +54,7 @@ test('without a plan or a place that is said', () => {
   assert.deepEqual(text(load('cruise'), 'more.sector'), ['No plan, so only what the sim reads.']);
   const s = load('vatsim-cruise');
   s.flight!.sector = null;
-  assert.deepEqual([rows(s).length, text(s, 'more.sector')], [1, ["wayPoint can't place you on the plan route."]]);
+  assert.deepEqual([rows(s).length, text(s, 'more.sector')], [1, ["wayPoint can't place you on the planned route."]]);
 });
 
 test("risk 2: the plan's winds say that they are the plan's, and one it has not is told without a figure", () => {

@@ -42,6 +42,10 @@ test("E13.5: every state of the airline's reading has today's sentence and press
       if (connected && reads && (at === 'reading' || waits || flightOpen) && !(at === 'reading' && refused && !waits && !readAt && !flightOpen)) assert.equal(reading.length, 0, say);
       if (waits && readAt && connected && reads && !flightOpen && at !== 'reading') assert.equal(beside?.text, waits, say);
       if (flightOpen && readAt && connected && reads) assert.equal(beside?.text, 'vAMSYS is read again after this flight.', say);
+      // V1e: signed out it can't be read: the sign-in is the one way on, and it is there.
+      if (at === 'signedOut' && !signedIn && connected && reads && !flightOpen) { assert.equal(reading.length, 0, say); assert.deepEqual(state?.links.map((l) => l.does), ['signIn'], say); }
+      // The head has the time of the reading: nothing says it once more.
+      assert.doesNotMatch(state?.text ?? '', /09:46Z/, say);
       walked++;
     }
   assert.ok(walked > 2000, `${walked}`);
@@ -121,6 +125,14 @@ test('EV5: a focus airport counts at itself, any other event at the airports it 
   assert.equal(at(route, { online: false }), null);
 });
 
+test('V1e: "All events" stands only over a list that was read, and one that was not has its own way on', () => {
+  for (const at of states) for (const readAt of [null, READ]) for (const all of [false, true]) {
+    const { whose, network } = eventsPage(told(eventsView({ networkAt: at, networkReadAt: readAt }), { all })), say = `${at} ${readAt} ${all}`;
+    assert.deepEqual(whose, readAt && at !== 'notInUse' ? { all } : null, say);
+    if (!whose && ['none', 'noAnswer', 'notInUse'].includes(at)) assert.equal(network.state?.links.length, 1, say);
+  }
+});
+
 test('EV3 and EV11: the link in its three wordings', () => {
   const view = eventsView();
   assert.equal(linkWords(view, served, CHOSEN), 'Event at XEXB, 2 more');
@@ -128,6 +140,9 @@ test('EV3 and EV11: the link in its three wordings', () => {
   assert.equal(linkWords(eventsView({ network: [net(1, 'On', { airports: ['XEXD'], start: '2026-06-10T09:00:00Z' })] }), served, { ...CHOSEN, from: 'XEXB', to: 'XEXE' }), '3 events');
   assert.equal(linkWords(eventsView({ network: [], airline: { events: [own('e', 'One')] } }), served, CHOSEN), '1 event');
   for (const [v, f] of [[view, null], [null, CHOSEN], [eventsView({ network: [], airline: { events: [] } }), CHOSEN]] as const) assert.equal(linkWords(v, served, f), 'Events');
+  // What a line says already is not said again, and the way to the page stays.
+  const all = ['Event at XEXB, Example Morning, 10:00 to 13:00Z', 'Tour, Example Summer Tour, 1 Jun to 31 Jul'];
+  assert.deepEqual([all.slice(0, 1), all, ['Tour, Example Summer', 'Example Morning'], [...all, 'Event, Example Autumn Tour']].map((lines) => linkWords(view, served, CHOSEN, lines)), ['Events, 2 more', 'Events, 1 more', 'Event at XEXB, 2 more', 'Events, 1 more']);
 });
 
 test('what the page says of an event: its kind, points, what it asks for, its period and when it starts; a part not given is left out', () => {

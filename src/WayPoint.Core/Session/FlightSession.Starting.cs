@@ -236,7 +236,7 @@ public sealed partial class FlightSession
         _recorder.Flush(now);
     }
 
-    /// <summary>The pilot approved an app's changed file. False when the flight it was to start for no longer wants it.</summary>
+    /// <summary>The pilot approved an app's changed file, or wants a second try. False when the flight it was to start for no longer wants it.</summary>
     public bool StartAppAgain(string flightId, string app, TimeSpan elapsed, DateTimeOffset now)
     {
         if (flightId != _flight?.Id || _flight.Status != FlightStatus.Open || Run is not { } run || !run.Again(app, elapsed, now)) return false;

@@ -22,7 +22,7 @@ const asked = ['countdown', 'held', 'closing'];
 const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
 
 export const flight = {
-  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'open' }) },
+  'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight, book }: Flight & { book?: true }) => postPlan(flight, { type: 'open', book }) },
   'dis.browser': { ...ofFlight, on: 'Link "Use my browser instead"', does: "the planner's page in the pilot's browser", opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'browser' }) },
   'dis.read': { ...ofFlight, on: 'Button "I\'ve generated it", "I\'ve booked it", "Read plan again"', does: 'the one read of the plan', works: 'act.read', send: ({ flight }: Flight) => postPlan(flight, { type: 'read' }) },
   'dis.usePlan': { ...ofFlight, on: 'Button "Use this plan"', does: 'take the plan found', send: ({ flight, requestId }: Flight & { requestId: string }) => postPlan(flight, { type: 'usePlan', requestId }) },
@@ -30,7 +30,8 @@ export const flight = {
     ...ofFlight, on: 'Button in "plan differs"', does: "take the plan's airports",
     send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }),
   },
-  'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'book again; the core looks first', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
+  'dis.retry': { ...ofFlight, on: 'Button "Try again" at the booking', does: 'look for the booking; book only where no press was made', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
+  'dis.notBooked': { ...ofFlight, on: 'Button "No booking there" at the booking', does: 'end the press that may have booked; the next one looks first', send: ({ flight, press }: Flight & { press: string | null }) => postPlan(flight, { type: 'notBooked', press }) },
   'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }) },
   'dis.filingRead': { ...ofFlight, on: 'Link "Look again"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }) },
   'dis.skip': { ...ofFlight, on: 'Link "Skip" on an ask; "Go on without" an app', does: 'skip the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'skip', ask }) },
@@ -125,7 +126,7 @@ export const flight = {
   'report.text': { on: 'Fields of the report', does: 'keep what is typed, in the page alone', who: 'all', kind: 'field' },
   'report.remove': { on: 'Links "Remove" and "Put back" at what wayPoint adds', does: 'leave it out of the report, or put all of it back', who: 'all' },
   'report.copy': { on: 'Link "Copy the details"', does: 'put the report on the clipboard', who: 'all' },
-  'report.close': { on: 'Button "Close"; "Done" once GitHub was opened', does: 'close the report; Close keeps what was typed', who: 'all' },
+  'report.close': { on: 'Button "Close", or "Done" once GitHub was opened', does: 'close the report; Close keeps what was typed', who: 'all' },
   'report.site': { on: 'Button "Open on GitHub" in the report', does: "open the report's page outside wayPoint", who: 'all', opens: 'yes', leads: ({ kind }: { kind: ReportKind }) => [`report-${kind}`] },
   'report.crashSeen': { on: 'Closing the crash question', does: 'mark it seen', who: 'all', send: () => reportCalls.crashSeen() },
   'report.crash': { on: 'Link "Report it" at the crash question', does: 'open the report about the run before', who: 'all' },
@@ -134,7 +135,7 @@ export const flight = {
   'line.more': { on: '"2 more" at the line over the head', does: 'open or close the other lines about wayPoint', who: 'all' },
   'line.apps': { on: '"Which apps" at the line over the head', does: 'open or close what is closed and what is left open', who: 'all' },
   'head.time': { on: 'The clock of the head', does: 'open or close your own time and date', who: 'all' },
-  'wx.side': { on: 'Choice "Brief", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
+  'wx.side': { on: 'Choice "Briefing", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },
   'wx.more': { on: "The name of an airport in the foot", does: 'open or close the list of its report and its brief', who: 'all' },
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
   'more.beside': { on: 'The name of a stop close beside the one whose list is open', does: 'open the list of that stop', who: 'all' },

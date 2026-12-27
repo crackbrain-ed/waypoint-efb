@@ -242,7 +242,7 @@ public sealed class RealFlightTests : IDisposable
             var answers = new SavedAnswers(Path.Combine(AppContext.BaseDirectory, "fixtures"));
             var store = new WorkerRealStore(parts.Worker, TimeProvider.System);
             var calls = new RealWorldCalls(RealSources.Keyed(answers, _log.Add, registry), RealSources.Free(answers, _log.Add, registry), slot, store, () => 2000, TimeProvider.System, _log.Add);
-            real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, TimeProvider.System, _log.Add);
+            real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, new(_folder.Db, TimeProvider.System), TimeProvider.System, _log.Add);
             parts.Setup!.RealWorld = real.View;
             return parts with { RealWorld = real };
         });
@@ -313,7 +313,7 @@ public sealed class RealFlightTests : IDisposable
             var answers = new SavedAnswers(Path.Combine(AppContext.BaseDirectory, "fixtures"));
             var store = new WorkerRealStore(parts.Worker, TimeProvider.System);
             var calls = new RealWorldCalls(RealSources.Keyed(answers, _log.Add, registry), RealSources.Free(answers, _log.Add, registry), slot, store, () => 2000, TimeProvider.System, _log.Add);
-            real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, TimeProvider.System, _log.Add);
+            real = new(calls, new TwinFinder(calls, store, TimeProvider.System), store, parts.Worker, parts.Setup!, slot, new(_folder.Db, TimeProvider.System), TimeProvider.System, _log.Add);
             parts.Setup!.RealWorld = real.View;
             return parts with { RealWorld = real };
         });

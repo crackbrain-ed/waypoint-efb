@@ -10,7 +10,7 @@ import { roleOf } from '../tools.ts';
 import { formatNumber } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
-import { isRoute, NOT_READ, ON_THE_PC, settingsUnread, type Checked, type SettingRow, type Told } from './settings.ts';
+import { isRoute, NOT_READ, PC_ONLY, saidOnce, settingsUnread, type Checked, type SettingRow, type Told } from './settings.ts';
 
 export const accountKey = (plugin: string) => `account-${plugin}`;
 const HOLDS = ['account', 'secret', 'signIn'];
@@ -77,7 +77,7 @@ function airlines(key: string, { s }: Told): SettingRow[] {
 function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingRow[] {
   const at = `${key}-${one.key}`, step = stepOf(one.save), label = one.label, onPc = told.place === 'pc', failed = p.state === 'failed';
   const may = !!one.canChange && isRoute(one.save), args = { save: one.save, setting: at };
-  const elsewhere = one.canChange === undefined ? undefined : ON_THE_PC;
+  const elsewhere = one.canChange === undefined ? undefined : PC_ONLY;
   const typing = (press: string, type: 'text' | 'number' | 'secret', hint?: string) => ({
     kind: 'field', press, args, type, value: type === 'secret' ? '' : String(one.value ?? ''), hint, text: 'Save', name: `Save: ${label}`, check: check(one),
   } as const);
@@ -87,14 +87,14 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
       const proof = step === SITE.planner && !failed ? proofLine(told.view)?.text : undefined;
       return [
         may ? { key: at, label, wide: true, note: proof ?? one.help, control: typing('acct.save', 'text', step === SITE.network ? label : noteOf(one).placeholder) }
-          : { key: at, label, state: one.value ? String(one.value) : 'Not set up', more: elsewhere },
+          : { key: at, label, state: one.value ? String(one.value) : 'Not set up', elsewhere },
         ...(may ? steps(p, key, told) : []),
         ...(one.value && roleOf(p.id) === 'airline' ? airlines(key, told) : []),
       ];
     }
     case 'secret': {
       const has = one.value === 'set', saved = one.ending ? `Saved, ends in ${one.ending}` : 'Saved', refused = has && told.refused === p.id && step === KEY.save;
-      if (!may || !onPc) return [{ key: at, label, state: has ? saved : 'No key', more: ON_THE_PC }];
+      if (!may || !onPc) return [{ key: at, label, state: has ? saved : 'No key', elsewhere: PC_ONLY }];
       return [
         ...(has && isRoute(one.remove) ? [{ key: `${at}-saved`, label: saved, control: { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: p.name }, text: 'Remove', name: `Remove: ${label}` } } satisfies SettingRow] : []),
         {
@@ -108,7 +108,7 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
       const has = step === KEY.ceiling && setup.traffic(told.view), used = setup.trafficUsage(told.view);
       const left = has ? `Credits left this month: ${credits(setup.trafficLeft(told.view))} of your ${credits(setup.trafficLimit(told.view))}.` : one.help;
       return [
-        may ? { key: at, label, wide: true, note: left, control: typing('acct.key.limit', 'number') } : { key: at, label, state: one.value === undefined ? undefined : String(one.value), note: left, more: elsewhere },
+        may ? { key: at, label, wide: true, note: left, control: typing('acct.key.limit', 'number') } : { key: at, label, state: one.value === undefined ? undefined : String(one.value), note: left, elsewhere },
         ...(has ? [{
           key: `${key}-usage`, label: typeof used === 'number' ? say(`{realFlights} counts ${credits(used)} credits used in the last 30 days`) : say('Credits used in the last 30 days: not read from {realFlights}'),
           control: { kind: 'button', press: 'acct.key.usage', args: {}, text: 'Read again', name: 'Read again: credits used' },
@@ -122,14 +122,14 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
       if (!now) return [];
       const text = now === 'signedOut' ? 'Sign in' : now === 'cantTell' ? 'Check sign-in' : null;
       return [{
-        key: at, label, state: signed[now], tone: now === 'signedOut' ? 'caution' : undefined, more: text && one.save && !may ? ON_THE_PC : undefined,
+        key: at, label, state: signed[now], tone: now === 'signedOut' ? 'caution' : undefined, elsewhere: text && one.save && !may ? PC_ONLY : undefined,
         control: text && may ? { kind: 'button', press: 'acct.sign', args, text, name: now === 'signedOut' ? `Sign in to ${p.name}` : `Check sign-in to ${p.name}`, quiet: true } : undefined,
       }];
     }
     case 'switch': return [may ? { key: at, label, note: one.help, control: { kind: 'switch', press: 'acct.browser', args, name: label, on: one.value === true } }
-      : { key: at, label, state: one.value === true ? 'On' : 'Off', more: elsewhere }];
+      : { key: at, label, state: one.value === true ? 'On' : 'Off', elsewhere }];
     case 'choice': return [may ? { key: at, label, wide: true, note: one.help, control: { kind: 'box', press: 'acct.save', args, value: typeof one.value === 'string' ? one.value : null, hint: 'Choose', options: (one.choices ?? []).map((c) => ({ id: c.value, text: c.label })), close: 'Close', none: 'None fits' } }
-      : { key: at, label, state: one.choices?.find((c) => c.value === one.value)?.label, more: elsewhere }];
+      : { key: at, label, state: one.choices?.find((c) => c.value === one.value)?.label, elsewhere }];
     default: return [];
   }
 }
@@ -168,17 +168,18 @@ function account(p: Plugin, told: Told): SettingRow {
 
 /** The accounts in the order of the catalogue, and under them the keys that are saved while their plugin can't be used, each with its one press. */
 export function accountRows(told: Told): SettingRow[] {
-  const kept = told.stale ? [] : read.keptKeys(told.catalogue) ?? [];
-  return [
-    ...read.rows(told.catalogue).filter(hasAccount).map((p) => account(p, told)),
+  const catalogue = read.rows(told.catalogue).filter(hasAccount), kept = told.stale ? [] : read.keptKeys(told.catalogue) ?? [];
+  const rows = (open: Told['open']): SettingRow[] => [
+    ...catalogue.map((p) => account(p, { ...told, open })),
     ...kept.map((one): SettingRow => {
       const may = one.canChange && told.place === 'pc' && isRoute(one.remove);
       return {
-        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but this plugin can't be used now.", more: may ? undefined : ON_THE_PC,
+        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but this plugin can't be used now.", elsewhere: may ? undefined : PC_ONLY,
         control: may ? { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: one.name }, text: 'Remove', name: `Remove: ${one.name}, ${one.label}` } : undefined,
       };
     }),
   ];
+  return saidOnce(rows(told.open), rows(new Set(catalogue.map((p) => accountKey(p.id)))));
 }
 
 /** The plugin's row opens with what costs nothing and saves nothing: the source's own count of what was used. */

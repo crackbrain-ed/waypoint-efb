@@ -294,7 +294,7 @@
       {
         "id": "atOrigin",
         "state": "differs",
-        "note": "148 nm from XEXA",
+        "note": "148 NM from XEXA",
         "distanceNm": 147.54125253013663
       }
     ],
@@ -413,7 +413,7 @@
           "warn": true
         }
       ],
-      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, warnings 10:00Z"
+      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, SIGMETs 10:00Z"
     },
     "flow": [
       "simbrief",

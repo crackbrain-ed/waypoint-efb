@@ -27,7 +27,7 @@ export const words = {
 /** The words of the drawing. */
 export const chart = {
   label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: GOOD, scale: { from: 1.05, to: 1.7 }, other: { name: 'ft/min' },
-  head: ['Day', 'G at touchdown'] as const, also: { name: 'Touchdown rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' },
+  head: ['Day', 'G at touchdown'] as const, also: { name: 'Landing rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' },
   gateWords: { yes: 'stable', not: 'not yet stable', none: 'not recorded' }, none: 'No score',
 };
 
@@ -42,7 +42,7 @@ export function gatesSay(high: boolean | null, low: boolean | null): string {
 
 function pointOf(row: LogRow, view: Insights): LastPoint {
   const touch = touchOf(row, view.band), byG = touch?.by === 'g', name = dayText(row.date, view.today), figure = touch ? `${touch.figure} ${touch.unit}` : null, score = row.landing.state === 'scored' && row.landing.number !== null ? `${row.landing.number}` : null;
-  const landing = touch ? [figure, touch.word, byG ? touch.rate ?? 'touchdown rate not recorded' : 'G not recorded'] : ['landing not recorded'];
+  const landing = touch ? [figure, touch.word, byG ? touch.rate ?? 'landing rate not recorded' : 'G not recorded'] : ['landing not recorded'];
   return {
     id: row.id, value: byG ? row.g : null, ...(touch && !byG && { other: true }), inBand: !!touch?.held, name, figure: figure ?? 'Not recorded', also: byG ? touch.rate : figure,
     gates: [gateOf(row.stable1000), gateOf(row.stable500)], score, said: `${name}: ${[...landing, gatesSay(row.stable1000, row.stable500), score ? `score ${score}` : 'no score'].join(', ')}.`,

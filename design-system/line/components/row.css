@@ -6,18 +6,23 @@
   .wl-row > :not(.wl-row__text) { justify-content: flex-end; }
   .wl-row__text { min-width: 0; padding: var(--wl-space-1) 0; overflow-wrap: break-word; }
   .wl-row__name { margin-right: var(--wl-space-2); font: var(--wl-type-control-strong); }
-  .wl-row__detail, .wl-row__state { display: inline-block; max-width: 100%; margin-right: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-row__state[data-tone="caution"] { color: var(--wl-color-caution); }
+  .wl-row__detail, .wl-row__state, .wl-row__note, .wl-row__version { color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-row__detail, .wl-row__state { display: inline-block; max-width: 100%; margin-right: var(--wl-space-2); }
+  .wl-row__state[data-tone="caution"], .wl-row__note[data-tone="caution"] { color: var(--wl-color-caution); }
   /* Under an open row only its own name is bold. */
   .wl-row__under .wl-row__name { font: var(--wl-type-control); }
   .wl-row__under { grid-column: 1 / -1; padding: var(--wl-space-1) 0 var(--wl-space-2); }
   .wl-row--sign > .wl-row__under { grid-column: 2 / -1; }
-  .wl-row__note { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-row__note[data-tone="caution"] { color: var(--wl-color-caution); }
-  .wl-row__version { color: var(--wl-color-muted); font: var(--wl-type-label); white-space: nowrap; }
-  @media (max-width: 700px) {
+  .wl-row__note { display: block; }
+  .wl-row__version { white-space: nowrap; }
+  @media (max-width: 900px) {
     .wl-row--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; }
     .wl-row--sign .wl-row__version { grid-column: 2; grid-row: 2; }
+    .wl-row--narrow.wl-row--stack { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); padding: var(--wl-space-2) 0; }
+    .wl-row--narrow.wl-row--stack > :not(.wl-row__text) { justify-self: start; max-width: 100%; }
+  }
+  @media (max-width: 700px) {
+    .wl-row--narrow.wl-row--stack > :not(.wl-row__text) { justify-self: auto; }
     .wl-row--stack { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); padding: var(--wl-space-2) 0; }
   }
 }

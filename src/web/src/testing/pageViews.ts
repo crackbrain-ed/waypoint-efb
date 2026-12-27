@@ -9,8 +9,8 @@ import type { Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { approachViews } from './approachViews.ts';
-import { beforeGets, beforeViews, FIRST, type BeforeView } from './beforeViews.ts';
-import { debriefViews, drawnViews, type DebriefView } from './debriefViews.ts';
+import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './beforeViews.ts';
+import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
@@ -24,7 +24,7 @@ import { lookViews, own, told as withLook, wall, type LookView } from './lookVie
 import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
 import { passportViews } from './passportViews.ts';
 import { catalogueFor } from './plugins.ts';
-import { settingsViews, type SettingsView } from './settingsViews.ts';
+import { sectionOf, settingsViews, type SettingsView } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 import { eventsOf, stageViews } from './stageViews.ts';
 import { interruptedViews, standing, type Standing } from './standingViews.ts';
@@ -91,12 +91,12 @@ const listOf = (view: () => Held, press: string): (() => Held) => () => ({ ...vi
 const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]`;
 
 /** The page before a flight. */
-const beforeOne = (view: BeforeView): Held => {
+export const beforeOne = (view: BeforeView): Held => {
   // A core that can read the airline's lists, as the page is drawn in its tests.
-  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } };
+  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } }, names = calledNames(view);
   return {
     told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
-    answers: { 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
+    answers: { ...(names && { 'plugins?with=page': names }), 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
     // Which flights come first is pressed in the list, and stays as the list closes: it is opened again as it is in the gallery.
     presses: view.first ? [`.wl-select-box[data-press="${view.open}"]`, { press: '[data-press="fly.events.first"]', text: FIRST[view.first] }, '.wl-scrim'] : view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
   };
@@ -127,7 +127,11 @@ const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>)
 const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
   ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d, 'airports/names': namesOf(airports) } }
   : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
-const debriefs = each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make()));
+const debriefs = {
+  ...each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make())),
+  // The program refuses the reading, and its words are the reason.
+  ...each(unreadViews, (make): Held => { const { told, unread } = make(); return { told, until: '.wl-sentence[data-tone="failed"]', answers: { 'flights/': { refuse: { error: { code: 'x', message: unread } }, status: 500 }, 'airports/names': namesOf(airports) } }; }),
+};
 
 /** The questions before the one of the view are gone through without an answer. */
 const first = ({ snapshot, view, catalogue, device, at, app }: FirstView): Held => {
@@ -146,15 +150,17 @@ const flows = ({ snapshot, view, catalogue, device, scenario, step, app, found }
   to: step || app ? { at: app ? `[data-opens="${app}"]` : `[data-step="${step}"]`, gap: 24, once: true } : undefined,
 });
 function place(name: string): Press { return { press: '.wl-nav-rail__place', text: name }; }
+/** A section of Settings, from its list. */
+function section(name: string | undefined): Press[] { return name ? [{ press: '.wl-sections__entry', text: name }] : []; }
 
 const { VERSION, BUILD } = Object.fromEntries([...readFileSync(new URL('../version.ts', import.meta.url), 'utf8').matchAll(/const (\w+) = '?([^';]+)/g)].map(([, name, value]) => [name, value]));
 /** The rows of Settings, with the example pictures of the gallery for those that ship. */
 const settings = ({ snapshot, view, catalogue, device, opens, to, others }: SettingsView): Held => ({
   told: snapshot, flat: true, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet }, until: '.wl-nav-rail',
   answers: { 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
-  presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
+  presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section(sectionOf(to)), ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
   // The lines about wayPoint itself have a scene of their own (standing).
-  hides: '.wl-banner', to: to === undefined ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
+  hides: '.wl-banner', to: to === undefined || to === sectionOf(to) ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1']],
 });
 /** The picture of the gallery for each of those to choose from: `picture` for the chosen one, the four in turn for the others. */
 const TURNS = ['bright', 'dark', 'evening', 'morning'];
@@ -168,8 +174,8 @@ const look = ({ look: chosen, picture, device, says, waits = [] }: LookView): He
   const ships = chosen.picture && picture && !chosen.own ? { [`/assets/${chosen.picture}-*.svg`]: { picture }, [`/assets/${chosen.picture}-*.js`]: 'gone' as const } : {};
   return {
     told: snapshot, lock: { here: device ? 'device' : 'pc' }, until: '.wl-nav-rail', answers: { ...ships, ...pictures, setup: view, 'plugins?with=page': catalogueFor(view, snapshot.sessions, device) },
-    presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...(says ? [{ press: 'input[type="file"]', bytes: 21 * 1024 * 1024 }] : [])], tiles: TURNS,
-    hides: '.wl-page-settings > :not(:first-child), .wl-app-shell .wl-banner',
+    presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section('Look'), ...(says ? [{ press: 'input[type="file"]', bytes: 21 * 1024 * 1024 }] : [])], tiles: TURNS,
+    hides: '.wl-app-shell .wl-banner',
   };
 };
 
@@ -207,7 +213,7 @@ export const pageViews: Record<string, Views> = {
   before: each(beforeViews as Record<string, () => BeforeView>, (make, name) => ({ ...beforeOne(make()), ...(name === 'recent' && { to: 'foot' as const }) })),
   events: each(eventsViews as Record<string, () => EventsCase>, (make) => eventsOne(make())),
   debrief: debriefs,
-  'debrief-whole': each(some(debriefs, ['done', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
+  'debrief-whole': each(some(debriefs, ['done', 'cleared', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {
     const view = make();
     return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });

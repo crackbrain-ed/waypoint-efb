@@ -1,8 +1,12 @@
 // The lines over the head and the clock's list, as they are drawn and pressed.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { close, document, media } from '../../testing/dom.ts';
+import { debriefViews } from '../../testing/debriefViews.ts';
+import { act, close, document, media } from '../../testing/dom.ts';
 import { openLine, shown } from '../../testing/line.ts';
+import { openLogbook, settle } from '../../testing/logbook.ts';
+import { historyAt, twenty } from '../../testing/logbookViews.ts';
+import { unsaved } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { changed, closing, crashed, damaged, newer, noBackup, openStanding, standing, start, working } from '../../testing/standing.ts';
 
@@ -46,11 +50,20 @@ test('risk 2: the notice of an app is answered on the PC, and shows no press on 
   assert.deepEqual([pc.sent[0].url, pc.sent[0].body], ['/api/apps/notices/n1', { start: false }]);
   pc.end();
   const phone = await openStanding({ told: start({ ...changed, ...noBackup, ...newer }), place: 'device' });
-  assert.match(phone.find('.wl-banner').textContent!, /Answer on the PC\./);
+  assert.match(phone.find('.wl-banner').textContent!, /An update does that too\. Answer on the PC\./);
   assert.equal(phone.all('[data-press="app.answer"], [data-press^="set.backup"], [data-press="update.press"]').length, 0);
   await phone.press('line.more');
   assert.equal(phone.all('[data-press="app.answer"], [data-press^="set.backup"], [data-press="update.press"]').length, 0);
   phone.end();
+});
+
+test('V1b: an app that did not start: Try again sends it, Not now takes the notice away', async () => {
+  for (const [label, start_] of [['Try again', true], ['Not now', false]] as const) {
+    const { all, sent, end } = await openStanding(standing.failed);
+    act(() => all('[data-press="app.answer"]').find((b) => b.textContent === label)!.click());
+    assert.deepEqual([sent[0].url, sent[0].body], ['/api/apps/notices/n2', { start: start_ }]);
+    end();
+  }
 });
 
 test('risk 4: a name is text', async () => {
@@ -115,6 +128,48 @@ test('on every page a lost core is said once, the clock is old, and the sim is n
     for (const sim of page.all('.wl-page-around__sim')) assert.equal(sim.dataset.state, 'stale');
     assert.equal(page.all('[data-press="head.time"]').length, 1);
     end();
+  }
+});
+
+test('B1: on every page a lost core that could not save the flight says so once', async () => {
+  const gone = (name: 'vatsim-cruise' | 'start-empty') => unsaved(load(name));
+  for (const [name, place] of [['vatsim-cruise', 'Fly'], ['vatsim-cruise', 'Settings'], ['vatsim-cruise', 'Logbook'], ['vatsim-cruise', 'Flows'], ['start-empty', 'Fly']] as const) {
+    const { page, end } = await openLine(gone(name));
+    if (place !== 'Fly') page.click(page.all('.wl-nav-rail__place').find((b) => b.textContent!.includes(place))!);
+    page.update(gone(name), true);
+    await shown(page);
+    for (const said of ["wayPoint isn't answering", "wayPoint can't use the flight file. Nothing is being saved."]) assert.equal(count(said), 1, `${name} ${place}: ${document.body.textContent}`);
+    end();
+  }
+});
+
+test('B1: a debrief from the Logbook says once that the core is lost and the flight was not saved: drawn, loading and unread', async () => {
+  const view = Object.values(debriefViews).map((of) => of()).find((v) => !v.own)!;
+  const states = { drawn: () => Promise.resolve(structuredClone(view.debrief)), loading: () => new Promise<never>(() => {}), unread: () => Promise.reject(new Error("wayPoint isn't answering")), 'in use': () => Promise.reject(new Error('The file is in use.')) };
+  for (const [state, debrief] of Object.entries(states)) for (const failed of [true, false]) {
+    const told = failed ? unsaved(structuredClone(view.told)) : view.told, at = `${state}, ${failed ? 'not saved' : 'saved'}`;
+    const { page, end } = await openLogbook({ told, insights: twenty({}), history: historyAt() }, null, { debrief });
+    page.click(page.all('[data-press="log.open"]')[0]);
+    try {
+      const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
+      for (const until = Date.now() + 20_000; Date.now() < until && !page.all(own).length;) await settle();
+      await settle();
+      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read.", 'in use': "The debrief can't be read." }[state]!) > 0, true, at);
+      // What is about wayPoint itself stands over it as long as the core is there.
+      assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
+      // Why it can't be read is said while the core answers.
+      const why = () => count('The file is in use.');
+      assert.equal(why(), state === 'in use' ? 1 : 0, at);
+      page.update(told, true);
+      await settle();
+      assert.equal(count("wayPoint isn't answering"), 1, `${at}: ${document.body.textContent}`);
+      assert.equal(count("wayPoint can't use the flight file. Nothing is being saved."), failed ? 1 : 0, `${at}: ${document.body.textContent}`);
+      assert.equal(page.all('.wl-banner').length, state === 'drawn' ? 0 : 1, at);
+      page.update(told, false);
+      await settle();
+      assert.equal(why(), state === 'in use' ? 1 : 0, at);
+      assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
+    } finally { page.click(page.button('Fly')); end(); }
   }
 });
 

@@ -5,7 +5,7 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { BottomSheet } from '../../overlay/BottomSheet.tsx';
 import { inWindow, Opens } from '../Opens.tsx';
 
-const row = (i: number) => ({ label: `Point ${i + 1}`, text: `${40 + i} nm` });
+const row = (i: number) => ({ label: `Point ${i + 1}`, text: `${40 + i} NM` });
 
 export const views = ['closed', 'short', 'long', 'caution'];
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
@@ -16,24 +17,31 @@ internal static class WebViewStart
     /// The browser in the window; null when the window was closed meanwhile. A browser that is still closing after the
     /// window before this one refuses a new one for a moment, so a failure is tried again before it counts.
     /// </summary>
+    /// <param name="moments">Hears how long each try took, for the start of the program's own window.</param>
     public static async Task<CoreWebView2Controller?> ControllerAsync(string profile, CoreWebView2EnvironmentOptions options, IntPtr handle,
-        Func<bool> closed, Action<string>? retrying, Action<CoreWebView2ControllerOptions>? set = null)
+        Func<bool> closed, Action<string>? retrying, Action<CoreWebView2ControllerOptions>? set = null, StartMoments? moments = null)
     {
         for (var attempt = 0; ; attempt++)
         {
             if (closed()) return null;
+            var began = Stopwatch.GetTimestamp();
             try
             {
-                var environment = await CoreWebView2Environment.CreateAsync(null, profile, options);
-                if (closed()) return null;
                 CoreWebView2Controller controller;
-                if (set is null) controller = await environment.CreateCoreWebView2ControllerAsync(handle);
-                else
+                try
                 {
-                    var with = environment.CreateCoreWebView2ControllerOptions();
-                    set(with);
-                    controller = await environment.CreateCoreWebView2ControllerAsync(handle, with);
+                    var environment = await CoreWebView2Environment.CreateAsync(null, profile, options);
+                    if (closed()) return null;
+                    moments?.Mark(StartMoment.BrowserReady);
+                    if (set is null) controller = await environment.CreateCoreWebView2ControllerAsync(handle);
+                    else
+                    {
+                        var with = environment.CreateCoreWebView2ControllerOptions();
+                        set(with);
+                        controller = await environment.CreateCoreWebView2ControllerAsync(handle, with);
+                    }
                 }
+                finally { moments?.Took(StartStep.BrowserTry, began); }
                 if (!closed()) return controller;
                 controller.Close();
                 return null;

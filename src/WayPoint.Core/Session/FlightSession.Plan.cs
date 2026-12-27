@@ -45,8 +45,10 @@ public sealed partial class FlightSession
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
-            (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
-            p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
+            (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking?.Number is not null);
+            (p.EarlierPress, p.PressNote) = (EarlierPress, PressNote);
+            (p.OwnPress, p.PilotBooked) = (OwnPress, PilotBooked);
+            (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
@@ -133,6 +135,8 @@ public sealed partial class FlightSession
         _plan = plan;
         _rowsUnread = false;
         _readBackLogged = false;
+        // The file has the flight's plan, so its press is answered.
+        EndAnsweredPress();
         if (kept.Count != rows.External.Count)
         {
             // Rows were left out: the sync sees the difference and deletes them from the file.
@@ -193,6 +197,7 @@ public sealed partial class FlightSession
     private void Apply(PlanEffects effects, DateTimeOffset now)
     {
         if (_flight is not { } flight || Plan is not { } plan) return;
+        EndAnsweredPress();
         var changed = effects.Events.Count > 0;
         // A booking made at the airline names its airports with its plan.
         if (flight.Start is { From: "" } && plan.Start.From != "")

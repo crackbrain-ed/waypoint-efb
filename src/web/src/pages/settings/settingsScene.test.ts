@@ -5,13 +5,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source, window } from '../../testing/dom.ts';
 import { openSettings, tick } from '../../testing/settings.ts';
-import { settingsViews as told, type SettingsView } from '../../testing/settingsViews.ts';
+import { sectionOf, settingsViews as told, type SettingsView } from '../../testing/settingsViews.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
 after(() => { window.close(); return close(); });
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { accountRows } = await source('/src/stage/accounts.ts') as typeof import('../../stage/accounts.ts');
-const { pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
+const { overPlugins, pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('../../stage/plugins.ts');
 const { lookRows } = await source('/src/stage/setLook.ts') as typeof import('../../stage/setLook.ts');
 const { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../../wallpapers.ts');
 const { windowRows } = await source('/src/stage/setWindow.ts') as typeof import('../../stage/setWindow.ts');
@@ -22,7 +22,7 @@ const { backupRows } = await source('/src/stage/setBackup.ts') as typeof import(
 const { waypointRows } = await source('/src/stage/setWaypoint.ts') as typeof import('../../stage/setWaypoint.ts');
 const { about } = await source('/src/pages/settings/legal.ts') as typeof import('./legal.ts');
 const { VERSION, BUILD } = await source('/src/version.ts') as typeof import('../../version.ts');
-const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
+const { groups } = await source('/src/pages/settings/group.ts') as typeof import('./group.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/settings.tsx');
@@ -34,11 +34,11 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
   learn(catalogue);
   const open = new Set(opens.map(([key]) => key)), page = { s, view, catalogue, stale: false, lost: false, place: device ? 'device' : 'pc', open } as const;
   const { callsign, free, meta, clock } = headOf(s);
-  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open), none = { phone: null, pin: null };
+  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open, where), none = { phone: null, pin: null };
   // No address of the net stands in the design system: the scene puts what it begins with before it.
   return JSON.parse(JSON.stringify({
-    title: 'Settings', about: placeLine(s, 'settings'), places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
-    accounts: accountRows(page), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
+    title: 'Settings', at: groups.flat().find((g) => g.name === (sectionOf(to) ?? 'Look'))!.id, open: to !== undefined, places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
+    accounts: accountRows(page), over: overPlugins(pluginGroups(page)), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
     look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
     logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
@@ -54,8 +54,9 @@ test('the scene has the data of the page, and draws what the page draws', async 
   assert.deepEqual(views, Object.keys(told));
   const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/(<div class="wl-sky-ground")[^>]*>/g, '$1>').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
   for (const view of views) {
-    const { snapshot, view: setup, catalogue, device, opens, others } = told[view]();
-    const { page, press, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });
+    const { snapshot, view: setup, catalogue, device, opens, to, others } = told[view](), at = sectionOf(to);
+    const { page, press, section, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });
+    if (at) section(at);
     for (const [key, id, text] of opens) if (id !== 'acct.where') await press(key, id, text);
     for (const [key, id] of opens) if (id === 'acct.where') { page.click(page.find(`[data-press="${id}"]`)); await tick(); assert.ok(key); }
     // The lines about wayPoint itself have scenes of their own (standing), and the way to a file is never seen.

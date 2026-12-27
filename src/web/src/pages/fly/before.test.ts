@@ -131,8 +131,8 @@ test('risk 3: a typed registration, time and callsign are held to their letters'
 test('risk 4: each needed field left out in turn names the field, sends nothing, and the quiet Dispatch opens its box', async () => {
   const noType = before('simbriefVatsim', { ...own, registration: 'XX-ABC', aircraftType: null });
   const cases: [string, BeforeView, string, string | null][] = [
-    ['the flight', before('vamsysVatsim'), 'Hi Captain, where do you want to go today?', 'fly.lists.aircraft'], ['the aircraft of the airline', before('vamsysVatsim', { ...booked, registration: null }), 'Which aircraft?', 'fly.pick.craft'],
-    ['from', before('simbriefVatsim', { ...own, from: '' }, { from: null }), 'Where from?', 'fly.pick.from'], ['to', before('simbriefVatsim', { ...own, to: null }), 'Hi Captain, where do you want to go today?', 'fly.pick.to'],
+    ['the flight', before('vamsysVatsim'), 'Hi Captain, where do you want to go today?', null], ['the aircraft of the airline', before('vamsysVatsim', { ...booked, registration: null }), 'Which aircraft?', 'fly.pick.craft'],
+    ['from', before('simbriefVatsim', { ...own, from: '' }, { from: null }), 'Where from?', 'fly.pick.from'], ['to', before('simbriefVatsim', { ...own, to: null }), 'Hi Captain, where do you want to go today?', null],
     ['the aircraft', before('simbriefVatsim', { ...own, registration: null, aircraftType: null }), 'Which aircraft?', 'fly.pick.craft'], ['the type', noType, 'Which type is XX-ABC for SimBrief?', 'fly.pick.type'],
     ['the callsign online', before('simbriefVatsim', { ...own, callsign: null }), 'VATSIM needs a callsign.', 'fly.pick.call'], ['from of a free flight', before('justFly', { from: '' }, { from: null }), 'Where from?', 'fly.pick.from'],
     ['two that are the same', before('simbriefVatsim', { ...own, to: 'XEXA' }), 'From and To are the same airport. SimBrief needs two.', 'fly.pick.to'],
@@ -140,7 +140,9 @@ test('risk 4: each needed field left out in turn names the field, sends nothing,
   for (const [name, view, says, press] of cases) {
     const b = await openBefore(view), go = dispatch(b);
     assert.ok(b.said().includes(says), `${name}: ${b.said()}`);
-    assert.deepEqual(b.page.all<HTMLElement>('.wl-select-box[data-need="true"]').map((e) => e.dataset.press), [press], name);
+    assert.deepEqual(b.page.all<HTMLElement>('.wl-select-box[data-need="true"]').map((e) => e.dataset.press), press ? [press] : [], name);
+    // While the greeting asks where to, the large field is the one place that is lit.
+    if (!press) assert.equal(b.page.all('.wl-where-to').length, 1, name);
     if (go) {
       assert.equal(go.dataset.press, 'fly.missing', name);
       b.page.click(go);
@@ -399,7 +401,9 @@ test('a reading that brought nothing is said beside the older flights, with "Rea
     assert.equal(b.page.all('.wl-where-to__idea').length, 3, 'the older flights stay');
     b.page.click(b.boxOf('fly.lists.aircraft'));
     await tick();
-    if (says) assert.ok(document.body.textContent!.split(says).length > 2, `${at}: also in the open list`);
+    // The list stands beside that line, so it says only when it was read, and has the press where the line has none.
+    assert.equal(document.body.textContent!.split(says ?? 'Read 09:48Z.').length, 2, at);
+    assert.equal(document.querySelectorAll('.wl-select-box__state [data-press="fly.lists.read"]').length, at === 'ready' || at === 'noWindow' ? 1 : 0, at);
     b.end();
   }
 });

@@ -1,5 +1,6 @@
 // What stands around every page, as the core tells it, by the views of the gallery's scenes. Every name is an invented one.
 import type { ClosingView, Snapshot } from '../state.ts';
+import { unsaved } from './missingViews.ts';
 import { load } from './snapshots.ts';
 
 const tracker = { id: 'own.1', name: 'Example Tracker' }, weather = { id: 'own.2', name: 'Example Weather' };
@@ -12,14 +13,14 @@ export const failed: Partial<Snapshot> = { appNotices: [{ key: 'n2', id: tracker
 export const noBackup = { backup: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } } as unknown as Partial<Snapshot>;
 export const damaged = { backup: { state: 'damaged', at: '2026-01-09T20:00:00Z', flights: 12 } } as unknown as Partial<Snapshot>;
 const update = (state: string, more: object = {}) => ({ update: { state, version: '1.2.0', inApp: true, prompt: true, ...more } }) as unknown as Partial<Snapshot>;
-export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true }), byHand = update('newer', { inApp: false });
+export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true, inApp: false }), byHand = update('newer', { inApp: false });
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
 type Where = 'pc' | 'device';
 export interface Standing { told: Snapshot; lost?: boolean; place?: Where; page?: 'start' | 'settings'; /** What is pressed to open its list. */ opens?: string }
 /** The lines over the head, by the view of their scene. */
 export const standing: Record<string, Standing> = {
-  lost: { told: start(), lost: true }, count: { told: start(closing('countdown', [], 30)) }, held: { told: start(closing('held')) },
+  lost: { told: start(), lost: true }, 'lost-unsaved': { told: unsaved(start()), lost: true }, count: { told: start(closing('countdown', [], 30)) }, held: { told: start(closing('held')) },
   closing: { told: start(closing('closing', working)), opens: 'line.apps' }, left: { told: start(closing('left', leftOpen)) },
   app: { told: start(changed) }, 'app-phone': { told: start(changed), place: 'device' }, failed: { told: start(failed) }, backup: { told: start(noBackup) }, damaged: { told: start(damaged) },
   newer: { told: start(newer) }, notThrough: { told: start(notThrough) }, byHand: { told: start(byHand) }, installing: { told: start(installing) }, ready: { told: start(ready) }, crash: { told: start(crashed) },

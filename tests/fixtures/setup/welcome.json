@@ -58,7 +58,9 @@
   },
   "window": {
     "onTop": false,
-    "keepAwake": true
+    "keepAwake": true,
+    "closeToTray": true,
+    "startWithWindows": false
   },
   "callMe": null,
   "wallpaper": {
@@ -82,7 +84,8 @@
     "atcMessages": true,
     "offVatsim": true,
     "away": true,
-    "wrongAltimeter": true
+    "wrongAltimeter": true,
+    "sound": true
   },
   "flows": {
     "vamsysVatsim": [

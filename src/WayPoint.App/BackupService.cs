@@ -4,11 +4,13 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-/// <summary>What the worker tells the backups after each work item. Neither call may take time: it is the thread that records.</summary>
+/// <summary>What the worker tells the backups after each work item. No call may take time: it is the thread that records.</summary>
 public interface IBackupJobs
 {
     /// <param name="flight">What the completed flight is called; empty when that can't be told.</param>
     void Completed(string flight);
+    /// <summary>The newest completed flight in the logbook, told once, before the first turn that may copy.</summary>
+    void Newest(string flight, DateTimeOffset endedAt);
     /// <param name="mayCopy">No flight is being recorded, and everything is saved.</param>
     /// <param name="damaged">The flight file is there and can't be read.</param>
     /// <param name="beside">A new flight file was started, and this damaged one is still there.</param>
@@ -35,6 +37,8 @@ public sealed class BackupService(
     private bool _damaged, _looked, _besideSaid;
     /// <summary>The flight whose copy is still to be made, or null.</summary>
     private string? _owed;
+    /// <summary>The newest flight as this run found it, until it was compared with the newest backup.</summary>
+    private (string Flight, DateTimeOffset EndedAt)? _newest;
     private Task _running = Task.CompletedTask;
     private string _doing = "";
     private BackupNotice? _notice;
@@ -53,6 +57,8 @@ public sealed class BackupService(
     }
 
     public void Completed(string flight) { lock (_gate) if (setup.Settings.BackUp) _owed = flight; }
+
+    public void Newest(string flight, DateTimeOffset endedAt) { lock (_gate) _newest = (flight, endedAt); }
 
     public void Turn(bool mayCopy, bool damaged, string? beside)
     {
@@ -74,8 +80,15 @@ public sealed class BackupService(
             }
             else if (mayCopy && _owed is { } flight)
             {
-                _owed = null;
+                // This copy holds the newest flight too.
+                (_owed, _newest) = (null, null);
                 Begin("making", () => Copy(flight));
+            }
+            // The switch is not known before the settings are read.
+            else if (mayCopy && _newest is { } newest && setup.Loaded)
+            {
+                _newest = null;
+                if (setup.Settings.BackUp) Begin("comparing", () => CopyMissed(newest.Flight, newest.EndedAt));
             }
         }
     }
@@ -90,6 +103,21 @@ public sealed class BackupService(
             catch (Exception e) { log($"Backup: {what} failed: {e.GetType().Name}"); }
             finally { lock (_gate) _doing = ""; }
         });
+    }
+
+    /// <summary>The copy an earlier run gave up as it closed: the newest flight ended after the newest backup was made.</summary>
+    private void CopyMissed(string flight, DateTimeOffset endedAt)
+    {
+        // A backup's time is to the second, so the flight's is too. One dated in the future is newer: nothing is copied.
+        if (backups.List() is [var last, ..] && endedAt.ToUnixTimeSeconds() <= last.At.ToUnixTimeSeconds()) return;
+        lock (_gate)
+        {
+            // Switched off meanwhile; or a flight was completed meanwhile, and its copy holds this one.
+            if (!setup.Settings.BackUp || _owed is not null) return;
+            _doing = "making";
+        }
+        log("Backup: the newest flight is in none yet, so one is made now.");
+        Copy(flight);
     }
 
     private void Copy(string flight)

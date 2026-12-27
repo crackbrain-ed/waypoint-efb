@@ -70,9 +70,16 @@ test('End asks first: what is kept is said, Keep the flight sends nothing, and a
   end();
 });
 
+test('what is not there names the debrief and the score, and a landing only where there was none', () => {
+  const s = load('interrupted-sim-closed'), gone = () => interruptedOf(s, now)!.end.limits.find((l) => l.head === 'Not there:')!.text;
+  assert.equal(gone(), 'a landing, the rest of the flight, and so no debrief and no score.');
+  s.flight!.interruption!.landedAt = '2026-01-10T10:20:00Z';
+  assert.equal(gone(), 'the rest of the flight, and so no debrief and no score.');
+});
+
 test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {
   const rows = (s: Snapshot) => interruptedOf(s, now)!.values[0].more.rows.filter((r) => r.wire !== 'int.board').map((r) => [r.label, r.text]);
-  const flown = [['In the air', '16 min'], ['Flown', '92 nm'], ['Track, true', '090°']];
+  const flown = [['In the air', '16 min'], ['Flown', '92 NM'], ['Track, true', '090°']];
   assert.deepEqual(rows(load('interrupted-sim-closed')), [...flown, ['Autopilot, not known', "MSFS isn't running."]]);
   assert.deepEqual(rows(load('interrupted-restart')).at(-1), ['Autopilot', 'On, read 10:26Z']);
   // Each reason the core can give has its words; a new one does not compile without them.

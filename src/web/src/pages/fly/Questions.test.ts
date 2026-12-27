@@ -12,7 +12,7 @@ after(close);
 afterEach(() => { media.phone = false; });
 
 const checks = { tonights: { id: 'tonights', state: 'differs', note: 'plan to XEXD, you typed XEXB', distanceNm: null }, filing: { id: 'filing', state: 'differs', note: 'level filed FL240, plan FL250', distanceNm: null },
-  atOrigin: { id: 'atOrigin', state: 'differs', note: '148 nm from XEXA', distanceNm: 148 } } as const;
+  atOrigin: { id: 'atOrigin', state: 'differs', note: '148 NM from XEXA', distanceNm: 148 } } as const;
 const countdowns = { none: [], tracker: ['tracker'], client: ['client'], both: ['tracker', 'client'] } as const;
 /** The flight with this ask, this countdown and this difference at once. */
 function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof typeof checks | 'none'): Snapshot {
@@ -36,7 +36,7 @@ const plain = (text: string) => text.replace(/\s+/g, ' ');
 /** What the page before the new one offered, by the question it answers: read from it while it was there, ask by ask. */
 const offered = {
   tracker: ['Leave it to me'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
-  asked: { makePlan: ["I've generated it", 'Open SimBrief', 'Skip the plan'], submitFiling: ['File it myself', 'Skip filing'], startRest: ['It runs already', 'Not this time'] } as Partial<Record<PlanAsk['id'], string[]>>,
+  asked: { makePlan: ["I've generated it", 'Open SimBrief', 'Skip the plan'], submitFiling: ['File it myself', 'Skip filing'], startRest: ['It runs already', 'Not this time'], refreshPegasus: ['Not this time', 'Open Pegasus'], startPegasus: ['Not this time', 'Open Pegasus'], completePegasus: ['Not this time', 'Open Pegasus'] } as Partial<Record<PlanAsk['id'], string[]>>,
 };
 /** The values to copy were there for the client alone, and not while it counts down. */
 const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop the countdown'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
@@ -67,6 +67,8 @@ const calling = (s: Snapshot): Snapshot => {
   return s;
 };
 const steps = ['failed', 'notPressed', 'alreadyConnected', 'stopped', 'file', 'fill', 'taken', 'conn'] as const;
+/** What they ask is to connect: that the connection is lost is in the head, and is not asked a second time. */
+const connects: readonly string[] = ['alreadyConnected', 'taken', 'conn'];
 
 test('a step in every tone with a controller who wants to talk, and with a lost connection: both have their words, and each its own presses', async () => {
   for (const name of steps) for (const [with_, change, says] of [
@@ -75,6 +77,12 @@ test('a step in every tone with a controller who wants to talk, and with a lost 
     const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = (await online(alone.page)).one;
     alone.end();
     const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = await online(page), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
+    if (with_ === 'a lost connection' && connects.includes(name)) {
+      assert.deepEqual([keys, now.one.words, now.one.presses], [['one'], before.words, before.presses], of);
+      assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /VATSIM lost/, of);
+      end();
+      continue;
+    }
     assert.equal(keys.length, 2, of);
     assert.match(now.stage.words, says, of);
     assert.deepEqual(now.stage.presses, with_ === 'a call' ? ['Clear'] : [], of);
@@ -99,6 +107,16 @@ test('every ask with every countdown and every difference: each has its words, i
       const client = count === 'client' || count === 'both', tracker = count === 'tracker' || count === 'both';
       // Every question that stands has its own sentence, and says what it asks.
       const own = Object.keys(now), askKey = client ? (id === 'disconnect' ? id : 'connect') : id;
+      // What wants the same as the difference is one question with it, and every press of both is there once.
+      const one = !client && ((differs === 'tonights' && id === 'makePlan') || (differs === 'atOrigin' && id === 'loadAtOrigin'));
+      if (one) {
+        const its = now[tracker ? 'differs' : 'one'];
+        assert.deepEqual([...own].sort(), tracker ? ['differs', 'tracker'] : ['one'], of);
+        assert.match(its.words, /Plan goes to|148 NM/, of);
+        assert.deepEqual(its.presses, id === 'makePlan' ? ['Open SimBrief', 'Read plan again', 'Skip the plan', "Use the plan's airport"] : ['Not this time'], of);
+        end();
+        continue;
+      }
       assert.deepEqual([...own].sort(), own.length === 1 ? ['one'] : [...(tracker ? ['tracker'] : []), ...(differs === 'none' ? [] : ['differs']), askKey].sort(), of);
       const asked = now[own.length === 1 ? 'one' : askKey];
       assert.ok(asked.words.includes(`Words of ${askKey}.`), `${of}: ${asked.words}`);
@@ -108,7 +126,7 @@ test('every ask with every countdown and every difference: each has its words, i
       assert.deepEqual(asToday, old.presses, `${of}: the ask`);
       assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
       if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, offered.tracker, `${of}: the countdown`); }
-      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 nm/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
+      if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 NM/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
       if (own.length > 1) {
         together++;
         // No press of the step stands outside a question.

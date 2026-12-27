@@ -22,7 +22,7 @@ interface Look { stage: string; lights: [Light, Light, Light]; at: typeof RAIN; 
 const LOOKS: Record<string, Look> = {
   sunset: { stage: 'cruise', lights: ['low', 'horizon', 'nautical'], at: RAIN, sun: 5.1, stars: 0.3, sentence: 'Severe turbulence near XAAAC in about 5 min.', caution: true },
   day: { stage: 'cruise', lights: ['day', 'day', 'day'], at: RAIN, stars: 0, sentence: 'Severe turbulence near XAAAC in about 5 min.', caution: true },
-  storms: { stage: 'offline', lights: ['night', 'night', 'night'], at: STORM, stretch: storms, stars: 1, sentence: 'Storms near XAAAC in about 5 min.', caution: true },
+  storms: { stage: 'offline', lights: ['night', 'night', 'night'], at: STORM, stretch: storms, stars: 1, sentence: 'Thunderstorms near XAAAC in about 5 min.', caution: true },
   rough: { stage: 'descent', lights: ['nautical', 'nautical', 'night'], at: FOGGY, stretch: near, stars: 0.6, sentence: 'Moderate turbulence on the approach.', caution: true },
   old: { stage: 'cruise', lights: ['day', 'day', 'day'], at: RAIN, stars: 0, old: true, sentence: 'Sim not connected.' },
 };
@@ -47,7 +47,7 @@ export default function Scene({ view = 'sunset' }: { view?: string }) {
   const [, again] = useReducer((n: number) => n + 1, 0);
   useEffect(() => { addEventListener('resize', again); return () => removeEventListener('resize', again); }, []);
   const look = LOOKS[view], stage = STAGES[look.stage], model = look.stretch ? { ...stage.model, stretches: [...stage.model.stretches.filter((s) => s.kind !== 'storms' && s.kind !== 'turbulence'), look.stretch] } : stage.model;
-  const values = <ValueGrid lead={<LeadValue wire="a" label="To go" figure="104" unit="nm" />}><Value wire="b" label="Level" figure="FL250" /><Value wire="c" label="Wind" figure="30" unit="kt" /><Value wire="d" label="Landing" figure="10:39" unit="Z" /></ValueGrid>;
+  const values = <ValueGrid lead={<LeadValue wire="a" label="To go" figure="104" unit="NM" />}><Value wire="b" label="Level" figure="FL250" /><Value wire="c" label="Wind" figure="30" unit="kt" /><Value wire="d" label="Landing" figure="10:39" unit="Z" /></ValueGrid>;
   const nav = <NavRail places={PLACES} value="fly" onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', press: 'example', onPress: () => {} }} />;
   return (
     <AppShell place="pc" nav={nav} header={<Header callsign="XAMPLE1" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example Air, XTWN" clock="10:22Z" />} sky={<Sky lights={look.lights} />} stage={{

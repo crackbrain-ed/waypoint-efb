@@ -21,7 +21,7 @@ test('cruise: the sentence, the values, the line and the button', async () => {
   assert.deepEqual(page.all('.wl-value .wl-value__label .wl-value__name').map((e) => e.textContent), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel, plan', 'Landing', 'Montevideo, likely']);
   assert.match(page.text('.wl-sentence__words'), /^Severe turbulence near XAAAC/);
   assert.equal(page.text('.wl-header__route'), 'XEXA to XEXB');
-  assert.equal(page.find('svg.wl-line').getAttribute('aria-label'), 'The flight from XEXA to XEXB as one line, 107 nm to go');
+  assert.equal(page.find('svg.wl-line').getAttribute('aria-label'), 'The flight from XEXA to XEXB as one line, 107 NM to go');
   assert.ok(page.all('.wl-aircraft path').length > 0);
   // Each value opens its list, and says so; none is open.
   const values = page.all('.wl-lead-value, .wl-value');
@@ -43,8 +43,8 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\.|This aircraft doesn't report its autopilot\.)$/);
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
-  assert.match(stage['Outside air'], /\d+ °C/);
-  assert.match(stage['Read from'], /^the plan's route and the sim's position/);
+  assert.match(stage['OAT'], /\d+ °C/);
+  assert.match(stage['Read from'], /^the planned route and the sim's position/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
@@ -54,7 +54,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   end();
   // Without a plan the way flown stands there.
   const free = await openLine(load('cruise')), lead = free.page.find('.wl-lead-value').dataset.v!;
-  assert.match(readable(free.page, lead).Flown, /^[\d,]+ nm$/);
+  assert.match(readable(free.page, lead).Flown, /^[\d,]+ NM$/);
   free.end();
 });
 
@@ -230,7 +230,7 @@ test('an aircraft that cannot be placed any more stands where it was last, and d
   const s = load('vatsim-cruise'), { page, end } = await openLine(s);
   const at = () => /translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1], was = at();
   const off = structuredClone(s);
-  off.flight!.place = { cantTell: 'The aircraft is more than 50 nm from the plan route.' };
+  off.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   page.update(off);
   await tick();
   assert.equal(at(), was);

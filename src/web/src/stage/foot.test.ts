@@ -57,11 +57,11 @@ test('the runway goes where the top has it, and comes back where it does not; af
 
 test('local first, then Zulu: the departure has now, the arrival the landing, and after it now', () => {
   const said = (s: Snapshot, more?: FootOptions) => both(s, more).map((a) => a.times.said);
-  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 Zulu, now', 'Local 08:39, 10:39 Zulu, landing, day']);
-  assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 Zulu, now', 'Local 08:45, 10:45 Zulu, now']);
-  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 Zulu', 'Local 08:39, 10:39 Zulu, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local 08:39, 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 UTC, now', 'Local 08:45, 10:45 UTC, now']);
+  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local 08:39, 10:39 UTC, landing, day']);
   // Without a landing to come nobody says one.
-  assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 Zulu, now');
+  assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 UTC, now');
 });
 
 test('risk 2: without a zone there is the Zulu time alone, and nothing stands for the other', () => {
@@ -69,7 +69,7 @@ test('risk 2: without a zone there is the Zulu time alone, and nothing stands fo
     const s = load('vatsim-cruise');
     arrivalOf(s).zone = zone;
     const { times } = both(s)[1];
-    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', '10:39 Zulu, landing, day']);
+    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', '10:39 UTC, landing, day']);
   }
 });
 
@@ -85,7 +85,7 @@ test('risk 7: with the sim 9 hours off every written time is that of the real cl
 test('risk 8: the wind across the runway is the core\'s figure, and without it nobody says one', () => {
   const s = load('vatsim-cruise');
   arrivalOf(s).acrossKt = 37;
-  assert.equal(cell(s, 'wind')!.text, '220° 12 kt, gusts 22, 37 across');
+  assert.equal(cell(s, 'wind')!.text, '220° 12 kt, gusts 22, crosswind 37');
   delete arrivalOf(s).acrossKt;
   const [, to] = both(s);
   assert.equal(to.cells[0].text, '220° 12 kt, gusts 22');
@@ -122,12 +122,12 @@ test('the forecast stands beside the report where it is something else, and only
   assert.deepEqual(told({ cloudCover: 'BKN', cloudBaseFt: 2701 }), [null, null], '299 ft are no other height');
   assert.deepEqual(told({ cloudCover: 'BKN', cloudBaseFt: 2700 }), ['then 2,700', null]);
   assert.deepEqual(told({ cloudCover: 'OVC', cloudBaseFt: 3000 }), ['then overcast', null]);
-  assert.deepEqual(told({ cloudCover: 'none' }), ['then none that matters', null]);
+  assert.deepEqual(told({ cloudCover: 'none' }), ['then none significant', null]);
   assert.deepEqual(told({ cloudCover: 'BKN', cloudBaseFt: 1400 }, { noClouds: true }), ['then broken, 1,400', null]);
   assert.deepEqual(told({ rain: 'moderate', rainHow: 'expected', cloudCover: 'BKN', cloudBaseFt: 1400 }), ['then rain, 1,400', null]);
   assert.deepEqual(told({ rain: 'moderate', rainHow: 'atTimes' }), [null, 'rain at times at landing']);
   assert.deepEqual(told({ rain: 'light', rainHow: 'expected' }), [null, null], 'it rains lightly now');
-  assert.deepEqual(told({ storms: 'possible' }), [null, 'storms possible at landing']);
+  assert.deepEqual(told({ storms: 'possible' }), [null, 'thunderstorms possible at landing']);
   assert.deepEqual(told({ storms: 'expected' }, { weather: ['TSRA'] }), [null, null]);
   assert.deepEqual(both(load('vatsim-taxi-in'))[1].forecast, null, 'it has landed');
 });
@@ -168,8 +168,8 @@ test('the first line of the brief is the sentence where nothing else speaks, and
   const said = (s: Snapshot, lost = false) => { const m = stageModel(s, { lost }); assert.ok(m.built); return m.sentence; };
   assert.deepEqual(said(quiet()), { tone: 'caution', icon: 'weather-storm', text: 'Thunderstorms at times 10 to 12Z, rain and gusts.' });
   const plain = quiet();
-  Object.assign(plain.flight!.brief!.lines[0], { warn: false, strong: null, text: 'No storms in the forecast.' });
-  assert.deepEqual(said(plain), { tone: 'plain', icon: 'note', text: 'No storms in the forecast.' });
+  Object.assign(plain.flight!.brief!.lines[0], { warn: false, strong: null, text: 'No thunderstorms in the forecast.' });
+  assert.deepEqual(said(plain), { tone: 'plain', icon: 'note', text: 'No thunderstorms in the forecast.' });
   // A runway, no core, a silent sim and no brief: each says its own, or nothing.
   assert.equal(said(load('vatsim-approach'))!.text, 'Approach to runway 34.');
   assert.match(said(quiet(), true)!.text, /^wayPoint isn't answering/);

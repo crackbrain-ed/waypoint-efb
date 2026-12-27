@@ -439,6 +439,49 @@ public sealed class JumpseatRoutesTests
     }
 
     [Fact]
+    public async Task Looking_at_the_airline_opens_it_anew_once_the_browser_of_the_window_left_has_ended()
+    {
+        await using var a = await Airline.Open();
+        a.Matches = 2;
+        await a.Begin();
+        await a.Until("several");
+        var left = Assert.Single(a.Windows);
+        var (all, fronts) = (a.Pages.Windows.Count, left.Fronts);
+        left.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
+        await a.Host.Ok("/api/airline/open");
+        Assert.Equal((true, fronts, all + 1), (left.Closed, left.Fronts, a.Pages.Windows.Count));
+    }
+
+    /// <summary>"Look at vAMSYS" after a jumpseat (jumpseat.ts), with the window it left for the pilot still open, then closed by them, also at wayPoint's own limit.</summary>
+    [Theory]
+    [InlineData("several", false)]
+    [InlineData("several", true)]
+    [InlineData("unknownPage", false)]
+    [InlineData("unknownPage", true)]
+    public async Task Looking_at_the_airline_shows_the_window_the_jumpseat_left_and_only_without_it_opens_another(string at, bool limit)
+    {
+        await using var a = await Airline.Open();
+        (a.Matches, a.Declines) = (at == "several" ? 2 : 0, at == "unknownPage");
+        await a.Begin();
+        await a.Until(at);
+        var left = Assert.Single(a.Windows);
+        int all = a.Pages.Windows.Count, fronts = left.Fronts, submits = a.Submits;
+        if (limit) a.Pages.Limit = OutsideHold.Refused("vAMSYS", DateTimeOffset.UtcNow.AddMinutes(10), DateTimeOffset.UtcNow);
+        await a.Host.Ok("/api/airline/open");
+        Assert.Equal((false, fronts + 1, 0), (left.Closed, left.Fronts, left.Goes));
+        Assert.Equal((all, submits), (a.Pages.Windows.Count, a.Submits));
+        Assert.Equal(at, (await a.View())!.Value.GetProperty("at").GetString());
+        Assert.Empty(a.Host.Opener.Opened);
+        // Gone: the airline's page opens, in the pilot's own browser at the limit. Still no jumpseat and no booking is sent.
+        left.Request.Hidden!();
+        await a.Host.Ok("/api/airline/open");
+        Assert.True(left.Closed);
+        Assert.Equal((limit ? all : all + 1, limit ? 1 : 0), (a.Pages.Windows.Count, a.Host.Opener.Opened.Count));
+        Assert.Equal((1, submits), (a.Windows.Count, a.Submits));
+        Assert.All(a.Pages.Windows.Except(a.Windows), w => { lock (w.Commands) Assert.DoesNotContain("press!", w.Commands); });
+    }
+
+    [Fact]
     public async Task Another_airline_saved_after_the_look_gets_no_press_and_no_record()
     {
         await using var a = await Airline.Open();

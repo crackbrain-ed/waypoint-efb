@@ -22,13 +22,13 @@ export function sectorRows(s: Snapshot, page: Page): StageRow[] {
   return [
     ...card.lines.flatMap((l): StageRow[] => (l.strong ? [{ wire: 'more.sector.warning', label: l.strong, text: l.text.trim(), iconSaid: 'caution', icon: icons[l.icon] }] : [])),
     { wire: 'more.sector', label: 'On this sector', text: said.map((t) => `${t}.`).join(' ') },
-    ...(card.foot ? [{ wire: 'more.sector.read', label: 'Real-world warnings', text: `read ${formatTime(live.sectorReadAt(s)!)}` }] : []),
+    ...(card.foot ? [{ wire: 'more.sector.read', label: 'Real-world SIGMETs', text: `read ${formatTime(live.sectorReadAt(s)!)}` }] : []),
     ...card.rows.map((r): StageRow => ({ wire: 'more.sector.wind', label: r.label, text: r.value || 'not on the plan', ...(r.state === 'plan' && { tag: 'plan' }) })),
     ...(card.more ? [{ wire: 'more.sector.points', label: 'Further on', text: card.more }] : []),
   ];
 }
 
-const untold = { none: 'warnings not read', part: 'warnings not read in full', over: "can't tell the warnings" } as const;
+const untold = { none: 'SIGMETs not read', part: 'SIGMETs not read in full', over: "can't tell the SIGMETs" } as const;
 /** The same on the line, up to the gate, where not all of them were read. Of what was read whole nothing is said there. */
 export function untoldStretch(s: Snapshot, from: number, gate: number): LineStretch[] {
   const read = live.sectorRead(s);

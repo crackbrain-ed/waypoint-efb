@@ -17,7 +17,7 @@ export default function Scene({ view = 'open' }: { view?: string }) {
       <State name="the page under it"><Button press="example" onPress={() => setLocked(true)}>Lock</Button></State>
       <State name="another control"><input aria-label="Under the lock" placeholder="Under the lock" style={{ minHeight: 44 }} /></State>
       {locked && (
-        <LockCard nav={nav} clock="09:50Z" title="Unlock wayPoint" label="PIN" unlock="Unlock" press="unlock" pinPress="pin" keys={{ label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' }} tablet={view === 'keys'} onUnlock={() => setLocked(false)} notes={['2 asks are waiting', '1 message is waiting']}
+        <LockCard nav={nav} clock="09:50Z" title="Unlock wayPoint" label="PIN" unlock="Unlock" press="unlock" pinPress="pin" keys={{ label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' }} tablet={view === 'keys'} onUnlock={() => setLocked(false)} help="Forgot it? Choose Remove PIN at wayPoint's icon in the Windows tray." notes={['2 asks are waiting', '1 message is waiting']}
           message={{ wrong: 'Wrong PIN.', wait: 'Wait 30 s, then try again.' }[view]} waiting={view === 'wait'} />
       )}
     </div>

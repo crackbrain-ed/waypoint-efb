@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore 
 import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
 import type { EventFilter } from '../../events.ts';
 import { PlacesContext } from '../../places.ts';
-import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime, routeIn, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
+import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
 import { fromSetup } from '../../stage/formLine.ts';
 import { recentOf } from '../../stage/recent.ts';
@@ -125,11 +125,6 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const time = (hhmm: string) => { const own = hhmm === presetTime(fly) ? null : hhmm; if (fly.airline) fly.setAirline({ departure: own }); else fly.setTyped({ departure: own }); };
   const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) fly.pickAirline(row); };
   const from = (code: string) => (code === fly.offered?.icao ? fly.standsAgain() : fly.typeFrom(code));
-  const to = (id: string) => {
-    const route = routeIn(id), row = route && fly.offer?.flown?.find((r) => r.from === route.from && r.to === route.to);
-    if (row) fly.pickFlown(row);
-    else fly.typeTo(id);
-  };
   const way = (id: string) => {
     setKept(EMPTY);
     const other = id.startsWith('airline-') ? fly.identity?.list?.find((a) => a.id === id.slice('airline-'.length)) : null;
@@ -141,7 +136,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     fly.pickScenario(scenarioFor(kind, fly.netOf(kind)));
   };
   const picks: Record<BoxId, (id: string) => void> = {
-    way, jump: (id) => setJumpseat({ opened: true, to: id }), flight: pickFlight, craft, from, to, dep: time, type: (id) => fly.setPlanned({ simType: id }), call: (id) => fly.setTyped({ callsign: id }), prof: fly.pickProfile,
+    way, jump: (id) => setJumpseat({ opened: true, to: id }), flight: pickFlight, craft, from, to: fly.typeTo, dep: time, type: (id) => fly.setPlanned({ simType: id }), call: (id) => fly.setTyped({ callsign: id }), prof: fly.pickProfile,
   };
   const pick = (box: Form['boxes'][number], id: string) => { next.current = { press: box.press }; picks[box.id](id); };
   const take = (box: Form['boxes'][number], text: string) => {
@@ -167,7 +162,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
       };
       return void lookUpAirport(code).then((found) => answer(found ? 'known' : 'none'), () => answer('noAnswer'));
     }
-    if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(flown) : fly.typeTo(code); }
+    if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(code) : fly.typeTo(code); }
     put('known');
     if (rows.length === 1) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(JSON.stringify([rows[0].to, rows[0].callsign, rows[0].departs])); }
     else if (rows.length > 1) next.current = { press: 'fly.lists.aircraft', opens: true };
@@ -186,11 +181,13 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
     'plg.toPlugins': ({ plugin }) => go('settings', { plugin, ...(form.case?.id !== 'account' && { switched: true }) }),
-    'fly.airline.open': fly.openAirline, 'fly.otherWay': () => document.querySelector<HTMLElement>(NEED)?.click(), 'fly.recent.all': () => go('logbook'),
+    'fly.airline.open': fly.openAirline, 'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
+    'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
     'fly.reportSent': ({ flight }) => { if (flight) fly.tell(done(press('fly.reportSent', { flight }))); },
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
-    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ to: asked!, toBy: 'typed', planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao ? null : fly.leaves, fromBy: 'typed' as const }) }); },
+    // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.
+    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: 'typed' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao || (!asked && fly.simElsewhere(fly.leaves)) ? null : fly.leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     /** Over the flights: pressed again it is off. */

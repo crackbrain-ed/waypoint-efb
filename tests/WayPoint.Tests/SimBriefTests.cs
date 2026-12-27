@@ -235,7 +235,7 @@ public sealed class SimBriefTests
         var handler = new Handler(async ct => { await Task.Delay(Timeout.Infinite, ct); return new(); });
         var source = SimBriefPlugged.Over(new HttpClient(handler), sites: SimBriefPlugged.Within(TimeSpan.FromMilliseconds(50)));
         var read = await source.ReadLatestAsync(Name, default);
-        Assert.Equal("No answer from SimBrief", read.Problem("SimBrief"));
+        Assert.Equal("No answer from SimBrief.", read.Problem("SimBrief"));
     }
 
     private static readonly ReadContext Waiting = new(HasPlan: true);
@@ -369,7 +369,7 @@ public sealed class SimBriefTests
             "no plan" => Reply(HttpStatusCode.OK, "{}"),
             _ => Reply((HttpStatusCode)int.Parse(how), Unknown),
         });
-        Assert.Equal("No answer from SimBrief", (await ById(reader)).Problem(reader.Planner));
+        Assert.Equal("No answer from SimBrief.", (await ById(reader)).Problem(reader.Planner));
         Assert.Single(handler.Asked);
     }
 

@@ -22,6 +22,9 @@ internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, 
     /// <summary>It only changes what is saved, so it also works while the plugin is switched off.</summary>
     public bool Saves { get; init; }
 
+    /// <summary>For this id of the path it works also while the plugin is not in use: what it does there is another plugin's. Null: never.</summary>
+    public Func<string, Task<bool>>? AnotherDoes { get; init; }
+
     /// <summary>What else such a body holds.</summary>
     public System.Collections.Immutable.ImmutableDictionary<string, string>? With { get; init; }
 }
@@ -124,7 +127,8 @@ internal static class PluginRoutes
                 there.Add(core!);
                 var mapped = Put(app, route, core!);
                 if (core!.Always is null) mapped.AddEndpointFilter(async (context, next) =>
-                    plugin.Failed is null && (plugin.Off is null || core.Field is not null || core.Saves) ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.NotUsed!));
+                    plugin.Failed is null && (plugin.Off is null || core.Field is not null || core.Saves)
+                    || (core.AnotherDoes is { } does && context.HttpContext.GetRouteValue("id") is string id && await does(id)) ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.NotUsed!));
             }
         foreach (var core in known.Where(k => k.Always is not null && !there.Contains(k)))
             if (!taken.Any(t => Meet(t, StepsOf(core.Always!.Path)))) Put(app, core.Always!, core);

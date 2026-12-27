@@ -22,7 +22,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -115,7 +115,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -486,7 +486,7 @@
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -641,7 +641,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -780,13 +780,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, imported sessions by the hour they began, in two hour blocks. 1 flight without a Start.",
+    "note": "Flights by local hour of Dispatch and by weekday, imported sessions by the hour they began, in two hour blocks. 1 flight without a Dispatch time.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Sessions imported from VATSIM count here too. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -833,7 +833,7 @@
        "name": "ft/min"
       },
       "also": {
-       "name": "Touchdown rate",
+       "name": "Landing rate",
        "none": "Not recorded"
       },
       "signs": {
@@ -2204,7 +2204,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -2280,7 +2280,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -2629,7 +2629,7 @@
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -2694,7 +2694,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -2759,13 +2759,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, in two hour blocks. 1 flight without a Start.",
+    "note": "Flights by local hour of Dispatch and by weekday, in two hour blocks. 1 flight without a Dispatch time.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -2812,7 +2812,7 @@
        "name": "ft/min"
       },
       "also": {
-       "name": "Touchdown rate",
+       "name": "Landing rate",
        "none": "Not recorded"
       },
       "signs": {
@@ -4171,7 +4171,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -4231,7 +4231,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -4580,7 +4580,7 @@
     "sub": "You mostly start at about 19:00 local.",
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -4645,7 +4645,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -4710,28 +4710,28 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, in two hour blocks. 1 flight without a Start.",
+    "note": "Flights by local hour of Dispatch and by weekday, in two hour blocks. 1 flight without a Dispatch time.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
    },
    "flown": {
     "landings": {
-     "sub": "Touchdown rate, a dot for each. G was not recorded.",
+     "sub": "Landing rate, a dot for each. G was not recorded.",
      "chart": {
       "usual": "Usual, last 10",
       "none": "Not yet",
       "bestWord": "best landing score",
-      "label": "Touchdown rate of every landing, # in all",
+      "label": "Landing rate of every landing, # in all",
       "head": [
        "Day",
-       "Touchdown rate"
+       "Landing rate"
       ],
       "band": {
        "from": 100,
@@ -6076,7 +6076,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -6151,7 +6151,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -6255,7 +6255,7 @@
     "sub": null,
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -6315,7 +6315,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -6375,13 +6375,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, in two hour blocks.",
+    "note": "Flights by local hour of Dispatch and by weekday, in two hour blocks.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -6687,7 +6687,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -6763,7 +6763,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -6846,7 +6846,7 @@
     "sub": null,
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -6905,7 +6905,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -6964,13 +6964,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, in two hour blocks.",
+    "note": "Flights by local hour of Dispatch and by weekday, in two hour blocks.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -7089,7 +7089,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -7146,7 +7146,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
+       "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 2.",
        "stale": false
       }
      }
@@ -7227,9 +7227,9 @@
    },
    "hours": {
     "sub": null,
-    "none": "No flight with a Start.",
+    "none": "No flight was started with Dispatch.",
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -7287,7 +7287,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -7345,13 +7345,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, in two hour blocks. 1 flight without a Start.",
+    "note": "Flights by local hour of Dispatch and by weekday, in two hour blocks. 1 flight without a Dispatch time.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -7471,7 +7471,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
@@ -7606,7 +7606,7 @@
     "sub": null,
     "none": null,
     "byHour": {
-     "label": "Flights by local hour of Start",
+     "label": "Flights by local hour of Dispatch",
      "head": [
       "Hours",
       "Flights"
@@ -7759,7 +7759,7 @@
      ]
     },
     "byDay": {
-     "label": "Flights by weekday of Start",
+     "label": "Flights by weekday of Dispatch",
      "head": [
       "Weekday",
       "Flights"
@@ -7894,13 +7894,13 @@
       }
      ]
     },
-    "note": "Flights by local hour of Start and by weekday, imported sessions by the hour they began, in two hour blocks.",
+    "note": "Flights by local hour of Dispatch and by weekday, imported sessions by the hour they began, in two hour blocks.",
     "how": {
      "title": "Usual hours",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Imported 10 Jan",
-      "method": "Flights counted by weekday and by the local hour you pressed Start. Sessions imported from VATSIM count here too. Method insights 1, scores draft 2.",
+      "method": "Flights counted by weekday and by the local hour you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -7931,7 +7931,7 @@
    }
   },
   "left": null,
-  "start": "No flights yet. Start one.",
+  "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": null
  }

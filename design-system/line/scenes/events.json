@@ -665,9 +665,7 @@
      }
     },
     "globe": null,
-    "whose": {
-     "all": false
-    }
+    "whose": null
    },
    "said": null,
    "flights": null,
@@ -757,18 +755,13 @@
      "again": null,
      "beside": null,
      "state": {
-      "text": "Couldn't read again: you're signed out of vAMSYS. Showing what was read 09:46Z.",
+      "text": "Couldn't read again: you're signed out of vAMSYS.",
       "reads": false,
       "links": [
        {
         "does": "signIn",
         "text": "Sign in",
         "press": "fly.signIn"
-       },
-       {
-        "does": "again",
-        "text": "Read again",
-        "press": "fly.events.read.airline"
        }
       ]
      }
@@ -879,9 +872,7 @@
      },
      "missing": "Not on the map: XEXF."
     },
-    "whose": {
-     "all": false
-    }
+    "whose": null
    },
    "said": null,
    "flights": null,
@@ -1676,7 +1667,7 @@
     "links": [
      {
       "does": "load",
-      "text": "Try again",
+      "text": "Read again",
       "press": "evt.again"
      }
     ]

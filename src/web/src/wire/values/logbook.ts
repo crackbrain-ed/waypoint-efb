@@ -12,10 +12,10 @@ export const logbook = {
   'log.left': { shows: "How many flights can't be read", reads: ['insights.unreadable'], shape: ['insights.plural'], missing: 'hide', pace: 'open' },
   'log.how': { shows: 'How it is measured', reads: ['insights.method', 'insights.scoreMethod', 'insights.through', 'insights.typeLimits', 'insights.unreadable'], shape: ['insights.measure', 'stage/insights/touch.ts'], missing: 'never', pace: 'open' },
   'log.rows': { shows: 'The flights', reads: ['insights.logbook', 'insights.band'], shape: ['stage/logbook.ts'], missing: { sign: 'Not recorded' }, pace: 'press' },
-  'log.imported': { shows: 'The flights that were brought in, each with its mark', reads: ['insights.importedRows'], shape: ['stage/logbook.ts'], missing: { says: 'No route: no filing' }, pace: 'press' },
+  'log.imported': { shows: 'The flights that were brought in, each with its mark', reads: ['insights.importedRows'], shape: ['stage/logbook.ts'], missing: { says: 'No route: no flight plan' }, pace: 'press' },
 
   'hist.offer': { shows: "The offer of the network's history", reads: ['history.state', 'history.hasId'], shape: ['stage/history.ts'], missing: { says: 'without an ID, what it needs' }, pace: 'press' },
   'hist.preview': { shows: 'What the history holds, before it is brought in', reads: ['history.preview', 'history.read', 'history.total', 'history.problem'], shape: ['stage/history.ts'], missing: 'never', pace: 'press' },
-  'hist.facts': { shows: 'Sessions, hours online, filings with a route, since when', reads: ['history.preview', 'insights.imported'], shape: ['stage/history.ts'], missing: { says: 'since when: that the history does not have it' }, pace: 'press' },
+  'hist.facts': { shows: 'Sessions, hours online, flight plans with a route, since when', reads: ['history.preview', 'insights.imported'], shape: ['stage/history.ts'], missing: { says: 'since when: that the history does not have it' }, pace: 'press' },
   'hist.in': { shows: 'The history that was brought in', reads: ['insights.imported'], shape: ['stage/history.ts'], missing: 'hide', pace: 'press' },
 } as const satisfies Record<string, ValueRow>;

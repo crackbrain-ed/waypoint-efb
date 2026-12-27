@@ -35,6 +35,13 @@ public sealed class WindowPressTakenBackTests
             return true;
         }
 
+        /// <summary>The same for a yes that carries the time of the press.</summary>
+        public async Task<DateTimeOffset?> Hold(Task<DateTimeOffset?> asked)
+        {
+            var recorded = await asked;
+            return await Hold(Task.FromResult(recorded is not null)) ? recorded : null;
+        }
+
         /// <summary>Look after look until the press is allowed; the bound is a count of looks, not a time.</summary>
         public async Task Reached(ManualClock clock, Func<Task> look)
         {
@@ -556,7 +563,7 @@ public sealed class WindowPressTakenBackTests
         var window = Assert.Single(pages.Windows);
         var booking = Plans(host).Booking!;
         var job = Get<BookingJob>(Running(booking), "Job");
-        Assert.True(await job.Told.MayPressAsync(job.Values));
+        Assert.NotNull(await job.Told.MayPressAsync(job.Values));
 
         Task TakenBack()
         {

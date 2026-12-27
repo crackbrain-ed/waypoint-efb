@@ -7,13 +7,13 @@ import { degreesText, formatNumber, formatTime } from './wire/format.ts';
 const SIDES = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 export const sideOf = (deg: number) => SIDES[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 
-/** "Wind from the south-west, 220°, 12 kt, gusts 22, swinging between 180° and 240°". Null where the report has no wind. */
+/** "Wind from the south-west, 220°, 12 kt, gusts 22, varying between 180° and 240°". Null where the report has no wind. */
 export function windWords(r: WeatherReport): string | null {
   if (r.windKt === null) return null;
-  const swing = r.swingFromDeg === null || r.swingToDeg === null ? '' : `, swinging between ${degreesText(r.swingFromDeg)} and ${degreesText(r.swingToDeg)}`;
-  if (r.windKt === 0) return `No wind${swing}`;
+  const swing = r.swingFromDeg === null || r.swingToDeg === null ? '' : `, varying between ${degreesText(r.swingFromDeg)} and ${degreesText(r.swingToDeg)}`;
+  if (r.windKt === 0) return `Calm${swing}`;
   const gusts = `${r.gustKt === null ? '' : `, gusts ${r.gustKt}`}${swing}`;
-  if (r.windFromDeg === null) return `${r.windVariable ? 'Wind from changing directions' : 'Wind'}, ${r.windKt} kt${gusts}`;
+  if (r.windFromDeg === null) return `${r.windVariable ? 'Wind variable' : 'Wind'}, ${r.windKt} kt${gusts}`;
   return `Wind from the ${sideOf(r.windFromDeg)}, ${degreesText(r.windFromDeg)}, ${r.windKt} kt${gusts}`;
 }
 
@@ -69,15 +69,15 @@ export function visibilityWords(r: WeatherReport): string | null {
   return capital(weather ? `${far} in ${weather}` : far);
 }
 
-/** All of how far one sees: "6 km in light rain. Lowest 4,000 m to the north-east. Runway 18: 600 m along the runway, rising". */
+/** All of how far one sees: "6 km in light rain. Lowest 4,000 m to the north-east. Runway 18: visual range 600 m, rising". */
 export function sightWords(r: WeatherReport): string | null {
   const parts = [
     visibilityWords(r),
-    r.noWeather ? 'No weather that matters' : null,
+    r.noWeather ? 'No significant weather' : null,
     r.lowestM === null ? null : `Lowest ${metres(r.lowestM)}${toSide(r.lowestSide)}`,
     ...r.runwayVisibility.map((v) => {
       const far = v.toMetres === null ? formatNumber(v.metres) : `${formatNumber(v.metres)} to ${formatNumber(v.toMetres)}`;
-      return `Runway ${v.runway}: ${v.bound ? `${v.bound} than ` : ''}${far} m along the runway${v.tendency ? `, ${v.tendency}` : ''}`;
+      return `Runway ${v.runway}: visual range ${v.bound ? `${v.bound} than ` : ''}${far} m${v.tendency ? `, ${v.tendency}` : ''}`;
     }),
   ].filter(Boolean);
   return parts.length ? parts.join('. ') : null;
@@ -86,12 +86,12 @@ export function sightWords(r: WeatherReport): string | null {
 /** "Recent rain and thunderstorm". A code nobody knows stays as it is written. */
 const recentWords = (r: WeatherReport) => (r.recent.length ? `Recent ${list(r.recent.map((code) => codeWords(code)?.replace(/^a /, '') ?? code))}` : null);
 
-const COVER: Record<string, string> = { FEW: 'few clouds', SCT: 'scattered clouds', BKN: 'broken cloud', OVC: 'overcast', VV: 'sky hidden' };
-const KIND: Record<string, string> = { CB: 'storm cloud', TCU: 'towering cloud' };
+const COVER: Record<string, string> = { FEW: 'few clouds', SCT: 'scattered clouds', BKN: 'broken cloud', OVC: 'overcast', VV: 'sky obscured' };
+const KIND: Record<string, string> = { CB: 'cumulonimbus', TCU: 'towering cumulus' };
 
 /** "Broken cloud at 1,800 ft, overcast at 4,000". */
 export function cloudWords(r: WeatherReport): string | null {
-  if (r.clouds.length === 0) return r.noClouds ? 'No clouds that matter' : null;
+  if (r.clouds.length === 0) return r.noClouds ? 'No significant cloud' : null;
   return capital(r.clouds.map((c, i) => [
     COVER[c.cover] ?? c.cover, c.kind && KIND[c.kind] ? ` with ${KIND[c.kind]}` : '',
     c.baseFt === null ? '' : `${c.cover === 'VV' ? ' above' : ' at'} ${formatNumber(c.baseFt)}${i ? '' : ' ft'}`,
@@ -130,7 +130,7 @@ function trendWords(r: WeatherReport, name: 'METAR' | 'ATIS'): string | null {
     const times = [p.at && `at ${p.at}Z`, p.from && `from ${p.from}Z`, p.until && `until ${p.until}Z`].filter(Boolean).join(' ');
     return `${lead} ${[...said, unreadWords(p.report, name), times].filter(Boolean).join(', ')}`;
   });
-  if (r.noChange) parts.unshift('no change that matters');
+  if (r.noChange) parts.unshift('no significant change');
   const twoHours = name === 'METAR' && r.trend.every((p) => !p.at && !p.from && !p.until && p.report.unread.length === 0);
   return parts.length ? `${twoHours ? 'Next two hours' : 'Expected'}: ${parts.join('; ')}` : null;
 }
@@ -216,10 +216,10 @@ export function weatherCard(w: AirportWeather, told: Told, runway: string | null
 /** The part of a wind along a direction: above 0 from ahead. Both degrees must be of one kind, true or magnetic. */
 export const alongKt = (fromDeg: number, kt: number, trackDeg: number) => Math.round(kt * Math.cos(((fromDeg - trackDeg) * Math.PI) / 180));
 
-/** "38 kt on the nose", "12 kt from behind". */
+/** "headwind 38 kt", "tailwind 12 kt". */
 export function noseWords(fromDeg: number, kt: number, trackDeg: number): string {
   const along = alongKt(fromDeg, kt, trackDeg);
-  return along < 0 ? `${-along} kt from behind` : `${along} kt on the nose`;
+  return along < 0 ? `tailwind ${-along} kt` : `headwind ${along} kt`;
 }
 
 /** A rough direction for a picture's words: "from ahead and left". */

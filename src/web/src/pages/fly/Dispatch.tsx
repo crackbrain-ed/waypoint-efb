@@ -11,7 +11,7 @@ import type { SmallStep } from '../../stage/step.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
-import { usePhone } from '../../ui/lib/phone.ts';
+import { useLowPhone, usePhone } from '../../ui/lib/phone.ts';
 import { Menu, type MenuItem } from '../../ui/overlay/Menu.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
 import { ReportContext } from '../../useReport.ts';
@@ -32,6 +32,8 @@ interface Open { panel: Panel | 'steps'; of: string }
 /** A question with its presses: the only one, or one of several that stand at once. */
 type Asked = Omit<StageQuestion, 'sentence'> & { text: string; link: StageButton | null };
 const ONE = 'one';
+/** On a phone the word after a look, and Done beside the way to the tracker, share the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
+const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && (q.quiet?.press === 'dis.notBooked' || q.quiet?.press === 'dis.done');
 
 export interface Asks {
   /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */
@@ -43,6 +45,8 @@ export interface Asks {
   questions: Bands['asks'];
   press: (kind: Kind, button: StageButton) => ReactNode;
   steps: LineProps['steps'];
+  /** A step waits for a press of the pilot. */
+  waits: boolean;
   activity: LineProps['activity'];
   /** Under the list of a stop. */
   underList: (list: StageList) => ReactNode;
@@ -50,7 +54,7 @@ export interface Asks {
 }
 
 export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -84,15 +88,16 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     <Button key={panel} kind="quiet" icon={icon} press={id} opens={isOpen(panel, of)} onPress={() => { opener.current = at(of, id); setOpen(isOpen(panel, of) ? null : { panel, of }); }}>{label}</Button>
   );
   const drawnOf = (q: Asked, first: boolean) => {
-    const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key));
+    const stand = panelsOf(q), two = stand.map((p) => opens(p, q.key)), answered = besideFilled(q, phone && !many);
     const all = [
       // One filled button on the page: that of the first.
-      ...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : []),
+      ...(answered ? [<div className="wl-app-shell__pair" key="answers">{press(first ? 'filled' : 'quiet', q.filled!, 'filled')}{press('quiet', q.quiet!)}</div>]
+        : [...(q.filled ? [press(first ? 'filled' : 'quiet', q.filled, 'filled')] : []), ...(q.quiet ? [press('quiet', q.quiet)] : [])]),
       ...(two.length > 1 && !many ? [<div className="wl-app-shell__pair" key="pair">{two}</div>] : two), ...(q.link ? [press('link', q.link)] : []),
     ];
     // Of the apps the way on without one stands under the two.
     if (phone && step?.act === 'act.start' && !many && q.link && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2)}</div>, all[2]];
-    return phone && !!step && !many && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
+    return phone && !!step && !many && !answered && all.length === 2 && two.length < 2 ? [<div className="wl-app-shell__pair" key="pair">{all}</div>] : all;
   };
   const drawn = many ? (['quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return here(b) ? [press(kind, b)] : []; }) : drawnOf(asked[0], true);
   // Today's "Stop": the same question as in More, which says what goes and what stays. Nothing is sent before it is answered.
@@ -101,16 +106,17 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const beside = phone && !many && halt.length > 0 && drawn[drawn.length - 1]?.key === 'link';
   const filledIn = asked.findIndex((q) => q.filled);
   const pressRows = step?.questions?.map((_, i) => drawnOf(asked[i], i === filledIn)) ?? [];
-  // With several questions a phone has no row to spare: it goes where one press stands alone, the last of them first, else under the last question.
-  const lone = pressRows.map((r) => r.length).lastIndexOf(1), within = phone && pressRows.length > 0 && halt.length > 0 ? (lone < 0 ? pressRows.length - 1 : lone) : -1;
-  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost, phone), presses: i === within ? [...pressRows[i], ...halt] : pressRows[i] }));
+  // With several questions it has a row of its own under them all, away from the press that clears one. A low phone has no room for that row: there it
+  // stands at the other end of the first row that has one press alone, which is not the filled one.
+  const shared = low && halt.length > 0 ? pressRows.findIndex((r) => r.length === 1 && r[0].key !== 'filled') : -1;
+  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: drawSentence(q.sentence, lost, phone), presses: i === shared ? [...pressRows[i], ...halt] : pressRows[i], apart: i === shared }));
   const copy = async (name: string, text: string) => {
     // A clipboard that refuses, as on a phone in the home network, says nothing: "Copied" would be untrue.
     try { await navigator.clipboard.writeText(text); } catch { return; }
     toast({ title: `${name} copied`, body: text });
   };
 
-  const rows = (steps: readonly SmallStep[]) => steps.map(({ press: b, app: _, said: __, ...s }) => ({ ...s, ...(b && here(b) && { press: { id: b.press, label: b.label, icon: b.icon ?? undefined, disabled: off(b), busy: busy(b), run: () => pressed(b) } }) }));
+  const rows = (steps: readonly SmallStep[]) => steps.map(({ asks: _, app: __, said: ___, ...s }) => s);
   const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
     ...under, words: wordsOf(step!.act), steps: rows(under.steps),
@@ -130,7 +136,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = (panel: Panel) => (many && of ? { title: of.text, heading: true } : { title: panels[panel].label });
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(within < 0 ? halt : [])], questions, press, steps, activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || asked.some((q) => besideFilled(q, phone)), full: phone && !!step && (many || !!atc), buttons: beside ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn[drawn.length - 1]}{halt}</div>] : [...drawn, ...(shared < 0 ? halt : [])], questions, press, steps, waits: !!under?.steps.some((s) => s.asks), activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

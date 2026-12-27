@@ -47,7 +47,7 @@ function landingOf(view: Insights, byRate: FormLine): FormRow {
   return {
     id: byRate.id, name: byRate.name, word: held ? 'In your aim' : 'Outside your aim', ...(!held && { quiet: true }), ...(first10 !== null && { first: first10 }), last: value, scale: G_SCALE, aim: { from: G_SCALE.from, to: touchdownTo },
     said: `${byRate.name}: ${first10 === null ? '' : `${first10.toFixed(2)} over your first 10 flights, `}${value.toFixed(2)} G over your last ${last10.counted}.${missing ? ` ${missing}.` : ''}`,
-    before: 'Landing', value: `${value.toFixed(2)} G`, after: `${wasOf(first10 === null ? null : first10.toFixed(2))}. ${byRate.tape ? `${byRate.value}${wasOf(byRate.was)}` : 'Touchdown rate not recorded'}`,
+    before: 'Landing', value: `${value.toFixed(2)} G`, after: `${wasOf(first10 === null ? null : first10.toFixed(2))}. ${byRate.tape ? `${byRate.value}${wasOf(byRate.was)}` : 'Landing rate not recorded'}`,
   };
 }
 

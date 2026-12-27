@@ -3,7 +3,7 @@
   "back": "Insights",
   "title": "Is your approach repeatable?",
   "unread": "Couldn't read your approaches.",
-  "again": "Try again",
+  "again": "Read again",
   "reads": "What it shows",
   "few": "Too little was recorded to say."
  },
@@ -72,7 +72,7 @@
    }
   ],
   "ends": [
-   "10 nm",
+   "10 NM",
    "runway"
   ],
   "head": "Distance",
@@ -85,7 +85,7 @@
  "drawn": {
   "ten": {
    "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
-   "line": "XTWN · from 10 nm to the runway · 2 flights left out: no approach was recorded",
+   "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -96,7 +96,7 @@
     }
    },
    "depth": {
-    "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 nm, flaps position 2 from 8.5 nm, flaps position 3 from 5 nm, flaps position 4 from 3.5 nm, gear down at 7.5 nm.",
+    "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
       "nm": 3,
@@ -129,22 +129,22 @@
      {
       "icon": "stage-approach",
       "name": "Path.",
-      "text": "Within 60 ft from 4 nm on 9 of 10."
+      "text": "Within 60 ft from 4 NM on 9 of 10."
      },
      {
       "icon": "arrow-down",
       "name": "Gear down.",
-      "text": "Tonight at 7.5 nm, usually at 6.5 nm."
+      "text": "Tonight at 7.5 NM, usually at 6.5 NM."
      },
      {
       "icon": "gauge",
       "name": "Landing flaps.",
-      "text": "Tonight at 3.5 nm, usually at 4.3 nm."
+      "text": "Tonight at 3.5 NM, usually at 4.3 NM."
      },
      {
       "icon": "target",
       "name": "Speed.",
-      "text": "Usually settled by 5.3 nm. Tonight by 3.5 nm."
+      "text": "Usually settled by 5.3 NM. Tonight by 3.5 NM."
      }
     ]
    },
@@ -303,7 +303,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -311,7 +311,7 @@
   },
   "less recorded": {
    "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
-   "line": "XTWN · from 10 nm to the runway · 1 flight left out: no approach was recorded",
+   "line": "XTWN · from 10 NM to the runway · 1 flight left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -322,7 +322,7 @@
     }
    },
    "depth": {
-    "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
+    "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
     "height": {
      "say": {
       "nm": 3,
@@ -357,17 +357,17 @@
      {
       "icon": "stage-approach",
       "name": "Path.",
-      "text": "Within 60 ft from 4 nm on 3 of 4."
+      "text": "Within 60 ft from 4 NM on 3 of 4."
      },
      {
       "icon": "arrow-down",
       "name": "Gear down.",
-      "text": "Usually at 6.5 nm."
+      "text": "Usually at 6.5 NM."
      },
      {
       "icon": "gauge",
       "name": "Landing flaps.",
-      "text": "Usually at 4.3 nm."
+      "text": "Usually at 4.3 NM."
      }
     ]
    },
@@ -448,7 +448,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -456,7 +456,7 @@
   },
   "one": {
    "sub": "One approach so far. The next ones are drawn over it.",
-   "line": "XTWN · from 10 nm to the runway",
+   "line": "XTWN · from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -467,7 +467,7 @@
     }
    },
    "depth": {
-    "label": "Height against a geometric 3 degree path. 0 of 1 approaches stay within 60 ft of it from 4 nm. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 nm, flaps position 2 from 8.5 nm, flaps position 3 from 5 nm, flaps position 4 from 3.5 nm, gear down at 7.5 nm.",
+    "label": "Height against a geometric 3 degree path. 0 of 1 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
       "nm": 3,
@@ -497,22 +497,22 @@
      {
       "icon": "stage-approach",
       "name": "Path.",
-      "text": "Within 60 ft from 4 nm on 0 of 1."
+      "text": "Within 60 ft from 4 NM on 0 of 1."
      },
      {
       "icon": "arrow-down",
       "name": "Gear down.",
-      "text": "Tonight at 7.5 nm."
+      "text": "Tonight at 7.5 NM."
      },
      {
       "icon": "gauge",
       "name": "Landing flaps.",
-      "text": "Tonight at 3.5 nm."
+      "text": "Tonight at 3.5 NM."
      },
      {
       "icon": "target",
       "name": "Speed.",
-      "text": "Tonight settled by 3.5 nm."
+      "text": "Tonight settled by 3.5 NM."
      }
     ]
    },
@@ -557,7 +557,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -565,7 +565,7 @@
   },
   "nothing": {
    "sub": "One approach so far. The next ones are drawn over it.",
-   "line": "XTWN · from 10 nm to the runway",
+   "line": "XTWN · from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -758,7 +758,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above the field. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 2.",
       "stale": false
      }
     }
@@ -766,7 +766,7 @@
   },
   "none": {
    "sub": null,
-   "line": "from 10 nm to the runway",
+   "line": "from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -780,7 +780,7 @@
   },
   "reading": {
    "sub": null,
-   "line": "from 10 nm to the runway",
+   "line": "from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
@@ -794,7 +794,7 @@
   },
   "unread": {
    "sub": null,
-   "line": "from 10 nm to the runway",
+   "line": "from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {

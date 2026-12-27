@@ -29,6 +29,7 @@ public sealed class TakenBackBeforeAnswerTests
         private volatile Task? _answer;
 
         public void Completed(string flight) { }
+        public void Newest(string flight, DateTimeOffset endedAt) { }
         public void Turn(bool mayCopy, bool damaged, string? beside) => Look();
         public void Logged(string line)
         {

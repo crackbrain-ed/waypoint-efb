@@ -7,9 +7,9 @@ import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
-import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
+import { airportSays, callsignAirline, isOf, simAirport, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';
-import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
+import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
   registrationOk, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
@@ -27,9 +27,6 @@ export const accountsOf = (setup: Snapshot['setup']) => ({ airline: setup.airlin
 const profilePost = (id: string, read: ProfilesView | null) => ({
   ...(id === DEFAULT_PROFILE ? {} : { airframe: id }), ...(read?.state === 'ready' || id !== DEFAULT_PROFILE ? { keepProfile: true as const } : {}),
 });
-
-/** A text filters the routes flown before until it is an airport. */
-const filterOf = (typed: TypedEnd | null) => (typed && !typed.code ? typed.text : '');
 
 export interface FlyCalls {
   snapshot: Snapshot; lost: boolean; start: (typed: StartRequest) => Promise<void>;
@@ -311,9 +308,10 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     setAirline({ row: null, fleet: null });
     typedAway();
   };
-  const pickFlown = (r: FlownRoute) => {
-    setRoute({ from: r.from === offered?.icao ? null : r.from, to: r.to, fromBy: 'flown', toBy: 'flown' });
-    typedAway();
+  /** Where to, from a route flown before. From stays as the pilot has it. */
+  const pickFlown = (to: string) => {
+    setRoute({ to, toBy: 'flown' });
+    writeTo(null);
     setRefusal(null);
   };
   const openAircraft = () => {
@@ -388,7 +386,6 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
         typedAway();
       }
     };
-  const flown = flownMatching(offer?.flown ?? [], { from: filterOf(typing.from), to: filterOf(typing.to) }, placeOf);
   return {
     go, lost, setup, accounts: accountsOf(setup), offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, openBooking, leaves, at, off: at === 'notInUse' ? lists.view?.off ?? null : null, airlineOut,
     silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
@@ -407,7 +404,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft,
     events, eventFilter, setEventFilter, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
     eventsFailed: reading.failed, eventsRetrying: reading.retrying, eventsAgain: reading.again, eventsRefused: reading.refused, networkReading: reading.networkReading, readNetworkEvents: reading.readNetwork, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
-    eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights, flown,
+    eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights,
   };
 }
 export type Fly = ReturnType<typeof useFly>;

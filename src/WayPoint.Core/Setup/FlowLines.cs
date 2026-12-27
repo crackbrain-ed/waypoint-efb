@@ -104,7 +104,7 @@ public static class FlowLines
         {
             var files = programs.Fills<IFilesPlans>(network);
             Service(network, planless is not null ? $"You file your plan{planless}"
-                    : !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
+                    : !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your flight plan; you press Submit",
                 planless is null, new("account", true));
         }
         var own = apps.Apps.ToDictionary(a => a.Id);

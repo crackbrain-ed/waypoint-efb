@@ -115,11 +115,11 @@ test('risk 3: under three minutes the sentence is amber and calls the pilot back
 test('risk 3: where neither the descent nor the next ATC is known, that is said, with why', () => {
   const both = built(awayViews.untold()[0]).sentence!;
   assert.deepEqual([both.tone, both.text], ['caution', "wayPoint can't tell when to call you back."]);
-  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 nm from the plan route. The network's data can't be read.");
+  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.");
   // One of them still calls the pilot; the other is in the list.
   const list = (m: Built) => m.list.rows.map((r) => `${r.label}: ${r.text}`).join(' | '), descent = built(awayOthers.untoldDescent()[0]), atc = built(awayOthers.untoldAtc()[0]);
   assert.deepEqual([descent.sentence!.text, atc.sentence!.text], ['You are away. wayPoint watches the flight and calls you.', 'You are away. wayPoint watches the flight and calls you.']);
-  assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 nm/);
+  assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 NM/);
   assert.match(list(atc), /Next ATC: not known\. The network's data/);
   // It is not covered by a warning on the route.
   const s = awayViews.untold()[0];
@@ -153,7 +153,7 @@ test('risk 1: while connected in a time away a controller\'s call has its words,
     assert.equal(own.sentence.text, plain.sentence!.text, step);
     assert.deepEqual([own.filled?.press, own.quiet?.press, ...own.ways.map((w) => w.press)].filter(Boolean), [plain.buttons.filled?.press, plain.buttons.quiet?.press, plain.buttons.link?.press].filter(Boolean), step);
     assert.ok(m.calls && !m.atc && m.clear === null, step);
-    assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Call on').length], [HERE.frequency, 1], step);
+    assert.deepEqual([m.values[0].figure, m.values.filter((v) => v.label === 'Contact on').length], [HERE.frequency, 1], step);
   }
   // The connection ended by itself, and the client is connected as another callsign: the call beside the way back.
   const other = built(called(awayViews.other()[0])), plain = built(awayViews.other()[0]), kept = other.step!.questions!.find((q) => q.key === 'stage')!;
@@ -179,7 +179,7 @@ test('risk 4: the first press opens the ask and never disconnects', () => {
   assert.ok(asked.length > 0 && asked.every(([, s]) => s.flight!.away!.step === 'askLeave'), 'only the ask disconnects');
   const ask = step('askLeave', { here: HERE });
   assert.deepEqual([ask.sentence!.tag, ask.sentence!.text], ['Your turn', 'Tell Example Control before you leave.']);
-  assert.deepEqual([ask.values[0].label, ask.values[0].figure], ['Call on', HERE.frequency]);
+  assert.deepEqual([ask.values[0].label, ask.values[0].figure], ['Contact on', HERE.frequency]);
 });
 
 test('risk 5: a step has one filled button at most, and what waits for the pilot is not at work', () => {
@@ -193,16 +193,18 @@ test('risk 5: a step has one filled button at most, and what waits for the pilot
   }
 });
 
-test('risk 6: the plan is found only once the core says that the pilot is back with it', () => {
-  const plan = (m: Built) => m.step?.steps.find((x) => x.name === 'Flight plan found')?.state;
+test('risk 6: the plan is checked only once the core says that the pilot is back with it', () => {
+  const plan = (m: Built) => m.step?.steps.find((x) => x.name === 'Check the flight plan')?.state;
   for (const [name, s] of [...views, ...steps.map((n): [string, Snapshot] => [n, at(n)])]) {
     const a = s.flight!.away;
     if (!a) continue;
     if (plan(built(s)) === 'done') assert.ok(a.step === 'back' && a.attached, name);
   }
-  assert.equal(plan(step('planWaits')), 'turn');
+  assert.equal(plan(step('planWaits')), 'work', 'wayPoint keeps looking, the pilot has nothing to do');
+  assert.equal(plan(step('planUnread')), 'unknown');
   assert.equal(plan(step('planChanged', { mine: 'a', theirs: 'b' })), 'turn');
-  assert.equal(plan(step('planGone', { theirs: 'b' })), 'failed');
+  assert.equal(plan(step('planGone', { theirs: 'b' })), 'turn');
+  assert.equal(step('cantTellAtc').step!.steps[0].state, 'unknown', 'nothing failed: it is not known');
   assert.equal(plan(step('back', { attached: true })), 'done');
   // Carried on without it: neither the sentence nor a step says that it is there.
   const without = step('back');
@@ -213,16 +215,16 @@ test('risk 6: the plan is found only once the core says that the pilot is back w
 test('the small steps are those of leaving and of coming back, and filing is one only where the core files', () => {
   const read = (m: Built) => m.step!.steps.map((x) => `${x.name}: ${x.state}`);
   assert.deepEqual(read(step('leaving')), ['Disconnect: work', 'Off VATSIM: toCome']);
-  assert.deepEqual(read(step('connecting')), ['Look who is online: done', 'Connect: work', 'Flight plan found: toCome']);
-  assert.deepEqual(read(step('filing')), ['Look who is online: done', 'Connect: done', 'File it again: work', 'Flight plan found: toCome']);
+  assert.deepEqual(read(step('connecting')), ['Look who is online: done', 'Connect: work', 'Check the flight plan: toCome']);
+  assert.deepEqual(read(step('filing')), ['Look who is online: done', 'Connect: done', 'File it again: work', 'Check the flight plan: toCome']);
   for (const n of steps) assert.equal(read(step(n)).some((x) => x.startsWith('File it again')), n === 'filing' || n === 'filingUnknown', n);
 });
 
-test('E5.13: connected as another flight, and what the client says, are a failed connect', () => {
+test('E5.13: connected as another flight is a failed connect, and what the client says is said once, over the pilot\'s turn', () => {
   const connect = (m: Built) => m.step!.steps.find((x) => x.name === 'Connect')!;
   assert.equal(connect(step('connectedAs', { observer: 'XAMPLE9' })).state, 'failed');
   const said = step('connectByHand', { line: 'Example line of the core.' });
-  assert.deepEqual([connect(said).state, connect(said).words, said.sentence!.second], ['failed', 'Example line of the core.', 'Example line of the core.']);
+  assert.deepEqual([connect(said).state, connect(said).words, said.sentence!.second], ['turn', undefined, 'Example line of the core.']);
   assert.equal(connect(step('connectByHand')).state, 'turn');
 });
 

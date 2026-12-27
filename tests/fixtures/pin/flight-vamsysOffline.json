@@ -339,7 +339,7 @@
               {"id":"storms","name":"Thunderstorms","value":"XAAAE, 10:35Z","plan":false,"warn":true},
               {"id":"arrival","name":"Thunderstorms at XEXB","value":"At times, 10 to 12Z","plan":false,"warn":true}
             ],
-            "foot": "Plan 10:00Z · real-world forecast 05:00Z, warnings 10:00Z"
+            "foot": "Plan 10:00Z · real-world forecast 05:00Z, SIGMETs 10:00Z"
           },
           "flow": ["simbrief","activeSky","msfs2024","gsx","any2gsx","pegasus"],
           "canCancel": true,
@@ -452,7 +452,7 @@
           },
           "loading": {
             "boarding": {"state":"done","words":"Boarding done in GSX"},
-            "refuel": {"state":"done","words":"Refuel done in GSX"},
+            "refuel": {"state":"done","words":"Refuelling done in GSX"},
             "boarded": 120,
             "fuelNowKg": 6494.285714285715,
             "cargoPercent": 100
@@ -815,7 +815,7 @@
               {"id":"storms","text":"No thunderstorms in Active Sky's last report. Light rain, gusts 25 kt.","before":null,"strong":null,"warn":false},
               {"id":"times","text":"Off blocks on time. Block time as planned.","before":null,"strong":null,"warn":false}
             ],
-            "rows": [{"id":"storms","name":"Storms in Active Sky","value":"None","plan":false,"warn":false}],
+            "rows": [{"id":"storms","name":"Thunderstorms in Active Sky","value":"None","plan":false,"warn":false}],
             "foot": "Recorded flight, plan, Active Sky"
           },
           "starting": "gone",

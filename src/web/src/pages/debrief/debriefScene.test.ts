@@ -6,7 +6,7 @@ import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { activities as maps } from '../../wire/activities.ts';
-import { debriefViews, drawnViews, type DebriefView } from '../../testing/debriefViews.ts';
+import { debriefViews, drawnViews, unreadViews, type DebriefView, type UnreadView } from '../../testing/debriefViews.ts';
 import { airports } from '../../testing/logbookViews.ts';
 
 after(close);
@@ -30,8 +30,9 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 // The names the Logbook has in the tests, for the flight that has just ended too.
 airports.forEach((a) => airportNames.put(a));
 const nameOf = (code?: string | null) => airportLine(airportNames.get(code));
-function dataOf({ told, debrief: d, own }: DebriefView) {
-  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: null, maps }, offlineAt(d.aways ?? [], seenTimes(d)))!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
+function dataOf(view: DebriefView | UnreadView) {
+  const { told, debrief: d, own } = view;
+  const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: 'unread' in view ? view.unread : null, maps }, d ? offlineAt(d.aways ?? [], seenTimes(d)) : [])!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];
@@ -42,9 +43,9 @@ function dataOf({ told, debrief: d, own }: DebriefView) {
     outs: top.ways.outs.map(({ text, press }) => ({ text, press })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
-    below: belowOf(d, false), ends: { from: d.start?.from ?? null, to: d.start?.to ?? null }, names: { from: nameOf(d.start?.from), to: nameOf(d.start?.to) }, words: headings, measured, approach: { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
+    below: d && belowOf(d, false), ends: { from: d?.start?.from ?? null, to: d?.start?.to ?? null }, names: { from: nameOf(d?.start?.from), to: nameOf(d?.start?.to) }, words: headings, measured, approach: d && { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
     waits: moreOf(told, false).count ?? undefined,
-    empty: { cantTell: approachWords.cantTell(d.approach?.reason ?? d.approach?.flapsReason ?? null), noPath: approachWords.noPath(d.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
+    empty: { cantTell: approachWords.cantTell(d?.approach?.reason ?? d?.approach?.flapsReason ?? null), noPath: approachWords.noPath(d?.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
   }));
 }
 /** Each mark has names of its own, and the page draws the type's own aircraft where the scene has one for all. */
@@ -57,16 +58,18 @@ const plain = (shell: Element) => {
   return copy.outerHTML.replace(/url\(#[^)]*/g, 'url(#').split(/(?=<)/);
 };
 
+const drawnAll: Record<string, () => DebriefView | UnreadView> = { ...Object.fromEntries(drawnViews.map((name) => [name, debriefViews[name]])), ...unreadViews }, names = Object.keys(drawnAll);
+
 test('the scene has the data of the page, and draws what the page draws', async () => {
-  const file = new URL('../../../../../design-system/line/scenes/debrief.json', import.meta.url), { done, ...others } = Object.fromEntries(drawnViews.map((name) => [name, dataOf(debriefViews[name]())]));
+  const file = new URL('../../../../../design-system/line/scenes/debrief.json', import.meta.url), { done, ...others } = Object.fromEntries(names.map((name) => [name, dataOf(drawnAll[name]())]));
   // What is the same as in the first one stands there once.
   const now: Record<string, unknown> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, Object.fromEntries(Object.entries(one).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(done[key])))])) };
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene, views } = await source('/src/ui/gallery/scenes/debrief.tsx');
-  assert.deepEqual(views, [...drawnViews]);
-  for (const name of drawnViews) {
-    const { page, end } = await openDebrief(debriefViews[name]()), drawn = plain(page.find('.wl-app-shell'));
+  assert.deepEqual(views, names);
+  for (const name of names) {
+    const { page, end } = await openDebrief(drawnAll[name]()), drawn = plain(page.find('.wl-app-shell'));
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
     act(() => root.render(createElement(Scene, { view: name })));

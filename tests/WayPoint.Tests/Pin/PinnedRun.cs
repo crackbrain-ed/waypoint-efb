@@ -121,7 +121,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         services.Plugins.SwitchedOn = plugins.SwitchedOn = setup.SwitchedOn;
         calls.MayUse = plugins.MayUse;
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
+            ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins, new(DataFolder, Note)) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, detector, Note);
         // The lists, the events and the past of the pilot are at the first plugins of the ways to fly, as in Program.
@@ -147,11 +147,12 @@ internal sealed class PinnedRun : IAsyncDisposable
         var realStore = new WorkerRealStore(_worker, Clock);
         var realCalls = new RealWorldCalls(new Keyed(services.KeyedFlights, Local), RealSources.Free(new RealHttp(http, version, Clock, Note), Note), keys, realStore,
             () => setup.Settings.CreditCeiling, Clock, Note);
-        _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
+        var copies = new StoreBackup(_folder.Db, Clock, _ => hands?.FreeBytes, Note);
+        _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, copies, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
         var network = _plans.Networks!(on.Id)!;
         _history = new((INetworkHistorySource)network, on, _worker, setup, Clock, Note);
-        _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => hands?.FreeBytes, Note), _worker, _hub, setup, _ => { }, Note);
+        _worker.Backups = _backups = new(copies, _worker, _hub, setup, _ => { }, Note);
         var pin = new PinLock(new InMemoryPinStore(), Clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         _worker.ScreenSeen = () => true;
         _phone = new(_ => throw new InvalidOperationException("No phone here."), Note);

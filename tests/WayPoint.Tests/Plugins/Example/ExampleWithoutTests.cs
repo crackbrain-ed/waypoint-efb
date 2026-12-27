@@ -135,8 +135,7 @@ public sealed class ExampleWithoutTests
         if (listed)
         {
             flown.Lists = await Ready("/api/airline/lists", "The airline's one flight", l => (string?)l["at"] == "ready" && l["flights"]!.AsArray().Count == 1);
-            // The events are read by themselves after the flights, and are waited for here: aircraft that can't be read, asked for before
-            // that, take the reading of the events with them ("unreadable", and not asked again), as in 1.0.12.
+            // The events are read by themselves after the flights, and are waited for here. Aircraft asked for before that: EventsLostTests.
             flown.Events = await Ready("/api/events", "The airline's one event", e => (string?)e["airline"]!["at"] == "ready" && e["airline"]!["events"]!.AsArray().Count == 1);
             var row = flown.Lists["flights"]![0]!;
             await run.Post("/api/airline/aircraft", new { to = "XEXB", flight = (string?)row["callsign"], callsign = (string?)row["callsign"], departs = (string?)row["departs"], version = (string?)flown.Lists["version"] });
@@ -173,7 +172,7 @@ public sealed class ExampleWithoutTests
     }
 
     private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
-        FileIt = "submitFiling: Submit the filing / File your plan on Example Net yourself.",
+        FileIt = "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
         Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
         Disconnect = "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.";
 
@@ -193,7 +192,7 @@ public sealed class ExampleWithoutTests
         NotRead(flown.Lists, "flights");
         Assert.Null(flown.Lists["from"]);
         Assert.Empty(flown.Events["airline"]!["events"]!.AsArray());
-        Assert.Equal([Book, "makePlan: wayPoint couldn't read the plan / No answer from Example Planner Press I've booked it again in a moment."], flown.Asks);
+        Assert.Equal([Book, "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment."], flown.Asks);
         foreach (var state in flown.At.Values)
         {
             Assert.Null(state["flight"]!["plan"]);

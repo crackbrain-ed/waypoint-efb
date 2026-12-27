@@ -13,6 +13,7 @@
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
 import { linePlaces } from './linePlaces.mjs';
+import { scriptText } from './scriptText.mjs';
 import { startProgram } from './views.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
@@ -82,7 +83,7 @@ async function pressAll() {
     if (!await asks()) { problems.push(`${name} doesn't ask first`); continue; }
     if (!i) problems.push(...await small(`${question}.closest('[role="dialog"]').querySelectorAll('button')`));
     const yes = i === 0;
-    await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(yes ? 'Open on the PC' : 'Not now')}).click()`);
+    await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${scriptText(yes ? 'Open on the PC' : 'Not now')}).click()`);
     await sleep(yes ? 400 : 50);
     if (yes && await page.evaluate(`document.querySelector('.wl-toast')?.textContent.includes("Opened on your PC's screen.")`)) agreed++;
     if (await page.evaluate(`!!${question}`)) problems.push(`${name}: the question stays`);
@@ -111,7 +112,7 @@ let hits = 0;
 const other = createServer((_, answer) => { hits++; answer.end(); });
 await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
 const outside = `http://127.0.0.1:${other.address().port}/picture.png`;
-const plant = async () => { await page.evaluate(`{ const i = new Image(); i.src = ${JSON.stringify(outside)}; document.body.append(i); }`); await sleep(1000); };
+const plant = async () => { await page.evaluate(`{ const i = new Image(); i.src = ${scriptText(outside)}; document.body.append(i); }`); await sleep(1000); };
 
 /** A text from outside with a tag in it, and a number to find it by. */
 let marks = 0;
@@ -119,7 +120,7 @@ const evil = (what) => `${what}${++marks} <img src=x onerror="window.ran=1"><scr
 /** Every one of these texts can be read, and none has become a part of the page. */
 const asText = (texts) => () => page.evaluate(`(() => {
   const words = document.body.textContent + [...document.querySelectorAll('input, textarea')].map((e) => e.value).join(' ');
-  const wrong = ${JSON.stringify(texts)}.filter((t) => !words.includes(t)).map((t) => 'not shown as text: ' + t);
+  const wrong = ${scriptText(texts)}.filter((t) => !words.includes(t)).map((t) => 'not shown as text: ' + t);
   if (document.querySelector('img[src="x"], [onerror], body script')) wrong.push('a text became a part of the page');
   if (window.ran) wrong.push('a text ran');
   return wrong;
@@ -146,7 +147,7 @@ try {
   say(String(inline) === '0,' && found().length === 2, 'an inline script and an inline style are refused');
   // A link as the PC's version has it is found.
   await open();
-  await page.evaluate(`{ const a = document.createElement('a'); a.href = ${JSON.stringify(outside)}; a.target = '_blank'; document.body.append(a); }`);
+  await page.evaluate(`{ const a = document.createElement('a'); a.href = ${scriptText(outside)}; a.target = '_blank'; document.body.append(a); }`);
   say((await waysOut()).length === 1, 'a planted link to another address is found');
   found();
   // The same without the policy: the look finds the request by itself.

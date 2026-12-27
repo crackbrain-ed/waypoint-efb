@@ -147,7 +147,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           values: [
             tile('cruiseLevel', 'Cruise level', 'altitude', cruise === null ? null : asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level.")),
             tile('blockFuel', 'Block fuel', 'fuel', plan.blockFuelKg === null ? null : [{ text: formatNumber(plan.blockFuelKg), unit: 'kg' }], fromPlan("The plan's block fuel."), { plan: trip === null ? undefined : `Trip ${formatNumber(trip)} kg` }),
-            tile('flightTime', 'Flight time', 'timer', times?.takeOff && times.landing ? lasting(times.takeOff, times.landing) : null, fromPlan('From take-off to landing in the plan.'), { plan: plan.alternate ? `Alternate ${plan.alternate}` : undefined }),
+            tile('flightTime', 'Air time', 'timer', times?.takeOff && times.landing ? lasting(times.takeOff, times.landing) : null, fromPlan('From take-off to landing in the plan.'), { plan: plan.alternate ? `Alternate ${plan.alternate}` : undefined }),
             ...ofStand('runway'),
           ], group: stand.group, next,
         };
@@ -160,7 +160,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           values: [
             ...(callsign ? [tile('callsign', 'Callsign', 'id-card', [{ text: callsign }], fromPlan('The callsign the plan is filed with.'))] : []),
             ...(cruise === null ? [] : [tile('cruiseLevel', 'Level', 'altitude', asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level."))]),
-            ...(fixes.length ? [tile('route', 'Route', 'route', [{ text: fixes.length > 1 ? `${fixes[0].ident} … ${fixes.at(-1)!.ident}` : fixes[0].ident }], fromPlan("The first and the last waypoint of the plan's route."), { words: true, plan: `${fixes.length} ${fixes.length === 1 ? 'waypoint' : 'waypoints'}, plan` })] : []),
+            ...(fixes.length ? [tile('route', 'Route', 'route', [{ text: fixes.length > 1 ? `${fixes[0].ident} … ${fixes.at(-1)!.ident}` : fixes[0].ident }], fromPlan("The first and the last waypoint of the planned route."), { words: true, plan: `${fixes.length} ${fixes.length === 1 ? 'waypoint' : 'waypoints'}, plan` })] : []),
             ...(filing?.same || differs.length ? [tile('check', 'Plan check', filing!.same ? 'clipboard' : 'mismatch', [{ text: filing!.same ? 'The same' : 'Differs' }], { source: `${net} data`, stale: false, method: 'The filed flight plan against the plan.' }, {
               words: true, plan: differs[0] ? `Filed ${differs[0].filed}, plan ${differs[0].planned}` : undefined,
             })] : []),

@@ -60,7 +60,7 @@ public sealed class AtcAhead
             (rest as CantTellPlace)?.CantTell switch
             {
                 PlanRoute.NoRoute => "The plan has no route to place you on.",
-                PlanRoute.OffRoute => "You are more than 50 nm from the plan route.",
+                PlanRoute.OffRoute => "You are more than 50 NM from the planned route.",
                 var why => why,
             },
             true, here, next, [.. lost.Where(s => s.ToldAt(y, x)).Select(s => s.Station.Callsign)], spans?.Spans ?? []);
@@ -87,7 +87,7 @@ public sealed class AtcAhead
         if (station.Airport is { } airport && _plan is { } plan)
         {
             bool Is(string? icao) => icao is { Length: > 0 } && airport.Equals(icao, StringComparison.OrdinalIgnoreCase);
-            var role = _beforeTakeOff && Is(plan.Origin.Icao) ? "departure" : Is(plan.Destination.Icao) ? "arrival"
+            var role = _beforeTakeOff && Is(plan.Origin.Icao) ? "departure" : Is(plan.Destination.Icao) ? "destination"
                 : Is(plan.Alternate) ? "alternate" : null;
             if (role is not null) return ($"at {airport}, your {role}", null);
         }
