@@ -1,7 +1,7 @@
 // What the tab Evenings is drawn from in its tests, its scene and the check of the maps: invented evenings, with their median as the core
 // works it out.
 import type { Account, AccountPart, AnswerPageOf, CaughtItem, Evening, EveningPage, Insights, Piece, StepMiddle } from '../state.ts';
-import { answer, answerOf, withOne } from './answerViews.ts';
+import { answer, answerOf, CHANGE, withOne } from './answerViews.ts';
 import { loadInsights } from './snapshots.ts';
 
 const MINUTES = [38, 35, 41, 33, 36, 30, 34, 29, 31, 35, 28, 27, 30, 26, 28, 25, 24, 27, 23, 24];
@@ -45,7 +45,9 @@ export function eveningsOfMinutes(minutes: readonly number[], last: Evening, cha
   const of = minutes.length < 20 ? minutes.length + 1 : 61;
   view.flights = of;
   view.evenings = { last, bars, median: { value: middle([...minutes]), counted: of - 1, of }, caught: { catches: caught.length, days: 3, items: structuredClone(caught) } };
-  view.home.form.pushback = { ...view.home.form.pushback, first10: of < 20 ? null : 34.4, told: of - 1 };
+  view.home.form.pushback = { ...view.home.form.pushback, last10: { value: minutes.length ? middle(minutes.slice(-10)) : null, counted: Math.min(minutes.length, 10), of: Math.min(of, 10) }, first10: of < 20 ? null : 34.4, told: of - 1 };
+  const usual = view.last!.usual.measures.find((m) => m.id === 'pushback')!, before = minutes.slice(0, -1), sorted = [...before].sort((a, b) => a - b).slice(1, -1), [from, to] = [sorted[0], sorted.at(-1)!];
+  Object.assign(usual, { value: minutes.at(-1) ?? null, before, outside: null, usual: before.length < 10 ? null : { from, to, inside: before.filter((m) => m >= from && m <= to).length, all: before.length } });
   change(view);
   return view;
 }
@@ -79,7 +81,13 @@ function eveningPage(insights: Insights): EveningCase {
   return { insights, given: { ...answerOf(insights, 'evening'), page } as AnswerPageOf<'evening'> };
 }
 export const eveningCases = {
-  evening: () => eveningPage(eveningsViews.services()),
+  // The pilot has set the aim, and the core says what changed.
+  evening: () => {
+    const view = eveningsViews.services();
+    Object.assign(view.coaching.goals[0], { id: 'pushback', chosen: true });
+    view.answers.answers.find((a) => a.id === 'evening')!.changes = [{ ...CHANGE, measure: 'pushback', over: true, new: false }];
+    return eveningPage(view);
+  },
   'evening not kept': () => eveningPage(full()),
   'evening apart': () => eveningPage(eveningsViews['services apart']()),
   'evening one': () => eveningPage(eveningsOfMinutes([64], served({ middles: [], of: [0, 0] }), (view) => { view.flights = 1; })),

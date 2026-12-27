@@ -3,6 +3,7 @@
   "back": "Insights",
   "how": "How this is measured",
   "last": "Last evening",
+  "changed": "Changed.",
   "fact": "A fact about your evenings, not part of any score.",
   "open": "Open this flight",
   "steps": {
@@ -67,6 +68,34 @@
     }
    },
    "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 58",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "42 to 66",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      },
+      {
+       "id": "aim",
+       "label": "Your aim",
+       "figure": "up to 45",
+       "unit": "min",
+       "under": "outside your aim: 58 min, last 10"
+      }
+     ],
+     "changed": [
+      "17 of your last 20 times from Dispatch to off blocks were longer than 30 of the 40 before them, since 2 Dec 2025."
+     ]
+    },
     "steps": {
      "rows": [
       {
@@ -389,6 +418,25 @@
     }
    },
    "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 27",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "24 to 38",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      }
+     ],
+     "changed": []
+    },
     "steps": {
      "rows": [
       {
@@ -704,6 +752,25 @@
     }
    },
    "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 58",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "42 to 66",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      }
+     ],
+     "changed": []
+    },
     "steps": {
      "rows": [
       {
@@ -1022,6 +1089,10 @@
     }
    },
    "evening": {
+    "habit": {
+     "figures": [],
+     "changed": []
+    },
     "steps": {
      "rows": [
       {

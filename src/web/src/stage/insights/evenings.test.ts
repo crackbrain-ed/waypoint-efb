@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { close, source } from '../../testing/dom.ts';
-import { evening, eveningsOfMinutes, eveningsViews, full, served } from '../../testing/eveningsViews.ts';
+import { evening, eveningCases, eveningsOfMinutes, eveningsViews, full, served } from '../../testing/eveningsViews.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import type { Insights } from '../../state.ts';
 
 after(close);
-const { eveningsOf, pieceWord, stepsOf, ticksOf } = await source('/src/stage/insights/evenings.ts') as typeof import('./evenings.ts');
+const { eveningsOf, habitOf, pieceWord, stepsOf, ticksOf } = await source('/src/stage/insights/evenings.ts') as typeof import('./evenings.ts');
 const { PIECE_WORDS } = await source('/src/insights.ts') as typeof import('../../insights.ts');
 const of = (view: Insights) => eveningsOf(view)!;
 
@@ -45,6 +45,21 @@ test('E8.1c: a step has its middle beside it, the services say each of them, and
   const why = (reason: 'noEnd' | 'noTimes') => { const { account: a, middles: m } = evening([['tool', 9]], [], { reason }); return stepsOf(a, m).rows[2].under; };
   assert.deepEqual([why('noEnd'), why('noTimes')], ["A service was read, its end can't be told.", 'A service was read, not from its start to its end.']);
   assert.equal(stepsOf(kept.account, kept.middles).note, 'The middle of your last 20 evenings before this one, over all aircraft.');
+});
+
+test('the last ten evenings stand beside what is usual, the aim only where it was set, and what changed only as the core says it', () => {
+  const told = (view: Insights) => { const { figures, changed } = habitOf(view); return [...figures.map((f) => `${f.label}: ${f.figure} ${f.unit}, ${f.under}`), ...changed]; }, view = eveningCases.evening().insights;
+  const usual = 'Your usual: 42 to 66 min, 17 of the 19 before the last flight', changed = '17 of your last 20 times from Dispatch to off blocks were longer than 30 of the 40 before them, since 2 Dec 2025.';
+  assert.deepEqual(told(view), ['First ten and last ten: 34 and 58 min, Dispatch to off blocks, the middle of each', usual, 'Your aim: up to 45 min, outside your aim: 58 min, last 10', changed]);
+  view.home.form.pushback.told = 59;
+  view.home.form.pushback.last10.value = 45.4;
+  assert.deepEqual(told(view), ['Your last 10: 45 min, Dispatch to off blocks, the middle', usual, 'Your aim: up to 45 min, in your aim: 45 min, last 10', changed]);
+  // wayPoint names a goal by itself too: that is no aim of the pilot.
+  view.coaching.goals[0].chosen = false;
+  view.answers.answers.find((a) => a.id === 'evening')!.changes = [];
+  view.home.form.pushback.last10 = { value: null, counted: 0, of: 10 };
+  assert.deepEqual(told(view), [usual]);
+  assert.deepEqual(told(eveningCases['evening one']().insights), []);
 });
 
 test('no median and no chart before the fifth flight and two evenings', () => {

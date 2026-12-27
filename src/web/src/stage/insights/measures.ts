@@ -74,6 +74,9 @@ export const measures: Record<MeasureId, MeasureWords> = {
   },
 };
 
+/** The most minutes from Dispatch to off blocks inside the aim, for who has set it (Insights/InsightsRules.cs). */
+export const EVENING_AIM = 45;
+
 /** What is usual, on every page that says it. */
 export const USUAL_RULE = 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
   + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.';
