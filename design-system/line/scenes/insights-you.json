@@ -263,6 +263,7 @@
      "id": "g",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      },
      "label": "Landing, last 10",
@@ -299,6 +300,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",
@@ -2429,6 +2431,7 @@
      "id": "g",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      },
      "label": "Landing, last 10",
@@ -2465,6 +2468,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",
@@ -4346,6 +4350,7 @@
      "unit": "ft/min",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      },
      "note": "In your band, G not recorded. the median; it was 203 over your first 10, so it stayed about the same"
@@ -4354,6 +4359,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",
@@ -6084,6 +6090,7 @@
      "id": "g",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      },
      "label": "Landing, last 10",
@@ -6120,6 +6127,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",
@@ -6801,6 +6809,7 @@
      "id": "g",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      },
      "label": "Landing, last 10",
@@ -6837,6 +6846,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",
@@ -7269,6 +7279,7 @@
      "sign": "Not recorded",
      "asks": {
       "id": "landing",
+      "range": "all",
       "text": "All landings"
      }
     },
@@ -7276,6 +7287,7 @@
      "id": "stable",
      "asks": {
       "id": "stable",
+      "range": "all",
       "text": "All approaches"
      },
      "label": "Stable by 1,000 ft",

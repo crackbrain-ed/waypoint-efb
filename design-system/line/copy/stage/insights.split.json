@@ -11,5 +11,5 @@
   "Show all {length} airframes",
   "{cantTell} can't be told and {cantTell} in no group.",
   "{toCome} {toCome} still being worked out and in no group yet.",
-  "Groups of flights differ by chance too, so no difference is named here. {TOGETHER}"
+  "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
 ]

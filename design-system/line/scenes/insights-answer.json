@@ -127,7 +127,7 @@
     "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
     "signs": null,
     "notes": [
-     "Groups of flights differ by chance too, so no difference is named here. It says what goes together, not why."
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
     ],
     "rows": [
      {
@@ -331,7 +331,7 @@
     "notes": [
      "1 flight can't be told and is in no group.",
      "1 flight is still being worked out and in no group yet.",
-     "Groups of flights differ by chance too, so no difference is named here. It says what goes together, not why."
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
     ],
     "rows": [
      {
@@ -525,7 +525,7 @@
      "middle": "the middle, from 8 flights on"
     },
     "notes": [
-     "Groups of flights differ by chance too, so no difference is named here. It says what goes together, not why."
+     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
     ],
     "rows": [
      {

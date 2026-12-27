@@ -76,7 +76,7 @@ const instead = (approaches: ApproachCase['approaches']) => (): ApproachCase => 
 /** Every approach of a long book by the airport: the newest 50 are drawn, and all of them are counted. */
 const all = (): ApproachCase => {
   const view = bookOf(188), rows = view.logbook, asked = answerCases.split().asked;
-  rows.forEach((r, i) => Object.assign(r, { stable1000: i > 1 && (i * 7) % 26 > 6, stable500: (i * 11) % 28 > 2 }));
+  rows.forEach((r, i) => Object.assign(r, { stable1000: i > 1 && (i * 7) % 26 > 6, stable500: i !== 1 && (i === 0 || (i * 11) % 28 > 2) }));
   const flights = rows.slice(0, 179).map((r, i): GatesOn => ({ ...flight(r), gates: [gate(1000, r.stable1000, i), gate(500, r.stable500, i)], goneAround: i % 17 === 3 })).reverse();
   return {
     insights: twoTypes(withOne(view, answerCases.split().answer)), asked, page: { flights, descent: PAIR, form: formOf(rows.map((r) => Number(r.stable1000)), sum, 179, 6) },

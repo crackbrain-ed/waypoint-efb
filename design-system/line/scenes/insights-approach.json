@@ -509,7 +509,7 @@
      "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
      "signs": null,
      "notes": [
-      "Groups of flights differ by chance too, so no difference is named here. It says what goes together, not why."
+      "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
      ],
      "rows": [
       {
@@ -705,7 +705,7 @@
    "told": {
     "out": [
      "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-     "At 500 ft the speed was not steady. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser."
+     "At 500 ft all was inside."
     ],
     "goes": {
      "groups": [
@@ -1007,12 +1007,12 @@
      {
       "id": "l186",
       "name": "7 Jan, XEXA to XEXB",
-      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; stable at 500 ft"
+      "said": "at 1,000 ft the speed was not steady, the flaps were not set yet; at 500 ft the speed was not steady, the flaps were not set yet"
      },
      {
       "id": "f0",
       "name": "10 Jan, XEXB to XEXA",
-      "said": "at 1,000 ft the speed was not steady; at 500 ft the speed was not steady"
+      "said": "at 1,000 ft the speed was not steady; stable at 500 ft"
      }
     ],
     "rows": [
@@ -1126,8 +1126,8 @@
        "yes",
        "yes",
        "yes",
-       "yes",
-       "not"
+       "not",
+       "yes"
       ]
      }
     ],

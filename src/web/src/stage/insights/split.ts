@@ -4,7 +4,6 @@ import { numberText, plural } from '../../insights.ts';
 import type { Asked, Insights, SplitGroup } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { byText, ofSay } from './choice.ts';
-import { TOGETHER } from './landings.ts';
 import { lateBy } from './measures.ts';
 import { conditionSay } from './set.ts';
 import { having, wayTo, type Way } from './ways.ts';
@@ -57,7 +56,7 @@ export function splitDrawn(id: SplitQuestion, asked: Asked, view: Insights): Spl
     notes: [
       ...(cantTell ? [`${plural(cantTell, 'flight')} can't be told and ${cantTell === 1 ? 'is' : 'are'} in no group.`] : []),
       ...(toCome ? [`${plural(toCome, 'flight')} ${toCome === 1 ? 'is' : 'are'} still being worked out and in no group yet.`] : []),
-      `Groups of flights differ by chance too, so no difference is named here. ${TOGETHER}`,
+      `Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why.`,
     ],
   };
 }
