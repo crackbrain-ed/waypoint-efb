@@ -2120,3 +2120,29 @@ html:not(.js) .when {
     font-size: .86em;
   }
 }
+.why {
+  background: var(--ink);
+  padding: clamp(48px, 6vw, 110px) var(--pad);
+}
+.why h2 {
+  font-size: clamp(38px, 4.4vw, 80px);
+}
+.why p {
+  margin-top: 1em;
+  max-width: 34em;
+}
+@media (min-width: 1040px) {
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 4vw;
+  }
+  .why div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6em 3.4vw;
+  }
+  .why p {
+    margin: 0;
+  }
+}
