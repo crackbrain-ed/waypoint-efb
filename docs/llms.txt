@@ -11,7 +11,7 @@ It is for people who fly for a virtual airline on vAMSYS, on VATSIM or offline. 
 - Works with vAMSYS, SimBrief, VATSIM, vPilot, Pegasus, Active Sky, GSX and Any2GSX. Other programs can be added.
 - It never writes into the aircraft or the running sim. There is no account and no tracking.
 - vAMSYS's rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so an account could be affected. Booking and sending the report are on at first; both can be switched off in Flows. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.
-- It is not for MSFS 2020 or X-Plane, and it has no charts or performance calculator of its own: charts open in Navigraph.
+- It is for MSFS 2024 only, and it has no charts or performance calculator of its own: charts open in Navigraph.
 
 ## Links
 
