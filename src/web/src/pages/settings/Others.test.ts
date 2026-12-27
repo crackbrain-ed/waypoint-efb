@@ -99,7 +99,7 @@ test('N4: the line under Where is what the core says of MSFS, and the tablet is 
   const says = {
     ready: 'MSFS: ready', settling: 'MSFS: ready in a few seconds', silent: "MSFS: wayPoint's app in the tablet is not answering", noFlight: 'MSFS: waiting for a flight', notRunning: 'MSFS: not running',
     cantTell: "MSFS: can't tell whether it can show one now", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
-    adds: 'MSFS: close MSFS once, wayPoint then adds its app', updates: 'MSFS: close MSFS once, wayPoint then updates its app',
+    adds: 'MSFS: close MSFS once, wayPoint then adds its app', updates: 'MSFS: close MSFS once, wayPoint then replaces its app',
   };
   for (const [state, words] of Object.entries(says)) {
     const { row, control, end } = await open({ notify: { state: state as keyof typeof says } });
