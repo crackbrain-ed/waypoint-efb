@@ -132,9 +132,13 @@ public static class BeforeYouGo
     /// <summary>What is said of a value of the landing that is not there.</summary>
     private static string Why(BookRow row, string what, string key) =>
         row.Flight.WaitsFor(key) ? $"{what} not worked out yet"
-            : Answers.Why(row, key) is not (Reasons.NoRunwayMatch or Reasons.NoRunwayData) ? $"{what} can't be told from the recording"
-            : key == MetricKeys.LandingRunway ? $"{what} can't be told (no single one fits the landing)"
-            : $"{what} can't be told without the runway";
+            : Answers.Why(row, key) switch
+            {
+                Reasons.NoRunwayMatch or Reasons.NoRunwayData when key != MetricKeys.LandingRunway => $"{what} can't be told without the runway",
+                Reasons.NoRunwayMatch => $"{what} can't be told (no single one fits the landing)",
+                Reasons.NoRunwayData => $"{what} can't be told (wayPoint has no runway data there)",
+                _ => $"{what} can't be told from the recording",
+            };
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>
     public static string? RunwayOf(BookRow row) =>
