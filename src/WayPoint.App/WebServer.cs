@@ -556,6 +556,7 @@ public static class WebServer
     private sealed record MoveBody(string? Scenario, string? Id, bool? Up, string? Version);
     /// <param name="Forget">Forget the app; nothing else may be asked with it.</param>
     private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version, bool? Forget = null);
+    private sealed record ProjectBody(string? Id, string? Project, string? Version);
     private sealed record NoticeBody(bool? Start);
     private sealed record LaterBody(string? Scenario);
     private sealed record LeaveBody(string? Id);
@@ -566,6 +567,8 @@ public static class WebServer
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
         AppResult.NoOptions => Failure(400, "no-options", "Only an app you added has start options. Nothing was changed."),
         AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
+        AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
+        AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
@@ -636,6 +639,12 @@ public static class WebServer
                 var change = new AppChange(body.On, body.Moment, body.Close, body.Options);
                 if (body.Forget == true && change != new AppChange(null, null, null)) return BadRequest();
                 var result = body.Forget == true ? await apps.ForgetAsync(id, body.Version) : await apps.ChangeAsync(id, change, body.Version);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+            }));
+            PcOnlyRoute(app.MapPost("/api/setup/apps/project", async (HttpRequest request) =>
+            {
+                if (await Body<ProjectBody>(request) is not { Id: { } id, Project: { } project } body) return BadRequest();
+                var result = await apps.ProjectAsync(id, project, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
         }

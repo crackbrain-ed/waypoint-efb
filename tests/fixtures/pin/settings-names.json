@@ -9,6 +9,7 @@
   "apps[].on: yes or no",
   "apps[].options: string",
   "apps[].path: string",
+  "apps[].project: string",
   "apps[].sha256: string",
   "backUp: yes or no",
   "bookForMe: yes or no",

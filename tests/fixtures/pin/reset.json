@@ -16,6 +16,7 @@
     ],
     "copyHolds": [
       "aircraft.json",
+      "app-projects.json",
       "app-versions-told.json",
       "app-versions.json",
       "booking-presses.json",
@@ -40,6 +41,7 @@
     "copyLeavesOut": ["app-profile/Local State","backups/waypoint-20260110T100000Z-v10.sqlite","replay/settings.json","reset.pending","window-profile/Cookies"],
     "removes": [
       "app-profile",
+      "app-projects.json",
       "app-versions-told.json",
       "devices.dat",
       "fr24.dat",
@@ -75,6 +77,7 @@
     ],
     "copyHolds": [
       "aircraft.json",
+      "app-projects.json",
       "app-versions-told.json",
       "app-versions.json",
       "booking-presses.json",
@@ -100,6 +103,7 @@
     "removes": [
       "aircraft.json",
       "app-profile",
+      "app-projects.json",
       "app-versions-told.json",
       "app-versions.json",
       "backups",

@@ -5,9 +5,10 @@ namespace WayPoint.Core.Apps;
 /// <param name="Sha256">The file the pilot approved.</param>
 /// <param name="Close">Close after the flight.</param>
 /// <param name="Options">The words the program gets after its name; empty for most. They can hold a name or a key, so they are shown on the PC alone and never put in a snapshot, a flight file or a log.</param>
-public sealed record PilotApp(string Id, string Name, string Path, string Sha256, bool On, AppMoment Moment, bool Close, string Options = "")
+/// <param name="Project">Its project on GitHub as "owner/name", empty for none. Shown on the PC alone, and in no snapshot, flight file or log.</param>
+public sealed record PilotApp(string Id, string Name, string Path, string Sha256, bool On, AppMoment Moment, bool Close, string Options = "", string Project = "")
 {
-    /// <summary>The id alone, so that no line of text ever carries the path or the options.</summary>
+    /// <summary>The id alone, so that no line of text ever carries the path, the options or the project.</summary>
     public override string ToString() => Id;
 }
 

@@ -195,6 +195,8 @@ export type SetupPost =
   | ['apps/scan', Record<string, never>?]
   /** One change of one app. `forget` goes alone, and only for an app the pilot added. */
   | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string; forget?: true }]
+  /** The project on GitHub of an app the pilot added, as typed; empty forgets it. */
+  | ['apps/project', { id: string; project: string }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
   | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]

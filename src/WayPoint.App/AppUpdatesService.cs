@@ -19,6 +19,7 @@ public sealed class AppUpdatesService : IAsyncDisposable
     private readonly InstalledVersions _installed;
     private readonly AppUpdates _updates;
     private readonly VersionAnswers _answers;
+    private readonly AppProjects? _projects;
     private readonly Action<string> _log;
     private readonly ITimer _timer;
     /// <summary>One look or answer at a time, so an older look never replaces a newer one.</summary>
@@ -28,17 +29,19 @@ public sealed class AppUpdatesService : IAsyncDisposable
 
     /// <summary>Made after the session's worker, which sets what the setup calls after a change.</summary>
     /// <param name="folder">Where the answers are kept.</param>
+    /// <param name="projects">Of the apps the pilot added; null where there are none.</param>
     public AppUpdatesService(AppsService apps, SetupService setup, SnapshotHub hub, AppVersions list, InstalledVersions installed, Func<AppVersionWays> ways,
-        string folder, TimeProvider time, Action<string> log)
+        string folder, TimeProvider time, Action<string> log, AppProjects? projects = null)
     {
-        (_apps, _setup, _hub, _list, _installed, _log, _answers) = (apps, setup, hub, list, installed, log, new(folder, log));
-        _updates = new(setup.Programs.Known, ways, () => list.List, () => installed.All, _answers, () => setup.TellsVersions, time);
+        (_apps, _setup, _hub, _list, _installed, _log, _answers, _projects) = (apps, setup, hub, list, installed, log, new(folder, log), projects);
+        _updates = new(setup.Programs.Known, ways, () => list.List, () => installed.All, _answers, () => setup.TellsVersions, time, projects is null ? null : projects.Of);
         _day = _updates.Today;
         apps.Updates = this;
         setup.VersionList = () => list.List is { } kept ? (kept.Made, kept.TooOld(_updates.Today)) : null;
         list.Changed += Look;
         installed.Changed += Look;
         setup.Changed += Look;
+        if (projects is not null) projects.Changed += Look;
         // The waits are days: a day that begins while wayPoint runs is one to look on. Answers that could not be read are tried again.
         _timer = time.CreateTimer(_ =>
         {
@@ -52,6 +55,32 @@ public sealed class AppUpdatesService : IAsyncDisposable
     /// <param name="folder">Where the list is kept.</param>
     public static AppVersions ListOf(IAppVersionsSource? source, SetupService setup, SnapshotHub hub, string folder, TimeProvider time, Action<string> log) =>
         new(source, Path.Combine(folder, AppVersionsFile.FileName), () => hub.Latest.Flight is not null, () => setup.TellsVersions, time, log);
+
+    /// <summary>The projects of the apps the pilot added, asked for under the same two conditions.</summary>
+    /// <param name="folder">Where what was seen is kept.</param>
+    public static AppProjects ProjectsOf(IProjectReleases? source, SetupService setup, SnapshotHub hub, InstalledVersions installed, string folder, TimeProvider time, Action<string> log) =>
+        new(source, folder, () => setup.Loaded ? setup.Projects : null, () => installed.All, () => hub.Latest.Flight is not null, () => setup.TellsVersions, time, log);
+
+    /// <summary>The versions of this app's project can't be compared with the program's. Said as a verdict is, but also before the program was looked at.</summary>
+    public bool Unmatched(string id) => _setup.TellsVersions && _hub.Latest.Flight is null && _projects?.Of(id) is { Unmatched: true };
+
+    /// <summary>Longer than this no save waits for GitHub; the answer comes to the row all the same.</summary>
+    private static readonly TimeSpan SaveWaits = TimeSpan.FromSeconds(8);
+
+    /// <summary>The pilot saved the project of this app.</summary>
+    /// <param name="another">It is another one than before, or none.</param>
+    public async Task ProjectSavedAsync(string id, bool another)
+    {
+        if (another)
+            lock (_gate)
+            {
+                _answers.Drop(id);
+                Look();
+            }
+        if (_projects is null) return;
+        try { await _projects.SavedAsync(id).WaitAsync(SaveWaits); }
+        catch (TimeoutException) { }
+    }
 
     /// <summary>What the row of this app says; null while there is nothing to say.</summary>
     public AppVersionSaid? Of(string id) => _updates.Of(id, quiet: _hub.Latest.Flight is not null);
@@ -73,6 +102,8 @@ public sealed class AppUpdatesService : IAsyncDisposable
             try
             {
                 _day = _updates.Today;
+                // One that was taken away goes from its file with the save.
+                _projects?.Tidy();
                 var view = View();
                 var now = JsonSerializer.Serialize(view, Snapshot.Json);
                 if (now == _told) return;
@@ -112,6 +143,7 @@ public sealed class AppUpdatesService : IAsyncDisposable
     {
         _list.Changed -= Look;
         _installed.Changed -= Look;
+        if (_projects is not null) _projects.Changed -= Look;
         _setup.Changed = _setup.Changed - Look ?? (() => { });
         await _timer.DisposeAsync();
     }

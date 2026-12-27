@@ -19,6 +19,14 @@ public sealed record AppsParts(
 public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null)
 {
+    /// <summary>The project on GitHub, empty for none. Only for an app the pilot added, and only on the PC.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Project { get; init; }
+
+    /// <summary>The versions of that project can't be compared with the program's. Only on the PC.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unmatched { get; init; }
+
     /// <summary>The installed version as it is shown. Left out when it could not be read, or was not looked at yet.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Version { get; init; }
@@ -59,7 +67,7 @@ public sealed record AppChoices(IReadOnlyList<AppChoice> Apps);
 
 public sealed record AppChange(bool? On, AppMoment? Moment, bool? Close, string? Options = null);
 
-public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable, NoOptions, BadOptions }
+public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable, NoOptions, BadOptions, NoProject, BadProject }
 
 /// <summary>
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
@@ -196,7 +204,10 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         var groups = _known.Groups.Select(g => new AppGroupView(g.Id, g.Title,
             _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
         groups.Add(new(Own, "Added by you",
-            stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with { Options = onThisPc ? a.Options : null }).ToList()));
+            stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with
+            {
+                Options = onThisPc ? a.Options : null, Project = onThisPc ? AppProject.Of(a, _known)?.Text ?? "" : null, Unmatched = onThisPc && Updates?.Unmatched(a.Id) == true,
+            }).ToList()));
         return new(_asked && scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).Select(g => g with { Apps = g.Apps.Select(Versioned).ToList() }).ToList());
     }
 
@@ -323,6 +334,23 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                 ? detector.Programs.Order.ToSide(next, id, to == AppMoment.SimRuns) : next;
         }, shown));
         if (result == AppResult.Ok && added is not null) Looked?.Invoke();
+        return result;
+    }
+
+    /// <summary>
+    /// The project on GitHub of an app the pilot added; nothing typed forgets it. The same save asks GitHub about it once, so that the
+    /// row can say at once when there is nothing to compare.
+    /// </summary>
+    /// <param name="typed">"owner/name" or the address of the project. It is never opened.</param>
+    public async Task<AppResult> ProjectAsync(string id, string typed, string? shown)
+    {
+        if (detector.Programs.Has(id)) return AppResult.OwnRules;
+        if (_known.Find(id) is not null) return AppResult.NoProject;
+        var project = AppProject.Parse(typed);
+        if (project is null && !string.IsNullOrWhiteSpace(typed)) return AppResult.BadProject;
+        if (Stored.FirstOrDefault(a => a.Id == id) is not { } kept) return AppResult.UnknownApp;
+        var result = Told(await setup.AppsAsync(s => s with { Apps = (s.Apps ?? []).Select(a => a.Id == id ? a with { Project = project?.Text ?? "" } : a).ToList() }, shown));
+        if (result == AppResult.Ok && Updates is { } updates) await updates.ProjectSavedAsync(id, another: AppProject.Parse(kept.Project)?.Key != project?.Key);
         return result;
     }
 

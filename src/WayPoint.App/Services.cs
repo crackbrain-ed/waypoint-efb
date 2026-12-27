@@ -71,6 +71,9 @@ public sealed record Services(
     /// <summary>The list of the apps' newest versions; an invented one on the fake source, which fetches nothing.</summary>
     public WayPoint.Core.Updates.IAppVersionsSource? AppVersions { get; init; }
 
+    /// <summary>The latest releases of the projects the pilot named; null on the fake source, which asks nothing.</summary>
+    public WayPoint.Core.Apps.IProjectReleases? AppProjects { get; init; }
+
     /// <summary>The one without a key; the same rule.</summary>
     public required IFreeSource FreeFlights { get; init; }
 
@@ -336,6 +339,7 @@ public sealed record Services(
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             AppVersions = new WayPoint.Core.Updates.AppVersionsFile(WayPoint.Core.Updates.AppVersionsFile.Client(calls), version, log),
+            AppProjects = new WayPoint.Core.Apps.ProjectReleases(WayPoint.Core.Apps.ProjectReleases.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),
         };
     }
