@@ -1,3 +1,4 @@
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Insights;
@@ -17,11 +18,13 @@ public sealed record AccountPart(string Id, double? Minutes, int? Shown, string?
 }
 
 /// <summary>One service at the stand.</summary>
-/// <param name="Minutes">From its start to its end, whatever ran beside it, in whole minutes. Null: can't tell, which is also so for one that was never called.</param>
-public sealed record ServiceLength(StandService Service, int? Minutes)
+/// <param name="Minutes">All its runs together, each from its start to its end, whatever ran beside it, in whole minutes. Null: can't tell, which is also so for one that was never called.</param>
+/// <param name="Runs">How many runs were noticed. Null: can't tell.</param>
+/// <param name="Whole">Those seen from start to end. Only their minutes are in the step, so with fewer than <paramref name="Runs"/> it may hold too few.</param>
+public sealed record ServiceLength(StandService Service, int? Minutes, int? Runs, int Whole)
 {
-    /// <summary>Its minutes are in the step. One without a length is not, so the step may hold too few.</summary>
-    public bool Counted => Minutes is not null;
+    /// <summary>At least one of its runs is in the step.</summary>
+    public bool Counted => Whole > 0;
 }
 
 /// <param name="Parts">The four, in the order they were flown.</param>
@@ -75,7 +78,7 @@ public static class EveningAccount
 
         var evening = Evenings.Minutes(flight) is { } minutes ? Round(minutes) : (int?)null;
         var steps = evening is { } all ? StepsOf(flight, all) : [];
-        return new(parts, atStand, evening, steps, AtTheStand.Select(s => new ServiceLength(s, RowOf(flight, s)?.Length is { } l ? Round(l.TotalMinutes) : null)).ToList(),
+        return new(parts, atStand, evening, steps, AtTheStand.Select(s => LengthOf(flight, s)).ToList(),
             steps.Where(s => s.Shown > 0).MaxBy(s => s.Shown)?.Id, PushbackOf(flight), Evenings.NewPlans(flight));
     }
 
@@ -107,21 +110,29 @@ public static class EveningAccount
     private static List<(double From, double To)> Ran(LogbookFlight flight)
     {
         List<(double From, double To)> ran = [];
-        foreach (var (from, to) in AtTheStand.Select(s => RowOf(flight, s)).Where(r => r?.Length is not null)
-            .Select(r => ((r!.From!.Value - flight.StartAt!.Value).TotalMinutes, (r.To!.Value - flight.StartAt!.Value).TotalMinutes)).Order())
+        foreach (var (from, to) in AtTheStand.SelectMany(s => RunsOf(flight, s)).Where(r => r.Length is not null)
+            .Select(r => ((r.From!.Value - flight.StartAt!.Value).TotalMinutes, (r.To!.Value - flight.StartAt!.Value).TotalMinutes)).Order())
             if (ran is [.., var last] && from <= last.To) ran[^1] = (last.From, Math.Max(last.To, to));
             else ran.Add((from, to));
         return ran;
     }
 
     /// <summary>What the loading program says of its phases is no service.</summary>
-    private static ServiceRow? RowOf(LogbookFlight flight, StandService service) =>
-        flight.Services.FirstOrDefault(r => r.Source == ServiceSource.Handling && r.Service == service);
+    private static List<ServiceRow> RunsOf(LogbookFlight flight, StandService service) =>
+        flight.Services.Where(r => r.Source == ServiceSource.Handling && r.Service == service).ToList();
+
+    private static ServiceLength LengthOf(LogbookFlight flight, StandService service)
+    {
+        var runs = RunsOf(flight, service);
+        var whole = runs.Count(r => r.Length is not null);
+        return new(service, whole > 0 && whole == runs.Count ? Round(runs.Sum(r => r.Length!.Value.TotalMinutes)) : null,
+            runs.Count == 0 || runs.Any(r => r.Run > ServiceWatch.MaxRuns) ? null : runs.Count, whole);
+    }
 
     private static IReadOnlyList<AccountPart> StepsOf(LogbookFlight flight, int all)
     {
         var minutes = Split(flight).GroupBy(p => p.Kind).ToDictionary(g => g.Key, g => g.Sum(p => p.To - p.From));
-        var read = AtTheStand.Any(s => RowOf(flight, s)?.Length is not null);
+        var read = AtTheStand.Any(s => RunsOf(flight, s).Any(r => r.Length is not null));
         var steps = StepOrder.Select(id => id == Services && !read
             ? CantTell(id, flight.ServicesNotKept ? NotKept : Reasons.NotRecorded)
             : Told(id, minutes.GetValueOrDefault(id))).ToList();
@@ -183,13 +194,13 @@ public static class EveningAccount
         return air with { Inside = inside };
     }
 
-    /// <summary>From off blocks or its own start, whichever is later, to its end. Nothing is said without both of its ends.</summary>
+    /// <summary>From off blocks or its own start, whichever is later, to its end; of more than one run the minutes together. Nothing is said unless each was seen from start to end.</summary>
     private static int? PushbackOf(LogbookFlight flight)
     {
-        if (RowOf(flight, StandService.Pushback) is not { Length: not null } row || flight is not { OffBlocks: { } off, TakeOff: { } up }) return null;
-        var from = row.From > off ? row.From.Value : off;
-        var to = row.To < up ? row.To.Value : up;
-        return to > from && Round((to - from).TotalMinutes) is > 0 and var minutes ? minutes : null;
+        var runs = RunsOf(flight, StandService.Pushback);
+        if (runs.Any(r => r.Length is null) || flight is not { OffBlocks: { } off, TakeOff: { } up }) return null;
+        var pushed = runs.Sum(r => Math.Max(0, ((r.To < up ? r.To.Value : up) - (r.From > off ? r.From.Value : off)).TotalMinutes));
+        return Round(pushed) is > 0 and var minutes ? minutes : null;
     }
 
     private static double? Minutes(DateTimeOffset? from, DateTimeOffset? to) => from is { } a && to is { } b && b >= a ? (b - a).TotalMinutes : null;

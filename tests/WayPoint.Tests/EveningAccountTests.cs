@@ -1,5 +1,6 @@
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Insights;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Books;
@@ -99,7 +100,12 @@ public sealed class EveningAccountTests
             if (random.Next(4) > 0)
             {
                 var from = service == StandService.Pushback ? off + Next(-3, 2) : Next(-5, off);
-                services.Add(Ran(service, random.Next(8) == 0 ? null : from, random.Next(8) == 0 ? null : from + Next(0, 30)));
+                for (var runs = random.Next(1, 4); runs > 0; runs--)
+                {
+                    var to = from + Next(0, 30);
+                    services.Add(Ran(service, random.Next(8) == 0 ? null : from, random.Next(8) == 0 ? null : to));
+                    from = to + Next(0, 20);
+                }
             }
         return With(Row([.. services]), f => f with
         {
@@ -265,6 +271,31 @@ public sealed class EveningAccountTests
         Assert.Equal((EveningAccount.Services, 15), (view.Largest, view.AtStand));
         // Two that touch and two apart.
         Assert.Equal(20, Step(Of(Row(Boarding(10, 20), Fuel(20, 25), Catering(30, 35))), EveningAccount.Services));
+    }
+
+    [Fact]
+    public void Risk_5_a_service_that_ran_twice_counts_the_minutes_of_its_runs_and_not_those_between()
+    {
+        // 6 min and 3 min of boarding, 22 min apart: 9, not 31. The fuel ran beside the second.
+        var view = Of(Row(Boarding(2, 8), Boarding(30, 33), Fuel(31, 35)));
+        Assert.Equal([0, 0, 11, 0, 29], Shown(view.Steps));
+        Assert.Equal([new(StandService.Boarding, 9, 2, 2), new(StandService.Fuel, 4, 1, 1), new(StandService.Catering, null, null, 0)], view.Services);
+        // Fuel again after a return to the stand: the way out and back is no fuel, and off blocks was before it.
+        view = Of(Row(Fuel(20, 30), Fuel(48, 52), Pushback(39, 42), Pushback(50, 53)));
+        Assert.Equal((10, 14, 5), (Step(view, EveningAccount.Services), view.Services[1].Minutes, view.Pushback));
+        // Each half minute is added before the rounding.
+        Assert.Equal(1, Of(Row(Boarding(2, 2.5), Boarding(30, 30.5))).Services[0].Minutes);
+    }
+
+    [Fact]
+    public void A_service_with_a_run_that_was_not_seen_whole_has_no_length_and_says_how_many_were()
+    {
+        var view = Of(Row(Boarding(2, 8), Boarding(20, null), Boarding(30, 33), Pushback(41, 43), Pushback(45, null)));
+        Assert.Equal((new ServiceLength(StandService.Boarding, null, 3, 2), true), (view.Services[0], view.Services[0].Counted));
+        Assert.Equal((9, null), (Step(view, EveningAccount.Services), view.Pushback));
+        // Too many to be told: not even how many.
+        view = Of(Row(Boarding(null, null) with { Run = ServiceWatch.MaxRuns + 1 }));
+        Assert.Equal((new ServiceLength(StandService.Boarding, null, null, 0), (int?)null), (view.Services[0], Step(view, EveningAccount.Services)));
     }
 
     [Fact]
