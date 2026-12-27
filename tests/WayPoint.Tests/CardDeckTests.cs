@@ -44,6 +44,32 @@ public sealed class CardDeckTests
         Begins(20.1);
     }
 
+    /// <summary>What is late, and is in Windows then.</summary>
+    private static IReadOnlyList<string> Sent(CardDeck deck, double at)
+    {
+        var late = deck.Late(S(at));
+        foreach (var tag in late) deck.Sent(tag);
+        return late;
+    }
+
+    [Fact]
+    public void A_late_plain_card_leaves_the_deck_and_a_red_one_stays_and_is_named_until_it_is_sent()
+    {
+        var deck = new CardDeck();
+        deck.Show(Card("plain", ToastKind.AtcMessage), S(0));
+        deck.Show(Card("red", ToastKind.OffNetwork), S(0));
+        Assert.Equal(["plain", "red"], deck.Late(S(6)));
+        Assert.Equal(["red"], deck.Late(S(7)));
+        // The app is back in time for both. Seen in the sim, the red one is not late.
+        Assert.Equal(["red"], Titles(deck, 20));
+        Assert.Empty(deck.Late(S(21)));
+        // Silent again, and its 60 seconds go by: it holds still, and is not in Windows.
+        Assert.Equal(["red"], deck.Late(S(40)));
+        Assert.Equal(["red"], Sent(deck, 70));
+        Assert.Empty(deck.Late(S(71)));
+        Assert.Empty(Titles(deck, 90));
+    }
+
     [Theory]
     [InlineData("p1 p2 p3 p4", "p2 p3 p4")]
     [InlineData("r1 p1 p2 p3", "r1 p2 p3")]
@@ -57,7 +83,7 @@ public sealed class CardDeckTests
         foreach (var tag in shown.Split(' ')) deck.Show(Card(tag, tag[0] == 'r' ? ToastKind.OffNetwork : ToastKind.AtcAhead), S(0));
         Assert.Equal(left.Split(' '), Titles(deck, 1));
         // The one that went was never on the screen.
-        Assert.Equal(shown.Split(' ').Except(left.Split(' ')), deck.Late(S(1)));
+        Assert.Equal(shown.Split(' ').Except(left.Split(' ')), Sent(deck, 1));
         Assert.Empty(deck.Late(S(1)));
     }
 
@@ -146,7 +172,7 @@ public sealed class CardDeckTests
                 Assert.Single(Titles(deck, at));
                 Assert.Empty(deck.Late(S(at)));
             }
-            Assert.Equal(told && !inWindows ? 1 : 0, Enumerable.Range(11, 80).Sum(at => deck.Late(S(at)).Count));
+            Assert.Equal(told && !inWindows ? 1 : 0, Enumerable.Range(11, 80).Sum(at => Sent(deck, at).Count));
         }
     }
 
@@ -429,6 +455,50 @@ public sealed class CardDeckTests
             Assert.Equal((why, why == "nothing" ? 1 : 0), (why, rig.Told.Count));
             Assert.Empty(rig.Log);
         }
+    }
+
+    [Theory]
+    [InlineData(ToastKind.OffNetwork, 20)]
+    [InlineData(ToastKind.OffNetwork, 100)]
+    [InlineData(ToastKind.WrongAltimeter, 100)]
+    public void A_red_card_the_app_never_got_reaches_Windows_once_when_wayPoint_leaves_the_front(ToastKind kind, int seconds)
+    {
+        var rig = new Rig();
+        rig.Settle();
+        rig.Look(With(Alert("a", kind)));
+        rig.Ours = true;
+        rig.Pass(seconds, asks: false);
+        Assert.Empty(rig.Told);
+        rig.Ours = false;
+        rig.Pass(30, asks: false);
+        Assert.Single(rig.Told);
+        Assert.Empty(rig.Log);
+
+        // No longer true meanwhile: nothing is told.
+        rig = new();
+        rig.Settle();
+        rig.Look(With(Alert("a", kind)));
+        rig.Ours = true;
+        rig.Pass(seconds, asks: false);
+        rig.Look(With());
+        rig.Ours = false;
+        rig.Pass(30, asks: false);
+        Assert.Empty(rig.Told);
+    }
+
+    [Fact]
+    public void A_card_that_went_to_Windows_does_not_come_to_the_sim_when_the_app_is_back()
+    {
+        var rig = new Rig();
+        rig.Settle();
+        rig.Look(With(Alert("a", ToastKind.AtcMessage)));
+        rig.Pass(6, asks: false);
+        Assert.Single(rig.Told);
+        // 17 of its 30 seconds.
+        rig.Settle();
+        Assert.True(rig.Cards.Possible(With()));
+        Assert.Empty(rig.Cards.Asked());
+        Assert.Single(rig.Told);
     }
 
     [Fact]

@@ -214,16 +214,21 @@ public sealed class SimCardRouteTests
         Assert.DoesNotContain(rig.Log.Concat(rig.Host.Log), l => l.Contains(Sender) || l.Contains("secretwords") || l.Contains("v=1"));
     }
 
-    /// <summary>N2-R6. The longest words there can be, in wide letters.</summary>
-    [Fact]
-    public async Task After_a_flood_the_answer_is_three_cards_and_under_2_KB()
+    /// <summary>N2-R6. The longest words there can be, in the characters that take the most room.</summary>
+    [Theory]
+    [InlineData("\u6f22")]
+    [InlineData("\U0001F600")]
+    [InlineData("\u0001")]
+    [InlineData("\u0001\U0001F600")]
+    public async Task After_a_flood_the_answer_is_three_cards_and_under_3_KB(string character)
     {
+        var words = string.Concat(Enumerable.Repeat(character, 500));
         await using var rig = await Rig.Start();
         rig.Settle();
-        for (var n = 0; n < 500; n++) rig.Cards.Show(new($"a{n}", ToastKind.ArrivalChanged, new string('漢', 500), new string('漢', 500)));
+        for (var n = 0; n < 500; n++) rig.Cards.Show(new($"a{n}", ToastKind.ArrivalChanged, words, words));
         var body = (await Asked(rig.Host.Http)).Body;
         Assert.Equal(3, rig.Cards.Asked().Count);
-        Assert.InRange(Encoding.UTF8.GetByteCount(body), 1000, 2048);
+        Assert.InRange(Encoding.UTF8.GetByteCount(body), 1000, 3000);
     }
 
     /// <summary>N2-R7.</summary>

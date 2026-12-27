@@ -70,8 +70,10 @@ public interface ICardSender
 {
     void Show(SimCard card);
     void Hide(string tag);
-    /// <summary>The tags of the cards that were not seen in the sim and must go to Windows after all, each once.</summary>
+    /// <summary>The tags of the cards that were not seen in the sim and must go to Windows after all. A red one is named until it is <see cref="Sent"/>.</summary>
     IReadOnlyList<string> Late() => [];
+    /// <summary>Windows has it now.</summary>
+    void Sent(string tag) { }
 }
 
 public static class Cards

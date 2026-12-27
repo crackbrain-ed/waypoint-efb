@@ -78,6 +78,7 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
                     if (!_asCards.TryGetValue(tag, out var toast) || !ToastRules.Allowed(toast.Kind, allowed)
                         || !Places.Of(toast.Kind, NotifyWhere.Windows, facts, shut).Windows || shut && ToastRules.HasWords(toast.Kind, tag)) continue;
                     ToWindows(toast, allowed);
+                    CardSender.Sent(tag);
                 }
             }
             catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }

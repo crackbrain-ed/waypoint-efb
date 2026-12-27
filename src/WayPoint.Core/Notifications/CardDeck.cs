@@ -30,20 +30,25 @@ public sealed class CardDeck(long first = 1)
     private sealed record Held(SimCard Card, long Id, TimeSpan At)
     {
         public bool Fetched { get; set; }
+        /// <summary>Named as late since it was last fetched.</summary>
+        public bool Due { get; set; }
         public bool InWindows { get; set; } = Card.InWindows;
     }
 
     private readonly List<Held> _held = [];
-    /// <summary>Gone before the app ever got them, and not in Windows.</summary>
-    private readonly List<string> _missed = [];
+    /// <summary>Gone before they were seen in the sim, and not in Windows.</summary>
+    private readonly List<SimCard> _missed = [];
     private long _next = first;
     private TimeSpan? _asked, _since;
 
     /// <summary>What is wrong or lost: it goes last.</summary>
     public static bool Red(SimCard card) => card is { Kind: ToastKind.OffNetwork, Connected: false } or { Kind: ToastKind.WrongAltimeter };
 
-    /// <summary>How long a card of the kind stays. Null: until what it tells no longer holds.</summary>
-    public static TimeSpan? Stays(ToastKind kind) => kind switch
+    /// <summary>How long "on the network again" stays.</summary>
+    public static readonly TimeSpan ConnectedStays = TimeSpan.FromSeconds(60);
+
+    /// <summary>How long a card stays. Null: until what it tells no longer holds.</summary>
+    public static TimeSpan? Stays(SimCard card) => card.Connected ? ConnectedStays : card.Kind switch
     {
         ToastKind.WrongAltimeter or ToastKind.Countdown => null,
         ToastKind.OffNetwork => TimeSpan.FromSeconds(60),
@@ -67,7 +72,7 @@ public sealed class CardDeck(long first = 1)
     public void Hide(string tag)
     {
         _held.RemoveAll(h => h.Card.Tag == tag);
-        _missed.Remove(tag);
+        _missed.RemoveAll(c => c.Tag == tag);
     }
 
     /// <summary>The app in the sim asked and is answered: what is to be on the screen now, and nothing until it has settled. Asking twice changes nothing.</summary>
@@ -78,7 +83,7 @@ public sealed class CardDeck(long first = 1)
         _asked = now;
         Sweep(now);
         var list = Settled(now) ? _held.Where(h => shown(h.Card)).ToList() : [];
-        foreach (var held in list) held.Fetched = true;
+        foreach (var held in list) (held.Fetched, held.Due) = (true, false);
         return [.. list.Select(h => new CardView(h.Id, Look(h.Card), h.Card.Title, h.Card.Text))];
     }
 
@@ -88,28 +93,37 @@ public sealed class CardDeck(long first = 1)
     public bool Settled(TimeSpan now) => Alive(now) && now - _since >= Settles;
 
     /// <summary>
-    /// The tags that must go to Windows after all, each once and never one that is there: a card the app did not fetch in time,
-    /// and a red one that holds while the app has fallen silent.
+    /// The tags that must go to Windows after all, never one that is there: a card the app did not fetch in time, and a red one that
+    /// holds while the app has fallen silent. A plain one is named once and leaves the deck, so it does not come to the sim later.
+    /// A red one stays, and is named until it is <see cref="Sent"/>.
     /// </summary>
     public IReadOnlyList<string> Late(TimeSpan now)
     {
         Sweep(now);
         var there = Settled(now);
         var late = _held.Where(h => !h.InWindows && (h.Fetched ? Red(h.Card) && !there : now - h.At > Waits)).ToList();
-        foreach (var held in late) held.InWindows = true;
-        List<string> tags = [.. _missed, .. late.Select(h => h.Card.Tag)];
-        _missed.Clear();
+        List<string> tags = [.. _missed.Select(c => c.Tag), .. late.Select(h => h.Card.Tag)];
+        foreach (var held in late) held.Due = true;
+        _held.RemoveAll(h => h.Due && !Red(h.Card));
+        _missed.RemoveAll(c => !Red(c));
         return tags;
+    }
+
+    /// <summary>Windows has it now, so it is not named again.</summary>
+    public void Sent(string tag)
+    {
+        foreach (var held in _held.Where(h => h.Card.Tag == tag)) held.InWindows = true;
+        _missed.RemoveAll(c => c.Tag == tag);
     }
 
     private void Sweep(TimeSpan now)
     {
-        foreach (var over in _held.FindAll(h => now - h.At >= Stays(h.Card.Kind))) Drop(over);
+        foreach (var over in _held.FindAll(h => now - h.At >= Stays(h.Card))) Drop(over);
     }
 
     private void Drop(Held held)
     {
         _held.Remove(held);
-        if (held is { Fetched: false, InWindows: false }) _missed.Add(held.Card.Tag);
+        if (!held.InWindows && (!held.Fetched || held.Due)) _missed.Add(held.Card);
     }
 }

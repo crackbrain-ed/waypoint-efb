@@ -33,6 +33,7 @@ public sealed class SimCards(Func<bool> loaded, Func<bool> locked, TimeProvider 
     public void Show(SimCard card) { lock (_gate) _deck.Show(card, Now); }
     public void Hide(string tag) { lock (_gate) _deck.Hide(tag); }
     public IReadOnlyList<string> Late() { lock (_gate) return _deck.Late(Now); }
+    public void Sent(string tag) { lock (_gate) _deck.Sent(tag); }
 
     /// <summary>The app's question. The lock may be newer than the last snapshot, so a message's words are held back here too.</summary>
     public IReadOnlyList<CardView> Asked()
