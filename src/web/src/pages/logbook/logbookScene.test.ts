@@ -29,6 +29,7 @@ function drawnOf({ insights: view, history, asks }: LogbookView) {
   if ('refused' in view) return { unread: { says: log.words.unread, why: view.refused, again: log.words.again } };
   const landings = log.landingsOf(view), { label, ...line } = log.line, none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
   return {
+    working: log.waitingSay(view) ?? undefined,
     landings: landings && { line, label: label(0).replace('0', '#'), ...landings, lead: log.chosenOf(view, landings.first) }, first: none && !imported ? log.words.first : undefined, start,
     flights: none ? undefined : { name: log.list.name, count: log.countSay(view), left: log.leftOut(view), rows: log.flightRows(view, nameOf), how: log.howFlights(view) },
     imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf) } : undefined,

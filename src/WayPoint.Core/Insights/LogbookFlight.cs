@@ -51,6 +51,15 @@ public sealed record LogbookFlight
     public AccountPlan? PlanTimes { get; init; }
     /// <summary>It has a plan that can't be read now: what is here is without it, and is not kept.</summary>
     public bool PlanUnread { get; init; }
+    /// <summary>With <see cref="PlanUnread"/>: its planner failed or is switched off, so the plan is not on its way.</summary>
+    public bool PlanGivenUp { get; init; }
+    /// <summary>Nothing that is worked out of it is kept yet.</summary>
+    public bool NotWorkedOut { get; init; }
+    /// <summary>
+    /// Its values are still to come: there are none, they are of a method before this one's, or its plan is being read. What such a
+    /// flight says of itself stands; in a count or a middle it is never put beside the others.
+    /// </summary>
+    public bool Waits => NotWorkedOut || (PlanUnread && !PlanGivenUp) || Metrics.Any(m => m.Method != FlightMetrics.Method);
     /// <summary>The plugins it was flown with.</summary>
     public FlightPlugins On { get; init; } = FlightPlugins.None;
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
@@ -132,6 +141,16 @@ public sealed record BookRow(LogbookFlight Flight)
     public ScoreView Score { get; init; } = new("flight", "none", null, 0, 0, []);
     /// <summary>The PC's local time of <see cref="LogbookFlight.At"/>.</summary>
     public DateTime Local { get; init; }
+    /// <summary>Flights of the book that are still to be read. They are in no row, and nobody knows what they hold.</summary>
+    public int Unread { get; init; }
+    /// <summary>The row as it counts with others: one that waits has no values.</summary>
+    public BookRow Counted => !Flight.Waits ? this : this with
+    {
+        Flight = Flight with { Metrics = [], Gates = [], NotWorkedOut = true },
+        Landing = new("landing", "none", null, 0, 0, []), Score = new("flight", "none", null, 0, 0, []),
+    };
+    /// <summary>Each of these flights has its values and none is still to be read. Only then something may be said of all of them.</summary>
+    public static bool Whole(IEnumerable<BookRow> rows) => rows.All(r => r.Unread == 0 && !r.Flight.Waits);
     public DateOnly Date => DateOnly.FromDateTime(Local);
     public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
     public double? Rate => Flight.Metric("landing.rate");
@@ -144,8 +163,9 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <param name="completed">Every completed flight, oldest first, as the store counts them: also the unreadable.</param>
     /// <param name="read">The flights whose rows could be read.</param>
     /// <param name="since">When the book came to 1.0.16: see <see cref="ScoreContext.Counts"/>.</param>
+    /// <param name="unread">Of the completed ones, those still to be read.</param>
     public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
-        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since)
+        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since, int unread = 0)
     {
         var codeOfTitle = AircraftOf.Codes(completed);
 
@@ -172,6 +192,7 @@ public sealed record BookRow(LogbookFlight Flight)
                 Landing = landing,
                 Score = score,
                 Local = TimeZoneInfo.ConvertTime(flight.At, zone).DateTime,
+                Unread = unread,
             });
         }
         return rows;

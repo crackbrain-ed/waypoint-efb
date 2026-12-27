@@ -72,6 +72,9 @@ test("H3.5: today's two rows, and none where the core names none", () => {
   const view = formViews.full();
   view.you.next!.streak = { landings: 10, toGo: 10 };
   assert.deepEqual(nextOf(view)[0], { id: 'run', name: 'Ten soft or good in a row', left: '10 to go', share: 0 });
+  // While flights are still being worked out nobody knows the run.
+  view.you.next!.streak = null;
+  assert.deepEqual(nextOf(view).map((n) => n.id), ['hours']);
   view.you.next = null;
   assert.deepEqual(nextOf(view), []);
 });

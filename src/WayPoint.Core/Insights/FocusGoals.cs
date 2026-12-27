@@ -16,8 +16,10 @@ public sealed record MissView(int Missed, int Judged, int Unjudged);
 /// <param name="Mixed">All flights are counted, and they are on more than one type.</param>
 public sealed record SinceView(MissView Since, MissView Before, string? Type, bool Mixed)
 {
+    /// <summary>Flights it counts are still to be read or worked out: the counts are not whole.</summary>
+    public bool Waits { get; init; }
     /// <summary>Both sides have enough flights. That makes it two counts and still no finding.</summary>
-    public bool Enough => Since.Judged >= InsightsRules.GroupFlights && Before.Judged >= InsightsRules.GroupFlights;
+    public bool Enough => !Waits && Since.Judged >= InsightsRules.GroupFlights && Before.Judged >= InsightsRules.GroupFlights;
 }
 
 /// <summary>The goal wayPoint names, and the type whose flights it was missed on. Null: all types.</summary>
@@ -41,6 +43,7 @@ public static class FocusGoals
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     public static bool? Judge(GoalChoice goal, BookRow row, Func<BookRow, bool> centrelineTold)
     {
+        row = goal.Id == Pushback ? row : row.Counted;
         var flight = row.Flight;
         return goal.Id switch
         {
@@ -83,9 +86,10 @@ public static class FocusGoals
     /// it so names it. Dispatch to off blocks is a fact, never picked; nor is a band of the landing rate, which stays the
     /// pilot's own choice.
     /// </summary>
-    /// <param name="rows">Oldest first.</param>
+    /// <param name="rows">Oldest first. Null while one of them waits: it may turn on that one.</param>
     public static NamedGoal? Suggest(IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
     {
+        if (!BookRow.Whole(rows)) return null;
         var step = rows.Count / InsightsRules.GoalFlights * InsightsRules.GoalFlights;
         for (var count = Math.Max(step, InsightsRules.GoalTypeFlights); count <= rows.Count; count++)
         {
@@ -119,13 +123,15 @@ public static class FocusGoals
         var counted = type is null ? rows : rows.Where(r => r.Aircraft == type).ToList();
         return new(Misses(goal, counted.Where(r => r.Flight.At >= picked), centrelineTold),
             Misses(goal, counted.Where(r => r.Flight.At < picked).TakeLast(InsightsRules.Last), centrelineTold),
-            type, counted.Select(r => r.Aircraft).Distinct().Count() > 1);
+            type, counted.Select(r => r.Aircraft).Distinct().Count() > 1)
+            { Waits = goal.Id == Pushback ? counted.Any(r => r.Unread > 0) : !BookRow.Whole(counted) };
     }
 
     /// <summary>The two counts, over which flights, and that they are no finding. Nothing is credited with a difference.</summary>
     public static string Say(SinceView view)
     {
         static string Of(MissView m) => FormattableString.Invariant($"{m.Missed} of {m.Judged} {(m.Judged == 1 ? "flight" : "flights")}");
+        if (view.Waits) return "Some of these flights are still being worked out. Until then nothing is counted.";
         var (since, before) = (view.Since, view.Before);
         var unjudged = since.Unjudged + before.Unjudged;
         var others = since.Judged + before.Judged > 0 ? "more" : unjudged == 1 ? "flight" : "flights";
@@ -178,22 +184,26 @@ public static class FocusGoals
             var (goal, type) = named;
             var counted = type is null ? rows : rows.Where(r => r.Aircraft == type).ToList();
             List<bool> judged = [];
-            var unjudged = 0;
-            // Newest first, until there are enough.
-            for (var i = counted.Count - 1; i >= 0 && judged.Count < InsightsRules.GoalWindow; i--)
+            var (unjudged, waits) = (0, false);
+            // Newest first, until there are enough. One that waits may be among them: then nothing is counted yet.
+            for (var i = counted.Count - 1; i >= 0 && judged.Count < InsightsRules.GoalWindow && !waits; i--)
             {
-                if (Judge(goal, counted[i], centrelineTold) is { } met) judged.Insert(0, met);
+                if (goal.Id != Pushback && counted[i].Flight.Waits) waits = true;
+                else if (Judge(goal, counted[i], centrelineTold) is { } met) judged.Insert(0, met);
                 else unjudged++;
             }
+            waits |= judged.Count < InsightsRules.GoalWindow && rows.Any(r => r.Unread > 0);
+            if (waits) (judged, unjudged) = ([], 0);
             var topic = goal.Id switch { Stable => "slowEarlier", Descent => "descentLate", _ => null };
             return new(goal.Id!, chosen.Count > 0, type, goal.From, goal.To, judged, judged.Count(m => m), unjudged,
-                goal.Id == Touchdown ? rows.Count == 0 ? null : CoachNotes.Place(rows[^1]) : notes.FirstOrDefault(n => n.Kind == "try" && n.Topic == topic));
+                goal.Id == Touchdown ? rows.Count == 0 ? null : CoachNotes.Place(rows[^1]) : notes.FirstOrDefault(n => n.Kind == "try" && n.Topic == topic)) { Waits = waits };
         }
         // The place on the runway is known of few flights at first, and of none without a list of runways.
         bool Offered(string id) => id is not (Threshold or Centreline) || chosen.Any(g => g.Id == id)
             || rows.Any(r => Judge(new(id), r, centrelineTold) is not null);
         return new(Version(stored), open, goals.Select(Goal).ToList(), Choices.Where(Offered).ToList(), Bands,
             stored.Where(r => r.Kind == "mute" && muted.Contains(r.Topic)).Select(r => new MutedView(r.Topic,
-                r.Until is { } until ? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(until, zone).DateTime) : null)).ToList());
+                r.Until is { } until ? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(until, zone).DateTime) : null)).ToList())
+            { Waiting = rows.Count(r => r.Flight.Waits) + (rows.Count == 0 ? 0 : rows[0].Unread) };
     }
 }

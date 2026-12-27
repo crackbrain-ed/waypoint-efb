@@ -11,12 +11,13 @@ public sealed record ChangedView(string Measure, bool Over, int Count, BookRow S
 /// <summary>The one place that says whether something changed. The numbers of the rule are in <see cref="InsightsRules"/>.</summary>
 public static class Changed
 {
-    /// <summary>Null: nothing changed, or there are too few values to say.</summary>
+    /// <summary>Null: nothing changed, there are too few values to say, or some are still to come.</summary>
     /// <param name="rows">Oldest first.</param>
     /// <param name="type">The flights of this type alone, for a measure that is compared inside one.</param>
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     public static ChangedView? Of(IReadOnlyList<BookRow> rows, string measure, string? type, Func<BookRow, bool> centrelineTold)
     {
+        if (!Usual.Whole(rows, measure, type)) return null;
         var flights = Usual.Values(rows, measure, type, centrelineTold);
         var told = flights.Where(f => f.Value is not null).Select(f => (f.Row, Value: f.Value!.Value)).ToList();
 

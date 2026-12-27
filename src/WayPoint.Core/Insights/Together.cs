@@ -9,8 +9,10 @@ public sealed record GroupView(string Id, int Count, int? Met = null, double? Mi
 /// <summary>Two groups side by side. It says what goes together, never why.</summary>
 public sealed record PairView(GroupView First, GroupView Second)
 {
-    /// <summary>Both groups have enough flights. Until then there are only the counts.</summary>
-    public bool Enough => First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
+    /// <summary>Flights on the type are still to be read or worked out: they may belong in either group.</summary>
+    public bool Waits { get; init; }
+    /// <summary>Both groups have enough flights, and none waits. Until then there are only the counts.</summary>
+    public bool Enough => !Waits && First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
 }
 
 /// <summary>A difference between the two groups that is there inside the pilot's types, and not only between them.</summary>
@@ -38,24 +40,28 @@ public static class Together
 
     /// <summary>Stable at 1,000 ft: flights that started down late, and all others.</summary>
     /// <param name="type">A flight whose type is not known is in no group.</param>
-    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type) =>
-        Shown(Descents(rows.Where(r => type is not null && r.Aircraft == type)));
+    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type)
+    {
+        var on = rows.Where(r => type is not null && r.Aircraft == type).ToList();
+        return Shown(Descents(on) with { Waits = !BookRow.Whole(on) });
+    }
 
     private static PairView Descents(IEnumerable<BookRow> rows)
     {
-        var told = rows.Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
+        var told = rows.Select(r => r.Counted).Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
         GroupView Group(string id, bool late) => new(id, told.Count(f => f.Late == late), told.Count(f => f.Late == late && f.Stable == true));
         return new(Group(Late, true), Group(NotLate, false));
     }
 
     /// <summary>
     /// The link the first page tells, over all types. Each type's late flights are compared with its own others, so a type
-    /// that is flown later and less stable than another makes none by itself. Null: too few flights, a difference that may
-    /// well be chance, or plain counts that hardly show it.
+    /// that is flown later and less stable than another makes none by itself. Null: too few flights, one that is still
+    /// to be read or worked out, a difference that may well be chance, or plain counts that hardly show it.
     /// </summary>
     /// <param name="rows">The whole book. A flight whose type is not known can't be compared with its own.</param>
     public static LinkView? DescentLink(IReadOnlyList<BookRow> rows)
     {
+        if (!BookRow.Whole(rows)) return null;
         var types = rows.Where(r => r.Aircraft is not null).GroupBy(r => r.Aircraft).Select(Descents).ToList();
         // A type with flights in one group alone says nothing.
         var both = types.Where(p => p.First.Count > 0 && p.Second.Count > 0).ToList();
@@ -103,9 +109,9 @@ public static class Together
             var values = told.Where(v => group.In(v.Row)).Select(v => v.Value!.Value).ToList();
             return new(group.Id, values.Count, Middle: Usual.Middle(values, measure));
         }
-        return Shown(new(Group(first), Group(second)));
+        return Shown(new(Group(first), Group(second)) { Waits = !Usual.Whole(rows, measure, type) });
     }
 
     private static PairView Shown(PairView pair) =>
-        pair.Enough ? pair : new(pair.First with { Met = null, Middle = null }, pair.Second with { Met = null, Middle = null });
+        pair.Enough ? pair : pair with { First = pair.First with { Met = null, Middle = null }, Second = pair.Second with { Met = null, Middle = null } };
 }

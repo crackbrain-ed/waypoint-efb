@@ -172,6 +172,24 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   end();
 });
 
+test('a book that is read in part keeps the ring and is read again, and one that is worked out says how many flights are to go', async () => {
+  let reads = 0;
+  const parts = [twenty({ unread: 60, waiting: 80 }), twenty({ waiting: 1 })];
+  const { page, go, end } = await openLogbook(at('reading'), null, { insights: async () => parts[Math.min(reads++, 1)] });
+  assert.match(main(page), /Reading your logbook…/);
+  assert.equal(rows(page).length, 0);
+  for (const stop = Date.now() + 5000; reads < 2 && Date.now() < stop;) await act(async () => { await new Promise((ok) => setTimeout(ok, 50)); });
+  await settle();
+  assert.equal(reads, 2);
+  for (const tab of Object.values(names)) {
+    await go(tab);
+    assert.match(page.text('[data-v="log.waiting"]'), /Working out your older flights again\..*1 flight to go\. Averages, runs and records come back when they are done\./, tab);
+  }
+  await go('Flights');
+  assert.equal(rows(page).length, 20);
+  end();
+});
+
 test('a read that fails later keeps the flights that are there', async () => {
   let reads = 0;
   const { page, end } = await openLogbook(at('reading'), null, { insights: async () => { if (reads++) throw new Error('No answer.'); return twenty(); } });

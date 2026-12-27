@@ -4083,7 +4083,8 @@
         ],
         "met": 4,
         "unjudged": 0,
-        "try": null
+        "try": null,
+        "waits": false
       }
     ],
     "choices": [
@@ -4111,7 +4112,10 @@
         "to": 250
       }
     ],
-    "muted": []
+    "muted": [],
+    "waiting": 0
   },
-  "imported": null
+  "imported": null,
+  "waiting": 0,
+  "unread": 0
 }

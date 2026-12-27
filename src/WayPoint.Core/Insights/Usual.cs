@@ -6,7 +6,7 @@ public sealed record UsualRange(double From, double To, int Inside, int All);
 /// <summary>One measure of a flight beside the same measure of the flights before it.</summary>
 /// <param name="Value">As it is shown. Null: can't tell.</param>
 /// <param name="Before">The values before it that count, oldest first, 20 at most.</param>
-/// <param name="Usual">Null while there are too few values before it.</param>
+/// <param name="Usual">Null while there are too few values before it, and while one that belongs among them is still to come.</param>
 /// <param name="Outside">Null without a value or without a usual.</param>
 public sealed record MeasureView(string Id, double? Value, IReadOnlyList<double> Before, UsualRange? Usual, bool? Outside);
 
@@ -15,7 +15,11 @@ public sealed record MeasureView(string Id, double? Value, IReadOnlyList<double>
 /// <param name="Ready">There are enough of them to say what stood out. Until then nothing did.</param>
 /// <param name="Counted">The measures that have a value and a usual: the N of "All N values inside your usual."</param>
 /// <param name="StoodOut">The measure's id. Null: nothing was outside, or it can't be said yet.</param>
-public sealed record UsualView(int OnType, bool Ready, int Counted, string? StoodOut, IReadOnlyList<MeasureView> Measures);
+public sealed record UsualView(int OnType, bool Ready, int Counted, string? StoodOut, IReadOnlyList<MeasureView> Measures)
+{
+    /// <summary>The flight itself, or one that belongs to what is usual for it, is still to be read or worked out: then it is not ready.</summary>
+    public bool Waits { get; init; }
+}
 
 /// <summary>The one place that says what is usual for this pilot, and which value of a flight is outside it.</summary>
 public static class Usual
@@ -27,7 +31,8 @@ public static class Usual
     /// <param name="OneType">Compared inside one type only.</param>
     /// <param name="Ground">Leads only when no value of the flying is outside.</param>
     /// <param name="OnlyMore">Outside only above the usual, never below it.</param>
-    private sealed record Measure(string Id, double Step, bool OneType, Func<BookRow, double?> Of, bool Ground = false, bool OnlyMore = false);
+    /// <param name="Held">It is there as soon as the flight is read: nothing has to be worked out for it.</param>
+    private sealed record Measure(string Id, double Step, bool OneType, Func<BookRow, double?> Of, bool Ground = false, bool OnlyMore = false, bool Held = false);
 
     private static readonly Measure[] Measures =
     [
@@ -39,7 +44,7 @@ public static class Usual
         new(Point, 100, true, r => r.Flight.Metric(MetricKeys.LandingPoint)),
         new(Centreline, 10, true, r => r.Flight.Metric(MetricKeys.LandingCentreline) is { } off ? Math.Abs(off) : null, OnlyMore: true),
         new(AirTime, 1, false, r => r.Flight.Metric("flight.airTime") - r.Flight.Metric("flight.airTimeExpected")),
-        new(Pushback, 1, false, r => Evenings.Minutes(r.Flight), Ground: true),
+        new(Pushback, 1, false, r => Evenings.Minutes(r.Flight), Ground: true, Held: true),
     ];
 
     /// <summary>One view for each row, in their order. Each flight is judged by the ones before it alone.</summary>
@@ -48,8 +53,10 @@ public static class Usual
     public static IReadOnlyList<UsualView> Of(IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
     {
         Dictionary<string, int> flights = [];
-        // By measure, and by type where it is compared inside one: the newest values so far.
-        Dictionary<(string Id, string? Type), List<double>> values = [];
+        // By measure, and by type where it is compared inside one: the newest values so far. Null: one that is still to come.
+        Dictionary<(string Id, string? Type), List<double?>> values = [];
+        // Flights still to be read lie before the others: every list begins with them.
+        List<double?> Begun() => rows[0].Unread > 0 ? [null] : [];
         List<UsualView> views = [];
         foreach (var row in rows)
         {
@@ -59,22 +66,26 @@ public static class Usual
             var measures = Measures.Select(m =>
             {
                 var value = ValueOf(m, row, centrelineTold);
-                IReadOnlyList<double> before = m.OneType && type is null ? [] : values.GetValueOrDefault(Key(m, type))?.ToList() ?? [];
-                var usual = RangeOf(before);
+                var held = m.OneType && type is null ? [] : values.GetValueOrDefault(Key(m, type)) ?? Begun();
+                var before = held.OfType<double>().ToList();
+                var usual = held.Contains(null) ? null : RangeOf(before);
                 return new MeasureView(m.Id, value, before, usual,
                     value is { } v && usual is not null ? StepsOutside(m, v, usual) > 0 : null);
             }).ToList();
-            var ready = onType >= InsightsRules.UsualFrom;
+            var waits = row.Flight.Waits || Measures.Any(m => !(m.OneType && type is null) && (values.GetValueOrDefault(Key(m, type)) ?? Begun()).Contains(null));
+            var ready = onType >= InsightsRules.UsualFrom && !waits;
             views.Add(new(onType, ready, measures.Count(m => m.Outside is not null),
-                ready ? Farthest(measures, ground: false) ?? Farthest(measures, ground: true) : null, measures));
+                ready ? Farthest(measures, ground: false) ?? Farthest(measures, ground: true) : null, measures) { Waits = waits });
 
             if (type is not null) flights[type] = onType + 1;
             foreach (var (m, view) in Measures.Zip(measures))
             {
-                if (view.Value is not { } value || (m.OneType && type is null)) continue;
-                if (!values.TryGetValue(Key(m, type), out var list)) values[Key(m, type)] = list = [];
-                list.Add(value);
-                if (list.Count > InsightsRules.UsualWindow) list.RemoveAt(0);
+                var toCome = row.Flight.Waits && !m.Held;
+                if ((view.Value is null && !toCome) || (m.OneType && type is null)) continue;
+                if (!values.TryGetValue(Key(m, type), out var list)) values[Key(m, type)] = list = Begun();
+                list.Add(view.Value);
+                // With the window full of values, what lies before them has no part in it any more.
+                while (list.Count > InsightsRules.UsualWindow && list.Skip(1).Count(v => v is not null) >= InsightsRules.UsualWindow) list.RemoveAt(0);
             }
         }
         return views;
@@ -88,6 +99,13 @@ public static class Usual
         return rows.Where(r => !m.OneType || (type is not null && r.Aircraft == type)).Select(r => (r, ValueOf(m, r, centrelineTold))).ToList();
     }
 
+    /// <summary>None of the flights a measure is compared over is still to come.</summary>
+    internal static bool Whole(IReadOnlyList<BookRow> rows, string measure, string? type)
+    {
+        var m = Measures.Single(x => x.Id == measure);
+        return m.Held ? rows.All(r => r.Unread == 0) : BookRow.Whole(rows.Where(r => !m.OneType || r.Aircraft == type));
+    }
+
     /// <summary>One measure of one flight, as it is shown. Null: can't tell.</summary>
     internal static double? Value(BookRow row, string measure, Func<BookRow, bool> centrelineTold) =>
         ValueOf(Measures.Single(m => m.Id == measure), row, centrelineTold);
@@ -97,7 +115,7 @@ public static class Usual
         Shown(LogbookQueries.Median(values), Measures.Single(m => m.Id == measure).Step);
 
     private static double? ValueOf(Measure measure, BookRow row, Func<BookRow, bool> centrelineTold) =>
-        measure.Id == Centreline && !centrelineTold(row) ? null : Shown(measure.Of(row), measure.Step);
+        (row.Flight.Waits && !measure.Held) || (measure.Id == Centreline && !centrelineTold(row)) ? null : Shown(measure.Of(row), measure.Step);
 
     /// <summary>The values without the lowest and the highest, two of each once the window is full. Null under 10.</summary>
     private static UsualRange? RangeOf(IReadOnlyList<double> values)

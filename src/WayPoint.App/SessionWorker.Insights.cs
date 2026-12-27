@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Session;
 
@@ -8,13 +9,23 @@ public sealed partial class SessionWorker
     private const int FlightsATurn = 5;
     /// <summary>Each may need a whole flight of samples.</summary>
     private const int ApproachesATurn = 2;
+    /// <summary>The longest a page waits for the logbook to be read. What is still to come then is said in the answer.</summary>
+    private static readonly TimeSpan LongestLook = TimeSpan.FromMilliseconds(500);
+    /// <summary>How long the book rests after each flight it worked out, against the time that took: about a fifth of one core is used.</summary>
+    internal const int BookRests = 4;
+    /// <summary>How often a book with nothing to do, or that has to wait for a flight's end, looks again.</summary>
+    private static readonly TimeSpan BookWaits = TimeSpan.FromSeconds(5);
+    /// <summary>1 once the book is being worked out: there is one such loop.</summary>
+    private int _bookLoop;
 
     /// <summary>The logbook's local time: this PC's. A test sets its own.</summary>
     public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
 
     public async Task<(CommandResult Result, InsightsView? View)> InsightsAsync()
     {
-        var (result, view) = await Booked((s, now) => s.Insights(now, Zone));
+        _ = ReadAheadAsync();
+        await LookAtBook();
+        var (result, view) = await Command((s, now) => s.Insights(now, Zone));
         if (view is not { Logbook: [var newest, ..] }) return (result, view);
         // In a turn of its own, so the sim's samples get through. A debrief that can't be read leaves the rest as it is.
         try { view = view with { Home = view.Home with { Latest = (await DebriefAsync(newest.Id)).Debrief } }; }
@@ -26,7 +37,7 @@ public sealed partial class SessionWorker
     public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync()
     {
         // The logbook first: it finds the flights that can't be read.
-        await Booked((_, _) => true);
+        await LookAtBook();
         while (true)
         {
             var (filled, more) = await Command((s, _) => s.FillApproaches(ApproachesATurn));
@@ -34,34 +45,90 @@ public sealed partial class SessionWorker
             if (filled != CommandResult.Ok) return (filled, null);
             if (!more) break;
         }
-        return await Booked((s, _) => s.Approaches(Zone));
+        return await Command((s, _) => s.Approaches(Zone));
     }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>
-        Booked((s, now) => s.SaveGoals(goals, version, now, Zone));
+        Command((s, now) => s.SaveGoals(goals, version, now, Zone));
 
     public Task<(CommandResult Result, CoachingView? View)> MuteAsync(string? topic, bool forGood) =>
-        Booked((s, now) => s.Mute(topic, forGood, now, Zone));
+        Command((s, now) => s.Mute(topic, forGood, now, Zone));
 
-    public Task<(CommandResult Result, CoachingView? View)> UnmuteAsync(string? topic) => Booked((s, now) => s.Unmute(topic, now, Zone));
-
-    /// <summary>Reads the logbook ahead, so Insights opens at once. Nothing waits for it and nothing depends on it.</summary>
-    public async Task ReadAheadAsync()
-    {
-        try { await Booked((_, _) => true); }
-        catch (OperationCanceledException) { }
-        catch (Exception e) { _log?.Invoke($"The logbook was not read ahead: {e.GetType().Name}"); }
-    }
+    public Task<(CommandResult Result, CoachingView? View)> UnmuteAsync(string? topic) => Command((s, now) => s.Unmute(topic, now, Zone));
 
     /// <summary>
-    /// Reads what the logbook lacks a few flights a turn, so the sim's samples get through, then runs the command. A file
-    /// that can't be read is left for the command to answer.
+    /// Reads the logbook ahead, so Insights opens at once, and then works out again the flights whose values are of an earlier method.
+    /// It goes on for as long as wayPoint runs, in small steps beside everything else. Nothing waits for it and nothing depends on it.
     /// </summary>
-    private async Task<T> Booked<T>(Func<FlightSession, DateTimeOffset, T> command)
+    public async Task ReadAheadAsync()
     {
-        while ((await Command((s, _) => s.FillBook(FlightsATurn))).More)
-            if (_session.KeptPlans.Reading is { } reading) await reading.WaitAsync(_stop.Token);
-        return await Command(command);
+        if (Interlocked.Exchange(ref _bookLoop, 1) == 1) return;
+        while (!_stop.IsCancellationRequested)
+        {
+            TimeSpan rest;
+            try { rest = await BookStep(); }
+            catch (OperationCanceledException) { return; }
+            catch (Exception e)
+            {
+                _log?.Invoke($"The logbook was not read ahead: {e.GetType().Name}");
+                rest = BookWaits;
+            }
+            try { await Task.Delay(rest, _stop.Token); }
+            catch (OperationCanceledException) { return; }
+        }
+    }
+
+    /// <summary>One step of the book. A flight is worked out off the session's thread, so a press or a page waits for no more than its reading.</summary>
+    /// <returns>How long to rest.</returns>
+    private async Task<TimeSpan> BookStep()
+    {
+        var began = Stopwatch.GetTimestamp();
+        TimeSpan Rest() => Stopwatch.GetElapsedTime(began) * BookRests;
+
+        var (turn, work) = await Command((s, _) => s.BookNext switch
+        {
+            BookTurn.Work => s.NextBookWork(),
+            BookTurn.Read when s.FillBook(FlightsATurn).Result == CommandResult.Ok => (BookTurn.Read, null),
+            _ => (BookTurn.Later, null),
+        });
+        if (turn is BookTurn.Later or BookTurn.Done) return BookWaits;
+        if (turn is BookTurn.Read)
+        {
+            await PlansRead();
+            return Stopwatch.GetElapsedTime(began);
+        }
+        if (work is null)
+        {
+            await PlansRead();
+            return Rest();
+        }
+        IReadOnlyList<Metric>? metrics = null;
+        var why = "";
+        try { metrics = await Task.Run(work.WorkOut); }
+        // Too little memory says nothing about the flight.
+        catch (Exception e) when (e is not OutOfMemoryException) { why = e.GetType().Name; }
+        if (_stop.IsCancellationRequested) return TimeSpan.Zero;
+        await Command((s, _) =>
+        {
+            if (metrics is not null) s.BookWorked(work, metrics);
+            else s.BookFailed(work, why);
+            return true;
+        });
+        return Rest();
+    }
+
+    private Task PlansRead() => _session.KeptPlans.Reading is { } reading ? reading.WaitAsync(_stop.Token) : Task.CompletedTask;
+
+    /// <summary>
+    /// Reads what the logbook lacks a few flights a turn, so the sim's samples get through, and no longer than a moment: a page never
+    /// waits for the whole book. A file that can't be read is left for the look itself to answer.
+    /// </summary>
+    private async Task LookAtBook()
+    {
+        var began = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(began) < LongestLook && (await Command((s, _) => s.FillBook(FlightsATurn))).More)
+            if (_session.KeptPlans.Reading is { } reading && LongestLook - Stopwatch.GetElapsedTime(began) is { Ticks: > 0 } left)
+                await Task.WhenAny(reading, Task.Delay(left, _stop.Token));
     }
 
     /// <summary>It waits off the channel. The planner's guard ends each reading.</summary>

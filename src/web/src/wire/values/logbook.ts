@@ -4,6 +4,7 @@ import type { ValueRow } from '../rows.ts';
 export const logbook = {
   'log.reading': { shows: 'That the flights are read', reads: [], page: "the page's own read of the insights", shape: ['reading.readingWords'], missing: 'never', pace: 'open' },
   'log.unread': { shows: "That the flights couldn't be read, and why", reads: [], page: "the refusal of the page's own read", shape: ['stage/logbook.ts'], missing: 'hide', pace: 'press' },
+  'log.waiting': { shows: 'How many older flights are still being worked out', reads: ['insights.waiting'], shape: ['stage/logbook.ts'], missing: 'hide', pace: 'open' },
   'log.empty': { shows: 'That there is no flight yet', reads: ['insights.flights'], shape: ['stage/logbook.ts'], missing: 'hide', pace: 'open' },
   'log.lead': { shows: 'The chosen landing: its G, or without one its rate', reads: ['insights.logbook'], shape: ['stage/logbook.ts'], missing: { sign: 'Not recorded' }, pace: 'press' },
   'log.say': { shows: 'What is said of the chosen landing', reads: ['insights.logbook', 'insights.band', 'insights.run'], shape: ['stage/insights/touch.ts'], missing: { says: 'no sentence' }, pace: 'press' },

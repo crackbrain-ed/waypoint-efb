@@ -21,6 +21,16 @@ const pick = (id: string, text: string) => { press(id); act(() => [...document.q
 const said = () => sheet()?.querySelector('.wl-sentence__words')?.textContent;
 const withGoals = (goals: GoalView[], more: Partial<Coaching> = {}) => { const view = formViews.full(); view.coaching = { ...view.coaching, goals, ...more }; return view; };
 const five = [true, true, true, true, true];
+test('while older flights are worked out no goal is missing and none is counted', async () => {
+  const cases = [[withGoals([], { waiting: 3 }), /No goal picked yet.*once your older flights are worked out/], [withGoals([goal('stable', [], { waits: true })], { waiting: 3 }), /Counted once your flights are worked out/]] as const;
+  for (const [view, says] of cases) {
+    const { page, end } = await open(view), text = page.text('[data-v="ins.focus"]');
+    assert.match(text, says);
+    assert.doesNotMatch(text, /missed 3 times|Not enough flights/);
+    end();
+  }
+});
+
 const REFUSED = { error: { code: 'coaching-changed', message: 'Your goals have changed since this page showed them. Nothing was saved: check them and try again.' } };
 
 test("risk 5: every state of the focus has today's words", async () => {

@@ -68,12 +68,12 @@ export function formOf(view: Insights): Form {
   };
 }
 
-/** The next full ten in a row and the next round number of hours. Empty where the core names none. */
+/** The next full ten in a row and the next round number of hours. Empty where the core names none; the run comes once every flight is worked out. */
 export function nextOf({ you: { next } }: Insights): Next[] {
   if (!next) return [];
-  const { landings, toGo } = next.streak;
+  const { streak } = next;
   return [
-    { id: 'run', name: `${landings === 10 ? 'Ten' : landings} soft or good in a row`, left: `${toGo} to go`, share: (landings - toGo) / landings },
+    ...(streak ? [{ id: 'run', name: `${streak.landings === 10 ? 'Ten' : streak.landings} soft or good in a row`, left: `${streak.toGo} to go`, share: (streak.landings - streak.toGo) / streak.landings }] : []),
     { id: 'hours', name: `${formatNumber(next.hours)} hours`, left: `${formatNumber(next.toGo)} h to go`, share: (next.hours - next.toGo) / next.hours },
   ];
 }

@@ -18,7 +18,16 @@ public sealed record ScoreSummary(string State, int? Number);
 public sealed record InsightsView(
     string Method, string ScoreMethod, DateTimeOffset Now, DateOnly Today, int Flights, int Unreadable, DateOnly? Through,
     BandView Band, HomeView Home, YouView You, IReadOnlyList<TypeCard> Types, AirportsView Airports, EveningsView Evenings,
-    IReadOnlyList<LogRow> Logbook, CoachingView Coaching, ImportedView? Imported);
+    IReadOnlyList<LogRow> Logbook, CoachingView Coaching, ImportedView? Imported)
+{
+    /// <summary>
+    /// Flights whose values are still being worked out, the unread ones among them. While it is not 0 the middles, the runs, the best
+    /// and wayPoint's own pick of a goal that rest on such a flight have no value.
+    /// </summary>
+    public int Waiting { get; init; }
+    /// <summary>Of these, the ones that are still to be read. While it is not 0 only the logbook's rows and the goals say something, of the flights read so far.</summary>
+    public int Unread { get; init; }
+}
 
 public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, FormView Form)
 {
@@ -110,7 +119,8 @@ public sealed record Milestone(
     string Kind, DateOnly Date, string? Code = null, string? From = null, string? To = null, double? Value = null,
     int? Count = null, string? Type = null);
 /// <summary>The next hours mark, and the next mark of landings in a row.</summary>
-public sealed record NextMilestone(int Hours, int ToGo, NextStreak Streak);
+/// <param name="Streak">Null while flights are still being worked out.</param>
+public sealed record NextMilestone(int Hours, int ToGo, NextStreak? Streak);
 /// <param name="Landings">The next full ten of soft or good landings in a row.</param>
 public sealed record NextStreak(int Landings, int ToGo);
 
@@ -182,12 +192,20 @@ public sealed record LogRow(
 /// <param name="Choices">The goals on offer: one of the place on the runway only once a flight can be judged for it.</param>
 public sealed record CoachingView(
     string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
-    IReadOnlyList<MutedView> Muted);
+    IReadOnlyList<MutedView> Muted)
+{
+    /// <summary>Flights still to be read or worked out: until it is 0 wayPoint picks no goal by itself.</summary>
+    public int Waiting { get; init; }
+}
 /// <param name="Chosen">False for wayPoint's own pick.</param>
 /// <param name="Type">The type whose flights are counted. Null: all flights.</param>
 /// <param name="Last">The last five flights it can be judged on, oldest first.</param>
 /// <param name="Unjudged">The flights passed over to find them, which can't be judged.</param>
 public sealed record GoalView(
-    string Id, bool Chosen, string? Type, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
+    string Id, bool Chosen, string? Type, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try)
+{
+    /// <summary>A flight that belongs to the last five is still to come, so none is counted.</summary>
+    public bool Waits { get; init; }
+}
 /// <param name="Until">Null: for good.</param>
 public sealed record MutedView(string Topic, DateOnly? Until);

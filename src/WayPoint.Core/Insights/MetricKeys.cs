@@ -6,6 +6,11 @@ namespace WayPoint.Core.Insights;
 /// </summary>
 public static class MetricKeys
 {
+    /// <summary>
+    /// Stands beside the rows a flight had before, with the method that could not work it out. Until the next method it is not tried
+    /// again, and until then none of its values is told.
+    /// </summary>
+    public const string Failed = "failed";
     /// <summary>The runway end landed on, as <see cref="RunwayMatch.Code"/> has it.</summary>
     public const string LandingRunway = "landing.runway";
     /// <summary>Feet past the threshold.</summary>

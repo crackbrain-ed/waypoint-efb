@@ -19,7 +19,7 @@ public sealed record RoundNumber(int Flights, int ToGo);
 /// <param name="Longest">By air time, in minutes.</param>
 /// <param name="Across">The wind across the runway at the landing, in knots, without its side.</param>
 /// <param name="Ahead">The average wind from ahead over the flight, in knots.</param>
-/// <param name="Run">The most soft or good landings in a row there ever were, and nothing of how a run goes now. Null under two.</param>
+/// <param name="Run">The most soft or good landings in a row there ever were, and nothing of how a run goes now. Null under two, and while flights wait.</param>
 /// <param name="Waiting">Flights whose values are still being worked out: a mark can change by them.</param>
 /// <param name="Unreadable">Flights that are in none of this, for their rows can't be read.</param>
 public sealed record MarksView(MostView Longest, MostView Across, MostView Ahead, int? Run, RoundNumber Next, int Waiting, int Unreadable);
@@ -28,10 +28,10 @@ public sealed record MarksView(MostView Longest, MostView Across, MostView Ahead
 public static class Marks
 {
     /// <param name="rows">Oldest first.</param>
-    /// <returns>Null while there are too few flights for a mark.</returns>
-    public static MarksView? Of(IReadOnlyList<BookRow> rows, int unreadable) => rows.Count < InsightsRules.MarkFlights ? null
+    /// <returns>Null while there are too few flights for a mark, and while flights are still to be read.</returns>
+    public static MarksView? Of(IReadOnlyList<BookRow> rows, int unreadable) => rows.Count < InsightsRules.MarkFlights || rows.Any(r => r.Unread > 0) ? null
         : new(Longest(rows), Across(rows), Ahead(rows),
-            Milestones.TouchdownRun(rows).Longest is >= 2 and var run ? run : null,
+            BookRow.Whole(rows) && Milestones.TouchdownRun(rows).Longest is >= 2 and var run ? run : null,
             Next(rows.Count), rows.Count(IsWaiting), unreadable);
 
     /// <summary>By the air time, which a pause and a go-around are no part of.</summary>
@@ -41,13 +41,12 @@ public static class Marks
 
     private static MostView Ahead(IReadOnlyList<BookRow> rows) => Most(rows, r => -r.Flight.Metric("flight.tailwind"));
 
-    /// <summary>What is held of it is without its plan, or from a method before this one's.</summary>
-    internal static bool IsWaiting(BookRow row) => row.Flight.PlanUnread || row.Flight.Metrics.Any(m => m.Method != FlightMetrics.Method);
+    internal static bool IsWaiting(BookRow row) => row.Flight.Waits;
 
     /// <summary>A value that rounds to nothing is told, but is the most of nothing.</summary>
     private static MostView Most(IReadOnlyList<BookRow> rows, Func<BookRow, double?> of)
     {
-        var told = rows.Select(r => (Row: r, Value: of(r) is { } v && FlightWords.Sane(v) ? Math.Round(v, MidpointRounding.AwayFromZero) : (double?)null))
+        var told = rows.Select(r => r.Counted).Select(r => (Row: r, Value: of(r) is { } v && FlightWords.Sane(v) ? Math.Round(v, MidpointRounding.AwayFromZero) : (double?)null))
             .Where(f => f.Value is not null).ToList();
         var most = told.Select(f => f.Value!.Value).DefaultIfEmpty().Max();
         if (most < 1) return new(null, told.Count, rows.Count, 0);

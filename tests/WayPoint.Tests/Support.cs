@@ -782,3 +782,26 @@ internal static class Pins
         return new(new WayPoint.Core.Lock.PinHash(salt, hash, 1000), minutes);
     }
 }
+
+internal static class BookSteps
+{
+    /// <summary>The whole logbook read and worked out, as the background does it step by step. The flights in the order they were worked out.</summary>
+    public static IReadOnlyList<string> WorkOutBook(this FlightSession session)
+    {
+        List<string> done = [];
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (true)
+        {
+            Assert.True(DateTime.UtcNow < until, "the book is never done");
+            while (session.FillBook(10).More) session.KeptPlans.Reading?.Wait(10_000);
+            var (turn, work) = session.NextBookWork();
+            if (turn is BookTurn.Done or BookTurn.Later) return done;
+            if (work is null) session.KeptPlans.Reading?.Wait(10_000);
+            else
+            {
+                session.BookWorked(work, work.WorkOut());
+                done.Add(work.FlightId);
+            }
+        }
+    }
+}

@@ -37,7 +37,7 @@ public sealed class InsightsHostTests : IDisposable
             if (fresh && workedOut)
             {
                 var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
-                Assert.Equal((CommandResult.Ok, false), session.FillBook(flights));
+                Assert.Equal(flights, session.WorkOutBook().Count);
                 Assert.All(Enumerable.Range(1, flights), day => Assert.NotEmpty(store.LoadMetrics("f" + day)));
             }
         }
@@ -59,7 +59,16 @@ public sealed class InsightsHostTests : IDisposable
         return (response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>());
     }
 
-    private static async Task<JsonElement> View(Host host) => await host.Http.GetFromJsonAsync<JsonElement>("/api/insights");
+    /// <summary>The view once every flight is worked out.</summary>
+    private static async Task<JsonElement> View(Host host)
+    {
+        for (var until = DateTime.UtcNow.AddSeconds(60); ; await Task.Delay(50))
+        {
+            var view = await host.Http.GetFromJsonAsync<JsonElement>("/api/insights");
+            if (view.GetProperty("waiting").GetInt32() == 0) return view;
+            Assert.True(DateTime.UtcNow < until, "still waiting");
+        }
+    }
 
     [Fact]
     public async Task The_view_holds_every_page()
