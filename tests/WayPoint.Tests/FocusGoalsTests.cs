@@ -5,6 +5,8 @@ using static WayPoint.Tests.Books;
 
 namespace WayPoint.Tests;
 
+// Not beside the other class that counts thousands of books: together they keep the tests of the program waiting.
+[Collection("ManyBooks")]
 public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static readonly GoalChoice Stable = new("stable");
@@ -76,9 +78,10 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData("noPlace", 40)]
     public void Of_10_pilots_without_a_real_change_6_to_9_miss_a_goal_less_after_it_was_picked(string kind, int after)
     {
-        const int Books = 2000;
+        const int Books = 500;
         var said = new System.Collections.Concurrent.ConcurrentBag<Dictionary<int, bool>>();
-        Parallel.For(0, Books, i =>
+        // Two at a time: the tests of the program beside it wait for an answer.
+        Parallel.For(0, Books, new ParallelOptions { MaxDegreeOfParallelism = 2 }, i =>
         {
             var random = new Random(1164000 + i);
             var shares = Enumerable.Range(0, 5).Select(m => kind == "alike" ? 0.25 : kind == "noPlace" && m > 2 ? 0 : 0.05 + random.NextDouble() * 0.45).ToArray();

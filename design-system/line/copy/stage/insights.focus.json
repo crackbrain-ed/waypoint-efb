@@ -15,8 +15,6 @@
   "wayPoint is still at another change. Nothing was changed.",
   "Your last touchdown was close to the threshold.",
   "Your last touchdown was about {} ft {} the threshold.",
-  "past",
-  "before",
   "No goal yet",
   "Goals after 10 flights on one type, or 20 in all",
   "wayPoint needs to know your own range before it suggests one. Nothing to set up.",
