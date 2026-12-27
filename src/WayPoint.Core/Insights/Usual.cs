@@ -1,0 +1,119 @@
+namespace WayPoint.Core.Insights;
+
+/// <summary>What is usual, as it is said: <paramref name="Inside"/> of the last <paramref name="All"/> were from <paramref name="From"/> to <paramref name="To"/>.</summary>
+public sealed record UsualRange(double From, double To, int Inside, int All);
+
+/// <summary>One measure of a flight beside the same measure of the flights before it.</summary>
+/// <param name="Value">As it is shown. Null: can't tell.</param>
+/// <param name="Before">The values before it that count, oldest first, 20 at most.</param>
+/// <param name="Usual">Null while there are too few values before it.</param>
+/// <param name="Outside">Null without a value or without a usual.</param>
+public sealed record MeasureView(string Id, double? Value, IReadOnlyList<double> Before, UsualRange? Usual, bool? Outside);
+
+/// <summary>A flight's measures, in their fixed order, and the one that stood out.</summary>
+/// <param name="OnType">Flights on its type before it.</param>
+/// <param name="Ready">There are enough of them to say what stood out. Until then nothing did.</param>
+/// <param name="Counted">The measures that have a value and a usual: the N of "All N values inside your usual."</param>
+/// <param name="StoodOut">The measure's id. Null: nothing was outside, or it can't be said yet.</param>
+public sealed record UsualView(int OnType, bool Ready, int Counted, string? StoodOut, IReadOnlyList<MeasureView> Measures);
+
+/// <summary>The one place that says what is usual for this pilot, and which value of a flight is outside it.</summary>
+public static class Usual
+{
+    public const string Descent = "descent", Speed = "speed", Touchdown = "touchdown", Point = "point",
+        Centreline = "centreline", AirTime = "airTime", Pushback = "pushback";
+
+    /// <param name="Step">The finest it is told in. Values are compared as they are shown, so the counts agree with the sentence.</param>
+    /// <param name="OneType">Compared inside one type only.</param>
+    /// <param name="Ground">Leads only when no value of the flying is outside.</param>
+    /// <param name="OnlyMore">Outside only above the usual, never below it.</param>
+    private sealed record Measure(string Id, double Step, bool OneType, Func<BookRow, double?> Of, bool Ground = false, bool OnlyMore = false);
+
+    private static readonly Measure[] Measures =
+    [
+        // Plus is late.
+        new(Descent, 1, true, r => r.Flight.Metric("flight.topOfDescent") - r.Flight.Metric("flight.topOfDescentPlan")),
+        new(Speed, 1, true, r => r.Flight.Metric("gate1000.speed") - r.Flight.Metric(MetricKeys.LandingSpeed)),
+        new(Touchdown, 0.01, true, r => r.Touchdown.G),
+        // A place that is worked out is good to about 100 ft, and is compared as that also where the sim gave it.
+        new(Point, 100, true, r => r.Flight.Metric(MetricKeys.LandingPoint)),
+        new(Centreline, 10, true, r => r.Flight.Metric(MetricKeys.LandingCentreline) is { } off ? Math.Abs(off) : null, OnlyMore: true),
+        new(AirTime, 1, false, r => r.Flight.Metric("flight.airTime") - r.Flight.Metric("flight.airTimeExpected")),
+        new(Pushback, 1, false, r => Evenings.Minutes(r.Flight), Ground: true),
+    ];
+
+    /// <summary>One view for each row, in their order. Each flight is judged by the ones before it alone.</summary>
+    /// <param name="rows">Oldest first.</param>
+    /// <param name="centrelineTold">False for a landing on a runway whose scenery does not fit the list: its centreline can't be told.</param>
+    public static IReadOnlyList<UsualView> Of(IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
+    {
+        Dictionary<string, int> flights = [];
+        // By measure, and by type where it is compared inside one: the newest values so far.
+        Dictionary<(string Id, string? Type), List<double>> values = [];
+        List<UsualView> views = [];
+        foreach (var row in rows)
+        {
+            // Two flights whose type is not known may be of two types: they are compared with none.
+            var type = row.Aircraft;
+            var onType = type is null ? 0 : flights.GetValueOrDefault(type);
+            var measures = Measures.Select(m =>
+            {
+                var value = m.Id == Centreline && !centrelineTold(row) ? null : Shown(m.Of(row), m.Step);
+                IReadOnlyList<double> before = m.OneType && type is null ? [] : values.GetValueOrDefault(Key(m, type))?.ToList() ?? [];
+                var usual = RangeOf(before);
+                return new MeasureView(m.Id, value, before, usual,
+                    value is { } v && usual is not null ? StepsOutside(m, v, usual) > 0 : null);
+            }).ToList();
+            var ready = onType >= InsightsRules.UsualFrom;
+            views.Add(new(onType, ready, measures.Count(m => m.Outside is not null),
+                ready ? Farthest(measures, ground: false) ?? Farthest(measures, ground: true) : null, measures));
+
+            if (type is not null) flights[type] = onType + 1;
+            foreach (var (m, view) in Measures.Zip(measures))
+            {
+                if (view.Value is not { } value || (m.OneType && type is null)) continue;
+                if (!values.TryGetValue(Key(m, type), out var list)) values[Key(m, type)] = list = [];
+                list.Add(value);
+                if (list.Count > InsightsRules.UsualWindow) list.RemoveAt(0);
+            }
+        }
+        return views;
+    }
+
+    /// <summary>The values without the lowest and the highest, two of each once the window is full. Null under 10.</summary>
+    private static UsualRange? RangeOf(IReadOnlyList<double> values)
+    {
+        if (values.Count < InsightsRules.UsualFrom) return null;
+        var drop = values.Count < InsightsRules.UsualWindow ? InsightsRules.UsualDrop : InsightsRules.UsualDropFull;
+        var sorted = values.Order().ToList();
+        var (from, to) = (sorted[drop], sorted[^(drop + 1)]);
+        return new(from, to, values.Count(v => v >= from && v <= to), values.Count);
+    }
+
+    private static (string Id, string? Type) Key(Measure measure, string? type) => (measure.Id, measure.OneType ? type : null);
+
+    // Adding zero turns a minus zero into zero.
+    private static double? Shown(double? value, double step) =>
+        value is { } v ? Math.Round(Math.Round(v / step, MidpointRounding.AwayFromZero) * step, 2) + 0.0 : null;
+
+    /// <summary>In whole steps, so that two equally far are equal.</summary>
+    private static long Steps(double distance, Measure measure) => (long)Math.Round(distance / measure.Step);
+
+    private static long StepsOutside(Measure measure, double value, UsualRange usual) =>
+        value > usual.To ? Steps(value - usual.To, measure)
+        : value < usual.From && !measure.OnlyMore ? Steps(usual.From - value, measure) : 0;
+
+    /// <summary>The one farthest outside, in widths of its usual; the first of two equally far.</summary>
+    private static string? Farthest(IReadOnlyList<MeasureView> views, bool ground)
+    {
+        (string Id, long Out, long Width)? far = null;
+        foreach (var (m, view) in Measures.Zip(views))
+        {
+            if (m.Ground != ground || view is not { Outside: true, Value: { } value, Usual: { } usual }) continue;
+            var (outside, width) = (StepsOutside(m, value, usual), Math.Max(1, Steps(usual.To - usual.From, m)));
+            // Whole numbers: outside / width against far.Out / far.Width.
+            if (far is not { } f || outside * f.Width > f.Out * width) far = (m.Id, outside, width);
+        }
+        return far?.Id;
+    }
+}
