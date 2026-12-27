@@ -1,9 +1,17 @@
 /* The flights behind a number, and the six choices of them, which stand on Flights too. */
 @layer wl-pages {
-  .wl-page-insights-set__pickers { display: grid; grid-template-columns: repeat(6, auto); gap: var(--wl-space-3); }
+  /* One line of 32 parts: the start of descent and the wind have the long words, and no box moves when another is set. */
+  .wl-page-insights-set__pickers { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: var(--wl-space-3); }
+  .wl-page-insights-set__pickers > :nth-child(n) { grid-column: span 5; }
+  .wl-page-insights-set__pickers > :nth-child(4n + 1) { grid-column: span 4; }
+  .wl-page-insights-set__pickers > :nth-child(4) { grid-column: span 8; }
+  .wl-page-insights-set__pickers > :nth-child(6) { grid-column: span 6; }
   .wl-page-insights-set__lead { padding-top: var(--wl-space-1); overflow-wrap: anywhere; }
   .wl-page-insights-set__off { display: inline-block; margin-right: var(--wl-space-6); }
   .wl-page-insights-set__middles { display: grid; gap: var(--wl-space-3); padding-top: var(--wl-space-4); }
-  @media (max-width: 1160px) { .wl-page-insights-set__pickers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1160px) {
+    .wl-page-insights-set__pickers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .wl-page-insights-set__pickers > :nth-child(n) { grid-column: auto; }
+  }
   @media (max-width: 700px) { .wl-page-insights-set__pickers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); } }
 }
