@@ -21,7 +21,7 @@ export function cardsOf(logbook: readonly LogRow[], band: Insights['band']): Typ
       key, name: key || null, flights: rows.length, firstFlown: rows[0].date, lastFlown: rows.at(-1)!.date, blockMinutes: told(rows.map((r) => r.blockMinutes), total), rate: told(rows.map((r) => r.rate), middle),
       stable: { stable: last.filter((r) => r.stable1000).length, judged: last.filter((r) => r.stable1000 !== null).length, cantTell: last.filter((r) => r.stable1000 === null).length }, fuelReason: 'fuelUnproven',
       rates: rated.map((r) => ({ rate: r.rate!, inBand: inBand(r.rate!) })), g: told(rows.map((r) => r.g), middle), landings: rows.flatMap((r) => (r.g === null ? [] : [{ g: r.g, word: r.word! }])), limit: limitOf(key),
-      airframes: groups(rows, (r) => r.registration).map((a) => ({ registration: a[0].registration, flights: a.length, blockMinutes: told(a.map((r) => r.blockMinutes), total), rate: told(a.map((r) => r.rate), middle), lastFlown: a.at(-1)!.date })).sort((a, b) => b.flights - a.flights),
+      airframes: groups(rows, (r) => r.registration).map((a) => ({ registration: a[0].registration, flights: a.length, blockMinutes: told(a.map((r) => r.blockMinutes), total), rate: told(a.map((r) => r.rate), middle), lastFlown: a.at(-1)!.date, sets: a[0].registration ? { flights: `type=${key};reg=${a[0].registration}` } : null })).sort((a, b) => b.flights - a.flights),
       trend: { of: rows.length, bestMixed: false, points: rated.slice(-20).map((r, i, all) => ({ id: r.id, date: r.date, rate: r.rate!, inBand: inBand(r.rate!), median: null, latest: i === all.length - 1, best: false, g: r.g, word: r.word })) },
     };
   }).sort((a, b) => b.flights - a.flights || b.lastFlown.localeCompare(a.lastFlown));
