@@ -158,6 +158,9 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((20, 0, 10), runway.Asked!.Split is { } split ? (split.ToCome, split.CantTell, split.Groups!.Sum(g => g.Count)) : default);
         var untold = Asked("runway", half, new(null, Split.All, "eve")).Asked!.Split!.Groups!.Single(g => g.Count > 0).Middle;
         Assert.Equal(new AnswerFigure(null, 10, 30, 20), untold);
+        // Each middle goes back into the flights before the range.
+        var landing = Assert.IsType<LandingPage>(Asked("landing", Book(30).Select((r, i) => i < 10 ? r with { Flight = r.Flight with { NotWorkedOut = true } } : r).ToList(), new(null, "20")).Page);
+        Assert.Equal((10, true), (landing.ToGo, landing.Landings.All(l => l.Middle is null)));
         // The old flights lie outside of the last 20.
         Assert.Equal(Answers.Answered, One("runway", Book(30, d => d < 10 ? Older(Flight(d)) : Flight(d))).State);
     }

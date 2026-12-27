@@ -176,7 +176,7 @@ public static class AnswerPages
         var middles = toGo == 0 ? LogbookQueries.Rolling(told.Select(r => G(r, centrelineTold)!.Value).ToList(), InsightsRules.Window) : new double?[told.Count];
         return new(told.Select((r, i) => new TouchdownOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, G(r, centrelineTold)!.Value, r.Touchdown.Word, Told(r, "landing.rate"),
                 Told(r, MetricKeys.LandingCrosswind), middles[i])).TakeLast(drawn.Count(r => G(r, centrelineTold) is not null)).ToList(),
-            Usual.Of(on, centrelineTold)[^1].Measures.Single(m => m.Id == Usual.Touchdown), form, drawn.Count == on.Count ? toGo : Answers.ToGo(drawn, ["landing.g"]));
+            Usual.Of(on, centrelineTold)[^1].Measures.Single(m => m.Id == Usual.Touchdown), form, toGo);
     }
 
     private static PlaceOn Place(BookRow r, Func<BookRow, bool> centrelineTold) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, BeforeYouGo.RunwayOf(r),
