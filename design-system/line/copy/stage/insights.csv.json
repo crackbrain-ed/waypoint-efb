@@ -19,5 +19,5 @@
   "Dispatch to off blocks (min)",
   "What stood out",
   "too few flights",
-  "Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: {}."
+  "Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: {}."
 ]

@@ -21,7 +21,7 @@ const LAST = 20, FEW = 10;
 
 export const words = {
   /** As many as are shown. */
-  title: (shown: number) => `Your last ${shown} landings`, depth: 'Approach in depth', open: runwayWords.open,
+  title: (shown: number) => (shown === 1 ? 'Your last landing' : `Your last ${shown} landings`), depth: 'Approach in depth', open: runwayWords.open,
   /** The three words of a landing, and that soft and good count alike. */
   band: `G at touchdown. Soft is under ${GOOD.from} G, good up to ${GOOD.to}. Softer is not better.`,
 };

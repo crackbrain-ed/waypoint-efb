@@ -210,10 +210,11 @@ test('a read that fails later keeps the flights that are there', async () => {
 
 // ---- The flights
 
-test('the landing that is chosen leads over the chart, and a second press opens the page of its flight', async () => {
+test('the landing that is chosen stands under the chart with its run, and a second press opens the page of its flight', async () => {
   const { page, end } = await openLogbook(at(twenty()));
-  const say = () => page.find('[data-v="log.say"] .wl-sentence__words').textContent;
-  assert.match(page.find('.wl-page-logbook__lead [data-v="log.lead"]').textContent!, /^Landing 1\.24.* G$/);
+  const say = () => page.text('[data-v="log.say"]');
+  assert.equal(page.text('[data-v="log.lead"]'), 'Landing: 1.24 G.');
+  assert.equal(page.find('.wl-page-logbook__part h2').id, 'last-20', 'the page begins with the landings');
   assert.equal(say(), 'Good, 150 ft/min. Soft or good 5 times in a row.');
   const line = page.find('[data-press="log.pick"]'), key = (name: string) => act(() => { line.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
   assert.equal(line.getAttribute('aria-valuetext'), '10 Jan');
@@ -259,7 +260,7 @@ test('of 1,000 flights 12 are drawn, 60 more with each press, and the focus goes
   last.end();
 });
 
-test('risk 3: the copy is made by its press alone, "Copied" is said only when it was, and without a clipboard there is no such press', async () => {
+test('risk 3: the copy is made by its press alone, a refused one says so, and without a clipboard there is no such press', async () => {
   const view = twenty(), copied: string[] = [], give = (writeText?: (text: string) => Promise<void>) => Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: writeText && { writeText } });
   const own = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
   try {
@@ -276,6 +277,7 @@ test('risk 3: the copy is made by its press alone, "Copied" is said only when it
     refused.page.click(refused.page.button('Copy as CSV'));
     await settle();
     assert.doesNotMatch(document.body.textContent!, /Copied/);
+    assert.equal(document.querySelector('.wl-toast__text')?.textContent, 'The flights could not be copied.');
     refused.end();
     give();
     const phone = await openLogbook(at(view));

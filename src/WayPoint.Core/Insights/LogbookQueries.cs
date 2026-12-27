@@ -189,15 +189,23 @@ public static class LogbookQueries
 
     public static FormView Form(IReadOnlyList<BookRow> rows)
     {
-        static double? OffPlan(BookRow r, string key) =>
-            r.Flight.Metric(key) is { } flown && r.Flight.Metric(key + "Plan") is { } plan ? Math.Abs(flown - plan) : null;
         return new(
-            FirstAgainstLast(rows, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, told => told.Any() ? told.Sum() : null, MetricKeys.Stable),
-            FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median, MetricKeys.Descent),
+            Approaches(rows),
+            Descents(rows),
             FirstAgainstLast(rows, r => OffPlan(r, "flight.airTime"), Median, ["flight.airTime", "flight.airTimePlan"]),
             FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median, []))
         { Touchdown = Touchdowns(rows) };
     }
+
+    private static double? OffPlan(BookRow r, string key) =>
+        r.Flight.Metric(key) is { } flown && r.Flight.Metric(key + "Plan") is { } plan ? Math.Abs(flown - plan) : null;
+
+    /// <summary>How many of the first ten approaches and of the last ten were stable at 1,000 ft.</summary>
+    internal static FormRow Approaches(IReadOnlyList<BookRow> rows) =>
+        FirstAgainstLast(rows, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, told => told.Any() ? told.Sum() : null, MetricKeys.Stable);
+
+    /// <summary>The middle of how far off the plan the first ten starts of the descent were, and the last ten.</summary>
+    internal static FormRow Descents(IReadOnlyList<BookRow> rows) => FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median, MetricKeys.Descent);
 
     /// <summary>The middle G of the first ten landings and of the last ten.</summary>
     internal static FormRow Touchdowns(IReadOnlyList<BookRow> rows) => FirstAgainstLast(rows, r => r.Touchdown.G, Median, ["landing.g"]);

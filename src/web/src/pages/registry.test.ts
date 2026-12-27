@@ -46,7 +46,7 @@ test('risk 1: every address has a new page, and nothing the core tells is withou
   assert.deepEqual(places.map(({ id }) => pages.some((e) => e.rail === id)), [true, true, true, true]);
   // The Logbook: each tab, what is one press away, and each section of Insights.
   const { tabFor } = await source('/src/pages/logbook/tab.ts') as typeof import('./logbook/tab.ts'), { homeFor, homeOrder } = await source('/src/pages/logbook/homePart.ts') as typeof import('./logbook/homePart.ts');
-  for (const tab of ['home', 'approach', 'logbook', 'you', 'aircraft', 'type', 'airports', 'airport', 'evenings'] as const) assert.ok(tabFor(tab), tab);
+  for (const tab of ['home', 'answer', 'logbook', 'you', 'aircraft', 'type', 'airports', 'airport', 'evenings'] as const) assert.ok(tabFor(tab), tab);
   for (const { id } of homeOrder) assert.ok(homeFor(id), id);
   // A flight has a stage of its own, the question of an interrupted one, or its debrief; also once the core is lost.
   const seen = { stage: 0, resume: 0, debrief: 0, other: 0 };

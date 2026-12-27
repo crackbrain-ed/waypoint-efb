@@ -2,7 +2,8 @@ import type { CheckId } from '../../../state.ts';
 import { capital, onFlight, times, type Answered } from './words.ts';
 import type { QuestionWords } from './words.ts';
 
-const OUT: Record<CheckId, string> = {
+/** What was out at a gate, never why. */
+export const OUT: Record<CheckId, string> = {
   speed: 'the speed was not steady', sink: 'the sink rate was too high', sinkSteady: 'the sink rate was still changing', flaps: 'the flaps were not set yet', gear: 'the gear was not down yet', path: 'the glide path or localiser was off',
 };
 /** The approaches that ended in a landing. One before a go-around was an earlier approach, so the two are told apart. */

@@ -82,7 +82,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -475,123 +476,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -638,7 +599,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -796,7 +757,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -903,7 +864,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -1296,123 +1258,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -1459,7 +1381,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -1617,7 +1539,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -1724,7 +1646,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -2117,123 +2040,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -2280,7 +2163,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -2438,7 +2321,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -2545,7 +2428,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -2938,123 +2822,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -3101,7 +2945,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -3259,7 +3103,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -3372,7 +3216,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -3765,123 +3610,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -3928,7 +3733,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -4086,7 +3891,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -4142,7 +3947,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -4535,123 +4341,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -4698,7 +4464,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -4856,7 +4622,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -5012,7 +4778,8 @@
      "title": "Your last # landings",
      "depth": "Approach in depth",
      "open": "Open this flight",
-     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
     },
     "chart": {
      "band": {
@@ -5405,123 +5172,83 @@
     },
     "leads": {
      "f19": {
-      "label": "Landing",
-      "figure": "1.28",
-      "unit": "G",
+      "lead": "Landing: 1.28 G.",
       "say": "Good, 180 ft/min."
      },
      "f18": {
-      "label": "Landing",
-      "figure": "220",
-      "unit": "ft/min",
+      "lead": "Landing: 220 ft/min.",
       "say": "In your band."
      },
      "f17": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 150 ft/min."
      },
      "f16": {
-      "label": "Landing",
-      "figure": "1.56",
-      "unit": "G",
+      "lead": "Landing: 1.56 G.",
       "say": "Firm, 410 ft/min."
      },
      "f15": {
-      "label": "Landing",
-      "figure": "1.21",
-      "unit": "G",
+      "lead": "Landing: 1.21 G.",
       "say": "Good, 140 ft/min."
      },
      "f14": {
-      "label": "Landing",
-      "figure": "1.17",
-      "unit": "G",
+      "lead": "Landing: 1.17 G.",
       "say": "Soft, 130 ft/min."
      },
      "f13": {
-      "label": "Landing",
-      "figure": "1.38",
-      "unit": "G",
+      "lead": "Landing: 1.38 G.",
       "say": "Good, 240 ft/min."
      },
      "f12": {
-      "label": "Landing",
-      "figure": "1.19",
-      "unit": "G",
+      "lead": "Landing: 1.19 G.",
       "say": "Soft, 120 ft/min."
      },
      "f11": {
-      "label": "Landing",
-      "figure": "1.27",
-      "unit": "G",
+      "lead": "Landing: 1.27 G.",
       "say": "Good, 170 ft/min."
      },
      "f10": {
-      "label": "Landing",
-      "figure": "1.31",
-      "unit": "G",
+      "lead": "Landing: 1.31 G.",
       "say": "Good, 200 ft/min."
      },
      "f9": {
-      "label": "Landing",
-      "figure": "1.30",
-      "unit": "G",
+      "lead": "Landing: 1.30 G.",
       "say": "Good, 190 ft/min."
      },
      "f8": {
-      "label": "Landing",
-      "figure": null,
-      "sign": "Not recorded",
+      "lead": "Landing: Not recorded.",
       "say": null
      },
      "f7": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 160 ft/min."
      },
      "f6": {
-      "label": "Landing",
-      "figure": "1.33",
-      "unit": "G",
+      "lead": "Landing: 1.33 G.",
       "say": "Good, 210 ft/min."
      },
      "f5": {
-      "label": "Landing",
-      "figure": "1.57",
-      "unit": "G",
+      "lead": "Landing: 1.57 G.",
       "say": "Firm, 390 ft/min."
      },
      "f4": {
-      "label": "Landing",
-      "figure": "1.23",
-      "unit": "G",
+      "lead": "Landing: 1.23 G.",
       "say": "Good, 150 ft/min."
      },
      "f3": {
-      "label": "Landing",
-      "figure": "1.22",
-      "unit": "G",
+      "lead": "Landing: 1.22 G.",
       "say": "Good, 140 ft/min."
      },
      "f2": {
-      "label": "Landing",
-      "figure": "1.42",
-      "unit": "G",
+      "lead": "Landing: 1.42 G.",
       "say": "Good, 260 ft/min."
      },
      "f1": {
-      "label": "Landing",
-      "figure": "1.29",
-      "unit": "G",
+      "lead": "Landing: 1.29 G.",
       "say": "Good, 185 ft/min."
      },
      "f0": {
-      "label": "Landing",
-      "figure": "1.24",
-      "unit": "G",
+      "lead": "Landing: 1.24 G.",
       "say": "Good, 150 ft/min. Soft or good 5 times in a row."
      }
     }
@@ -5568,7 +5295,7 @@
       "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
       "stood": "Not worked out yet",
-      "block": "Block time not recorded",
+      "block": "Not recorded",
       "figure": "1.42 G",
       "rate": "good, 260 ft/min",
       "recorded": true,
@@ -5726,7 +5453,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }

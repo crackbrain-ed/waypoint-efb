@@ -45,6 +45,19 @@ test('risk 1: for every flight the sentence, the figure over the chart, the bold
   end();
 });
 
+test('E5: the ways to the page of the approaches stand while an approach was recorded, also without an answer', async () => {
+  for (const recorded of [true, false]) {
+    const view = last20Views.full(), one = view.answers.answers.find((a) => a.id === 'stable')!;
+    Object.assign(one, { state: 'cantTell', reason: 'notRecorded' });
+    if (!recorded) for (const r of view.logbook) Object.assign(r, { stable1000: null, stable500: null, rate: null, g: null });
+    const { page, go, end } = await open(view);
+    assert.equal(page.all('[data-press="ins.20.depth"]').length, recorded ? 1 : 0);
+    await go('You');
+    assert.equal(page.all('[data-press="you.answer"]').filter((e) => e.textContent!.startsWith('All approaches')).length, recorded ? 1 : 0);
+    end();
+  }
+});
+
 test('risk 2: a gate that was not recorded has a sign and a word of its own', async () => {
   const { page, end } = await open(last20Views['not recorded']()), last = (n: number) => page.all('[data-v="ins.20"] svg.wl-chart .wl-chart__dot:not([data-chosen])').map((d) => d.getAttribute('data-sign')).slice(-20)[n];
   // The lower row of gates is drawn last.

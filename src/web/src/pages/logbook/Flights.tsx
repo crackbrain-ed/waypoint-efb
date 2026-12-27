@@ -19,8 +19,7 @@ function Listed({ view, down }: Pick<TabProps, 'view' | 'down'>) {
   // The button may go with its press: the focus goes to the first flight that came.
   useLayoutEffect(() => { if (from.current !== null) rows.current!.querySelectorAll<HTMLElement>('[data-press="log.open"]')[from.current]?.focus(); from.current = null; }, [shown]);
   const show = useContext(ToastContext), copy = async () => {
-    // A clipboard that refuses says nothing: "Copied" would be untrue.
-    try { await navigator.clipboard.writeText(csvOf(view)); } catch { return; }
+    try { await navigator.clipboard.writeText(csvOf(view)); } catch { return show({ title: list.refused, body: '', icon: 'needs-you' }); }
     show({ title: list.copied, body: countSay(view) });
   };
   return (

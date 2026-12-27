@@ -27,12 +27,12 @@ export const tabNames = { home: 'Insights', logbook: 'Flights', you: 'You', airc
 
 // ---- The landings
 
-export interface ChosenLanding { label: string; figure: string | null; unit?: string; sign?: string; say: string | null }
+export interface ChosenLanding { lead: string; say: string | null }
 /** The landing that is chosen. The run is said with the newest landing alone. */
 export function chosenOf(view: Insights, id: string): ChosenLanding {
   const at = view.logbook.findIndex((row) => row.id === id), touch = touchOf(view.logbook[at], view.band);
-  if (!touch) return { label: 'Landing', figure: null, sign: 'Not recorded', say: null };
-  return { label: 'Landing', figure: touch.figure, unit: touch.unit, say: landingSay(touch, at === 0 ? view.home.run : null) };
+  if (!touch) return { lead: 'Landing: Not recorded.', say: null };
+  return { lead: `Landing: ${figureOf(touch)}.`, say: landingSay(touch, at === 0 ? view.home.run : null) };
 }
 
 // ---- The list
@@ -76,7 +76,7 @@ export const flightRows = (view: Insights, nameOf: NameOf, shown = view.logbook.
   const touch = touchOf(row, view.band), planned = plannedSay(row);
   return {
     id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^p/, 'P') }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),
-    aircraft: [row.registration, row.aircraft ?? 'Type not told'].filter(Boolean).join(', '), stood: stoodSay(row, view), block: row.blockMinutes === null ? 'Block time not recorded' : blockText(row.blockMinutes),
+    aircraft: [row.registration, row.aircraft ?? 'Type not told'].filter(Boolean).join(', '), stood: stoodSay(row, view), block: row.blockMinutes === null ? 'Not recorded' : blockText(row.blockMinutes),
     figure: figureOf(touch), rate: touch ? [touch.word, touch.rate].filter(Boolean).join(', ') : undefined, recorded: touch !== null, score: scoreOf(row.landing), scored: row.landing.state === 'scored', opens: true,
   };
 });
@@ -94,7 +94,7 @@ export const PAGE = 50;
 /** So many of the pilot's own are shown at first, and so many more with each press. */
 export const FIRST = 12, MORE = 60;
 export const list = {
-  imported: 'Flights, imported', more: 'Show more', copy: 'Copy as CSV', copied: 'Copied',
+  imported: 'Flights, imported', more: 'Show more', copy: 'Copy as CSV', copied: 'Copied', refused: 'The flights could not be copied.',
   columns: { flight: 'Flight', stood: 'What stood out', block: 'Block', landing: 'Touchdown', score: 'Landing score' },
 };
 

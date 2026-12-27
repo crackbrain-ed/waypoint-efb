@@ -1,0 +1,623 @@
+{
+ "words": {
+  "open": "Open this flight",
+  "levelNote": "Counted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise."
+ },
+ "around": {
+  "back": "Insights",
+  "how": "How this is measured"
+ },
+ "goesWords": {
+  "title": "What goes with it",
+  "word": "of",
+  "counted": "Stable at 1,000 ft",
+  "note": "Counted on all your flights with this type. It says what goes together, not why."
+ },
+ "chart": {
+  "form": "dots",
+  "band": {
+   "from": -2,
+   "to": 2
+  },
+  "scale": {
+   "from": -6,
+   "to": 6
+  },
+  "lines": true,
+  "side": [
+   {
+    "at": 0,
+    "text": "plan"
+   },
+   {
+    "at": 5,
+    "text": "+5 min"
+   },
+   {
+    "at": -5,
+    "text": "-5 min"
+   }
+  ],
+  "head": [
+   "Flight",
+   "Start of descent"
+  ],
+  "signs": {
+   "in": "stable at 1,000 ft",
+   "out": "not stable",
+   "none": "not recorded",
+   "newest": "the last flight",
+   "band": "2 min around the plan"
+  }
+ },
+ "label": "Start of descent against the plan over your last # flights with this type",
+ "drawn": {
+  "full": {
+   "frame": {
+    "question": "Where do I start down?",
+    "title": "Within 2 min of the plan on 8 of 20 flights, late on 8.",
+    "how": {
+     "title": "Where do I start down?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "goes": {
+    "groups": [
+     {
+      "id": "late",
+      "name": "Started down more than 2 min late",
+      "count": 31,
+      "of": 63
+     },
+     {
+      "id": "notLate",
+      "name": "All others",
+      "count": 99,
+      "of": 116
+     }
+    ]
+   },
+   "habit": {
+    "title": "First 10 and last 10 flights",
+    "signs": [
+     {
+      "kind": "before",
+      "text": "first 10 flights"
+     },
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "row": {
+     "id": "descent",
+     "name": "Descent",
+     "scale": {
+      "from": 0,
+      "to": 100
+     },
+     "aim": {
+      "from": 75,
+      "to": 100
+     },
+     "said": "Descent: 4 over your first 10 flights, 3 min over your last 10.",
+     "last": 62.5,
+     "first": 56.25,
+     "before": "Descent",
+     "value": "3 min",
+     "after": " off plan, was 4"
+    }
+   },
+   "title": "Last 20 flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 2.3,
+     "inBand": true,
+     "name": "18 Oct 2025, XEXA to XEXB",
+     "figure": "just over 2 min late",
+     "said": "18 Oct 2025, XEXA to XEXB: just over 2 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f18",
+     "value": -1,
+     "inBand": true,
+     "name": "20 Oct 2025, XEXB to XEXA",
+     "figure": "1 min early",
+     "said": "20 Oct 2025, XEXB to XEXA: 1 min early, stable at 1,000 ft, 8 min flown level on the way down."
+    },
+    {
+     "id": "f17",
+     "value": -4,
+     "inBand": true,
+     "name": "25 Oct 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "25 Oct 2025, XEXA to XEXB: 4 min early, stable at 1,000 ft, 4 min flown level on the way down."
+    },
+    {
+     "id": "f16",
+     "value": 5,
+     "inBand": false,
+     "name": "1 Nov 2025, XEXB to XEXA",
+     "figure": "5 min late",
+     "said": "1 Nov 2025, XEXB to XEXA: 5 min late, not stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f15",
+     "value": 7,
+     "inBand": true,
+     "name": "2 Nov 2025, XEXA to XEXB",
+     "figure": "7 min late",
+     "said": "2 Nov 2025, XEXA to XEXB: 7 min late, stable at 1,000 ft, 6 min flown level on the way down."
+    },
+    {
+     "id": "f14",
+     "value": -1,
+     "inBand": true,
+     "name": "8 Nov 2025, XEXB to XEXA",
+     "figure": "1 min early",
+     "said": "8 Nov 2025, XEXB to XEXA: 1 min early, stable at 1,000 ft, 1 min flown level on the way down."
+    },
+    {
+     "id": "f13",
+     "value": -4,
+     "inBand": true,
+     "name": "9 Nov 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "9 Nov 2025, XEXA to XEXB: 4 min early, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f12",
+     "value": 4,
+     "inBand": false,
+     "name": "15 Nov 2025, XEXB to XEXA",
+     "figure": "4 min late",
+     "said": "15 Nov 2025, XEXB to XEXA: 4 min late, not stable at 1,000 ft, 3 min flown level on the way down."
+    },
+    {
+     "id": "f11",
+     "value": 1,
+     "inBand": true,
+     "name": "21 Nov 2025, XEXA to XEXB",
+     "figure": "1 min late",
+     "said": "21 Nov 2025, XEXA to XEXB: 1 min late, stable at 1,000 ft, 7 min flown level on the way down."
+    },
+    {
+     "id": "f10",
+     "value": -1,
+     "inBand": true,
+     "name": "23 Nov 2025, XEXB to XEXA",
+     "figure": "1 min early",
+     "said": "23 Nov 2025, XEXB to XEXA: 1 min early, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f9",
+     "value": 3,
+     "inBand": false,
+     "sign": "none",
+     "name": "29 Nov 2025, XEXA to XEXB",
+     "figure": "3 min late",
+     "said": "29 Nov 2025, XEXA to XEXB: 3 min late, the gate at 1,000 ft not recorded, 6 min flown level on the way down."
+    },
+    {
+     "id": "f8",
+     "value": 2,
+     "inBand": true,
+     "name": "6 Dec 2025, XEXB to XEXA",
+     "figure": "2 min late",
+     "said": "6 Dec 2025, XEXB to XEXA: 2 min late, stable at 1,000 ft, 2 min flown level on the way down."
+    },
+    {
+     "id": "f7",
+     "value": 5,
+     "inBand": true,
+     "name": "7 Dec 2025, XEXA to XEXB",
+     "figure": "5 min late",
+     "said": "7 Dec 2025, XEXA to XEXB: 5 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f6",
+     "value": 1,
+     "inBand": true,
+     "name": "13 Dec 2025, XEXB to XEXA",
+     "figure": "1 min late",
+     "said": "13 Dec 2025, XEXB to XEXA: 1 min late, stable at 1,000 ft, 9 min flown level on the way down."
+    },
+    {
+     "id": "f5",
+     "value": -4,
+     "inBand": false,
+     "name": "14 Dec 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "14 Dec 2025, XEXA to XEXB: 4 min early, not stable at 1,000 ft, 4 min flown level on the way down."
+    },
+    {
+     "id": "f4",
+     "value": 3,
+     "inBand": true,
+     "name": "19 Dec 2025, XEXB",
+     "figure": "3 min late",
+     "said": "19 Dec 2025, XEXB: 3 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f3",
+     "value": -4,
+     "inBand": true,
+     "name": "20 Dec 2025, XEXD to XEXB",
+     "figure": "4 min early",
+     "said": "20 Dec 2025, XEXD to XEXB: 4 min early, stable at 1,000 ft, 6 min flown level on the way down."
+    },
+    {
+     "id": "f2",
+     "value": 0.4,
+     "inBand": true,
+     "name": "27 Dec 2025, XEXB to XEXA",
+     "figure": "on the plan",
+     "said": "27 Dec 2025, XEXB to XEXA: on the plan, stable at 1,000 ft, 3 min flown level on the way down."
+    },
+    {
+     "id": "f1",
+     "value": 1,
+     "inBand": true,
+     "name": "2 Jan, XEXA to XEXC",
+     "figure": "1 min late",
+     "said": "2 Jan, XEXA to XEXC: 1 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f0",
+     "value": 6,
+     "inBand": false,
+     "name": "10 Jan, XEXB to XEXA",
+     "figure": "6 min late",
+     "said": "10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down."
+    }
+   ],
+   "level": [
+    {
+     "id": "middle",
+     "label": "Level on the way down",
+     "figure": "5",
+     "unit": "min, middle of 20"
+    },
+    {
+     "id": "longest",
+     "label": "Longest level",
+     "figure": "9",
+     "unit": "min"
+    }
+   ]
+  },
+  "not recorded": {
+   "frame": {
+    "question": "Where do I start down?",
+    "title": "Within 2 min of the plan on 5 of 18 flights, late on 9.",
+    "how": {
+     "title": "Where do I start down?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "goes": {
+    "waits": "After 8 flights that started down more than 2 min late. 7 so far."
+   },
+   "habit": {
+    "title": "Last 10 flights",
+    "signs": [
+     {
+      "kind": "newest",
+      "text": "last 10"
+     },
+     {
+      "kind": "band",
+      "text": "your aim"
+     }
+    ],
+    "row": {
+     "id": "descent",
+     "name": "Descent",
+     "scale": {
+      "from": 0,
+      "to": 100
+     },
+     "aim": {
+      "from": 75,
+      "to": 100
+     },
+     "said": "Descent: 4 min over your last 10.",
+     "last": 56.25,
+     "before": "Descent",
+     "value": "4 min",
+     "after": " off plan"
+    }
+   },
+   "title": "Last 20 flights",
+   "points": [
+    {
+     "id": "f19",
+     "value": 2.3,
+     "inBand": true,
+     "name": "18 Oct 2025, XEXA to XEXB",
+     "figure": "just over 2 min late",
+     "said": "18 Oct 2025, XEXA to XEXB: just over 2 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f18",
+     "value": -1,
+     "inBand": true,
+     "name": "20 Oct 2025, XEXB to XEXA",
+     "figure": "1 min early",
+     "said": "20 Oct 2025, XEXB to XEXA: 1 min early, stable at 1,000 ft, 8 min flown level on the way down."
+    },
+    {
+     "id": "f17",
+     "value": -4,
+     "inBand": true,
+     "name": "25 Oct 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "25 Oct 2025, XEXA to XEXB: 4 min early, stable at 1,000 ft, 4 min flown level on the way down."
+    },
+    {
+     "id": "f16",
+     "value": 5,
+     "inBand": false,
+     "name": "1 Nov 2025, XEXB to XEXA",
+     "figure": "5 min late",
+     "said": "1 Nov 2025, XEXB to XEXA: 5 min late, not stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f15",
+     "value": 7,
+     "inBand": true,
+     "name": "2 Nov 2025, XEXA to XEXB",
+     "figure": "7 min late",
+     "said": "2 Nov 2025, XEXA to XEXB: 7 min late, stable at 1,000 ft, 6 min flown level on the way down."
+    },
+    {
+     "id": "f14",
+     "value": -1,
+     "inBand": true,
+     "name": "8 Nov 2025, XEXB to XEXA",
+     "figure": "1 min early",
+     "said": "8 Nov 2025, XEXB to XEXA: 1 min early, stable at 1,000 ft, 1 min flown level on the way down."
+    },
+    {
+     "id": "f13",
+     "value": -4,
+     "inBand": true,
+     "name": "9 Nov 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "9 Nov 2025, XEXA to XEXB: 4 min early, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f12",
+     "value": 4,
+     "inBand": false,
+     "name": "15 Nov 2025, XEXB to XEXA",
+     "figure": "4 min late",
+     "said": "15 Nov 2025, XEXB to XEXA: 4 min late, not stable at 1,000 ft, 3 min flown level on the way down."
+    },
+    {
+     "id": "f11",
+     "value": 1,
+     "inBand": true,
+     "name": "21 Nov 2025, XEXA to XEXB",
+     "figure": "1 min late",
+     "said": "21 Nov 2025, XEXA to XEXB: 1 min late, stable at 1,000 ft, 7 min flown level on the way down."
+    },
+    {
+     "id": "f10",
+     "value": 14,
+     "inBand": true,
+     "name": "23 Nov 2025, XEXB to XEXA",
+     "figure": "14 min late",
+     "said": "23 Nov 2025, XEXB to XEXA: 14 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f9",
+     "value": 3,
+     "inBand": false,
+     "sign": "none",
+     "name": "29 Nov 2025, XEXA to XEXB",
+     "figure": "3 min late",
+     "said": "29 Nov 2025, XEXA to XEXB: 3 min late, the gate at 1,000 ft not recorded, 6 min flown level on the way down."
+    },
+    {
+     "id": "f8",
+     "value": null,
+     "inBand": false,
+     "name": "6 Dec 2025, XEXB to XEXA",
+     "figure": "Not recorded",
+     "said": "6 Dec 2025, XEXB to XEXA: start of descent not recorded, the gate at 1,000 ft not recorded, level time not recorded."
+    },
+    {
+     "id": "f7",
+     "value": 5,
+     "inBand": true,
+     "name": "7 Dec 2025, XEXA to XEXB",
+     "figure": "5 min late",
+     "said": "7 Dec 2025, XEXA to XEXB: 5 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f6",
+     "value": 1,
+     "inBand": true,
+     "name": "13 Dec 2025, XEXB to XEXA",
+     "figure": "1 min late",
+     "said": "13 Dec 2025, XEXB to XEXA: 1 min late, stable at 1,000 ft, level time not recorded."
+    },
+    {
+     "id": "f5",
+     "value": -4,
+     "inBand": false,
+     "name": "14 Dec 2025, XEXA to XEXB",
+     "figure": "4 min early",
+     "said": "14 Dec 2025, XEXA to XEXB: 4 min early, not stable at 1,000 ft, 4 min flown level on the way down."
+    },
+    {
+     "id": "f4",
+     "value": 3,
+     "inBand": false,
+     "sign": "none",
+     "name": "19 Dec 2025, XEXB",
+     "figure": "3 min late",
+     "said": "19 Dec 2025, XEXB: 3 min late, the gate at 1,000 ft not recorded, 5 min flown level on the way down."
+    },
+    {
+     "id": "f3",
+     "value": -4,
+     "inBand": true,
+     "name": "20 Dec 2025, XEXD to XEXB",
+     "figure": "4 min early",
+     "said": "20 Dec 2025, XEXD to XEXB: 4 min early, stable at 1,000 ft, 6 min flown level on the way down."
+    },
+    {
+     "id": "f2",
+     "value": null,
+     "inBand": true,
+     "name": "27 Dec 2025, XEXB to XEXA",
+     "figure": "Not recorded",
+     "said": "27 Dec 2025, XEXB to XEXA: start of descent not recorded, stable at 1,000 ft, 3 min flown level on the way down."
+    },
+    {
+     "id": "f1",
+     "value": 1,
+     "inBand": true,
+     "name": "2 Jan, XEXA to XEXC",
+     "figure": "1 min late",
+     "said": "2 Jan, XEXA to XEXC: 1 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f0",
+     "value": 6,
+     "inBand": false,
+     "name": "10 Jan, XEXB to XEXA",
+     "figure": "6 min late",
+     "said": "10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down."
+    }
+   ],
+   "level": [
+    {
+     "id": "middle",
+     "label": "Level on the way down",
+     "figure": "5",
+     "unit": "min, middle of 18"
+    },
+    {
+     "id": "longest",
+     "label": "Longest level",
+     "figure": "8",
+     "unit": "min"
+    }
+   ]
+  },
+  "three": {
+   "frame": {
+    "question": "Where do I start down?",
+    "title": "6 min late against the plan on the last flight.",
+    "how": {
+     "title": "Where do I start down?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "goes": {
+    "waits": "After 8 flights that started down more than 2 min late. 1 so far."
+   },
+   "habit": null,
+   "title": "Last 3 flights",
+   "points": [
+    {
+     "id": "f2",
+     "value": 0.4,
+     "inBand": true,
+     "name": "27 Dec 2025, XEXB to XEXA",
+     "figure": "on the plan",
+     "said": "27 Dec 2025, XEXB to XEXA: on the plan, stable at 1,000 ft, 3 min flown level on the way down."
+    },
+    {
+     "id": "f1",
+     "value": 1,
+     "inBand": true,
+     "name": "2 Jan, XEXA to XEXC",
+     "figure": "1 min late",
+     "said": "2 Jan, XEXA to XEXC: 1 min late, stable at 1,000 ft, 5 min flown level on the way down."
+    },
+    {
+     "id": "f0",
+     "value": 6,
+     "inBand": false,
+     "name": "10 Jan, XEXB to XEXA",
+     "figure": "6 min late",
+     "said": "10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down."
+    }
+   ],
+   "level": [
+    {
+     "id": "longest",
+     "label": "Longest level",
+     "figure": "5",
+     "unit": "min"
+    }
+   ]
+  },
+  "one": {
+   "frame": {
+    "question": "Where do I start down?",
+    "title": "6 min late against the plan on the last flight.",
+    "how": {
+     "title": "Where do I start down?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "goes": {
+    "waits": "After 8 flights that started down more than 2 min late. 1 so far."
+   },
+   "habit": null,
+   "title": "The last flight",
+   "points": [
+    {
+     "id": "f0",
+     "value": 6,
+     "inBand": false,
+     "name": "10 Jan, XEXB to XEXA",
+     "figure": "6 min late",
+     "said": "10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down."
+    }
+   ],
+   "level": [
+    {
+     "id": "longest",
+     "label": "Level on the way down",
+     "figure": "0",
+     "unit": "min"
+    }
+   ]
+  }
+ }
+}

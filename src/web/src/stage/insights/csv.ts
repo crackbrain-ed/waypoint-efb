@@ -4,9 +4,9 @@ import { measures } from './measures.ts';
 import { landedAt } from './onRunway.ts';
 
 type Cell = string | number | null;
-/** A plain text. A spreadsheet reads one that begins with one of these signs as a formula, so it begins with an apostrophe. A pasted tab or line break would begin a cell of its own. */
+/** A plain text. A spreadsheet reads one that begins with one of these signs as a formula, so it begins with an apostrophe. A pasted tab or line break, or a semicolon where the comma is the decimal sign, would begin a cell of its own. */
 function text(value: string | null): string | null {
-  const one = value?.replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim();
+  const one = value?.replace(/[\s\u0000-\u001f\u007f]+/g, ' ').replaceAll(';', ',').trim();
   return one ? (/^[=+\-@\uff1d\uff0b\uff0d\uff20]/.test(one) ? `'${one}` : one) : null;
 }
 const number = (value: number | null, digits = 0): number | null => (value === null ? null : Number(value.toFixed(digits)));
@@ -26,8 +26,8 @@ export const columns: readonly [name: string, cell: (row: LogRow, view: Insights
   ['Air time over the plan without wind (min)', measure('airTime')], ['Dispatch to off blocks (min)', measure('pushback')], ['What stood out', stoodOut],
 ];
 /** A number has a point whatever the PC's language, and no sign for thousands. */
-const written = (cell: Cell): string => (typeof cell === 'number' ? `${cell}` : cell === null ? '' : /[",;]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell);
+const written = (cell: Cell): string => (typeof cell === 'number' ? `${cell}` : cell === null ? '' : /[",]/.test(cell) ? `"${cell.replaceAll('"', '""')}"` : cell);
 
 /** The newest first, as in the list. */
 export const csvOf = (view: Insights): string => [columns.map(([name]) => name), ...view.logbook.map((row) => columns.map(([, cell]) => written(cell(row, view))))].map((cells) => cells.join(',')).join('\r\n');
-export const csvSay = `Copy as CSV puts all flights of this list on your clipboard, one row each and empty where a value isn't known. Nothing is sent or saved. The columns: ${columns.map(([name]) => name).join(', ')}.`;
+export const csvSay = `Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: ${columns.map(([name]) => name).join(', ')}.`;

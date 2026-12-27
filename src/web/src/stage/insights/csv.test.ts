@@ -1,4 +1,4 @@
-// The flights as a table to take away (E10): what a cell may do in a spreadsheet, and what is in it at all.
+// The flights as a table to take away: what a cell may do in a spreadsheet, and what is in it at all.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LogRow } from '../../state.ts';
@@ -13,8 +13,15 @@ const names = columns.map(([name]) => name), one = (more: Partial<LogRow>) => { 
 test('risk 1: no text begins a formula or a cell of its own, and a number stays one', () => {
   for (const bad of ['=1+1', '+1', '-1', '@A1', '\t=1+1', '\r\n=1+1', ' =1+1', '\uff1d1+1']) assert.equal(one({ callsign: bad })('Callsign'), `'${bad.trim()}`, JSON.stringify(bad));
   for (const inside of ['A\t=1', 'A\n=1', 'A\r=1', 'A\u2028=1']) assert.equal(one({ registration: inside })('Registration'), 'A =1');
-  const odd = one({ aircraft: 'An "odd", type; =1' });
-  assert.deepEqual([odd('Type'), odd('Block (min)')], ['An "odd", type; =1', '52']);
+  for (const sign of ['=', '+', '-', '@', '\uff1d', '\uff0b', '\uff0d', '\uff20']) {
+    const typed = `${sign}1+1`, cell = one({ date: typed, from: typed, to: null, landedAt: typed, plannedTo: typed, callsign: typed, registration: typed, aircraft: typed, runway: typed });
+    for (const name of ['Date', 'From', 'To', 'Planned to', 'Callsign', 'Registration', 'Type', 'Runway']) assert.equal(cell(name), `'${typed}`, name);
+  }
+  const odd = one({ aircraft: 'An "odd", type', callsign: 'x;=1+1;=2', registration: 'A\t\tB\tC\r\nD' });
+  assert.deepEqual([odd('Type'), odd('Block (min)'), odd('Callsign'), odd('Registration')], ['An "odd", type', '52', 'x,=1+1,=2', 'A B C D']);
+  assert.equal(one({ aircraft: '"odd" type' })('Type'), '"odd" type');
+  // Split there by a spreadsheet, whatever stands in quotes in the middle of a line.
+  assert.doesNotMatch(csvOf({ ...told20(), logbook: [{ ...told20().logbook[0], callsign: 'x;=1+1' }] }), /;/);
   assert.equal(one({ side: -20, measures: told20().measures.map((m) => (m === 'airTime' ? -7 : null)) })('Air time over the plan without wind (min)'), '-7');
 });
 

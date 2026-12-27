@@ -129,7 +129,7 @@ test('each goal has the way to the page of its question, and none while that has
   for (const [id, q] of [['descent', 'descent'], ['stable', 'stable'], ['touchdown', 'landing'], ['rate', 'landing'], ['threshold', 'runway'], ['centreline', 'runway'], ['pushback', 'evening']] as const) {
     const view = withGoals([{ id, ...(id === 'rate' && { from: 100, to: 300 }) }]), { page, end } = await open(view, { answerPage: pageFor(view) }), asks = page.text('[data-press="ins.focus.question"]');
     press('ins.focus.question');
-    await wait(() => !!document.querySelector('#answer, #approach'));
+    await wait(() => !!document.querySelector(q === 'stable' ? '#approach' : '#answer'));
     assert.ok(window.location.search.endsWith(`tab=Insights&q=${q}`), id);
     assert.ok(q === 'stable' ? document.querySelector('#approach') : page.text('#answer-question') === asks, id);
     end();
@@ -334,9 +334,9 @@ test('a refusal of the core and a lost connection are said, and what was chosen 
 
 test('no row of the form and no count has the tone of a caution or a fault', async () => {
   const { page, end } = await open(formViews['less good']()), rows = page.all('[data-v="ins.form"] .wl-form-tape__word');
-  assert.equal(rows.length, 4);
+  assert.equal(rows.length, 2);
   assert.ok(rows.every((w) => w.getAttribute('data-quiet') === 'true'));
   assert.equal(page.all('[data-v="ins.form"] [data-tone="caution"], [data-v="ins.form"] [data-tone="failed"], [data-v^="ins.focus"] [data-tone]').length, 0);
-  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 4);
+  assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 2);
   end();
 });

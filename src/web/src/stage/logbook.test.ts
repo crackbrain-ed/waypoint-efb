@@ -41,7 +41,7 @@ test('risk 1: a run is said from three on, of a soft or good landing, and only w
 test('the rows keep every column of before, and say what was not recorded', () => {
   const rows = flightRows(told20(), nameOf);
   assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', names: 'Sampleville to Exampleton', date: '10 Jan, XAMPLE1', aircraft: 'XX-AAA, XTWN', stood: '6 min late into the descent', block: '52 min', figure: '1.24 G', rate: 'good, 150 ft/min', recorded: true, score: '92', scored: true, opens: true });
-  assert.deepEqual([rows[2].aircraft, rows[2].block, rows[2].date], ['Type not told', 'Block time not recorded', '27 Dec 2025, XAMPLE1']);
+  assert.deepEqual([rows[2].aircraft, rows[2].block, rows[2].date], ['Type not told', 'Not recorded', '27 Dec 2025, XAMPLE1']);
   assert.deepEqual([rows[3].score, rows[3].scored, rows[8].score], ['Parts scored, no total', false, 'No score']);
   assert.deepEqual([rows[8].figure, rows[8].recorded, rows[8].rate], ['Not recorded', false, undefined]);
   assert.equal(rows[4].route, 'XEXB to no airport');

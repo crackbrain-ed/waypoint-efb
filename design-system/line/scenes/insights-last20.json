@@ -3,7 +3,8 @@
   "title": "Your last # landings",
   "depth": "Approach in depth",
   "open": "Open this flight",
-  "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
+  "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+  "one": "Your last landing"
  },
  "chart": {
   "band": {
@@ -406,123 +407,83 @@
    },
    "leads": {
     "f19": {
-     "label": "Landing",
-     "figure": "1.28",
-     "unit": "G",
+     "lead": "Landing: 1.28 G.",
      "say": "Good, 180 ft/min."
     },
     "f18": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     },
     "f17": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 150 ft/min."
     },
     "f16": {
-     "label": "Landing",
-     "figure": "1.56",
-     "unit": "G",
+     "lead": "Landing: 1.56 G.",
      "say": "Firm, 410 ft/min."
     },
     "f15": {
-     "label": "Landing",
-     "figure": "1.21",
-     "unit": "G",
+     "lead": "Landing: 1.21 G.",
      "say": "Good, 140 ft/min."
     },
     "f14": {
-     "label": "Landing",
-     "figure": "1.17",
-     "unit": "G",
+     "lead": "Landing: 1.17 G.",
      "say": "Soft, 130 ft/min."
     },
     "f13": {
-     "label": "Landing",
-     "figure": "1.38",
-     "unit": "G",
+     "lead": "Landing: 1.38 G.",
      "say": "Good, 240 ft/min."
     },
     "f12": {
-     "label": "Landing",
-     "figure": "1.19",
-     "unit": "G",
+     "lead": "Landing: 1.19 G.",
      "say": "Soft, 120 ft/min."
     },
     "f11": {
-     "label": "Landing",
-     "figure": "1.27",
-     "unit": "G",
+     "lead": "Landing: 1.27 G.",
      "say": "Good, 170 ft/min."
     },
     "f10": {
-     "label": "Landing",
-     "figure": "1.31",
-     "unit": "G",
+     "lead": "Landing: 1.31 G.",
      "say": "Good, 200 ft/min."
     },
     "f9": {
-     "label": "Landing",
-     "figure": "1.30",
-     "unit": "G",
+     "lead": "Landing: 1.30 G.",
      "say": "Good, 190 ft/min."
     },
     "f8": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     },
     "f7": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 160 ft/min."
     },
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.23",
-     "unit": "G",
+     "lead": "Landing: 1.23 G.",
      "say": "Good, 150 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 140 ft/min."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good, 185 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
@@ -689,45 +650,31 @@
    },
    "leads": {
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.23",
-     "unit": "G",
+     "lead": "Landing: 1.23 G.",
      "say": "Good, 150 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 140 ft/min."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good, 185 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
@@ -834,21 +781,15 @@
    },
    "leads": {
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good, 185 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
@@ -1210,123 +1151,83 @@
    },
    "leads": {
     "f19": {
-     "label": "Landing",
-     "figure": "1.28",
-     "unit": "G",
+     "lead": "Landing: 1.28 G.",
      "say": "Good, 180 ft/min."
     },
     "f18": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     },
     "f17": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 150 ft/min."
     },
     "f16": {
-     "label": "Landing",
-     "figure": "1.56",
-     "unit": "G",
+     "lead": "Landing: 1.56 G.",
      "say": "Firm, 410 ft/min."
     },
     "f15": {
-     "label": "Landing",
-     "figure": "1.21",
-     "unit": "G",
+     "lead": "Landing: 1.21 G.",
      "say": "Good, 140 ft/min."
     },
     "f14": {
-     "label": "Landing",
-     "figure": "1.17",
-     "unit": "G",
+     "lead": "Landing: 1.17 G.",
      "say": "Soft, 130 ft/min."
     },
     "f13": {
-     "label": "Landing",
-     "figure": "1.38",
-     "unit": "G",
+     "lead": "Landing: 1.38 G.",
      "say": "Good, 240 ft/min."
     },
     "f12": {
-     "label": "Landing",
-     "figure": "1.19",
-     "unit": "G",
+     "lead": "Landing: 1.19 G.",
      "say": "Soft, 120 ft/min."
     },
     "f11": {
-     "label": "Landing",
-     "figure": "1.27",
-     "unit": "G",
+     "lead": "Landing: 1.27 G.",
      "say": "Good, 170 ft/min."
     },
     "f10": {
-     "label": "Landing",
-     "figure": "1.31",
-     "unit": "G",
+     "lead": "Landing: 1.31 G.",
      "say": "Good, 200 ft/min."
     },
     "f9": {
-     "label": "Landing",
-     "figure": "1.30",
-     "unit": "G",
+     "lead": "Landing: 1.30 G.",
      "say": "Good, 190 ft/min."
     },
     "f8": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     },
     "f7": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 160 ft/min."
     },
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.23",
-     "unit": "G",
+     "lead": "Landing: 1.23 G.",
      "say": "Good, 150 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 140 ft/min."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "2.31",
-     "unit": "G",
+     "lead": "Landing: 2.31 G.",
      "say": "Hard, 610 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good, 185 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
@@ -1680,123 +1581,83 @@
    },
    "leads": {
     "f19": {
-     "label": "Landing",
-     "figure": "1.28",
-     "unit": "G",
+     "lead": "Landing: 1.28 G.",
      "say": "Good, 180 ft/min."
     },
     "f18": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     },
     "f17": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 150 ft/min."
     },
     "f16": {
-     "label": "Landing",
-     "figure": "1.56",
-     "unit": "G",
+     "lead": "Landing: 1.56 G.",
      "say": "Firm, 410 ft/min."
     },
     "f15": {
-     "label": "Landing",
-     "figure": "1.21",
-     "unit": "G",
+     "lead": "Landing: 1.21 G.",
      "say": "Good, 140 ft/min."
     },
     "f14": {
-     "label": "Landing",
-     "figure": "1.17",
-     "unit": "G",
+     "lead": "Landing: 1.17 G.",
      "say": "Soft, 130 ft/min."
     },
     "f13": {
-     "label": "Landing",
-     "figure": "1.38",
-     "unit": "G",
+     "lead": "Landing: 1.38 G.",
      "say": "Good, 240 ft/min."
     },
     "f12": {
-     "label": "Landing",
-     "figure": "1.19",
-     "unit": "G",
+     "lead": "Landing: 1.19 G.",
      "say": "Soft, 120 ft/min."
     },
     "f11": {
-     "label": "Landing",
-     "figure": "1.27",
-     "unit": "G",
+     "lead": "Landing: 1.27 G.",
      "say": "Good, 170 ft/min."
     },
     "f10": {
-     "label": "Landing",
-     "figure": "1.31",
-     "unit": "G",
+     "lead": "Landing: 1.31 G.",
      "say": "Good, 200 ft/min."
     },
     "f9": {
-     "label": "Landing",
-     "figure": "1.30",
-     "unit": "G",
+     "lead": "Landing: 1.30 G.",
      "say": "Good, 190 ft/min."
     },
     "f8": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     },
     "f7": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 160 ft/min."
     },
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.80",
-     "unit": "G",
+     "lead": "Landing: 1.80 G.",
      "say": "Firm, 500 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 140 ft/min."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.80",
-     "unit": "G",
+     "lead": "Landing: 1.80 G.",
      "say": "Hard, 520 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
@@ -2161,123 +2022,83 @@
    },
    "leads": {
     "f19": {
-     "label": "Landing",
-     "figure": "1.28",
-     "unit": "G",
+     "lead": "Landing: 1.28 G.",
      "say": "Good, 180 ft/min."
     },
     "f18": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     },
     "f17": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 150 ft/min."
     },
     "f16": {
-     "label": "Landing",
-     "figure": "1.56",
-     "unit": "G",
+     "lead": "Landing: 1.56 G.",
      "say": "Firm, 410 ft/min."
     },
     "f15": {
-     "label": "Landing",
-     "figure": "1.21",
-     "unit": "G",
+     "lead": "Landing: 1.21 G.",
      "say": "Good, 140 ft/min."
     },
     "f14": {
-     "label": "Landing",
-     "figure": "1.17",
-     "unit": "G",
+     "lead": "Landing: 1.17 G.",
      "say": "Soft, 130 ft/min."
     },
     "f13": {
-     "label": "Landing",
-     "figure": "180",
-     "unit": "ft/min",
+     "lead": "Landing: 180 ft/min.",
      "say": "In your band."
     },
     "f12": {
-     "label": "Landing",
-     "figure": "1.19",
-     "unit": "G",
+     "lead": "Landing: 1.19 G.",
      "say": "Soft, 120 ft/min."
     },
     "f11": {
-     "label": "Landing",
-     "figure": "1.27",
-     "unit": "G",
+     "lead": "Landing: 1.27 G.",
      "say": "Good, 170 ft/min."
     },
     "f10": {
-     "label": "Landing",
-     "figure": "1.31",
-     "unit": "G",
+     "lead": "Landing: 1.31 G.",
      "say": "Good, 200 ft/min."
     },
     "f9": {
-     "label": "Landing",
-     "figure": "1.30",
-     "unit": "G",
+     "lead": "Landing: 1.30 G.",
      "say": "Good, 190 ft/min."
     },
     "f8": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     },
     "f7": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 160 ft/min."
     },
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.23",
-     "unit": "G",
+     "lead": "Landing: 1.23 G.",
      "say": "Good, 150 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "640",
-     "unit": "ft/min",
+     "lead": "Landing: 640 ft/min.",
      "say": "Outside your band."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good, 185 ft/min."
     },
     "f0": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     }
    }
@@ -2638,123 +2459,83 @@
    },
    "leads": {
     "f19": {
-     "label": "Landing",
-     "figure": "1.28",
-     "unit": "G",
+     "lead": "Landing: 1.28 G.",
      "say": "Good, 180 ft/min."
     },
     "f18": {
-     "label": "Landing",
-     "figure": "220",
-     "unit": "ft/min",
+     "lead": "Landing: 220 ft/min.",
      "say": "In your band."
     },
     "f17": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 150 ft/min."
     },
     "f16": {
-     "label": "Landing",
-     "figure": "1.56",
-     "unit": "G",
+     "lead": "Landing: 1.56 G.",
      "say": "Firm, 410 ft/min."
     },
     "f15": {
-     "label": "Landing",
-     "figure": "1.21",
-     "unit": "G",
+     "lead": "Landing: 1.21 G.",
      "say": "Good, 140 ft/min."
     },
     "f14": {
-     "label": "Landing",
-     "figure": "1.17",
-     "unit": "G",
+     "lead": "Landing: 1.17 G.",
      "say": "Soft, 130 ft/min."
     },
     "f13": {
-     "label": "Landing",
-     "figure": "1.38",
-     "unit": "G",
+     "lead": "Landing: 1.38 G.",
      "say": "Good, 240 ft/min."
     },
     "f12": {
-     "label": "Landing",
-     "figure": "1.19",
-     "unit": "G",
+     "lead": "Landing: 1.19 G.",
      "say": "Soft, 120 ft/min."
     },
     "f11": {
-     "label": "Landing",
-     "figure": "1.27",
-     "unit": "G",
+     "lead": "Landing: 1.27 G.",
      "say": "Good, 170 ft/min."
     },
     "f10": {
-     "label": "Landing",
-     "figure": "1.31",
-     "unit": "G",
+     "lead": "Landing: 1.31 G.",
      "say": "Good, 200 ft/min."
     },
     "f9": {
-     "label": "Landing",
-     "figure": "1.30",
-     "unit": "G",
+     "lead": "Landing: 1.30 G.",
      "say": "Good, 190 ft/min."
     },
     "f8": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     },
     "f7": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
+     "lead": "Landing: 1.24 G.",
      "say": "Good, 160 ft/min."
     },
     "f6": {
-     "label": "Landing",
-     "figure": "1.33",
-     "unit": "G",
+     "lead": "Landing: 1.33 G.",
      "say": "Good, 210 ft/min."
     },
     "f5": {
-     "label": "Landing",
-     "figure": "1.57",
-     "unit": "G",
+     "lead": "Landing: 1.57 G.",
      "say": "Firm, 390 ft/min."
     },
     "f4": {
-     "label": "Landing",
-     "figure": "1.23",
-     "unit": "G",
+     "lead": "Landing: 1.23 G.",
      "say": "Good, 150 ft/min."
     },
     "f3": {
-     "label": "Landing",
-     "figure": "1.22",
-     "unit": "G",
+     "lead": "Landing: 1.22 G.",
      "say": "Good, 140 ft/min."
     },
     "f2": {
-     "label": "Landing",
-     "figure": "1.42",
-     "unit": "G",
+     "lead": "Landing: 1.42 G.",
      "say": "Good, 260 ft/min."
     },
     "f1": {
-     "label": "Landing",
-     "figure": "1.29",
-     "unit": "G",
+     "lead": "Landing: 1.29 G.",
      "say": "Good."
     },
     "f0": {
-     "label": "Landing",
-     "figure": null,
-     "sign": "Not recorded",
+     "lead": "Landing: Not recorded.",
      "say": null
     }
    }

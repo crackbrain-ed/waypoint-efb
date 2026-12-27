@@ -13,6 +13,11 @@ test('risk 1: the first ten, the last ten and the aim stand at their values, and
   assert.equal(find('.wl-form-tape__figures').textContent, 'Typically 1.3 G, was 1.5');
 });
 
+test('a first ten at the place of the last ten is a ring around it', () => {
+  const around = (first: number) => draw(h(FormTape, { ...tape, first })).find('.wl-form-tape__point:not(.wl-form-tape__point--last)').hasAttribute('data-around');
+  assert.deepEqual([1.3, 1.32, 1.36].map(around), [true, true, false]);
+});
+
 test('without a first ten only the last ten and the aim; the scale may run from high to low', () => {
   assert.deepEqual(at(draw(h(FormTape, { ...tape, first: undefined, scale: { from: 2, to: 1 } })).place), [['aim', '60%', '20%'], ['point wl-form-tape__point--last', '70%', '']]);
 });

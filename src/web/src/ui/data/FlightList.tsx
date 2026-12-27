@@ -47,7 +47,7 @@ function Columns({ rows, columns, press, onOpen }: Extract<FlightListProps, { co
       {!narrow && <div className="wl-flight-list__row wl-flight-list__head" aria-hidden="true">{[columns.flight, columns.stood, columns.block, columns.landing, columns.score].map((text) => <span key={text}>{text}</span>)}</div>}
       <ul>
         {rows.map((f) => {
-          const look = (told: boolean) => (told ? undefined : 'quiet'), block = <>{!narrow && said(columns.block)}{f.block}</>, score = f.scored ? <>{narrow ? `${columns.score} ` : said(columns.score)}{f.score}</> : f.score;
+          const look = (told: boolean) => (told ? undefined : 'quiet'), named = (name: string, text: string) => <>{narrow ? `${name}: ` : said(name)}{text}</>, block = named(columns.block, f.block), score = named(columns.score, f.score);
           return (
             <li key={f.id}>
               <button type="button" className="wl-flight-list__row wl-flight-list__row--opens" data-press={press} onClick={() => onOpen(f.id)}>

@@ -5,12 +5,12 @@
 // what is pressed. pageViews.test.ts names every scene with kept pictures that is missing. `npm run test:line -- --only <scene>` runs it alone.
 import { readFileSync } from 'node:fs';
 import type { LockState } from '../answer.ts';
-import type { Snapshot } from '../state.ts';
+import type { Insights, QuestionId, Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
 import { answerCases } from './answerCases.ts';
 import { answerOf } from './answerViews.ts';
-import { approachViews } from './approachViews.ts';
+import { approachViews, descentViews, type DescentCase } from './approachViews.ts';
 import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
@@ -126,6 +126,8 @@ const book = (tab: string, { told, insights, history }: LogbookView, held: Parti
   told, at: `&p=logbook&tab=${tab}`, flat: true, until: '[role="tabpanel"] > :not(:empty)', ...held,
   answers: { history, insights: insights === 'reading' ? 'waits' : 'refused' in insights ? { refuse: { error: { code: 'x', message: insights.refused } }, status: 500 } : insights, 'airports/names': namesOf(airports), ...more },
 });
+/** What the core gives the page of a question. */
+const answerPage = (insights: Insights, id: QuestionId, page: object | null): Record<string, Answer> => ({ 'insights/answer/': { ...answerOf(insights, id), page }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
 const flown = (insights: LogbookView['insights']): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
 /** The scene has some of the parts of Insights, by the ids of their headings. */
 const parts = (...ids: string[]) => ({ until: `#${ids[0]}`, hides: `.wl-page-logbook__part > :not(.wl-page-logbook), .wl-page-logbook > :not(:has(${ids.map((id) => `#${id}`).join(', ')}))` });
@@ -233,6 +235,10 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, page } = make(), now = answerOf(insights, id);
     return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }),
+  'insights-descent': each(descentViews as Record<string, () => DescentCase>, (make) => {
+    const { insights, page } = make();
+    return book('Insights&q=descent', flown(insights), { until: '#descent' }, answerPage(insights, 'descent', page));
+  }),
   'insights-landings': down(each(landingCases as Record<string, () => LandingCase>, (make) => {
     const { insights, id, given } = make();
     return book(`Insights&q=${id}`, flown(insights), { until: '.wl-page-insights__landings' }, { 'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
@@ -251,9 +257,9 @@ export const pageViews: Record<string, Views> = {
   'insights-go': each(goViews as Record<string, () => LogbookView['insights']>, (make) => book('Insights', onFly(make()), parts('go'))),
   'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
-    const { insights, approaches } = make();
-    return book('Approach', flown(insights), { until: '#approach' }, { 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
-  }), { foot: ['ten', 'foot'] }),
+    const { insights, approaches, page } = make();
+    return book('Approach', flown(insights), { until: '#approach' }, { ...answerPage(insights, 'stable', page), 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
+  }), { foot: ['usual', 'foot'] }),
   'insights-flight': down(each(flightViews as Record<string, () => FlightCase>, (make) => {
     const { insights, id, page, debrief: d } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
     return book(`Flights&flight=${id}`, flown(insights), { until: '#flight' }, { 'insights/flight/': page === 'reading' ? 'waits' : page === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in page ? refused(page.refused) : page, 'flights/': d ?? refused('x') });

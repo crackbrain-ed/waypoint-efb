@@ -6,7 +6,7 @@ export const logbook = {
   'log.unread': { shows: "That the flights couldn't be read, and why", reads: [], page: "the refusal of the page's own read", shape: ['stage/logbook.ts'], missing: 'hide', pace: 'press' },
   'log.waiting': { shows: 'How many older flights are still being worked out', reads: ['insights.waiting', 'live.status'], shape: ['stage/logbook.ts'], missing: 'hide', pace: 'open' },
   'log.empty': { shows: 'That there is no flight yet', reads: ['insights.flights'], shape: ['stage/logbook.ts'], missing: 'hide', pace: 'open' },
-  'log.lead': { shows: 'The chosen landing: its G, or without one its rate', reads: ['insights.logbook'], shape: ['stage/logbook.ts'], missing: { sign: 'Not recorded' }, pace: 'press' },
+  'log.lead': { shows: 'The chosen landing: its G, or without one its rate', reads: ['insights.logbook'], shape: ['stage/logbook.ts'], missing: { says: 'Not recorded' }, pace: 'press' },
   'log.say': { shows: 'What is said of the chosen landing', reads: ['insights.logbook', 'insights.band', 'insights.run'], shape: ['stage/insights/touch.ts'], missing: { says: 'no sentence' }, pace: 'press' },
   'log.trend': { shows: 'The last 20 landings as one line', reads: ['insights.logbook', 'insights.band'], shape: ['stage/insights/last20.ts'], missing: { says: 'no line under two' }, pace: 'press' },
   'log.tabs': { shows: 'How many flights there are', reads: ['insights.flights'], shape: ['insights.plural'], missing: 'hide', pace: 'open' },

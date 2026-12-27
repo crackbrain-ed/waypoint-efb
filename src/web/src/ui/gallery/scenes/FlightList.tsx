@@ -13,7 +13,7 @@ const COLUMNS = { flight: 'Flight', stood: 'What stood out', block: 'Block', lan
 const IN_COLUMNS = [
   told('1', 'XEXB to XEXA', '10 Jan, XAMPLE1', 'XX-AAA, Example Twinjet', '6 min late into the descent', '52 min', '1.24 G', 'good, 150 ft/min', '88', { names: 'Sampleville to Exampleton' }),
   told('2', 'XEXA to XEXC', '2 Jan, XAMPLE2', 'Type not told', '1.62 G, a firm landing', '1 h 10 min', '390 ft/min', '', 'Parts scored, no total', { scored: false, mark: 'Planned to XEXB' }),
-  told('3', 'XEXD to XEXA', '27 Dec 2025, XAMPLE1', 'XX-AAB, Example Prop', 'Not worked out yet', 'Block time not recorded', 'Not recorded', '', 'No score', { recorded: false, scored: false }),
+  told('3', 'XEXD to XEXA', '27 Dec 2025, XAMPLE1', 'XX-AAB, Example Prop', 'Not worked out yet', 'Not recorded', 'Not recorded', '', 'No score', { recorded: false, scored: false }),
   told('4', 'XEXA to XEXB, by way of XEXC', '30 September 2026, UnbrokenUnbrokenUnbroken', 'XX-AAA, Example Twinjet with a name that goes on', '26 kt above your touchdown speed at 1,000 ft', '12 h 36 min', '1.21 G', 'hard, 1,150 ft/min', '100', { names: 'Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport' }),
 ];
 export const views = ['plain', 'whole', 'columns'];

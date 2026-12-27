@@ -6,10 +6,8 @@ import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
 
-const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts'), { partFor } = await source('/src/pages/logbook/tab.ts') as typeof import('../pages/logbook/tab.ts');
+const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts');
 
-/** The question has a page of its own in place of the frame. */
-export const ownPage = (id: AnswerCase['id']) => partFor({ tab: 'home', q: id })?.id !== 'answer';
 /** The page of the question, by its row on Insights, until `end`. `content`: what stands under its title; without a word on it nothing. */
 export async function openAnswer({ insights, id, page: at }: AnswerCase, options: Parameters<typeof openLogbook>[2] = {}, content: AnyAnswer[] = []) {
   const had = answerParts.splice(0, answerParts.length, ...content);
@@ -18,7 +16,9 @@ export async function openAnswer({ insights, id, page: at }: AnswerCase, options
   const nth = insights.answers.answers.filter((a) => a.state === 'answered').findIndex((a) => a.id === id), by = page.all('[data-press="ins.answers.open"]')[nth] as HTMLElement;
   by.focus();
   page.click(by);
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all(ownPage(id) ? '#logbook-part h2[tabindex]' : '#answer').length;) await settle();
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#answer').length;) await settle();
+  // The code of what stands under the title comes when it is first shown.
+  if (content.some((e) => e.id === id)) for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#logbook-part :is([data-v="ans.goes"], .wl-page-insights__landings)').length;) await settle();
   await settle();
   return { ...line, end: () => { line.end(); answerParts.splice(0, answerParts.length, ...had); } };
 }
