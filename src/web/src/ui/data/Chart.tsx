@@ -129,13 +129,14 @@ export function Chart<D>({ label: named, data: given, draw, over, table, short, 
     const x = (along / 100) * width;
     return { id: go(slotAt(x, n, box)), on: x >= box.left && x <= box.right };
   };
+  const title = pick?.name ?? label;
   const picture = (
     <svg className="wl-chart" data-enter={!entered || undefined} style={{ height }} aria-hidden="true" onAnimationEnd={() => setEntered(true)}>{over ? <>{drawing}{known && over(data, box)}</> : drawing}</svg>
   );
   return (
     <div>
       {pick && n > 0 ? (
-        <div className="wl-chart__place" ref={place} role="slider" tabIndex={0} aria-label={pick.name ?? label} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1 || n} aria-valuetext={point?.name}
+        <div className="wl-chart__place" ref={place} role="slider" tabIndex={0} aria-label={title} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1 || n} aria-valuetext={point?.name}
           data-press={pick.press}
           onPointerDown={(e) => {
             finger.current = null;
