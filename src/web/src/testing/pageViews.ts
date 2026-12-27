@@ -19,6 +19,7 @@ import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
 import { formViews, newer, REFUSED, sheets } from './formViews.ts';
 import type { Modes } from './footViews.ts';
+import { goViews, onFly } from './goViews.ts';
 import { homeViews } from './homeViews.ts';
 import { landingCases, type LandingCase } from './landingViews.ts';
 import { last20Views } from './last20Views.ts';
@@ -245,6 +246,7 @@ export const pageViews: Record<string, Views> = {
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },
+  'insights-go': each(goViews as Record<string, () => LogbookView['insights']>, (make) => book('Insights', onFly(make()), parts('go'))),
   'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
     const { insights, approaches } = make();

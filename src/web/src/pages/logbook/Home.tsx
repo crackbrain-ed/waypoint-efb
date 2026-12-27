@@ -26,7 +26,7 @@ export default function Home(props: TabProps) {
     <>
       <div className="wl-page-logbook">
         <LastFlight view={view} open={open} down={down} />
-        {homeOrder.map(({ id, wide }) => { const entry = homeFor(id); return entry && <Section entry={entry} wide={wide} props={props} onWithout={onWithout} key={id} />; })}
+        {homeOrder.map(({ id, ...room }) => { const entry = homeFor(id); return entry && (entry.shown?.(view) ?? true) && <Section entry={entry} {...room} props={props} onWithout={onWithout} key={id} />; })}
         {/* Once for all sections that did not come. */}
         {said && <div className="wl-page-logbook__group">{said.sentence}<div>{said.press}</div></div>}
       </div>

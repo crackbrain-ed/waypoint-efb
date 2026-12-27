@@ -12,8 +12,8 @@ export type Question = typeof questions[number];
  * set of flights (Flights), the goal (Insights) or the year (You). `set` is the set as the core reads it, not yet written for an address.
  */
 export interface Sub { tab: Tab; key?: string; q?: Question; flight?: string; set?: string; page?: 'goal' | 'year' }
-/** What a page is given back when the pilot comes back up to it: its choices, and where it was left. In memory only. `reading`: what the page reads itself is not there yet; `ready` is called when it is. */
-export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; press: string | null; nth: number }; reading?: boolean; ready?: () => void }
+/** What a page is given back when the pilot comes back up to it: its choices, and where it was left. In memory only. `reading`: what the page reads itself is not there yet; `ready` is called when it is. `away`: it was left for Fly, and Back leads to it. */
+export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; press: string | null; nth: number }; reading?: boolean; ready?: () => void; away?: true }
 export interface InsightsCalls {
   insights: () => Promise<Insights>;
   approaches: () => Promise<ApproachesView>;
@@ -42,6 +42,8 @@ export interface Book extends InsightsCalls, Pick<HistoryCalls, 'history'> {
   open: (flightId: string) => void;
   /** Goes to Fly. */
   start: () => void;
+  /** Goes to Fly with the two airports filled in, and nothing pressed there. Back leads here again. Null while Fly shows a flight. */
+  plan: ((from: string, to: string) => void) | null;
   /** Goes to the network's place in Settings. */
   network: () => void;
 }

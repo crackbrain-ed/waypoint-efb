@@ -8,7 +8,7 @@ import { SILENT } from '../lost.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
-  type Fields, type StartDraft,
+  type Fields,
 } from '../startFields.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines } from '../tips.ts';
@@ -119,14 +119,6 @@ export const checks = {
 export const cleaned = {
   registration: (text: string) => cleanRegistration(text), time: (text: string) => normaliseDeparture(cleanDeparture(text))!, call: (text: string) => cleanCallsign(text),
 };
-
-/** Before the first flight nobody has flown on the network, so it is Offline until the pilot chooses it: wayPoint never takes it by itself. After that it is as useFly.ts has it. */
-export function neverByItself(draft: StartDraft, featured: string | null | undefined, kinds: { airline: boolean; planned: boolean }): StartDraft {
-  if (featured) return draft;
-  const mine = draft.scenario ? switchesOf(draft.scenario) : null, on = !!mine?.online || Object.values(draft.nets ?? {}).some(Boolean), nets = { ...draft.nets };
-  for (const kind of ['airline', 'planned'] as const) if (nets[kind] === undefined && mine?.kind !== kind) nets[kind] = on;
-  return { ...draft, nets, scenario: draft.scenario ?? scenarioFor(kinds.airline ? 'airline' : kinds.planned ? 'planned' : 'free', false) };
-}
 
 const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/…$/, '.'));
 const icons = { airline: 'ticket', planned: 'route-plane', free: 'flight' } as const;
