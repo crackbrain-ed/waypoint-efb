@@ -4815,7 +4815,7 @@
       "name": "Dispatch to off blocks",
       "figure": "64 min",
       "difference": "+15",
-      "say": "Off blocks was 15 min late. Services at the stand took 31 of the 64 min."
+      "say": "Services at the stand took 31 of the 64 min."
      },
      "out": {
       "name": "Taxi out",
@@ -5819,7 +5819,7 @@
       "name": "Dispatch to off blocks",
       "figure": "64 min",
       "difference": "+15",
-      "say": "Off blocks was 15 min late. Services at the stand took 31 of the 64 min."
+      "say": "Services at the stand took 31 of the 64 min."
      },
      "out": {
       "name": "Taxi out",
@@ -6885,7 +6885,7 @@
       "name": "Dispatch to off blocks",
       "figure": "64 min",
       "difference": "+15",
-      "say": "Off blocks was 15 min late. Services at the stand took 31 of the 64 min. 16 of your last 20 evenings took 31 to 51 min."
+      "say": "Services at the stand took 31 of the 64 min. 16 of your last 20 evenings took 31 to 51 min."
      },
      "out": {
       "name": "Taxi out",
