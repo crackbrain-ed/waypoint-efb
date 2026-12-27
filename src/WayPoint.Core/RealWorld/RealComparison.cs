@@ -14,7 +14,7 @@ public sealed record ComparedValues(string Topic, double? Yours, double? Real, s
 
 /// <summary>
 /// Five sentences on how the flight differed from the real one. Pure. The words hold durations, distances and the pilot's
-/// own plan runways only: no time of day, registration, position, id or real runway ident, so they can outlive the raw rows.
+/// own runways only, planned and landed on: no time of day, registration, position, id or real runway ident, so they can outlive the raw rows.
 /// </summary>
 public static partial class RealComparison
 {
