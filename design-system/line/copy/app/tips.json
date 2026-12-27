@@ -41,5 +41,7 @@
   "5 minutes before the plan's top of descent.",
   "Arrival changed",
   "A new ATIS at your destination with another runway or QNH.",
+  "Ready at the stand",
+  "Boarding and fuelling are done.",
   "Shown only when the wayPoint window is not in front."
 ]

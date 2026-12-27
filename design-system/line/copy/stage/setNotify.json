@@ -52,6 +52,8 @@
   "5 minutes before the plan's top of descent.",
   "Arrival changed",
   "A new ATIS at your destination with another runway or QNH.",
+  "Ready at the stand",
+  "Boarding and fuelling are done.",
   { "says": "Connection to {network} lost", "reads": "Connection to VATSIM lost" },
   "The connection ended during a flight and wayPoint did not end it.",
   "Windows notification: {title}. {body}",

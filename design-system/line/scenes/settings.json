@@ -888,6 +888,20 @@
      }
     },
     {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -2640,6 +2654,20 @@
      }
     },
     {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4324,6 +4352,20 @@
      }
     },
     {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -5975,6 +6017,20 @@
      }
     },
     {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -7490,6 +7546,20 @@
      }
     },
     {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -8416,6 +8486,20 @@
        "which": "arrivalChanged"
       },
       "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
       "on": true
      }
     },
@@ -9373,6 +9457,20 @@
        "which": "arrivalChanged"
       },
       "name": "Arrival changed",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-standReady",
+     "label": "Ready at the stand",
+     "note": "Boarding and fuelling are done.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "standReady"
+      },
+      "name": "Ready at the stand",
       "on": true
      }
     },
