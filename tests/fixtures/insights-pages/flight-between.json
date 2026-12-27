@@ -1,0 +1,691 @@
+{
+ "flight": {
+  "id": "example-logbook-36",
+  "date": "2025-12-28",
+  "from": "XQAD",
+  "to": "XQAA",
+  "toReason": null,
+  "aircraft": "XTRI",
+  "registration": "XX-QAC",
+  "callsign": "XMP134",
+  "blockMinutes": 120.38333333333334,
+  "rate": 130,
+  "landing": {
+   "state": "scored",
+   "number": 83
+  },
+  "flight": {
+   "state": "scored",
+   "number": 100
+  },
+  "stable1000": false,
+  "stable500": true,
+  "g": 1.21,
+  "word": "good",
+  "gReason": null,
+  "stoodOut": "nothing",
+  "measures": [
+   0,
+   16,
+   1.21,
+   1400,
+   20,
+   -2,
+   31
+  ],
+  "runway": "24",
+  "across": 12,
+  "side": 20,
+  "exact": false
+ },
+ "usual": {
+  "onType": 34,
+  "ready": true,
+  "counted": 7,
+  "stoodOut": null,
+  "measures": [
+   {
+    "id": "descent",
+    "value": 0,
+    "before": [
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0
+    ],
+    "usual": {
+     "from": 0,
+     "to": 4,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "speed",
+    "value": 16,
+    "before": [
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2
+    ],
+    "usual": {
+     "from": 2,
+     "to": 16,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "touchdown",
+    "value": 1.21,
+    "before": [
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21
+    ],
+    "usual": {
+     "from": 1.21,
+     "to": 1.21,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "point",
+    "value": 1400,
+    "before": [
+     2000,
+     1600,
+     1200,
+     2500,
+     2200,
+     1800,
+     1400,
+     2800,
+     2400,
+     2000,
+     1700,
+     1300,
+     2600,
+     2200,
+     1900,
+     1500,
+     2800,
+     2500,
+     2100,
+     1700
+    ],
+    "usual": {
+     "from": 1400,
+     "to": 2600,
+     "inside": 16,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "centreline",
+    "value": 20,
+    "before": [
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10
+    ],
+    "usual": {
+     "from": 0,
+     "to": 20,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "airTime",
+    "value": -2,
+    "before": [
+     0,
+     -2,
+     -1,
+     -1,
+     -2,
+     -1,
+     -1,
+     0,
+     -2,
+     -2,
+     1,
+     -1,
+     -2,
+     -1,
+     -1,
+     0,
+     -2,
+     -1,
+     1,
+     -1
+    ],
+    "usual": {
+     "from": -2,
+     "to": 0,
+     "inside": 18,
+     "all": 20
+    },
+    "outside": false
+   },
+   {
+    "id": "pushback",
+    "value": 31,
+    "before": [
+     34,
+     41,
+     28,
+     52,
+     38,
+     47,
+     31,
+     34,
+     41,
+     28,
+     52,
+     38,
+     47,
+     31,
+     34,
+     41,
+     28,
+     52,
+     38,
+     47
+    ],
+    "usual": {
+     "from": 28,
+     "to": 52,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false
+   }
+  ],
+  "waits": false
+ },
+ "account": {
+  "parts": [
+   {
+    "id": "beforeOffBlocks",
+    "shown": 0,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "taxiOut",
+    "shown": 0,
+    "reason": null,
+    "took": 5,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "air",
+    "shown": 0,
+    "reason": null,
+    "took": 113,
+    "inside": [
+     {
+      "id": "wind",
+      "shown": 1,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     },
+     {
+      "id": "rest",
+      "shown": -2,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     },
+     {
+      "id": "paused",
+      "shown": 1,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     }
+    ],
+    "whole": null
+   },
+   {
+    "id": "taxiIn",
+    "shown": 1,
+    "reason": null,
+    "took": 3,
+    "inside": [],
+    "whole": null
+   }
+  ],
+  "atStand": 1,
+  "evening": 31,
+  "steps": [
+   {
+    "id": "waypoint",
+    "shown": 3,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "tool",
+    "shown": 19,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "services",
+    "shown": null,
+    "reason": "notRecorded",
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "pilot",
+    "shown": 5,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "unknown",
+    "shown": 4,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   }
+  ],
+  "services": [
+   {
+    "service": "boarding",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   },
+   {
+    "service": "fuel",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   },
+   {
+    "service": "catering",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   }
+  ],
+  "largest": "tool",
+  "pushback": null,
+  "newPlanAt": []
+ },
+ "landing": {
+  "id": "landing",
+  "state": "scored",
+  "number": 83,
+  "counted": 5,
+  "of": 5,
+  "parts": [
+   {
+    "id": "stable",
+    "max": 35,
+    "points": 17.5,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "touchdown",
+    "max": 25,
+    "points": 25,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "attitude",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "aiming",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "centreline",
+    "max": 10,
+    "points": 10,
+    "reason": null,
+    "missing": []
+   }
+  ]
+ },
+ "score": {
+  "id": "flight",
+  "state": "scored",
+  "number": 100,
+  "counted": 3,
+  "of": 4,
+  "parts": [
+   {
+    "id": "plan",
+    "max": 40,
+    "points": 40,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "airTime",
+    "max": 30,
+    "points": 30,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "onTime",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "fuel",
+    "max": 15,
+    "points": null,
+    "reason": "fuelUnproven",
+    "missing": []
+   }
+  ]
+ },
+ "gates": [
+  {
+   "feet": 1000,
+   "stable": false,
+   "reason": null,
+   "checks": [
+    {
+     "id": "speed",
+     "ok": false,
+     "reason": null
+    },
+    {
+     "id": "sink",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sinkSteady",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "flaps",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "gear",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "path",
+     "ok": true,
+     "reason": null
+    }
+   ]
+  },
+  {
+   "feet": 500,
+   "stable": true,
+   "reason": null,
+   "checks": [
+    {
+     "id": "speed",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sink",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sinkSteady",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "flaps",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "gear",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "path",
+     "ok": true,
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "place": {
+  "runway": "24",
+  "planned": "34",
+  "point": 1400,
+  "side": 20,
+  "exact": false,
+  "across": -12,
+  "ahead": 8,
+  "pointReason": null,
+  "sideReason": null
+ },
+ "weather": {
+  "stormTold": {
+   "value": 0,
+   "reason": null
+  },
+  "stormMet": {
+   "value": 0,
+   "reason": null
+  },
+  "roughTold": {
+   "value": 1,
+   "reason": null
+  },
+  "roughMet": {
+   "value": 0,
+   "reason": null
+  }
+ },
+ "wind": {
+  "points": [
+   {
+    "ident": "XAAAA",
+    "nm": 1.4,
+    "toldKt": 7.5,
+    "metKt": 18.1,
+    "at": "2025-12-28T19:07:51+00:00"
+   },
+   {
+    "ident": "XAAAB",
+    "nm": 28,
+    "toldKt": 13.8,
+    "metKt": 25.8,
+    "at": "2025-12-28T19:13:25+00:00"
+   },
+   {
+    "ident": "TOC",
+    "nm": 59.7,
+    "toldKt": 18,
+    "metKt": 35,
+    "at": "2025-12-28T19:20:05+00:00"
+   },
+   {
+    "ident": "XAAAC",
+    "nm": 332.7,
+    "toldKt": -16.5,
+    "metKt": -28.8,
+    "at": "2025-12-28T20:06:23.576+00:00"
+   },
+   {
+    "ident": "XAAAD",
+    "nm": 487.3,
+    "toldKt": -16.5,
+    "metKt": -28.8,
+    "at": "2025-12-28T20:28:33.254+00:00"
+   },
+   {
+    "ident": "TOD",
+    "nm": 544.3,
+    "toldKt": -16.6,
+    "metKt": 24.6,
+    "at": "2025-12-28T20:45:42+00:00"
+   },
+   {
+    "ident": "XAAAE",
+    "nm": 581.8,
+    "toldKt": 13.8,
+    "metKt": 15.3,
+    "at": "2025-12-28T20:52:57+00:00"
+   },
+   {
+    "ident": "XAAAF",
+    "nm": 606.3,
+    "toldKt": 9.4,
+    "metKt": 9.4,
+    "at": "2025-12-28T20:57:42+00:00"
+   }
+  ],
+  "told": {
+   "value": -10,
+   "reason": null
+  },
+  "met": {
+   "value": -13,
+   "reason": null
+  },
+  "ofOneWay": true,
+  "reason": null
+ },
+ "gaps": {
+  "all": [
+   {
+    "kind": "paused",
+    "stage": "cruise",
+    "from": "2025-12-28T20:41:22+00:00",
+    "to": "2025-12-28T20:42:22+00:00"
+   }
+  ],
+  "minutes": 1,
+  "onlyLastAway": false
+ },
+ "real": {
+  "number": null,
+  "type": null,
+  "compared": false,
+  "rows": [],
+  "sentences": []
+ },
+ "before": "example-logbook-35",
+ "after": "example-logbook-37",
+ "waits": false,
+ "unread": 0
+}

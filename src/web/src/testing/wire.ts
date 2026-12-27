@@ -132,6 +132,52 @@ function members(text: string): Map<string, string> {
   return found;
 }
 
+/** Cut at the given sign where no bracket and no text in quotes is open. */
+export function parts(text: string, by: string): string[] {
+  const found: string[] = [];
+  let depth = 0, from = 0, quoted = false;
+  for (let i = 0; i <= text.length; i++) {
+    if (text[i] === "'") quoted = !quoted;
+    else if (!quoted && '{([<'.includes(text[i] ?? ' ')) depth++;
+    else if (!quoted && '})]>'.includes(text[i] ?? ' ')) depth--;
+    if (i === text.length || (text[i] === by && depth === 0 && !quoted)) { found.push(text.slice(from, i).trim()); from = i + 1; }
+  }
+  return found.filter(Boolean);
+}
+
+/** Where a value is not what its type says: a field too many or missing, a null or a text the type does not know. Types it can't read are named too. */
+export function misfits(source: string, type: string, value: unknown, at = type): string[] {
+  const told = parts(type, '|');
+  if (told.length > 1) return told.some((t) => misfits(source, t, value, at).length === 0) ? []
+    : value === null ? [`${at}: null`] : told.filter((t) => t !== 'null').map((t) => misfits(source, t, value, at)).sort((a, b) => a.length - b.length)[0];
+  const list = /^(?:\((.*)\)|([\s\S]*))\[\]$/.exec(type);
+  if (list) return Array.isArray(value) ? value.flatMap((v, i) => misfits(source, list[1] ?? list[2], v, `${at}[${i}]`)) : [`${at}: no list`];
+  if (type === 'null') return value === null ? [] : [`${at}: not null`];
+  if (['string', 'number', 'boolean'].includes(type)) return typeof value === type ? [] : [`${at}: ${value === null ? 'null' : typeof value} for ${type}`];
+  if (type.startsWith("'")) return `'${String(value)}'` === type ? [] : [`${at}: ${String(value)}`];
+  if (type.startsWith('keyof ')) return fieldsOf(source, type.slice(6))?.has(String(value)) ? [] : [`${at}: ${String(value)}`];
+  const alias = /^\w+$/.test(type) && new RegExp(`type ${type} =([^;{]*);`).exec(source);
+  if (alias) return misfits(source, alias[1].replace(/^\s*\|/, '').trim(), value, at);
+  const fields = type.startsWith('{') ? fieldsOf(`interface Inline ${type}`, 'Inline') : fieldsOf(source, type);
+  if (!fields?.size) return [`${at}: ${type} is no type of the page`];
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return [`${at}: no ${type}`];
+  return [
+    ...Object.keys(value).filter((k) => !fields.has(k)).map((k) => `${at}.${k} is not typed`),
+    ...[...fields].flatMap(([k, t]) => (k in value ? misfits(source, t, (value as Record<string, unknown>)[k], `${at}.${k}`) : [`${at}.${k} is not sent`])),
+  ];
+}
+
+/** The members a C# record writes, by their names on the wire, and whether each may be null. Its primary constructor and what its body declares with `init`. */
+export function recordOf(source: string, name: string): Map<string, boolean> | null {
+  const plain = source.replace(/\/\/.*/g, '');
+  const at = new RegExp(`record ${name}\\(`).exec(plain);
+  if (!at) return null;
+  const open = at.index + at[0].length - 1, given = between(plain, open), rest = plain.slice(open + given.length + 2);
+  const ends = rest.search(/[;{]/), body = rest[ends] === '{' ? between(rest, ends) : '';
+  const all = [...parts(given, ',').map((p) => /^(.*\S)\s+(\w+)(?:\s*=.*)?$/s.exec(p)!), ...body.matchAll(/public (?!static)([\w<>?.]+) (\w+) \{ get; init; \}()/g)];
+  return new Map(all.map(([, type, member]) => [member[0].toLowerCase() + member.slice(1), type.endsWith('?')]));
+}
+
 /** The members of a union of texts, as the page types it. */
 export const unionOf = (source: string, name: string): string[] | null => {
   const said = new RegExp(`type ${name} =([^;]*);`).exec(source);

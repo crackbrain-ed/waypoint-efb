@@ -1,0 +1,310 @@
+{
+ "answer": {
+  "id": "plan",
+  "group": "plan",
+  "state": "answered",
+  "type": "XTRI",
+  "count": 20,
+  "of": 20,
+  "changes": [],
+  "sources": [
+   "D2",
+   "D8",
+   "D16"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "minutes": null,
+   "within": 20,
+   "wind": {
+    "minutes": null,
+    "within": 16,
+    "told": -3,
+    "met": -3,
+    "count": 16,
+    "of": 20,
+    "toGo": 0
+   }
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "flights": [
+   {
+    "air": -1,
+    "calm": null,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-22",
+    "date": "2025-10-18",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "air": -1,
+    "calm": -2,
+    "taxiOut": 0,
+    "taxiIn": null,
+    "offBlocks": 0,
+    "stand": null,
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "air": -1,
+    "calm": 1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-24",
+    "date": "2025-11-01",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "air": -1,
+    "calm": -2,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-28",
+    "date": "2025-11-27",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "air": -1,
+    "calm": 0,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": null,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-30",
+    "date": "2025-12-08",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "air": -1,
+    "calm": -2,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": null,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-32",
+    "date": "2025-12-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": 1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "air": -1,
+    "calm": -2,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "air": -1,
+    "calm": -1,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-38",
+    "date": "2026-01-02",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "air": -1,
+    "calm": 0,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-39",
+    "date": "2026-01-05",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "air": -1,
+    "calm": null,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-40",
+    "date": "2026-01-07",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "air": -1,
+    "calm": -2,
+    "taxiOut": 0,
+    "taxiIn": 1,
+    "offBlocks": 0,
+    "stand": 1,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "air": {
+   "value": -1,
+   "count": 20,
+   "of": 20,
+   "toGo": 0
+  },
+  "taxiOut": {
+   "value": 0,
+   "count": 20,
+   "of": 20,
+   "toGo": 0
+  },
+  "taxiIn": {
+   "value": 1,
+   "count": 19,
+   "of": 20,
+   "toGo": 0
+  },
+  "offBlocks": {
+   "value": 0,
+   "count": 20,
+   "of": 20,
+   "toGo": 0
+  },
+  "stand": {
+   "value": 1,
+   "count": 19,
+   "of": 20,
+   "toGo": 0
+  }
+ }
+}

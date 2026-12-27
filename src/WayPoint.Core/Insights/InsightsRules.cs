@@ -65,8 +65,13 @@ public static class InsightsRules
     public const int Window = 10, ShortWindow = 5;
     /// <summary>Flights, approaches and evenings the "last 20" lists hold.</summary>
     public const int Last = 20;
-    /// <summary>Approaches drawn on one axis.</summary>
+    /// <summary>Approaches drawn on one axis, and the numbers of them a page may ask for.</summary>
     public const int Approaches = 10;
+    public static readonly IReadOnlyList<int> ApproachCounts = [10, 20, 50];
+    /// <summary>Landings with a place before the page of the runway counts them.</summary>
+    public const int PlaceLandings = 10;
+    /// <summary>Landings the pages of the crosswind and of the night draw.</summary>
+    public const int DrawnLandings = 60;
     public const int GoalWindow = 5;
     public const int StreakFrom = 5;
     /// <summary>Flights in the logbook before the run is told.</summary>

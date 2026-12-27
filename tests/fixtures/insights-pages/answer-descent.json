@@ -1,0 +1,235 @@
+{
+ "answer": {
+  "id": "descent",
+  "group": "flying",
+  "state": "answered",
+  "type": "XTRI",
+  "count": 20,
+  "of": 20,
+  "changes": [],
+  "sources": [
+   "D1",
+   "D16"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "minutes": null,
+   "within": 16,
+   "late": 4,
+   "early": 0,
+   "level": {
+    "value": 0,
+    "count": 20,
+    "of": 20,
+    "toGo": 0
+   }
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "flights": [
+   {
+    "minutes": 4,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-22",
+    "date": "2025-10-18",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-24",
+    "date": "2025-11-01",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "minutes": 4,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-28",
+    "date": "2025-11-27",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-30",
+    "date": "2025-12-08",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-32",
+    "date": "2025-12-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 4,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-38",
+    "date": "2026-01-02",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": false,
+    "id": "example-logbook-39",
+    "date": "2026-01-05",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "minutes": 4,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-40",
+    "date": "2026-01-07",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "minutes": 0,
+    "level": 0,
+    "stable1000": true,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "stable": {
+   "first": {
+    "id": "late",
+    "count": 7,
+    "met": null,
+    "middle": null
+   },
+   "second": {
+    "id": "notLate",
+    "count": 32,
+    "met": null,
+    "middle": null
+   },
+   "waits": false,
+   "difference": null,
+   "enough": false
+  }
+ }
+}
