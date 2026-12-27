@@ -17,6 +17,7 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
         public bool Replace;
         public PlanRecord? SavedPlan;
         public NetworkRows SavedNetwork = NetworkRows.None;
+        public IReadOnlyList<GapRow> SavedGaps = [];
     }
 
     private readonly List<Pending> _queue = [];
@@ -34,7 +35,7 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
     public void Begin(StoredFlight flight, DateTimeOffset now, bool stored = false)
     {
         _queue.RemoveAll(p => !p.Dirty);
-        _queue.Add(new Pending(flight) { Dirty = !stored, Saved = stored, SavedPlan = stored ? flight.Plan : null });
+        _queue.Add(new Pending(flight) { Dirty = !stored, Saved = stored, SavedPlan = stored ? flight.Plan : null, SavedGaps = stored ? flight.Gaps : [] });
         _lastSave = now - TimeSpan.FromSeconds(1);
         _lastSample = null;
         LastSavedAt = flight.LastSavedAt;
@@ -124,14 +125,16 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
             try
             {
                 var plan = p.Flight.Plan;
+                var gaps = p.Flight.Gaps;
                 var network = new NetworkRows(p.Flight.External, p.Flight.Checks, p.Flight.Asks);
                 var changed = !ReferenceEquals(network.External, p.SavedNetwork.External)
                     || !ReferenceEquals(network.Checks, p.SavedNetwork.Checks) || !ReferenceEquals(network.Asks, p.SavedNetwork.Asks);
                 store.Save(new FlightBatch(p.Flight, p.Samples, p.Stages, p.Events)
                 {
                     Plan = ReferenceEquals(plan, p.SavedPlan) ? null : plan, Network = changed ? network : null, Replace = p.Replace,
+                    Gaps = ReferenceEquals(gaps, p.SavedGaps) ? null : gaps,
                 });
-                (p.SavedPlan, p.SavedNetwork) = (plan, network);
+                (p.SavedPlan, p.SavedNetwork, p.SavedGaps) = (plan, network, gaps);
             }
             catch (StoreException e)
             {

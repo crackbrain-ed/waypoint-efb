@@ -28,6 +28,7 @@ public class RecorderTests
         public TrackEnds LoadEnds(string id) => new(null, null);
         public IReadOnlyList<CoachingRow> LoadCoaching() => [];
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) { }
+        public DateTimeOffset? LoadSince(string topic) => null;
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => [];
         public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => 0;
         public int RemoveImported(string origin) => 0;
