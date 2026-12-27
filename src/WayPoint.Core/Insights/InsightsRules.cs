@@ -22,7 +22,12 @@ public static class InsightsRules
     /// of 100 pilots who look after each of 100 flights where nothing changed and nothing goes together, about 5 at most
     /// ever read one of these sentences, whether they fly one type or several.
     /// </summary>
-    public const int GroupPoints = 43;
+    public const int GroupPoints = 46;
+    /// <summary>
+    /// What the flights have to carry before that sentence: as much as two groups of 10 on one type. On each type it is the
+    /// product of its two groups over their sum, so 50 flights beside a single late one carry no more than about 1.
+    /// </summary>
+    public const double GroupCarries = 5;
     /// <summary>
     /// A change: at least <see cref="ChangedCount"/> of the last values are each beyond <see cref="ChangedBeyond"/> of those
     /// before them, all on the same side.

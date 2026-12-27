@@ -13,6 +13,12 @@ public sealed record PairView(GroupView First, GroupView Second)
     public bool Enough => First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
 }
 
+/// <summary>A difference between the two groups that is there inside the pilot's types, and not only between them.</summary>
+/// <param name="Pair">The plain counts of the flights it rests on.</param>
+/// <param name="Types">How many types those flights are on: the ones that have flights in both groups.</param>
+/// <param name="OfTypes">How many types are in the book.</param>
+public sealed record LinkView(PairView Pair, int Types, int OfTypes);
+
 /// <summary>The one place that puts two groups of the pilot's own flights side by side: on one type, but for the first page's sentence.</summary>
 public static class Together
 {
@@ -33,13 +39,39 @@ public static class Together
     /// <summary>Stable at 1,000 ft: flights that started down late, and all others.</summary>
     /// <param name="type">A flight whose type is not known is in no group.</param>
     public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type) =>
-        DescentAndStable(rows.Where(r => type is not null && r.Aircraft == type));
+        Shown(Descents(rows.Where(r => type is not null && r.Aircraft == type)));
 
-    private static PairView DescentAndStable(IEnumerable<BookRow> rows)
+    private static PairView Descents(IEnumerable<BookRow> rows)
     {
         var told = rows.Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
         GroupView Group(string id, bool late) => new(id, told.Count(f => f.Late == late), told.Count(f => f.Late == late && f.Stable == true));
-        return Shown(Group(Late, true), Group(NotLate, false));
+        return new(Group(Late, true), Group(NotLate, false));
+    }
+
+    /// <summary>
+    /// The link the first page tells, over all types. Each type's late flights are compared with its own others, so a type
+    /// that is flown later and less stable than another makes none by itself. Null: too few flights, a difference that may
+    /// well be chance, or plain counts that do not show it.
+    /// </summary>
+    /// <param name="rows">The whole book. A flight whose type is not known can't be compared with its own.</param>
+    public static LinkView? DescentLink(IReadOnlyList<BookRow> rows)
+    {
+        var types = rows.Where(r => r.Aircraft is not null).GroupBy(r => r.Aircraft).Select(Descents).ToList();
+        // A type with flights in one group alone says nothing.
+        var both = types.Where(p => p.First.Count > 0 && p.Second.Count > 0).ToList();
+        GroupView Sum(string id, Func<PairView, GroupView> of) => new(id, both.Sum(p => of(p).Count), both.Sum(p => of(p).Met));
+        var all = new PairView(Sum(Late, p => p.First), Sum(NotLate, p => p.Second));
+        if (!all.Enough) return null;
+
+        static double Points(PairView p) => 100.0 * p.First.Met!.Value / p.First.Count - 100.0 * p.Second.Met!.Value / p.Second.Count;
+        // A type counts by its flights, but by no more than its smaller group can carry.
+        static double Weight(PairView p) => (double)p.First.Count * p.Second.Count / (p.First.Count + p.Second.Count);
+        // The margin is for the last digit of the divisions alone.
+        const double Digit = 1e-9;
+        var carried = both.Sum(Weight);
+        if (carried < InsightsRules.GroupCarries - Digit) return null;
+        var points = both.Sum(p => Weight(p) * Points(p)) / carried;
+        return Math.Abs(points) >= InsightsRules.GroupPoints - Digit && points * Points(all) > 0 ? new(all, both.Count, types.Count) : null;
     }
 
     /// <summary>Feet off the centreline: with a wind across, and with hardly any. Those between are in neither.</summary>
@@ -52,17 +84,14 @@ public static class Together
     public static PairView NightAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
         Middles(rows, type, Usual.Touchdown, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
 
-    /// <summary>
-    /// What the first page says, or null: a group is too small, or the difference may well be chance. It is over the flights
-    /// on all types together: a look for each type would be one more chance each to be wrong, and would need the flights of
-    /// each. The page of the question shows both counts of one type at any difference.
-    /// </summary>
-    /// <param name="rows">The whole book.</param>
-    public static string? Say(IReadOnlyList<BookRow> rows) =>
-        DescentAndStable(rows) is { First: { Met: { } a, Count: var ofA }, Second: { Met: { } b, Count: var ofB } }
-        && Math.Abs(a * ofB - b * ofA) * 100 >= InsightsRules.GroupPoints * ofA * ofB
-            ? FormattableString.Invariant($"Started down more than {InsightsRules.DescentMinutes} min late: stable at 1,000 ft on {a} of {ofA} flights. All others: on {b} of {ofB}.")
-            : null;
+    /// <summary>What the first page says of a link: the plain counts, and over which types when there is more than one.</summary>
+    public static string Say(LinkView link)
+    {
+        var (late, others) = link.Pair;
+        var over = link.OfTypes == 1 ? "" : link.Types == link.OfTypes ? " Counted over all your types."
+            : FormattableString.Invariant($" Counted over {link.Types} of your {link.OfTypes} types.");
+        return FormattableString.Invariant($"Started down more than {InsightsRules.DescentMinutes} min late: stable at 1,000 ft on {late.Met} of {late.Count} flights. All others: on {others.Met} of {others.Count}.") + over;
+    }
 
     private static PairView Middles(IReadOnlyList<BookRow> rows, string? type, string measure, Func<BookRow, bool> centrelineTold,
         (string Id, Func<BookRow, bool> In) first, (string Id, Func<BookRow, bool> In) second)
@@ -73,12 +102,9 @@ public static class Together
             var values = told.Where(v => group.In(v.Row)).Select(v => v.Value!.Value).ToList();
             return new(group.Id, values.Count, Middle: Usual.Middle(values, measure));
         }
-        return Shown(Group(first), Group(second));
+        return Shown(new(Group(first), Group(second)));
     }
 
-    private static PairView Shown(GroupView first, GroupView second)
-    {
-        var pair = new PairView(first, second);
-        return pair.Enough ? pair : new(first with { Met = null, Middle = null }, second with { Met = null, Middle = null });
-    }
+    private static PairView Shown(PairView pair) =>
+        pair.Enough ? pair : new(pair.First with { Met = null, Middle = null }, pair.Second with { Met = null, Middle = null });
 }

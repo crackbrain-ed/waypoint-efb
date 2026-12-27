@@ -41,7 +41,9 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     private static PairView Descents(int late, int lateStable, int others, int othersStable) =>
         Together.DescentAndStable(DescentRows(late, lateStable, others, othersStable), "XTWN");
 
-    private static string? Say(int late, int lateStable, int others, int othersStable) => Together.Say(DescentRows(late, lateStable, others, othersStable));
+    private static string? Say(int late, int lateStable, int others, int othersStable) => Say(DescentRows(late, lateStable, others, othersStable));
+
+    private static string? Say(IReadOnlyList<BookRow> rows) => Together.DescentLink(rows) is { } link ? Together.Say(link) : null;
 
     private static ChangedView? Change(IReadOnlyList<BookRow> rows, string measure = Usual.Touchdown) => Changed.Of(rows, measure, "XTWN", _ => true);
 
@@ -83,15 +85,20 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void The_sentence_comes_at_43_points_and_not_just_under_and_the_counts_at_any_difference()
+    public void The_sentence_comes_at_46_points_and_not_just_under_and_the_counts_at_any_difference()
     {
-        Assert.NotNull(Say(20, 10, 20, 19));
-        Assert.NotNull(Say(20, 19, 20, 10));
-        // 50 of 100 against 93 of 100, and against 92.
-        Assert.NotNull(Say(10, 5, 100, 93));
-        var under = Descents(10, 5, 100, 92);
-        Assert.Null(Say(10, 5, 100, 92));
-        Assert.Equal((5, 92), (under.First.Met, under.Second.Met));
+        Assert.NotNull(Say(20, 10, 20, 20));
+        Assert.NotNull(Say(20, 20, 20, 10));
+        // 50 of 100 against 96 of 100, and against 95.
+        Assert.NotNull(Say(10, 5, 100, 96));
+        var under = Descents(10, 5, 100, 95);
+        Assert.Null(Say(10, 5, 100, 95));
+        Assert.Equal((5, 95), (under.First.Met, under.Second.Met));
+        // It needs what two groups of 10 carry.
+        Assert.NotNull(Say(10, 0, 10, 10));
+        Assert.Null(Say(10, 0, 9, 9));
+        Assert.NotNull(Say(8, 0, 14, 14));
+        Assert.Null(Say(8, 0, 13, 13));
         var same = Descents(10, 9, 10, 9);
         Assert.Equal((9, 9), (same.First.Met, same.Second.Met));
     }
@@ -99,10 +106,30 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void The_sentence_is_over_all_types_together_and_the_question_over_one()
     {
-        var rows = Book((4, d => Flight(d, 5, false)), (4, d => Flight(d, 5, false, type: "XQAD")), (5, d => Flight(d)), (4, d => Flight(d, type: "XQAD")),
+        var rows = Book((5, d => Flight(d, 5, false)), (5, d => Flight(d, 5, false, type: "XQAD")), (6, d => Flight(d)), (5, d => Flight(d, type: "XQAD")),
             (1, d => Flight(d, type: null)));
-        Assert.Equal("Started down more than 2 min late: stable at 1,000 ft on 0 of 8 flights. All others: on 10 of 10.", Together.Say(rows));
-        Assert.Equal((4, 5), (Together.DescentAndStable(rows, "XTWN").First.Count, Together.DescentAndStable(rows, "XTWN").Second.Count));
+        const string Counts = "Started down more than 2 min late: stable at 1,000 ft on 0 of 10 flights. All others: on 11 of 11.";
+        Assert.Equal(Counts + " Counted over all your types.", Say(rows));
+        // A type with flights in one group alone says nothing, and its flights are not in the counts.
+        Assert.Equal(Counts + " Counted over 2 of your 3 types.", Say([.. rows, .. Enumerable.Range(22, 9).Select(d => Flight(d, stable: false, type: "XTRI"))]));
+        Assert.Equal((5, 6), (Together.DescentAndStable(rows, "XTWN").First.Count, Together.DescentAndStable(rows, "XTWN").Second.Count));
+    }
+
+    /// <summary>For each type: late flights, how many of them stable, the others, how many of them stable.</summary>
+    private static List<BookRow> OnTypes(params (int Late, int LateStable, int Others, int OthersStable)[] types) =>
+        types.SelectMany((t, i) => DescentRows(t.Late, t.LateStable, t.Others, t.OthersStable).Select(r => r with { Aircraft = Types[i] })).ToList();
+
+    [Fact]
+    public void A_difference_between_the_types_and_not_inside_them_is_no_link()
+    {
+        // Late and never stable on one type, on time and always stable on the other: 1 of 25 against 40 of 48 in all.
+        Assert.Null(Say(OnTypes((1, 1, 40, 40), (24, 0, 8, 0))));
+        // 46 points inside each type.
+        Assert.NotNull(Say(OnTypes((100, 54, 10, 10), (50, 0, 50, 23))));
+        // The same inside each, but 108 of 208 against 56 of 110 in all: the counts would say the opposite.
+        Assert.Null(Say(OnTypes((200, 108, 10, 10), (8, 0, 100, 46))));
+        // One late flight on a type says little beside its 40 others: 0 points on 20 and 20, 100 on 1 and 40.
+        Assert.Null(Say(OnTypes((20, 20, 20, 20), (1, 0, 40, 40))));
     }
 
     [Fact]
@@ -246,6 +273,13 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     }).ToArray();
 
     /// <summary>
+    /// Types that are flown quite differently, and no link inside any: every other one is started down late on 10 of 100
+    /// flights and is stable on 95, the rest on 60 and 60.
+    /// </summary>
+    private static Habit[] Apart(int types) =>
+        Enumerable.Range(0, types).Select(i => i % 2 == 0 ? new Habit(-0.56, 0.95, 0.95) : new Habit(2.51, 0.6, 0.6)).ToArray();
+
+    /// <summary>
     /// The number of flights at the first look that has the sentence. Null: none ever has. A look is after every flight, and
     /// is for the type of that flight.
     /// </summary>
@@ -255,13 +289,15 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private static bool Changes(IReadOnlyList<BookRow> rows, string type, string measure) => Changed.Of(rows, measure, type, _ => true) is not null;
 
-    private static bool GoesWith(IReadOnlyList<BookRow> rows, string _) => Together.Say(rows) is not null;
+    private static bool GoesWith(IReadOnlyList<BookRow> rows, string _) => Together.DescentLink(rows) is not null;
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(4)]
-    public void Risk_1_of_100_pilots_without_a_change_or_a_link_about_5_at_most_ever_read_one_of_the_sentences(int types)
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(4, false)]
+    [InlineData(2, true)]
+    [InlineData(4, true)]
+    public void Risk_1_of_100_pilots_without_a_change_or_a_link_about_5_at_most_ever_read_one_of_the_sentences(int types, bool apart)
     {
         const int Books = 2000;
         var said = new System.Collections.Concurrent.ConcurrentBag<string>();
@@ -269,14 +305,14 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         Parallel.For(0, Books, i =>
         {
             var random = new Random(1160000 + i);
-            var book = Invented(random, 100, NoLink(random, types), Unknown);
+            var book = Invented(random, 100, apart ? Apart(types) : NoLink(random, types), Unknown);
             List<string> wrong = [.. Measures.Where(m => First(book, InsightsRules.ChangedFrom, (rows, type) => Changes(rows, type, m)) is not null)];
             if (First(book, 2 * InsightsRules.GroupFlights, GoesWith) is not null) wrong.Add("goesWith");
             foreach (var id in wrong) said.Add(id);
             if (wrong.Count > 0) Interlocked.Increment(ref any);
         });
         var each = string.Join(", ", said.CountBy(s => s).OrderBy(s => s.Key).Select(s => $"{s.Key} {s.Value}"));
-        output.WriteLine($"{types} types: {any} of {Books}: {each}");
+        output.WriteLine($"{types} types{(apart ? " apart" : "")}: {any} of {Books}: {each}");
         Assert.True(any <= 0.05 * Books, $"{any} of {Books}: {each}");
     }
 
@@ -335,8 +371,8 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         [
             .. from measure in Measures from over in new[] { true, false } from gaps in new[] { true, false }
                select Changed.Say(some with { Measure = measure, Over = over, Gaps = gaps }),
-            .. from late in Enumerable.Range(0, 9) from others in Enumerable.Range(0, 9)
-               let sentence = Say(8, late, 8, others) where sentence is not null select sentence,
+            .. from late in Enumerable.Range(0, 11) from others in Enumerable.Range(0, 11)
+               let sentence = Say(10, late, 10, others) where sentence is not null select sentence,
         ];
         Assert.Equal(28, said.Take(28).Distinct().Count());
         Assert.True(said.Count > 28);
