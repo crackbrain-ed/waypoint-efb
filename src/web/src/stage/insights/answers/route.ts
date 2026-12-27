@@ -1,8 +1,9 @@
 import { formatNumber } from '../../../wire/format.ts';
+import { landedAt } from '../onRunway.ts';
 import type { QuestionWords } from './words.ts';
 
 /** "1:41". */
-const hours = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
+export const hours = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
 
 export const route: QuestionWords<'route'> = {
   question: 'The same route again?',
@@ -11,6 +12,6 @@ export const route: QuestionWords<'route'> = {
     const now = minutes === null ? "This time can't be told" : `${hours(minutes)} this time`;
     return `${departure} to ${arrival}${times === null ? '.' : `, ${formatNumber(times)} times.`} ${[now, before].filter(Boolean).join(', ')}.`;
   },
-  waits: (_, { logbook: [last] }) => `${last?.from && last.to ? `${last.from} to ${last.to}` : 'This route'} once so far.`,
-  measure: 'Same way, same type of aircraft. Newest first.',
+  waits: (_, { logbook: [last] }) => { const end = last && landedAt(last); return `${last?.from && end ? `${last.from} to ${end}` : 'This route'} once so far.`; },
+  measure: "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside.",
 };

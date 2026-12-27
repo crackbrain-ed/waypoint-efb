@@ -1395,7 +1395,8 @@ export interface DescentPage { flights: DescentOn[]; stable: Pair; form: FormRow
 /** The last 60 with a wind. `touchdown`: the G of the two groups; its difference is never said. */
 export interface WindPage { landings: PlaceOn[]; touchdown: Pair }
 export interface NightPage { landings: NightOn[] }
-export interface PlanPage { flights: PlanOn[]; air: AnswerFigure; taxiOut: AnswerFigure; taxiIn: AnswerFigure; offBlocks: AnswerFigure; stand: AnswerFigure }
+/** `form`: minutes the air time was off the plan, either way; its first ten are null under 60 flights on the type. */
+export interface PlanPage { flights: PlanOn[]; air: AnswerFigure; taxiOut: AnswerFigure; taxiIn: AnswerFigure; offBlocks: AnswerFigure; stand: AnswerFigure; form: FormRow }
 /** `newest`: the flight whose wind is drawn; its two lines are in its own page. `flights`: those of the last `of` with a storm or rough air, told or met. */
 export interface ToldPage { newest: string; flights: ToldOn[]; of: number }
 export interface RoutePage { flights: RouteOn[] }

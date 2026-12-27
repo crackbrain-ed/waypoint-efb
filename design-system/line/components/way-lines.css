@@ -1,0 +1,5 @@
+/* WayLines: One measure along a way, as it was told and as it was met. */
+@layer wl-components {
+  /* A line ends at its value, not half its own width past it. */
+  .wl-way-lines__line { stroke-linecap: butt; }
+}

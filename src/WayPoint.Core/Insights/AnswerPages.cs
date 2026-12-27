@@ -66,7 +66,9 @@ public sealed record NightOn(string Id, DateOnly Date, string? From, string? To,
     : PageFlight(Id, Date, From, To);
 
 /// <summary>Minutes against the plan, plus is longer or later: the last 20 on the type, and the middle of each.</summary>
-public sealed record PlanPage(IReadOnlyList<PlanOn> Flights, AnswerFigure Air, AnswerFigure TaxiOut, AnswerFigure TaxiIn, AnswerFigure OffBlocks, AnswerFigure Stand) : AnswerPage;
+/// <param name="Form">How far the air time was off the plan, either way: the middle of the first ten on the type and of the last ten.</param>
+public sealed record PlanPage(IReadOnlyList<PlanOn> Flights, AnswerFigure Air, AnswerFigure TaxiOut, AnswerFigure TaxiIn, AnswerFigure OffBlocks, AnswerFigure Stand,
+    FormRow Form) : AnswerPage;
 /// <param name="Calm">The air time with the wind taken out, where the plan's wind and the one met compare.</param>
 public sealed record PlanOn(string Id, DateOnly Date, string? From, string? To, double? Air, double? Calm, double? TaxiOut, double? TaxiIn, double? OffBlocks, double? Stand)
     : PageFlight(Id, Date, From, To);
@@ -86,7 +88,7 @@ public sealed record WeatherSides(ToldSide StormTold, ToldSide StormMet, ToldSid
 }
 
 public sealed record RoutePage(IReadOnlyList<RouteOn> Flights) : AnswerPage;
-/// <param name="Air">Whole minutes in the air, and what the plan had.</param>
+/// <param name="Air">Whole minutes in the air, and what the plan had: null, as the other two against it, where the plan went to another airport.</param>
 /// <param name="Wind">Along the way in knots: plus is from behind.</param>
 /// <param name="Descent">Minutes against the plan: plus is late.</param>
 /// <param name="Stand">On stand against the plan: plus is late.</param>
@@ -137,10 +139,11 @@ public static class AnswerPages
             "night" => new NightPage(on.Where(r => Together.AtNight(r) is not null).TakeLast(InsightsRules.DrawnLandings).Select(r => new NightOn(r.Flight.Id, r.Date,
                 r.Flight.Departure, r.To, Together.AtNight(r)!.Value, G(r, centrelineTold), r.Touchdown.Word, Told(r, "landing.rate"),
                 LogbookQueries.SideOf(r, centrelineTold), LogbookQueries.ExactOf(r))).ToList()),
-            "plan" => Plan(last20),
+            "plan" => Plan(last20, LogbookQueries.AirTimes(on)),
             "told" => Weather(rows),
-            "route" => new RoutePage(SameRoute.UpTo(rows, rows[^1]).Select(r => new RouteOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Told(r, "flight.airTime"),
-                Told(r, "flight.airTimePlan"), Told(r, "flight.tailwind"), Usual.Value(r, Usual.Descent, centrelineTold), G(r, centrelineTold), r.Touchdown.Word,
+            // A plan for another airport is no plan for this route.
+            "route" => new RoutePage(SameRoute.UpTo(rows, rows[^1]).Select(r => new RouteOn(r.Flight.Id, r.Date, r.Flight.Departure, r.End, Told(r, "flight.airTime"),
+                r.To is null ? null : Told(r, "flight.airTimePlan"), Told(r, "flight.tailwind"), r.To is null ? null : Usual.Value(r, Usual.Descent, centrelineTold), G(r, centrelineTold), r.Touchdown.Word,
                 EveningAccount.Of(r).AtStand)).ToList()),
             "evening" => Evening(rows),
             "atc" => Atc(rows),
@@ -182,7 +185,7 @@ public static class AnswerPages
             From10(sides.Count(s => s < 0), sides.Count), From10(sides.Count(s => s > 0), sides.Count), sides.Count);
     }
 
-    private static PlanPage Plan(IReadOnlyList<BookRow> last20)
+    private static PlanPage Plan(IReadOnlyList<BookRow> last20, FormRow form)
     {
         var flights = last20.Select(r =>
         {
@@ -197,13 +200,13 @@ public static class AnswerPages
             var told = flights.Select(of).OfType<double>().ToList();
             return new(told.Count < InsightsRules.AnswerFlights ? null : Answers.Whole(LogbookQueries.Median(told)!.Value), told.Count, flights.Count, 0);
         }
-        return new(flights, Middle(f => f.Air), Middle(f => f.TaxiOut), Middle(f => f.TaxiIn), Middle(f => f.OffBlocks), Middle(f => f.Stand));
+        return new(flights, Middle(f => f.Air), Middle(f => f.TaxiOut), Middle(f => f.TaxiIn), Middle(f => f.OffBlocks), Middle(f => f.Stand), form);
     }
 
     private static ToldPage Weather(IReadOnlyList<BookRow> rows)
     {
         var last = rows.TakeLast(InsightsRules.Last).ToList();
-        return new(rows[^1].Flight.Id, last.Select(r => new ToldOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, WeatherSides.Of(r)))
+        return new(rows[^1].Flight.Id, last.Select(r => new ToldOn(r.Flight.Id, r.Date, r.Flight.Departure, r.End, WeatherSides.Of(r)))
             .Where(f => f.Weather is { StormTold.Value: 1 } or { StormMet.Value: 1 } or { RoughTold.Value: 1 } or { RoughMet.Value: 1 }).ToList(), last.Count);
     }
 
