@@ -177,7 +177,7 @@ public sealed partial class FlightSession
         // A flight that has not moved waits for the aircraft afresh, as after a restart with its rows read.
         if (flight is { Status: FlightStatus.Open, Active: false })
         {
-            HoldAnew(flight, now);
+            HoldAnew(flight, now, sameSim: true);
             return;
         }
         // Rows of another ID were left out: the sync deleted them from memory, and the file follows.
@@ -343,7 +343,9 @@ public sealed partial class FlightSession
 
     public void LoaderArrived(int generation, Plugins.Contracts.Answer<Plugins.Contracts.LoadingStatus> said, DateTimeOffset now)
     {
-        if (generation == _generation && Plan is { } plan) Apply(plan.LoaderSaid(said, now), now);
+        if (generation != _generation || Plan is not { } plan) return;
+        Apply(plan.LoaderSaid(said, now), now);
+        if (_flight is { Status: FlightStatus.Open } flight) KeepServices(flight, plan.Loaded(flight.Services, now, _servicesAsOf));
     }
 
     /// <param name="at">When the look was read, on the run's clock, so an older one can't undo a newer.</param>
