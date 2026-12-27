@@ -925,6 +925,18 @@
     "state": "x.y.z, build 1, MIT licence"
    },
    {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "control": {
+     "kind": "switch",
+     "press": "set.appVersions",
+     "args": {},
+     "name": "Tell me about newer versions of my apps",
+     "on": true
+    }
+   },
+   {
     "key": "waypoint-report",
     "label": "Problems and ideas",
     "control": {
@@ -2561,7 +2573,7 @@
   ],
   "waypoint": [
    {
-    "key": "reset-settings-over",
+    "key": "waypoint-appVersions-over",
     "label": "",
     "text": "Changed on the PC only.",
     "elsewhere": "Changed on the PC only."
@@ -2570,6 +2582,13 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "waypoint-report",
@@ -4185,7 +4204,7 @@
   ],
   "waypoint": [
    {
-    "key": "reset-settings-over",
+    "key": "waypoint-appVersions-over",
     "label": "",
     "text": "Changed on the PC only.",
     "elsewhere": "Changed on the PC only."
@@ -4194,6 +4213,13 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "waypoint-report",
@@ -5106,6 +5132,19 @@
     ]
    },
    {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "control": {
+     "kind": "switch",
+     "press": "set.appVersions",
+     "args": {},
+     "name": "Tell me about newer versions of my apps",
+     "on": true
+    },
+    "more": "List of 1 Jan."
+   },
+   {
     "key": "waypoint-report",
     "label": "Problems and ideas",
     "control": {
@@ -5984,7 +6023,7 @@
   ],
   "waypoint": [
    {
-    "key": "reset-settings-over",
+    "key": "waypoint-appVersions-over",
     "label": "",
     "text": "Changed on the PC only.",
     "elsewhere": "Changed on the PC only."
@@ -5993,6 +6032,13 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
    },
    {
     "key": "waypoint-report",
@@ -6875,7 +6921,7 @@
   ],
   "waypoint": [
    {
-    "key": "reset-settings-over",
+    "key": "waypoint-appVersions-over",
     "label": "",
     "text": "Changed on the PC only.",
     "elsewhere": "Changed on the PC only."
@@ -6884,6 +6930,914 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "report.open",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "report.open",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
+ "waypointOnDevice": {
+  "at": "waypoint",
+  "place": "device",
+  "header": {
+   "route": null,
+   "meta": "Example flight, Example Twinjet",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "accounts": [
+   {
+    "key": "account-site",
+    "label": "Example Airlines",
+    "sign": {
+     "icon": "ticket"
+    },
+    "note": "example-air.example, signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-site",
+      "plugin": "site"
+     },
+     "text": "Change",
+     "name": "Change: Example Airlines account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-plans",
+    "label": "Example Plans",
+    "sign": {
+     "icon": "route"
+    },
+    "note": "example-pilot, not signed in",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-plans",
+      "plugin": "plans"
+     },
+     "text": "Change",
+     "name": "Change: Example Plans account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-live",
+    "label": "Example Network",
+    "sign": {
+     "icon": "globe"
+    },
+    "note": "Plugin is off. 9000001",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-live",
+      "plugin": "live"
+     },
+     "text": "Change",
+     "name": "Change: Example Network account",
+     "opens": false
+    }
+   },
+   {
+    "key": "account-real",
+    "label": "Example Flights",
+    "sign": {
+     "icon": "plane"
+    },
+    "note": "No key. The real flight on your route.",
+    "control": {
+     "kind": "button",
+     "press": "acct.open",
+     "args": {
+      "key": "account-real",
+      "plugin": "real"
+     },
+     "text": "Change",
+     "name": "Change: Example Flights account",
+     "opens": false
+    }
+   }
+  ],
+  "over": [
+   {
+    "key": "plugin-site-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
+  "parts": [
+   {
+    "title": "Networks",
+    "note": "The online services wayPoint works with.",
+    "rows": [
+     {
+      "key": "plugin-site",
+      "label": "Example Airlines",
+      "sign": {
+       "icon": "ticket"
+      },
+      "note": "Your airline's booking page.",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-site"
+        },
+        "text": "Details",
+        "name": "Details: Example Airlines",
+        "opens": false
+       }
+      ],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-plans",
+      "label": "Example Plans",
+      "sign": {
+       "icon": "route"
+      },
+      "note": "The plan and its waypoints.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "plans"
+        },
+        "text": "Sign-in needed",
+        "name": "Sign-in needed: Example Plans"
+       }
+      ],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-live",
+      "label": "Example Network",
+      "sign": {
+       "icon": "globe"
+      },
+      "note": "Flights are not looked for there. You file and check the plan yourself.",
+      "version": "plugin 1.0.14",
+      "state": "Off",
+      "links": [],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-real",
+      "label": "Example Flights",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "The real flight on your route.",
+      "version": "plugin 1.0.14",
+      "links": [
+       {
+        "press": "plg.toAccount",
+        "args": {
+         "plugin": "real"
+        },
+        "text": "No key",
+        "name": "No key: Example Flights"
+       }
+      ],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-sky",
+      "label": "Example Forecast",
+      "sign": {
+       "icon": "cloud"
+      },
+      "note": "The forecast and the SIGMETs.",
+      "version": "plugin 1.0.14",
+      "state": "Failed",
+      "tone": "caution",
+      "links": [],
+      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "elsewhere": "Changed on the PC only."
+     }
+    ]
+   },
+   {
+    "title": "Apps on this PC",
+    "end": {
+     "press": "plg.toFlows",
+     "text": "Start and order: Flows"
+    },
+    "rows": [
+     {
+      "key": "plugin-load",
+      "label": "Example Loader",
+      "sign": {
+       "app": "load"
+      },
+      "note": "Boarding and fuel.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "load"
+       },
+       "name": "Use Example Loader",
+       "on": true
+      },
+      "links": []
+     },
+     {
+      "key": "plugin-track",
+      "label": "Example Tracker",
+      "sign": {
+       "app": "track"
+      },
+      "note": "Follows your flight for your airline.",
+      "version": "plugin 1.0.14",
+      "detail": "2.4.1",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "track"
+       },
+       "name": "Use Example Tracker",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.toPlugins",
+        "args": {
+         "plugin": "live"
+        },
+        "text": "needs Example Network",
+        "name": "Example Tracker needs Example Network"
+       }
+      ]
+     },
+     {
+      "key": "plugin-wx",
+      "label": "Example Weather for the whole of the simulated world",
+      "sign": {
+       "app": "wx"
+      },
+      "note": "Weather of the hour.",
+      "version": "plugin 1.0.14-beta.3+build.202…",
+      "detail": "12.0.4711.20261225-prev…",
+      "control": {
+       "kind": "switch",
+       "press": "plg.use.app",
+       "args": {
+        "plugin": "wx"
+       },
+       "name": "Use Example Weather for the whole of the simulated world",
+       "on": true
+      },
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-wx"
+        },
+        "text": "Details",
+        "name": "Details: Example Weather for the whole of the simulated world",
+        "opens": false
+       }
+      ]
+     },
+     {
+      "key": "plugin-chat",
+      "label": "Example Client",
+      "sign": {
+       "app": "chat"
+      },
+      "note": "Connects you to the network.",
+      "version": "plugin 1.0.14",
+      "state": "Not found on this PC",
+      "links": []
+     }
+    ]
+   },
+   {
+    "title": "Aircraft",
+    "end": {
+     "press": "plg.read",
+     "text": "Read again",
+     "name": "Read again: aircraft profiles"
+    },
+    "rows": [
+     {
+      "key": "plugin-xtwn",
+      "label": "Example XTWN",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XTWN",
+      "version": "plugin 1.0.14",
+      "state": "On",
+      "links": [
+       {
+        "press": "plg.details",
+        "args": {
+         "key": "plugin-xtwn"
+        },
+        "text": "Details",
+        "name": "Details: Example XTWN",
+        "opens": false
+       }
+      ],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-own-xjet",
+      "label": "Example XJET",
+      "sign": {
+       "icon": "plane"
+      },
+      "note": "Types: XJET",
+      "state": "Yours, off",
+      "links": [],
+      "elsewhere": "Changed on the PC only."
+     },
+     {
+      "key": "plugin-yours.2",
+      "label": "broken.json",
+      "sign": {
+       "icon": "plane"
+      },
+      "state": "Yours, not used",
+      "tone": "caution",
+      "links": [],
+      "more": "It has a field wayPoint doesn't know."
+     },
+     {
+      "key": "own-profiles",
+      "label": "Your own profiles are files in one folder",
+      "elsewhere": "Changed on the PC only."
+     }
+    ]
+   }
+  ],
+  "to": "wayPoint",
+  "look": [
+   {
+    "key": "look-theme",
+    "label": "Theme",
+    "wide": true,
+    "wire": "set.theme",
+    "control": {
+     "kind": "choice",
+     "press": "set.theme",
+     "args": {},
+     "value": "windows",
+     "options": [
+      {
+       "id": "dark",
+       "text": "Dark"
+      },
+      {
+       "id": "light",
+       "text": "Light"
+      },
+      {
+       "id": "windows",
+       "text": "As Windows"
+      }
+     ]
+    }
+   },
+   {
+    "key": "look-behind",
+    "label": "Behind the page"
+   },
+   {
+    "key": "look-pictures",
+    "label": "Behind the page",
+    "wire": "set.bg.picture",
+    "pictures": {
+     "press": "set.bg.pick",
+     "label": "Behind the page",
+     "value": "none",
+     "options": [
+      {
+       "id": "none",
+       "name": "Sky, by time of day",
+       "sky": null
+      },
+      {
+       "id": "dusk-city",
+       "name": "Dusk over the city",
+       "src": "{picture}"
+      },
+      {
+       "id": "above-the-clouds",
+       "name": "Above the clouds",
+       "src": "{picture}"
+      },
+      {
+       "id": "night-approach",
+       "name": "Night approach",
+       "src": "{picture}"
+      },
+      {
+       "id": "stars-at-cruise",
+       "name": "Stars at cruise",
+       "src": "{picture}"
+      },
+      {
+       "id": "golden-coast",
+       "name": "Golden coast",
+       "src": "{picture}"
+      },
+      {
+       "id": "chart-lines",
+       "name": "Chart lines",
+       "src": "{picture}"
+      },
+      {
+       "id": "winter-dawn",
+       "name": "Winter dawn",
+       "src": "{picture}"
+      },
+      {
+       "id": "spring-hills",
+       "name": "Spring hills",
+       "src": "{picture}"
+      },
+      {
+       "id": "summer-coast",
+       "name": "Summer coast",
+       "src": "{picture}"
+      },
+      {
+       "id": "autumn-hills",
+       "name": "Autumn hills",
+       "src": "{picture}"
+      }
+     ],
+     "remove": {
+      "text": "Remove",
+      "press": "set.wallpaper.remove"
+     },
+     "note": "Add your own pictures on the PC."
+    }
+   },
+   {
+    "key": "look-motion",
+    "label": "Movement",
+    "note": "Less shows the same states without anything moving. Windows' own setting counts too.",
+    "wide": true,
+    "wire": "set.motion",
+    "control": {
+     "kind": "choice",
+     "press": "set.look.motion",
+     "args": {},
+     "value": "full",
+     "options": [
+      {
+       "id": "full",
+       "text": "Full"
+      },
+      {
+       "id": "less",
+       "text": "Less"
+      }
+     ]
+    }
+   },
+   {
+    "key": "look-tips",
+    "label": "Show tips",
+    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "control": {
+     "kind": "switch",
+     "press": "set.look.tips",
+     "args": {},
+     "name": "Show tips",
+     "on": true
+    },
+    "wire": "set.tips"
+   },
+   {
+    "key": "look-charts",
+    "label": "Show the Charts button",
+    "note": "Opens the route in an app, in your browser. Needs your own account there.",
+    "control": {
+     "kind": "switch",
+     "press": "set.chartsButton",
+     "args": {},
+     "name": "Show the Charts button",
+     "on": true
+    },
+    "wire": "set.charts"
+   }
+  ],
+  "window": [
+   {
+    "key": "window-startWithWindows-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-startWithWindows",
+    "label": "Start with Windows",
+    "note": "wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-onTop",
+    "label": "Keep wayPoint on top",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-closeToTray",
+    "label": "Close to the tray",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "window-keepAwake",
+    "label": "Keep the PC awake during a flight",
+    "note": "From Dispatch until 30 minutes after you park. The screen may still turn off.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
+  "notify": {
+   "rows": [
+    {
+     "key": "notify-needsYou",
+     "label": "wayPoint needs you",
+     "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "needsYou"
+      },
+      "name": "wayPoint needs you",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-countdown",
+     "label": "Countdown starting",
+     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "countdown"
+      },
+      "name": "Countdown starting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-flightDone",
+     "label": "Flight done",
+     "note": "The report was sent through Example Tracker, with the landing rate and the air time.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "flightDone"
+      },
+      "name": "Flight done",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-updates",
+     "label": "Updates",
+     "note": "A newer wayPoint is out.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "updates"
+      },
+      "name": "Updates",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-sound",
+     "label": "Sound",
+     "note": "Off: notifications come without Windows' sound.",
+     "state": "On",
+     "elsewhere": "Changed on the PC only.",
+     "more": "Change this on the PC."
+    }
+   ],
+   "flight": [
+    {
+     "key": "notify-atcAhead",
+     "label": "ATC ahead",
+     "note": "About 10 minutes before a sector with ATC online, and when you leave one.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcAhead"
+      },
+      "name": "ATC ahead",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcOnline",
+     "label": "ATC online or offline",
+     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcOnline"
+      },
+      "name": "ATC online or offline",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-atcMessages",
+     "label": "ATC messages me",
+     "note": "A controller writes to you, names your callsign or sends a SELCAL.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "atcMessages"
+      },
+      "name": "ATC messages me",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-offVatsim",
+     "label": "Connection to Example Network lost",
+     "note": "The connection ended during a flight and wayPoint did not end it.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "offVatsim"
+      },
+      "name": "Connection to Example Network lost",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-away",
+     "label": "While I'm away",
+     "note": "After Step away: before top of descent and before ATC.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "away"
+      },
+      "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-wrongAltimeter",
+     "label": "Wrong altimeter setting",
+     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "wrongAltimeter"
+      },
+      "name": "Wrong altimeter setting",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-samples",
+     "label": "How they look in Windows",
+     "control": {
+      "kind": "button",
+      "press": "set.notify.samples",
+      "args": {},
+      "text": "Show",
+      "name": "Show: How they look in Windows",
+      "opens": false
+     }
+    },
+    {
+     "key": "notify-foot",
+     "label": "",
+     "text": "Shown only when the wayPoint window is not in front."
+    }
+   ]
+  },
+  "phone": [
+   {
+    "key": "phone-on-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "phone-on",
+    "label": "Open wayPoint on my phone or tablet",
+    "note": "A phone or tablet asks for the PIN before it shows anything.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "pin",
+    "label": "PIN",
+    "state": "Off",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "elsewhere": "Changed on the PC only."
+   }
+  ],
+  "logbook": [
+   {
+    "key": "backup-on",
+    "label": "Back up after every completed flight",
+    "note": "Last copy 2 Jan, 10:00Z, 5 kept.",
+    "state": "On",
+    "elsewhere": "Changed on the PC only.",
+    "more": "Change this on the PC."
+   },
+   {
+    "key": "backup-folder",
+    "label": "A backup holds the same as your logbook",
+    "note": "It stays on this PC and is never sent."
+   },
+   {
+    "key": "history",
+    "label": "Bring in my Example Network history",
+    "note": "This is done in the Logbook, under Flights.",
+    "control": {
+     "kind": "button",
+     "press": "set.toLogbook",
+     "args": {},
+     "text": "Open the Logbook"
+    }
+   }
+  ],
+  "waypoint": [
+   {
+    "key": "waypoint-version-over",
+    "label": "",
+    "text": "Changed on the PC only.",
+    "elsewhere": "Changed on the PC only."
+   },
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence",
+    "note": "wayPoint 1.2.0 is out. You have 1.1.0.",
+    "elsewhere": "Changed on the PC only.",
+    "more": "Last checked 10:00Z"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "state": "Off",
+    "elsewhere": "Changed on the PC only.",
+    "more": "List of 1 Jan."
    },
    {
     "key": "waypoint-report",
@@ -7002,6 +7956,19 @@
     "state": "x.y.z, build 1, MIT licence",
     "note": "wayPoint 1.0.15 is out. It can wait until after the flight.",
     "more": "Last checked 10:00Z"
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "control": {
+     "kind": "switch",
+     "press": "set.appVersions",
+     "args": {},
+     "name": "Tell me about newer versions of my apps",
+     "on": true
+    },
+    "more": "List of 14 Dec, too old to use."
    },
    {
     "key": "waypoint-report",
