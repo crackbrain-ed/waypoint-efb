@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
 
-const { JSDOM } = createRequire(new URL('../../src/web/package.json', import.meta.url))('jsdom');
+const web = createRequire(new URL('../../src/web/package.json', import.meta.url)), { JSDOM } = web('jsdom'), postcss = web('postcss');
 
 const root = new URL('../../', import.meta.url), docs = new URL('docs/', root);
 const read = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n'), bytesOf = (name) => readFileSync(new URL(name, docs));
@@ -45,12 +45,18 @@ const WORDS = [
   'XMP123 with Example Air is an example.',
 ];
 const README_WORDS = "**vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**";
-/** Each stands there once, in the last section beside the download or at the example, and no attribute hides it. */
-function lostWords(html) {
+/** What a style may not do to them or to what holds them. */
+const HIDES = [/^display:none/, /^visibility:(hidden|collapse)/, /^opacity:0?\.?[0-5]?$/, /^(max-)?(height|width):0/, /^font-size:(\d|1[0-3])(\.\d+)?px/, /^transform:/, /^clip/, /^content-visibility:/, /^(left|top|margin-top|margin-left|text-indent):-\d{3}/];
+/** Each stands there once, and no attribute and no style hides it. */
+function lostWords(html, style = css) {
   const text = wordsOf(html), wrong = WORDS.filter((w) => text.split(w).length !== 2);
   for (const w of WORDS) {
     const holds = [...parsed(html).querySelectorAll('body p')].find((p) => p.textContent.replace(/\s+/g, ' ').includes(w));
     for (let e = holds; e; e = e.parentElement) if (['hidden', 'inert', 'aria-hidden', 'style'].some((a) => e.hasAttribute(a)) || e.tagName === 'DETAILS' || e.classList.contains('sr') || e.classList.contains('js-only')) wrong.push(`hidden: ${w}`);
+    postcss.parse(style).walkDecls((d) => {
+      if (d.parent.type !== 'rule' || d.parent.parent.name === 'keyframes' || !HIDES.some((h) => h.test(`${d.prop}:${d.value}`))) return;
+      for (const selector of d.parent.selectors) if (!selector.includes('::')) for (let e = holds; e; e = e.parentElement) if (e.matches(selector)) wrong.push(`${selector} { ${d} }`);
+    });
   }
   return wrong;
 }
@@ -135,6 +141,7 @@ test('the small print on vAMSYS and the note on the unsigned download keep their
   for (const words of WORDS.slice(0, 2)) assert.ok(end.includes(words), words);
   for (const [is, put] of [['could be affected', 'might be affected'], ['has no approval from', 'works well with'], ['<p class="fine">', '<p class="fine" hidden>'], ['<p class="fine">', '<p class="fine sr">'], ['<p class="fine">', '<!--'], ['Choose More info, then Run anyway.', ''], ['<div class="know">', '<div class="know" aria-hidden="true">'], ['<section class="end"', '<section inert class="end"']])
     assert.ok(lostWords(plant(page, is, put)).length, `${put || is} is not seen`);
+  for (const rule of ['.fine { display: none; }', '.facts { opacity: 0; }', '.know p { font-size: 9px; }', '@media (max-width: 700px) { .take { visibility: hidden; } }', '.end { margin-left: -9999px; }']) assert.ok(lostWords(page, `${css}\n${rule}`).length, `${rule} is not seen`);
 });
 
 test('the policy lets the page load only its own files, and it asks for no other', () => {
@@ -164,6 +171,9 @@ test('nothing lies in the folder that the page does not use, and Flows has a pic
   const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
   assert.ok(page.includes(`${HOME}img/og.jpg`) && readme.includes('](docs/img/cruise.png)'));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
+  // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.
+  assert.deepEqual(files.filter((f) => /(^|\/)[_.]/.test(f)), ['fonts/.gitattributes']);
+  for (const f of files.filter((one) => /\.(html|css|js|svg|txt)$/.test(one))) assert.ok(!read(`docs/${f}`).startsWith('---'), f);
   assert.deepEqual(FLOWS.filter((f) => !files.includes(f)), []);
   const { flows } = JSON.parse(parsed(page).querySelector('#flight').textContent);
   for (const size of ['w', 'p']) assert.deepEqual(Object.keys(flows[size]).map((k) => `img/flows/${size}${k}.webp`).sort(), FLOWS.filter((f) => f.startsWith(`img/flows/${size}`)).sort());
