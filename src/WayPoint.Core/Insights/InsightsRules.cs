@@ -41,6 +41,20 @@ public static class InsightsRules
     public const int ChangedLast = 20, ChangedBefore = 40, ChangedFrom = ChangedLast + ChangedBefore, ChangedCount = 16, ChangedBeyond = 30;
     /// <summary>Feet between two middles off the centreline before any sentence rests on them: the places carry no less.</summary>
     public const double CentrelineFeet = 20;
+    /// <summary>G between two middles at touchdown before any sentence rests on them.</summary>
+    public const double TouchdownG = 0.05;
+    /// <summary>
+    /// How far two groups of values have to lie apart before their middles are told as different, in spreads of what chance gives:
+    /// the ranks of all values are compared, so it needs no guess of how far a pilot's values go up and down. It is set by the aim of
+    /// <see cref="GroupPoints"/>, for each question by itself.
+    /// </summary>
+    public const double GroupSpreads = 3.5;
+    /// <summary>Flights an answer counts before it tells a middle or a count. Under it, it is that of the last flight.</summary>
+    public const int AnswerFlights = 5;
+    /// <summary>An air time is as planned within so many whole minutes.</summary>
+    public const double PlanMinutes = 5;
+    /// <summary>Evenings of the last 20 before one that the middle of a step needs.</summary>
+    public const int StepEvenings = 8;
     /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
     public const double CrosswindFrom = 10, CrosswindUnder = 5;
     /// <summary>Night is the sun more than this many degrees under the horizon.</summary>

@@ -69,6 +69,8 @@ public sealed record LogbookFlight
     public EveningFacts Evening { get; init; } = EveningFacts.None;
     /// <summary>When the services at the stand and the pushback ran. One without a row was not called or not read: it can't be told which.</summary>
     public IReadOnlyList<ServiceRow> Services { get; init; } = [];
+    /// <summary>The ATC online where the aircraft was. Empty for a flight that kept none: offline, or from before they were kept.</summary>
+    public IReadOnlyList<AtcSpanRow> Atc { get; init; } = [];
     /// <summary>It is from before the book kept them.</summary>
     public bool ServicesNotKept { get; init; }
 
@@ -112,6 +114,7 @@ public sealed record LogbookFlight
                 events.Where(e => e.Kind == EventKind.PlanPressed).Select(e => e.At).ToList(),
                 events.Where(e => e.Kind == EventKind.PlanPicked).Select(e => e.At).ToList(), flight.State.Filing?.PressedAt),
             Services = flight.Services,
+            Atc = flight.Atc,
             ServicesNotKept = flight.StartedAt < servicesSince,
         };
     }
