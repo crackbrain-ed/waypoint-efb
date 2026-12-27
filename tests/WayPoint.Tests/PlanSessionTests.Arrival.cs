@@ -1,0 +1,123 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>A new ATIS of the destination, told by the session. The flight goes to XEXB.</summary>
+public sealed partial class PlanSessionTests
+{
+    private const string AtisOld = "LANDING RUNWAY 06R. QNH 1013.", AtisNew = "LANDING RUNWAY 24L. QNH 1009.";
+
+    private FlightAlert? ArrivalAlert => (Flight(_t).Alerts ?? []).SingleOrDefault(a => a.Kind == ToastKind.ArrivalChanged);
+
+    private void AtisList(params NetworkAtis[] stations)
+    {
+        _session.ApplyNetwork(_session.NetworkRequest()!, new(Atis: new NetworkRead<AtisList>.Got(new(stations), At(_t))), At(_t));
+        Second();
+    }
+
+    private static NetworkAtis Atis(string letter, string text, string airport = "XEXB", AtisFor who = AtisFor.Both) =>
+        new(who == AtisFor.Arrival ? $"{airport}_A_ATIS" : $"{airport}_ATIS", airport, who, letter, text);
+
+    [Fact]
+    public void A_new_ATIS_at_the_destination_is_told_with_its_switch_on_and_goes_at_the_landing()
+    {
+        Cruise();
+        var (rules, without) = (new ToastRules(), new ToastRules());
+        List<Toast> on = [], off = [];
+        void Look()
+        {
+            var now = At_(_t);
+            on.AddRange(rules.Look(now, new(), inFront: false).OfType<ToastChange.Show>().Select(c => c.Toast));
+            off.AddRange(without.Look(now, new() { ArrivalChanged = false }, inFront: false).OfType<ToastChange.Show>().Select(c => c.Toast));
+        }
+        // The departure's own says nothing here.
+        AtisList(Atis("B", AtisOld), Atis("B", AtisOld, "XEXA"));
+        Look();
+        AtisList(Atis("B", AtisOld), Atis("C", AtisNew, "XEXA"));
+        Look();
+        Assert.Null(ArrivalAlert);
+        AtisList(Atis("C", AtisNew));
+        Look();
+        AtisList(Atis("C", AtisNew));
+        Look();
+        var toast = Assert.Single(on);
+        Assert.Equal((ToastKind.ArrivalChanged, "Arrival changed · XEXB", "Information C: runway 24L, was 06R. QNH 1009, was 1013."), (toast.Kind, toast.Title, toast.Body));
+        Assert.Empty(off);
+        var from = _t;
+        Go(120, t => Air(Math.Max(600, 25000 - (t - from) * 200), t, 100));
+        Assert.NotNull(ArrivalAlert);
+        var lon = -25 + _t * 0.001;
+        Go(10, _ => Ground(30, true, lon: lon));
+        Assert.Equal(FlightStage.TaxiIn, At_(_t).Stage.Id);
+        Assert.Null(ArrivalAlert);
+    }
+
+    [Fact]
+    public void On_the_ground_before_the_take_off_no_new_ATIS_is_told()
+    {
+        Online();
+        Taxi();
+        foreach (var atis in new[] { Atis("B", AtisOld), Atis("C", AtisNew) })
+        {
+            _session.ApplyNetwork(_session.NetworkRequest()!, new(Atis: new NetworkRead<AtisList>.Got(new([atis]), At(_t))), At(_t));
+            Go(2, _ => Ground(10, true));
+        }
+        Assert.Equal(FlightStage.TaxiOut, At_(_t).Stage.Id);
+        Assert.Null(ArrivalAlert);
+    }
+
+    [Fact]
+    public void Risk_2_a_QNH_of_the_weather_program_is_not_compared_with_an_ATIS()
+    {
+        Cruise();
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)true));
+        _session.SkyRead(new(At(_t), new Dictionary<string, string> { ["XEXB"] = "XEXB 100950Z 22012KT 9999 07/04 Q1001" }), At(_t));
+        AtisList(Atis("B", AtisOld));
+        // This one gives no weather, so the page shows the program's.
+        AtisList(Atis("C", "LANDING RUNWAY 06R."));
+        Assert.Equal(1001, Flight(_t).Weather!.Arrival!.Report!.QnhHpa);
+        Assert.Null(ArrivalAlert);
+        AtisList(Atis("D", "LANDING RUNWAY 06R. QNH 1013."));
+        Assert.Null(ArrivalAlert);
+    }
+
+    [Fact]
+    public void Risk_3_an_arrival_s_ATIS_and_one_for_both_in_turns_tell_nothing()
+    {
+        Cruise();
+        for (var i = 0; i < 4; i++)
+        {
+            AtisList(Atis("B", AtisOld, who: AtisFor.Arrival), Atis("C", AtisNew));
+            AtisList(Atis("C", AtisNew));
+        }
+        Assert.Null(ArrivalAlert);
+        // The one for both is compared with itself.
+        AtisList(Atis("D", AtisOld));
+        Assert.StartsWith("Information D: ", ArrivalAlert?.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void After_a_restart_the_ATIS_of_now_is_not_told()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        AtisList(Atis("B", AtisOld));
+        AtisList(Atis("C", AtisNew));
+        Assert.NotNull(ArrivalAlert);
+        var id = _session.FlightId!;
+        _session.Shutdown(At(_t));
+        Reopen();
+        Connect(_t);
+        Go(3, t => Air(25000, t));
+        if (Flight(_t).Status == WayPoint.Core.Recording.FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        AtisList(Atis("C", AtisNew));
+        AtisList(Atis("C", AtisNew));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        Assert.Null(ArrivalAlert);
+    }
+}
