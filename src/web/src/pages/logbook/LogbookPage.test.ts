@@ -8,9 +8,10 @@ import { openLine, tick } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
-import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
+import { load, loadInsights } from '../../testing/snapshots.ts';
 import { newer } from '../../testing/standing.ts';
 
+const { csvOf } = await source('/src/stage/insights/csv.ts') as typeof import('../../stage/insights/csv.ts');
 after(close);
 afterEach(() => { pageTools.learn(wholeCatalogue()); window.history.replaceState(null, '', '/'); });
 const at = (insights: LogbookView['insights'], history = historyAt(), told: Snapshot = load('start-recent')): LogbookView => ({ told, insights, history });
@@ -18,6 +19,10 @@ const main = (page: Page) => page.text('.wl-app-shell__page');
 const rows = (page: Page, of = 'log.rows') => page.all(`[data-v="${of}"] li`);
 const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
 const buttons = (page: Page, text: string) => page.all('button').filter((b) => b.textContent!.trim() === text);
+const opened = () => new URLSearchParams(window.location.search).get('flight');
+const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); };
+/** So many flights, the newest first. */
+const many = (flights: number): Insights => { const view = twenty({ imported: null, unreadable: 0 }); return { ...view, flights, logbook: Array.from({ length: flights }, (_, i) => ({ ...view.logbook[i % 20], id: `m${i}` })) }; };
 const names = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' };
 
 // ---- The tabs and the address
@@ -168,7 +173,7 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   page.click(page.button('Read again'));
   await settle();
   assert.equal(page.all('[data-v="log.unread"]').length, 0);
-  assert.equal(rows(page).length, loadInsights('full').logbook.length);
+  assert.equal(rows(page).length, Math.min(12, loadInsights('full').logbook.length));
   end();
 });
 
@@ -186,7 +191,7 @@ test('a book that is read in part keeps the ring and is read again, and one that
     assert.match(page.text('[data-v="log.waiting"]'), /Working out your older flights again\..*1 flight to go\. Averages, runs and records come back when they are done\./, tab);
   }
   await go('Flights');
-  assert.equal(rows(page).length, 20);
+  assert.equal(rows(page).length, 12);
   end();
   const kept = await openLogbook(logbookViews.waiting());
   assert.match(kept.page.text('[data-v="log.waiting"]'), /214 flights to go\. What goes by the runway comes when they are done\./);
@@ -199,14 +204,14 @@ test('a read that fails later keeps the flights that are there', async () => {
   page.update({ ...load('start-recent'), recent: [{ ...load('start-recent').recent![0], id: 'another' }] });
   await settle();
   assert.match(main(page), /Couldn't read your flights\. ?No answer\./);
-  assert.equal(rows(page).length, 20);
+  assert.equal(rows(page).length, 12);
   end();
 });
 
 // ---- The flights
 
-test('the line, the landing that is chosen, and its debrief', async () => {
-  const { page, end } = await openLogbook(at(twenty()), null, { debrief: async () => loadDebrief('example') });
+test('the landing that is chosen leads over the chart, and a second press opens the page of its flight', async () => {
+  const { page, end } = await openLogbook(at(twenty()));
   const say = () => page.find('[data-v="log.say"] .wl-sentence__words').textContent;
   assert.match(page.find('.wl-page-logbook__lead [data-v="log.lead"]').textContent!, /^Landing 1\.24.* G$/);
   assert.equal(say(), 'Good, 150 ft/min. Soft or good 5 times in a row.');
@@ -214,32 +219,69 @@ test('the line, the landing that is chosen, and its debrief', async () => {
   assert.equal(line.getAttribute('aria-valuetext'), '10 Jan');
   key('ArrowLeft');
   assert.equal(say(), 'Good, 185 ft/min.');
-  assert.deepEqual(page.asked, [], 'choosing opens nothing');
+  assert.equal(opened(), null, 'choosing opens nothing');
   key('Enter');
   await settle();
-  assert.deepEqual(page.asked, ['f1']);
+  assert.equal(opened(), 'f1');
   end();
 });
 
-test('a row opens its debrief, which is not in the address, and Back comes back to the flights', async () => {
-  const view = loadInsights('full'), { page, end } = await openLogbook(at(view), null, { debrief: async () => loadDebrief('example') });
-  assert.equal(rows(page).length, view.logbook.length);
-  page.click(page.all('[data-v="log.rows"] [data-press="log.open"]')[0]);
-  await settle();
-  assert.deepEqual(page.asked, [view.logbook[0].id]);
-  assert.doesNotMatch(window.location.href, new RegExp(view.logbook[0].id));
-  page.click(page.button('Back'));
-  await settle(); await settle();
-  assert.equal(place(page), 'Flights');
-  // From a debrief to Fly leaves both, and the next Logbook is the list.
-  page.click(page.all('[data-v="log.rows"] [data-press="log.open"]')[0]);
-  await settle();
-  page.click(page.button('Fly'));
-  await settle();
-  page.click(page.button('Logbook'));
-  await settle(); await settle();
-  assert.equal(rows(page).length, view.logbook.length);
+test('a row opens the page of its flight, a step down, and Back has the flights, how many were shown, their height and the row', async () => {
+  const { page, end } = await openLogbook(at(many(100))), row = () => page.all('[data-v="log.rows"] [data-press="log.open"]')[30] as HTMLElement, scroll = () => page.find('.wl-app-shell__main');
+  page.click(page.find('[data-press="log.older"]'));
+  scroll().scrollTop = 640;
+  row().focus();
+  page.click(row());
+  await until(() => page.all('[data-press="fl.back"]').length === 1);
+  assert.deepEqual([opened(), page.asked], ['m30', []], 'the page of the flight, not its debrief');
+  page.click(page.find('[data-press="fl.back"]'));
+  await until(() => rows(page).length > 0 && scroll().scrollTop === 640);
+  assert.deepEqual([place(page), rows(page).length, scroll().scrollTop], ['Flights', 72, 640]);
+  assert.ok(document.activeElement === row());
   end();
+});
+
+test('of 1,000 flights 12 are drawn, 60 more with each press, and the focus goes to the first that came', async () => {
+  const { page, end } = await openLogbook(at(many(1000))), more = () => page.find('[data-press="log.older"]');
+  assert.equal(page.text('[data-v="log.tabs"]'), '1,000 flights');
+  assert.equal(rows(page).length, 12);
+  for (const [shown, first] of [[72, 12], [132, 72]]) {
+    more().focus();
+    page.click(more());
+    assert.equal(rows(page).length, shown);
+    assert.ok(document.activeElement === rows(page)[first].querySelector('button'));
+  }
+  end();
+  const last = await openLogbook(at(many(20)));
+  last.page.click(last.page.find('[data-press="log.older"]'));
+  assert.deepEqual([rows(last.page).length, last.page.all('[data-press="log.older"]').length], [20, 0]);
+  assert.ok(document.activeElement === rows(last.page)[12].querySelector('button'), 'also when the button goes with its press');
+  last.end();
+});
+
+test('risk 3: the copy is made by its press alone, "Copied" is said only when it was, and without a clipboard there is no such press', async () => {
+  const view = twenty(), copied: string[] = [], give = (writeText?: (text: string) => Promise<void>) => Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: writeText && { writeText } });
+  const own = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
+  try {
+    give(async (text) => { copied.push(text); });
+    const { page, sent, end } = await openLogbook(at(view));
+    assert.deepEqual(copied, []);
+    page.click(page.button('Copy as CSV'));
+    await settle();
+    assert.deepEqual([copied, sent], [[csvOf(view)], []]);
+    assert.match(document.body.textContent!, /Copied/);
+    end();
+    give(() => Promise.reject(new Error('refused')));
+    const refused = await openLogbook(at(view));
+    refused.page.click(refused.page.button('Copy as CSV'));
+    await settle();
+    assert.doesNotMatch(document.body.textContent!, /Copied/);
+    refused.end();
+    give();
+    const phone = await openLogbook(at(view));
+    assert.deepEqual([rows(phone.page).length, phone.page.all('[data-press="log.copy"]').length], [12, 0]);
+    phone.end();
+  } finally { if (own) Object.defineProperty(window.navigator, 'clipboard', own); else delete (window.navigator as { clipboard?: unknown }).clipboard; }
 });
 
 test('without a line the list stands alone; no flight at all has its sentence and one button to Fly', async () => {
@@ -271,9 +313,9 @@ test('a flight that can\'t be read is said, and how it is measured has the limit
 test('each route has the names of its airports under it, also one that was imported', async () => {
   const { page, end } = await openLogbook(at(twenty()));
   const route = (row: HTMLElement) => [...row.querySelector('.wl-flight-list__route')!.childNodes].map((n) => n.textContent);
-  assert.deepEqual(route(rows(page)[0]), ['XEXB to XEXA', 'Sampleville International to Exampleton']);
-  assert.deepEqual(route(rows(page)[1]), ['XEXA to XEXC', 'Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport']);
-  assert.deepEqual(route(rows(page)[3]), ['XEXD to XEXB', 'XEXD to Sampleville International']);
+  assert.deepEqual(route(rows(page)[0]).slice(0, 2), ['XEXB to XEXA', 'Sampleville International to Exampleton']);
+  assert.deepEqual(route(rows(page)[1]).slice(0, 2), ['XEXA to XEXC', 'Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport']);
+  assert.deepEqual(route(rows(page)[3]).slice(0, 2), ['XEXD to XEXB', 'XEXD to Sampleville International']);
   assert.deepEqual(route(rows(page, 'log.imported')[0]), ['XEXA to XEXB, filed', 'Exampleton to Sampleville International', 'Imported from VATSIM']);
   end();
 });
@@ -298,7 +340,7 @@ test('with flights the imported ones stand apart, and without an import nothing 
   end();
   const without = await openLogbook(at(loadInsights('full')));
   assert.equal(without.page.all('[data-v="log.imported"], [data-v="hist.in"]').length, 0);
-  assert.match(without.page.all('.wl-page-logbook__part > *').at(-1)!.textContent!, /^Start with the flying you have already done/);
+  assert.match(without.page.all('.wl-page-logbook__part > *').at(-2)!.textContent!, /^Start with the flying you have already done/);
   without.end();
 });
 
@@ -370,7 +412,7 @@ test('risk 3: looking sends nothing, the presses use the four routes of today, a
 
   let reads = 0;
   const preview = await openLogbook(at('reading', historyAt({ state: 'preview', preview: previewOf() })), null, { insights: async () => structuredClone(reads++ ? loadInsights('full-imported') : loadInsights('full')) });
-  assert.match(main(preview.page), /Preview: what VATSIM has.*Bring in my VATSIM history ?Not now$/);
+  assert.match(main(preview.page), /Preview: what VATSIM has.*Bring in my VATSIM history ?Not now ?How this is measured$/);
   preview.page.click(preview.page.button('Bring in my VATSIM history'));
   await tick();
   assert.deepEqual(preview.sent.map((s) => [s.url, s.body]), [['/api/history/bring-in', { preview: 's1' }]]);

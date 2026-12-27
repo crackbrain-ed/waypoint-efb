@@ -36,3 +36,5 @@ export const last20Views = {
     rows[1].rate = null;
   }),
 } satisfies Record<string, () => Insights>;
+/** Those with more than one flight: under two there is no chart, and the list says it all. */
+export const landed = Object.keys(last20Views).filter((name) => name !== 'one') as (keyof typeof last20Views)[];

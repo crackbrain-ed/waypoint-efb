@@ -103,7 +103,9 @@ public static class LogbookQueries
     { G = r.Touchdown.G, Word = r.Touchdown.Word, GReason = r.Touchdown.Reason,
         StoodOut = usual.StoodOut ?? (usual.Waits ? "waits" : usual.Ready ? "nothing" : "tooFew"),
         Measures = usual.Measures.Select(m => m.Value).ToList(),
-        LandedAt = r.LandedAt, RunwayToCome = r.Flight.WaitsFor(MetricKeys.LandingRunway, MetricKeys.LandingPoint, MetricKeys.LandingCrosswind), Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
+        LandedAt = r.LandedAt, PlannedTo = r.ToReason == "endedElsewhere" ? r.Flight.Destination : null,
+        AtStand = usual is { StoodOut: null, Waits: false, Ready: false } ? EveningAccount.Of(r).AtStand : null,
+        RunwayToCome = r.Flight.WaitsFor(MetricKeys.LandingRunway, MetricKeys.LandingPoint, MetricKeys.LandingCrosswind), Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
         Side = SideOf(r, BookRow.CentrelineTold), Exact = ExactOf(r) };
 
     /// <summary>Feet from the centreline as they are shown, plus to the right. Null: can't tell.</summary>

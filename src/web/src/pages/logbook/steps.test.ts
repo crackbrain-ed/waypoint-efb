@@ -53,13 +53,13 @@ async function reload() {
   return line.page;
 }
 const openAt = (at: string, state: unknown = null) => { window.history.replaceState(state, '', at); return reload(); };
-/** Something from before wayPoint, then the question "stable" by its press on Insights. */
+/** Something from before wayPoint, then the question "stable" by its press on Flights. */
 async function openStable() {
   // One page at a time hears the browser's steps.
   end();
   window.history.replaceState({ before: 1 }, '', '/');
   window.history.pushState(null, '', '/');
-  const line = await openLogbook({ told: load('start-recent'), insights: view, history: historyAt() }, 'Insights', { debrief: core.debrief }), { page } = line, by = page.find('[data-press="ins.20.depth"]');
+  const line = await openLogbook({ told: load('start-recent'), insights: view, history: historyAt() }, null, { debrief: core.debrief }), { page } = line, by = page.find('[data-press="ins.20.depth"]');
   end = line.end;
   main(page).scrollTop = 120;
   by.focus();
@@ -79,7 +79,7 @@ async function noneLeft(say: string) {
 test('risk 1: every address of 1.0.14 opens what it opened', async () => {
   const type = view.types[0].key, airport = view.airports.airports[0].code;
   for (const [at, name, there] of [
-    ['', 'Flights', '[data-v="log.rows"]'], ['&tab=Flights', 'Flights', '[data-v="log.rows"]'], ['&tab=nothing', 'Flights', '[data-v="log.rows"]'], ['&tab=Insights', 'Insights', '#last-20'], ['&tab=Approach', 'Insights', '#approach'],
+    ['', 'Flights', '[data-v="log.rows"]'], ['&tab=Flights', 'Flights', '[data-v="log.rows"]'], ['&tab=nothing', 'Flights', '[data-v="log.rows"]'], ['&tab=Insights', 'Insights', '#last-flight'], ['&tab=Approach', 'Insights', '#approach'],
     ['&tab=You', 'You', '#you'], ['&tab=Aircraft', 'Aircraft', '[data-v="ac.types"]'], [`&tab=Aircraft&key=${type}`, 'Aircraft', '#one-type'], ['&tab=Airports', 'Airports', '[data-v="ap.list"]'],
     [`&tab=Airports&key=${airport}`, 'Airports', '#one-airport'], ['&tab=Evenings', 'Evenings', '[data-v="ev.bars"]'],
   ]) {
@@ -95,7 +95,7 @@ test('E0.5, E4.4: until its page is made, or while its question has no answer, a
   for (const [at, name] of [...questions.filter((q) => view.answers.answers.find((a) => a.id === q)!.state !== 'answered').map((q) => [`tab=Insights&q=${q}`, 'Insights']), ['tab=Flights&flight=f-1', 'Flights'], ['tab=Flights&set=type%3DXTWN', 'Flights']]) {
     const page = await openAt(`/?p=logbook&${at}`);
     assert.equal(place(page), name, at);
-    assert.equal(page.all(name === 'Insights' ? '#last-20' : '[data-v="log.rows"]').length, 1, at);
+    assert.equal(page.all(name === 'Insights' ? '#last-flight' : '[data-v="log.rows"]').length, 1, at);
     assert.equal(page.all('#logbook-part [data-tone="failed"]').length, 0, at);
   }
   makeAll();
@@ -126,7 +126,7 @@ test('risk 2: Approach in depth is a step: the focus goes to its title, and Back
   assert.equal(main(page).scrollTop, 0);
   await go(-1);
   assert.ok(document.activeElement === page.find('[data-press="ins.20.depth"]'));
-  assert.deepEqual([main(page).scrollTop, search()], [120, '?p=logbook&tab=Insights']);
+  assert.deepEqual([main(page).scrollTop, search()], [120, '?p=logbook&tab=Flights']);
   await go(1);
   assert.equal(title(page), 'Is your approach repeatable?', 'and Forward goes there again');
   page.click(page.find('[data-press="app.back"]'));
@@ -155,7 +155,7 @@ test('risk 2: three steps down and three back, by the page and by the browser, a
     assert.deepEqual([place(page), title(page), page.text('[data-press="test.choose"]'), main(page).scrollTop], ['Insights', 'stable', 'second', 300]);
     assert.ok(document.activeElement === page.find('[data-press="test.flight"]'));
     await up();
-    assert.deepEqual([page.all('#last-20').length, search()], [1, '?p=logbook&tab=Insights']);
+    assert.deepEqual([page.all('#last-20').length, search()], [1, '?p=logbook&tab=Flights']);
     await noneLeft(by);
   }
 });
@@ -408,7 +408,7 @@ test('risk 4: a state of another shape or of another page is not trusted: the pa
     if (typeof state !== 'object' || !('waypointPlace' in state)) assert.deepEqual(window.history.state, state, 'left alone');
     // Its way back is the tab, not a step of the browser.
     await press(page, 'up');
-    assert.deepEqual([place(page), page.all('#last-20').length], ['Insights', 1], say);
+    assert.deepEqual([place(page), page.all('#last-flight').length], ['Insights', 1], say);
   }
   // Another page keeps to its own address.
   const page = await openAt('/', { waypointPlace: { at, depth: 0 } });

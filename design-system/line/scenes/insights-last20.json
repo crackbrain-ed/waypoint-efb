@@ -1,9 +1,9 @@
 {
  "words": {
+  "title": "Your last # landings",
   "depth": "Approach in depth",
-  "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
-  "many": "Your last # flights",
-  "one": "Your last flight"
+  "open": "Open this flight",
+  "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better."
  },
  "chart": {
   "band": {
@@ -63,7 +63,8 @@
       "yes"
      ],
      "score": "73",
-     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     "strong": "1.28 G",
+     "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
     },
     {
      "id": "f18",
@@ -78,7 +79,8 @@
       "yes"
      ],
      "score": "74",
-     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     "strong": "220 ft/min",
+     "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
     },
     {
      "id": "f17",
@@ -92,7 +94,8 @@
       "yes"
      ],
      "score": "75",
-     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     "strong": "1.22 G",
+     "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
     },
     {
      "id": "f16",
@@ -106,7 +109,8 @@
       "not"
      ],
      "score": "76",
-     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+     "strong": "1.56 G",
+     "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
     },
     {
      "id": "f15",
@@ -120,7 +124,8 @@
       "yes"
      ],
      "score": "77",
-     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     "strong": "1.21 G",
+     "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
     },
     {
      "id": "f14",
@@ -134,7 +139,8 @@
       "yes"
      ],
      "score": "78",
-     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     "strong": "1.17 G",
+     "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
     },
     {
      "id": "f13",
@@ -148,7 +154,8 @@
       "yes"
      ],
      "score": "79",
-     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+     "strong": "1.38 G",
+     "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
     },
     {
      "id": "f12",
@@ -162,7 +169,8 @@
       "yes"
      ],
      "score": "80",
-     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+     "strong": "1.19 G",
+     "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
     },
     {
      "id": "f11",
@@ -176,7 +184,8 @@
       "yes"
      ],
      "score": "81",
-     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     "strong": "1.27 G",
+     "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
     },
     {
      "id": "f10",
@@ -190,7 +199,8 @@
       "yes"
      ],
      "score": "82",
-     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     "strong": "1.31 G",
+     "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
     },
     {
      "id": "f9",
@@ -204,7 +214,8 @@
       "none"
      ],
      "score": "83",
-     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+     "strong": "1.30 G",
+     "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
     },
     {
      "id": "f8",
@@ -218,7 +229,7 @@
       "yes"
      ],
      "score": null,
-     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+     "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
     },
     {
      "id": "f7",
@@ -232,7 +243,8 @@
       "yes"
      ],
      "score": "85",
-     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+     "strong": "1.24 G",
+     "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
     },
     {
      "id": "f6",
@@ -246,7 +258,8 @@
       "yes"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
     },
     {
      "id": "f5",
@@ -260,7 +273,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -274,6 +288,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.23 G",
      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
     },
     {
@@ -288,7 +303,8 @@
       "yes"
      ],
      "score": null,
-     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+     "strong": "1.22 G",
+     "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
     },
     {
      "id": "f2",
@@ -302,7 +318,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -316,7 +333,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -330,7 +348,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     "strong": "1.24 G",
+     "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -383,6 +402,128 @@
      "out": "firm or hard, not yet stable",
      "none": "not recorded",
      "newest": "the last flight"
+    }
+   },
+   "leads": {
+    "f19": {
+     "label": "Landing",
+     "figure": "1.28",
+     "unit": "G",
+     "say": "Good, 180 ft/min."
+    },
+    "f18": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f17": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f16": {
+     "label": "Landing",
+     "figure": "1.56",
+     "unit": "G",
+     "say": "Firm, 410 ft/min."
+    },
+    "f15": {
+     "label": "Landing",
+     "figure": "1.21",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f14": {
+     "label": "Landing",
+     "figure": "1.17",
+     "unit": "G",
+     "say": "Soft, 130 ft/min."
+    },
+    "f13": {
+     "label": "Landing",
+     "figure": "1.38",
+     "unit": "G",
+     "say": "Good, 240 ft/min."
+    },
+    "f12": {
+     "label": "Landing",
+     "figure": "1.19",
+     "unit": "G",
+     "say": "Soft, 120 ft/min."
+    },
+    "f11": {
+     "label": "Landing",
+     "figure": "1.27",
+     "unit": "G",
+     "say": "Good, 170 ft/min."
+    },
+    "f10": {
+     "label": "Landing",
+     "figure": "1.31",
+     "unit": "G",
+     "say": "Good, 200 ft/min."
+    },
+    "f9": {
+     "label": "Landing",
+     "figure": "1.30",
+     "unit": "G",
+     "say": "Good, 190 ft/min."
+    },
+    "f8": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
+    },
+    "f7": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 160 ft/min."
+    },
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.23",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good, 185 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
   },
@@ -400,7 +541,8 @@
       "yes"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
     },
     {
      "id": "f5",
@@ -414,7 +556,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -428,6 +571,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.23 G",
      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
     },
     {
@@ -442,7 +586,8 @@
       "yes"
      ],
      "score": null,
-     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+     "strong": "1.22 G",
+     "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
     },
     {
      "id": "f2",
@@ -456,7 +601,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -470,7 +616,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -484,7 +631,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     "strong": "1.24 G",
+     "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -537,6 +685,50 @@
      "out": "firm or hard, not yet stable",
      "none": "not recorded",
      "newest": "the last flight"
+    }
+   },
+   "leads": {
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.23",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good, 185 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
   },
@@ -554,7 +746,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -568,7 +761,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -582,7 +776,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     "strong": "1.24 G",
+     "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -636,75 +831,25 @@
      "none": "not recorded",
      "newest": "the last flight"
     }
-   }
-  },
-  "one": {
-   "points": [
-    {
-     "id": "f0",
-     "value": 1.24,
-     "inBand": true,
-     "name": "10 Jan",
-     "figure": "1.24 G",
-     "also": "150 ft/min",
-     "gates": [
-      "yes",
-      "yes"
-     ],
-     "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
-    }
-   ],
-   "all": {
-    "side": [
-     {
-      "at": 1.35,
-      "text": "good"
-     },
-     {
-      "at": 1.1,
-      "text": "soft"
-     },
-     {
-      "at": 1.6,
-      "text": "firm"
-     },
-     {
-      "at": 1.75,
-      "text": "hard"
-     }
-    ],
-    "signs": {
-     "in": "soft or good, stable",
-     "out": "firm or hard, not yet stable",
-     "none": "not recorded",
-     "newest": "the last flight"
-    }
    },
-   "few": {
-    "side": [
-     {
-      "at": 1.35,
-      "text": "good"
-     },
-     {
-      "at": 1.1,
-      "text": "soft"
-     },
-     {
-      "at": 1.6,
-      "text": "firm"
-     },
-     {
-      "at": 1.75,
-      "text": "hard"
-     }
-    ],
-    "signs": {
-     "in": "soft or good, stable",
-     "out": "firm or hard, not yet stable",
-     "none": "not recorded",
-     "newest": "the last flight"
+   "leads": {
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good, 185 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
   },
@@ -722,7 +867,8 @@
       "yes"
      ],
      "score": "73",
-     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     "strong": "1.28 G",
+     "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
     },
     {
      "id": "f18",
@@ -737,7 +883,8 @@
       "yes"
      ],
      "score": "74",
-     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     "strong": "220 ft/min",
+     "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
     },
     {
      "id": "f17",
@@ -751,7 +898,8 @@
       "yes"
      ],
      "score": "75",
-     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     "strong": "1.22 G",
+     "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
     },
     {
      "id": "f16",
@@ -765,7 +913,8 @@
       "not"
      ],
      "score": "76",
-     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+     "strong": "1.56 G",
+     "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
     },
     {
      "id": "f15",
@@ -779,7 +928,8 @@
       "yes"
      ],
      "score": "77",
-     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     "strong": "1.21 G",
+     "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
     },
     {
      "id": "f14",
@@ -793,7 +943,8 @@
       "yes"
      ],
      "score": "78",
-     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     "strong": "1.17 G",
+     "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
     },
     {
      "id": "f13",
@@ -807,7 +958,8 @@
       "yes"
      ],
      "score": "79",
-     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+     "strong": "1.38 G",
+     "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
     },
     {
      "id": "f12",
@@ -821,7 +973,8 @@
       "yes"
      ],
      "score": "80",
-     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+     "strong": "1.19 G",
+     "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
     },
     {
      "id": "f11",
@@ -835,7 +988,8 @@
       "yes"
      ],
      "score": "81",
-     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     "strong": "1.27 G",
+     "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
     },
     {
      "id": "f10",
@@ -849,7 +1003,8 @@
       "yes"
      ],
      "score": "82",
-     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     "strong": "1.31 G",
+     "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
     },
     {
      "id": "f9",
@@ -863,7 +1018,8 @@
       "none"
      ],
      "score": "83",
-     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+     "strong": "1.30 G",
+     "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
     },
     {
      "id": "f8",
@@ -877,7 +1033,7 @@
       "yes"
      ],
      "score": null,
-     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+     "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
     },
     {
      "id": "f7",
@@ -891,7 +1047,8 @@
       "yes"
      ],
      "score": "85",
-     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+     "strong": "1.24 G",
+     "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
     },
     {
      "id": "f6",
@@ -905,7 +1062,8 @@
       "yes"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
     },
     {
      "id": "f5",
@@ -919,7 +1077,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -933,6 +1092,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.23 G",
      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
     },
     {
@@ -947,7 +1107,8 @@
       "yes"
      ],
      "score": null,
-     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+     "strong": "1.22 G",
+     "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
     },
     {
      "id": "f2",
@@ -961,7 +1122,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 2.31 G, hard, 610 ft/min, stable by 1,000 ft, score 90."
+     "strong": "2.31 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 2.31 G, hard, 610 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -975,7 +1137,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -989,7 +1152,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     "strong": "1.24 G",
+     "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -1042,6 +1206,128 @@
      "out": "firm or hard, not yet stable",
      "none": "not recorded",
      "newest": "the last flight"
+    }
+   },
+   "leads": {
+    "f19": {
+     "label": "Landing",
+     "figure": "1.28",
+     "unit": "G",
+     "say": "Good, 180 ft/min."
+    },
+    "f18": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f17": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f16": {
+     "label": "Landing",
+     "figure": "1.56",
+     "unit": "G",
+     "say": "Firm, 410 ft/min."
+    },
+    "f15": {
+     "label": "Landing",
+     "figure": "1.21",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f14": {
+     "label": "Landing",
+     "figure": "1.17",
+     "unit": "G",
+     "say": "Soft, 130 ft/min."
+    },
+    "f13": {
+     "label": "Landing",
+     "figure": "1.38",
+     "unit": "G",
+     "say": "Good, 240 ft/min."
+    },
+    "f12": {
+     "label": "Landing",
+     "figure": "1.19",
+     "unit": "G",
+     "say": "Soft, 120 ft/min."
+    },
+    "f11": {
+     "label": "Landing",
+     "figure": "1.27",
+     "unit": "G",
+     "say": "Good, 170 ft/min."
+    },
+    "f10": {
+     "label": "Landing",
+     "figure": "1.31",
+     "unit": "G",
+     "say": "Good, 200 ft/min."
+    },
+    "f9": {
+     "label": "Landing",
+     "figure": "1.30",
+     "unit": "G",
+     "say": "Good, 190 ft/min."
+    },
+    "f8": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
+    },
+    "f7": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 160 ft/min."
+    },
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.23",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "2.31",
+     "unit": "G",
+     "say": "Hard, 610 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good, 185 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
   },
@@ -1059,7 +1345,8 @@
       "yes"
      ],
      "score": "73",
-     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     "strong": "1.28 G",
+     "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
     },
     {
      "id": "f18",
@@ -1074,7 +1361,8 @@
       "yes"
      ],
      "score": "74",
-     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     "strong": "220 ft/min",
+     "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
     },
     {
      "id": "f17",
@@ -1088,7 +1376,8 @@
       "yes"
      ],
      "score": "75",
-     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     "strong": "1.22 G",
+     "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
     },
     {
      "id": "f16",
@@ -1102,7 +1391,8 @@
       "not"
      ],
      "score": "76",
-     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+     "strong": "1.56 G",
+     "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
     },
     {
      "id": "f15",
@@ -1116,7 +1406,8 @@
       "yes"
      ],
      "score": "77",
-     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     "strong": "1.21 G",
+     "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
     },
     {
      "id": "f14",
@@ -1130,7 +1421,8 @@
       "yes"
      ],
      "score": "78",
-     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     "strong": "1.17 G",
+     "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
     },
     {
      "id": "f13",
@@ -1144,7 +1436,8 @@
       "yes"
      ],
      "score": "79",
-     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+     "strong": "1.38 G",
+     "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
     },
     {
      "id": "f12",
@@ -1158,7 +1451,8 @@
       "yes"
      ],
      "score": "80",
-     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+     "strong": "1.19 G",
+     "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
     },
     {
      "id": "f11",
@@ -1172,7 +1466,8 @@
       "yes"
      ],
      "score": "81",
-     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     "strong": "1.27 G",
+     "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
     },
     {
      "id": "f10",
@@ -1186,7 +1481,8 @@
       "yes"
      ],
      "score": "82",
-     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     "strong": "1.31 G",
+     "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
     },
     {
      "id": "f9",
@@ -1200,7 +1496,8 @@
       "none"
      ],
      "score": "83",
-     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+     "strong": "1.30 G",
+     "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
     },
     {
      "id": "f8",
@@ -1214,7 +1511,7 @@
       "yes"
      ],
      "score": null,
-     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+     "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
     },
     {
      "id": "f7",
@@ -1228,7 +1525,8 @@
       "yes"
      ],
      "score": "85",
-     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+     "strong": "1.24 G",
+     "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
     },
     {
      "id": "f6",
@@ -1242,7 +1540,8 @@
       "yes"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
     },
     {
      "id": "f5",
@@ -1256,7 +1555,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -1270,6 +1570,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.80 G",
      "said": "19 Dec 2025: 1.80 G, firm, 500 ft/min, stable by 1,000 ft, score 88."
     },
     {
@@ -1284,7 +1585,8 @@
       "yes"
      ],
      "score": null,
-     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+     "strong": "1.22 G",
+     "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
     },
     {
      "id": "f2",
@@ -1298,7 +1600,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -1312,7 +1615,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.80 G, hard, 520 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.80 G",
+     "said": "2 Jan, XEXA to XEXC: 1.80 G, hard, 520 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -1326,7 +1630,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     "strong": "1.24 G",
+     "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -1371,6 +1676,128 @@
      "out": "firm or hard, not yet stable",
      "none": "not recorded",
      "newest": "the last flight"
+    }
+   },
+   "leads": {
+    "f19": {
+     "label": "Landing",
+     "figure": "1.28",
+     "unit": "G",
+     "say": "Good, 180 ft/min."
+    },
+    "f18": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f17": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f16": {
+     "label": "Landing",
+     "figure": "1.56",
+     "unit": "G",
+     "say": "Firm, 410 ft/min."
+    },
+    "f15": {
+     "label": "Landing",
+     "figure": "1.21",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f14": {
+     "label": "Landing",
+     "figure": "1.17",
+     "unit": "G",
+     "say": "Soft, 130 ft/min."
+    },
+    "f13": {
+     "label": "Landing",
+     "figure": "1.38",
+     "unit": "G",
+     "say": "Good, 240 ft/min."
+    },
+    "f12": {
+     "label": "Landing",
+     "figure": "1.19",
+     "unit": "G",
+     "say": "Soft, 120 ft/min."
+    },
+    "f11": {
+     "label": "Landing",
+     "figure": "1.27",
+     "unit": "G",
+     "say": "Good, 170 ft/min."
+    },
+    "f10": {
+     "label": "Landing",
+     "figure": "1.31",
+     "unit": "G",
+     "say": "Good, 200 ft/min."
+    },
+    "f9": {
+     "label": "Landing",
+     "figure": "1.30",
+     "unit": "G",
+     "say": "Good, 190 ft/min."
+    },
+    "f8": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
+    },
+    "f7": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 160 ft/min."
+    },
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.80",
+     "unit": "G",
+     "say": "Firm, 500 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.80",
+     "unit": "G",
+     "say": "Hard, 520 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 150 ft/min. Soft or good 16 times in a row. That's your longest run."
     }
    }
   },
@@ -1388,7 +1815,8 @@
       "yes"
      ],
      "score": "73",
-     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     "strong": "1.28 G",
+     "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
     },
     {
      "id": "f18",
@@ -1403,7 +1831,8 @@
       "yes"
      ],
      "score": "74",
-     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     "strong": "220 ft/min",
+     "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
     },
     {
      "id": "f17",
@@ -1417,7 +1846,8 @@
       "yes"
      ],
      "score": "75",
-     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     "strong": "1.22 G",
+     "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
     },
     {
      "id": "f16",
@@ -1431,7 +1861,8 @@
       "not"
      ],
      "score": "76",
-     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+     "strong": "1.56 G",
+     "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
     },
     {
      "id": "f15",
@@ -1445,7 +1876,8 @@
       "yes"
      ],
      "score": "77",
-     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     "strong": "1.21 G",
+     "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
     },
     {
      "id": "f14",
@@ -1459,7 +1891,8 @@
       "yes"
      ],
      "score": "78",
-     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     "strong": "1.17 G",
+     "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
     },
     {
      "id": "f13",
@@ -1474,7 +1907,8 @@
       "yes"
      ],
      "score": "79",
-     "said": "9 Nov 2025: 180 ft/min, in your band, G not recorded, stable by 1,000 ft, score 79."
+     "strong": "180 ft/min",
+     "said": "9 Nov 2025, XEXA to XEXB: 180 ft/min, in your band, G not recorded, stable by 1,000 ft, score 79."
     },
     {
      "id": "f12",
@@ -1488,7 +1922,8 @@
       "yes"
      ],
      "score": "80",
-     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+     "strong": "1.19 G",
+     "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
     },
     {
      "id": "f11",
@@ -1502,7 +1937,8 @@
       "yes"
      ],
      "score": "81",
-     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     "strong": "1.27 G",
+     "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
     },
     {
      "id": "f10",
@@ -1516,7 +1952,8 @@
       "yes"
      ],
      "score": "82",
-     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     "strong": "1.31 G",
+     "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
     },
     {
      "id": "f9",
@@ -1530,7 +1967,8 @@
       "none"
      ],
      "score": "83",
-     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+     "strong": "1.30 G",
+     "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
     },
     {
      "id": "f8",
@@ -1544,7 +1982,7 @@
       "yes"
      ],
      "score": null,
-     "said": "6 Dec 2025: landing not recorded, stable by 1,000 ft, no score."
+     "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
     },
     {
      "id": "f7",
@@ -1558,7 +1996,8 @@
       "yes"
      ],
      "score": "85",
-     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+     "strong": "1.24 G",
+     "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
     },
     {
      "id": "f6",
@@ -1572,7 +2011,8 @@
       "yes"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
     },
     {
      "id": "f5",
@@ -1586,7 +2026,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -1600,6 +2041,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.23 G",
      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
     },
     {
@@ -1615,7 +2057,8 @@
       "yes"
      ],
      "score": null,
-     "said": "20 Dec 2025: 640 ft/min, outside your band, G not recorded, stable by 1,000 ft, no score."
+     "strong": "640 ft/min",
+     "said": "20 Dec 2025, XEXD to XEXB: 640 ft/min, outside your band, G not recorded, stable by 1,000 ft, no score."
     },
     {
      "id": "f2",
@@ -1629,7 +2072,8 @@
       "yes"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
     },
     {
      "id": "f1",
@@ -1643,7 +2087,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -1658,7 +2103,8 @@
       "yes"
      ],
      "score": "92",
-     "said": "10 Jan: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92."
+     "strong": "220 ft/min",
+     "said": "10 Jan, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 92."
     }
    ],
    "all": {
@@ -1712,6 +2158,128 @@
      "none": "not recorded",
      "newest": "the last flight"
     }
+   },
+   "leads": {
+    "f19": {
+     "label": "Landing",
+     "figure": "1.28",
+     "unit": "G",
+     "say": "Good, 180 ft/min."
+    },
+    "f18": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f17": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f16": {
+     "label": "Landing",
+     "figure": "1.56",
+     "unit": "G",
+     "say": "Firm, 410 ft/min."
+    },
+    "f15": {
+     "label": "Landing",
+     "figure": "1.21",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f14": {
+     "label": "Landing",
+     "figure": "1.17",
+     "unit": "G",
+     "say": "Soft, 130 ft/min."
+    },
+    "f13": {
+     "label": "Landing",
+     "figure": "180",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f12": {
+     "label": "Landing",
+     "figure": "1.19",
+     "unit": "G",
+     "say": "Soft, 120 ft/min."
+    },
+    "f11": {
+     "label": "Landing",
+     "figure": "1.27",
+     "unit": "G",
+     "say": "Good, 170 ft/min."
+    },
+    "f10": {
+     "label": "Landing",
+     "figure": "1.31",
+     "unit": "G",
+     "say": "Good, 200 ft/min."
+    },
+    "f9": {
+     "label": "Landing",
+     "figure": "1.30",
+     "unit": "G",
+     "say": "Good, 190 ft/min."
+    },
+    "f8": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
+    },
+    "f7": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 160 ft/min."
+    },
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.23",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "640",
+     "unit": "ft/min",
+     "say": "Outside your band."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good, 185 ft/min."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    }
    }
   },
   "not recorded": {
@@ -1728,7 +2296,8 @@
       "yes"
      ],
      "score": "73",
-     "said": "18 Oct 2025: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     "strong": "1.28 G",
+     "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
     },
     {
      "id": "f18",
@@ -1743,7 +2312,8 @@
       "yes"
      ],
      "score": "74",
-     "said": "20 Oct 2025: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     "strong": "220 ft/min",
+     "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
     },
     {
      "id": "f17",
@@ -1757,7 +2327,8 @@
       "yes"
      ],
      "score": "75",
-     "said": "25 Oct 2025: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     "strong": "1.22 G",
+     "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
     },
     {
      "id": "f16",
@@ -1771,7 +2342,8 @@
       "not"
      ],
      "score": "76",
-     "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
+     "strong": "1.56 G",
+     "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, not yet stable at 500 ft, score 76."
     },
     {
      "id": "f15",
@@ -1785,7 +2357,8 @@
       "yes"
      ],
      "score": "77",
-     "said": "2 Nov 2025: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     "strong": "1.21 G",
+     "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
     },
     {
      "id": "f14",
@@ -1799,7 +2372,8 @@
       "yes"
      ],
      "score": "78",
-     "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     "strong": "1.17 G",
+     "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
     },
     {
      "id": "f13",
@@ -1813,7 +2387,8 @@
       "yes"
      ],
      "score": "79",
-     "said": "9 Nov 2025: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+     "strong": "1.38 G",
+     "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
     },
     {
      "id": "f12",
@@ -1827,7 +2402,8 @@
       "yes"
      ],
      "score": "80",
-     "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
+     "strong": "1.19 G",
+     "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 500 ft, not yet at 1,000 ft, score 80."
     },
     {
      "id": "f11",
@@ -1841,7 +2417,8 @@
       "yes"
      ],
      "score": "81",
-     "said": "21 Nov 2025: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     "strong": "1.27 G",
+     "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
     },
     {
      "id": "f10",
@@ -1855,7 +2432,8 @@
       "yes"
      ],
      "score": "82",
-     "said": "23 Nov 2025: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     "strong": "1.31 G",
+     "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
     },
     {
      "id": "f9",
@@ -1869,7 +2447,8 @@
       "none"
      ],
      "score": "83",
-     "said": "29 Nov 2025: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
+     "strong": "1.30 G",
+     "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, gates not recorded, score 83."
     },
     {
      "id": "f8",
@@ -1883,7 +2462,7 @@
       "not"
      ],
      "score": null,
-     "said": "6 Dec 2025: landing not recorded, not yet stable at 500 ft, 1,000 ft not recorded, no score."
+     "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, not yet stable at 500 ft, 1,000 ft not recorded, no score."
     },
     {
      "id": "f7",
@@ -1897,7 +2476,8 @@
       "yes"
      ],
      "score": "85",
-     "said": "7 Dec 2025: 1.24 G, good, 160 ft/min, stable by 500 ft, 1,000 ft not recorded, score 85."
+     "strong": "1.24 G",
+     "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 500 ft, 1,000 ft not recorded, score 85."
     },
     {
      "id": "f6",
@@ -1911,7 +2491,8 @@
       "none"
      ],
      "score": "86",
-     "said": "13 Dec 2025: 1.33 G, good, 210 ft/min, not yet stable at 1,000 ft, 500 ft not recorded, score 86."
+     "strong": "1.33 G",
+     "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, not yet stable at 1,000 ft, 500 ft not recorded, score 86."
     },
     {
      "id": "f5",
@@ -1925,7 +2506,8 @@
       "not"
      ],
      "score": "87",
-     "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
+     "strong": "1.57 G",
+     "said": "14 Dec 2025, XEXA to XEXB: 1.57 G, firm, 390 ft/min, not yet stable at 500 ft, score 87."
     },
     {
      "id": "f4",
@@ -1939,6 +2521,7 @@
       "yes"
      ],
      "score": "88",
+     "strong": "1.23 G",
      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 500 ft, not yet at 1,000 ft, score 88."
     },
     {
@@ -1953,7 +2536,8 @@
       "none"
      ],
      "score": null,
-     "said": "20 Dec 2025: 1.22 G, good, 140 ft/min, stable by 1,000 ft, 500 ft not recorded, no score."
+     "strong": "1.22 G",
+     "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, 500 ft not recorded, no score."
     },
     {
      "id": "f2",
@@ -1967,7 +2551,8 @@
       "not"
      ],
      "score": "90",
-     "said": "27 Dec 2025: 1.42 G, good, 260 ft/min, stable by 1,000 ft, no longer at 500 ft, score 90."
+     "strong": "1.42 G",
+     "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, no longer at 500 ft, score 90."
     },
     {
      "id": "f1",
@@ -1981,7 +2566,8 @@
       "yes"
      ],
      "score": "91",
-     "said": "2 Jan: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91."
+     "strong": "1.29 G",
+     "said": "2 Jan, XEXA to XEXC: 1.29 G, good, landing rate not recorded, stable by 1,000 ft, score 91."
     },
     {
      "id": "f0",
@@ -1995,7 +2581,7 @@
       "none"
      ],
      "score": null,
-     "said": "10 Jan: landing not recorded, gates not recorded, no score."
+     "said": "10 Jan, XEXB to XEXA: landing not recorded, gates not recorded, no score."
     }
    ],
    "all": {
@@ -2048,6 +2634,128 @@
      "out": "firm or hard, not yet stable",
      "none": "not recorded",
      "newest": "the last flight"
+    }
+   },
+   "leads": {
+    "f19": {
+     "label": "Landing",
+     "figure": "1.28",
+     "unit": "G",
+     "say": "Good, 180 ft/min."
+    },
+    "f18": {
+     "label": "Landing",
+     "figure": "220",
+     "unit": "ft/min",
+     "say": "In your band."
+    },
+    "f17": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f16": {
+     "label": "Landing",
+     "figure": "1.56",
+     "unit": "G",
+     "say": "Firm, 410 ft/min."
+    },
+    "f15": {
+     "label": "Landing",
+     "figure": "1.21",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f14": {
+     "label": "Landing",
+     "figure": "1.17",
+     "unit": "G",
+     "say": "Soft, 130 ft/min."
+    },
+    "f13": {
+     "label": "Landing",
+     "figure": "1.38",
+     "unit": "G",
+     "say": "Good, 240 ft/min."
+    },
+    "f12": {
+     "label": "Landing",
+     "figure": "1.19",
+     "unit": "G",
+     "say": "Soft, 120 ft/min."
+    },
+    "f11": {
+     "label": "Landing",
+     "figure": "1.27",
+     "unit": "G",
+     "say": "Good, 170 ft/min."
+    },
+    "f10": {
+     "label": "Landing",
+     "figure": "1.31",
+     "unit": "G",
+     "say": "Good, 200 ft/min."
+    },
+    "f9": {
+     "label": "Landing",
+     "figure": "1.30",
+     "unit": "G",
+     "say": "Good, 190 ft/min."
+    },
+    "f8": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
+    },
+    "f7": {
+     "label": "Landing",
+     "figure": "1.24",
+     "unit": "G",
+     "say": "Good, 160 ft/min."
+    },
+    "f6": {
+     "label": "Landing",
+     "figure": "1.33",
+     "unit": "G",
+     "say": "Good, 210 ft/min."
+    },
+    "f5": {
+     "label": "Landing",
+     "figure": "1.57",
+     "unit": "G",
+     "say": "Firm, 390 ft/min."
+    },
+    "f4": {
+     "label": "Landing",
+     "figure": "1.23",
+     "unit": "G",
+     "say": "Good, 150 ft/min."
+    },
+    "f3": {
+     "label": "Landing",
+     "figure": "1.22",
+     "unit": "G",
+     "say": "Good, 140 ft/min."
+    },
+    "f2": {
+     "label": "Landing",
+     "figure": "1.42",
+     "unit": "G",
+     "say": "Good, 260 ft/min."
+    },
+    "f1": {
+     "label": "Landing",
+     "figure": "1.29",
+     "unit": "G",
+     "say": "Good."
+    },
+    "f0": {
+     "label": "Landing",
+     "figure": null,
+     "sign": "Not recorded",
+     "say": null
     }
    }
   }

@@ -19,6 +19,9 @@ export interface Touch {
   held: boolean;
 }
 
+/** Beside its figure where the landing leads: "G, a good landing". */
+export const leadUnit = ({ by, word }: Touch): string => (by === 'g' ? `G, a ${word} landing` : `ft/min, ${word}`);
+
 const rateText = (rate: number) => formatNumber(Math.round(rate));
 
 /** Null: neither was recorded. */

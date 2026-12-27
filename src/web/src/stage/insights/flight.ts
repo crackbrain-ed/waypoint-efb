@@ -6,8 +6,9 @@ import type { Debrief, FlightPage, Gap, Insights, Part, PartId, Reason, Score, T
 import { stageName } from '../../viewModel.ts';
 import { formatNumber, formatTime, shortDate } from '../../wire/format.ts';
 import { flownRoute, tabNames } from '../logbook.ts';
-import { headOf, heroOf, USUAL_RULE, type LastFlight } from './last.ts';
+import { headOf, heroOf, type LastFlight } from './last.ts';
 import { measuredBy } from './measured.ts';
+import { USUAL_RULE } from './measures.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
 const unknown = 'not known', LATER = 'Not worked out yet.', NONE_KEPT = 'not kept';

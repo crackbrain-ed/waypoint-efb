@@ -253,8 +253,8 @@ public sealed class LogbookBookTests : IDisposable
         var session = Session(store);
         var view = View(session);
         var row = view.Logbook[0];
-        Assert.Equal(("b", null, "endedElsewhere", "XEXE"), (row.Id, row.To, row.ToReason, row.LandedAt));
-        Assert.Null(view.Logbook[1].LandedAt);
+        Assert.Equal(("b", null, "endedElsewhere", "XEXE", "XEXD"), (row.Id, row.To, row.ToReason, row.LandedAt, row.PlannedTo));
+        Assert.Equal((null, null), (view.Logbook[1].LandedAt, view.Logbook[1].PlannedTo));
         Assert.Equal((2, 2), (view.Airports.Airports.Single(a => a.Code == "XEXE").Visits, view.Airports.Airports.Single(a => a.Code == "XEXE").Log.Count));
         Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
         // The plan was for another airport: only the other flight is held against its own.

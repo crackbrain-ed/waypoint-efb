@@ -24,7 +24,7 @@ import type { Modes } from './footViews.ts';
 import { goViews, onFly } from './goViews.ts';
 import { homeViews } from './homeViews.ts';
 import { landingCases, type LandingCase } from './landingViews.ts';
-import { last20Views } from './last20Views.ts';
+import { landed, last20Views } from './last20Views.ts';
 import { airports, atFoot, historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { lookViews, own, told as withLook, wall, type LookView } from './lookViews.ts';
 import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
@@ -134,7 +134,7 @@ const down = (views: Views, all: Record<string, [view: string, to: Held['to']]>)
 
 const debrief = ({ told, debrief: d, own }: DebriefView): Held => (own
   ? { told, until: '.wl-app-shell__below', answers: { 'flights/': d, 'airports/names': namesOf(airports) } }
-  : { ...book('Flights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="log.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
+  : { ...book('Insights', { told, insights: twenty({}), history: historyAt() }, { flat: undefined, presses: ['[data-press="ins.last.open"]', { wait: '.wl-app-shell__below' }] }, { 'flights/': d }) });
 const debriefs = {
   ...each(some(debriefViews as never, drawnViews) as never as typeof debriefViews, (make) => debrief(make())),
   // The program refuses the reading, and its words are the reason.
@@ -225,7 +225,7 @@ export const pageViews: Record<string, Views> = {
   'debrief-whole': each(some(debriefs, ['done', 'cleared', 'first', 'unrecorded']), (make) => ({ ...make(), whole: true })),
   logbook: each(logbookViews as Record<string, () => LogbookView>, (make, name) => {
     const view = make();
-    return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
+    return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(name === 'list' && { to: { at: '#flights', gap: 0 } }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
   }),
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => book('Insights', make())),
   'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'fast', 'waiting', 'without a G', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
@@ -237,11 +237,8 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, given } = make();
     return book(`Insights&q=${id}`, flown(insights), { until: '.wl-page-insights__landings' }, { 'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }), { 'touchdown foot': ['touchdown', 'foot'], 'wind foot': ['wind', 'foot'], 'night foot': ['night', 'foot'] }),
-  'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
-  'insights-form': {
-    ...each(formViews, (make) => book('Insights', flown(make()), parts('form'))),
-    beside: () => book('Insights', flown(formViews.full()), parts('form', 'last-20')),
-  },
+  'insights-last20': each(some(last20Views, landed), (make) => book('Flights', flown(make()), { until: '#last-20', hides: '.wl-page-logbook__part > :not(:has(#last-20))' })),
+  'insights-form': each(formViews, (make) => book('Insights', flown(make()), parts('form'))),
   'insights-focus': {
     ...each(focusViews as Record<string, () => ReturnType<typeof focusViews.named>>, (make) => book('Insights', flown(make()), parts('focus'))),
     ...each(goalViews, ({ view, first: goal, stale }) => {

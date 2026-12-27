@@ -2,16 +2,17 @@
 // chosen. The words of a landing are the core's, by the limit of its own type; what was not recorded says so and is never a zero.
 import { dayText } from '../../insights.ts';
 import type { Insights, LogRow } from '../../state.ts';
+import { flightName, landedAt, runwayWords } from './onRunway.ts';
 import { GOOD, touchOf } from './touch.ts';
 
 export type GateSaid = 'yes' | 'not' | 'none';
 export interface LastPoint {
-  id: string; value: number | null; other?: boolean; inBand: boolean; name: string; figure: string; said: string; also: string | null; gates: [GateSaid, GateSaid]; score: string | null;
+  id: string; value: number | null; other?: boolean; inBand: boolean; name: string; figure: string; said: string; strong?: string; also: string | null; gates: [GateSaid, GateSaid]; score: string | null;
 }
 /** What goes with the flights that are shown: a phone has the last ten of them. */
 export interface Beside { side: { at: number; text: string }[]; signs: { in: string; out: string; none: string; newest: string } }
 export interface Last20 {
-  /** The oldest first. The newest is chosen at the start. */
+  /** The oldest first. */
   points: LastPoint[];
   all: Beside;
   few: Beside;
@@ -20,7 +21,7 @@ const LAST = 20, FEW = 10;
 
 export const words = {
   /** As many as are shown. */
-  title: (shown: number) => (shown === 1 ? 'Your last flight' : `Your last ${shown} flights`), depth: 'Approach in depth',
+  title: (shown: number) => `Your last ${shown} landings`, depth: 'Approach in depth', open: runwayWords.open,
   /** The three words of a landing, and that soft and good count alike. */
   band: `G at touchdown. Soft is under ${GOOD.from} G, good up to ${GOOD.to}. Softer is not better.`,
 };
@@ -45,7 +46,7 @@ function pointOf(row: LogRow, view: Insights): LastPoint {
   const landing = touch ? [figure, touch.word, byG ? touch.rate ?? 'landing rate not recorded' : 'G not recorded'] : ['landing not recorded'];
   return {
     id: row.id, value: byG ? row.g : null, ...(touch && !byG && { other: true }), inBand: !!touch?.held, name, figure: figure ?? 'Not recorded', also: byG ? touch.rate : figure,
-    gates: [gateOf(row.stable1000), gateOf(row.stable500)], score, said: `${name}: ${[...landing, gatesSay(row.stable1000, row.stable500), score ? `score ${score}` : 'no score'].join(', ')}.`,
+    gates: [gateOf(row.stable1000), gateOf(row.stable500)], score, ...(figure && { strong: figure }), said: `${flightName({ ...row, end: landedAt(row) }, view.today)}: ${[...landing, gatesSay(row.stable1000, row.stable500), score ? `score ${score}` : 'no score'].join(', ')}.`,
   };
 }
 
@@ -64,8 +65,11 @@ function besideOf(rows: readonly LogRow[], view: Insights): Beside {
   };
 }
 
-/** Null without a flight. */
+/** The one that is chosen at the start: the newest that was recorded. */
+export const newestLanded = <P extends Pick<LastPoint, 'value' | 'other'>>(points: readonly P[]): P => [...points].reverse().find((p) => p.value !== null || p.other) ?? points.at(-1)!;
+
+/** Null under two flights: the list says all there is of one. */
 export function last20(view: Insights): Last20 | null {
   const rows = view.logbook.slice(0, LAST);
-  return rows.length ? { points: rows.map((row) => pointOf(row, view)).reverse(), all: besideOf(rows, view), few: besideOf(rows.slice(0, FEW), view) } : null;
+  return rows.length > 1 ? { points: rows.map((row) => pointOf(row, view)).reverse(), all: besideOf(rows, view), few: besideOf(rows.slice(0, FEW), view) } : null;
 }

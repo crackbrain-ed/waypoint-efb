@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LogRow } from '../state.ts';
-import { airports, historyAt, previewOf, twenty } from '../testing/logbookViews.ts';
+import { airports, historyAt, previewOf, told20, twenty } from '../testing/logbookViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { loadInsights } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { broughtIn, offerOf, removal } from './history.ts';
 import { landingSay, limitSay, runText, touchOf } from './insights/touch.ts';
-import { chosenOf, countSay, flightRows, importedRows, landingsOf, leftOut } from './logbook.ts';
+import { chosenOf, countSay, flightRows, importedRows, leftOut } from './logbook.ts';
 
 learn(wholeCatalogue());
 const nameOf = (code: string) => airports.find((a) => a.icao === code)?.city ?? null;
@@ -38,37 +38,30 @@ test('risk 1: a run is said from three on, of a soft or good landing, and only w
   assert.doesNotMatch(chosenOf(view, 'f1').say!, /in a row/);
 });
 
-test('the line: the last 20, the oldest first, the newest recorded one chosen', () => {
-  const view = twenty(), line = landingsOf(view)!;
-  assert.equal(line.points.length, 20);
-  assert.deepEqual([line.points[0].id, line.points[19].id, line.first], ['f19', 'f0', 'f0']);
-  const of = (id: string) => line.points.find((p) => p.id === id)!;
-  assert.deepEqual([of('f18').value, of('f18').other, of('f18').figure], [null, true, '220 ft/min'], 'without a G it stands with its rate');
-  assert.deepEqual([of('f8').value, of('f8').other, of('f8').figure], [null, undefined, 'Not recorded']);
-  const more = twenty();
-  more.logbook = [...more.logbook, ...more.logbook.map((r) => ({ ...r, id: `x${r.id}` }))];
-  assert.equal(landingsOf(more)!.points.length, 20);
-  view.logbook[0] = { ...view.logbook[0], g: null, word: null, rate: null };
-  assert.equal(landingsOf(view)!.first, 'f1');
-  assert.deepEqual(chosenOf(view, 'f0'), { label: 'Landing', figure: null, sign: 'Not recorded', say: null });
-});
-
-test('under two landings with a G there is no line', () => {
-  for (const [name, has] of [['none', false], ['one', false], ['imported', false]] as const) assert.equal(!!landingsOf(loadInsights(name)), has, name);
-  const view = twenty();
-  view.logbook = view.logbook.map((r, i) => (i === 0 ? r : { ...r, g: null, word: null }));
-  assert.equal(landingsOf(view), null);
-});
-
-test('the rows keep every column of today, and say what was not recorded', () => {
-  const rows = flightRows(twenty(), nameOf);
-  assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', names: 'Sampleville to Exampleton', date: '10 Jan', aircraft: 'XTWN', figure: '1.24 G', rate: '150 ft/min, good', recorded: true, under: { date: '52 min', aircraft: 'XX-AAA, XAMPLE1', figure: 'Score 92 of 100' }, opens: true });
-  assert.deepEqual([rows[2].aircraft, rows[2].under!.date, rows[2].under!.aircraft], ['Type not told', 'Block time not recorded', 'XAMPLE1']);
-  assert.equal(rows[3].under!.figure, 'Parts scored, no total');
+test('the rows keep every column of before, and say what was not recorded', () => {
+  const rows = flightRows(told20(), nameOf);
+  assert.deepEqual(rows[0], { id: 'f0', route: 'XEXB to XEXA', names: 'Sampleville to Exampleton', date: '10 Jan, XAMPLE1', aircraft: 'XX-AAA, XTWN', stood: '6 min late into the descent', block: '52 min', figure: '1.24 G', rate: 'good, 150 ft/min', recorded: true, score: '92', scored: true, opens: true });
+  assert.deepEqual([rows[2].aircraft, rows[2].block, rows[2].date], ['Type not told', 'Block time not recorded', '27 Dec 2025, XAMPLE1']);
+  assert.deepEqual([rows[3].score, rows[3].scored, rows[8].score], ['Parts scored, no total', false, 'No score']);
+  assert.deepEqual([rows[8].figure, rows[8].recorded, rows[8].rate], ['Not recorded', false, undefined]);
   assert.equal(rows[4].route, 'XEXB to no airport');
-  assert.deepEqual([rows[8].figure, rows[8].recorded, rows[8].under!.figure], ['Not recorded', false, 'No score']);
-  const bare = (more: Partial<LogRow>) => flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0].route;
-  assert.deepEqual([bare({ to: null, toReason: 'notRecorded' }), bare({ from: null }), bare({ from: null, to: null })], ['From XEXB', 'To XEXA', 'Route not recorded']);
+  assert.deepEqual(flightRows(told20(), nameOf, 3).map((r) => r.id), ['f0', 'f1', 'f2']);
+});
+
+test('a flight that ended elsewhere names where it landed and where it was going', () => {
+  const [, , , , , away] = flightRows(told20(), nameOf);
+  assert.deepEqual([away.route, away.names, away.mark], ['XEXA to XEXC', 'Exampleton to Testford upon Example', 'Planned to XEXB']);
+  const bare = (more: Partial<LogRow>) => { const { route, mark } = flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0]; return [route, mark]; };
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA' }), ['From XEXB', 'Planned to XEXA, landed elsewhere']);
+  assert.deepEqual([bare({ to: null, toReason: 'noAirport', landedAt: 'XEXC' }), bare({ from: null }), bare({ from: null, to: null })], [['XEXB to XEXC', undefined], ['To XEXA', undefined], ['Route not recorded', undefined]]);
+});
+
+test('what stood out has the words of the page of its flight, and says when it is still to come', () => {
+  const says = flightRows(told20(), nameOf).map((r) => r.stood);
+  assert.deepEqual(says.slice(0, 12), ['6 min late into the descent', '1.29 G, a good landing', 'Not worked out yet', '26 kt above your touchdown speed at 1,000 ft', '1.23 G, a good landing', '1.57 G, a firm landing', '52 min from Dispatch to off blocks', '3,100 ft past the threshold (about)', 'Nothing outside your usual', '7 min under the planned air time, wind taken out', '7 min after the plan on stand', '1.27 G, a good landing']);
+  const view = told20();
+  view.logbook = [{ ...view.logbook[8], stoodOut: 'tooFew' }];
+  assert.equal(flightRows(view, nameOf)[0].stood, 'Too few flights before it to compare');
 });
 
 test('a route has the names of its airports; a code without one stands for itself, and no name is made up', () => {
@@ -83,8 +76,7 @@ test('a route has the names of its airports; a code without one stands for itsel
 
 test('the counts, for one and for more; nothing is said when every flight could be read', () => {
   const view = twenty();
-  assert.equal(countSay(view), '20 flights. Newest first; a row opens its debrief.');
-  assert.equal(countSay({ ...view, flights: 1 }), '1 flight. Newest first; a row opens its debrief.');
+  assert.deepEqual([countSay(view), countSay({ ...view, flights: 1 })], ['20 flights', '1 flight']);
   assert.deepEqual([0, 1, 3].map((unreadable) => leftOut({ ...view, unreadable })), [null, "1 flight can't be read and is left out.", "3 flights can't be read and are left out."]);
 });
 
