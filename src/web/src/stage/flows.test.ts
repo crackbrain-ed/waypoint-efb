@@ -283,5 +283,50 @@ test('newer versions change neither the count of the apps nor their order, and t
   const [was, is] = [flow({ s: ground() }), flow({ s: ground(), view })];
   assert.deepEqual([step(is, 'start').by, step(is, 'start').apps!.map((a) => [a.id, a.part])], [step(was, 'start').by, step(was, 'start').apps!.map((a) => [a.id, a.part])]);
   assert.ok(now.charts.row, 'one that is off has it too');
-  assert.equal(JSON.stringify(flow({ s: ground(), view, noVersions: true })), JSON.stringify(was));
+  // The field of the project is about newer versions too.
+  const bare = flowsSetup();
+  versions(bare, { 'x-1': { project: undefined } });
+  assert.equal(JSON.stringify(flow({ s: ground(), view, noVersions: true })), JSON.stringify(flow({ s: ground(), view: bare })));
+});
+
+// ---- The project on GitHub of an app added by hand (H2)
+
+const PROJECT = 'https://github.com/example/moving-map/releases/latest', APART = "wayPoint can't compare this project's versions with the program's.";
+const field = (rows: { key: string }[]) => rows.find((r) => r.key.endsWith('-project')) as import('./settings.ts').SettingRow | undefined;
+
+test('risk H2-R1: the field of the project stands only with the note of what GitHub sees, at an app added by hand alone, on or off', () => {
+  // Added by hand and on as the setup has it, then switched off.
+  for (const more of [{}, { on: false }]) {
+    for (const [id, { rows }] of Object.entries(saying({ ...more, project: 'example/moving-map' }))) {
+      const row = field(rows);
+      if (id !== 'x-1') { assert.equal(row, undefined, id); continue; }
+      assert.match(row!.note!, /asks GitHub about this project once a day, and GitHub sees that this PC follows it\. Empty: nothing is asked\./);
+      assert.deepEqual([row!.label, row!.control!.kind === 'field' && [row!.control!.value, row!.control!.hint, row!.control!.press]], ['Its project on GitHub', ['example/moving-map', 'owner/project', 'flows.app.project']]);
+      assert.equal(rows.at(-1)!.key, 'app-x-1-forget');
+      assert.ok(rows.at(-2) === row, 'right before "Forget this app"');
+    }
+  }
+});
+
+test('risk H2-R2: a phone, the tablet and the first start have no field for the project, also where the answer held one', () => {
+  for (const more of [{ place: 'device' }, { tablet: true }, { noVersions: true }] as Partial<FlowTold>[]) {
+    assert.doesNotMatch(JSON.stringify(saying({ project: 'example/moving-map' }, more)), /moving-map|GitHub|flows\.app\.project/, JSON.stringify(more));
+  }
+  // A core that knows nothing of projects.
+  assert.equal(field(saying({ project: undefined })['x-1'].rows), undefined);
+});
+
+test('versions that can\'t be compared are told at once in the row "Version", also without a number, and not during a flight', () => {
+  const said = { version: '2.3.0', verdict: 'cantTell', listed: true, unmatched: true, project: 'example/moving-map' } as const, plain = (one: Partial<AppRow>, more?: Partial<FlowTold>) => { const { row } = saying(one, more)['x-1']; return row && [row.state, row.note]; };
+  assert.deepEqual(plain(said), ['2.3.0', APART]);
+  assert.deepEqual(plain({ ...said, version: undefined, unread: true }), ['not read', APART]);
+  assert.deepEqual(plain({ ...said, unmatched: undefined }), ['2.3.0', undefined]);
+  assert.deepEqual(plain(said, { s: load('cruise') }), ['2.3.0', undefined]);
+});
+
+test('the link of an app with a project names GitHub and leads to the page of the view', () => {
+  for (const verdict of ['newer', 'leftOut'] as const) {
+    const { row } = saying({ ...newer, verdict, page: PROJECT, project: 'example/moving-map' })['x-1'];
+    assert.deepEqual(row!.under![0].outs, [{ url: PROJECT, words: 'Open its project on GitHub', press: 'flows.app.page' }]);
+  }
 });

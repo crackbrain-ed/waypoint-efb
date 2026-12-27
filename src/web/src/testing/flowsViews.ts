@@ -45,7 +45,7 @@ export function flowsSetup(): SetupView {
     apps: { scanned: true, canChange: true, simListReadable: true, groups: [
       { id: 'weather', title: 'Weather', apps: [tool('wx', 'Example Weather')] }, { id: 'online', title: 'Online', apps: [tool('chat', 'Example Client'), app('talk', 'Example Voice Chat')] },
       { id: 'airline', title: 'Airline', apps: [tool('track', 'Example Tracker')] }, { id: 'charts', title: 'Charts', apps: [app('charts', 'Example Charts')] },
-      { id: 'aircraft', title: 'Aircraft', apps: [tool('load', 'Example Loader')] }, { id: 'own', title: 'Added by you', apps: [app('x-1', 'Example Moving Map', { on: true, close: true, options: '--full' })] },
+      { id: 'aircraft', title: 'Aircraft', apps: [tool('load', 'Example Loader')] }, { id: 'own', title: 'Added by you', apps: [app('x-1', 'Example Moving Map', { on: true, close: true, options: '--full', project: '' })] },
     ] },
   } as SetupView;
 }
@@ -78,7 +78,7 @@ const make = (more: Partial<FlowsView> = {}, then?: (v: FlowsView) => void): Flo
   const v: FlowsView = { snapshot: snapshot(), view: flowsSetup(), catalogue: flowsCatalogue(), device: false, scenario: 'vamsysVatsim', ...more };
   if (v.device) {
     v.view.apps!.canChange = false;
-    for (const g of v.view.apps!.groups) for (const a of g.apps) delete a.options;
+    for (const g of v.view.apps!.groups) for (const a of g.apps) { delete a.options; delete a.project; }
   }
   then?.(v);
   return v;
@@ -106,6 +106,14 @@ function chartsOn({ view }: FlowsView) {
   versions(view, { charts: { ...newer('2.3.0', '2.4.0', 'https://example.com/charts'), on: true, moment: 'withWayPoint' } });
   for (const all of Object.values(view.flows!)) all.splice(all.findIndex((l) => l.id === 'wx'), 0, line('charts', 'wayPoint starts it', { name: 'Example Charts', group: 'charts' }));
 }
+/** An app the pilot added, with its project on GitHub, that starts with wayPoint. */
+function follows(view: SetupView, said: Partial<AppRow>) {
+  versions(view, { 'x-1': { moment: 'withWayPoint', close: false, options: '', ...said } });
+  for (const all of Object.values(view.flows!)) {
+    const [own] = all.splice(all.findIndex((l) => l.id === 'x-1'), 1);
+    all.splice(all.findIndex((l) => l.id === 'wx'), 0, { ...own, place: null });
+  }
+}
 export const flowsViews: Record<string, () => FlowsView> = {
   line: () => make(),
   booking: () => make({}, ({ view }) => { view.bookForMe = false; view.pegasus.submit = true; change(view, 'site', { byWayPoint: false, does: 'You book in Example Air' }); change(view, 'report', { byWayPoint: true }); }),
@@ -119,5 +127,7 @@ export const flowsViews: Record<string, () => FlowsView> = {
   device: () => make({ device: true, step: 'start' }),
   version: () => make({ snapshot: ground(), step: 'start', app: 'chat' }, ({ view }) => some(view)),
   versionOn: () => make({ snapshot: ground(), step: 'start', app: 'charts' }, chartsOn),
+  project: () => make({ snapshot: ground(), step: 'start', app: 'x-1' }, ({ view }) => follows(view, { ...newer('2.3.0', '2.4.0', 'https://github.com/example/moving-map/releases/latest'), project: 'example/moving-map' })),
+  projectOdd: () => make({ snapshot: ground(), step: 'start', app: 'x-1' }, ({ view }) => follows(view, { version: '2.3.0', verdict: 'cantTell', unmatched: true, project: `example-organisation-with-a-long-name/${'moving-map-'.repeat(8)}for-the-sim` })),
   versionDevice: () => make({ snapshot: ground(), device: true, step: 'start' }, ({ view }) => { some(view); versions(view, { chat: { page: undefined }, charts: { page: undefined } }); }),
 };
