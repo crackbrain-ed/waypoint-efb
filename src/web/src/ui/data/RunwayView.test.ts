@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
-import { landing, LANDINGS, RUNWAY } from '../gallery/measures.ts';
+import { act, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
+import { landing, LANDINGS, MANY, RUNWAY } from '../gallery/measures.ts';
 import type { RunwayLanding } from './RunwayView.tsx';
 
 const RunwayView = await part('data/RunwayView');
@@ -66,10 +66,13 @@ test('a landing beyond the drawing is a triangle at the edge, and its true place
   const { place } = show([landing(0, -1200, 0, 1.2), landing(1, 6100, 0, 1.2), landing(2, 1500, 150, 1.7), landing(3, 1500, 40, 1.2), landing(4, 6000, 0, 1.2), landing(5, 1500, -50, 1.2)]);
   assert.deepEqual(all(place, '[data-beyond] path').map((p) => p.getAttribute('data-sign')), ['in', 'in', 'out', 'in']);
   assert.equal(dots(place).length, 2, 'at 40 ft and at 6,000 ft it is a point yet');
-  const ground = all(place, 'rect.wl-runway-view__ground')[0], [right, bottom] = [num(ground, 'width'), num(ground, 'height')];
+  const ground = all(place, 'rect.wl-runway-view__ground')[0], [right, top, bottom] = [num(ground, 'width'), num(ground, 'y'), num(ground, 'y') + num(ground, 'height')];
   /** The tip of each triangle is its first point: it shows the way out. */
   const tips = all(place, '[data-beyond] path').map((p) => /M([\d.]+) ([\d.]+)/.exec(p.getAttribute('d')!)!.slice(1).map(Number));
-  assert.deepEqual([tips[0][0], tips[1][0], tips[2][1], tips[3][1]], [3, right - 3, bottom - 3, 3]);
+  assert.deepEqual([tips[0][0], tips[1][0], tips[2][1], tips[3][1]], [3, right - 3, bottom + 7, top - 7]);
+  // A sign beyond a side is farther off than a point at 40 ft, not nearer.
+  const [at40] = dots(place), middle = (top + bottom) / 2;
+  assert.ok(tips[2][1] - 7 - middle > at40.y - middle && middle - (tips[3][1] + 7) > at40.y - middle);
   assert.equal(place.querySelector('div[data-beyond]')!.textContent, 'Beyond the drawing: 6 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 50 ft left; 3 Dec, XEXB to XEXA, about 1,500 ft past the threshold, 150 ft right; 2 Dec, XEXB to XEXA, about 6,100 ft past the threshold, on the centreline; 1 Dec, XEXB to XEXA, about 1,200 ft before the threshold, on the centreline.');
   assert.equal(show(LANDINGS).place.querySelector('div[data-beyond]'), null);
   // Without the caller's words the place is there all the same.
@@ -97,4 +100,91 @@ test('risk 2: all on one place, one landing and none draw without a fault, and t
   const { place, again } = show(LANDINGS), first = drawingOf(place);
   again(h(RunwayView, { ...RUNWAY, landings: [...LANDINGS] }));
   assert.ok(drawingOf(place) === first);
+});
+
+/** A runway to pick from, 1,160 px wide, that keeps what was picked and opened. */
+function picking(landings: readonly RunwayLanding[], first: string) {
+  let value = first;
+  const opened: string[] = [], at = () => h(RunwayView, { ...RUNWAY, landings, pick: { value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id), open: { text: 'Open this flight', press: 'example.open' } } });
+  const { place, find, again } = draw(at()), chart = place.querySelector('[role="slider"]');
+  if (chart) chart.getBoundingClientRect = () => ({ left: 0, top: 0, width: 700, height: 156 }) as DOMRect;
+  const send = (type: string, x: number, y: number) => act(() => { chart!.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y }), { pointerType: 'touch' })); });
+  const key = (name: string) => act(() => { chart!.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+  return { place, find, key, press: (x: number, y: number) => { send('pointerdown', x, y); send('pointerup', x, y); send('click', x, y); }, now: () => value, opened, ring: () => { const [one, ...more] = all(place, '.wl-runway-view__newest'); assert.equal(more.length, 0); return { x: num(one, 'cx'), y: num(one, 'cy') }; } };
+}
+
+test('risk 1: each of 300 landings is reached by the arrow keys, and a press takes the nearest', () => {
+  const { key, now, press, ring, place } = picking(MANY, 'f299'), seen = new Set([now()]);
+  for (let i = 0; i < 299; i++) { key('ArrowLeft'); seen.add(now()); }
+  assert.deepEqual([seen.size, now()], [300, 'f0']);
+  key('End');
+  assert.equal(now(), 'f299');
+  const spots = dots(place);
+  for (const [x, y] of [[0, 0], [150, 40], [203, 61], [260, 100], [699, 145]]) {
+    press(x, y);
+    const least = Math.min(...spots.map((s) => Math.hypot(s.x - x, s.y - y))), got = ring();
+    assert.ok(Math.abs(Math.hypot(got.x - x, got.y - y) - least) < 0.01, `${x}, ${y}`);
+  }
+});
+
+test('the line goes from the newest landing to the picked one, which lies on top, and the newest stays the largest', () => {
+  const { place, key, ring, find } = picking(LANDINGS, 'gone'), last = dots(place).at(-1)!;
+  assert.deepEqual([ring().x, last.newest, signs(place)[0]], [last.x, true, 'newest'], 'the newest is picked at first');
+  key('ArrowLeft');
+  const [top, newest] = [dots(place).at(-1)!, all(place, '.wl-chart__dot[data-newest]')];
+  assert.deepEqual([ring(), newest.length, num(newest[0], 'r')], [{ x: top.x, y: top.y }, 1, 5]);
+  assert.ok(!top.newest);
+  assert.equal(place.querySelector('.wl-chart__key .wl-runway-view__newest'), null, 'the line is not the sign of the newest');
+  assert.equal(find('[role="status"]').textContent, `${LANDINGS.at(-2)!.name}: ${LANDINGS.at(-2)!.place}, ${LANDINGS.at(-2)!.figure}.`);
+});
+
+test('a second press on a landing opens it, one on the empty runway beside it does not', () => {
+  const { press, now, opened, ring } = picking([landing(0, 1500, 0, 1.2), landing(1, 4000, 0, 1.2)], 'f1');
+  press(200, 66);
+  assert.equal(now(), 'f0');
+  const near = ring();
+  press(near.x + 60, near.y);
+  press(near.x + 60, near.y);
+  assert.deepEqual([now(), opened], ['f0', []]);
+  press(near.x + 5, near.y);
+  assert.deepEqual(opened, ['f0']);
+});
+
+test('of three on one place a tap takes the latest, a tap on the ringed one goes to the one underneath, and the words say so', () => {
+  const { press, key, now, opened, ring, find } = picking([landing(0, 1500, 0, 1.2), landing(1, 1500, 0, 1.3), landing(2, 1500, 0, 1.2), landing(3, 4000, 0, 1.2)], 'f3'), said = () => find('[role="status"]').textContent!;
+  assert.doesNotMatch(said(), /One of/);
+  key('Home');
+  const { x, y } = ring(), taps = (n: number) => Array.from({ length: n }, () => { press(x, y); return now(); });
+  assert.deepEqual(taps(4), ['f2', 'f1', 'f0', 'f2'], 'each is reached by the finger, from the one that a key has chosen on');
+  assert.ok(said().endsWith(' One of 3 landings on this place. Press it for the next one. Enter opens this one.'));
+  assert.deepEqual(opened, [], 'the way on opens it, not the tap');
+  key('Enter');
+  assert.deepEqual(opened, ['f2']);
+  key('End');
+  assert.deepEqual(taps(1), ['f2'], 'from elsewhere it is the latest');
+});
+
+test('the first press on the untouched newest goes to the next one, as its words say', () => {
+  const { press, now, ring, find } = picking([landing(0, 1500, 0, 1.2), landing(1, 1500, 0, 1.3), landing(2, 1500, 0, 1.2)], 'f2'), { x, y } = ring();
+  assert.match(find('[role="status"]').textContent!, /One of 3 landings on this place\. Press it for the next one\./);
+  press(x, y);
+  assert.equal(now(), 'f1');
+});
+
+test('landings beyond the edge, or closer than a pixel, are drawn on one spot, and nothing says that they lie on one place', () => {
+  for (const all of [[landing(0, 7000, 0, 1.2), landing(1, 60000, 0, 1.3)], [landing(0, 1500, 0, 1.2), landing(1, 1502, 0, 1.3)]]) {
+    const { press, now, ring, find } = picking([landing(9, 3000, 0, 1.2), ...all], 'f1'), said = () => find('[role="status"]').textContent!;
+    assert.match(said(), /One of 2 landings drawn on this spot\./);
+    const { x, y } = ring();
+    press(x, y);
+    assert.equal(now(), 'f0');
+    assert.match(said(), /One of 2 landings drawn on this spot\./);
+  }
+  assert.match(picking([landing(0, 7000, 0, 1.2), landing(1, 7000, 0, 1.3)], 'f1').find('[role="status"]').textContent!, /One of 2 landings on this place\./);
+});
+
+test('one landing alone, or one beside those without a place, is not picked and keeps its line', () => {
+  const { place, ring } = picking([landing(0, null, null, 1.2), landing(1, 1500, 0, 1.2)], 'f1');
+  assert.ok(ring().x > 0);
+  assert.deepEqual([place.querySelector('[role="slider"]'), place.querySelector('.wl-chart__on')], [null, null]);
 });

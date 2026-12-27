@@ -30,6 +30,8 @@ interface Data {
   mark?: SlipMark;
   /** The names of the two rails. */
   rails: { plan: string; flown: string };
+  /** Said under the drawing where off blocks was planned before Dispatch was pressed: the plan's line begins with it then, and Dispatch has no point there. */
+  early: string;
   /** Over the three columns of the table: the moment, the plan, and yours. */
   head: readonly [string, string, string];
   cities?: ProfileChartProps['cities'];
@@ -72,6 +74,10 @@ function placesIn({ moments, flown, plan, mark }: Drawn, box: Box) {
   return { at, x: (minute: number) => box.left + ((minute - from) / (to - from)) * (box.right - box.left), y: (height: number) => at.ground - (Math.max(0, height) / high) * (at.ground - at.top) };
 }
 
+/** Off blocks was planned before Dispatch was pressed. */
+const isEarly = ({ moments: [dispatch, off] }: Data) => known(dispatch.plan) && known(off.plan) && off.plan < dispatch.plan;
+const under = (data: Drawn) => isEarly(data) && <p className="wl-chart__said">{data.early}</p>;
+
 /** The times under your rail. Where two would touch take-off goes first, then off blocks. The landing has its time in the table alone. */
 function timesOf({ moments }: Drawn, x: (minute: number) => number, box: Box) {
   const anchors = ['start', 'middle', 'start', null, 'end'] as const;
@@ -98,7 +104,7 @@ function markOf(mark: SlipMark | undefined, x: (minute: number) => number, y: (h
 function draw(data: Drawn, box: Box) {
   const { flown, plan, rails, cities, mark, filled } = data, { at, x, y } = placesIn(data, box);
   // Off blocks may be planned before Dispatch was pressed: the plan begins there then, and Dispatch has no place on it.
-  const [first, second] = data.moments, moments = known(first.plan) && known(second.plan) && second.plan < first.plan ? data.moments.map((m, i) => (i ? m : { ...m, plan: null })) : data.moments;
+  const moments = isEarly(data) ? data.moments.map((m, i) => (i ? m : { ...m, plan: null })) : data.moments;
   const way = (points: readonly HeightAt[]) => runs(points.map((p): Point | null => (p.height === null ? null : { x: x(p.at), y: y(p.height) }))).map((run) => linePath(run, 1)).filter(Boolean).join('');
   // A rail is broken where one of its moments can't be told.
   const rail = (minutes: (number | null)[], high: number) => runs(minutes).filter((run) => run.length > 1).map((run) => `M${x(run[0])} ${high}H${x(run.at(-1)!)}`).join('');
@@ -137,7 +143,7 @@ export function EveningSlip({ label, parts, partsLabel, farthest, value, press, 
   const nothing = moments.every((m) => m.plan === null && m.flown === null);
   return (
     <div>
-      <Chart label={mark && mark.kind !== 'part' ? `${label} ${mark.said}` : label} data={{ ...data, filled }} draw={draw} table={table} edges={edges} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined} />
+      <Chart label={mark && mark.kind !== 'part' ? `${label} ${mark.said}` : label} data={{ ...data, filled }} draw={draw} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined} />
       <div className="wl-evening-slip__parts" role="group" aria-label={partsLabel}>
         {([...SLIP_PARTS, 'stand'] as const).map((id) => parts[id] && (
           <button type="button" className="wl-evening-slip__part" aria-pressed={filled === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>

@@ -41,3 +41,11 @@ test('no evening says so, pieces of no minutes draw without a fault, and the sam
   again(h(EveningLine, { ...EVENING, pieces: evening.map((p) => ({ ...p })) }));
   assert.equal(drawingOf(place), first);
 });
+
+test('a plan read after off blocks stands at its minute, and the line ends where off blocks was', () => {
+  for (const at of [9, 24, 30, 48]) {
+    const { place } = line({ marks: [{ at, word: 'New plan', figure: `after ${at} min` }] }), [mark] = /M(-?[\d.]+)/.exec(place.querySelector('svg.wl-chart .wl-chart__mark')!.getAttribute('d')!)!.slice(1).map(Number);
+    const pieces = [...place.querySelectorAll('svg.wl-chart .wl-evening-line__piece')].map((p) => p.getAttribute('d')!.match(/[\d.]+/g)!.map(Number)), minute = 680 / Math.max(24, at), end = Number(place.querySelector('svg.wl-chart circle.wl-chart__dot')!.getAttribute('cx'));
+    assert.ok(Math.abs(mark - (10 + at * minute)) < 0.01 && Math.abs(end - (10 + 24 * minute)) < 0.01 && Math.abs(pieces.at(-1)![2] - end) < 0.01, `${at} min: the mark at ${mark}, off blocks at ${end}`);
+  }
+});
