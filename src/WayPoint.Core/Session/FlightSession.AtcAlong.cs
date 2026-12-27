@@ -1,0 +1,48 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>The ATC online where the aircraft was, kept with a flight on the network.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>The last look kept, and of which flight.</summary>
+    private (string Id, DateTimeOffset At)? _atcKept;
+
+    private DateTimeOffset? AtcKeptAt(StoredFlight flight) => _atcKept is { } last && last.Id == flight.Id ? last.At : null;
+
+    /// <summary>With each look, from off blocks on.</summary>
+    private void KeepAtc(StoredFlight flight, NetworkFlow network, DateTimeOffset now)
+    {
+        var sample = LoadedSample(now);
+        if (flight.Atc.Count == 0 && FlightFigures.Times(flight.Stages).OffBlocks is null && !(sample is not null && FlightPresence.InAir(sample))) return;
+        (double Lat, double Lon)? at = sample is { Latitude: { } lat, Longitude: { } lon } ? (lat, lon) : null;
+        var seen = AtcAlong.Seen(network.Fresh(now) ? network.Atc : null, network.Places == PlacesTold.Known ? network.Areas : [], at, at is { } a ? NearAirports(flight, a) : [], AirportAt, now);
+        SetAtc(flight, AtcAlong.Look(flight.Atc, seen, now, AtcKeptAt(flight)));
+        _atcKept = (flight.Id, now);
+    }
+
+    /// <summary>The departure and the destination, by the plan, else as the flight was started. Without a place nothing is near it.</summary>
+    private List<string> NearAirports(StoredFlight flight, (double Lat, double Lon) at)
+    {
+        var plan = Plan?.Picked;
+        List<string> near = [];
+        void Add(string? icao, double? lat, double? lon)
+        {
+            if (icao is not { Length: > 0 }) return;
+            var place = lat is { } y && lon is { } x ? (y, x) : AirportAt(icao);
+            if (place is { } p && Geo.DistanceNm(p.Item1, p.Item2, at.Lat, at.Lon) <= AtcSpans.AtAirportNm) near.Add(icao);
+        }
+        Add(plan?.Origin.Icao ?? flight.Start?.From, plan?.Origin.Lat, plan?.Origin.Lon);
+        Add(plan?.Destination.Icao ?? flight.Start?.To, plan?.Destination.Lat, plan?.Destination.Lon);
+        return near;
+    }
+
+    private void SetAtc(StoredFlight flight, IReadOnlyList<AtcSpanRow> rows)
+    {
+        if (ReferenceEquals(rows, flight.Atc)) return;
+        flight.Atc = rows;
+        _recorder.Touch();
+    }
+}

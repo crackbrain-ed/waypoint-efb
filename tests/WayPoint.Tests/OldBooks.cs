@@ -31,6 +31,7 @@ internal static class OldBooks
         "DROP TABLE approaches; DROP TABLE briefings;",
         "DROP TABLE gaps; DELETE FROM coaching WHERE kind = 'since';",
         "DROP TABLE service_times;",
+        "DROP TABLE atc_spans;",
     ];
 
     /// <summary>The newest version, as SQLite says it.</summary>

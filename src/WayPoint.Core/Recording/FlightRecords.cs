@@ -24,6 +24,9 @@ public enum StandService { Boarding, Fuel, Catering, Pushback }
 /// <summary>Who said when a service ran: the ground handling, or the program that loads the aircraft.</summary>
 public enum ServiceSource { Handling, Loading }
 
+/// <summary>What was online where the aircraft was: a position of this kind, none that was seen, or not known. Not known is never none.</summary>
+public enum AtcKind { Centre, Approach, Tower, NoneSeen, Unknown }
+
 public enum RecorderState { Idle, Recording, Waiting, Failed }
 
 /// <summary>What the session needs to carry on after a restart, beyond the columns.</summary>
@@ -221,6 +224,11 @@ public sealed record StoredFlight
     public IReadOnlyList<GapRow> Gaps { get; set; } = [];
     /// <summary>When the services at the stand and the pushback ran, one row each. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>
     public IReadOnlyList<ServiceRow> Services { get; set; } = [];
+    /// <summary>
+    /// The ATC online where the aircraft was. Empty is "can't tell", never none: offline, or before it was kept. Replaced whole on a
+    /// change, as <see cref="Gaps"/> is.
+    /// </summary>
+    public IReadOnlyList<AtcSpanRow> Atc { get; set; } = [];
     public long NextSampleSeq { get; set; }
     public long NextStageSeq { get; set; }
     public long NextEventSeq { get; set; }
@@ -243,6 +251,12 @@ public sealed record ServiceRow(ServiceSource Source, StandService? Service, Dat
     /// <summary>Null, "can't tell", unless both ends were seen.</summary>
     public TimeSpan? Length => From is { } from && To is { } to && to >= from ? to - from : null;
 }
+/// <summary>What was online where the aircraft was, for a time. Two positions may be online at once.</summary>
+/// <param name="Callsign">Of the position, never of who sat there; null without one.</param>
+/// <param name="Name">The position's own, where the network's data has one that may be kept.</param>
+/// <param name="AtAirport">Near the departure or the destination, whose position it is; else the aircraft was likely in its outline, which has no heights.</param>
+/// <param name="To">Null while it lasts.</param>
+public sealed record AtcSpanRow(AtcKind Kind, string? Callsign, string? Name, bool AtAirport, DateTimeOffset From, DateTimeOffset? To);
 public sealed record EventRow(long Seq, DateTimeOffset At, EventKind Kind, string? Detail, int Segment);
 
 public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Samples, IReadOnlyList<StageRow> Stages, IReadOnlyList<EventRow> Events)
@@ -257,6 +271,8 @@ public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Sa
     public IReadOnlyList<GapRow>? Gaps { get; init; }
     /// <summary>The same for the times of the services.</summary>
     public IReadOnlyList<ServiceRow>? Services { get; init; }
+    /// <summary>The same for the ATC along the way.</summary>
+    public IReadOnlyList<AtcSpanRow>? Atc { get; init; }
 }
 
 /// <summary>A segment of an interrupted flight that becomes a flight of its own.</summary>

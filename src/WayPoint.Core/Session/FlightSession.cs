@@ -638,6 +638,8 @@ public sealed partial class FlightSession
         (_servicesAsOf, _servicesUnjudged) = (flight.State.Detector.LastAt, flight.Id);
         var services = ServiceWatch.Ended(flight.Services);
         KeepServices(flight, flight.Status == FlightStatus.Open ? services : ServiceWatch.Cut(services));
+        // The time wayPoint was down is nobody's span: the first look fills it as not known.
+        if (flight.Status == FlightStatus.Open) SetAtc(flight, AtcAlong.Cut(flight.Atc, flight.State.Detector.LastAt ?? saved));
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {
@@ -801,6 +803,7 @@ public sealed partial class FlightSession
             flight.Status = FlightStatus.Interrupted;
             flight.InterruptedAt = at;
             flight.InterruptionCause = cause;
+            SetAtc(flight, AtcAlong.End(flight.Atc, lost.Value, AtcKeptAt(flight)));
             _recorder.AddEvent(at, EventKind.Interrupted, 0, cause.ToString());
             StopStarts(at);
         }
@@ -1056,6 +1059,7 @@ public sealed partial class FlightSession
             {
                 flight.Status = FlightStatus.Completed;
                 flight.EndedAt = changes.LastOrDefault()?.At ?? at;
+                SetAtc(flight, AtcAlong.End(flight.Atc, flight.EndedAt.Value, AtcKeptAt(flight)));
                 StopStarts(at);
                 LogbookChanged(flight.Id);
                 FlightCompleted(flight);

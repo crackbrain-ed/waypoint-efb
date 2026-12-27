@@ -112,13 +112,13 @@ public interface IFlightStore : IDisposable
 /// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
 public sealed class FlightStore : IFlightStore
 {
-    private const int Version = 12;
+    private const int Version = 13;
     /// <summary>The newest format this wayPoint reads.</summary>
     public const int NewestVersion = Version;
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
     /// <summary>The versions that brought what a file still below them goes without.</summary>
-    private const int WithViews = 10, WithGaps = 11, WithServices = 12;
+    private const int WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13;
     /// <summary>The topic of the row that says from when each time away and each loss of contact was kept.</summary>
     public const string Since1016 = "1.0.16";
     /// <summary>The kind of the rows in coaching that say from when something was kept: no goal and no mute.</summary>
@@ -149,7 +149,7 @@ public sealed class FlightStore : IFlightStore
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
-        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + GapsTable + "\n" + ServicesTable + "\n" + MarkClean + "\n" + Reached(Version);
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + GapsTable + "\n" + ServicesTable + "\n" + AtcTable + "\n" + MarkClean + "\n" + Reached(Version);
 
     /// <summary>
     /// Stands in the file's header once nothing dropped can be in its free space: from the start in a new file, after
@@ -228,6 +228,14 @@ public sealed class FlightStore : IFlightStore
             PRIMARY KEY (flight_id, seq));
         """;
 
+    /// <summary>The ATC online where the aircraft was: positions, never who sat there.</summary>
+    private const string AtcTable = """
+        CREATE TABLE atc_spans (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, kind TEXT NOT NULL, callsign TEXT, name TEXT,
+            at_airport INTEGER NOT NULL, from_at INTEGER NOT NULL, to_at INTEGER,
+            PRIMARY KEY (flight_id, seq));
+        """;
+
     private const string CancelledTable = """
         CREATE TABLE cancelled_flights (
             cancelled_at INTEGER NOT NULL, static_id TEXT NOT NULL, airline INTEGER NOT NULL, request_ids TEXT NOT NULL);
@@ -275,6 +283,7 @@ public sealed class FlightStore : IFlightStore
         ViewTables,
         GapsTable,
         ServicesTable,
+        AtcTable,
     ];
 
     private static string Reached(int version) => $"PRAGMA user_version = {version};";
@@ -505,11 +514,12 @@ public sealed class FlightStore : IFlightStore
     private List<StoredFlight> ReadFlights(string where, params (string, object?)[] parameters)
     {
         List<StoredFlight> flights = [];
-        List<string> withGaps = [], withServices = [];
-        // Many flights have no gaps and no services, so asking each for them would only cost time.
+        List<string> withGaps = [], withServices = [], withAtc = [];
+        // Many flights have no gaps, no services and no ATC, so asking each for them would only cost time.
         var has = _at < WithGaps ? "0" : "EXISTS (SELECT 1 FROM gaps WHERE flight_id = flights.id)";
         var served = _at < WithServices ? "0" : "EXISTS (SELECT 1 FROM service_times WHERE flight_id = flights.id)";
-        using (var command = Command($"SELECT *, {has} AS has_gaps, {served} AS has_services FROM flights {where}", null, parameters))
+        var guided = _at < WithAtc ? "0" : "EXISTS (SELECT 1 FROM atc_spans WHERE flight_id = flights.id)";
+        using (var command = Command($"SELECT *, {has} AS has_gaps, {served} AS has_services, {guided} AS has_atc FROM flights {where}", null, parameters))
         using (var row = command.ExecuteReader())
         {
             while (row.Read())
@@ -518,6 +528,7 @@ public sealed class FlightStore : IFlightStore
                 var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
                 if ((long)row["has_gaps"] != 0) withGaps.Add((string)row["id"]);
                 if ((long)row["has_services"] != 0) withServices.Add((string)row["id"]);
+                if ((long)row["has_atc"] != 0) withAtc.Add((string)row["id"]);
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -540,6 +551,7 @@ public sealed class FlightStore : IFlightStore
         foreach (var flight in flights) ReadRows(flight);
         if (withGaps.Count > 0) ReadGaps(flights, withGaps);
         if (withServices.Count > 0) ReadServices(flights, withServices);
+        if (withAtc.Count > 0) ReadAtc(flights, withAtc);
         return flights;
     }
 
@@ -615,6 +627,33 @@ public sealed class FlightStore : IFlightStore
             Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), Ms(services[i].From), Ms(services[i].To), services[i].Phase, services[i].Final);
     }
 
+    /// <summary>In one question, as <see cref="ReadGaps"/>. A damaged row is left out here too.</summary>
+    private void ReadAtc(IReadOnlyList<StoredFlight> flights, IReadOnlyList<string> ids)
+    {
+        var spans = ids.ToDictionary(id => id, _ => new List<AtcSpanRow>());
+        using var command = Command("SELECT * FROM atc_spans WHERE flight_id IN (SELECT value FROM json_each($ids)) ORDER BY flight_id, seq", null,
+            ("$ids", JsonSerializer.Serialize(ids)));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            var callsign = row["callsign"] as string;
+            if (OldNames.Read<AtcKind>(row["kind"] as string) is { } kind && row["from_at"] is long from
+                && (kind is AtcKind.NoneSeen or AtcKind.Unknown) == (callsign is null))
+                spans[(string)row["flight_id"]].Add(new(kind, callsign, row["name"] as string, row["at_airport"] is not 0L,
+                    DateTimeOffset.FromUnixTimeMilliseconds(from), row["to_at"] is long to ? DateTimeOffset.FromUnixTimeMilliseconds(to) : null));
+        }
+        foreach (var flight in flights)
+            if (spans.TryGetValue(flight.Id, out var own)) flight.Atc = own;
+    }
+
+    private void WriteAtc(string id, IReadOnlyList<AtcSpanRow> spans, SqliteTransaction tx)
+    {
+        if (_at < WithAtc) return;
+        Run("DELETE FROM atc_spans WHERE flight_id = $id", tx, ("$id", id));
+        for (var i = 0; i < spans.Count; i++)
+            Insert(tx, "atc_spans", id, i, Text(spans[i].Kind), spans[i].Callsign, spans[i].Name, spans[i].AtAirport, Ms(spans[i].From), Ms(spans[i].To));
+    }
+
     /// <summary>Nothing of a flight that is over stays open: it ends at the last sample. What began only then is none.</summary>
     private void EndGaps(StoredFlight flight, SqliteTransaction tx)
     {
@@ -660,6 +699,7 @@ public sealed class FlightStore : IFlightStore
         if (batch.Network is { } network) WriteNetwork(id, network, tx);
         if (batch.Gaps is { } gaps) WriteGaps(id, gaps, tx);
         if (batch.Services is { } services) WriteServices(id, services, tx);
+        if (batch.Atc is { } atc) WriteAtc(id, atc, tx);
         EndGaps(batch.Flight, tx);
     }));
 
@@ -981,6 +1021,7 @@ public sealed class FlightStore : IFlightStore
             Run($"DELETE FROM {table} WHERE flight_id = $id", tx, ("$id", id));
         if (_at >= WithGaps) Run("DELETE FROM gaps WHERE flight_id = $id", tx, ("$id", id));
         if (_at >= WithServices) Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
+        if (_at >= WithAtc) Run("DELETE FROM atc_spans WHERE flight_id = $id", tx, ("$id", id));
     }
 
     private static readonly TimeSpan CallsKept = TimeSpan.FromDays(400);

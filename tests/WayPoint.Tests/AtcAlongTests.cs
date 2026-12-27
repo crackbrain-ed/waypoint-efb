@@ -1,0 +1,219 @@
+using WayPoint.Core;
+using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+using K = WayPoint.Core.Recording.AtcKind;
+
+namespace WayPoint.Tests;
+
+/// <summary>B5: the rows of the ATC along the way, and their table. Those of a whole flight are in <see cref="PlanSessionTests"/>.</summary>
+public sealed class AtcAlongTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+
+    public void Dispose() => _folder.Dispose();
+
+    private static AtcSpanRow Row(K kind, int from, int? to, string? callsign = null) =>
+        new(kind, callsign, null, kind == K.Tower, At(from), to is { } t ? At(t) : null);
+
+    /// <summary>One look every 15 seconds: "n" none seen, "?" not known, "a" and "b" two centres, "c" both of them.</summary>
+    private static IReadOnlyList<AtcSpanRow> Looks(string said, IReadOnlyList<AtcSpanRow>? rows = null, int from = 0, int? last = null)
+    {
+        rows ??= [];
+        for (var i = 0; i < said.Length; i++, last = from, from += 15)
+        {
+            AtcSpanRow A = Row(K.Centre, from, null, "XEXX_CTR"), B = Row(K.Centre, from, null, "XEYY_CTR");
+            rows = AtcAlong.Look(rows, said[i] switch { 'n' => [Row(K.NoneSeen, from, null)], '?' => [Row(K.Unknown, from, null)], 'a' => [A], 'b' => [B], _ => [A, B] },
+                At(from), last is { } l ? At(l) : null);
+        }
+        return rows;
+    }
+
+    [Fact]
+    public void A_change_ends_a_row_and_begins_the_next_and_two_at_once_have_one_each()
+    {
+        Assert.Equal([Row(K.NoneSeen, 0, 30), Row(K.Centre, 30, 60, "XEXX_CTR"), Row(K.Centre, 45, 90, "XEYY_CTR"), Row(K.Unknown, 90, null)], Looks("nnacbb?"));
+        // Without a change the list stays the same one, so nothing is written.
+        var rows = Looks("na");
+        Assert.Same(rows, Looks("aaa", rows, 30, 15));
+    }
+
+    [Fact]
+    public void A_time_without_a_look_is_not_known_and_no_row_spans_it()
+    {
+        // The PC slept.
+        Assert.Equal([Row(K.Centre, 0, 15, "XEXX_CTR"), Row(K.Unknown, 15, 900), Row(K.Centre, 900, null, "XEXX_CTR")], Looks("a", Looks("aa"), 900, 15));
+        // wayPoint was started again: what was open ended with the last sample.
+        var before = AtcAlong.Cut(Looks("na"), At(20));
+        Assert.Equal([Row(K.NoneSeen, 0, 15), Row(K.Centre, 15, 20, "XEXX_CTR")], before);
+        Assert.Equal([.. before, Row(K.Unknown, 20, 60), Row(K.Centre, 60, null, "XEXX_CTR")], Looks("a", before, 60));
+        // Not known before and after it: one row.
+        Assert.Equal([Row(K.Unknown, 0, null)], Looks("?", AtcAlong.Cut(Looks("??"), At(20)), 900));
+    }
+
+    [Fact]
+    public void The_end_closes_what_is_open_and_says_not_known_where_nobody_looked()
+    {
+        Assert.Equal([Row(K.NoneSeen, 0, 20)], AtcAlong.End(Looks("nn"), At(20), At(15)));
+        Assert.Equal([Row(K.NoneSeen, 0, 15), Row(K.Unknown, 15, 500)], AtcAlong.End(Looks("nn"), At(500), At(15)));
+        Assert.Equal([Row(K.NoneSeen, 0, 20), Row(K.Unknown, 20, 25)], AtcAlong.End(AtcAlong.Cut(Looks("nn"), At(20)), At(25), null));
+        // The stand is told a while after it was reached: nothing begins after the end.
+        Assert.Equal([Row(K.NoneSeen, 0, 10)], AtcAlong.End(Looks("na"), At(10), At(15)));
+        Assert.Empty(AtcAlong.End([], At(20), null));
+    }
+
+    [Fact]
+    public void Risk2_the_share_is_taken_over_the_time_that_is_known()
+    {
+        Assert.Equal(0.25, AtcAlong.Share([Row(K.Centre, 0, 100, "XEXX_CTR"), Row(K.Unknown, 100, 1300), Row(K.NoneSeen, 1300, 1600)]));
+        // Two at once count once, one inside another too.
+        Assert.Equal(0.5, AtcAlong.Share([Row(K.Centre, 0, 100, "XEXX_CTR"), Row(K.Tower, 20, 40, "XEXA_TWR"), Row(K.Centre, 50, 150, "XEYY_CTR"), Row(K.NoneSeen, 150, 300)]));
+        Assert.Equal(0, AtcAlong.Share([Row(K.NoneSeen, 0, 10)]));
+        Assert.Null(AtcAlong.Share([]));
+        Assert.Null(AtcAlong.Share([Row(K.Unknown, 0, 1000)]));
+    }
+
+    // Risk 4: what the feed says.
+
+    [Theory]
+    [InlineData("XEXA_TWR", true)]
+    [InlineData("Example Control 2", true)]
+    [InlineData("XE-U_CTR", true)]
+    [InlineData("<b>XEXA_TWR</b>", false)]
+    [InlineData("Example & Control", false)]
+    [InlineData("\"Example\"", false)]
+    [InlineData("Example\nControl", false)]
+    [InlineData("Example\u202eControl", false)]
+    [InlineData(" ", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Risk4_a_text_with_anything_but_letters_figures_space_and_two_signs_is_refused(string? text, bool kept) =>
+        Assert.Equal(kept ? text : null, AtcAlong.Kept(text));
+
+    [Fact]
+    public void Risk4_a_text_of_more_than_40_characters_is_refused()
+    {
+        Assert.NotNull(AtcAlong.Kept(new('X', 40)));
+        Assert.Null(AtcAlong.Kept(new('X', 41)));
+        Assert.Null(AtcAlong.Kept(new('X', 200)));
+    }
+
+    private static readonly Outline Everywhere = new("X", [[[-10, -10, 10, -10, 10, 10, -10, 10]]]);
+
+    private static IReadOnlyList<AtcSpanRow> Seen(params Station[] online) => AtcAlong.Seen(online, [Everywhere], (0.5, 0.5), ["XEXA"], null, At(0));
+
+    /// <summary>What is kept agrees with what the page says of the same place, also with a station that can't be placed.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("XEXX_CTR,XEYY_CTR")]
+    [InlineData("XEQQ_CTR")]
+    [InlineData("XEQQ_APP,XEZZ_CTR")]
+    [InlineData("XEXB_APP")]
+    public void The_rows_say_what_the_spans_of_the_route_say_where_the_aircraft_is(string online)
+    {
+        Station[] stations = [.. online.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(c => SectorsTests.On(c))];
+        var areas = SectorsTests.Made().Areas;
+        var plan = Plans.Read("matching.json").Plan with
+        {
+            Origin = new("XEXA", 0.5, 0.1), Destination = new("XEXC", 0.5, 7),
+            Fixes = [new("XAAAB", 0.5, 0.2, null, null, null), new("XAAAC", 0.5, 6.9, null, null, null)],
+        };
+        foreach (var lon in new[] { 0.5, 1.5, 2.5, 3.6, 4.5, 6 })
+        {
+            var spans = new AtcAhead(stations, plan, 0.5, lon, 300, false, areas).View.Spans.Where(s => s.Here).Select(s => s.Callsign ?? s.Kind).Order();
+            var seen = AtcAlong.Seen(stations, areas, (0.5, lon), [], null, At(0)).Select(r => r.Callsign ?? OldNames.Of(r.Kind)).Order();
+            Assert.Equal(spans, seen);
+        }
+    }
+
+    [Fact]
+    public void Risk2_what_can_t_be_read_is_not_known()
+    {
+        Assert.Equal([Row(K.NoneSeen, 0, null)], Seen());
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen(null, [Everywhere], (0.5, 0.5), [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [Everywhere], null, [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [], (0.5, 0.5), [], null, At(0)));
+    }
+
+    private static Station Position(string callsign, StationKind kind, string? name = null, string? airport = null) =>
+        new(callsign, "134.350", kind, name, airport, kind == StationKind.Tower ? [] : [Everywhere], null, []);
+
+    [Fact]
+    public void Risk4_a_position_whose_callsign_is_refused_is_not_known_and_never_none()
+    {
+        Assert.Equal([Row(K.Unknown, 0, null)], Seen(Position("<b>", StationKind.Centre)));
+        Assert.Equal([Row(K.Unknown, 0, null)], Seen(Position(new('X', 200), StationKind.Tower, airport: "XEXA")));
+        // Beside one that can be kept it is left out, and a name that is refused costs only the name.
+        Assert.Equal([Row(K.Centre, 0, null, "XEXX_CTR"), Row(K.Tower, 0, null, "XEXA_TWR")],
+            Seen(Position("XEXA_TWR", StationKind.Tower, "<i>Example</i>", "XEXA"), Position("<b>", StationKind.Centre), Position("XEXX_CTR", StationKind.Centre, new('n', 200))));
+        Assert.Equal("Example Control", Assert.Single(Seen(Position("XEXX_CTR", StationKind.Centre, "Example Control"))).Name);
+    }
+
+    [Fact]
+    public void Risk4_a_flight_has_at_most_200_rows_and_the_last_is_not_known_to_its_end()
+    {
+        var rows = Looks(string.Concat(Enumerable.Repeat("anc", 400)));
+        Assert.Equal(AtcAlong.Most, rows.Count);
+        Assert.Equal((K.Unknown, (DateTimeOffset?)null), (rows[^1].Kind, rows[^1].To));
+        Assert.All(rows.SkipLast(1), r => Assert.NotNull(r.To));
+        // Also after a restart, and at the end.
+        var end = 1200 * 15;
+        rows = AtcAlong.End(Looks("anc", AtcAlong.Cut(rows, At(end)), end + 600), At(end + 640), At(end + 630));
+        Assert.Equal((AtcAlong.Most, K.Unknown, At(end + 640)), (rows.Count, rows[^1].Kind, rows[^1].To));
+    }
+
+    // Risk 5: the file.
+
+    private static StoredFlight Flight(params AtcSpanRow[] atc) => new()
+    {
+        Id = "a", Source = "real", StartedAt = At(0), EndedAt = At(1000), Status = FlightStatus.Completed, Atc = atc,
+    };
+
+    private static void Save(FlightStore store, StoredFlight flight) => store.Save(new(flight, [], [], []) { Atc = flight.Atc });
+
+    [Fact]
+    public void A_list_of_flights_gives_each_its_own_rows_in_their_order_and_rows_that_are_not_named_stay()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        AtcSpanRow[] one = [Row(K.Tower, 60, 90, "XEXA_TWR"), Row(K.Centre, 10, 50, "XEXX_CTR") with { Name = "Example Control" }], other = [Row(K.Unknown, 20, null)];
+        Save(store, Flight(one));
+        Save(store, Flight() with { Id = "none" });
+        Save(store, Flight(other) with { Id = "b" });
+        store.Save(new(Flight(), [], [], []));
+        var read = store.LoadNewest("real", 10).ToDictionary(f => f.Id, f => f.Atc);
+        Assert.Equal(one, read["a"]);
+        Assert.Empty(read["none"]);
+        Assert.Equal(other, read["b"]);
+    }
+
+    [Fact]
+    public void A_damaged_row_costs_only_itself()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        var flight = Flight(Row(K.Centre, 0, 10, "XEXX_CTR"), Row(K.NoneSeen, 10, 20), Row(K.Centre, 20, 30, "XEYY_CTR"));
+        Save(store, flight);
+        using (var rig = new Rig(_folder)) rig.Query("UPDATE atc_spans SET kind = '<b>' WHERE seq = 0; UPDATE atc_spans SET callsign = NULL WHERE seq = 2");
+        Assert.Equal([flight.Atc[1]], store.Load("a")!.Atc);
+    }
+
+    public static TheoryData<int> Older => [.. Enumerable.Range(1, FlightStore.NewestVersion - 1)];
+
+    /// <summary>The row counts of every table of an older book are held by <see cref="GapsTests"/>, up to the newest version.</summary>
+    [Theory]
+    [MemberData(nameof(Older))]
+    public void Risk5_a_book_of_each_older_version_opens_twice_and_keeps_the_ATC_from_then_on(int version)
+    {
+        using (var store = FlightStore.Open(_folder.Db)) Save(store, Flight());
+        using (var rig = new Rig(_folder)) rig.Query(OldBooks.Back(version));
+        var flight = Flight(Row(K.Centre, 0, 10, "XEXX_CTR"));
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            Assert.Empty(store.Load("a")!.Atc);
+            Save(store, flight);
+        }
+        using var again = FlightStore.Open(_folder.Db);
+        Assert.Equal(flight.Atc, again.Load("a")!.Atc);
+    }
+}
