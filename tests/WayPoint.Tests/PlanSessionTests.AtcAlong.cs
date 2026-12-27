@@ -17,7 +17,7 @@ public sealed partial class PlanSessionTests
     private static Outline Strip(double west, double east) => new("X", [[[west, -36, east, -36, east, -34, west, -34]]]);
     private static readonly Outline[] Known = [Strip(-26, -20)];
 
-    private static Station Centre(string callsign, double west, double east) => new(callsign, "134.350", StationKind.Centre, "Example Control", null, [Strip(west, east)], null, []);
+    private static Station Centre(string callsign, double west, double east) => new(callsign, "134.350", StationKind.Centre, "Example Control", null, [Strip(west, east)], callsign.Split('_')[0], []);
     private static Station Tower(string icao) => new(icao + "_TWR", "118.100", StationKind.Tower, null, icao, [], icao, []);
 
     private void Hear(params Station[] online) => _session.ApplyNetwork(_session.NetworkRequest()!,
@@ -92,7 +92,7 @@ public sealed partial class PlanSessionTests
         Go(10, _ => Ground(10, true, lon: _lon += 1e-5));
         var text = $$"""
             {"general":{"update_timestamp":"{{At(_t).UtcDateTime:yyyy-MM-ddTHH:mm:ssZ}}"},"pilots":[],"prefiles":[],"controllers":[
-             {"cid":90817263,"name":"Casey Exampleperson","callsign":"SUEO_FSS","frequency":"126.700","facility":1,"rating":97531,"server":"EXAMPLESERVER",
+             {"cid":90817263,"name":"Casey Exampleperson","callsign":"SUEO_CASEY EXAMPLEPERSON_FSS","frequency":"126.700","facility":1,"rating":97531,"server":"EXAMPLESERVER",
               "text_atis":["Casey says hello","call me on examplechat"],"logon_time":"2026-01-10T09:13:57Z"},
              {"cid":90817264,"name":"Robin Otherperson","callsign":"XEXA_TWR","frequency":"118.100","facility":4,"rating":97532,"text_atis":["Robin was here"]}]}
             """;
@@ -103,7 +103,7 @@ public sealed partial class PlanSessionTests
         _store.Dispose();
         var file = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(_folder.Db));
         Assert.Contains("SUEO_FSS", file);
-        foreach (var person in new[] { "90817263", "90817264", "Casey", "Robin", "person", "97531", "97532", "EXAMPLESERVER", "examplechat", "126.700" })
+        foreach (var person in new[] { "90817263", "90817264", "Casey", "CASEY", "Robin", "person", "PERSON", "97531", "97532", "EXAMPLESERVER", "examplechat", "126.700" })
             Assert.DoesNotContain(person, file);
         using var rig = new Rig(_folder);
         Assert.Equal(["flight_id", "seq", "kind", "callsign", "name", "at_airport", "from_at", "to_at"],
@@ -168,6 +168,36 @@ public sealed partial class PlanSessionTests
         // 10 NM are 0.2 degrees here, about 40 s at this speed: far less than the way to the centre.
         foreach (var tower in rows.Where(r => r.Kind == K.Tower)) Assert.InRange((tower.To!.Value - tower.From).TotalSeconds, 30, 90);
         Assert.Equal([K.Tower, K.NoneSeen, K.Centre, K.NoneSeen, K.Tower], rows.Select(r => r.Kind));
+    }
+
+    /// <summary>Down at an airport of its own beside the way: XEXD, at 23 west.</summary>
+    [Theory]
+    [InlineData("XEXD\t\tThird Field\tExampleton\tXA\t-35\t-23\tS\n", true)]
+    // Two are near, so it can't be told which one it is; and one whose place is not known.
+    [InlineData("XEXD\t\tThird Field\tExampleton\tXA\t-35\t-23\tS\nXEXG\t\tFourth Field\tExampleton\tXA\t-35\t-23.05\tS\n", false)]
+    [InlineData("", false)]
+    public void Risk3_after_a_diversion_that_airport_s_tower_is_kept_where_it_is_known_to_be_the_place_and_else_nobody_is_said_to_be_missing(string airports, bool known)
+    {
+        _directory = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tExample Field\tExampleton\tXA\t-35\t-25\tS\n" + airports);
+        _session = New(_store);
+        var id = Online();
+        Departs();
+        FlyTo(-23.1, []);
+        var low = _t;
+        Hear(Tower("XEXD"));
+        Go(15, _ => Air(1500, 0, 1000) with { Longitude = _lon += 0.005 });
+        Hear(Tower("XEXD"));
+        Go(20, _ => Ground(30, true, lon: _lon += 1e-4));
+        Hear(Tower("XEXD"));
+        Go(20, _ => Ground(20, true, lon: _lon += 1e-4));
+        Hear(Tower("XEXD"));
+        Go(10, _ => Ground(0, false, lon: _lon));
+        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        var rows = AtcOf(id);
+        NoHole(rows);
+        Assert.Equal(known ? [K.NoneSeen, K.Unknown, K.Tower] : [K.NoneSeen, K.Unknown], rows.Select(r => r.Kind));
+        Assert.InRange(rows[0].To!.Value, At(low - 15), At(low + 20));
+        if (known) Assert.Equal(("XEXD_TWR", true), (rows[2].Callsign, rows[2].AtAirport));
     }
 
     [Theory]

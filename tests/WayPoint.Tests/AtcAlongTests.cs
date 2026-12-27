@@ -75,34 +75,92 @@ public sealed class AtcAlongTests : IDisposable
         Assert.Null(AtcAlong.Share([Row(K.Unknown, 0, 1000)]));
     }
 
-    // Risk 4: what the feed says.
+    // Risks 1 and 4: what the feed says.
+
+    /// <summary>A controller chooses the middle part freely: it is never kept, whatever it is.</summary>
+    [Theory]
+    [InlineData("XEXA_TWR", "XEXA_TWR")]
+    [InlineData("XE-U_CTR", "XE-U_CTR")]
+    [InlineData("XEXX_N_CTR", "XEXX_CTR")]
+    [InlineData("XEXX__CTR", "XEXX_CTR")]
+    [InlineData("XEXX_JS_CTR", "XEXX_CTR")]
+    [InlineData("XEXX_JOHN SMITH_CTR", "XEXX_CTR")]
+    [InlineData("XEXX_JOHN_SMITH_CTR", "XEXX_CTR")]
+    [InlineData("XEXX_<b>_CTR", "XEXX_CTR")]
+    [InlineData("XEXX_CTR_JOHN", null)]
+    [InlineData("XEXX_JOHN", null)]
+    [InlineData("XEXX JOHN_CTR", null)]
+    [InlineData("xexx_CTR", null)]
+    [InlineData("XEXX_ctr", null)]
+    [InlineData("XEXX_CTR ", null)]
+    [InlineData("X\u0415XX_CTR", null)]
+    [InlineData("XE\u200bXX_CTR", null)]
+    [InlineData("<b>_CTR", null)]
+    [InlineData("LONGSMITH_CTR", null)]
+    [InlineData("XEXX", null)]
+    [InlineData("_CTR", null)]
+    [InlineData("", null)]
+    public void Risk1_a_callsign_is_kept_as_its_code_and_its_ending_and_nothing_of_a_free_middle_part(string callsign, string? kept) =>
+        Assert.Equal(kept, AtcAlong.CallsignOf(Position(callsign, StationKind.Centre)));
+
+    [Fact]
+    public void Risk1_a_callsign_that_does_not_begin_with_the_station_s_code_is_refused()
+    {
+        Assert.Null(AtcAlong.CallsignOf(Position("JOHN_CTR", StationKind.Centre) with { Prefix = "XEXX" }));
+        Assert.Null(AtcAlong.CallsignOf(Position("JOHN_CTR", StationKind.Centre) with { Prefix = null }));
+    }
 
     [Theory]
-    [InlineData("XEXA_TWR", true)]
     [InlineData("Example Control 2", true)]
-    [InlineData("XE-U_CTR", true)]
-    [InlineData("<b>XEXA_TWR</b>", false)]
+    [InlineData("Example-North_1", true)]
+    [InlineData("<b>Example</b>", false)]
     [InlineData("Example & Control", false)]
     [InlineData("\"Example\"", false)]
     [InlineData("Example\nControl", false)]
+    // Turned round, invisible, and a letter that only looks like an "a".
     [InlineData("Example\u202eControl", false)]
+    [InlineData("Example\u200bControl", false)]
+    [InlineData("Ex\u0430mple", false)]
     [InlineData(" ", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
-    public void Risk4_a_text_with_anything_but_letters_figures_space_and_two_signs_is_refused(string? text, bool kept) =>
-        Assert.Equal(kept ? text : null, AtcAlong.Kept(text));
+    public void Risk4_a_name_with_anything_but_plain_letters_figures_space_and_two_signs_is_refused(string? text, bool kept) =>
+        Assert.Equal(kept ? text : null, NameOf(text));
 
     [Fact]
-    public void Risk4_a_text_of_more_than_40_characters_is_refused()
+    public void Risk4_a_name_of_more_than_40_characters_is_refused()
     {
-        Assert.NotNull(AtcAlong.Kept(new('X', 40)));
-        Assert.Null(AtcAlong.Kept(new('X', 41)));
-        Assert.Null(AtcAlong.Kept(new('X', 200)));
+        Assert.NotNull(NameOf(new('X', 40)));
+        Assert.Null(NameOf(new('X', 41)));
+        Assert.Null(NameOf(new('X', 200)));
     }
+
+    private static string? NameOf(string? name) => AtcAlong.NameOf(Position("XEXX_CTR", StationKind.Centre, name));
 
     private static readonly Outline Everywhere = new("X", [[[-10, -10, 10, -10, 10, 10, -10, 10]]]);
 
-    private static IReadOnlyList<AtcSpanRow> Seen(params Station[] online) => AtcAlong.Seen(online, [Everywhere], (0.5, 0.5), ["XEXA"], null, At(0));
+    private static IReadOnlyList<AtcSpanRow> Seen(params Station[] online) => AtcAlong.Seen(online, [Everywhere], (0.5, 0.5), false, ["XEXA"], null, At(0));
+
+    [Theory]
+    // Near, and its place known; a little farther; far off; no place for its airport; no airport at all.
+    [InlineData("XEXN", true, true)]
+    [InlineData("XEXN", false, false)]
+    [InlineData("XEXF", true, false)]
+    [InlineData("XEXQ", true, true)]
+    [InlineData("XEXQ", false, false)]
+    [InlineData(null, true, true)]
+    public void Risk3_a_tower_of_another_airport_that_may_be_here_is_not_known_while_the_aircraft_is_low(string? airport, bool low, bool unknown)
+    {
+        static (double, double)? Where(string icao) => icao switch { "XEXN" => (0.5, 0.6), "XEXF" => (0.5, 1), _ => null };
+        Assert.Equal([Row(unknown ? K.Unknown : K.NoneSeen, 0, null)],
+            AtcAlong.Seen([Position("XEXN_TWR", StationKind.Tower, airport: airport)], [Everywhere], (0.5, 0.5), low, [], Where, At(0)));
+    }
+
+    [Fact]
+    public void Two_parts_of_one_position_are_one_row()
+    {
+        Assert.Equal([Row(K.Centre, 0, null, "XEXX_CTR")], Seen(Position("XEXX_N_CTR", StationKind.Centre), Position("XEXX_S_CTR", StationKind.Centre)));
+    }
 
     /// <summary>What is kept agrees with what the page says of the same place, also with a station that can't be placed.</summary>
     [Theory]
@@ -123,7 +181,7 @@ public sealed class AtcAlongTests : IDisposable
         foreach (var lon in new[] { 0.5, 1.5, 2.5, 3.6, 4.5, 6 })
         {
             var spans = new AtcAhead(stations, plan, 0.5, lon, 300, false, areas).View.Spans.Where(s => s.Here).Select(s => s.Callsign ?? s.Kind).Order();
-            var seen = AtcAlong.Seen(stations, areas, (0.5, lon), [], null, At(0)).Select(r => r.Callsign ?? OldNames.Of(r.Kind)).Order();
+            var seen = AtcAlong.Seen(stations, areas, (0.5, lon), false, [], null, At(0)).Select(r => r.Callsign ?? OldNames.Of(r.Kind)).Order();
             Assert.Equal(spans, seen);
         }
     }
@@ -132,13 +190,13 @@ public sealed class AtcAlongTests : IDisposable
     public void Risk2_what_can_t_be_read_is_not_known()
     {
         Assert.Equal([Row(K.NoneSeen, 0, null)], Seen());
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen(null, [Everywhere], (0.5, 0.5), [], null, At(0)));
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [Everywhere], null, [], null, At(0)));
-        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [], (0.5, 0.5), [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen(null, [Everywhere], (0.5, 0.5), false, [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [Everywhere], null, false, [], null, At(0)));
+        Assert.Equal([Row(K.Unknown, 0, null)], AtcAlong.Seen([], [], (0.5, 0.5), false, [], null, At(0)));
     }
 
     private static Station Position(string callsign, StationKind kind, string? name = null, string? airport = null) =>
-        new(callsign, "134.350", kind, name, airport, kind == StationKind.Tower ? [] : [Everywhere], null, []);
+        new(callsign, "134.350", kind, name, airport, kind == StationKind.Tower ? [] : [Everywhere], callsign.Split('_')[0], []);
 
     [Fact]
     public void Risk4_a_position_whose_callsign_is_refused_is_not_known_and_never_none()

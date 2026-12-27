@@ -252,9 +252,9 @@ public sealed record ServiceRow(ServiceSource Source, StandService? Service, Dat
     public TimeSpan? Length => From is { } from && To is { } to && to >= from ? to - from : null;
 }
 /// <summary>What was online where the aircraft was, for a time. Two positions may be online at once.</summary>
-/// <param name="Callsign">Of the position, never of who sat there; null without one.</param>
+/// <param name="Callsign">Of the position, without the part a controller may choose; null without one.</param>
 /// <param name="Name">The position's own, where the network's data has one that may be kept.</param>
-/// <param name="AtAirport">Near the departure or the destination, whose position it is; else the aircraft was likely in its outline, which has no heights.</param>
+/// <param name="AtAirport">Near the departure, the destination or the place of the landing, whose position it is; else the aircraft was likely in its outline, which has no heights.</param>
 /// <param name="To">Null while it lasts.</param>
 public sealed record AtcSpanRow(AtcKind Kind, string? Callsign, string? Name, bool AtAirport, DateTimeOffset From, DateTimeOffset? To);
 public sealed record EventRow(long Seq, DateTimeOffset At, EventKind Kind, string? Detail, int Segment);

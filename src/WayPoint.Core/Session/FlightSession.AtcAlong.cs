@@ -18,13 +18,18 @@ public sealed partial class FlightSession
         var sample = LoadedSample(now);
         if (flight.Atc.Count == 0 && FlightFigures.Times(flight.Stages).OffBlocks is null && !(sample is not null && FlightPresence.InAir(sample))) return;
         (double Lat, double Lon)? at = sample is { Latitude: { } lat, Longitude: { } lon } ? (lat, lon) : null;
-        var seen = AtcAlong.Seen(network.Fresh(now) ? network.Atc : null, network.Places == PlacesTold.Known ? network.Areas : [], at, at is { } a ? NearAirports(flight, a) : [], AirportAt, now);
+        var low = sample is not { OnGround: false, HeightAboveGroundFt: >= AtcAlong.LowFt };
+        var seen = AtcAlong.Seen(network.Fresh(now) ? network.Atc : null, network.Places == PlacesTold.Known ? network.Areas : [],
+            at, low, at is { } a ? NearAirports(flight, a, sample?.OnGround == true) : [], AirportAt, now);
         SetAtc(flight, AtcAlong.Look(flight.Atc, seen, now, AtcKeptAt(flight)));
         _atcKept = (flight.Id, now);
     }
 
-    /// <summary>The departure and the destination, by the plan, else as the flight was started. Without a place nothing is near it.</summary>
-    private List<string> NearAirports(StoredFlight flight, (double Lat, double Lon) at)
+    /// <summary>
+    /// The departure and the destination, by the plan, else as the flight was started. After a landing also the airport it stands on,
+    /// when no other is near: then that is where it landed. Without a place nothing is near it.
+    /// </summary>
+    private List<string> NearAirports(StoredFlight flight, (double Lat, double Lon) at, bool onGround)
     {
         var plan = Plan?.Picked;
         List<string> near = [];
@@ -36,6 +41,7 @@ public sealed partial class FlightSession
         }
         Add(plan?.Origin.Icao ?? flight.Start?.From, plan?.Origin.Lat, plan?.Origin.Lon);
         Add(plan?.Destination.Icao ?? flight.Start?.To, plan?.Destination.Lat, plan?.Destination.Lon);
+        if (onGround && HasLanded(flight) && Directory?.Near(at.Lat, at.Lon, AtcSpans.AtAirportNm).Take(2).ToList() is [var landed]) near.Add(landed);
         return near;
     }
 

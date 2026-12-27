@@ -1,5 +1,6 @@
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Network;
 
@@ -12,8 +13,13 @@ public static class AtcAlong
 {
     /// <summary>No flight has more rows: the last of so many is not known, to the end.</summary>
     public const int Most = 200;
-    /// <summary>The longest callsign or name that is kept.</summary>
+    /// <summary>The longest name that is kept.</summary>
     public const int LongestText = 40;
+    /// <summary>Under this height above the ground a tower nearby counts as online where the aircraft is. Placeholder value.</summary>
+    public const double LowFt = 5000;
+    private const int LongestPrefix = 8;
+    /// <summary>What the callsign of a position ends with.</summary>
+    private static readonly string[] Suffixes = ["CTR", "FSS", "APP", "DEP", "TWR", "GND", "DEL"];
     /// <summary>Longer than this without a look, and nothing is known of the time between.</summary>
     public static readonly TimeSpan Silence = 4 * NetworkPace.Round;
 
@@ -21,9 +27,10 @@ public static class AtcAlong
     /// <param name="online">The ATC of the feed; null while that can't be read.</param>
     /// <param name="areas">Where the network has sectors at all: outside them, or where they are not known, nobody can be said to be missing.</param>
     /// <param name="at">Where the aircraft is, or null.</param>
-    /// <param name="near">Of the departure and the destination, those the aircraft is near.</param>
+    /// <param name="low">On the ground, under <see cref="LowFt"/>, or at a height that can't be told.</param>
+    /// <param name="near">Of the departure, the destination and the place it landed at, those the aircraft is near.</param>
     /// <param name="airportAt">As <see cref="AtcAhead"/> takes it.</param>
-    public static IReadOnlyList<AtcSpanRow> Seen(IReadOnlyList<Station>? online, IReadOnlyList<Outline> areas, (double Lat, double Lon)? at, IReadOnlyList<string> near,
+    public static IReadOnlyList<AtcSpanRow> Seen(IReadOnlyList<Station>? online, IReadOnlyList<Outline> areas, (double Lat, double Lon)? at, bool low, IReadOnlyList<string> near,
         Func<string, (double Lat, double Lon)?>? airportAt, DateTimeOffset now)
     {
         if (online is null || at is not { } a) return [Free(AtcKind.Unknown, now)];
@@ -32,14 +39,19 @@ public static class AtcAlong
                 .Select(s => (Station: s, AtAirport: true))).ToList();
         if (there.Count > 0)
         {
-            var rows = there.Where(t => Kept(t.Station.Callsign) is not null).OrderBy(t => t.Station.Kind).DistinctBy(t => t.Station.Callsign)
-                .Select(t => new AtcSpanRow(KindOf(t.Station.Kind), t.Station.Callsign, Kept(t.Station.Name), t.AtAirport, now, null)).ToList();
+            var rows = there.OrderBy(t => t.Station.Kind).Select(t => new AtcSpanRow(KindOf(t.Station.Kind), CallsignOf(t.Station), NameOf(t.Station), t.AtAirport, now, null))
+                .Where(r => r.Callsign is not null).DistinctBy(r => r.Callsign).ToList();
             // Somebody is online whose callsign is not kept: that is not "none seen".
             return rows.Count > 0 ? rows : [Free(AtcKind.Unknown, now)];
         }
         // As the spans of the route ahead have it, and also off the route, at its end and without one.
-        var none = areas.Any(o => o.Holds(a.Lat, a.Lon)) && !UnplacedStation.Of(online, airportAt).Any(s => s.Nowhere || s.MayCover(a.Lat, a.Lon));
+        var none = areas.Any(o => o.Holds(a.Lat, a.Lon)) && !UnplacedStation.Of(online, airportAt).Any(s => s.Nowhere || s.MayCover(a.Lat, a.Lon))
+            && !(low && online.Any(TowerHere));
         return [Free(none ? AtcKind.NoneSeen : AtcKind.Unknown, now)];
+
+        // One of another airport is not kept, but where it may be close it can't be said that nobody was online either.
+        bool TowerHere(Station s) => s.Kind == StationKind.Tower
+            && ((s.Airport is { } icao ? airportAt?.Invoke(icao) : null) is not { } p || Geo.DistanceNm(p.Lat, p.Lon, a.Lat, a.Lon) <= AtcSpans.AtAirportNm);
     }
 
     /// <summary>The rows with this look. The same list when nothing changed, so that it is written only at a change.</summary>
@@ -88,9 +100,24 @@ public static class AtcAlong
         return none + online > TimeSpan.Zero ? online / (none + online) : null;
     }
 
-    /// <summary>A text of the feed: letters, figures, space, "_" and "-", and not too long. Null for any other: it is refused, not mended.</summary>
-    internal static string? Kept(string? text) =>
-        !string.IsNullOrWhiteSpace(text) && text.Length <= LongestText && text.All(c => char.IsLetterOrDigit(c) || c is ' ' or '_' or '-') ? text : null;
+    /// <summary>
+    /// The position's callsign without its middle part: a controller may choose that freely, and could write a name there. So XEXX_N_CTR
+    /// is XEXX_CTR. Null when it does not begin with the station's own code and end as a position's does.
+    /// </summary>
+    internal static string? CallsignOf(Station station)
+    {
+        var parts = station.Callsign.Split('_');
+        var (code, suffix) = (parts[0], parts[^1]);
+        return parts.Length > 1 && code == station.Prefix && code.Length is > 1 and <= LongestPrefix
+            && code.All(c => char.IsAsciiLetterUpper(c) || char.IsAsciiDigit(c) || c == '-') && Suffixes.Contains(suffix) ? $"{code}_{suffix}" : null;
+    }
+
+    /// <summary>
+    /// The position's own name, from the network's data: the letters A to Z, figures, space, "_" and "-", and not too long. Null for any
+    /// other: it is refused, not mended.
+    /// </summary>
+    internal static string? NameOf(Station station) =>
+        station.Name is { Length: <= LongestText } name && !string.IsNullOrWhiteSpace(name) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '_' or '-') ? name : null;
 
     /// <summary>With nothing open there was a time without a look, a restart say: it is not known from the last row on.</summary>
     private static IReadOnlyList<AtcSpanRow> Unwatched(IReadOnlyList<AtcSpanRow> rows, DateTimeOffset at)
