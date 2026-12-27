@@ -15,7 +15,7 @@ const files = readdirSync(docs, { recursive: true, withFileTypes: true }).filter
 const page = read('docs/index.html'), css = read('docs/site.css'), readme = read('README.md');
 const scripts = Object.fromEntries(files.filter((f) => f.endsWith('.js')).map((f) => [f, read(`docs/${f}`)]));
 
-const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`, NEWEST = `${PROJECT}/releases/latest`, HOME = 'https://crackbrain-ed.github.io/waypoint-efb/', MAIL = 'waypoint@nano-box.net';
+const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`, NEWEST = `${PROJECT}/releases/latest`, HOME = 'https://waypoint-efb.app/', MAIL = 'waypoint@nano-box.net';
 /** The text with `put` in place of `is`, which has to be there: a fault that was not planted proves nothing. */
 const plant = (text, is, put) => { assert.ok(text.includes(is), `nothing to plant at: ${is}`); return text.replace(is, () => put); };
 const parsed = (html) => new JSDOM(html).window.document;
