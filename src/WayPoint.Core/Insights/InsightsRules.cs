@@ -48,7 +48,7 @@ public static class InsightsRules
     /// the ranks of all values are compared, so it needs no guess of how far a pilot's values go up and down. It is set by the aim of
     /// <see cref="GroupPoints"/>, for each question by itself.
     /// </summary>
-    public const double GroupSpreads = 3;
+    public const double GroupSpreads = 3.5;
     /// <summary>Flights an answer counts before it tells a middle or a count. Under it, it is that of the last flight.</summary>
     public const int AnswerFlights = 5;
     /// <summary>An air time is as planned within so many whole minutes.</summary>

@@ -28,7 +28,7 @@ public sealed record AnswerView(string Id, string Group, string State, string? T
     public int? Need { get; init; }
     /// <summary>Waiting for this many flights that are still to be read or worked out.</summary>
     public int ToGo { get; init; }
-    /// <summary>Why it can't be told: one of <see cref="Reasons"/>, or as <see cref="LogRow.ToReason"/> has it.</summary>
+    /// <summary>Why it can't be told: one of <see cref="Reasons"/>, <see cref="Answers.SceneryBeside"/>, or as <see cref="LogRow.ToReason"/> has it.</summary>
     public string? Reason { get; init; }
     /// <summary>Its values. Of a question that waits for two groups they are the counts so far.</summary>
     public AnswerValues? Values { get; init; }
@@ -116,6 +116,8 @@ public sealed record AtcAnswer(int Of100) : AnswerValues;
 public static class Answers
 {
     public const string Answered = "answered", Waiting = "waiting", CantTell = "cantTell";
+    /// <summary>Its landings are on runways whose scenery does not fit the list: how far off the centreline can't be told there.</summary>
+    public const string SceneryBeside = "sceneryBeside";
     public const string Flying = "flying", Plan = "plan", Evening = "evening";
 
     /// <summary>The questions in the order they are shown, with what of a flight each rests on: the D and N numbers of the list of what is kept.</summary>
@@ -142,8 +144,9 @@ public static class Answers
     /// <param name="rows">Oldest first.</param>
     /// <param name="unread">Flights of the book that are still to be read. Until they are there is no answer.</param>
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
-    /// <param name="seen">When each answer was opened last, by its id.</param>
-    public static AnswersView Of(IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold, IReadOnlyDictionary<string, DateTimeOffset> seen)
+    /// <param name="seen">When each answer was opened last, by its id and by its <see cref="AnswerView.Type"/>: opened for one type it says nothing of another.</param>
+    public static AnswersView Of(IReadOnlyList<BookRow> rows, int unread, Func<BookRow, bool> centrelineTold,
+        IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> seen)
     {
         var type = rows.LastOrDefault(r => r.Aircraft is not null)?.Aircraft;
         // Two flights whose type is not known may be of two types: then only the last one is told.
@@ -172,7 +175,7 @@ public static class Answers
                 "atc" => Atc(none, rows),
                 _ => throw new ArgumentOutOfRangeException(nameof(q), q.Id, null),
             };
-            return answer.State == Answered ? answer with { Changes = Changes(q.Id, rows, type, centrelineTold, seen) } : answer;
+            return answer.State == Answered ? answer with { Changes = Changes(q.Id, rows, type, centrelineTold, seen.TryGetValue((q.Id, answer.Type), out var opened) ? opened : null) } : answer;
         }
         return new(type, Questions.Select(One).ToList(), unread > 0 ? null : Together.DescentLink(rows));
     }
@@ -245,7 +248,10 @@ public static class Answers
     private static AnswerView Wind(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold)
     {
         var pair = Together.CrosswindAndCentreline(on, type, centrelineTold);
-        return Pair(none, on, pair, [MetricKeys.LandingCentreline, MetricKeys.LandingCrosswind], new WindAnswer(pair));
+        return Pair(none, on, pair, [MetricKeys.LandingCentreline, MetricKeys.LandingCrosswind], new WindAnswer(pair),
+            r => Together.WindAcross(r) is not { } wind || (wind < InsightsRules.CrosswindFrom && wind >= InsightsRules.CrosswindUnder) ? null : wind >= InsightsRules.CrosswindFrom,
+            r => Usual.Value(r, Usual.Centreline, centrelineTold) is not null ? null
+                : r.Flight.Metric(MetricKeys.LandingCentreline) is null ? Why(r, MetricKeys.LandingCentreline) : SceneryBeside);
     }
 
     private static AnswerView Night(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold)
@@ -253,14 +259,27 @@ public static class Answers
         var (touchdown, centreline) = (Together.NightAndTouchdown(on, type), Together.NightAndCentreline(on, type, centrelineTold));
         string?[] said = [touchdown.Difference, centreline.Difference];
         return Pair(none, on, touchdown, ["landing.g", MetricKeys.LandingCentreline, MetricKeys.LandingSunHeight], new NightAnswer(touchdown, centreline,
-            new[] { Together.There, Together.MayBeChance, Together.Not }.FirstOrDefault(said.Contains)));
+            new[] { Together.There, Together.MayBeChance, Together.Not }.FirstOrDefault(said.Contains)),
+            Together.AtNight, r => r.Touchdown.G is null ? r.Touchdown.Reason ?? Reasons.NotRecorded : null);
     }
 
     /// <summary>Two groups side by side: until both are large enough it waits, with the count of the one that lacks more.</summary>
-    private static AnswerView Pair(AnswerView none, IReadOnlyList<BookRow> on, PairView pair, string[] keys, AnswerValues values) =>
-        ToGo(on, keys) is > 0 and var toGo ? none with { ToGo = toGo }
-        : !pair.Enough ? none with { Count = Math.Min(pair.First.Count, pair.Second.Count), Need = InsightsRules.GroupFlights, Values = values }
+    /// <param name="first">In the first group, or in the second. Null: in neither.</param>
+    /// <param name="untold">Why its value can't be told; null when it can.</param>
+    private static AnswerView Pair(AnswerView none, IReadOnlyList<BookRow> on, PairView pair, string[] keys, AnswerValues values,
+        Func<BookRow, bool?> first, Func<BookRow, string?> untold)
+    {
+        if (ToGo(on, keys) is > 0 and var toGo) return none with { ToGo = toGo };
+        // Without a type no flight is in a group. With a group's flights there and the value of none, it would wait for ever.
+        if (none.Type is null) return Not(none, Reasons.NotRecorded);
+        foreach (var group in new[] { true, false })
+        {
+            var why = on.Where(r => first(r) == group).Select(untold).ToList();
+            if (why.Count >= InsightsRules.GroupFlights && !why.Contains(null)) return Not(none, why.Contains(SceneryBeside) ? SceneryBeside : why[^1]!);
+        }
+        return !pair.Enough ? none with { Count = Math.Min(pair.First.Count, pair.Second.Count), Need = InsightsRules.GroupFlights, Values = values }
         : none with { State = Answered, Count = pair.First.Count + pair.Second.Count, Flight = on[^1].Flight.Id, Values = values };
+    }
 
     /// <summary>The air time against the plan's in whole minutes, as it is shown.</summary>
     private static double? OffPlan(BookRow r, string flown = "flight.airTime", string plan = "flight.airTimePlan") =>
@@ -359,8 +378,7 @@ public static class Answers
         flight is not { TakeOff: { } off, Landed: { } on, Atc.Count: > 0 } ? default
             : AtcAlong.Times([.. flight.Atc.Where(s => s.To > off && s.From < on).Select(s => s with { From = s.From > off ? s.From : off, To = s.To < on ? s.To : on })]);
 
-    private static IReadOnlyList<AnswerChange> Changes(string id, IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold,
-        IReadOnlyDictionary<string, DateTimeOffset> seen)
+    private static IReadOnlyList<AnswerChange> Changes(string id, IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold, DateTimeOffset? opened)
     {
         ChangedView? Of(string measure) => Insights.Changed.Of(rows, measure, type, centrelineTold);
         ChangedView?[] changed = id switch
@@ -376,7 +394,7 @@ public static class Answers
         {
             var flight = c.Since.Flight;
             var ended = flight.OnBlocks ?? flight.Landed ?? flight.At;
-            return new AnswerChange(c.Measure, c.Over, c.Count, c.Gaps, flight.Id, c.Since.Date, !seen.TryGetValue(id, out var opened) || ended > opened);
+            return new AnswerChange(c.Measure, c.Over, c.Count, c.Gaps, flight.Id, c.Since.Date, !(ended <= opened));
         }).ToList();
     }
 

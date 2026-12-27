@@ -10,7 +10,7 @@ namespace WayPoint.Tests;
 /// <summary>The questions of the Insights, each with its answer, its count and its state.</summary>
 public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
 {
-    private static readonly Dictionary<string, DateTimeOffset> NeverSeen = [];
+    private static readonly Dictionary<(string Id, string? Type), DateTimeOffset> NeverSeen = [];
 
     /// <summary>A flight whose every value can be told. Off blocks is 40 min after its Dispatch, and it is 47 min in the air.</summary>
     private static BookRow Flight(int day, params (string Key, double? Value)[] other)
@@ -38,7 +38,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
 
     private static List<BookRow> Book(int count, Func<int, BookRow>? of = null) => Enumerable.Range(0, count).Select(of ?? (d => Flight(d))).ToList();
 
-    private static AnswersView All(IReadOnlyList<BookRow> rows, IReadOnlyDictionary<string, DateTimeOffset>? seen = null, int unread = 0) =>
+    private static AnswersView All(IReadOnlyList<BookRow> rows, IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset>? seen = null, int unread = 0) =>
         Answers.Of(rows, unread, _ => true, seen ?? NeverSeen);
 
     private static AnswerView One(string id, IReadOnlyList<BookRow> rows) => All(rows).Answers.Single(a => a.Id == id);
@@ -116,6 +116,14 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var enough = One(id, With(8));
         Assert.Equal((Answers.Answered, 30, null), (enough.State, enough.Count, enough.Need));
         Assert.Equal(Answers.Waiting, One(id, Book(30, d => d < 23 ? Flight(d, (key, value)) : Flight(d))).State);
+        // The flights of a group are there and none can tell: it would wait for ever. With 7 the eighth may be another.
+        (string, string?) Untold(int count)
+        {
+            var never = Answers.Of(Book(30, d => d < count ? Flight(d, (key, value), ("landing.g", null)) : Flight(d)), 0, r => r.Flight.At >= Day0.AddDays(count), NeverSeen).Answers.Single(a => a.Id == id);
+            return (never.State, never.Reason);
+        }
+        Assert.Equal((Answers.CantTell, id == "wind" ? Answers.SceneryBeside : Reasons.NotRecorded), Untold(8));
+        Assert.Equal((Answers.Waiting, null), Untold(7));
     }
 
     [Fact]
@@ -175,7 +183,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData("night", 0.25, 0.1, 0, 80)]
+    [InlineData("night", 0.25, 0.1, 0, 65)]
     [InlineData("night", 0.25, 0.15, 0, 95)]
     [InlineData("night", 0.5, 0.1, 0, 90)]
     [InlineData("wind", 0.25, 0, 20, 90)]
@@ -308,13 +316,14 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         // From the 41st on higher and longer in the air without the wind; the change is there with the 60th.
         var rows = Book(70, d => Flight(d, ("landing.g", d < 40 ? 1.2 : 1.6), ("flight.airTime", d < 40 ? 48 : 58)));
         var ended = rows[59].Flight.OnBlocks!.Value;
-        AnswerView At(string id, DateTimeOffset? opened, IReadOnlyList<BookRow>? of = null) =>
-            All(of ?? rows, opened is { } at ? new Dictionary<string, DateTimeOffset> { [id] = at } : NeverSeen).Answers.Single(a => a.Id == id);
+        AnswerView At(string id, DateTimeOffset? opened, IReadOnlyList<BookRow>? of = null, string type = "XTWN") =>
+            All(of ?? rows, opened is { } at ? new Dictionary<(string Id, string? Type), DateTimeOffset> { [(id, type)] = at } : NeverSeen).Answers.Single(a => a.Id == id);
         var change = Assert.Single(At("landing", null).Changes);
         Assert.Equal((Usual.Touchdown, true, "f59", true), (change.Measure, change.Over, change.Since, change.New));
         Assert.True(At("landing", ended.AddMinutes(-1)).Changed);
         var seen = At("landing", ended.AddMinutes(1));
         Assert.Equal((false, rows[59].Date), (seen.Changed, seen.ChangedOn));
+        Assert.True(At("landing", ended.AddMinutes(1), type: "XQAD").Changed);
         Assert.Equal(Usual.AirTime, Assert.Single(At("plan", null).Changes).Measure);
         // Under 60 on the type there is none, whatever another type did, nor where the winds can't be compared.
         Assert.Empty(At("plan", null, rows.Select((r, i) => i < 15 ? r with { Aircraft = "XQAD" } : r).ToList()).Changes);
