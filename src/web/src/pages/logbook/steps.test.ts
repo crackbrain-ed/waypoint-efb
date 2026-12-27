@@ -42,7 +42,7 @@ const Stand = ({ sub, from, up, down, network, open }: TabProps) => {
 };
 const make = (...ids: TabEntry['id'][]) => { for (const id of ids) parts.push({ id, load: async () => ({ default: Stand }) }); };
 /** Every page is made, "stable" by the frame of all questions too. */
-const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer')); make('answer', 'flight', 'set', 'goal', 'year'); };
+const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer' && e.id !== 'goal')); make('answer', 'flight', 'set', 'goal', 'year'); };
 
 /** The page as a reload opens it, at the address and the state that are there. */
 async function reload() {

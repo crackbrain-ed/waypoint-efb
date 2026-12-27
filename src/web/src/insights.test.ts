@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, RUN_RULE, shareText,
+  againstPlan, blockText, caughtText, dayName, dayText, milestoneText, rateTrend, RUN_RULE, shareText,
 } from './insights.ts';
 import type { InsightMilestone, WeekView } from './state.ts';
 
@@ -40,16 +40,6 @@ test('block time against plan is over, under or as planned', () => {
   assert.equal(againstPlan(3), '3 min over plan');
   assert.equal(againstPlan(-4.2), '4 min under plan');
   assert.equal(againstPlan(null), 'no plan to compare');
-});
-
-test('goals are named in the pilot\'s words', () => {
-  assert.equal(goalName({ id: 'stable', from: null, to: null }), 'Stable by 1,000 ft');
-  assert.equal(goalName({ id: 'touchdown', from: null, to: null }), 'Soft or good touchdown');
-  assert.equal(goalName({ id: 'rate', from: 100, to: 250 }), 'Landing rate 100 to 250 ft/min');
-  assert.equal(goalName({ id: 'descent', from: null, to: null }), 'Top of descent within 2 min of plan');
-  assert.equal(goalName({ id: 'pushback', from: null, to: null }), 'Off blocks within 45 min of Dispatch');
-  assert.equal(goalName({ id: 'threshold', from: null, to: null }), 'Touchdown up to 2,500 ft past the threshold');
-  assert.equal(goalName({ id: 'centreline', from: null, to: null }), 'Touchdown within 20 ft of the centreline');
 });
 
 const milestone = (over: Partial<InsightMilestone>): InsightMilestone => ({

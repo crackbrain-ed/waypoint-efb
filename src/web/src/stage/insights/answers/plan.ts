@@ -9,5 +9,5 @@ export const plan: QuestionWords<'plan'> = {
     return minutes ? `Air time ${Math.abs(minutes)} min ${minutes > 0 ? 'over' : 'under'} the plan ${onFlight(answer, view)}.` : `Air time as planned ${onFlight(answer, view)}.`;
   },
   measure: 'Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. '
-    + "Fuel is left out until the sim's reading is proven for your aircraft.",
+    + "Fuel is left out: the sim's reading may not be your aircraft's own.",
 };

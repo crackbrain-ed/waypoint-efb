@@ -33,7 +33,7 @@
    {
     "id": "goal:descent",
     "name": "Your goal",
-    "says": "Top of descent within 2 min of plan.",
+    "says": "Start down on the plan's point.",
     "more": "Met on 3 of your last 5 flights that can be judged, on the XTWN."
    }
   ]
@@ -98,7 +98,7 @@
    {
     "id": "goal:descent",
     "name": "Your goal",
-    "says": "Top of descent within 2 min of plan.",
+    "says": "Start down on the plan's point.",
     "more": "No flight yet that can be judged."
    }
   ]

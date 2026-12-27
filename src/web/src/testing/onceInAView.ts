@@ -10,9 +10,9 @@ const nameOf = (e: Element) => spaces(e.getAttribute('aria-label') ?? e.textCont
 const TOLD = /\b[Pp]ress (\p{Lu}[\p{L}']+)/gu, ELSEWHERE = /^(Dispatch|Submit|Connect|Generate|Disconnect)$/;
 /**
  * Presses that stand once for each thing they belong to, under the same name: how each part was measured, a kind of note that is turned on again,
- * an airport in the row of each of its events, and the plugin of each list. "More" is drawn in the head and in the bar, and the width shows one.
+ * an airport in the row of each of its events, the chosen flight of each goal, and the plugin of each list. "More" is drawn in the head and in the bar, and the width shows one.
  */
-const OF_EACH = ['log.measured', 'ins.unmute', 'evt.pick', 'plg.toPlugins', 'more.open'];
+const OF_EACH = ['log.measured', 'ins.unmute', 'evt.pick', 'ins.focus.open', 'plg.toPlugins', 'more.open'];
 
 /** The faults of one view, each in words. `known`: a sentence that stands there more often, for a reason its test names. */
 export function viewFaults(root: Element, known: readonly string[] = []): string[] {

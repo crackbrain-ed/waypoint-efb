@@ -9,5 +9,5 @@ export function delayText(actual: string, planned: string): string {
 }
 
 /** Why the sim's fuel is never shown as the aircraft's. */
-export const FUEL_UNPROVEN = "wayPoint can't yet prove that the sim's fuel is the aircraft's own.";
+export const FUEL_UNPROVEN = "The sim's fuel may not be the aircraft's own.";
 

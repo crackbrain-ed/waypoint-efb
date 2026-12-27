@@ -784,6 +784,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -855,7 +1085,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -1375,18 +1605,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -1519,7 +1737,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -2306,6 +2524,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -2377,7 +2825,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -2897,18 +3345,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -3041,7 +3477,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -3824,6 +4260,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -3895,7 +4561,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -4415,18 +5081,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -4559,7 +5213,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -5175,6 +5829,19 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [
+    "wayPoint names one thing after 10 flights on one type, or 20 in all. 1 so far."
+   ],
+   "change": false,
+   "goals": []
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -5245,7 +5912,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -5506,18 +6173,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -5634,7 +6289,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -6271,6 +6926,19 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [
+    "wayPoint names one thing after 10 flights on one type, or 20 in all. 3 so far."
+   ],
+   "change": false,
+   "goals": []
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -6341,7 +7009,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -6622,18 +7290,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -6750,7 +7406,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -7429,6 +8085,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -7499,7 +8385,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -8019,18 +8905,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -8163,7 +9037,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -8952,6 +9826,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -9023,7 +10127,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -9543,18 +10647,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -9687,7 +10779,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -10471,6 +11563,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -10542,7 +11864,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -11062,18 +12384,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -11206,7 +12516,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -11989,6 +13299,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -12060,7 +13600,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -12581,18 +14121,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -12725,7 +14253,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -13132,6 +14660,19 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [
+    "wayPoint names one thing after 10 flights on one type, or 20 in all. 1 so far."
+   ],
+   "change": false,
+   "goals": []
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -13202,7 +14743,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -13462,18 +15003,6 @@
       "after": ""
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -13590,7 +15119,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -14379,6 +15908,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -14450,7 +16209,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -14970,18 +16729,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -15114,7 +16861,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -15897,6 +17644,19 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [
+    "wayPoint names one thing once your older flights are worked out: 12 flights to go. You can already choose one with Change."
+   ],
+   "change": true,
+   "goals": []
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -15968,7 +17728,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -16488,18 +18248,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -16632,7 +18380,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -17417,6 +19165,236 @@
     }
    }
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -17488,7 +19466,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -18008,18 +19986,6 @@
       "tag": "plan"
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -18152,7 +20118,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -18432,6 +20398,236 @@
    },
    "slip": null
   },
+  "focus": {
+   "words": {
+    "title": "For the next flight",
+    "change": "Change",
+    "make": "Make it my goal",
+    "open": "Open this flight"
+   },
+   "said": [],
+   "change": true,
+   "goals": [
+    {
+     "id": "descent",
+     "name": "Start down on the plan's point",
+     "lines": [
+      "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+     ],
+     "quiet": null,
+     "drawing": {
+      "kind": "dots",
+      "label": "Start of descent against the plan on your last 20 flights",
+      "points": [
+       {
+        "id": "f19",
+        "value": 5,
+        "inBand": true,
+        "name": "18 Oct 2025",
+        "figure": "5 min late",
+        "said": "18 Oct 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f18",
+        "value": -1,
+        "inBand": true,
+        "name": "20 Oct 2025",
+        "figure": "1 min early",
+        "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f17",
+        "value": -4,
+        "inBand": true,
+        "name": "25 Oct 2025",
+        "figure": "4 min early",
+        "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f16",
+        "value": 5,
+        "inBand": true,
+        "name": "1 Nov 2025",
+        "figure": "5 min late",
+        "said": "1 Nov 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f15",
+        "value": 7,
+        "inBand": true,
+        "name": "2 Nov 2025",
+        "figure": "7 min late",
+        "said": "2 Nov 2025: 7 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f14",
+        "value": -1,
+        "inBand": true,
+        "name": "8 Nov 2025",
+        "figure": "1 min early",
+        "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f13",
+        "value": -4,
+        "inBand": true,
+        "name": "9 Nov 2025",
+        "figure": "4 min early",
+        "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f12",
+        "value": 4,
+        "inBand": true,
+        "name": "15 Nov 2025",
+        "figure": "4 min late",
+        "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f11",
+        "value": 1,
+        "inBand": true,
+        "name": "21 Nov 2025",
+        "figure": "1 min late",
+        "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f10",
+        "value": -1,
+        "inBand": true,
+        "name": "23 Nov 2025",
+        "figure": "1 min early",
+        "said": "23 Nov 2025: 1 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f9",
+        "value": 3,
+        "inBand": true,
+        "name": "29 Nov 2025",
+        "figure": "3 min late",
+        "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f8",
+        "value": 2,
+        "inBand": true,
+        "name": "6 Dec 2025",
+        "figure": "2 min late",
+        "said": "6 Dec 2025: 2 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f7",
+        "value": 5,
+        "inBand": true,
+        "name": "7 Dec 2025",
+        "figure": "5 min late",
+        "said": "7 Dec 2025: 5 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f6",
+        "value": 1,
+        "inBand": true,
+        "name": "13 Dec 2025",
+        "figure": "1 min late",
+        "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f5",
+        "value": -4,
+        "inBand": true,
+        "name": "14 Dec 2025",
+        "figure": "4 min early",
+        "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f4",
+        "value": 3,
+        "inBand": true,
+        "name": "19 Dec 2025",
+        "figure": "3 min late",
+        "said": "19 Dec 2025: 3 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f3",
+        "value": -4,
+        "inBand": true,
+        "name": "20 Dec 2025",
+        "figure": "4 min early",
+        "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+       },
+       {
+        "id": "f2",
+        "value": 0,
+        "inBand": true,
+        "name": "27 Dec 2025",
+        "figure": "on the plan",
+        "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+       },
+       {
+        "id": "f1",
+        "value": 1,
+        "inBand": true,
+        "name": "2 Jan",
+        "figure": "1 min late",
+        "said": "2 Jan: 1 min late, stable at 1,000 ft."
+       },
+       {
+        "id": "f0",
+        "value": 6,
+        "inBand": true,
+        "name": "10 Jan",
+        "figure": "6 min late",
+        "said": "10 Jan: 6 min late, stable at 1,000 ft."
+       }
+      ],
+      "chart": {
+       "form": "dots",
+       "band": {
+        "from": -2,
+        "to": 2
+       },
+       "scale": {
+        "from": -6,
+        "to": 6
+       },
+       "side": [
+        {
+         "at": 0,
+         "text": "plan"
+        },
+        {
+         "at": 5,
+         "text": "+5"
+        },
+        {
+         "at": -5,
+         "text": "−5"
+        }
+       ],
+       "lines": true,
+       "head": [
+        "Day",
+        "Start of descent"
+       ],
+       "signs": {
+        "in": "stable at 1,000 ft",
+        "out": "not stable",
+        "before": "the gate not recorded",
+        "none": "not counted",
+        "newest": "the newest",
+        "band": "2 min around the plan"
+       }
+      }
+     },
+     "make": {
+      "id": "descent",
+      "from": null,
+      "to": null
+     },
+     "ask": "Where do I start down?"
+    }
+   ]
+  },
   "answers": {
    "title": "Your flights answer",
    "groups": [
@@ -18503,7 +20699,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading is not proven for your aircraft yet.",
+       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -19022,18 +21218,6 @@
       "after": ""
      }
     ]
-   },
-   "focus": {
-    "title": "Your focus",
-    "change": "Change",
-    "goals": [
-     {
-      "id": "stable",
-      "name": "Stable by 1,000 ft",
-      "count": "4 of your last 5 on the XTRI",
-      "notes": []
-     }
-    ]
    }
   },
   "go": {
@@ -19166,7 +21350,7 @@
    "measure": {
     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. A focus goal is judged on your last 5 flights that can be judged for it. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }

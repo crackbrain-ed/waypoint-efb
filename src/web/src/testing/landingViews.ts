@@ -2,7 +2,7 @@
 // the core works out from them.
 import type { AnswerPages, AnswerPageOf, AnswerValues, Insights, LandingWord, LogRow, NightOn, Pair, PlaceOn, TouchdownOn } from '../state.ts';
 import { answer, answered, CHANGE, pair, withOne } from './answerViews.ts';
-import { goal } from './formViews.ts';
+import { goal } from './goals.ts';
 import { latest } from './homeViews.ts';
 
 export type LandingId = 'landing' | 'runway' | 'wind' | 'night';

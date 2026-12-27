@@ -1,0 +1,2273 @@
+{
+ "named": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "lines": [
+     "Missed on 12 of 20 flights on the XTWN, 8 of them late. The aim is 2 min around it."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "dots",
+     "label": "Start of descent against the plan on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 5,
+       "inBand": false,
+       "name": "18 Oct 2025",
+       "figure": "5 min late",
+       "said": "18 Oct 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f18",
+       "value": -1,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "1 min early",
+       "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f17",
+       "value": -4,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "4 min early",
+       "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f16",
+       "value": 5,
+       "inBand": false,
+       "name": "1 Nov 2025",
+       "figure": "5 min late",
+       "said": "1 Nov 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f15",
+       "value": 7,
+       "inBand": false,
+       "name": "2 Nov 2025",
+       "figure": "7 min late",
+       "said": "2 Nov 2025: 7 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f14",
+       "value": -1,
+       "inBand": true,
+       "name": "8 Nov 2025",
+       "figure": "1 min early",
+       "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f13",
+       "value": -4,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "4 min early",
+       "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f12",
+       "value": 4,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "4 min late",
+       "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f11",
+       "value": 1,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "1 min late",
+       "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f10",
+       "value": -1,
+       "inBand": false,
+       "name": "23 Nov 2025",
+       "figure": "1 min early",
+       "said": "23 Nov 2025: 1 min early, not stable at 1,000 ft."
+      },
+      {
+       "id": "f9",
+       "value": 3,
+       "inBand": true,
+       "name": "29 Nov 2025",
+       "figure": "3 min late",
+       "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f8",
+       "value": 2,
+       "inBand": false,
+       "name": "6 Dec 2025",
+       "figure": "2 min late",
+       "said": "6 Dec 2025: 2 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f7",
+       "value": 5,
+       "inBand": false,
+       "name": "7 Dec 2025",
+       "figure": "5 min late",
+       "said": "7 Dec 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f6",
+       "value": 1,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "1 min late",
+       "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f5",
+       "value": -4,
+       "inBand": true,
+       "name": "14 Dec 2025",
+       "figure": "4 min early",
+       "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f4",
+       "value": 3,
+       "inBand": false,
+       "name": "19 Dec 2025",
+       "figure": "3 min late",
+       "said": "19 Dec 2025: 3 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f3",
+       "value": -4,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "4 min early",
+       "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f2",
+       "value": 0,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "on the plan",
+       "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+      },
+      {
+       "id": "f1",
+       "value": 1,
+       "inBand": true,
+       "name": "2 Jan",
+       "figure": "1 min late",
+       "said": "2 Jan: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f0",
+       "value": 6,
+       "inBand": false,
+       "name": "10 Jan",
+       "figure": "6 min late",
+       "said": "10 Jan: 6 min late, not stable at 1,000 ft."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": -2,
+       "to": 2
+      },
+      "scale": {
+       "from": -6,
+       "to": 6
+      },
+      "side": [
+       {
+        "at": 0,
+        "text": "plan"
+       },
+       {
+        "at": 5,
+        "text": "+5"
+       },
+       {
+        "at": -5,
+        "text": "−5"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Start of descent"
+      ],
+      "signs": {
+       "in": "stable at 1,000 ft",
+       "out": "not stable",
+       "before": "the gate not recorded",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "2 min around the plan"
+      }
+     }
+    },
+    "make": {
+     "id": "descent",
+     "from": null,
+     "to": null
+    },
+    "ask": "Where do I start down?"
+   }
+  ]
+ },
+ "goal": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "lines": [
+     "Missed on 12 of 20 flights, 8 of them late. Started down more than 2 min late: stable at 1,000 ft on 26 of 63 flights. All others: on 104 of 116. Counted over 2 of your 3 types.",
+     "Missed on 5 of 9 flights since you picked it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "dots",
+     "label": "Start of descent against the plan on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 5,
+       "inBand": false,
+       "name": "18 Oct 2025",
+       "figure": "5 min late",
+       "said": "18 Oct 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f18",
+       "value": -1,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "1 min early",
+       "said": "20 Oct 2025: 1 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f17",
+       "value": -4,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "4 min early",
+       "said": "25 Oct 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f16",
+       "value": 5,
+       "inBand": false,
+       "name": "1 Nov 2025",
+       "figure": "5 min late",
+       "said": "1 Nov 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f15",
+       "value": 7,
+       "inBand": false,
+       "name": "2 Nov 2025",
+       "figure": "7 min late",
+       "said": "2 Nov 2025: 7 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f14",
+       "value": -1,
+       "inBand": true,
+       "name": "8 Nov 2025",
+       "figure": "1 min early",
+       "said": "8 Nov 2025: 1 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f13",
+       "value": -4,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "4 min early",
+       "said": "9 Nov 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f12",
+       "value": 4,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "4 min late",
+       "said": "15 Nov 2025: 4 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f11",
+       "value": 1,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "1 min late",
+       "said": "21 Nov 2025: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f10",
+       "value": -1,
+       "inBand": false,
+       "name": "23 Nov 2025",
+       "figure": "1 min early",
+       "said": "23 Nov 2025: 1 min early, not stable at 1,000 ft."
+      },
+      {
+       "id": "f9",
+       "value": 3,
+       "inBand": true,
+       "name": "29 Nov 2025",
+       "figure": "3 min late",
+       "said": "29 Nov 2025: 3 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f8",
+       "value": 2,
+       "inBand": false,
+       "name": "6 Dec 2025",
+       "figure": "2 min late",
+       "said": "6 Dec 2025: 2 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f7",
+       "value": 5,
+       "inBand": false,
+       "name": "7 Dec 2025",
+       "figure": "5 min late",
+       "said": "7 Dec 2025: 5 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f6",
+       "value": 1,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "1 min late",
+       "said": "13 Dec 2025: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f5",
+       "value": -4,
+       "inBand": true,
+       "name": "14 Dec 2025",
+       "figure": "4 min early",
+       "said": "14 Dec 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f4",
+       "value": 3,
+       "inBand": false,
+       "name": "19 Dec 2025",
+       "figure": "3 min late",
+       "said": "19 Dec 2025: 3 min late, not stable at 1,000 ft."
+      },
+      {
+       "id": "f3",
+       "value": -4,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "4 min early",
+       "said": "20 Dec 2025: 4 min early, stable at 1,000 ft."
+      },
+      {
+       "id": "f2",
+       "value": 0,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "on the plan",
+       "said": "27 Dec 2025: on the plan, stable at 1,000 ft."
+      },
+      {
+       "id": "f1",
+       "value": 1,
+       "inBand": true,
+       "name": "2 Jan",
+       "figure": "1 min late",
+       "said": "2 Jan: 1 min late, stable at 1,000 ft."
+      },
+      {
+       "id": "f0",
+       "value": 6,
+       "inBand": false,
+       "name": "10 Jan",
+       "figure": "6 min late",
+       "said": "10 Jan: 6 min late, not stable at 1,000 ft."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": -2,
+       "to": 2
+      },
+      "scale": {
+       "from": -6,
+       "to": 6
+      },
+      "side": [
+       {
+        "at": 0,
+        "text": "plan"
+       },
+       {
+        "at": 5,
+        "text": "+5"
+       },
+       {
+        "at": -5,
+        "text": "−5"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Start of descent"
+      ],
+      "signs": {
+       "in": "stable at 1,000 ft",
+       "out": "not stable",
+       "before": "the gate not recorded",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "2 min around the plan"
+      }
+     }
+    },
+    "make": null,
+    "ask": "Where do I start down?"
+   }
+  ]
+ },
+ "two goals": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "stable",
+    "name": "Stable at 1,000 ft",
+    "lines": [
+     "Missed on 8 of 20 flights. The aim is all parts inside the gate.",
+     "Missed on 2 of 3 flights since you picked it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "gates",
+     "label": "Stable at 1,000 and 500 ft on your last 20 flights",
+     "head": "Day",
+     "words": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "newest": "the newest",
+     "flights": [
+      {
+       "id": "f19",
+       "name": "18 Oct 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f18",
+       "name": "20 Oct 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f17",
+       "name": "25 Oct 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f16",
+       "name": "1 Nov 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f15",
+       "name": "2 Nov 2025",
+       "said": "1,000 ft not yet stable, 500 ft not yet stable"
+      },
+      {
+       "id": "f14",
+       "name": "8 Nov 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f13",
+       "name": "9 Nov 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f12",
+       "name": "15 Nov 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f11",
+       "name": "21 Nov 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f10",
+       "name": "23 Nov 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f9",
+       "name": "29 Nov 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f8",
+       "name": "6 Dec 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f7",
+       "name": "7 Dec 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f6",
+       "name": "13 Dec 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f5",
+       "name": "14 Dec 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f4",
+       "name": "19 Dec 2025",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      },
+      {
+       "id": "f3",
+       "name": "20 Dec 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f2",
+       "name": "27 Dec 2025",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f1",
+       "name": "2 Jan",
+       "said": "1,000 ft stable, 500 ft stable"
+      },
+      {
+       "id": "f0",
+       "name": "10 Jan",
+       "said": "1,000 ft not yet stable, 500 ft stable"
+      }
+     ],
+     "rows": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000",
+       "values": [
+        "not",
+        "yes",
+        "yes",
+        "not",
+        "not",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "not",
+        "yes",
+        "not",
+        "not",
+        "yes",
+        "yes",
+        "not",
+        "yes",
+        "yes",
+        "yes",
+        "not"
+       ]
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500",
+       "values": [
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "not",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+       ]
+      }
+     ]
+    },
+    "make": null,
+    "ask": "Am I stable at 1,000 ft?"
+   },
+   {
+    "id": "pushback",
+    "name": "Dispatch to off blocks",
+    "lines": [
+     "Missed on 6 of 20 flights. The aim is 45 min or less."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "dots",
+     "label": "Minutes from Dispatch to off blocks on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 38,
+       "inBand": true,
+       "name": "18 Oct 2025",
+       "figure": "38 min",
+       "said": "18 Oct 2025: 38 min, met."
+      },
+      {
+       "id": "f18",
+       "value": 45,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "45 min",
+       "said": "20 Oct 2025: 45 min, met."
+      },
+      {
+       "id": "f17",
+       "value": 31,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "31 min",
+       "said": "25 Oct 2025: 31 min, met."
+      },
+      {
+       "id": "f16",
+       "value": 42,
+       "inBand": true,
+       "name": "1 Nov 2025",
+       "figure": "42 min",
+       "said": "1 Nov 2025: 42 min, met."
+      },
+      {
+       "id": "f15",
+       "value": 51,
+       "inBand": false,
+       "name": "2 Nov 2025",
+       "figure": "51 min",
+       "said": "2 Nov 2025: 51 min, missed."
+      },
+      {
+       "id": "f14",
+       "value": 28,
+       "inBand": true,
+       "name": "8 Nov 2025",
+       "figure": "28 min",
+       "said": "8 Nov 2025: 28 min, met."
+      },
+      {
+       "id": "f13",
+       "value": 36,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "36 min",
+       "said": "9 Nov 2025: 36 min, met."
+      },
+      {
+       "id": "f12",
+       "value": 40,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "40 min",
+       "said": "15 Nov 2025: 40 min, met."
+      },
+      {
+       "id": "f11",
+       "value": 55,
+       "inBand": false,
+       "name": "21 Nov 2025",
+       "figure": "55 min",
+       "said": "21 Nov 2025: 55 min, missed."
+      },
+      {
+       "id": "f10",
+       "value": 33,
+       "inBand": true,
+       "name": "23 Nov 2025",
+       "figure": "33 min",
+       "said": "23 Nov 2025: 33 min, met."
+      },
+      {
+       "id": "f9",
+       "value": 47,
+       "inBand": false,
+       "name": "29 Nov 2025",
+       "figure": "47 min",
+       "said": "29 Nov 2025: 47 min, missed."
+      },
+      {
+       "id": "f8",
+       "value": 39,
+       "inBand": true,
+       "name": "6 Dec 2025",
+       "figure": "39 min",
+       "said": "6 Dec 2025: 39 min, met."
+      },
+      {
+       "id": "f7",
+       "value": 44,
+       "inBand": true,
+       "name": "7 Dec 2025",
+       "figure": "44 min",
+       "said": "7 Dec 2025: 44 min, met."
+      },
+      {
+       "id": "f6",
+       "value": 31,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "31 min",
+       "said": "13 Dec 2025: 31 min, met."
+      },
+      {
+       "id": "f5",
+       "value": 53,
+       "inBand": false,
+       "name": "14 Dec 2025",
+       "figure": "53 min",
+       "said": "14 Dec 2025: 53 min, missed."
+      },
+      {
+       "id": "f4",
+       "value": 41,
+       "inBand": true,
+       "name": "19 Dec 2025",
+       "figure": "41 min",
+       "said": "19 Dec 2025: 41 min, met."
+      },
+      {
+       "id": "f3",
+       "value": 35,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "35 min",
+       "said": "20 Dec 2025: 35 min, met."
+      },
+      {
+       "id": "f2",
+       "value": 30,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "30 min",
+       "said": "27 Dec 2025: 30 min, met."
+      },
+      {
+       "id": "f1",
+       "value": 48,
+       "inBand": false,
+       "name": "2 Jan",
+       "figure": "48 min",
+       "said": "2 Jan: 48 min, missed."
+      },
+      {
+       "id": "f0",
+       "value": 64,
+       "inBand": false,
+       "name": "10 Jan",
+       "figure": "64 min",
+       "said": "10 Jan: 64 min, missed."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": 0,
+       "to": 45
+      },
+      "scale": {
+       "from": 0,
+       "to": 70
+      },
+      "side": [
+       {
+        "at": 45,
+        "text": "45 min"
+       },
+       {
+        "at": 0,
+        "text": "0 min"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Dispatch to off blocks"
+      ],
+      "signs": {
+       "in": "met",
+       "out": "missed",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "45 min or less"
+      }
+     }
+    },
+    "make": null,
+    "ask": "Where do the minutes before off blocks go?"
+   }
+  ]
+ },
+ "touchdown": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "touchdown",
+    "name": "Touchdown",
+    "lines": [
+     "Missed on 2 of 18 flights. The aim is 1.5 G or less.",
+     "Your last touchdown was about 2,100 ft past the threshold."
+    ],
+    "quiet": "2 flights can't be judged and are not counted.",
+    "drawing": {
+     "kind": "dots",
+     "label": "G at touchdown on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 1.28,
+       "inBand": true,
+       "name": "18 Oct 2025",
+       "figure": "1.28 G",
+       "said": "18 Oct 2025: 1.28 G, a good landing, met."
+      },
+      {
+       "id": "f18",
+       "value": null,
+       "inBand": false,
+       "name": "20 Oct 2025",
+       "figure": "Not recorded",
+       "said": "20 Oct 2025: not recorded, so it is not counted."
+      },
+      {
+       "id": "f17",
+       "value": 1.22,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "1.22 G",
+       "said": "25 Oct 2025: 1.22 G, a good landing, met."
+      },
+      {
+       "id": "f16",
+       "value": 1.56,
+       "inBand": false,
+       "name": "1 Nov 2025",
+       "figure": "1.56 G",
+       "said": "1 Nov 2025: 1.56 G, a firm landing, missed."
+      },
+      {
+       "id": "f15",
+       "value": 1.21,
+       "inBand": true,
+       "name": "2 Nov 2025",
+       "figure": "1.21 G",
+       "said": "2 Nov 2025: 1.21 G, a good landing, met."
+      },
+      {
+       "id": "f14",
+       "value": 1.17,
+       "inBand": true,
+       "name": "8 Nov 2025",
+       "figure": "1.17 G",
+       "said": "8 Nov 2025: 1.17 G, a soft landing, met."
+      },
+      {
+       "id": "f13",
+       "value": 1.38,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "1.38 G",
+       "said": "9 Nov 2025: 1.38 G, a good landing, met."
+      },
+      {
+       "id": "f12",
+       "value": 1.19,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "1.19 G",
+       "said": "15 Nov 2025: 1.19 G, a soft landing, met."
+      },
+      {
+       "id": "f11",
+       "value": 1.27,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "1.27 G",
+       "said": "21 Nov 2025: 1.27 G, a good landing, met."
+      },
+      {
+       "id": "f10",
+       "value": 1.31,
+       "inBand": true,
+       "name": "23 Nov 2025",
+       "figure": "1.31 G",
+       "said": "23 Nov 2025: 1.31 G, a good landing, met."
+      },
+      {
+       "id": "f9",
+       "value": 1.3,
+       "inBand": true,
+       "name": "29 Nov 2025",
+       "figure": "1.30 G",
+       "said": "29 Nov 2025: 1.30 G, a good landing, met."
+      },
+      {
+       "id": "f8",
+       "value": null,
+       "inBand": false,
+       "name": "6 Dec 2025",
+       "figure": "Not recorded",
+       "said": "6 Dec 2025: not recorded, so it is not counted."
+      },
+      {
+       "id": "f7",
+       "value": 1.24,
+       "inBand": true,
+       "name": "7 Dec 2025",
+       "figure": "1.24 G",
+       "said": "7 Dec 2025: 1.24 G, a good landing, met."
+      },
+      {
+       "id": "f6",
+       "value": 1.33,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "1.33 G",
+       "said": "13 Dec 2025: 1.33 G, a good landing, met."
+      },
+      {
+       "id": "f5",
+       "value": 1.57,
+       "inBand": false,
+       "name": "14 Dec 2025",
+       "figure": "1.57 G",
+       "said": "14 Dec 2025: 1.57 G, a firm landing, missed."
+      },
+      {
+       "id": "f4",
+       "value": 1.23,
+       "inBand": true,
+       "name": "19 Dec 2025",
+       "figure": "1.23 G",
+       "said": "19 Dec 2025: 1.23 G, a good landing, met."
+      },
+      {
+       "id": "f3",
+       "value": 1.22,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "1.22 G",
+       "said": "20 Dec 2025: 1.22 G, a good landing, met."
+      },
+      {
+       "id": "f2",
+       "value": 1.42,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "1.42 G",
+       "said": "27 Dec 2025: 1.42 G, a good landing, met."
+      },
+      {
+       "id": "f1",
+       "value": 1.29,
+       "inBand": true,
+       "name": "2 Jan",
+       "figure": "1.29 G",
+       "said": "2 Jan: 1.29 G, a good landing, met."
+      },
+      {
+       "id": "f0",
+       "value": 1.24,
+       "inBand": true,
+       "name": "10 Jan",
+       "figure": "1.24 G",
+       "said": "10 Jan: 1.24 G, a good landing, met."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": 1,
+       "to": 1.5
+      },
+      "scale": {
+       "from": 1,
+       "to": 1.7
+      },
+      "side": [
+       {
+        "at": 1.5,
+        "text": "1.5 G"
+       },
+       {
+        "at": 1.2,
+        "text": "1.2 G"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "G at touchdown"
+      ],
+      "signs": {
+       "in": "met",
+       "out": "missed",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "1.5 G or less"
+      }
+     }
+    },
+    "make": null,
+    "ask": "How do I touch down?"
+   },
+   {
+    "id": "rate",
+    "name": "Landing rate",
+    "lines": [
+     "Missed on 7 of 19 flights. The aim is 150 to 250 ft/min."
+    ],
+    "quiet": "1 flight can't be judged and is not counted.",
+    "drawing": {
+     "kind": "dots",
+     "label": "Landing rate on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 180,
+       "inBand": true,
+       "name": "18 Oct 2025",
+       "figure": "180 ft/min",
+       "said": "18 Oct 2025: 180 ft/min, met."
+      },
+      {
+       "id": "f18",
+       "value": 220,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "220 ft/min",
+       "said": "20 Oct 2025: 220 ft/min, met."
+      },
+      {
+       "id": "f17",
+       "value": 150,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "150 ft/min",
+       "said": "25 Oct 2025: 150 ft/min, met."
+      },
+      {
+       "id": "f16",
+       "value": 410,
+       "inBand": false,
+       "name": "1 Nov 2025",
+       "figure": "410 ft/min",
+       "said": "1 Nov 2025: 410 ft/min, missed."
+      },
+      {
+       "id": "f15",
+       "value": 140,
+       "inBand": false,
+       "name": "2 Nov 2025",
+       "figure": "140 ft/min",
+       "said": "2 Nov 2025: 140 ft/min, missed."
+      },
+      {
+       "id": "f14",
+       "value": 130,
+       "inBand": false,
+       "name": "8 Nov 2025",
+       "figure": "130 ft/min",
+       "said": "8 Nov 2025: 130 ft/min, missed."
+      },
+      {
+       "id": "f13",
+       "value": 240,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "240 ft/min",
+       "said": "9 Nov 2025: 240 ft/min, met."
+      },
+      {
+       "id": "f12",
+       "value": 120,
+       "inBand": false,
+       "name": "15 Nov 2025",
+       "figure": "120 ft/min",
+       "said": "15 Nov 2025: 120 ft/min, missed."
+      },
+      {
+       "id": "f11",
+       "value": 170,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "170 ft/min",
+       "said": "21 Nov 2025: 170 ft/min, met."
+      },
+      {
+       "id": "f10",
+       "value": 200,
+       "inBand": true,
+       "name": "23 Nov 2025",
+       "figure": "200 ft/min",
+       "said": "23 Nov 2025: 200 ft/min, met."
+      },
+      {
+       "id": "f9",
+       "value": 190,
+       "inBand": true,
+       "name": "29 Nov 2025",
+       "figure": "190 ft/min",
+       "said": "29 Nov 2025: 190 ft/min, met."
+      },
+      {
+       "id": "f8",
+       "value": null,
+       "inBand": false,
+       "name": "6 Dec 2025",
+       "figure": "Not recorded",
+       "said": "6 Dec 2025: not recorded, so it is not counted."
+      },
+      {
+       "id": "f7",
+       "value": 160,
+       "inBand": true,
+       "name": "7 Dec 2025",
+       "figure": "160 ft/min",
+       "said": "7 Dec 2025: 160 ft/min, met."
+      },
+      {
+       "id": "f6",
+       "value": 210,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "210 ft/min",
+       "said": "13 Dec 2025: 210 ft/min, met."
+      },
+      {
+       "id": "f5",
+       "value": 390,
+       "inBand": false,
+       "name": "14 Dec 2025",
+       "figure": "390 ft/min",
+       "said": "14 Dec 2025: 390 ft/min, missed."
+      },
+      {
+       "id": "f4",
+       "value": 150,
+       "inBand": true,
+       "name": "19 Dec 2025",
+       "figure": "150 ft/min",
+       "said": "19 Dec 2025: 150 ft/min, met."
+      },
+      {
+       "id": "f3",
+       "value": 140,
+       "inBand": false,
+       "name": "20 Dec 2025",
+       "figure": "140 ft/min",
+       "said": "20 Dec 2025: 140 ft/min, missed."
+      },
+      {
+       "id": "f2",
+       "value": 260,
+       "inBand": false,
+       "name": "27 Dec 2025",
+       "figure": "260 ft/min",
+       "said": "27 Dec 2025: 260 ft/min, missed."
+      },
+      {
+       "id": "f1",
+       "value": 185,
+       "inBand": true,
+       "name": "2 Jan",
+       "figure": "185 ft/min",
+       "said": "2 Jan: 185 ft/min, met."
+      },
+      {
+       "id": "f0",
+       "value": 150,
+       "inBand": true,
+       "name": "10 Jan",
+       "figure": "150 ft/min",
+       "said": "10 Jan: 150 ft/min, met."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": 150,
+       "to": 250
+      },
+      "scale": {
+       "from": 0,
+       "to": 350
+      },
+      "side": [
+       {
+        "at": 250,
+        "text": "250 ft/min"
+       },
+       {
+        "at": 150,
+        "text": "150 ft/min"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Landing rate"
+      ],
+      "signs": {
+       "in": "met",
+       "out": "missed",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "150 to 250 ft/min"
+      }
+     }
+    },
+    "make": null,
+    "ask": null
+   }
+  ]
+ },
+ "runway": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "lines": [
+     "Missed on 2 of 20 flights. The aim is 2,500 ft or less."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "dots",
+     "label": "Feet past the threshold on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 1500,
+       "inBand": true,
+       "name": "18 Oct 2025",
+       "figure": "about 1,500 ft",
+       "said": "18 Oct 2025: about 1,500 ft, met."
+      },
+      {
+       "id": "f18",
+       "value": 1100,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "about 1,100 ft",
+       "said": "20 Oct 2025: about 1,100 ft, met."
+      },
+      {
+       "id": "f17",
+       "value": 2700,
+       "inBand": false,
+       "name": "25 Oct 2025",
+       "figure": "about 2,700 ft",
+       "said": "25 Oct 2025: about 2,700 ft, missed."
+      },
+      {
+       "id": "f16",
+       "value": 1300,
+       "inBand": true,
+       "name": "1 Nov 2025",
+       "figure": "about 1,300 ft",
+       "said": "1 Nov 2025: about 1,300 ft, met."
+      },
+      {
+       "id": "f15",
+       "value": 2300,
+       "inBand": true,
+       "name": "2 Nov 2025",
+       "figure": "about 2,300 ft",
+       "said": "2 Nov 2025: about 2,300 ft, met."
+      },
+      {
+       "id": "f14",
+       "value": 1700,
+       "inBand": true,
+       "name": "8 Nov 2025",
+       "figure": "about 1,700 ft",
+       "said": "8 Nov 2025: about 1,700 ft, met."
+      },
+      {
+       "id": "f13",
+       "value": 1200,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "about 1,200 ft",
+       "said": "9 Nov 2025: about 1,200 ft, met."
+      },
+      {
+       "id": "f12",
+       "value": 1600,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "about 1,600 ft",
+       "said": "15 Nov 2025: about 1,600 ft, met."
+      },
+      {
+       "id": "f11",
+       "value": 1000,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "about 1,000 ft",
+       "said": "21 Nov 2025: about 1,000 ft, met."
+      },
+      {
+       "id": "f10",
+       "value": 1400,
+       "inBand": true,
+       "name": "23 Nov 2025",
+       "figure": "about 1,400 ft",
+       "said": "23 Nov 2025: about 1,400 ft, met."
+      },
+      {
+       "id": "f9",
+       "value": 2900,
+       "inBand": false,
+       "name": "29 Nov 2025",
+       "figure": "about 2,900 ft",
+       "said": "29 Nov 2025: about 2,900 ft, missed."
+      },
+      {
+       "id": "f8",
+       "value": 1800,
+       "inBand": true,
+       "name": "6 Dec 2025",
+       "figure": "about 1,800 ft",
+       "said": "6 Dec 2025: about 1,800 ft, met."
+      },
+      {
+       "id": "f7",
+       "value": 1100,
+       "inBand": true,
+       "name": "7 Dec 2025",
+       "figure": "about 1,100 ft",
+       "said": "7 Dec 2025: about 1,100 ft, met."
+      },
+      {
+       "id": "f6",
+       "value": 2100,
+       "inBand": true,
+       "name": "13 Dec 2025",
+       "figure": "about 2,100 ft",
+       "said": "13 Dec 2025: about 2,100 ft, met."
+      },
+      {
+       "id": "f5",
+       "value": 1500,
+       "inBand": true,
+       "name": "14 Dec 2025",
+       "figure": "about 1,500 ft",
+       "said": "14 Dec 2025: about 1,500 ft, met."
+      },
+      {
+       "id": "f4",
+       "value": 2400,
+       "inBand": true,
+       "name": "19 Dec 2025",
+       "figure": "about 2,400 ft",
+       "said": "19 Dec 2025: about 2,400 ft, met."
+      },
+      {
+       "id": "f3",
+       "value": 1000,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "about 1,000 ft",
+       "said": "20 Dec 2025: about 1,000 ft, met."
+      },
+      {
+       "id": "f2",
+       "value": 1600,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "about 1,600 ft",
+       "said": "27 Dec 2025: about 1,600 ft, met."
+      },
+      {
+       "id": "f1",
+       "value": 1300,
+       "inBand": true,
+       "name": "2 Jan",
+       "figure": "about 1,300 ft",
+       "said": "2 Jan: about 1,300 ft, met."
+      },
+      {
+       "id": "f0",
+       "value": 2100,
+       "inBand": true,
+       "name": "10 Jan",
+       "figure": "about 2,100 ft",
+       "said": "10 Jan: about 2,100 ft, met."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": 0,
+       "to": 2500
+      },
+      "scale": {
+       "from": 0,
+       "to": 3000
+      },
+      "side": [
+       {
+        "at": 2500,
+        "text": "2,500 ft"
+       },
+       {
+        "at": 0,
+        "text": "0 ft"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Past the threshold"
+      ],
+      "signs": {
+       "in": "met",
+       "out": "missed",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "2,500 ft or less"
+      }
+     }
+    },
+    "make": null,
+    "ask": "Where on the runway do I come down?"
+   },
+   {
+    "id": "centreline",
+    "name": "Off the centreline",
+    "lines": [
+     "Missed on 5 of 20 flights. The aim is 20 ft or less."
+    ],
+    "quiet": null,
+    "drawing": {
+     "kind": "dots",
+     "label": "Feet off the centreline on your last 20 flights",
+     "points": [
+      {
+       "id": "f19",
+       "value": 10,
+       "inBand": true,
+       "name": "18 Oct 2025",
+       "figure": "about 10 ft",
+       "said": "18 Oct 2025: about 10 ft, met."
+      },
+      {
+       "id": "f18",
+       "value": 20,
+       "inBand": true,
+       "name": "20 Oct 2025",
+       "figure": "about 20 ft",
+       "said": "20 Oct 2025: about 20 ft, met."
+      },
+      {
+       "id": "f17",
+       "value": 0,
+       "inBand": true,
+       "name": "25 Oct 2025",
+       "figure": "under 5 ft",
+       "said": "25 Oct 2025: under 5 ft, met."
+      },
+      {
+       "id": "f16",
+       "value": 30,
+       "inBand": false,
+       "name": "1 Nov 2025",
+       "figure": "about 30 ft",
+       "said": "1 Nov 2025: about 30 ft, missed."
+      },
+      {
+       "id": "f15",
+       "value": 10,
+       "inBand": true,
+       "name": "2 Nov 2025",
+       "figure": "about 10 ft",
+       "said": "2 Nov 2025: about 10 ft, met."
+      },
+      {
+       "id": "f14",
+       "value": 40,
+       "inBand": false,
+       "name": "8 Nov 2025",
+       "figure": "about 40 ft",
+       "said": "8 Nov 2025: about 40 ft, missed."
+      },
+      {
+       "id": "f13",
+       "value": 20,
+       "inBand": true,
+       "name": "9 Nov 2025",
+       "figure": "about 20 ft",
+       "said": "9 Nov 2025: about 20 ft, met."
+      },
+      {
+       "id": "f12",
+       "value": 10,
+       "inBand": true,
+       "name": "15 Nov 2025",
+       "figure": "about 10 ft",
+       "said": "15 Nov 2025: about 10 ft, met."
+      },
+      {
+       "id": "f11",
+       "value": 0,
+       "inBand": true,
+       "name": "21 Nov 2025",
+       "figure": "under 5 ft",
+       "said": "21 Nov 2025: under 5 ft, met."
+      },
+      {
+       "id": "f10",
+       "value": 20,
+       "inBand": true,
+       "name": "23 Nov 2025",
+       "figure": "about 20 ft",
+       "said": "23 Nov 2025: about 20 ft, met."
+      },
+      {
+       "id": "f9",
+       "value": 10,
+       "inBand": true,
+       "name": "29 Nov 2025",
+       "figure": "about 10 ft",
+       "said": "29 Nov 2025: about 10 ft, met."
+      },
+      {
+       "id": "f8",
+       "value": 30,
+       "inBand": false,
+       "name": "6 Dec 2025",
+       "figure": "about 30 ft",
+       "said": "6 Dec 2025: about 30 ft, missed."
+      },
+      {
+       "id": "f7",
+       "value": 20,
+       "inBand": true,
+       "name": "7 Dec 2025",
+       "figure": "about 20 ft",
+       "said": "7 Dec 2025: about 20 ft, met."
+      },
+      {
+       "id": "f6",
+       "value": 40,
+       "inBand": false,
+       "name": "13 Dec 2025",
+       "figure": "about 40 ft",
+       "said": "13 Dec 2025: about 40 ft, missed."
+      },
+      {
+       "id": "f5",
+       "value": 10,
+       "inBand": true,
+       "name": "14 Dec 2025",
+       "figure": "about 10 ft",
+       "said": "14 Dec 2025: about 10 ft, met."
+      },
+      {
+       "id": "f4",
+       "value": 20,
+       "inBand": true,
+       "name": "19 Dec 2025",
+       "figure": "about 20 ft",
+       "said": "19 Dec 2025: about 20 ft, met."
+      },
+      {
+       "id": "f3",
+       "value": 0,
+       "inBand": true,
+       "name": "20 Dec 2025",
+       "figure": "under 5 ft",
+       "said": "20 Dec 2025: under 5 ft, met."
+      },
+      {
+       "id": "f2",
+       "value": 10,
+       "inBand": true,
+       "name": "27 Dec 2025",
+       "figure": "about 10 ft",
+       "said": "27 Dec 2025: about 10 ft, met."
+      },
+      {
+       "id": "f1",
+       "value": 30,
+       "inBand": false,
+       "name": "2 Jan",
+       "figure": "about 30 ft",
+       "said": "2 Jan: about 30 ft, missed."
+      },
+      {
+       "id": "f0",
+       "value": 10,
+       "inBand": true,
+       "name": "10 Jan",
+       "figure": "about 10 ft",
+       "said": "10 Jan: about 10 ft, met."
+      }
+     ],
+     "chart": {
+      "form": "dots",
+      "band": {
+       "from": 0,
+       "to": 20
+      },
+      "scale": {
+       "from": 0,
+       "to": 40
+      },
+      "side": [
+       {
+        "at": 20,
+        "text": "20 ft"
+       },
+       {
+        "at": 0,
+        "text": "0 ft"
+       }
+      ],
+      "lines": true,
+      "head": [
+       "Day",
+       "Off the centreline"
+      ],
+      "signs": {
+       "in": "met",
+       "out": "missed",
+       "none": "not counted",
+       "newest": "the newest",
+       "band": "20 ft or less"
+      }
+     }
+    },
+    "make": null,
+    "ask": null
+   }
+  ]
+ },
+ "not judged": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "lines": [
+     "Not known yet. The aim is 2 min around it."
+    ],
+    "quiet": "20 flights can't be judged and are not counted.",
+    "drawing": null,
+    "make": null,
+    "ask": "Where do I start down?"
+   }
+  ]
+ },
+ "being counted": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [],
+  "change": true,
+  "goals": [
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "lines": [
+     "Counted once your flights are worked out: 12 flights to go.",
+     "The aim is 2,500 ft or less."
+    ],
+    "quiet": null,
+    "drawing": null,
+    "make": null,
+    "ask": "Where on the runway do I come down?"
+   }
+  ]
+ },
+ "waiting": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [
+   "wayPoint names one thing once your older flights are worked out: 12 flights to go. You can already choose one with Change."
+  ],
+  "change": true,
+  "goals": []
+ },
+ "nothing missed": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [
+   "wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change."
+  ],
+  "change": true,
+  "goals": []
+ },
+ "too few": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight"
+  },
+  "said": [
+   "wayPoint names one thing after 10 flights on one type, or 20 in all. 7 so far."
+  ],
+  "change": false,
+  "goals": []
+ },
+ "page": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight",
+   "back": "Insights",
+   "page": "Your goal",
+   "close": "Close",
+   "goals": "Goal",
+   "second": "Second goal",
+   "noSecond": "No second goal",
+   "choose": "Choose",
+   "secondExplain": "A second thing to look for, beside the first.",
+   "band": "Band",
+   "bandExplain": "A landing rate in it counts. Softer is not better.",
+   "save": "Save",
+   "pick": "Use wayPoint's pick",
+   "cancel": "Cancel",
+   "reading": "Reading the goals.",
+   "none": "Nothing matches.",
+   "lost": "wayPoint isn't answering. Nothing was changed.",
+   "other": "wayPoint is still at another change. Nothing was changed."
+  },
+  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "rows": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "aim": "2 min around it",
+    "missed": "missed 12 of 20"
+   },
+   {
+    "id": "stable",
+    "name": "Stable at 1,000 ft",
+    "aim": "all parts inside the gate",
+    "missed": "missed 8 of 20"
+   },
+   {
+    "id": "touchdown",
+    "name": "Touchdown",
+    "aim": "1.5 G or less",
+    "missed": "missed 2 of 18",
+    "quiet": "2 can't be judged"
+   },
+   {
+    "id": "rate",
+    "name": "Landing rate",
+    "aim": "100 to 300 ft/min",
+    "missed": "missed 2 of 19",
+    "quiet": "1 can't be judged"
+   },
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "aim": "2,500 ft or less",
+    "missed": "missed 2 of 20"
+   },
+   {
+    "id": "centreline",
+    "name": "Off the centreline",
+    "aim": "20 ft or less",
+    "missed": "missed 5 of 20"
+   },
+   {
+    "id": "pushback",
+    "name": "Dispatch to off blocks",
+    "aim": "45 min or less",
+    "missed": "missed 6 of 20"
+   },
+   {
+    "id": "none",
+    "name": "No goal",
+    "aim": "wayPoint goes on naming one thing",
+    "missed": ""
+   }
+  ],
+  "first": "none"
+ },
+ "page with a band": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight",
+   "back": "Insights",
+   "page": "Your goal",
+   "close": "Close",
+   "goals": "Goal",
+   "second": "Second goal",
+   "noSecond": "No second goal",
+   "choose": "Choose",
+   "secondExplain": "A second thing to look for, beside the first.",
+   "band": "Band",
+   "bandExplain": "A landing rate in it counts. Softer is not better.",
+   "save": "Save",
+   "pick": "Use wayPoint's pick",
+   "cancel": "Cancel",
+   "reading": "Reading the goals.",
+   "none": "Nothing matches.",
+   "lost": "wayPoint isn't answering. Nothing was changed.",
+   "other": "wayPoint is still at another change. Nothing was changed."
+  },
+  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "rows": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "aim": "2 min around it",
+    "missed": "missed 12 of 20"
+   },
+   {
+    "id": "stable",
+    "name": "Stable at 1,000 ft",
+    "aim": "all parts inside the gate",
+    "missed": "missed 8 of 20"
+   },
+   {
+    "id": "touchdown",
+    "name": "Touchdown",
+    "aim": "1.5 G or less",
+    "missed": "missed 2 of 18",
+    "quiet": "2 can't be judged"
+   },
+   {
+    "id": "rate",
+    "name": "Landing rate",
+    "aim": "150 to 250 ft/min",
+    "missed": "missed 7 of 19",
+    "quiet": "1 can't be judged"
+   },
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "aim": "2,500 ft or less",
+    "missed": "missed 2 of 20"
+   },
+   {
+    "id": "centreline",
+    "name": "Off the centreline",
+    "aim": "20 ft or less",
+    "missed": "missed 5 of 20"
+   },
+   {
+    "id": "pushback",
+    "name": "Dispatch to off blocks",
+    "aim": "45 min or less",
+    "missed": "missed 6 of 20"
+   },
+   {
+    "id": "none",
+    "name": "No goal",
+    "aim": "wayPoint goes on naming one thing",
+    "missed": ""
+   }
+  ],
+  "first": "touchdown",
+  "second": {
+   "id": "rate",
+   "text": "Landing rate"
+  },
+  "seconds": [
+   {
+    "id": "none",
+    "text": "No second goal"
+   },
+   {
+    "id": "descent",
+    "text": "Start down on the plan's point"
+   },
+   {
+    "id": "stable",
+    "text": "Stable at 1,000 ft"
+   },
+   {
+    "id": "rate",
+    "text": "Landing rate"
+   },
+   {
+    "id": "threshold",
+    "text": "Past the threshold"
+   },
+   {
+    "id": "centreline",
+    "text": "Off the centreline"
+   },
+   {
+    "id": "pushback",
+    "text": "Dispatch to off blocks"
+   }
+  ],
+  "band": {
+   "id": "150-250",
+   "text": "150 to 250 ft/min"
+  },
+  "bands": [
+   {
+    "id": "100-300",
+    "text": "100 to 300 ft/min"
+   },
+   {
+    "id": "100-250",
+    "text": "100 to 250 ft/min"
+   },
+   {
+    "id": "150-300",
+    "text": "150 to 300 ft/min"
+   },
+   {
+    "id": "150-250",
+    "text": "150 to 250 ft/min"
+   }
+  ]
+ },
+ "page refused": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight",
+   "back": "Insights",
+   "page": "Your goal",
+   "close": "Close",
+   "goals": "Goal",
+   "second": "Second goal",
+   "noSecond": "No second goal",
+   "choose": "Choose",
+   "secondExplain": "A second thing to look for, beside the first.",
+   "band": "Band",
+   "bandExplain": "A landing rate in it counts. Softer is not better.",
+   "save": "Save",
+   "pick": "Use wayPoint's pick",
+   "cancel": "Cancel",
+   "reading": "Reading the goals.",
+   "none": "Nothing matches.",
+   "lost": "wayPoint isn't answering. Nothing was changed.",
+   "other": "wayPoint is still at another change. Nothing was changed."
+  },
+  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "rows": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "aim": "2 min around it",
+    "missed": "missed 12 of 20"
+   },
+   {
+    "id": "stable",
+    "name": "Stable at 1,000 ft",
+    "aim": "all parts inside the gate",
+    "missed": "missed 8 of 20"
+   },
+   {
+    "id": "touchdown",
+    "name": "Touchdown",
+    "aim": "1.5 G or less",
+    "missed": "missed 2 of 18",
+    "quiet": "2 can't be judged"
+   },
+   {
+    "id": "rate",
+    "name": "Landing rate",
+    "aim": "100 to 300 ft/min",
+    "missed": "missed 2 of 19",
+    "quiet": "1 can't be judged"
+   },
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "aim": "2,500 ft or less",
+    "missed": "missed 2 of 20"
+   },
+   {
+    "id": "centreline",
+    "name": "Off the centreline",
+    "aim": "20 ft or less",
+    "missed": "missed 5 of 20"
+   },
+   {
+    "id": "pushback",
+    "name": "Dispatch to off blocks",
+    "aim": "45 min or less",
+    "missed": "missed 6 of 20"
+   },
+   {
+    "id": "none",
+    "name": "No goal",
+    "aim": "wayPoint goes on naming one thing",
+    "missed": ""
+   }
+  ],
+  "first": "rate",
+  "second": {
+   "id": "none",
+   "text": "No second goal"
+  },
+  "seconds": [
+   {
+    "id": "none",
+    "text": "No second goal"
+   },
+   {
+    "id": "descent",
+    "text": "Start down on the plan's point"
+   },
+   {
+    "id": "stable",
+    "text": "Stable at 1,000 ft"
+   },
+   {
+    "id": "touchdown",
+    "text": "Touchdown"
+   },
+   {
+    "id": "threshold",
+    "text": "Past the threshold"
+   },
+   {
+    "id": "centreline",
+    "text": "Off the centreline"
+   },
+   {
+    "id": "pushback",
+    "text": "Dispatch to off blocks"
+   }
+  ],
+  "band": {
+   "id": "100-300",
+   "text": "100 to 300 ft/min"
+  },
+  "bands": [
+   {
+    "id": "100-300",
+    "text": "100 to 300 ft/min"
+   },
+   {
+    "id": "100-250",
+    "text": "100 to 250 ft/min"
+   },
+   {
+    "id": "150-300",
+    "text": "150 to 300 ft/min"
+   },
+   {
+    "id": "150-250",
+    "text": "150 to 250 ft/min"
+   }
+  ],
+  "said": {
+   "why": "Your goals have changed since this page showed them. Nothing was saved: check them and try again.",
+   "now": "Now set: Start down on the plan's point and Dispatch to off blocks."
+  }
+ },
+ "page waiting": {
+  "words": {
+   "title": "For the next flight",
+   "change": "Change",
+   "make": "Make it my goal",
+   "open": "Open this flight",
+   "back": "Insights",
+   "page": "Your goal",
+   "close": "Close",
+   "goals": "Goal",
+   "second": "Second goal",
+   "noSecond": "No second goal",
+   "choose": "Choose",
+   "secondExplain": "A second thing to look for, beside the first.",
+   "band": "Band",
+   "bandExplain": "A landing rate in it counts. Softer is not better.",
+   "save": "Save",
+   "pick": "Use wayPoint's pick",
+   "cancel": "Cancel",
+   "reading": "Reading the goals.",
+   "none": "Nothing matches.",
+   "lost": "wayPoint isn't answering. Nothing was changed.",
+   "other": "wayPoint is still at another change. Nothing was changed."
+  },
+  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "rows": [
+   {
+    "id": "descent",
+    "name": "Start down on the plan's point",
+    "aim": "2 min around it",
+    "missed": "missed 12 of 20"
+   },
+   {
+    "id": "stable",
+    "name": "Stable at 1,000 ft",
+    "aim": "all parts inside the gate",
+    "missed": "missed 8 of 20"
+   },
+   {
+    "id": "touchdown",
+    "name": "Touchdown",
+    "aim": "1.5 G or less",
+    "missed": "missed 2 of 18",
+    "quiet": "2 can't be judged"
+   },
+   {
+    "id": "rate",
+    "name": "Landing rate",
+    "aim": "100 to 300 ft/min",
+    "missed": "missed 2 of 19",
+    "quiet": "1 can't be judged"
+   },
+   {
+    "id": "threshold",
+    "name": "Past the threshold",
+    "aim": "2,500 ft or less",
+    "missed": "12 flights to go"
+   },
+   {
+    "id": "centreline",
+    "name": "Off the centreline",
+    "aim": "20 ft or less",
+    "missed": "12 flights to go"
+   },
+   {
+    "id": "pushback",
+    "name": "Dispatch to off blocks",
+    "aim": "45 min or less",
+    "missed": "missed 6 of 20"
+   },
+   {
+    "id": "none",
+    "name": "No goal",
+    "aim": "wayPoint goes on naming one thing",
+    "missed": ""
+   }
+  ],
+  "first": "threshold",
+  "second": {
+   "id": "none",
+   "text": "No second goal"
+  },
+  "seconds": [
+   {
+    "id": "none",
+    "text": "No second goal"
+   },
+   {
+    "id": "descent",
+    "text": "Start down on the plan's point"
+   },
+   {
+    "id": "stable",
+    "text": "Stable at 1,000 ft"
+   },
+   {
+    "id": "touchdown",
+    "text": "Touchdown"
+   },
+   {
+    "id": "rate",
+    "text": "Landing rate"
+   },
+   {
+    "id": "centreline",
+    "text": "Off the centreline"
+   },
+   {
+    "id": "pushback",
+    "text": "Dispatch to off blocks"
+   }
+  ]
+ }
+}
