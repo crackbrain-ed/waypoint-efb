@@ -128,7 +128,7 @@ public class FlightWordsTests
     public void The_summary_says_what_the_debrief_says_and_judges_no_landing(double? rate, double change, string? landing, string stable)
     {
         var words = Words(Made.Metrics(("landing.rate", rate), ("gate1000.speedChange", change), ("gate500.speedChange", 0)));
-        var summary = FlightWords.Summary(words, true, null, [])!;
+        var summary = FlightWords.Summary(words, true, null, null)!;
         string? Line(string kind) => summary.Lines.FirstOrDefault(l => l.Id == kind)?.Text;
         Assert.Equal((landing, stable), (words.Landing, words.Stable));
         Assert.Equal((landing, stable, words.Times), (Line("landing"), Line("stable"), Line("times")));
@@ -144,11 +144,24 @@ public class FlightWordsTests
     public void The_weather_program_is_told_by_its_name_or_in_plain_words_and_never_by_its_id(string? name, string line, string row, string foot)
     {
         var kept = new WayPoint.Core.Recording.BriefingRecord { Storms = new(At(0), At(60)), Report = new("activeSky", At(0), null, false, null) };
-        var summary = FlightWords.Summary(new(null, null, null, null), true, kept, [], _ => name)!;
+        var summary = FlightWords.Summary(new(null, null, null, null), true, kept, null, _ => name)!;
         Assert.Equal((line, row, foot), (summary.Lines.Single(l => l.Id == "storms").Text, summary.Rows.Single(r => r.Id == "storms").Name, summary.Foot));
+    }
+
+    /// <summary>Rough air is said as "told and met" has it: a strong turn there makes none.</summary>
+    [Theory]
+    [InlineData(false, null, "No turbulence near XAAAC.", "None")]
+    [InlineData(true, 1.41, "Turbulence near XAAAC: up to 1.41 G at 10:01Z.", "1.41 G at 10:01Z")]
+    public void The_turbulence_that_was_told_is_said_as_it_was_met(bool came, double? peak, string line, string row)
+    {
+        var kept = new BriefingRecord { Rough = new("XAAAC", At(0), At(600)) };
+        var strongest = peak is { } g ? new TrackRow(1, At(60), false, 0, new SimSample { PeakG = g }) : null;
+        var summary = FlightWords.Summary(new(null, null, null, null), true, kept, new(came, strongest))!;
+        Assert.Equal((line, row), (summary.Lines.Single().Text, summary.Rows.Single().Value));
+        Assert.Null(FlightWords.Summary(new(null, null, null, null), true, kept, null));
     }
 
     [Fact]
     public void Nothing_recorded_makes_no_summary() =>
-        Assert.Null(FlightWords.Summary(new(null, null, null, null), true, null, []));
+        Assert.Null(FlightWords.Summary(new(null, null, null, null), true, null, null));
 }

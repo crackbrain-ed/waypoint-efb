@@ -718,12 +718,6 @@ html:not(.js) .pressit {
     width: 12.6%;
     height: 7.7%;
   }
-  .check {
-    left: 75%;
-    top: 14.9%;
-    width: 22.2%;
-    height: 7.7%;
-  }
   .pressit {
     right: calc(9% - 20px);
     bottom: 86%;
@@ -1017,12 +1011,6 @@ html:not(.js) .pressit {
   .dispatch {
     left: 4.6%;
     top: 70%;
-    width: 90.8%;
-    height: 8.2%;
-  }
-  .check {
-    left: 4.6%;
-    top: 45.7%;
     width: 90.8%;
     height: 8.2%;
   }

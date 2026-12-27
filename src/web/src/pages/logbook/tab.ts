@@ -7,7 +7,7 @@ import { gathered, type PageProps, type Part } from '../registry.ts';
 
 export type Changed = Partial<Insights> | ((now: Insights) => Partial<Insights>);
 /** What every part gets: the flights as they were read, and the ways out of it. */
-export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'answerPage' | 'flightPage' | 'seen' | 'history'> {
+export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'debrief' | 'answerPage' | 'seen' | 'history'> {
   view: Insights;
   /** The type or the airport that is shown. */
   code?: string;

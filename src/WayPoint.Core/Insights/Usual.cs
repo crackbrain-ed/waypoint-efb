@@ -8,7 +8,11 @@ public sealed record UsualRange(double From, double To, int Inside, int All);
 /// <param name="Before">The values before it that count, oldest first, 20 at most.</param>
 /// <param name="Usual">Null while there are too few values before it, and while one that belongs among them is still to come.</param>
 /// <param name="Outside">Null without a value or without a usual.</param>
-public sealed record MeasureView(string Id, double? Value, IReadOnlyList<double> Before, UsualRange? Usual, bool? Outside);
+public sealed record MeasureView(string Id, double? Value, IReadOnlyList<double> Before, UsualRange? Usual, bool? Outside)
+{
+    /// <summary>Why it can't be told. Null with a value, and while it is still to come.</summary>
+    public string? Reason { get; init; }
+}
 
 /// <summary>A flight's measures, in their fixed order, and the one that stood out.</summary>
 /// <param name="OnType">Flights on its type before it.</param>
@@ -73,7 +77,7 @@ public static class Usual
                 var before = held.OfType<double>().ToList();
                 var usual = held.Contains(null) ? null : RangeOf(before);
                 return new MeasureView(m.Id, value, before, usual,
-                    value is { } v && usual is not null ? StepsOutside(m, v, usual) > 0 : null);
+                    value is { } v && usual is not null ? StepsOutside(m, v, usual) > 0 : null) { Reason = value is null && !row.Flight.WaitsFor(m.Keys) ? Why(m, row) : null };
             }).ToList();
             var waits = Measures.Any(m => row.Flight.WaitsFor(m.Keys)) || Measures.Any(m => !(m.OneType && type is null) && (values.GetValueOrDefault(Key(m, type)) ?? Begun()).Contains(null));
             var ready = onType >= InsightsRules.UsualFrom && row.Unread == 0;
@@ -118,6 +122,15 @@ public static class Usual
 
     private static double? ValueOf(Measure measure, BookRow row, Func<BookRow, bool> centrelineTold) =>
         row.Flight.WaitsFor(measure.Keys) || (measure.Id == Centreline && !centrelineTold(row)) ? null : Shown(measure.Of(row), measure.Step);
+
+    private static string Why(Measure measure, BookRow row) => measure.Id switch
+    {
+        Pushback => row.Flight.StartAt is null ? Reasons.NotRecorded : Reasons.NoTimes,
+        Touchdown => row.Touchdown.Reason ?? Answers.Why(row, measure.Keys),
+        // There is one, and the scenery does not fit the list.
+        Centreline when measure.Of(row) is not null => Reasons.SceneryBeside,
+        _ => Answers.Why(row, measure.Keys),
+    };
 
     /// <summary>The values without the lowest and the highest, two of each once the window is full. Null under 10.</summary>
     private static UsualRange? RangeOf(IReadOnlyList<double> values)

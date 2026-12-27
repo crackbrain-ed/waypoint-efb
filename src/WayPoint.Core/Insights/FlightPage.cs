@@ -28,8 +28,8 @@ public sealed record FlightPageView(LogRow Flight, UsualView Usual, AccountView 
 /// <param name="Exact">False: it is "about". Null without a place.</param>
 /// <param name="Across">Whole knots, plus from the left.</param>
 /// <param name="Ahead">Whole knots along the runway, plus from ahead.</param>
-/// <param name="PointReason">Why there is no point; null when there is one, and while it is still to come. The same for the side.</param>
-public sealed record PlaceView(string? Runway, string? Planned, double? Point, double? Side, bool? Exact, double? Across, double? Ahead, string? PointReason, string? SideReason);
+/// <param name="PointReason">Why there is no point; null when there is one, and while it is still to come. The same for the side and the wind across.</param>
+public sealed record PlaceView(string? Runway, string? Planned, double? Point, double? Side, bool? Exact, double? Across, double? Ahead, string? PointReason, string? SideReason, string? AcrossReason);
 
 /// <summary>The wind along the way, told and met: plus is from behind.</summary>
 /// <param name="Points">One for each point of the plan. Empty with a <paramref name="Reason"/>.</param>
@@ -52,13 +52,15 @@ public static class FlightPage
         double? Shown(string measure) => Usual.Value(row, measure, BookRow.CentrelineTold);
         string? Why(string key) => row.Flight.WaitsFor(key) ? null : Answers.Why(row, key);
         var (point, side) = (Shown(Usual.Point), LogbookQueries.SideOf(row, BookRow.CentrelineTold));
-        // Each flight is judged by the ones before it: those after it change nothing.
+        // Each flight is judged by the ones before it: those after it change nothing but one thing. That a scenery lies beside wayPoint's
+        // data is seen only with several landings there, and then holds for the old ones too: their centreline is no longer told, and their score goes without it.
         var usual = Usual.Of(rows.Take(at + 1).ToList(), BookRow.CentrelineTold)[^1];
         var account = LogbookQueries.Account(row);
         return new(LogbookQueries.Row(row, usual), usual, account, row.Landing, row.Score, row.Flight.Gates,
             new(BeforeYouGo.RunwayOf(row), plan?.DestinationRunway, point, side, LogbookQueries.ExactOf(row), AnswerPages.Told(row, MetricKeys.LandingCrosswind),
                 AnswerPages.Told(row, MetricKeys.LandingHeadwind), point is null ? Why(MetricKeys.LandingPoint) : null,
-                side is not null ? null : row.SceneryBeside ? Reasons.SceneryBeside : Why(MetricKeys.LandingCentreline)),
+                side is not null ? null : row.SceneryBeside ? Reasons.SceneryBeside : Why(MetricKeys.LandingCentreline),
+                row.Flight.Metric(MetricKeys.LandingCrosswind) is null ? Why(MetricKeys.LandingCrosswind) : null),
             WeatherSides.Of(row), new([], InWhole(row, "flight.tailwindPlan"), InWhole(row, "flight.tailwind"), Answers.WindCompares(row),
                 planUnread ? Reasons.PlanUnread : plan is null ? Reasons.NoPlan : null), null, real, null, null,
             InsideParts.Of(rows, at, account), Insights.Beside.Of(rows, row), new([], null))

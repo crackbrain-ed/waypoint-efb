@@ -842,49 +842,56 @@
           "value": 0,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": null
         },
         {
           "id": "speed",
           "value": 16,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": null
         },
         {
           "id": "touchdown",
           "value": 1.21,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": null
         },
         {
           "id": "point",
           "value": null,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": "noRunwayData"
         },
         {
           "id": "centreline",
           "value": null,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": "noRunwayData"
         },
         {
           "id": "airTime",
           "value": null,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": "noWind"
         },
         {
           "id": "pushback",
           "value": 34,
           "before": [],
           "usual": null,
-          "outside": null
+          "outside": null,
+          "reason": null
         }
       ],
       "waits": false

@@ -20,6 +20,8 @@ export interface UsualRow {
   outside: boolean;
   /** The strip in words, for who can't see it: "18 of your last 20 were between 4 min early and 5 min late." */
   said: string;
+  /** Why its figure can't be told. */
+  why?: string;
   /** How a value of the row is written, for one that lies beyond the strip: "70 min late". */
   say: (value: number) => string;
 }
@@ -90,6 +92,7 @@ export function UsualStrip({ rows, signs, note }: UsualStripProps) {
             <span className="wl-usual-strip__name">{row.name}</span>
             <span><Strip row={row} /></span>
             <span className="wl-usual-strip__figure">{row.figure}</span>
+            {row.why && <span className="wl-usual-strip__why">{row.why}</span>}
             <span className="wl-said">{row.said}</span>
           </li>
         ))}
