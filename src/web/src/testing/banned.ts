@@ -24,7 +24,7 @@ const INVENTED = /\b(XAMPLE\d*|XA\d+|X\p{Lu}{3,4}|XX-?\p{Lu}{3})\b|\b(Example|Sa
 const NAMED = new RegExp(String.raw`\b(${[
   '(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
   'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sept?', 'Oct', 'Nov', 'Dec',
-  'Mach', 'Zulu', 'Captain', 'Windows( Firewall)?', 'Microsoft', 'GitHub', 'OpenStreetMap', 'OurAirports', 'Wi-Fi', 'WebP', 'World Map', 'Community',
+  'Mach', 'Zulu', 'Captain', 'Windows( Firewall)?', '(?<=Windows Settings, )System', 'Microsoft', 'GitHub', 'OpenStreetMap', 'OurAirports', 'Wi-Fi', 'WebP', 'World Map', 'Community',
   'Fly', 'Flows', 'Logbook', 'Flights', 'Insights', 'Events', 'Settings', 'Plugins', 'Accounts', 'Look', 'Window', 'Notifications', 'Phone and tablet', 'About', 'Recent flights', 'Prepare',
   'Show tips', 'Dark', 'Light', 'As Windows', 'Full', 'Less', 'Charts', 'Radar', 'Online', 'Offline', 'From', 'To', '(?<=\\b(in|into|under) )Details', 'Finish setup', 'Add an app', 'Installed', 'Running now', 'Browse',
   'Dispatch', 'Start', 'Done', 'Change', 'Skip', 'Submit', 'Sign in', 'Sign out', 'Step away', 'File Plan', 'Create Booking', 'Send to',
