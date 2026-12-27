@@ -102,7 +102,7 @@ const known: Record<string, string> = {
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
   PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress reads mayBeFiled canRetry inRest activity',
-  'Insights.home': 'week scores form latest run',
+  'Insights.home': 'week scores form latest run scoresMixed',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '
   + 'pitchDeg pressureAltitude simTime temperature verticalSpeed windFrom windSpeed';
