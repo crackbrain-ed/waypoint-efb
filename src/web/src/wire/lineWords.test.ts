@@ -96,7 +96,12 @@ const drawn = (m: Built): string[] => [
 ].filter((t): t is string => /\p{L}/u.test(t ?? ''));
 
 /** An entry as a pattern: what is filled in may be anything that is there. */
-const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
+const patterns = new Map<string, RegExp>();
+const pattern = (says: string): RegExp => {
+  const said = say(says), kept = patterns.get(said) ?? new RegExp(`^${said.split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
+  patterns.set(said, kept);
+  return kept;
+};
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
   const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'dispatch' || c.name === 'away' || c.name === 'starting')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
   // The last line of a stop is the name of the program.
@@ -114,6 +119,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     (s) => { if (s.flight!.place && 'todNm' in s.flight!.place) Object.assign(s.flight!.place, { todNm: null, todMinutes: null, todAbout: null, toGoNm: 60 }); },
     (s) => { if (s.flight!.warning) s.flight!.warning.kind = 'storms'; }, (s) => { if (s.flight!.warning) s.flight!.warning.fromNm = -4; },
   ];
+  const all = inventory();
   let seen = 0;
   for (const [name, answer] of builtAnswers()) for (const change of changes) for (const page of [here, gone]) {
     const s = structuredClone(answer);
@@ -121,16 +127,16 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     const m = stageModel(s, page);
     if (!m.built) continue;
     seen++;
-    assert.deepEqual(unlisted(m, inventory(), s), [], name);
+    assert.deepEqual(unlisted(m, all, s), [], name);
   }
   for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
     // What the core says itself is no text of the pages.
     const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc, view()[0].flight!.messages]);
-    assert.deepEqual(unlisted(m, inventory(), view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
+    assert.deepEqual(unlisted(m, all, view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
   }
   assert.ok(seen >= 40, `${seen}`);
 
-  const m = stageModel(load('vatsim-cruise'), here) as Built, stand = stageModel(load('plan-loading'), here) as Built, all = inventory();
+  const m = stageModel(load('vatsim-cruise'), here) as Built, stand = stageModel(load('plan-loading'), here) as Built;
   assert.deepEqual(unlisted(m, all.map((c) => ({ ...c, entries: c.entries.filter((e) => e.says !== 'turbulence') }))), ['turbulence'], 'one that is missing is found');
   assert.ok(unlisted(stand, all.map((c) => (c.name === 'prepare' ? { ...c, name: 'climb' } : c))).length > 5, "another stage's file does not count");
 });
