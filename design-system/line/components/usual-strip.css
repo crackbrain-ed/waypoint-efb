@@ -6,10 +6,12 @@
   .wl-usual-strip[data-outside] .wl-usual-strip__name { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
   .wl-usual-strip__figure { font: var(--wl-type-body-strong); text-align: right; }
   .wl-usual-strip__strip { display: block; width: 100%; height: var(--wl-space-6); }
-  .wl-usual-strip__range, .wl-usual-strip__tick, .wl-usual-strip__usual { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-usual-strip__range, .wl-usual-strip__tick, .wl-usual-strip__middle, .wl-usual-strip__usual { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-usual-strip__tick { stroke-width: var(--wl-size-stroke); }
-  .wl-usual-strip__usual { stroke-width: var(--wl-space-2); }
+  .wl-usual-strip__middle, .wl-usual-strip__usual { stroke-width: var(--wl-space-2); }
   .wl-usual-strip__flight { stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-line); }
+  .wl-usual-strip__beyond { fill: var(--wl-color-edge); }
+  .wl-usual-strip__beyond[data-kind="newest"] { fill: var(--wl-color-chart-newest); }
   .wl-usual-strip__note { padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-label); }
   @media (max-width: 700px) {
     .wl-usual-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--wl-space-2); font: var(--wl-type-label); }

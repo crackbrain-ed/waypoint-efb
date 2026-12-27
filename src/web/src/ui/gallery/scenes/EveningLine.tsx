@@ -8,7 +8,7 @@ const SHOWN: [name: string, more: Pick<EveningLineProps, 'pieces' | 'marks'>][] 
   ['the last evening', { pieces: evening }],
   ['six short pieces and a long one', { pieces: [...short, { ...evening[5], minutes: 34, figure: '34 min' }] }],
   ['the words of the kinds, and two new plans', { pieces: long, marks: [{ at: 5, word: 'New plan', figure: 'after 5 min' }, { at: 14, word: 'New plan', figure: 'after 14 min' }] }],
-  ['one piece', { pieces: [{ ...evening[5], minutes: 18, figure: '18 min' }] }],
+  ['one piece, and a new plan after off blocks', { pieces: [{ ...evening[5], minutes: 18, figure: '18 min' }], marks: [{ at: 26, word: 'New plan', figure: 'after 26 min' }] }],
   ['none', { pieces: [] }],
 ];
 export const stillAlike = true;
