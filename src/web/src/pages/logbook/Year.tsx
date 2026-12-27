@@ -18,7 +18,7 @@ export default function Year({ view, sub, up }: TabProps) {
         <div><Button kind="link" icon="chevron-left" press="year.back" onPress={up}>{words.back}</Button></div>
         <p className="wl-page-insights-you__quiet">{year.when}</p>
         <h2 className="wl-page-insights-you__top" id="year" tabIndex={-1}>{year.title}</h2>
-        <p className="wl-page-insights-you__say">{year.say}</p>
+        {year.say && <p className="wl-page-insights-you__say">{year.say}</p>}
         {year.notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}
       </section>
       <section className="wl-page-insights__section" aria-labelledby="year-months">

@@ -11,8 +11,6 @@ export const words = {
 };
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NONE = 'Not recorded';
-/** From so many landings on a type its middle is said: the core's rule. */
-const MIDDLE = 5;
 const lower = (text: string) => `${text[0].toLowerCase()}${text.slice(1)}`;
 
 /** Under the name of its month or its year the day says no year: "3 Dec". */
@@ -22,6 +20,7 @@ const clock = (minutes: number) => { const all = Math.round(minutes); return `${
 /** "Exampleton (XEXA)", or the code alone until its name is there. */
 const placeOf = (code: string, nameOf: NameOf) => { const name = nameOf(code)?.split(' · ')[0]; return name ? `${name} (${code})` : code; };
 const overOf = ({ counted, of }: Pick<Figure, 'counted' | 'of'>) => (counted < of ? `over ${counted} of ${plural(of, 'flight')}` : null);
+const leftOut = (unreadable: number, of: 'month' | 'year') => unreadable > 0 && `${plural(unreadable, 'flight')} can't be read and ${unreadable === 1 ? 'is' : 'are'} in no ${of}.`;
 const some = (notes: (string | false | null)[]): string[] => notes.filter((n): n is string => !!n);
 
 /** A line of the marks and of a year: its name, what it was, and beside that the day. `flight`: the one it was. */
@@ -69,7 +68,7 @@ export function storyOf(view: Insights, nameOf: NameOf) {
   return {
     months: months.map((m) => monthOf(m, nameOf)), few: months.length > NEWEST ? NEWEST : null,
     years: yearsToldOf(view).map((y) => ({ key: `${y.year.year}`, text: `${y.year.year} as a whole` })),
-    notes: some([months.some((m) => m.firstLandings.some((f) => f.earlierUnknown)) && UNSURE, unreadable > 0 && `${plural(unreadable, 'flight')} can't be read and ${unreadable === 1 ? 'is' : 'are'} in no month.`]),
+    notes: some([months.some((m) => m.firstLandings.some((f) => f.earlierUnknown)) && UNSURE, leftOut(unreadable, 'month')]),
     how: {
       title: 'Months and marks',
       measure: measuredBy(view, `Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. ${RUN_RULE}`),
@@ -98,9 +97,10 @@ export interface TypeLine { type: string; figure: string; rest: string }
 
 /** Types are never mixed, and under five landings nothing is said of a middle. */
 function touchdownsOf({ touchdowns }: ChapterYear, view: Insights): TypeLine[] {
-  return touchdowns.map(({ type, g, rate }) => {
+  return touchdowns.map(({ type, g, rate, waits }) => {
     const landings = g.counted < g.of ? `${g.counted} of ${plural(g.of, 'landing')}` : plural(g.of, 'landing'), name = view.types.find((t) => t.key === type)?.name ?? type;
-    if (g.value === null) return { type: name, figure: g.counted >= MIDDLE || (view.withoutValues && g.of >= MIDDLE) ? NOT_WORKED_OUT : g.counted ? 'too few to say' : NONE, rest: landings };
+    // Those still to come can make enough of them.
+    if (g.value === null) return { type: name, figure: waits ? NOT_WORKED_OUT : g.counted ? 'too few to say' : NONE, rest: landings };
     return { type: name, figure: `${g.value.toFixed(2)} G`, rest: [rate.value === null ? 'landing rate not recorded' : `${rate.value} ft/min${rate.counted < rate.of ? ` over ${rate.counted}` : ''}`, landings].join(', ') };
   });
 }
@@ -115,7 +115,8 @@ function chartOf({ year, airMinutes }: ChapterYear, today: string) {
     const hours = hoursText(value);
     return { ...base, value: value / 60, figure: `${plural(of, 'flight')}, ${clock(value)} air time${counted < of ? ` on ${counted} of them` : ''}`, ...(hours !== '0' && { over: hours }) };
   });
-  return { chart: { label: `Hours of air time by month, ${year.year}`, head: ['Month', 'Air time'] as [string, string], none: year.waiting ? lower(NOT_WORKED_OUT) : lower(NONE), columns }, first: [...columns].reverse().find((c) => c.value)?.id ?? columns[0].id };
+  const newest = Math.max(0, ...airMinutes.map((m, i) => (m.of ? i : 0)));
+  return { chart: { label: `Hours of air time by month, ${year.year}`, head: ['Month', 'Air time'] as [string, string], none: year.waiting ? lower(NOT_WORKED_OUT) : lower(NONE), columns }, first: columns[newest].id };
 }
 
 /** Null for a year that has no page. Without a key it is the newest that has one. */
@@ -132,7 +133,7 @@ export function yearOf(view: Insights, key?: string) {
   return {
     when: now ? `${year.year}, to ${dayText(year.through, today)}` : `${year.year}`,
     title: airMinutes.value === null ? plural(year.flights, 'flight') : `${plural(year.flights, 'flight')}, ${plural(Math.round(airMinutes.value / 60), 'hour')} of air time`,
-    say: firstsYear(year), notes: some([airMinutes.value === null ? `Air time ${lower(waits(null)!)}.` : airOver && `Air time ${airOver}.`, year.firstLandings.some((f) => f.earlierUnknown) && UNSURE]),
+    say: firstsYear(year, view), notes: some([airMinutes.value === null ? `Air time ${lower(waits(null)!)}.` : airOver && `Air time ${airOver}.`, year.firstLandings.some((f) => f.earlierUnknown) && UNSURE, leftOut(view.chapters.unreadable, 'year')]),
     ...chartOf(told, today), rows,
     touchdown: { name: 'Touchdown, middle of the year', types: touchdownsOf(told, view), ...(noType > 0 && { note: `${plural(noType, 'flight')} without a type ${noType === 1 ? 'is' : 'are'} not in it` }) },
     last: [
@@ -145,6 +146,11 @@ export function yearOf(view: Insights, key?: string) {
     },
   };
 }
-/** All of them by their codes, up to a dozen. */
-const firstsYear = (year: Chapter) => firstsSay(year, 12, () => null) ?? `No first landing in ${year.year}.`;
+/** All of them by their codes, up to a dozen. That there was none is said only when every flight can be read and told where it landed. */
+function firstsYear(year: Chapter, { logbook, chapters }: Insights): string | null {
+  const firsts = firstsSay(year, 12, () => null);
+  if (firsts) return firsts;
+  if (logbook.some((r) => r.to === null && r.date.startsWith(`${year.year}-`))) return `wayPoint can't tell where every flight of ${year.year} landed.`;
+  return chapters.unreadable ? null : `No first landing in ${year.year}.`;
+}
 export type YearTold = NonNullable<ReturnType<typeof yearOf>>;

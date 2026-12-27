@@ -21,7 +21,7 @@ type YearTitles = Record<'story' | 'allMonths' | 'marks' | 'how' | 'back' | 'byM
 export interface YearData {
   words: YearTitles; how: YouData['how'];
   year: {
-    when: string; title: string; say: string; notes: string[]; chart: Omit<BarsProps & { columns: { id: string }[] }, 'pick'>; first: string; rows: Fact[]; last: Fact[]; how: How;
+    when: string; title: string; say: string | null; notes: string[]; chart: Omit<BarsProps & { columns: { id: string }[] }, 'pick'>; first: string; rows: Fact[]; last: Fact[]; how: How;
     touchdown: { name: string; types: { type: string; figure: string; rest: string }[]; note?: string };
   };
 }
@@ -72,7 +72,7 @@ export function YearPart({ words, how: { link: _, close, words: facts }, year }:
         <div><Button kind="link" icon="chevron-left" press="year.back" onPress={nothing}>{words.back}</Button></div>
         <p className="wl-page-insights-you__quiet">{year.when}</p>
         <h2 className="wl-page-insights-you__top" id="year" tabIndex={-1}>{year.title}</h2>
-        <p className="wl-page-insights-you__say">{year.say}</p>
+        {year.say && <p className="wl-page-insights-you__say">{year.say}</p>}
         {year.notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}
       </section>
       <section className="wl-page-insights__section" aria-labelledby="year-months">
@@ -133,9 +133,9 @@ export function YouPart({ words, titles, how: { link, close, words: facts }, lef
         </section>
         {flown && (
           <section className="wl-page-insights__section" aria-labelledby="story">
-            <div className="wl-page-insights-you__head">
+            <div>
               <h2 className="wl-page-insights-you__title" id="story">{titles.story}</h2>
-              {story.years.length > 0 && <div className="wl-page-insights-you__years">{story.years.map(({ key, text }) => <Button kind="link" press="you.year" onPress={nothing} key={key}>{text}<Icon name="chevron-right" size={18} /></Button>)}</div>}
+              {story.years.length > 0 && <div className="wl-page-insights-you__years">{story.years.map(({ key, text }) => <Button kind="link" start press="you.year" onPress={nothing} key={key}>{text}<Icon name="chevron-right" size={18} /></Button>)}</div>}
             </div>
             <ul className="wl-page-insights-you__lines" data-v="you.story">
               {story.months.slice(0, story.few ?? undefined).map((m) => <li className="wl-page-insights-you__line" key={m.id}><h3 className="wl-page-insights-you__month">{m.name}</h3><div><p><b>{m.lead}</b></p><p>{m.say}</p></div></li>)}

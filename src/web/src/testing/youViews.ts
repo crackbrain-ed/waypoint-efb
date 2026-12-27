@@ -73,7 +73,12 @@ const muted: Insights['coaching']['muted'] = [{ topic: 'slowEarlier', until: '20
 
 export const youViews = {
   full: () => flown('full-imported', (view) => { view.coaching = { ...view.coaching, goals: [goal(120, 200)], muted }; }),
-  'no import': () => flown('full', (view) => { view.logbook[0] = { ...view.logbook[0], g: 1.82, word: 'hard', rate: 610 }; }),
+  // Fifteen years have a page.
+  'no import': () => {
+    const view = flown('full', (v) => { v.logbook[0] = { ...v.logbook[0], g: 1.82, word: 'hard', rate: 610 }; }), { years } = view.chapters, { year, ...told } = years[1];
+    for (let i = 1; i < 15; i++) years.push({ ...told, year: { ...year, year: year.year - i } });
+    return view;
+  },
   // Recorded before wayPoint kept the G.
   'without G': () => flown('full', (view) => { view.coaching = { ...view.coaching, goals: [goal(100, 300)] }; view.logbook = view.logbook.map((r) => ({ ...r, g: null, word: null, gReason: 'notRecorded' })); }),
   few: () => loadInsights('four'),

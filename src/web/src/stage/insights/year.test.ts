@@ -45,8 +45,24 @@ test('a year: the hours of each month at their value, no column for one still to
   assert.deepEqual(chart.columns.map((c) => c.value), view.chapters.years[0].airMinutes.map((m, i) => (i > 9 ? null : (m.value ?? 0) / 60)));
   assert.deepEqual(chart.columns.map((c) => 'coming' in c), Array.from({ length: 12 }, (_, i) => i > 9));
   assert.deepEqual(touchdown.types.map((t) => [t.type, t.figure, t.rest]), [['XTWN', '1.21 G', '180 ft/min, 9 landings'], ['XTRI', '1.21 G', '185 ft/min over 8, 9 landings']]);
-  assert.deepEqual(yearOf(youViews.full())!.touchdown.types.at(-1), { type: 'XQUD', figure: 'too few to say', rest: '3 landings' });
+  const few = (told: object) => yearOf(change((v) => { Object.assign(v.chapters.years[1].touchdowns.at(-1)!, told); }))!.touchdown.types.at(-1)!;
+  assert.deepEqual(few({}), { type: 'XQUD', figure: 'too few to say', rest: '3 landings' });
+  // While a flight on the type is worked out, few landings are no word on how many there are.
+  for (const counted of [0, 2]) assert.equal(few({ g: { value: null, counted, of: 3 }, waits: true }).figure, 'Not worked out yet');
+  assert.equal(few({ g: { value: null, counted: 0, of: 3 } }).figure, 'Not recorded');
   // A month whose air time was not recorded is no month without a flight.
   const without = change((v) => { v.chapters.years[1].airMinutes[4] = { value: null, counted: 0, of: 2 }; });
   assert.deepEqual([yearOf(without)!.chart.columns[4].value, yearOf(without)!.chart.columns[4].figure], [null, '2 flights, air time not recorded']);
+  // Nothing of it is worked out yet: it opens on the newest month with a flight all the same.
+  const waits = yearOf(change((v) => { const y = v.chapters.years[1]; y.year.waiting = y.year.flights; y.airMinutes = y.airMinutes.map((m, i) => ({ value: null, counted: 0, of: i === 11 ? 0 : m.of })); }))!;
+  assert.equal(waits.first, '2025-11');
+  assert.match(waits.chart.columns[10].figure, /^\d+ flights, air time not worked out yet$/);
+});
+
+test('a year without a first landing says so only when every landing of it can be told', () => {
+  const told = (to: (view: Insights) => void) => { const { say, notes } = yearOf(change((v) => { v.chapters.years[1].year.firstLandings = []; for (const r of v.logbook) r.to ??= 'XEXB'; to(v); }), '2025')!; return [say, notes]; };
+  const lost = (year: string) => (v: Insights) => { v.logbook.find((r) => r.date.startsWith(year))!.to = null; };
+  assert.deepEqual(told(lost('2026')), ['No first landing in 2025.', []]);
+  assert.deepEqual(told(lost('2025')), ["wayPoint can't tell where every flight of 2025 landed.", []]);
+  assert.deepEqual(told((v) => { v.chapters.unreadable = 1; }), [null, ["1 flight can't be read and is in no year."]]);
 });

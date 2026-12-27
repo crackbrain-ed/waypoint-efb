@@ -83,9 +83,9 @@ function Story({ months, few, years, notes, down }: Told['story'] & Pick<TabProp
   const first = (row: HTMLLIElement | null) => { if (asked.current) row?.focus(); asked.current = false; };
   return (
     <section className="wl-page-insights__section" aria-labelledby="story">
-      <div className="wl-page-insights-you__head">
+      <div>
         <h2 className="wl-page-insights-you__title" id="story">{year.story}</h2>
-        {years.length > 0 && <div className="wl-page-insights-you__years">{years.map(({ key, text }) => <Button kind="link" press="you.year" onPress={() => down({ tab: 'you', page: 'year', key })} key={key}>{text}<Icon name="chevron-right" size={18} /></Button>)}</div>}
+        {years.length > 0 && <div className="wl-page-insights-you__years">{years.map(({ key, text }) => <Button kind="link" start press="you.year" onPress={() => down({ tab: 'you', page: 'year', key })} key={key}>{text}<Icon name="chevron-right" size={18} /></Button>)}</div>}
       </div>
       <ul className="wl-page-insights-you__lines" data-v="you.story">
         {months.slice(0, few && !all ? few : undefined).map((m, i) => <li className="wl-page-insights-you__line" key={m.id} {...(i === few && { tabIndex: -1, ref: first })}><h3 className="wl-page-insights-you__month">{m.name}</h3><div><p><b>{m.lead}</b></p><p>{m.say}</p></div></li>)}

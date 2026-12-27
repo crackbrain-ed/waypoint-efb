@@ -5,9 +5,9 @@ import { apart } from '../apart.ts';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { YearPart, YouPart, type YearData, type YouData } from '../youPart.tsx';
 
-/** The tab You, and the page of a year. pages/logbook/youScene.test.ts holds the data and the drawing to the page. "marks" to "year foot": the whole one and the year, further down. */
+/** The tab You, and the page of a year. pages/logbook/youScene.test.ts holds the data and the drawing to the page. "marks" to "year foot": the whole one, one of many years and the year, further down. */
 const { frame } = book as unknown as { frame: BookFrame }, drawn = data as unknown as Record<string, YouData | YearData>;
-const down: Record<string, [view: string, id: string]> = { marks: ['full', 'marks'], charts: ['full', 'hours'], foot: ['full', 'muted'], 'year foot': ['year', 'year-lines'] };
+const down: Record<string, [view: string, id: string]> = { marks: ['full', 'marks'], charts: ['full', 'hours'], foot: ['full', 'muted'], years: ['no import', 'story'], 'year foot': ['year', 'year-lines'] };
 
 export const views = [...Object.keys(drawn), ...Object.keys(down)], stillAlike = true;
 /** Every view is measured at every size. The pictures of the whole one are kept at all, of the others wide and on a phone. */
