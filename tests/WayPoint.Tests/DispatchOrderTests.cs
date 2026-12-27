@@ -236,7 +236,7 @@ public sealed class DispatchOrderTests
         var pc = new FixedApps(WayPoint.App.Services.KnownApps);
         var sim = new FixedProgramWatch();
         sim.States[ProgramId.Msfs2024] = false;
-        return (pc, new(pc, pc, pc, pc, pc, pc, sim, new ManualClock()));
+        return (pc, new(pc, pc, pc, pc, pc, pc, pc, sim, new ManualClock()));
     }
 
     /// <summary>A flight with no program of wayPoint's in its flow, and one app of the pilot's.</summary>

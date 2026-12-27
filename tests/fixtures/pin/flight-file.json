@@ -246,6 +246,6 @@
     }
   },
   "backup": "made while every other file of the data folder was shut",
-  "backupName": "waypoint-20270214T100000Z-v11.sqlite",
-  "backupsFolder": ["waypoint-20270214T100000Z-v11.sqlite"]
+  "backupName": "waypoint-20270214T100000Z-v12.sqlite",
+  "backupsFolder": ["waypoint-20270214T100000Z-v12.sqlite"]
 }

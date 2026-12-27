@@ -273,6 +273,21 @@ public sealed class GapsTests : IDisposable
         using (var rig = new Rig(_folder)) Assert.Equal(0, rig.Count("gaps"));
     }
 
+    [Fact]
+    public void A_list_of_flights_gives_each_its_own_stretches_in_their_order()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        void Save(string id, params GapRow[] gaps) => store.Save(new(Flight() with { Id = id }, [], [], []) { Gaps = gaps });
+        GapRow[] one = [NoContact(60, 90, null), NoContact(10, 50, S.Climb)], other = [NoContact(20, 30, S.Cruise)];
+        Save("a", one);
+        Save("none");
+        Save("b", other);
+        var read = store.LoadNewest("real", 10).ToDictionary(f => f.Id, f => f.Gaps);
+        Assert.Equal(one, read["a"]);
+        Assert.Empty(read["none"]);
+        Assert.Equal(other, read["b"]);
+    }
+
     // Risk 3: the versions.
 
     public static TheoryData<int> Older => [.. Enumerable.Range(1, FlightStore.NewestVersion - 1)];

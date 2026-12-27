@@ -403,6 +403,21 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal([.. flight.Services.Skip(1)], store.Load("a")!.Services);
     }
 
+    [Fact]
+    public void A_list_of_flights_gives_each_its_own_services_in_their_order()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        void Save(string id, params ServiceRow[] services) => store.Save(new(Flight() with { Id = id }, [], [], []) { Services = services });
+        ServiceRow[] one = [Row(StandService.Pushback, 60, 90), Row(StandService.Boarding, 10, 50)], other = [Phase("Loads", 20, null)];
+        Save("a", one);
+        Save("none");
+        Save("b", other);
+        var read = store.LoadNewest("real", 10).ToDictionary(f => f.Id, f => f.Services);
+        Assert.Equal(one, read["a"]);
+        Assert.Empty(read["none"]);
+        Assert.Equal(other, read["b"]);
+    }
+
     public static TheoryData<int> Older => [.. Enumerable.Range(1, FlightStore.NewestVersion - 1)];
 
     /// <summary>The row counts of every table of an older book are held by <see cref="GapsTests"/>, up to the newest version.</summary>
