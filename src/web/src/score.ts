@@ -37,6 +37,9 @@ export const REASON_WORDS: Record<Reason, string> = {
   placeUnsure: "The recording doesn't show it closely enough.",
   runwayUnsure: "wayPoint's data of this runway doesn't fit together.",
   before1016: 'Not counted for flights before 1.0.16.',
+  notKept: 'It was not kept with this flight.',
+  notRead: "wayPoint couldn't read all of it.",
+  notThere: "The flight wasn't seen where it was told for.",
 };
 
 export const PART_NAMES: Record<PartId, string> = {

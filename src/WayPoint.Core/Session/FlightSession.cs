@@ -1081,7 +1081,7 @@ public sealed partial class FlightSession
         if (saveNow)
         {
             var saved = _recorder.Flush(at);
-            if (saved && open && flight.Status == FlightStatus.Completed) Measure(flight);
+            if (saved && open && flight.Status == FlightStatus.Completed) Measure(flight, at);
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);

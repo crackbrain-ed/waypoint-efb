@@ -319,6 +319,8 @@ public sealed record BriefingRecord
     /// warning doesn't take it back: the pilot was told.
     /// </summary>
     public string? RoughUnplacedOn { get; init; }
+    /// <summary>The same for one with its level and place. Without a <see cref="Rough"/> the aircraft was never seen in it.</summary>
+    public string? RoughToldOn { get; init; }
     /// <summary>Kept once, at the landing. Null for a flight from before it was kept, and when wayPoint was not there at the landing.</summary>
     public ToldAtLanding? AtLanding { get; init; }
 }
