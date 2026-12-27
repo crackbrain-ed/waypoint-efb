@@ -1,6 +1,5 @@
 // Your form: the first ten flights against the last ten, a row for each habit. The figures are the core's medians and
-// the words are today's (insightsHome.ts). The landing stands in G with its rate beside it; its aim is the core's too.
-import { untold } from '../../insights.ts';
+// the words are today's (insightsHome.ts). The touchdown has a page of its own (landing.ts) and no row here.
 import { formLines, type FormLine } from '../../insightsHome.ts';
 import type { Insights } from '../../state.ts';
 
@@ -22,7 +21,7 @@ export interface FormSigns { kind: 'before' | 'newest' | 'band'; text: string }
 export interface Form { signs: FormSigns[]; rows: FormRow[] }
 
 export const words = { title: 'Your form', none: 'Not recorded' };
-const SHARE = { from: 0, to: 100 }, G_SCALE = { from: 1, to: 2 };
+const SHARE = { from: 0, to: 100 };
 const wasOf = (was: string | null) => (was ? `, was ${was}` : '');
 
 function rowOf({ id, name, before, value, after, was, tape, word, label }: FormLine): FormRow {
@@ -34,21 +33,8 @@ function rowOf({ id, name, before, value, after, was, tape, word, label }: FormL
   };
 }
 
-/** Softer is not better: the word says whether it is in the aim, never which way it went. Without a G the row is today's, by the rate. */
-function landingOf(view: Insights, byRate: FormLine): FormRow {
-  const { touchdown: { last10, first10 }, touchdownTo } = view.home.form, { value } = last10, rate = rowOf(byRate);
-  if (value === null) return rate.last === null ? rate : { ...rate, after: `${rate.after}. G not recorded` };
-  // As it is shown, or the word and the figure would not agree.
-  const held = Number(value.toFixed(2)) <= touchdownTo, missing = untold(last10);
-  return {
-    id: byRate.id, name: byRate.name, word: held ? 'In your aim' : 'Outside your aim', ...(!held && { quiet: true }), ...(first10 !== null && { first: first10 }), last: value, scale: G_SCALE, aim: { from: G_SCALE.from, to: touchdownTo },
-    said: `${byRate.name}: ${first10 === null ? '' : `${first10.toFixed(2)} over your first 10 flights, `}${value.toFixed(2)} G over your last ${last10.counted}.${missing ? ` ${missing}.` : ''}`,
-    before: 'Landing', value: `${value.toFixed(2)} G`, after: `${wasOf(first10 === null ? null : first10.toFixed(2))}. ${byRate.tape ? `${byRate.value}${wasOf(byRate.was)}` : 'Landing rate not recorded'}`,
-  };
-}
-
 export function formOf(view: Insights): Form {
-  const rows = formLines(view).map((line) => (line.id === 'touchdown' ? landingOf(view, line) : rowOf(line)));
+  const rows = formLines(view).map(rowOf);
   return {
     signs: [
       ...(rows.some((r) => r.first !== undefined) ? [{ kind: 'before' as const, text: 'first 10 flights' }] : []),

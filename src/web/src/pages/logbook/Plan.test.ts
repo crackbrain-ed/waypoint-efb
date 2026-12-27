@@ -1,15 +1,17 @@
 // The pages of the plan, the briefing and the route (E7): what they say of the flights, and what they never say.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
-import type { FlightPage, PlanOn } from '../../state.ts';
+import type { FlightPage, PlanOn, RoutePage } from '../../state.ts';
 import { openPlan } from '../../testing/planPages.ts';
 import { flightPage, planCases, planPage, side, type PlanCase } from '../../testing/planViews.ts';
 import { close, source, window } from '../../testing/dom.ts';
 import { latest, three } from '../../testing/homeViews.ts';
 import { settle } from '../../testing/logbook.ts';
 
+const { answerIn } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 const { planDrawn } = await source('/src/stage/insights/plan.ts') as typeof import('../../stage/insights/plan.ts');
-const { toldCell, windDrawn } = await source('/src/stage/insights/told.ts') as typeof import('../../stage/insights/told.ts');
+const { routeDrawn } = await source('/src/stage/insights/route.ts') as typeof import('../../stage/insights/route.ts');
+const { toldCell, weatherDrawn, windDrawn } = await source('/src/stage/insights/told.ts') as typeof import('../../stage/insights/told.ts');
 let end = () => {};
 after(close);
 afterEach(async () => { end(); end = () => {}; await settle(); window.history.replaceState(null, '', '/'); });
@@ -30,6 +32,9 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
   assert.equal(says(20), '9 of 20 flights were at most 2 min from the planned air time. With the wind taken out it is 14.');
   assert.match(says(20, (_, n) => (n < 3 ? { calm: null } : {})), /With the wind taken out it is 1\d of the 17 whose wind can be compared\.$/);
   assert.match(says(20, () => ({ calm: null })), /How much of it was the wind can't be told\.$/);
+  const waits = latest();
+  answerIn(waits, 'plan')!.values = { minutes: null, within: 13, wind: { minutes: null, within: null, told: null, met: null, count: 0, of: 20, toGo: 3 } };
+  assert.equal(planDrawn(planPage(waits, 20, (_, n) => (n < 3 ? { calm: null } : {})), waits).says.at(-1), 'The wind is still being worked out: 3 flights to go.');
   // Where the time itself can't be told the flight is in no count.
   assert.match(says(20, (_, n) => (n < 15 ? { air: null, calm: null } : {})), / of 5 flights were at most/);
   assert.equal(says(1, () => ({ air: -4, calm: 1 })), '4 min less than planned: wind \u22125, the rest +1.');
@@ -39,7 +44,8 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
 
 test('E7.1: beside the drawing, which is not picked from, stands the way to the last flight, and what can not be told is counted', async () => {
   const page = await open(planCases['plan gaps']());
-  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights that can be told: Taxi in 17 of 20; Off blocks 19 of 20; On stand 16 of 20.');
+  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
+  assert.equal(page.all('[data-v="ins.plan.tens"]').length, 0);
   assert.equal(page.text('#plan'), 'Against the plan, last 20 flights with this type');
   page.click(page.find('[data-press="ins.plan.open"]'));
   for (let i = 0; i < 6; i++) await settle();
@@ -57,6 +63,7 @@ test('E7.1b: every mix of told, met, not kept and can not be told has its own wo
     ['why', 'yes', `came | What was told is not known. ${WHY} | strong`], ['why', 'kept', `not known | ${WHY} It was not kept with this flight. | quiet`], ['later', 'later', `not known | ${LATER} | quiet`],
   ];
   for (const [told, met, says] of wanted) assert.equal(at(told, met), says, `${told}, ${met}`);
+  assert.equal(weatherDrawn({ newest: 'a', flights: [], of: 1 }, { count: 1 }, three()).sub, 'The last flight is not known to have had a storm or rough air, told or met.');
   for (const told of Object.keys(sides)) for (const met of Object.keys(sides)) assert.doesNotMatch(at(told as never, met as never), /wrong|undefined|null/);
 });
 
@@ -97,4 +104,7 @@ test('E7.1c: the route stands newest first, and one that was planned to another 
   assert.match(rows()[0], /1:41.*1:45.*12 kt ahead.*6 min late.*1\.24 G.*18 min late/);
   assert.match(rows()[5], /planned to another airport.*no plan.*no plan.*no plan/);
   assert.equal(rows().filter((r) => /no plan/.test(r)).length, 1);
+  // It had no airport to go to: that is not another one.
+  insights.logbook[5].toReason = 'noAirport';
+  assert.doesNotMatch(JSON.stringify(routeDrawn(given.page as RoutePage, insights)), /another airport|no plan/);
 });

@@ -18,9 +18,9 @@ export default function Scene({ view = 'full' }: { view?: string }) {
   return <BookPage frame={frame} tab="home"><div className="wl-page-logbook" key={view}>{last20 && <Last20Part {...last20} />}<FormPart {...form} /></div></BookPage>;
 }
 
-/** Four rows, and a tape for each that has a value. */
+/** Three rows, and a tape for each that has a value. */
 export function check(view = 'full'): string[] {
   const { form: { rows } } = drawn[view], wrong = [...checkBook(), ...apart()], tapes = document.querySelectorAll('.wl-form-tape__tape').length;
-  if (rows.length !== 4 || tapes !== rows.filter((r) => r.last !== null).length) wrong.push(`${rows.length} rows with ${tapes} tapes`);
+  if (rows.length !== 3 || tapes !== rows.filter((r) => r.last !== null).length) wrong.push(`${rows.length} rows with ${tapes} tapes`);
   return wrong;
 }

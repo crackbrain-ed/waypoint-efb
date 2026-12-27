@@ -113,7 +113,7 @@ export function runwayOf(page: FlightPage, view: Insights) {
 }
 export const runwayWords = {
   signs: { newest: 'this landing', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded', along: 'centreline not known' }, head: ['Flight', 'Place', 'Touchdown'] as [string, string, string],
-  words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] as [string, string], beyond: 'Beyond the drawing:', together: { of: '', place: '', spot: '', next: '', enter: '' } },
+  words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] as [string, string], beyond: 'Beyond the drawing:', more: ['', ''] as [string, string], together: { of: '', place: '', spot: '', next: '', enter: '' } },
 };
 
 // ---- What broke in, and the real flight

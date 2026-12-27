@@ -7,6 +7,7 @@ import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
 import { isAnswered } from './answers.ts';
+import { everyLanding } from './everyLanding.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
@@ -277,6 +278,6 @@ export const onAgain = (topic: MuteTopic) => `${MUTE_LABELS[topic]} are on again
 /** All of the tab but the names of the airports. `flown`: null before the first recorded flight, where only what counts an import is drawn. */
 export const youOf = (view: Insights, nameOf: NameOf) => ({
   top: topOf(view), story: storyOf(view, nameOf), marks: marksOf(view), figures: figuresOf(view), calendar: calendarOf(view), hours: hoursOf(view),
-  flown: view.flights > 0 ? { landings: landingsOf(view), scores: scoresOf(view), months: monthsOf(view), milestones: milestonesOf(view), muted: mutedOf(view) } : null,
+  flown: view.flights > 0 ? { landings: everyLanding ? landingsOf(view) : null, scores: scoresOf(view), months: monthsOf(view), milestones: milestonesOf(view), muted: mutedOf(view) } : null,
 });
 export type You = ReturnType<typeof youOf>;

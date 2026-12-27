@@ -255,6 +255,20 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_plan_is_judged_by_flights_that_ended_where_it_went_and_the_first_ten_stand_from_60_on()
+    {
+        var rows = Book(61, d => Flight(d, ("flight.airTime", d < 10 ? 44 : 49)));
+        rows[60] = rows[60] with { To = null, ToReason = "endedElsewhere", LandedAt = "XEXC" };
+        PlanPage Page(List<BookRow> of) => Assert.IsType<PlanPage>(AnswerPages.Of(One("plan", of), of, _ => true).Page);
+        var (answer, page) = (One("plan", rows), Page(rows));
+        Assert.Equal((19, 20, 19, 19), (answer.Count, answer.Of, page.Air.Count, page.Flights.Count(f => f.Calm is not null)));
+        Assert.Equal((60, 6d, 1d), (page.Form.Told, page.Form.First10, page.Form.Last10.Value));
+        Assert.Equal((null, 1d), Page(rows.Skip(1).ToList()).Form is var under ? (under.First10, under.Last10.Value) : default);
+        var alone = One("plan", [rows[60]]);
+        Assert.Equal((Answers.CantTell, "endedElsewhere"), (alone.State, alone.Reason));
+    }
+
+    [Fact]
     public void Told_says_did_not_come_and_none_told_only_from_what_was_read()
     {
         (double? Told, double? Met)[] flights = [(1, 1), (1, 1), (1, 0), (1, null), (0, 0), (0, 1), (0, null), (null, 1), (null, null)];
@@ -283,6 +297,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         List<BookRow> two = [.. rows.Take(8), diverted];
         var there = One("route", two);
         Assert.Equal((2, new RouteAnswer("XEXA", "XEXC", 2, 58, 53, 53, 1)), (there.Count, there.Values));
+        Assert.Contains("to=XEXC", there.Sets!["count"]);
         Assert.Equal([("f3", "XEXC", 53d, 50d), ("f8", "XEXC", 58d, null)], Assert.IsType<RoutePage>(AnswerPages.Of(there, two, _ => true).Page).Flights.Select(f => (f.Id, f.To, f.Air, f.AirPlan)));
     }
 

@@ -11,7 +11,7 @@
  "drawn": {
   "plan": {
    "question": "How good is the plan?",
-   "answer": "Air time within 5 min of the plan on 13 of 20 flights with the XTWN.",
+   "answer": "Air time within 5 min of the plan on 13 of 20 flights with the XTWN.",
    "how": {
     "title": "How good is the plan?",
     "measure": {
@@ -32,6 +32,12 @@
     "open": {
      "id": "f0",
      "text": "Open the last flight"
+    },
+    "tens": {
+     "label": "First ten and last ten",
+     "figure": "7 and 4",
+     "unit": "min",
+     "under": "off the planned air time, the middle of each"
     },
     "spread": {
      "label": "Against the plan, last 20 flights with this type, in minutes.",
@@ -509,7 +515,7 @@
   },
   "plan one": {
    "question": "How good is the plan?",
-   "answer": "Air time 4 min under the plan on the last flight.",
+   "answer": "Air time 4 min under the plan on the last flight.",
    "how": {
     "title": "How good is the plan?",
     "measure": {
@@ -530,6 +536,7 @@
      "id": "f0",
      "text": "Open this flight"
     },
+    "tens": null,
     "spread": {
      "label": "Against the plan, in minutes.",
      "words": {
@@ -611,7 +618,7 @@
   },
   "plan gaps": {
    "question": "How good is the plan?",
-   "answer": "Air time within 5 min of the plan on 13 of 20 flights with the XTWN.",
+   "answer": "Air time within 5 min of the plan on 13 of 19 flights with the XTWN.",
    "how": {
     "title": "How good is the plan?",
     "measure": {
@@ -624,15 +631,16 @@
    },
    "plan": {
     "title": "Against the plan, last 20 flights with this type",
-    "note": "Flights that can be told: Taxi in 17 of 20; Off blocks 19 of 20; On stand 16 of 20.",
+    "note": "Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.",
     "says": [
-     "9 of 20 flights were at most 2 min from the planned air time.",
-     "With the wind taken out it is 12 of the 17 whose wind can be compared."
+     "9 of 19 flights were at most 2 min from the planned air time.",
+     "With the wind taken out it is 12 of the 16 whose wind can be compared."
     ],
     "open": {
      "id": "f0",
      "text": "Open the last flight"
     },
+    "tens": null,
     "spread": {
      "label": "Against the plan, last 20 flights with this type, in minutes.",
      "words": {
@@ -717,10 +725,7 @@
          "at": -3,
          "text": "3 min less"
         },
-        {
-         "at": 8,
-         "text": "8 min more"
-        },
+        null,
         {
          "at": 1,
          "text": "1 min more"
@@ -891,10 +896,7 @@
          "at": 4,
          "text": "4 min more"
         },
-        {
-         "at": -1,
-         "text": "1 min less"
-        },
+        null,
         {
          "at": 0,
          "text": "as planned"
@@ -1059,10 +1061,7 @@
          "at": 1,
          "text": "1 min late"
         },
-        {
-         "at": 15,
-         "text": "15 min late"
-        },
+        null,
         {
          "at": 14,
          "text": "14 min late"
@@ -1075,8 +1074,8 @@
         null
        ],
        "middle": {
-        "at": 11,
-        "text": "11 min late"
+        "at": 8,
+        "text": "8 min late"
        }
       }
      ]

@@ -22,6 +22,9 @@
   /* The page of a question: its answer is the title. */
   .wl-page-insights__answer { max-width: var(--wl-size-row); font: var(--wl-type-title); overflow-wrap: anywhere; }
   .wl-page-insights__answer:focus-visible { outline: none; }
+  /* The pages of a landing: the parts under each other, the figures of the newest in a row. */
+  .wl-page-insights__landings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }
+  .wl-page-insights__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 4), max-content)); justify-content: start; align-items: start; gap: var(--wl-space-4) var(--wl-space-10); }
   /* Approach in depth: the drawing, and beside it what it shows and the gates. */
   .wl-page-insights__lanes { grid-column: span 8; min-width: 0; padding-top: var(--wl-space-3); }
   .wl-page-insights__beside { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-8); }
@@ -41,6 +44,7 @@
     /* What comes is a sentence, and has no room beside the name. */
     .wl-page-insights__coming[data-next] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
     .wl-page-insights__last { gap: var(--wl-space-6); }
+    .wl-page-insights__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--wl-space-6); }
     .wl-page-insights__presses { grid-auto-columns: 1fr; justify-content: stretch; }
     .wl-page-insights__beside { grid-template-columns: minmax(0, 1fr); }
     .wl-page-insights__notes { grid-auto-flow: row; }

@@ -11,7 +11,7 @@
   "of the {} whose wind can be compared",
   "{} {} of {}{}",
   ", {} still being worked out",
-  "Flights that can be told: {}.",
+  "Flights that can be told: {}.{}",
   "{}, last {} flights{}",
   "with this type",
   "last flight",
@@ -22,5 +22,8 @@
   "Every flight",
   "each flight",
   "the middle",
-  "None of it can be told against the plan."
+  "None of it can be told against the plan.",
+  "{} ended at another airport than planned.",
+  "The wind is still being worked out: {} to go.",
+  "off the planned air time, the middle of each"
 ]

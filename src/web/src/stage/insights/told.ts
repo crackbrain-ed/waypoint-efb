@@ -34,7 +34,7 @@ export function weatherDrawn({ flights, of }: ToldPage, { count }: Pick<AnswerOf
   const rows = [...flights].reverse().map(({ id, date, from, to, weather: w }) => ({ id, name: dayText(date, view.today), beside: `${from ?? 'not known'} to ${to ?? 'not known'}`, cells: [toldCell(w.stormTold, w.stormMet), toldCell(w.roughTold, w.roughMet)] }));
   return {
     title: toldWords.weather, table: rows.length ? { label: toldWords.weather, head: ['Flight', 'Storm at landing', 'Rough air on the way'], rows, least: 560 } : null,
-    sub: rows.length ? `${counted}${of === 1 ? 'Here is the last flight.' : `Here are those of ${last} with a storm or rough air, told or met.`}` : `${counted}None of ${last} is known to have had a storm or rough air, told or met.`,
+    sub: rows.length ? `${counted}${of === 1 ? 'Here is the last flight.' : `Here are those of ${last} with a storm or rough air, told or met.`}` : of === 1 ? 'The last flight is not known to have had a storm or rough air, told or met.' : `${counted}None of ${last} is known to have had a storm or rough air, told or met.`,
   };
 }
 

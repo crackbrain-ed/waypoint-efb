@@ -16,7 +16,8 @@ const AIR = [2, -1, 6, 0, -4, 9, 1, -2, 5, 3, -7, 4, 0, 2, -3, 8, 1, 5, -1, -4],
 export function planPage(view: Insights, of: number, change: (one: PlanOn, n: number) => Partial<PlanOn> = () => ({})): PlanPage {
   const flights = Array.from({ length: of }, (_, i): PlanOn => { const n = of - 1 - i, at = AIR.length - 1 - n, one = { ...on(view, n), air: AIR[at], calm: CALM[at], taxiOut: OUT[at], taxiIn: IN[at], offBlocks: OFF[at], stand: OFF[at] + OUT[at] + AIR[at] + IN[at] }; return { ...one, ...change(one, n) }; });
   const of20 = (id: 'air' | 'taxiOut' | 'taxiIn' | 'offBlocks' | 'stand') => middle(flights.map((f) => f[id]));
-  return { flights, air: of20('air'), taxiOut: of20('taxiOut'), taxiIn: of20('taxiIn'), offBlocks: of20('offBlocks'), stand: of20('stand') };
+  const form = of < 20 ? { last10: { value: null, counted: of, of }, first10: null, told: of } : { last10: { value: 4, counted: 10, of: 10 }, first10: 7, told: 140 };
+  return { flights, air: of20('air'), taxiOut: of20('taxiOut'), taxiIn: of20('taxiIn'), offBlocks: of20('offBlocks'), stand: of20('stand'), form };
 }
 
 export const side = (value: number | null, reason: Reason | null = null): ToldSide => ({ value, reason });
@@ -58,7 +59,7 @@ const diverted = (n = 5) => { const view = latest(); Object.assign(view.logbook[
 export const planCases = {
   plan: () => { const view = latest(); return given(view, 'plan', planPage(view, 20)); },
   'plan one': () => { const view = three(); return given(view, 'plan', planPage(view, 1, () => ({ air: -4, calm: 1 }))); },
-  'plan gaps': () => { const view = latest(); return given(view, 'plan', planPage(view, 20, (_, n) => ({ ...(n % 6 === 2 && { taxiIn: null, stand: null }), ...(n % 7 === 3 && { calm: null }), ...(n === 0 && { offBlocks: null, stand: null }) }))); },
+  'plan gaps': () => { const view = withOne(diverted(4), answer('plan', { type: 'XTWN', count: 19, of: 20, values: { minutes: null, within: 13, wind: { minutes: null, within: 16, told: -12, met: -14, count: 16, of: 19, toGo: 0 } } })), page = planPage(view, 20, (_, n) => ({ ...(n === 4 && { air: null, calm: null, taxiIn: null, stand: null }), ...(n % 6 === 2 && { taxiIn: null, stand: null }), ...(n % 7 === 3 && { calm: null }), ...(n === 0 && { offBlocks: null, stand: null }) })); return given(view, 'plan', { ...page, form: { ...page.form, first10: null, told: 41 } }); },
   told: () => { const view = told(); return { ...given(view, 'told', toldPage(view, ORDINARY)), flight: flightPage(view) }; },
   'told mixed': () => { const view = told(); return { ...given(view, 'told', toldPage(view, MIXED)), flight: flightPage(view, (p) => { p.wind.ofOneWay = false; }, WAY.map(([ident, nm, t, m], i) => [ident, nm, i === 1 ? null : t, i > 3 && i < 6 ? null : m])) }; },
   'told unread': () => { const view = told(); return { ...given(view, 'told', toldPage(view, {})), flight: { refused: "wayPoint can't read the flight file." } }; },

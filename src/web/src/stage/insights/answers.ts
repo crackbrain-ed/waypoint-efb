@@ -34,9 +34,13 @@ const WHY: Partial<Record<NonNullable<Answer['reason']>, string>> = {
 };
 /** The one text of an answer: its row says it, and so does the title of its page. */
 export function answerSay(answer: Answer, view: Insights): string {
-  const { say, waits, cantTell } = wordsFor(answer.id), { state, reason, toGo } = answer;
+  const { say, waits, cantTell, allTheSame } = wordsFor(answer.id), { state, reason, toGo } = answer;
   if (state === 'answered') return say(answer as Parameters<typeof say>[0], view);
-  if (state === 'cantTell') return `Can't tell. ${cantTell?.(view) ?? WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`;
+  if (state === 'cantTell') {
+    // The question's own reason says by itself that it can't be told.
+    const why = cantTell ?? `Can't tell. ${WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
+    return there ? `${why} ${there}` : why;
+  }
   if (toGo) return `Your older flights are being worked out: ${plural(toGo, 'flight')} to go.`;
   return (waits ?? flightsWaited)(answer as AnswerOf<Question>, view);
 }
@@ -60,9 +64,11 @@ export function groupsOf(view: Insights): AnswerGroup[] {
 export const changedRule = '"Changed" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer.';
 const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 'evening'];
 
+/** A number and its unit stay on one line. */
+const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
 /** Its name, its answer and how it is measured. */
 export const pageOf = (id: Question, view: Insights) => ({
-  question: wordsFor(id).question, title: answerSay(answerIn(view, id)!, view),
+  question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view)),
   how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
 });
 export const questionOf = (id: Question): string => wordsFor(id).question;

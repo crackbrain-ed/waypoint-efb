@@ -11,7 +11,7 @@ export function routeDrawn({ flights }: RoutePage, view: Insights): FlightTable 
   return {
     label: 'The flights on this route', head: ['Flight', 'Air time', 'Plan', 'Wind', 'Start of descent', 'Touchdown', 'On stand'], least: 760,
     rows: [...flights].reverse().map(({ id, date, air, airPlan, wind, descent, g, word, stand }) => {
-      const row = view.logbook.find((r) => r.id === id), elsewhere = !!row && row.to === null && row.landedAt !== null, against = (value: number | null, say: (n: number) => string): Cell => (elsewhere ? { text: 'no plan', quiet: true } : cell(value, say));
+      const row = view.logbook.find((r) => r.id === id), elsewhere = row?.toReason === 'endedElsewhere', against = (value: number | null, say: (n: number) => string): Cell => (elsewhere ? { text: 'no plan', quiet: true } : cell(value, say));
       return {
         id, name: dayText(date, view.today), ...(elsewhere && { under: 'planned to another airport' }),
         cells: [cell(air, hours, { strong: true }), against(airPlan, hours), cell(wind, alongText), against(descent, measures.descent.figure as (n: number) => string), cell(g, (v) => `${v.toFixed(2)} G`, word ? { under: word } : {}), against(stand, (n) => lateBy(n, 'on time'))],

@@ -157,7 +157,7 @@ public static class Answers
     public static IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> Seen(IReadOnlyList<CoachingRow> rows) =>
         rows.Where(r => r.Kind == SeenKind).ToDictionary(r => r.Topic.Split('|', 2) is [var id, var type] ? (id, type) : (r.Topic, (string?)null), r => r.At);
 
-    private static readonly string[] AirTimeKeys = ["flight.airTime", "flight.airTimePlan"];
+    internal static readonly string[] AirTimeKeys = ["flight.airTime", "flight.airTimePlan"];
     private static readonly string[] WindKeys = [MetricKeys.WindPassed, "flight.airTime", "flight.airTimeExpected", "flight.tailwind", "flight.tailwindPlan"];
     private static readonly string[] ToldKeys = [MetricKeys.ToldStorm, MetricKeys.MetStorm, MetricKeys.ToldRough, MetricKeys.MetRough];
 
@@ -342,15 +342,15 @@ public static class Answers
         : none with { State = Answered, Count = pair.First.Count + pair.Second.Count, Flight = on[^1].Flight.Id, Values = values };
     }
 
-    /// <summary>The air time against the plan's in whole minutes, as it is shown.</summary>
+    /// <summary>The air time against the plan's in whole minutes, as it is shown. Null also where it did not end where the plan went: its minutes are of another way.</summary>
     internal static double? OffPlan(BookRow r, string flown = "flight.airTime", string plan = "flight.airTimePlan") =>
-        r.Flight.Metric(flown) - r.Flight.Metric(plan) is { } off ? Whole(off) : null;
+        r.To is not null && r.Flight.Metric(flown) - r.Flight.Metric(plan) is { } off ? Whole(off) : null;
 
     /// <summary>The plan's wind is of its whole route and the one met of what was flown. Null: still to come, or can't tell.</summary>
-    internal static bool WindCompares(BookRow r) => r.Flight.Metric(MetricKeys.WindPassed) >= InsightsRules.WindPassedShare;
+    internal static bool WindCompares(BookRow r) => r.To is not null && r.Flight.Metric(MetricKeys.WindPassed) >= InsightsRules.WindPassedShare;
 
     private static AnswerView AgainstPlan(AnswerView none, IReadOnlyList<BookRow> rows, Way to) =>
-        Over(none, rows, AirTimeKeys, r => OffPlan(r) is not null, r => Why(r, AirTimeKeys), (told, alone) =>
+        Over(none, rows, AirTimeKeys, r => OffPlan(r) is not null, r => r.To is null && AirTimeKeys.All(k => r.Flight.Metric(k) is not null) ? r.ToReason ?? Reasons.NotRecorded : Why(r, AirTimeKeys), (told, alone) =>
         {
             int Within(IEnumerable<double> off) => off.Count(o => Math.Abs(o) <= InsightsRules.PlanMinutes);
             double? CalmOff(BookRow r) => OffPlan(r, plan: "flight.airTimeExpected");
