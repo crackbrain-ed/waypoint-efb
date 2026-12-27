@@ -82,3 +82,20 @@ test('risk 5: ten approaches are drawn in under 16 ms, once for each change of t
   assert.ok(drawingOf(place) !== first);
   assert.ok(Math.min(...took) < 16, `${Math.min(...took).toFixed(1)} ms`);
 });
+
+test('a line beyond a lane has a sign at the edge where it leaves, and its true value in words', () => {
+  const moved = (a: typeof last, more: (p: (typeof last)['points'][number], i: number) => object) => ({ ...a, points: a.points.map((p, i) => ({ ...p, ...more(p, i) })) });
+  const signs = (place: Element) => [...place.querySelectorAll('svg.wl-chart [data-beyond]')], said = (place: Element) => place.querySelector('div[data-beyond]')?.textContent ?? null;
+  assert.deepEqual([signs(draw(at()).place).length, said(draw(at()).place)], [0, null]);
+  const newest = moved(last, (p, i) => (i === 4 ? { heightFt: p.heightFt! + 500, speedKt: last.touchdownSpeedKt! + 90 } : i === 30 ? { speedKt: last.touchdownSpeedKt! - 25 } : {})), older = moved(before[0], (p, i) => (i === 8 ? { heightFt: p.heightFt! - 900 } : {}));
+  const { place } = draw(at({ approaches: [newest, older, ...before.slice(1)] })), nm = (i: number) => `${last.points[i].distanceNm.toFixed(2)} NM`;
+  assert.deepEqual(signs(place).map((s) => s.hasAttribute('data-newest')), [false, true, true, true]);
+  const words = said(place)!;
+  assert.match(words, /^Beyond the drawing, at the farthest: Height against a 3 degree path, last night \+\d+ ft at /);
+  for (const part of [`last night +90 kt at ${nm(4)}`, `last night -25 kt at ${nm(30)}`, 'your 9 before -']) assert.ok(words.includes(part), `${part} in ${words}`);
+  // The tip is outside of the lane, and it stands between the farthest point and the next one toward the runway, where the line comes back.
+  const gate = place.querySelector('svg.wl-chart .wl-approach-lanes__gate')!, [, top] = gate.getAttribute('d')!.match(/ ([\d.]+)V/)!, tip = signs(place)[1].getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number);
+  assert.ok(tip[1] < Number(top), 'over the edge');
+  const at10 = Number(place.querySelector('svg.wl-chart svg')!.getAttribute('x')), wide = Number(place.querySelector('svg.wl-chart svg')!.getAttribute('width')), where = 10 - ((tip[0] - at10) / wide) * 10;
+  assert.ok(where < last.points[4].distanceNm && where > last.points[5].distanceNm, `${where} NM`);
+});

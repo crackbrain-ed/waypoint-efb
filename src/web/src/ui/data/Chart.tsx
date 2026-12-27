@@ -1,6 +1,6 @@
 import { Fragment, useId, useMemo, useRef, useState, type DOMAttributes, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
-import { curve, freeRoom, linePath, NARROW, runs, slotAt, usual, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
-import { alongAt, spotAt, wayOf, nearestOf, onPlaceOf, underneath, type Spot } from '../lib/pick.ts';
+import { curve, freeRoom, linePath, NARROW, outward, runs, slotAt, usual, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
+import { alongAt, spotAt, wayOf, isOnePlace, nearestOf, onPlaceOf, underneath, type Spot } from '../lib/pick.ts';
 import { useSame } from '../lib/same.ts';
 import { useWidth } from '../lib/width.ts';
 import { Button } from '../base/Button.tsx';
@@ -29,13 +29,15 @@ export interface Picked {
   /** Another way on from the chosen one, for a day, an hour or a month: the flights behind it. */
   way?: (id: string) => ReactNode;
 }
+/** The words around the count of those that lie on one place: "One of", 2, "landings on this place.", and "landings drawn on this spot." where their values are not equal. Then what a press does, and what Enter does where the chosen one can be opened. */
+export interface Together { of: string; place: string; spot: string; next: string; enter: string }
 export interface Picking<D> extends Picked {
   /** What can be chosen, from left to right: a name, and what is said of it in a sentence. */
   of: (data: D) => readonly { id: string; name: string; said: ReactNode }[];
   /** Where each of them stands, for a drawing in which they don't stand side by side: the nearest is taken. */
   spots?: (data: D, box: Box) => readonly Spot[];
-  /** Before and after the count of those that lie on the place of the chosen one: "One of", 2, "landings on this place. Press again for the next one." */
-  together?: readonly [string, string];
+  /** What is said where several lie on the place of the chosen one. */
+  together?: Together;
   /** Only a press chooses, the mouse on its way does not. What is said stands right under the drawing with the way on, and all four arrows go. */
   pressed?: boolean;
 }
@@ -83,7 +85,7 @@ const USUAL = 700;
 export function Chart<D>({ label: named, data: given, draw, table, short, under: below, edges, height: high = usual, empty, signs: told = [], pick, turn }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given), keysAt = useId();
   // What a finger or a key has chosen. The flight that is chosen from the start is not in it: the first tap never leaves the chart.
-  const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null), tapped = useRef<string | undefined>(undefined);
+  const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null);
   const width = measured || USUAL, height = Math.max(pick?.pressed ? 2 * REACH : 0, high(width)), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
   const box = useMemo((): Box => {
@@ -127,9 +129,8 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
             const found = under(e), id = found?.id;
             // A mouse has shown the flight before it presses, a finger has not.
             const seen = (e.pointerType === 'mouse' && !pick.pressed) || id === settled.current;
-            // Of several on one place a tap keeps the chosen one, and only a further tap goes on: a key may have chosen it.
-            const again = here.length > 1 ? id === tapped.current : seen;
-            second.current = id !== undefined && id === point?.id && again && found!.on ? { id, x: e.clientX } : null;
+            // Of several on one place a press on the chosen one goes on to the next, as the words under the drawing say, also when nothing was pressed yet.
+            second.current = id !== undefined && id === point?.id && (seen || here.length > 1) && found!.on ? { id, x: e.clientX } : null;
             settled.current = id ?? settled.current;
           }}
           onPointerMove={(e) => {
@@ -139,15 +140,13 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
           }}
           onPointerCancel={() => { second.current = null; }}
           onClick={(e) => {
-            const id = under(e)?.id, twice = id !== undefined && id === second.current?.id; second.current = null; tapped.current = id;
+            const id = under(e)?.id, twice = id !== undefined && id === second.current?.id; second.current = null;
             if (!twice) return;
-            // Several on one place: the further tap shows the one underneath, and the way on opens it.
-            if (here.length > 1) { const to = underneath(spots!, id); tapped.current = settled.current = to; pick.onPick(to); } else pick.onOpen?.(id);
+            if (here.length > 1) { const to = underneath(spots!, id); settled.current = to; pick.onPick(to); } else pick.onOpen?.(id);
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && point && pick.onOpen) { e.preventDefault(); return pick.onOpen(point.id); }
             const way = wayOf(e, pick.pressed);
-            if (way !== null) tapped.current = undefined;
             if (way !== null) settled.current = go((at < 0 ? n - 1 : at) + way) ?? settled.current;
           }}>{picture}</div>
       ) : turn ? (
@@ -159,7 +158,7 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
       ) : <div className="wl-chart__place" ref={place} role="img" aria-label={label}>{picture}</div>}
       {pick?.pressed && point && (
         <div className="wl-chart__on">
-          <p className="wl-chart__say" role="status">{point.said}{pick.together && here.length > 1 && ` ${pick.together[0]} ${here.length} ${pick.together[1]}`}</p>
+          <p className="wl-chart__say" role="status">{point.said}{pick.together && here.length > 1 && ` ${pick.together.of} ${here.length} ${isOnePlace(here) ? pick.together.place : pick.together.spot} ${pick.together.next}${pick.onOpen ? ` ${pick.together.enter}` : ''}`}</p>
           {onward && pick.onOpen && <Button kind="link" beside press={onward.press} onPress={() => pick.onOpen!(point.id)}>{onward.text}</Button>}
           {pick.way?.(point.id)}
         </div>
@@ -200,6 +199,9 @@ export function ChartKey({ signs }: { signs: Signs }) {
     </ul>
   );
 }
+
+/** Under a drawing: what lies beyond it, with its true values. */
+export const Beyond = ({ text }: { text: string }) => <div data-beyond=""><ChartKey signs={[{ kind: { drawn: <path className="wl-chart__dot" data-sign="in" d={outward(9, 8, { x: 1, y: 0 })} />, air: 4 }, text }]} /></div>;
 
 // ---- What a drawing is made of. Each stands where the box of the drawing says, in pixels.
 

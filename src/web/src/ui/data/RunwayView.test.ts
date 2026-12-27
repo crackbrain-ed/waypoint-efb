@@ -150,19 +150,37 @@ test('a second press on a landing opens it, one on the empty runway beside it do
   assert.deepEqual(opened, ['f0']);
 });
 
-test('of three on one place a tap keeps the ringed one, a further tap goes to the one underneath, and the words say how many lie there', () => {
+test('of three on one place a tap takes the latest, a tap on the ringed one goes to the one underneath, and the words say so', () => {
   const { press, key, now, opened, ring, find } = picking([landing(0, 1500, 0, 1.2), landing(1, 1500, 0, 1.3), landing(2, 1500, 0, 1.2), landing(3, 4000, 0, 1.2)], 'f3'), said = () => find('[role="status"]').textContent!;
   assert.doesNotMatch(said(), /One of/);
   key('Home');
   const { x, y } = ring(), taps = (n: number) => Array.from({ length: n }, () => { press(x, y); return now(); });
-  assert.deepEqual(taps(1), ['f0'], 'a key has chosen the oldest, and a tap on its line keeps it');
-  assert.deepEqual(taps(4), ['f2', 'f1', 'f0', 'f2'], 'each is reached by the finger');
-  assert.ok(said().endsWith(' One of 3 landings on this place. Press again for the next one.'));
+  assert.deepEqual(taps(4), ['f2', 'f1', 'f0', 'f2'], 'each is reached by the finger, from the one that a key has chosen on');
+  assert.ok(said().endsWith(' One of 3 landings on this place. Press it for the next one. Enter opens this one.'));
   assert.deepEqual(opened, [], 'the way on opens it, not the tap');
   key('Enter');
   assert.deepEqual(opened, ['f2']);
   key('End');
   assert.deepEqual(taps(1), ['f2'], 'from elsewhere it is the latest');
+});
+
+test('the first press on the untouched newest goes to the next one, as its words say', () => {
+  const { press, now, ring, find } = picking([landing(0, 1500, 0, 1.2), landing(1, 1500, 0, 1.3), landing(2, 1500, 0, 1.2)], 'f2'), { x, y } = ring();
+  assert.match(find('[role="status"]').textContent!, /One of 3 landings on this place\. Press it for the next one\./);
+  press(x, y);
+  assert.equal(now(), 'f1');
+});
+
+test('landings beyond the edge, or closer than a pixel, are drawn on one spot, and nothing says that they lie on one place', () => {
+  for (const all of [[landing(0, 7000, 0, 1.2), landing(1, 60000, 0, 1.3)], [landing(0, 1500, 0, 1.2), landing(1, 1502, 0, 1.3)]]) {
+    const { press, now, ring, find } = picking([landing(9, 3000, 0, 1.2), ...all], 'f1'), said = () => find('[role="status"]').textContent!;
+    assert.match(said(), /One of 2 landings drawn on this spot\./);
+    const { x, y } = ring();
+    press(x, y);
+    assert.equal(now(), 'f0');
+    assert.match(said(), /One of 2 landings drawn on this spot\./);
+  }
+  assert.match(picking([landing(0, 7000, 0, 1.2), landing(1, 7000, 0, 1.3)], 'f1').find('[role="status"]').textContent!, /One of 2 landings on this place\./);
 });
 
 test('one landing alone, or one beside those without a place, is not picked and keeps its line', () => {

@@ -482,7 +482,7 @@ States: height, speed, gates. Where: Logbook, Fly after landing.
 
 The last approaches over each other, the newest bright. Use it to see a habit. Not to look into one landing; that is the ApproachChart.
 
-States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
+States: newest, earlier, gear and flaps, a lane not recorded, beyond the drawing. Where: Logbook.
 
 ### GateDots
 
@@ -542,7 +542,7 @@ States: a part filled, what stood out as a stretch or a point on the way, nothin
 
 The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
 
-States: inside, outside, too few for a usual, can't tell. Where: Logbook.
+States: inside, outside, beyond the strip, too few for a usual, can't tell. Where: Logbook.
 
 ### TwoCounts
 

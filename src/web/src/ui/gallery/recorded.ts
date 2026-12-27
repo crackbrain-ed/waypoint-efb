@@ -152,7 +152,7 @@ export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
   gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 NM', 'runway'],
   config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
-  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded', beyond: 'Beyond the drawing, at the farthest:' },
   signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
 };
 /** The words at the 1,000 ft gate, as the page makes them. */

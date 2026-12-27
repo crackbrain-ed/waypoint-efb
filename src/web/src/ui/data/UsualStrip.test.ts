@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
-import { FEW_NOTE, narrowRows, STRIP, usualRows } from '../gallery/measures.ts';
+import { farRows, FEW_NOTE, narrowRows, STRIP, usualRows } from '../gallery/measures.ts';
 import type { UsualRow } from './UsualStrip.tsx';
 
 const UsualStrip = await part('data/UsualStrip');
@@ -50,8 +50,8 @@ const true100 = (v: number, low: number, high: number) => 2 + ((v - low) / (high
 const near = (found: number, wanted: number, what: string) => assert.ok(Math.abs(found - wanted) <= 0.005 + 1e-9, `${what}: ${found}, not ${wanted}`);
 
 test('the mark and both ends of the usual stand at their values, however slim the usual is and wherever it lies', () => {
-  for (const [value, from, to] of [[50, 50, 50], [51, 50, 50], [49, 50, 50.5], [1, 0, 0], [99, 100, 100], [50.1, 40, 50], [3, 10, 60]]) {
-    const place = show([{ ...first, value, before: [0, 100, ...Array<number>(18).fill(from)], usual: { from, to } }]), what = `${value} beside ${from} to ${to}`;
+  for (const [value, from, to] of [[50, 50, 50], [51, 50, 50], [49, 50, 50], [1, 0, 0], [99, 100, 100], [50.1, 40, 60], [3, 10, 60]]) {
+    const place = show([{ ...first, value, before: [0, 25, 50, 75, 100, ...Array<number>(15).fill(from)], usual: { from, to } }]), what = `${value} beside ${from} to ${to}`;
     near(ends(place, 'flight')[0], true100(value, 0, 100), what);
     ends(place, 'usual').forEach((end, i) => near(end, true100([from, to][i], 0, 100), what));
     if (to - from <= 10) near(ends(place, 'middle')[0], true100((from + to) / 2, 0, 100), what);
@@ -71,4 +71,33 @@ test('the mark lies over the usual and is higher', () => {
     assert.deepEqual(lines.map((l) => l.getAttribute('class')!.split('__')[1]), ['range', 'usual', ...(row === first ? [] : ['middle']), 'flight'], row.name);
     assert.ok(high(lines.at(-1)!) >= 8 + (row === first ? 0 : high(lines[2])), row.name);
   }
+});
+
+const beyond = (place: Element) => ['before', 'newest'].map((kind) => place.querySelectorAll(`svg.wl-usual-strip__strip [data-kind="${kind}"]`).length);
+const far = (place: Element) => place.querySelector('[data-beyond]')?.textContent ?? null;
+
+test('one value at 2, 5 and 10 times the others never presses them together: from where it would, it is at the edge with its true value in words', () => {
+  const others = Array.from({ length: 19 }, (_, i) => 10 + i), usual = { from: 12, to: 26 };
+  for (const times of [2, 5, 10]) {
+    const top = 28 * times, held = times === 2, row: UsualRow = { ...first, name: 'Taxi out', value: 20, figure: '20 min', say: (v) => `${v} min`, before: [...others, top], usual };
+    const earlier = show([row]), now = show([{ ...row, before: others, value: top, figure: `${top} min` }]), both = show([{ ...row, value: top, figure: `${top} min` }]), few = show([{ ...row, before: [10, 12, 14, 16, top], usual: null }]);
+    for (const [what, place] of Object.entries({ earlier, now, both })) { const [from, to] = ends(place, 'usual'); assert.ok(to - from >= 14 - 0.01, `${times} times, ${what}: the usual has ${to - from} %`); }
+    assert.deepEqual([earlier, now, both].map((p) => [...beyond(p), count(p, 'flight')]), held ? [[0, 0, 1], [0, 0, 1], [0, 0, 1]] : [[1, 0, 1], [0, 1, 0], [1, 1, 0]]);
+    assert.deepEqual([earlier, now, both].map(far), held ? [null, null, null] : [`Beyond the strip: Taxi out, ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min.`, `Beyond the strip: Taxi out, this flight ${top} min, ${top} min.`]);
+    // What is held still stands at its value, on the scale that is left.
+    const [low, high] = ends(earlier, 'range'), place = (v: number) => low + ((v - 10) / ((held ? top : 28) - 10)) * (high - low);
+    near(ends(earlier, 'flight')[0], place(20), 'the mark');
+    near(ends(earlier, 'usual')[0], place(12), 'the usual');
+    // Also without a usual the ticks stay apart.
+    const ticks = [...few.querySelectorAll('svg .wl-usual-strip__tick')].map((t) => parseFloat(t.getAttribute('x1')!)).sort((a, b) => a - b);
+    assert.ok(ticks.length === (held ? 5 : 4) && ticks.every((t, i) => !i || t - ticks[i - 1] > (held ? 4 : 10)), `${times} times: ticks at ${ticks}`);
+    assert.deepEqual(beyond(few), [held ? 0 : 1, 0]);
+  }
+});
+
+test('a value far below is at the other end, and the signs stand outside of all that is held', () => {
+  const place = show([{ ...first, value: -500, figure: '500 min early', before: [...Array.from({ length: 12 }, (_, i) => i), 400], usual: { from: 1, to: 10 } }]);
+  assert.deepEqual([...place.querySelectorAll('svg.wl-usual-strip__strip > svg')].map((s) => [s.getAttribute('x'), s.querySelector('path')!.getAttribute('data-kind')]), [['0%', 'newest'], ['100%', 'before']]);
+  assert.deepEqual(ends(place, 'range'), [12, 88]);
+  assert.deepEqual(show(farRows).querySelectorAll('[data-kind]').length, 4);
 });

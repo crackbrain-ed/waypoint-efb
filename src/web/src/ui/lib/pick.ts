@@ -11,15 +11,18 @@ export function spotAt(e: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>): 
   return { x: e.clientX - left, y: e.clientY - top, width, height };
 }
 
-/** Where one of the things of a drawing stands, in pixels. */
-export interface Spot { id: string; x: number; y: number }
+/** Where one of the things of a drawing stands, in pixels. Two with the same `place` have equal values; without it, or with another, they are only drawn on one spot. */
+export interface Spot { id: string; x: number; y: number; place?: string }
 /** Closer together than this no finger and no eye tells two apart: they lie on one place. */
 const ONE_PLACE = 1;
-/** All that lie on the place of this one, itself too, in their order. */
+/** All that lie on the place of this one, itself too, in their order. Those that touch in a chain are one group, so it is the same from each of them. */
 export function onPlaceOf(all: readonly Spot[], id: string | undefined): readonly Spot[] {
-  const here = all.find((one) => one.id === id);
-  return here ? all.filter((one) => Math.hypot(one.x - here.x, one.y - here.y) < ONE_PLACE) : [];
+  const found = new Set(all.filter((one) => one.id === id));
+  for (const from of found) for (const one of all) if (Math.hypot(one.x - from.x, one.y - from.y) < ONE_PLACE) found.add(one);
+  return all.filter((one) => found.has(one));
 }
+/** Whether all of them have equal values. */
+export const isOnePlace = (all: readonly Spot[]) => all.every((one) => one.place !== undefined && one.place === all[0].place);
 /** What lies nearest to a place of a drawing, and how far off it is. Of several on one place it is the chosen one, else the latest, which is drawn over the others. */
 export function nearestOf(all: readonly Spot[], { x, y }: { x: number; y: number }, chosen?: string): { id: string; far: number } | undefined {
   let found: { id: string; far: number } | undefined;

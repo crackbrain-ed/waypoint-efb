@@ -1,6 +1,7 @@
+import { Fragment } from 'react';
 import { across, flapSegments, gateNm, gearAt, pathOf, speedOf, type ApproachPoint, type LanePoint, type Segment } from '../lib/approach.ts';
-import { freeRoom, NARROW, wordWidth, yAt, type Box } from '../lib/chart.ts';
-import { Band, Chart, Dot, FootWords, Line, Mark, sideOf, SideWords, type Signs, type Table } from './Chart.tsx';
+import { freeRoom, NARROW, outward, wordWidth, yAt, type Box } from '../lib/chart.ts';
+import { Band, Beyond, Chart, Dot, FootWords, Line, Mark, sideOf, SideWords, type Signs, type Table } from './Chart.tsx';
 
 export interface LaneApproach { id: string; touchdownSpeedKt: number | null; points: readonly ApproachPoint[] }
 /** What stands around the lines of a lane. */
@@ -9,7 +10,7 @@ export interface LaneLook {
   name: string;
   /** What it is measured against, in its row under the name. */
   note?: string;
-  /** What the lane shows, in feet off the path or knots over the touchdown speed. A line beyond it runs out of the lane; it is not bent to its edge. */
+  /** What the lane shows, in feet off the path or knots over the touchdown speed. A line beyond it runs out of the lane and is not bent to its edge: a sign stands there, and under the drawing its farthest value. */
   scale: { from: number; to: number };
   side: readonly { at: number; text: string }[];
   /** Settled is inside of it. */
@@ -44,7 +45,7 @@ export interface ApproachLanesProps {
   };
   /** The table of the newest approach: over its first column, how each value is written, and what stands where there is none. */
   head: string;
-  say: { nm: (nm: number) => string; height: (feet: number) => string; speed: (knots: number) => string; down: string; up: string; none: string };
+  say: { nm: (nm: number) => string; height: (feet: number) => string; speed: (knots: number) => string; down: string; up: string; none: string; /** Before the farthest values that lie beyond a lane: "Beyond the drawing, at the farthest:". */ beyond: string };
   signs: { newest: string; before: string; zone: string; gate: string; gear: string; usual: string };
   /** Shown before the first approach. */
   empty: string;
@@ -57,6 +58,8 @@ interface Data {
   ends: readonly [string, string];
   strip: { side: string; segments: (Segment & { text: string; short: string })[]; gear: { nm: number; text: string } | null; usual: { nm: number; text: string } | null } | null;
   table: Table;
+  /** What lies beyond the lanes, in words. */
+  beyond: string | null;
   narrow?: boolean;
 }
 
@@ -69,6 +72,25 @@ const highOf = ({ lanes, strip }: Pick<Data, 'lanes' | 'strip'>, narrow: boolean
 const edges = ({ lanes, strip, narrow }: Data) => ({ left: sideOf([...lanes.flatMap((l) => l.side.map((s) => s.text)), ...(narrow && strip ? [strip.side] : [])]), right: 6, top: 0, bottom: 0 });
 const tableOf = (data: Data) => data.table;
 const briefly = (data: Data): Data => ({ ...data, narrow: true, gates: data.gates.map((g) => ({ ...g, text: g.short })), strip: data.strip && { ...data.strip, segments: data.strip.segments.map((s) => ({ ...s, text: s.short })) } });
+
+/** The scale of a lane holds both ends of its zone. */
+const scaleOf = ({ scale, zone }: Pick<LaneLook, 'scale' | 'zone'>) => ({ from: Math.min(scale.from, zone.from), to: Math.max(scale.to, zone.to) });
+/** Where a line is farthest beyond its lane, under it and over it. */
+function farOf(points: readonly LanePoint[], { from, to }: { from: number; to: number }): { way: -1 | 1; nm: number; value: number }[] {
+  const known = points.flatMap((p) => (p.value === null ? [] : [{ nm: p.nm, value: p.value }])), over = known.filter((p) => p.value > to), under = known.filter((p) => p.value < from);
+  return [...(over.length ? [{ way: 1 as const, ...over.reduce((a, b) => (b.value > a.value ? b : a)) }] : []), ...(under.length ? [{ way: -1 as const, ...under.reduce((a, b) => (b.value < a.value ? b : a)) }] : [])];
+}
+
+/** Where the way to its farthest value leaves the lane, seen from the runway; from the start where it never comes back before it. Else at the value itself. */
+function leaves(points: readonly LanePoint[], { way, nm }: { way: -1 | 1; nm: number }, { from, to }: { from: number; to: number }): number {
+  const edge = way > 0 ? to : from, i = points.findIndex((p) => p.nm === nm);
+  for (const step of [1, -1]) for (let k = i; ; k += step) {
+    const a = points[k], b = points[k + step];
+    if (!b || b.value === null) break;
+    if ((b.value - edge) * way <= 0) return a.nm + ((edge - a.value!) / (b.value - a.value!)) * (b.nm - a.nm);
+  }
+  return nm;
+}
 
 /** The value of a line at a distance, between the two points beside it. */
 function valueAt(points: readonly LanePoint[], nm: number): number | null {
@@ -91,8 +113,9 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
     return <text className="wl-approach-lanes__say" x={middle} y={above > at.top + 12 ? above : Math.max(...on) + 20} textAnchor="middle">{text}</text>;
   };
   const drawn = lanes.map((given, i) => {
-    // The scale holds both ends of the zone.
-    const lane = { ...given, scale: { from: Math.min(given.scale.from, given.zone.from), to: Math.max(given.scale.to, given.zone.to) } };
+    const lane = { ...given, scale: scaleOf(given) };
+    /** At the edge where a line leaves the lane, with its tip outside. */
+    const signs = (points: readonly LanePoint[], newest = false) => farOf(points, lane.scale).map((far) => <path className="wl-chart__dot" data-sign={newest ? 'in' : 'before'} data-newest={newest || undefined} data-beyond="" d={outward(x(leaves(points, far, lane.scale)), far.way > 0 ? at.top + 4 : at.bottom - 4, { x: 0, y: -far.way }, 6)} key={far.way} />);
     const top = topOf(i, narrow) + HEAD, at: Box = { ...box, top, bottom: top + plot }, own = { top: 0, bottom: plot };
     const line = (points: readonly LanePoint[]) => points.map((p) => (p.value === null ? null : { x: x(p.nm) - box.left, y: yAt(p.value, lane.scale, own) }));
     return (
@@ -109,6 +132,8 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
           <g className="wl-approach-lanes__past">{lane.before.map((points, n) => <Line points={line(points)} straight quiet key={n} />)}</g>
           <Line points={line(lane.newest)} straight newest />
         </svg>
+        {lane.before.map((points, n) => <Fragment key={n}>{signs(points)}</Fragment>)}
+        {signs(lane.newest, true)}
         {lane.say && beside(lane, lane.say, at)}
         <FootWords box={{ ...box, height: top + plot + FOOT }} words={[{ x: x(10) + wordWidth(ends[0]) / 2, text: ends[0] }, { x: x(0) - wordWidth(ends[1]) / 2, text: ends[1] }, ...[8, 6, 4, 2].map((nm) => ({ x: x(nm), text: `${nm}` }))]} />
       </g>
@@ -143,6 +168,7 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
   );
 }
 
+const under = ({ beyond }: Data) => beyond && <Beyond text={beyond} />;
 const told = (points: readonly LanePoint[]) => points.filter((p) => p.value !== null).length > 1;
 
 /** The last approaches over each other, the newest bright: height and speed on one axis, and under them its flaps and gear. A lane that nothing was recorded for is not drawn, and its reason stands under the chart. */
@@ -161,6 +187,10 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
     head: [head, height.name, speed.name, config.flaps, config.gear],
     rows: [...pathOf({ points }).map((p, i) => ({ id: `${p.nm}`, cells: [say.nm(p.nm), cell(p.value, say.height), cell(own === null ? null : by.get(p.nm), say.speed), cell(points[i].flaps, (n) => config.step(n).text), points[i].gearDown === null ? say.none : points[i].gearDown ? say.down : say.up] })), ...words],
   };
+  const beyond = lanes.flatMap((lane) => ([[signs.newest, [lane.newest]], [signs.before, lane.before]] as const).flatMap(([who, lines]) => [1, -1].flatMap((way) => {
+    const far = lines.flatMap((line) => farOf(line, scaleOf(lane))).filter((f) => f.way === way).sort((a, b) => (b.value - a.value) * way)[0];
+    return far ? [`${lane.name}, ${who} ${(lane.name === height.name ? say.height : say.speed)(far.value)} at ${say.nm(far.nm)}`] : [];
+  })));
   const key: Signs = [
     ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),
     ...(lanes.some((l) => l.before.length) ? [{ kind: 'quiet' as const, text: signs.before }] : []),
@@ -169,7 +199,7 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   ];
   return (
     <div>
-      {(!newest || lanes.length > 0 || strip) && <Chart label={label} data={{ lanes, gates, ends, strip, table }} draw={draw} table={tableOf} short={briefly} edges={edges} height={(width) => highOf({ lanes, strip }, width < NARROW)} empty={newest ? undefined : empty} signs={key} />}
+      {(!newest || lanes.length > 0 || strip) && <Chart label={label} data={{ lanes, gates, ends, strip, table, beyond: beyond.length ? `${say.beyond} ${beyond.join('; ')}.` : null }} draw={draw} table={tableOf} short={briefly} edges={edges} under={under} height={(width) => highOf({ lanes, strip }, width < NARROW)} empty={newest ? undefined : empty} signs={key} />}
       {whys.length > 0 && <ul className="wl-approach-lanes__why">{whys.map((w) => <li key={w.about + w.text}>{w.about && <b>{w.about}. </b>}{w.text}</li>)}</ul>}
     </div>
   );

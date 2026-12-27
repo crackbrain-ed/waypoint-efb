@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { NARROW, type Box } from '../lib/chart.ts';
-import { Chart, ChartKey, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs } from './Chart.tsx';
+import { NARROW, outward, type Box } from '../lib/chart.ts';
+import { Beyond, Chart, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs, type Together } from './Chart.tsx';
 
 export interface RunwayLanding {
   id: string;
@@ -28,8 +28,8 @@ interface Data {
     larger: readonly [string, string];
     /** Before the landings that lie beyond the drawing, each with its name and its true place: "Beyond the drawing:". */
     beyond: string;
-    /** Around the count of those that lie on one place, where one of them is picked: "One of", 2, "landings on this place. Press again for the next one." */
-    together: readonly [string, string];
+    /** Where one of several on one place is picked. */
+    together: Together;
   };
   /** The columns of its table: the flight, the place, the touchdown. */
   head: readonly [string, string, string];
@@ -76,10 +76,6 @@ function placesIn(box: Box) {
 /** A sign that is no round point: a triangle that points out of the drawing, or a diamond where the touchdown was not told. */
 const Shape = ({ d, kind, newest }: { d: string; kind: PointSign; newest?: boolean }) => <path className="wl-chart__dot" data-sign={kind} data-newest={newest || undefined} d={d} />;
 const diamond = (x: number, y: number) => `M${x} ${y - 6}l6 6-6 6-6-6z`;
-const out = (x: number, y: number, way: { x: number; y: number }) => {
-  const turn = Math.atan2(way.y, way.x), at = (angle: number) => `${+(x + 7 * Math.cos(turn + angle)).toFixed(1)} ${+(y + 7 * Math.sin(turn + angle)).toFixed(1)}`;
-  return `M${at(0)}L${at(2.3)}L${at(-2.3)}z`;
-};
 /** The line around the chosen landing. Where none can be chosen it is around the newest, which is larger in both. */
 const around = (x: number, y: number, r: number): ReactNode => <circle className="wl-runway-view__newest" cx={x} cy={y} r={r} />;
 
@@ -100,7 +96,7 @@ function draw(data: Data, box: Box) {
         return (
           <g data-beyond={at.beyond || undefined} key={l.id}>
             {!at.beyond && <circle className="wl-runway-view__ground" cx={at.x} cy={at.y} r="6.5" />}
-            {at.beyond ? <Shape d={out(at.x, at.y, at.way)} kind={kind} newest={last} /> : kind === 'none' ? <Shape d={diamond(at.x, at.y)} kind={kind} newest={last} /> : <Dot x={at.x} y={at.y} kind={kind} size={last ? 5 : 4} newest={last} />}
+            {at.beyond ? <Shape d={outward(at.x, at.y, at.way)} kind={kind} newest={last} /> : kind === 'none' ? <Shape d={diamond(at.x, at.y)} kind={kind} newest={last} /> : <Dot x={at.x} y={at.y} kind={kind} size={last ? 5 : 4} newest={last} />}
             {l.id === ringed && around(at.x, at.y, 10)}
           </g>
         );
@@ -115,7 +111,7 @@ function under(data: Data, box: Box) {
   return (
     <>
       <p className="wl-runway-view__larger">{before} {Math.round(larger)} {after}</p>
-      {far.length > 0 && <div data-beyond=""><ChartKey signs={[{ kind: { drawn: <Shape d={out(9, 8, { x: 1, y: 0 })} kind="in" />, air: 4 }, text: `${beyond} ${far.map((l) => `${l.name}, ${l.place}`).join('; ')}.` }]} /></div>}
+      {far.length > 0 && <Beyond text={`${beyond} ${far.map((l) => `${l.name}, ${l.place}`).join('; ')}.`} />}
     </>
   );
 }
@@ -132,7 +128,7 @@ const signsOf = (signs: RunwayViewProps['signs']) => (data: Data): Signs => {
 };
 
 const pointsOf = (data: Data) => placed(data).map((l) => ({ id: l.id, name: l.name, said: <>{l.name}: <b>{l.place}</b>, {l.figure}.</> }));
-const spotsOf = (data: Data, box: Box) => { const { spot } = placesIn(box); return placed(data).map((l) => ({ id: l.id, x: spot(l).x, y: spot(l).y })); };
+const spotsOf = (data: Data, box: Box) => { const { spot } = placesIn(box); return placed(data).map((l) => ({ id: l.id, x: spot(l).x, y: spot(l).y, place: `${l.past} ${l.side}` })); };
 
 /** The runway from above with the place of each touchdown, landing from the left. */
 export function RunwayView({ label, signs, empty, pick, ...given }: RunwayViewProps) {
