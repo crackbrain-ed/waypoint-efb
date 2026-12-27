@@ -323,11 +323,20 @@ h1 img {
   max-width: 36em;
   margin: clamp(7px, 1.3vh, 14px) 0 clamp(12px, 1.9vh, 22px);
 }
-.get small {
-  display: block;
-  font-weight: 400;
-  font-size: .8em;
-  margin-top: 3px;
+.fetch {
+  display: flex;
+  width: max-content;
+}
+.fetch .get {
+  display: flex;
+  align-items: center;
+}
+.fetch p {
+  margin: 0;
+  padding: 9px 20px 8px 18px;
+  background: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
 }
 .taxi {
   position: absolute;
@@ -963,6 +972,18 @@ html:not(.js) .pressit {
   .bar .get {
     display: block;
   }
+  .fetch {
+    display: block;
+    width: auto;
+    text-align: center;
+  }
+  .fetch .get {
+    display: block;
+  }
+  .fetch p {
+    margin-top: 12px;
+    padding: 0;
+  }
   .taxi {
     width: min(358px, 92vw);
     bottom: auto;
@@ -1316,7 +1337,7 @@ html:not(.js) .pressit {
   .does {
     margin: 0;
   }
-  .under .get {
+  .under .fetch {
     flex: none;
   }
   .said {
