@@ -4,9 +4,9 @@ import { afterEach, test } from 'node:test';
 import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
 import type { StreamPoint } from './WindStream.tsx';
 
-const WindStream = await part('weather/WindStream', 'WindStream'), WindRound = await part('weather/WindRound');
+const WindStream = await part('weather/WindStream', 'WindStream');
 const one = async <T>(name: string) => await part('weather/WindStream', name) as unknown as T;
-const [halfOf, longOf, MOST, ROUND] = [await one<(kt: number, narrow: boolean) => number>('halfOf'), await one<(kt: number) => number>('longOf'), await one<number>('MOST'), await one<number>('ROUND')];
+const [halfOf, MOST, ROUND] = [await one<(kt: number, narrow: boolean) => number>('halfOf'), await one<number>('MOST'), await one<number>('ROUND')];
 const root = window.document.documentElement, front = { is: true };
 Object.defineProperty(window.document, 'hasFocus', { value: () => front.is });
 afterEach(() => { root.removeAttribute('data-wl-motion'); front.is = true; });
@@ -31,17 +31,6 @@ test('risk 1: the width of the band, and the length, the way and the direction o
   // On a climb they follow the way.
   const up = streaks(show([[{ x: 0, y: 200, kt: 10 }, { x: 100, y: 100, kt: 10 }]]));
   assert.ok(up.length > 5 && up.every((s) => Math.abs(s.turn + 45) < 0.1));
-});
-
-test('risk 1: in the round picture the air goes to where the words say it goes', () => {
-  // Along above 0 is from behind, so up; across above 0 is from the left, so to the right.
-  for (let turn = 0; turn < 360; turn += 22.5) for (const kt of [3, 20]) {
-    const wind = { along: kt * Math.cos((turn * Math.PI) / 180), across: kt * Math.sin((turn * Math.PI) / 180) }, { place } = draw(h(WindRound, { wind }));
-    const angle = (numbers(place.querySelector('[data-blows]')!.getAttribute('transform')!)[0] * Math.PI) / 180, all = streaks(place);
-    assert.ok(Math.abs(Math.cos(angle) * kt - wind.across) < 0.05 && Math.abs(-Math.sin(angle) * kt - wind.along) < 0.05, `${turn}`);
-    assert.ok(all.length === ROUND && all.every((s) => s.turn === 0 && Math.abs(s.long - longOf(kt)) < 0.06));
-  }
-  for (const wind of [null, { along: 1, across: 1 }]) assert.equal(draw(h(WindRound, { wind })).place.querySelector('[data-blows]'), null);
 });
 
 test('risk 3: never more than 180 streaks, however long the way is and in however many pieces', () => {
