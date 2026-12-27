@@ -23,7 +23,7 @@ export function FirstPage(props: TabProps) {
         </section>
         <section className="wl-page-logbook__narrow wl-page-insights__section" aria-labelledby="first-coming">
           <h2 className="wl-page-logbook__title" id="first-coming">{coming.title}</h2>
-          <ul>{coming.rows.map((r) => <li className="wl-page-insights__coming" key={r.name}><span>{r.name}</span><span className="wl-page-logbook__quiet">{r.when}</span></li>)}</ul>
+          <ul>{coming.rows.map((r) => <li className="wl-page-insights__coming" data-when key={r.name}><span className="wl-page-logbook__quiet">{r.when}</span><b>{r.name}</b></li>)}</ul>
         </section>
       </div>
       <History {...props} />

@@ -19,7 +19,6 @@ const COLUMNS: Record<string, string> = {
   '.wl-page-flows__pick': 'the flow in use and its press, alone in their row',
   '.wl-page-flows__adds': 'a press and what it does, alone in their row',
   '.wl-page-insights-aircraft__figures': 'values as wide as their words; the page gets a new layout in 1.0.16',
-  '.wl-page-insights__small': 'values as wide as their words; the page gets a new layout in 1.0.16',
   '.wl-page-insights__read': 'a sign and its words',
   '.wl-page-logbook__lead': 'a figure and the sentence on its line, alone in their row',
   '.wl-page-logbook__facts': 'values as wide as their words, alone in their row',
