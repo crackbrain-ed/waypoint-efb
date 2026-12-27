@@ -1,18 +1,36 @@
 // Where in the Logbook the pilot is, in this window's address: ?p=logbook&tab=Aircraft&key=XTWN, and the page of the events with the airport it
-// says: ?p=events&key=XEXB. A reload stays there. It holds a tab and the code of a type or an airport, nothing else, and it is written over the
-// address that is there: Back is not a way through the tabs.
-import { useEffect, useRef } from 'react';
-import type { Sub, Tab } from './book.ts';
+// says: ?p=events&key=XEXB. A reload stays there. It holds a tab with the code of a type or an airport, a question (&tab=Insights&q=stable), a flight
+// (&tab=Flights&flight=<id>) or a set of flights (&tab=Flights&set=<set>), and nothing else. A tab is written over the address that is there: Back is not
+// a way through the tabs. A step down to a page has a step of the browser's history (bookSteps.ts), whose state holds the place here too.
+import { useEffect } from 'react';
+import { questions, type Question, type Sub, type Tab } from './book.ts';
 
-const names: [Tab, string][] = [['home', 'Insights'], ['approach', 'Approach'], ['logbook', 'Flights'], ['you', 'You'], ['aircraft', 'Aircraft'], ['airports', 'Airports'], ['evenings', 'Evenings']];
+const names: [Tab, string][] = [['home', 'Insights'], ['logbook', 'Flights'], ['you', 'You'], ['aircraft', 'Aircraft'], ['airports', 'Airports'], ['evenings', 'Evenings']];
 /** A list, and the page of one of its codes. */
 const ones: Partial<Record<Tab, Tab>> = { aircraft: 'type', airports: 'airport' };
-const CODE = /^[A-Z0-9]{2,8}$/, AIRPORT = /^[A-Z0-9]{4}$/;
+const CODE = /^[A-Z0-9]{2,8}$/, AIRPORT = /^[A-Z0-9]{4}$/, FLIGHT = /^[A-Za-z0-9-]{1,64}$/;
+/** What an address says of a place, beside the page. */
+const PARTS = ['p', 'tab', 'key', 'q', 'flight', 'set'];
+const LONGEST_SET = 400;
+
+const listOf = (tab: Tab): Tab => (Object.keys(ones) as Tab[]).find((list) => ones[list] === tab) ?? tab;
+/** The tab a place is under. */
+export const tabOf = ({ tab }: Sub): Sub => ({ tab: listOf(tab) });
 
 const said = (search: string, name: string): string | null => {
-  // As it stands there: a tab and a code need no signs of an address.
+  // As it stands there: only a set needs the signs of an address.
   const all = search.replace(/^\?/, '').split('&').filter((part) => part.split('=')[0] === name);
   return all.length === 1 ? all[0].slice(name.length + 1) : null;
+};
+const isQuestion = (q: unknown): q is Question => questions.includes(q as Question);
+const isFlight = (id: unknown): id is string => typeof id === 'string' && FLIGHT.test(id);
+/** What a set says is for the core to judge. Half a sign can't be written into an address. */
+const isSet = (set: unknown): set is string => {
+  if (typeof set !== 'string' || !set || set.length > LONGEST_SET) return false;
+  try { return !!encodeURIComponent(set); } catch { return false; }
+};
+const setFrom = (text: string | null): string | null => {
+  try { return text && decodeURIComponent(text); } catch { return null; }
 };
 
 /** The page of the events, and the airport that is chosen on it. */
@@ -23,37 +41,89 @@ export function eventsFrom(search: string): EventsAddress | null {
   return said(search, 'p') === 'events' ? { events: key && AIRPORT.test(key) ? key : null } : null;
 }
 
-/** Null: the address is not of the Logbook. A tab nobody knows is the Logbook's first, a key that is no code is left out. */
+/** Null: the address is not of the Logbook. A tab nobody knows is the Logbook's first, and what is no code, question, flight or set is left out. */
 export function bookFrom(search: string): Sub | null {
   if (said(search, 'p') !== 'logbook') return null;
-  const tab = names.find(([, name]) => name === said(search, 'tab'))?.[0] ?? 'logbook', one = ones[tab], key = said(search, 'key');
-  return one && key && CODE.test(key) ? { tab: one, key } : { tab };
+  const name = said(search, 'tab');
+  // The address "Approach in depth" had until 1.0.15.
+  if (name === 'Approach') return { tab: 'home', q: 'stable' };
+  const tab = names.find(([, n]) => n === name)?.[0] ?? 'logbook', one = ones[tab], key = said(search, 'key');
+  if (one && key && CODE.test(key)) return { tab: one, key };
+  const q = said(search, 'q'), flight = said(search, 'flight'), set = setFrom(said(search, 'set'));
+  if (tab === 'home' && isQuestion(q)) return { tab, q };
+  // One of the two, never both.
+  if (tab === 'logbook' && isFlight(flight) !== isSet(set)) return isFlight(flight) ? { tab, flight } : { tab, set: set! };
+  return { tab };
 }
 
-/** The address with this place in it, or with none. What else it holds stays as it is. */
+/** The address with this place in it, or with none. What else it holds stays as it is. The goal and the year are not said: a reload opens their tab. */
 export function bookInto(search: string, sub: Sub | EventsAddress | null): string {
-  const parts = search.replace(/^\?/, '').split('&').filter((part) => part && !['p', 'tab', 'key'].includes(part.split('=')[0]));
+  const parts = search.replace(/^\?/, '').split('&').filter((part) => part && !PARTS.includes(part.split('=')[0]));
   if (sub && 'events' in sub) parts.push('p=events', ...(sub.events && AIRPORT.test(sub.events) ? [`key=${sub.events}`] : []));
   else if (sub) {
-    const list = (Object.keys(ones) as Tab[]).find((tab) => ones[tab] === sub.tab), name = names.find(([tab]) => tab === (list ?? sub.tab))![1];
-    parts.push('p=logbook', `tab=${name}`, ...(list && sub.key && CODE.test(sub.key) ? [`key=${sub.key}`] : []));
+    const { tab, key, q, flight, set } = sub, list = listOf(tab);
+    parts.push('p=logbook', `tab=${names.find(([id]) => id === list)![1]}`);
+    if (list !== tab && key && CODE.test(key)) parts.push(`key=${key}`);
+    else if (isQuestion(q)) parts.push(`q=${q}`);
+    else if (isFlight(flight)) parts.push(`flight=${flight}`);
+    else if (isSet(set)) parts.push(`set=${encodeURIComponent(set)}`);
   }
   return parts.length ? `?${parts.join('&')}` : '';
 }
 
-/** Keeps the address at `sub`; null is any other page. Not `on`: it is left alone. */
-export function useBookAddress(on: boolean, sub: Sub | EventsAddress | null): void {
-  const write = useRef(() => {});
-  write.current = () => {
-    if (!on) return;
-    const { pathname, search, hash } = window.location, next = bookInto(search, sub);
-    if (next !== search) window.history.replaceState(window.history.state, '', pathname + next + hash);
-  };
-  useEffect(() => write.current(), [on, sub]);
-  // A step of the browser's history has the address it was left with.
+/** One text for each place, to tell two of them apart: a type that was not told has a page too, which no address says. */
+export const keyOf = ({ tab, key, q, flight, set, page }: Sub): string => JSON.stringify([tab, key, q, flight, set, page]);
+export const same = (a: Sub, b: Sub): boolean => keyOf(a) === keyOf(b);
+
+/** A place that was kept, read again: null for anything that is none. */
+export function placeFrom(kept: unknown): Sub | null {
+  if (!kept || typeof kept !== 'object') return null;
+  const { tab: name, key, q, flight, set, page } = kept as Record<string, unknown>, tab = [...names.map(([id]) => id), ...Object.values(ones)].find((id) => id === name);
+  if (!tab) return null;
+  const more = Object.entries({ key, q, flight, set, page }).filter(([, value]) => value !== undefined);
+  if (!more.length) return { tab };
+  if (more.length > 1) return null;
+  // Any type the book has: whether it is there is for the page to see.
+  if (typeof key === 'string' && key.length <= 64 && listOf(tab) !== tab) return { tab, key };
+  if (tab === 'home' && isQuestion(q)) return { tab, q };
+  if (tab === 'logbook' && isFlight(flight)) return { tab, flight };
+  if (tab === 'logbook' && isSet(set)) return { tab, set };
+  return (tab === 'home' && page === 'goal') || (tab === 'you' && page === 'year') ? { tab, page } : null;
+}
+
+/** A place, how many steps down it is, and the place the last of them began at. */
+export interface Here { sub: Sub; depth: number; from?: Sub }
+const MARK = 'waypointPlace';
+const isObject = (state: unknown): state is Record<string, unknown> => !!state && typeof state === 'object' && !Array.isArray(state);
+
+/** The place in the state of a step of the browser's history; `length` is how many steps there are. Null for a state that is not wayPoint's, or not whole. */
+export function stepIn(state: unknown, length: number): Here | null {
+  const mark = isObject(state) ? state[MARK] : null;
+  if (!isObject(mark)) return null;
+  const sub = placeFrom(mark.at), from = placeFrom(mark.from), depth = mark.depth as number;
+  return sub && Number.isInteger(depth) && depth >= 0 && depth < length ? { sub, depth, ...(from && { from }) } : null;
+}
+/** The state with this place in it, or with none. What else it holds stays, and a state that needs no change is the same one. */
+export function stateWith(state: unknown, here: Here | null, always = false): unknown {
+  const has = isObject(state) && MARK in state;
+  if (!here) {
+    if (!has) return state;
+    const { [MARK]: _, ...rest } = state;
+    return Object.keys(rest).length ? rest : null;
+  }
+  // A tab has a place in its state only once a step has led away from it.
+  if (!has && !here.depth && !always) return state;
+  const mark = { at: here.sub, depth: here.depth, ...(here.from && { from: here.from }) };
+  return has && JSON.stringify(state[MARK]) === JSON.stringify(mark) ? state : { ...(isObject(state) ? state : {}), [MARK]: mark };
+}
+
+/** Keeps the address, and the state of the step it belongs to, at `place`; null is any other page. Not `on`: both are left alone. `landed` counts the steps
+ *  the browser has made; while one is on its way (`moving`) the address there is still that of the page that is left. */
+export function useBookAddress(on: boolean, place: Here | EventsAddress | null, landed: number, moving: () => boolean): void {
   useEffect(() => {
-    const again = () => write.current();
-    window.addEventListener('popstate', again);
-    return () => window.removeEventListener('popstate', again);
-  }, []);
+    if (!on || moving()) return;
+    const { pathname, search, hash } = window.location, here = place && 'events' in place ? null : place;
+    const next = bookInto(search, here ? here.sub : place as EventsAddress | null), state = stateWith(window.history.state, here);
+    if (next !== search || state !== window.history.state) window.history.replaceState(state, '', pathname + next + hash);
+  }, [on, place, landed, moving]);
 }

@@ -5252,7 +5252,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.0.15 is out. You have 1.0.14.",
+    "note": "wayPoint 1.2.0 is out. You have 1.1.0.",
     "more": "Last checked 10:00Z",
     "control": {
      "kind": "button",
@@ -7252,7 +7252,7 @@
     "key": "waypoint-version",
     "label": "Version",
     "state": "x.y.z, build 1, MIT licence",
-    "note": "wayPoint 1.0.15 is out. It can wait until after the flight.",
+    "note": "wayPoint 1.2.0 is out. It can wait until after the flight.",
     "more": "Last checked 10:00Z"
    },
    {

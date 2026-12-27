@@ -30,6 +30,7 @@ internal class Wrapped(IFlightStore inner) : IFlightStore
     public virtual TrackEnds LoadEnds(string id) => inner.LoadEnds(id);
     public virtual IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
     public virtual void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
+    public virtual DateTimeOffset? LoadSince(string topic) => inner.LoadSince(topic);
     public virtual IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
     public virtual int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
     public virtual int RemoveImported(string origin) => inner.RemoveImported(origin);

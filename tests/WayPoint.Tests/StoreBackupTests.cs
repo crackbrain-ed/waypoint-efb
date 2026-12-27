@@ -9,7 +9,8 @@ namespace WayPoint.Tests;
 /// <summary>The copies of the flight file (B1 to B8) and the way back from one (X12, X13). All on temp folders.</summary>
 public sealed class StoreBackupTests : IDisposable
 {
-    private const string First = "waypoint-20260110T100000Z-v10.sqlite";
+    private static readonly string First = $"waypoint-20260110T100000Z-v{FlightStore.NewestVersion}.sqlite";
+    private static readonly int Newer = FlightStore.NewestVersion + 1;
     private readonly TempFolder _folder = new();
     private readonly ManualClock _clock = new();
     private readonly List<string> _log = [];
@@ -88,7 +89,7 @@ public sealed class StoreBackupTests : IDisposable
         // The file is still the store's: it goes on being written.
         Add(store, "b");
         Assert.NotNull(store.Load("b"));
-        Assert.Equal((At(0), 10), (Backup().List().Single().At, Backup().List().Single().Version));
+        Assert.Equal((At(0), FlightStore.NewestVersion), (Backup().List().Single().At, Backup().List().Single().Version));
     }
 
     [Fact]
@@ -603,7 +604,7 @@ public sealed class StoreBackupTests : IDisposable
     }
 
     private const string Trace = "TRACE-NUMBER";
-    private const string OldBackup = "waypoint-20251201T100000Z-v10.sqlite";
+    private static readonly string OldBackup = $"waypoint-20251201T100000Z-v{FlightStore.NewestVersion}.sqlite";
 
     private static string Text(string path) => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path));
 
@@ -624,7 +625,7 @@ public sealed class StoreBackupTests : IDisposable
         Directory.CreateDirectory(Backups);
         var path = backup ? Path.Combine(Backups, OldBackup) : FlightStore.CopyOf(_folder.Db, 9);
         File.Copy(_folder.Db, path);
-        Sql(path, "PRAGMA application_id = 0;" + (backup ? "" : "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9;") + more);
+        Sql(path, "PRAGMA application_id = 0;" + (backup ? "" : OldBooks.Back(9)) + more);
         return path;
     }
 
@@ -765,7 +766,7 @@ public sealed class StoreBackupTests : IDisposable
     {
         OldCopy(backup: false);
         File.Delete(FlightStore.CopyOf(_folder.Db, 9));
-        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9; PRAGMA application_id = 0;");
+        Sql(_folder.Db, OldBooks.Back(9) + "PRAGMA application_id = 0;");
         Assert.Equal(BackupResult.Made, Backup().Make(Go));
         FlightStore.Open(_folder.Db, rules: RealSources.Rules).Dispose();
         Assert.True(Backup().UpgradeKept);
@@ -779,7 +780,7 @@ public sealed class StoreBackupTests : IDisposable
     public void F1_damaged_files_copies_of_a_newer_wayPoint_and_the_pilot_s_own_are_left_alone()
     {
         var path = OldCopy(backup: true);
-        foreach (var name in new[] { "waypoint.sqlite.damaged-20250101T100000Z", "waypoint.version-11.sqlite", "waypoint.version-mine.sqlite", "backups/mine.sqlite", "backups/waypoint-20251201T100000Z-v11.sqlite" })
+        foreach (var name in new[] { "waypoint.sqlite.damaged-20250101T100000Z", $"waypoint.version-{Newer}.sqlite", "waypoint.version-mine.sqlite", "backups/mine.sqlite", $"backups/waypoint-20251201T100000Z-v{Newer}.sqlite" })
             File.Copy(path, Path.Combine(_folder.Path, name));
         File.Delete(path);
         var files = Files();
@@ -847,7 +848,7 @@ public sealed class StoreBackupTests : IDisposable
     public void B7_a_backup_of_an_older_format_is_brought_up_to_date_and_leaves_the_upgrade_copy_alone()
     {
         Fill("a");
-        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9;");
+        Sql(_folder.Db, OldBooks.Back(9));
         Assert.Equal(BackupResult.Made, Backup().Make(Go));
         var name = Backup().List().Single().Name;
         Assert.EndsWith("-v9.sqlite", name);
@@ -855,7 +856,7 @@ public sealed class StoreBackupTests : IDisposable
         File.WriteAllText(upgrade, "the copy from the real upgrade");
         File.WriteAllText(_folder.Db, "damaged beyond reading");
         Assert.Equal(RestoreResult.Restored, Backup().Restore(name, out _));
-        Assert.Equal("10", Content(_folder.Db)[0]);
+        Assert.Equal(OldBooks.Newest, Content(_folder.Db)[0]);
         Assert.Equal("the copy from the real upgrade", File.ReadAllText(upgrade));
         Assert.Equal("9", Content(Path.Combine(Backups, name))[0]);
     }
@@ -874,13 +875,13 @@ public sealed class StoreBackupTests : IDisposable
         // Not wayPoint's names, a newer format by its name, one by its content, one that is no database, and one cut short.
         var wrong = new List<string>
         {
-            Put("waypoint-20270101T000000Z-v10.sqlite.old"), Put("other-20270101T000000Z-v10.sqlite"), Put("waypoint-20271301T000000Z-v10.sqlite"),
-            Put("waypoint-20270101T000000Z-v11.sqlite"), Put("waypoint-20270102T000000Z-v10.sqlite"),
+            Put($"waypoint-20270101T000000Z-v{FlightStore.NewestVersion}.sqlite.old"), Put($"other-20270101T000000Z-v{FlightStore.NewestVersion}.sqlite"), Put($"waypoint-20271301T000000Z-v{FlightStore.NewestVersion}.sqlite"),
+            Put($"waypoint-20270101T000000Z-v{Newer}.sqlite"), Put($"waypoint-20270102T000000Z-v{FlightStore.NewestVersion}.sqlite"),
         };
-        Sql(Path.Combine(Backups, wrong[4]), "PRAGMA user_version = 11;");
-        wrong.Add("waypoint-20270103T000000Z-v10.sqlite");
+        Sql(Path.Combine(Backups, wrong[4]), $"PRAGMA user_version = {Newer};");
+        wrong.Add($"waypoint-20270103T000000Z-v{FlightStore.NewestVersion}.sqlite");
         File.WriteAllText(Path.Combine(Backups, wrong[5]), "not a database");
-        wrong.Add("waypoint-20270104T000000Z-v10.sqlite");
+        wrong.Add($"waypoint-20270104T000000Z-v{FlightStore.NewestVersion}.sqlite");
         File.WriteAllBytes(Path.Combine(Backups, wrong[6]), File.ReadAllBytes(good)[..20_000]);
 
         var offered = Backup().NewestGood()!;
@@ -900,8 +901,8 @@ public sealed class StoreBackupTests : IDisposable
         foreach (var secret in new[] { "pin.dat", "devices.dat", "fr24.dat", "settings.json" }) File.WriteAllText(Path.Combine(_folder.Path, secret), "example");
         Directory.CreateDirectory(Backups);
         // What a crash left of an earlier one.
-        File.WriteAllText(Path.Combine(Backups, "waypoint-20260109T100000Z-v10.sqlite.part"), "half");
-        File.WriteAllText(Path.Combine(Backups, "waypoint-20260109T100000Z-v10.sqlite.part-journal"), "half");
+        File.WriteAllText(Path.Combine(Backups, $"waypoint-20260109T100000Z-v{FlightStore.NewestVersion}.sqlite.part"), "half");
+        File.WriteAllText(Path.Combine(Backups, $"waypoint-20260109T100000Z-v{FlightStore.NewestVersion}.sqlite.part-journal"), "half");
         Assert.Equal(BackupResult.Made, Backup().Make(Go));
         Assert.Equal([First], Kept());
     }

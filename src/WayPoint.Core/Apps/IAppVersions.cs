@@ -35,6 +35,8 @@ public interface IInstalledApps
     /// <summary>Joins a scan under way.</summary>
     Task ScanAsync();
     IReadOnlyList<AppPlace> Places();
+    /// <summary>Whether the file of a program is there. One look at the drive.</summary>
+    bool IsThere(string program);
     /// <summary>The uninstall list, as the last scan read it.</summary>
     IReadOnlyList<AppRecord> Records { get; }
     /// <summary>There was a scan, or the pilot added an app, took one away or approved another file of one.</summary>

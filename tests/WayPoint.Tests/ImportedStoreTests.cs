@@ -133,7 +133,7 @@ public sealed class ImportedStoreTests : IDisposable
         {
             db.Open();
             using var command = db.CreateCommand();
-            command.CommandText = "DROP TABLE approaches; DROP TABLE briefings; DROP TABLE real_world; DROP TABLE real_twins; DROP TABLE real_world_calls; DROP TABLE real_world_holds; DROP TABLE imported_sessions; PRAGMA user_version = 7;";
+            command.CommandText = OldBooks.Back(7);
             command.ExecuteNonQuery();
         }
 
