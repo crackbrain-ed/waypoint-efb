@@ -39,7 +39,6 @@ Logged
 MSFS
 Microsoft
 Minimise
-Missed
 Networks
 Operate
 Orchestrate
@@ -700,12 +699,14 @@ millibars
 min
 minute
 minutes
+missed
 missing
 model
 models
 moderate
 moment
 mon
+month
 monthly
 more
 move
@@ -748,6 +749,7 @@ nothing
 notice
 notification
 notifications
+notlate
 now
 null
 number
@@ -1206,6 +1208,7 @@ version's
 versions
 view
 visibility
+visits
 wait
 waiting
 waits

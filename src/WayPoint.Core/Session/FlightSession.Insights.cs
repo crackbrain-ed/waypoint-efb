@@ -221,6 +221,23 @@ public sealed partial class FlightSession
         }
     }
 
+    /// <summary>The flights behind a number. A set that names a type or a registration of none of them is refused, and as long as some are still to be read none is.</summary>
+    public (CommandResult Result, FlightSetView? View) FlightsOf(FlightSet set, TimeZoneInfo zone)
+    {
+        try
+        {
+            var draft = ScoreDraft.Current;
+            var (rows, _, unread) = Book(zone, draft);
+            if (unread == 0 && set.NamesAnUnknown(rows)) return (CommandResult.UnknownSet, null);
+            var rules = new SetRules(BookRow.CentrelineTold, FocusGoals.RateOf(FocusGoals.Chosen(_recorder.Store.LoadCoaching()), draft));
+            return (CommandResult.Ok, FlightSetView.Of(set, rows, rules, unread));
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
     /// <summary>What the page of an answer draws, from the book as it is held.</summary>
     public (CommandResult Result, AnswerPageView? View) AnswerPage(string id, TimeZoneInfo zone)
     {
