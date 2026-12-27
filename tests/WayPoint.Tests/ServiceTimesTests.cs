@@ -47,8 +47,8 @@ public sealed class ServiceTimesTests : IDisposable
         _folder.Dispose();
     }
 
-    private static ServiceRow Row(StandService service, int? from, int? to) =>
-        new(ServiceSource.Handling, service, from is { } f ? At(f) : null, to is { } t ? At(t) : null);
+    private static ServiceRow Row(StandService service, int? from, int? to, bool final = false) =>
+        new(ServiceSource.Handling, service, from is { } f ? At(f) : null, to is { } t ? At(t) : null) { Final = final };
 
     private static ServiceRow Phase(string phase, int? from, int? to) =>
         new(ServiceSource.Loading, null, from is { } f ? At(f) : null, to is { } t ? At(t) : null, phase);
@@ -56,7 +56,7 @@ public sealed class ServiceTimesTests : IDisposable
     // What is made of the states.
 
     /// <summary>One state a second from second 0; "." is an empty part, "-" no answer, "_" no look at all.</summary>
-    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0)
+    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0, int? asOf = null, bool again = false)
     {
         watch ??= new();
         rows ??= [];
@@ -64,7 +64,7 @@ public sealed class ServiceTimesTests : IDisposable
         {
             if (states[i] == '_') continue;
             HandlingState? state = states[i] switch { 'n' => NotCalled, 'c' => Called, 'r' => Running, 'd' => Done, _ => null };
-            rows = watch.Look(rows, states[i] == '-' ? null : new HandlingStatus(null, state), At(from + i));
+            rows = watch.Look(rows, states[i] == '-' ? null : new HandlingStatus(null, state), At(from + i), asOf is { } last ? At(last) : null, again);
         }
         return rows;
     }
@@ -136,17 +136,41 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Same(rows, watch.Look(rows, (LoadingStatus?)null, At(9)));
     }
 
-    /// <summary>After a restart of wayPoint the start in the file counts on; after one of the sim it does not.</summary>
+    /// <summary>After a restart: open at 1 and last read at 2, looked at again from 100.</summary>
+    [Theory]
+    [InlineData("rrrdn", 2, 1, 103, false)]
+    // Read too long ago, or not known when: it is another run, and its end alone was seen.
+    [InlineData("rrrdn", -201, null, 103, false)]
+    [InlineData("rrrdn", null, null, 103, false)]
+    // No longer running at the first look: when it ended was not seen, and a later run is not this one.
+    [InlineData("ddnn", 2, null, null, true)]
+    [InlineData("nnrrd", 2, null, null, true)]
+    [InlineData("ccrrd", 2, null, null, true)]
+    [InlineData("..ddn", 2, null, null, true)]
+    // Not told yet.
+    [InlineData("..--", 2, 1, null, false)]
+    public void Risk2_an_open_start_outlives_a_restart_only_while_its_service_is_still_seen_running(string states, int? asOf, int? from, int? to, bool final) =>
+        Assert.Equal([Row(StandService.Boarding, from, to, final)], Watch(states, Watch("nrr"), from: 100, asOf: asOf));
+
     [Fact]
-    public void A_start_from_the_file_goes_on_and_one_of_a_sim_that_is_gone_does_not()
+    public void Risk2_what_had_ended_before_a_sim_or_wayPoint_was_gone_is_never_moved()
     {
-        var kept = Watch("nrr");
-        Assert.Equal([Row(StandService.Boarding, 1, 103)], Watch("rrrdn", kept, from: 100));
-        // Done when it is first looked at again: when it ended was not seen.
-        Assert.Equal(kept, Watch("ddnn", kept, from: 100));
-        Assert.Equal([Row(StandService.Boarding, null, 103)], Watch("nrrd", ServiceWatch.Cut(kept), from: 100));
-        var ended = Watch("nrd");
-        Assert.Same(ended, ServiceWatch.Cut(ended));
+        var ended = Watch("nrrd");
+        var final = Row(StandService.Boarding, 1, 3, true);
+        foreach (var kept in new[] { ServiceWatch.Cut(ended), ServiceWatch.Ended(ended) })
+        {
+            Assert.Equal([final], kept);
+            foreach (var states in new[] { "nrrd", "rrd", "dnrd", "ncd" }) Assert.Same(kept, Watch(states, kept, from: 600, asOf: 599));
+            // Not moved since a restart: a new run that is seen from its start takes its place, and no other.
+            Assert.Equal([Row(StandService.Boarding, 601, 603)], Watch("nrrd", kept, from: 600, again: true));
+            Assert.Same(kept, Watch("rrd", kept, from: 600, again: true));
+            Assert.Same(kept, Watch("n____________rrd", kept, from: 600, again: true));
+        }
+        var open = Watch("nrr");
+        Assert.Same(open, ServiceWatch.Ended(open));
+        Assert.Equal([Row(StandService.Boarding, null, null)], ServiceWatch.Cut(open));
+        // One that was called off and called again while it was followed is no new run.
+        Assert.Equal([Row(StandService.Boarding, 1, 8)], Watch("nrrdnnrrd", again: true));
     }
 
     // The loading program.
@@ -168,6 +192,25 @@ public sealed class ServiceTimesTests : IDisposable
         // Silent for long: when it turned was not seen.
         Assert.Empty(Phases((0, "Idles"), (60, "Loads")));
         Assert.Empty(Phases((0, ""), (5, "Loads"), (10, "")));
+    }
+
+    [Fact]
+    public void A_sim_that_is_gone_leaves_the_loading_program_s_phases_alone_and_a_restart_ends_those_that_are_no_longer_said()
+    {
+        var watch = new ServiceWatch();
+        IReadOnlyList<ServiceRow> Say(IReadOnlyList<ServiceRow> rows, ServiceWatch to, int at, string phase, int? asOf = null) =>
+            to.Look(rows, new LoadingStatus(phase, null), At(at), asOf is { } a ? At(a) : null);
+        var rows = Say(Say([], watch, 0, "Idles"), watch, 5, "Loads");
+        Assert.Same(rows, ServiceWatch.Cut(rows));
+        watch.Forget();
+        Assert.Equal([Phase("Loads", 5, 10), Phase("Waits", 10, null)], Say(rows, watch, 10, "Waits"));
+
+        // A restart: still said a moment later, it goes on; said the next day, or another one said, it has no end.
+        ServiceWatch after = new(), late = new(), other = new();
+        Assert.Equal([Phase("Loads", 5, 40), Phase("Waits", 40, null)], Say(Say(rows, after, 35, "Loads", 5), after, 40, "Waits"));
+        var open = Phase("Loads", 5, null) with { Final = true };
+        Assert.Equal([open, Phase("Waits", 86_405, null)], Say(Say(rows, late, 86_400, "Loads", 5), late, 86_405, "Waits"));
+        Assert.Equal([open], Say(Say(Say(rows, other, 35, "Waits", 5), other, 40, "Loads"), other, 45, "Waits").Where(r => r.Phase == "Loads"));
     }
 
     [Fact]
@@ -349,7 +392,7 @@ public sealed class ServiceTimesTests : IDisposable
         var to = Says(3, s => s with { Pushback = Done }, Rolls);
         Assert.Equal([Row(StandService.Pushback, from, to)], Kept(id));
 
-        // Towed once more, and the sim closes under it.
+        // The sim closes with the catering under way and the pushback done.
         Says(5, s => s with { Pushback = NotCalled, Catering = Running }, Rolls);
         _session.Handle(new SimClosed(At(_t)));
         _t += 60;
@@ -358,7 +401,119 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
         Run(3, Rolls);
         var ended = Says(3, s => s with { Catering = Done }, Rolls);
-        Assert.Equal([Row(StandService.Pushback, from, to), Row(StandService.Catering, null, ended)], Kept(id));
+        // Pushed once more: that is not the end of the first one.
+        Says(5, s => s with { Pushback = Running }, Rolls);
+        Says(3, s => s with { Pushback = Done }, Rolls);
+        Assert.Equal([Row(StandService.Pushback, from, to, true), Row(StandService.Catering, null, ended)], Kept(id));
+    }
+
+    [Theory]
+    // The next day, with the sim closed too: done at the first look, or pushed anew.
+    [InlineData(86_400, "d", false, false)]
+    [InlineData(86_400, "nrd", false, false)]
+    [InlineData(86_400, "rd", false, true)]
+    // A minute later, and it was over by then.
+    [InlineData(60, "nrd", false, false)]
+    // A minute later, still running.
+    [InlineData(60, "rd", true, true)]
+    public void Risk2_a_pushback_that_was_open_at_a_restart_is_no_day_long(int later, string states, bool start, bool end)
+    {
+        Open();
+        Connect();
+        var id = Start();
+        Run(5);
+        var from = Says(20, s => s with { Pushback = Running }, Rolls);
+        _session.Shutdown(At(_t));
+        _t += later;
+        Open();
+        _handler.Says = _handler.Says! with { Pushback = states[0] switch { 'n' => NotCalled, 'r' => Running, _ => Done } };
+        Connect();
+        Run(3, Rolls);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        var to = 0;
+        foreach (var state in states) to = Says(3, s => s with { Pushback = state switch { 'n' => NotCalled, 'r' => Running, _ => Done } }, Rolls);
+        Assert.Equal([Row(StandService.Pushback, start ? from : null, end ? to : null, !end)], Kept(id));
+    }
+
+    [Fact]
+    public void Risk2_a_second_restart_under_the_question_drops_an_open_start()
+    {
+        Open();
+        Connect();
+        var id = Start();
+        Run(5);
+        Says(20, s => s with { Pushback = Running }, Rolls);
+        for (var i = 0; i < 2; i++)
+        {
+            _session.Shutdown(At(_t));
+            Open();
+            Connect();
+            Run(5, Rolls);
+        }
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Run(3, Rolls);
+        var to = Says(3, s => s with { Pushback = Done }, Rolls);
+        Assert.Equal([Row(StandService.Pushback, null, to)], Kept(id));
+    }
+
+    /// <summary>A flight that is kept over a restart at the stand, as its connect was used.</summary>
+    private void Dispatched(params ServiceRow[] services)
+    {
+        var flight = new StoredFlight
+        {
+            Id = "a", Source = "real", StartedAt = At(0), Status = FlightStatus.Open, LastSavedAt = At(100), Services = services,
+            Start = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), State = new() { Client = new(At(1), null), Detector = new() { LastAt = At(100) } },
+        };
+        using var store = FlightStore.Open(_folder.Db);
+        store.Save(new(flight, [], [], []) { Services = flight.Services });
+    }
+
+    [Fact]
+    public void A_restart_at_the_stand_keeps_the_finished_times_and_takes_those_of_a_run_seen_to_start_again()
+    {
+        Dispatched(Row(StandService.Boarding, 10, 50), Row(StandService.Fuel, 20, null), Row(StandService.Catering, 60, null), Phase("Loads", 5, 90));
+        Open();
+        var kept = new[] { Row(StandService.Boarding, 10, 50, true), Row(StandService.Fuel, 20, null), Row(StandService.Catering, 60, null), Phase("Loads", 5, 90) with { Final = true } };
+        Assert.Equal(kept, Kept("a"));
+        _t = 130;
+        Connect();
+        // The catering still runs, the fuel does not.
+        Says(5, s => s with { Catering = Running });
+        var done = Says(5, s => s with { Catering = Done });
+        Assert.Equal([kept[0], Row(StandService.Fuel, null, null, true), Row(StandService.Catering, 60, done), kept[3]], Kept("a"));
+        var from = Says(5, s => s with { Boarding = Running });
+        var to = Says(5, s => s with { Boarding = Done });
+        Assert.Equal([Row(StandService.Boarding, from, to), Row(StandService.Fuel, null, null, true), Row(StandService.Catering, 60, done), kept[3]], Kept("a"));
+        // Another flight loaded clears them all the same.
+        Load();
+        Says(3, s => s with { Boarding = NotCalled, Catering = NotCalled });
+        Assert.Empty(Kept("a"));
+    }
+
+    [Fact]
+    public void A_restart_whose_rows_are_read_only_later_keeps_the_finished_times_too()
+    {
+        Dispatched(Row(StandService.Boarding, 10, 50));
+        using var file = FlightStore.Open(_folder.Db);
+        Open(new FailsOnce(file) { FailPlan = true });
+        for (_t = 110; _t < 130; _t++) _session.Tick(At(_t));
+        Assert.Equal([Row(StandService.Boarding, 10, 50, true)], Kept("a"));
+    }
+
+    /// <summary>The last save can be of a time without the sim: the last sample counts, and here there is none.</summary>
+    [Fact]
+    public void Risk2_a_second_restart_at_the_stand_without_the_sim_drops_an_open_start()
+    {
+        Dispatched(Row(StandService.Boarding, 10, null));
+        Open();
+        _recorder.Touch();
+        _session.Shutdown(At(5_000));
+        Open();
+        _t = 5_010;
+        Connect();
+        Says(5, s => s with { Boarding = Running });
+        var to = Says(5, s => s with { Boarding = Done });
+        Assert.Equal([Row(StandService.Boarding, null, to)], Kept("a"));
     }
 
     [Fact]
@@ -498,9 +653,10 @@ public sealed class ServiceTimesTests : IDisposable
             Start = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), State = new() { Client = new(At(1), null) },
         };
         using (var store = FlightStore.Open(_folder.Db)) store.Save(new(flight, [], [], []) { Services = flight.Services });
+        // First a restart that can't read them back keeps what had ended.
         Open(new Unread(FlightStore.Open(_folder.Db)));
         Assert.Equal("a", _session.FlightId);
-        Assert.Single(_store!.Load("a")!.Services);
+        Assert.Equal([Row(StandService.Boarding, 1, 2, true)], Kept("a"));
         _t = 10;
         Connect();
         _session.Handle(new SimClosed(At(_t)));

@@ -13,6 +13,8 @@ public sealed class ServiceWatch
     private static readonly TimeSpan Near = TimeSpan.FromSeconds(10);
     /// <summary>The same for the loading program, which is asked every 5 seconds: its moments are that much less exact.</summary>
     private static readonly TimeSpan NearPhase = TimeSpan.FromSeconds(30);
+    /// <summary>A service that ran when wayPoint stopped is the same one after the restart when no more time than this has passed.</summary>
+    public static readonly TimeSpan SameRun = TimeSpan.FromMinutes(5);
     /// <summary>A phase is a word from outside.</summary>
     public const int PhaseLength = 40, MaxPhases = 12;
 
@@ -21,19 +23,27 @@ public sealed class ServiceWatch
     private DateTimeOffset? _answered;
     private (string Name, DateTimeOffset At)? _phase;
 
-    /// <summary>The sim closed or its flight was replaced: what was seen before says nothing about what comes.</summary>
+    /// <summary>The sim closed or its flight was replaced: what the handling said before says nothing about what comes. The loading program goes on.</summary>
     public void Forget()
     {
         _known.Clear();
-        (_answered, _phase) = (null, null);
+        _answered = null;
     }
 
-    /// <summary>A sim that is gone takes the services under way with it: when one ends after that is not the end of what began before.</summary>
-    public static IReadOnlyList<ServiceRow> Cut(IReadOnlyList<ServiceRow> rows) =>
-        rows.Any(r => r is { From: not null, To: null }) ? [.. rows.Select(r => r.To is null ? r with { From = null } : r)] : rows;
+    /// <summary>What has ended by the time of a restart stays as it is.</summary>
+    public static IReadOnlyList<ServiceRow> Ended(IReadOnlyList<ServiceRow> rows) => Each(rows, r => r.To is null ? r : r with { Final = true });
 
+    /// <summary>
+    /// A sim that is gone takes its services with it: what has ended stays as it is, and when one ends after that is not the end
+    /// of what began before. The loading program's phases go on.
+    /// </summary>
+    public static IReadOnlyList<ServiceRow> Cut(IReadOnlyList<ServiceRow> rows) => Each(rows, r =>
+        r.Source != ServiceSource.Handling ? r : r.To is null ? r with { From = null } : r with { Final = true });
+
+    /// <param name="asOf">When the sim was last read before wayPoint stopped; null when it was not.</param>
+    /// <param name="again">The aircraft has not moved since a restart: a service that is over and is seen to start again gets that run's times.</param>
     /// <returns>The same list when nothing changed.</returns>
-    public IReadOnlyList<ServiceRow> Look(IReadOnlyList<ServiceRow> rows, HandlingStatus? said, DateTimeOffset at)
+    public IReadOnlyList<ServiceRow> Look(IReadOnlyList<ServiceRow> rows, HandlingStatus? said, DateTimeOffset at, DateTimeOffset? asOf = null, bool again = false)
     {
         if (said is null) return rows;
         var followed = Within(_answered, at, Near);
@@ -49,35 +59,59 @@ public sealed class ServiceWatch
             _known[service] = (now, at);
             if (before?.State == now) continue;
             var row = rows.FirstOrDefault(r => r.Source == ServiceSource.Handling && r.Service == service);
+            // Begun before this could look. Still running a moment later, it goes on; else when it ended was not seen, and what comes is another run.
+            if (before is null && row is { To: null })
+            {
+                rows = Put(rows, row, now != HandlingState.Running ? row with { From = null, Final = true }
+                    : Within(asOf, at, SameRun) ? row : row with { From = null });
+                continue;
+            }
             // The first start stays. One that was running when it was first looked at has none, and never gets a later one.
-            if (now == HandlingState.Running && row is null)
-                rows = [.. rows, new(ServiceSource.Handling, service, Within(before?.At, at, Near) ? at : null, null)];
+            if (now == HandlingState.Running)
+            {
+                DateTimeOffset? start = Within(before?.At, at, Near) ? at : null;
+                if (row is null) rows = [.. rows, new(ServiceSource.Handling, service, start, null)];
+                else if (row.Final && again && start is not null) rows = Put(rows, row, new(ServiceSource.Handling, service, start, null));
+            }
             // Only "done" is an end. Back at the start, or no state, is none: "done" lasts seconds and can be missed. The empty
             // answers a program gives between running and done do not hide the turn, as long as it went on answering.
             else if (now == HandlingState.Done && before is not null)
             {
                 DateTimeOffset? end = followed ? at : null;
                 if (row is null) rows = [.. rows, new(ServiceSource.Handling, service, null, end)];
-                else if (end is not null) rows = [.. rows.Select(r => ReferenceEquals(r, row) ? r with { To = end } : r)];
+                else if (end is not null && !row.Final) rows = Put(rows, row, row with { To = end });
             }
         }
         return rows;
     }
 
     /// <summary>One row for each phase the program came into: its first start and its last end. The phase it was in when first asked has none.</summary>
+    /// <param name="asOf">As for the services.</param>
     /// <returns>The same list when nothing changed.</returns>
-    public IReadOnlyList<ServiceRow> Look(IReadOnlyList<ServiceRow> rows, LoadingStatus? said, DateTimeOffset at)
+    public IReadOnlyList<ServiceRow> Look(IReadOnlyList<ServiceRow> rows, LoadingStatus? said, DateTimeOffset at, DateTimeOffset? asOf = null)
     {
         if (said?.Phase is not { Length: > 0 } phase) return rows;
         if (phase.Length > PhaseLength) phase = phase[..PhaseLength];
         var before = _phase;
         _phase = (phase, at);
-        if (before is null || before.Value.Name == phase || !Within(before.Value.At, at, NearPhase)) return rows;
+        // One that was open before a restart goes on only when it is still said a moment later.
+        if (before is null)
+            return Each(rows, r => r is { Source: ServiceSource.Loading, To: null } && (r.Phase != phase || !Within(asOf, at, SameRun)) ? r with { Final = true } : r);
+        if (before.Value.Name == phase || !Within(before.Value.At, at, NearPhase)) return rows;
         ServiceRow? Of(string name) => rows.FirstOrDefault(r => r.Source == ServiceSource.Loading && r.Phase == name);
-        if (Of(before.Value.Name) is { } left) rows = [.. rows.Select(r => ReferenceEquals(r, left) ? r with { To = at } : r)];
+        if (Of(before.Value.Name) is { Final: false } left) rows = Put(rows, left, left with { To = at });
         if (Of(phase) is null && rows.Count(r => r.Source == ServiceSource.Loading) < MaxPhases)
             rows = [.. rows, new(ServiceSource.Loading, null, at, null, phase)];
         return rows;
+    }
+
+    private static IReadOnlyList<ServiceRow> Put(IReadOnlyList<ServiceRow> rows, ServiceRow old, ServiceRow row) => Each(rows, r => ReferenceEquals(r, old) ? row : r);
+
+    /// <returns>The same list when nothing changed.</returns>
+    private static IReadOnlyList<ServiceRow> Each(IReadOnlyList<ServiceRow> rows, Func<ServiceRow, ServiceRow> change)
+    {
+        List<ServiceRow> all = [.. rows.Select(change)];
+        return all.SequenceEqual(rows) ? rows : all;
     }
 
     private static bool Within(DateTimeOffset? before, DateTimeOffset at, TimeSpan limit) => before is { } b && at >= b && at - b <= limit;

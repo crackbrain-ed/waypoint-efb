@@ -422,10 +422,10 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
-    public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at) => _services.Look(rows, _handled, at);
+    public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf, bool again) => _services.Look(rows, _handled, at, asOf, again);
 
     /// <summary>The same with what the loading program said last.</summary>
-    public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at) => _services.Look(rows, Loads, at);
+    public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
 
     /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
     public void TicksTaken(IEnumerable<string> tools)

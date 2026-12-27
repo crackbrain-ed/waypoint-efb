@@ -634,6 +634,10 @@ public sealed partial class FlightSession
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
         (_flight, _takenUp) = (flight, flight.Id);
+        // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
+        _servicesAsOf = flight.State.Detector.LastAt;
+        var services = ServiceWatch.Ended(flight.Services);
+        KeepServices(flight, flight.Status == FlightStatus.Open ? services : ServiceWatch.Cut(services));
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {
@@ -658,7 +662,7 @@ public sealed partial class FlightSession
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
             // about to be put under its question. Unread rows are tried again on the tick.
             if (_rowsUnread || heldActive) _recorder.Flush(saved, stamp: false);
-            else HoldAnew(flight, saved);
+            else HoldAnew(flight, saved, sameSim: true);
             return;
         }
         if (flight.Status == FlightStatus.Open) MarkInterrupted(flight, saved);
@@ -826,7 +830,8 @@ public sealed partial class FlightSession
     /// rows are read. It keeps the id, the Start, the pick, the plan and asks, the press and booking, and the programs
     /// being started; what was read from the sim goes. A flight that began by itself is only discarded.
     /// </summary>
-    private void HoldAnew(StoredFlight flight, DateTimeOffset at)
+    /// <param name="sameSim">After a restart: the times of the services stay. A close, load or jump clears them.</param>
+    private void HoldAnew(StoredFlight flight, DateTimeOffset at, bool sameSim = false)
     {
         _generation++;
         if (flight.Start is null)
@@ -846,6 +851,8 @@ public sealed partial class FlightSession
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
+            // A list of its own is written, also an empty one: it clears the rows in the file where they are not deleted.
+            Services = sameSim ? flight.Services : new List<ServiceRow>(),
         };
         if (_rowsUnread)
         {
@@ -853,8 +860,6 @@ public sealed partial class FlightSession
             (next.NextSampleSeq, next.NextStageSeq, next.NextEventSeq) = (flight.NextSampleSeq, flight.NextStageSeq, flight.NextEventSeq);
             _recorder.Release();
             next.Gaps = flight.Gaps;
-            // The services were read from the sim that is gone. A list of its own is written, also an empty one: it clears the rows in the file.
-            next.Services = new List<ServiceRow>();
             Hold(next, at);
             _rowsUnread = true;
         }
@@ -943,7 +948,7 @@ public sealed partial class FlightSession
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
             // Until the take-off: what is called at the stand after the landing is no service of this departure.
             if (usable && !_presence.MainMenu && !flight.State.Detector.AirborneSeen && !HasFlown(flight))
-                KeepServices(flight, flow.Served(flight.Services, at));
+                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf, again: !flight.Active));
         }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
         if (_presence.MainMenu || FlightPresence.AtNullIsland(sample)) return;
@@ -1087,6 +1092,9 @@ public sealed partial class FlightSession
         }
         flight.Gaps = Gaps.Back(flight.Gaps, at, _rules.NoDataAfter);
     }
+
+    /// <summary>When the sim was last read before the restart this flight was taken up in.</summary>
+    private DateTimeOffset? _servicesAsOf;
 
     private void KeepServices(StoredFlight flight, IReadOnlyList<ServiceRow> services)
     {

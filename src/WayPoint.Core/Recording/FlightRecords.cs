@@ -238,6 +238,8 @@ public sealed record GapRow(GapKind Kind, DateTimeOffset From, DateTimeOffset? T
 /// <param name="Phase">Of the loading program, in its own word: text from outside.</param>
 public sealed record ServiceRow(ServiceSource Source, StandService? Service, DateTimeOffset? From, DateTimeOffset? To, string? Phase = null)
 {
+    /// <summary>It is over, whatever is seen later: contact with what it was read from was lost since, by a restart or a sim that closed.</summary>
+    public bool Final { get; init; }
     /// <summary>Null, "can't tell", unless both ends were seen.</summary>
     public TimeSpan? Length => From is { } from && To is { } to && to >= from ? to - from : null;
 }

@@ -224,7 +224,7 @@ public sealed class FlightStore : IFlightStore
     private const string ServicesTable = """
         CREATE TABLE service_times (
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, source TEXT NOT NULL, service TEXT,
-            from_at INTEGER, to_at INTEGER, phase TEXT,
+            from_at INTEGER, to_at INTEGER, phase TEXT, final INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
         """;
 
@@ -601,7 +601,7 @@ public sealed class FlightStore : IFlightStore
         {
             var (service, phase) = (OldNames.Read<StandService>(row["service"] as string), row["phase"] as string);
             if (OldNames.Read<ServiceSource>(row["source"] as string) is { } source && (source == ServiceSource.Handling ? service is not null : phase is not null))
-                services[(string)row["flight_id"]].Add(new(source, service, Time("from_at"), Time("to_at"), phase));
+                services[(string)row["flight_id"]].Add(new(source, service, Time("from_at"), Time("to_at"), phase) { Final = row["final"] is not 0L });
         }
         foreach (var flight in flights)
             if (services.TryGetValue(flight.Id, out var own)) flight.Services = own;
@@ -612,7 +612,7 @@ public sealed class FlightStore : IFlightStore
         if (_at < WithServices) return;
         Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
         for (var i = 0; i < services.Count; i++)
-            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), Ms(services[i].From), Ms(services[i].To), services[i].Phase);
+            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), Ms(services[i].From), Ms(services[i].To), services[i].Phase, services[i].Final);
     }
 
     /// <summary>Nothing of a flight that is over stays open: it ends at the last sample. What began only then is none.</summary>
