@@ -9,15 +9,17 @@ import { GateDots } from '../../ui/data/GateDots.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useApproaches } from './useApproaches.ts';
+import { useReading } from './useKept.ts';
 
-export default function Approach({ view, lost, approaches, onSub }: TabProps) {
+export default function Approach({ view, lost, approaches, up }: TabProps) {
   const { flown, failed, again } = useApproaches(approaches, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = depth && gatesOf(view);
+  useReading(!flown && !failed);
   return (
     <>
       <section className="wl-page-insights__section" aria-labelledby="approach">
-        <div><Button kind="link" icon="chevron-left" press="app.back" onPress={() => onSub({ tab: 'home' })}>{words.back}</Button></div>
+        <div><Button kind="link" icon="chevron-left" press="app.back" onPress={up}>{words.back}</Button></div>
         <div className="wl-page-insights__head">
-          <h2 className="wl-page-logbook__title" id="approach">{words.title}</h2>
+          <h2 className="wl-page-logbook__title" id="approach" tabIndex={-1}>{words.title}</h2>
           <div data-v="app.how"><Measured {...howApproach(view)} /></div>
           {sub && <p className="wl-page-insights__sub">{sub}</p>}
           <p className="wl-page-insights__sub">{line}</p>

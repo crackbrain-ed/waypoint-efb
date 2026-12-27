@@ -421,7 +421,7 @@ public static class WebServer
                 : !plugin.Usable ? Failure(409, "not-in-use", plugin.NotUsed!) : Answer(await worker.SignInAsync(site))).WithMetadata(new OpensWindow());
         if (setup is not null) SetupRoutes(app, parts, setup);
         if (history is not null) HistoryRoutes.Map(app, history);
-        if (apps is not null) AppRoutes(app, apps, worker);
+        if (apps is not null) AppRoutes(app, apps, worker, hub, setup);
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
@@ -557,6 +557,8 @@ public static class WebServer
     /// <param name="Forget">Forget the app; nothing else may be asked with it.</param>
     private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version, bool? Forget = null);
     private sealed record NoticeBody(bool? Start);
+    private sealed record LaterBody(string? Scenario);
+    private sealed record LeaveBody(string? Id);
 
     private static IResult AppRefusal(AppResult result) => result switch
     {
@@ -573,7 +575,7 @@ public static class WebServer
         _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
     };
 
-    private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker)
+    private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker, SnapshotHub hub, SetupService? setup)
     {
         PcOnlyRoute(app.MapGet("/api/apps/choices", async (string? from) =>
             from is "installed" or "running" ? Results.Json(await apps.ChoicesAsync(from), Snapshot.Json) : BadRequest()));
@@ -584,6 +586,18 @@ public static class WebServer
         }).WithMetadata(new OpensWindow()));
         PcOnlyRoute(app.MapPost("/api/apps/notices/{key}", async (string key, HttpRequest request) =>
             await Body<NoticeBody>(request) is { Start: { } start } ? Answer(await worker.AnswerAppAsync(key, start)) : BadRequest()));
+        if (setup is null) return;
+        // "Not now" hides a line that a phone shows too, and changes nothing else.
+        app.MapPost("/api/apps/updates/later", async (HttpRequest request) =>
+        {
+            if (await Body<LaterBody>(request) is not { Scenario: { } scenario }) return BadRequest();
+            if (!setup.Programs.Scenarios.Has(scenario)) return Refusal(CommandResult.UnknownScenario);
+            apps.Updates?.Later(scenario);
+            return Results.Json(hub.Latest, Snapshot.Json);
+        });
+        PcOnlyRoute(app.MapPost("/api/apps/updates/skip", async (HttpRequest request) =>
+            await Body<LeaveBody>(request) is not { Id: { } id } ? BadRequest()
+                : apps.Updates?.Skip(id) == true ? new SetupAnswer(setup, apps) : AppRefusal(AppResult.UnknownApp)));
     }
 
     private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
