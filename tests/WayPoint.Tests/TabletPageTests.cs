@@ -10,7 +10,7 @@ namespace WayPoint.Tests;
 public sealed class TabletPageTests
 {
     private const string Mark = "the tablet's version";
-    private static readonly string[] Files = ["index.html", "assets/index-Ab_1.js", "assets/index-Ab_1.css", "assets/Font-Ab_1.woff2", "assets/Font-Ab_1.ttf"];
+    private static readonly string[] Files = ["index.html", "assets/index-Ab_1.js", "assets/index-Ab_1.css", "assets/Font-Ab_1.woff2", "assets/Font-Ab_1.ttf", "assets/scene-Ab_1.svg"];
 
     /// <summary>A web output of its own, with today's page and the tablet's.</summary>
     private static TempFolder Web()
@@ -45,6 +45,7 @@ public sealed class TabletPageTests
         (await Get("/tablet/assets/index-Ab_1.css", HttpStatusCode.OK, "text/css")).Dispose();
         (await Get("/tablet/assets/Font-Ab_1.woff2", HttpStatusCode.OK, "font/woff2")).Dispose();
         (await Get("/tablet/assets/Font-Ab_1.ttf", HttpStatusCode.OK, "font/ttf")).Dispose();
+        (await Get("/tablet/assets/scene-Ab_1.svg", HttpStatusCode.OK, "image/svg+xml")).Dispose();
         (await Get("/tablet/no-such-file.js", HttpStatusCode.NotFound)).Dispose();
         var (status, headers) = await Raw(host.Address, "/tablet");
         Assert.Equal(("HTTP/1.1 301 Moved Permanently", new Uri(host.Address, "/tablet/").AbsoluteUri, TabletPolicy(host.Address)),
@@ -127,6 +128,7 @@ public sealed class TabletPageTests
     [InlineData(@"/x/..\tablet\index.html")]
     [InlineData("/x/../tablet/index.html")]
     [InlineData("/tablet/assets/../index.html")]
+    [InlineData("/tablet/assets/..%2f..%2findex.html")]
     public async Task Another_way_to_write_the_address_gets_no_file_of_the_tablets(string target)
     {
         using var web = Web();

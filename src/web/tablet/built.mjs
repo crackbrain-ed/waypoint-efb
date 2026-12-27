@@ -54,6 +54,18 @@ assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ u
 const V1 = 1559234, TIMES = 1.3, size = bytes(script).length;
 assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
 
+// The scenes of the wallpapers: each lies here once, as it is in the repository. The script asks for the files and does not hold their text.
+const art = new URL('../../../design-system/wallpapers/', import.meta.url), scenes = readdirSync(art).filter((f) => f.endsWith('.svg'));
+const svgs = files.filter((f) => scenes.includes(own(f))), page = read(`assets/${script}`);
+assert.deepEqual(svgs.map(own).sort(), scenes.sort(), 'the scenes of the wallpapers: every file once');
+for (const f of svgs) {
+  const scene = readFileSync(new URL(own(f), art));
+  assert.ok(bytes(f).equals(scene), `${f} as it is in the repository`);
+  assert.ok(page.includes(`/tablet/assets/${f}`), `the script asks for ${f}`);
+  // Past its first tag, which all of them have.
+  assert.ok(!page.includes(String(scene).slice(200, 400)), `no text of ${own(f)} in the script`);
+}
+
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
 
