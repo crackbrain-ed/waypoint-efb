@@ -65,7 +65,7 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
     /// <param name="slope">How much the ground rises on the way, in ft per ft. The sink is the one towards the ground.</param>
     /// <param name="flare">How much less it sinks each second, in ft/s.</param>
     private static Flown Land(Strip on, double along, double right = 0, double kt = 140, double phase = 0.5, double sinkFps = 2.5, double crab = 0,
-        double from = 270, double wind = 10, double gives = 0.2, int every = 1, double slope = 0, double flare = 0.4, double? air = null, Func<int, SimSample, SimSample>? change = null)
+        double from = 270, double wind = 10, double gives = 0.2, double every = 1, double slope = 0, double flare = 0.4, double? air = null, Func<int, SimSample, SimSample>? change = null)
     {
         var flight = new StoredFlight { Id = "a", Source = "real", StartedAt = At(0), Status = FlightStatus.Completed };
         flight.Stages.Add(new(0, S.TaxiOut, At(1), StageBasis.Observed, At(1), 0));
@@ -74,9 +74,9 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         const int contact = 100;
         flight.Stages.Add(new(3, S.TaxiIn, At(contact), StageBasis.Observed, At(contact), 0));
         List<TrackRow> rows = [];
-        for (var i = contact - 90; i < contact + 10; i += every)
+        for (var i = -(int)(90 / every); i * every < 10; i++)
         {
-            var t = i - contact + phase * every;
+            var t = (i + phase) * every;
             // On the wheels it slows down by 3 kt a second.
             var sink = t < 0 ? sinkFps + flare * -t : 0;
             var height = t < 0 ? sinkFps * -t + flare / 2 * t * t : -gives * Math.Min(1, t * 4);
@@ -89,7 +89,7 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
                 WindFromDeg = from, WindSpeedKt = wind, PeakG = 1.2, SimRate = 1, Slew = false,
                 TouchdownVelocityFps = t >= 0 ? sinkFps : 1, TouchdownPitchDeg = t >= 0 ? -3 : 0, TouchdownBankDeg = 0,
             };
-            rows.Add(new(i, At(i), false, 0, change?.Invoke(i - contact, sample) ?? sample));
+            rows.Add(new(contact + i, At(contact + i * every), false, 0, change?.Invoke(i, sample) ?? sample));
         }
         return new(flight, rows, []);
     }
@@ -179,7 +179,7 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
     }
 
     [Fact]
-    public void Risk_1_no_point_is_told_over_a_step_of_more_than_a_second_and_a_half()
+    public void Risk_1_no_point_is_told_over_a_step_of_more_than_1200_ms()
     {
         for (var phase = 0.02; phase < 1; phase += 0.07)
         {
@@ -189,6 +189,39 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         }
         // It held off: the last sample in the air says nothing of where it came down.
         Assert.Null(Told(Land(West, 1300, phase: 0.1, every: 2, change: (i, s) => i < 0 ? s with { VerticalSpeedFpm = -30, HeightAboveGroundFt = 12 } : s), List(West))["landing.point"].Value);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(1.1, true)]
+    [InlineData(1.19, true)]
+    [InlineData(1.3, false)]
+    [InlineData(1.4, false)]
+    [InlineData(1.5, false)]
+    public void Risk_1_a_landing_that_held_off_and_then_dropped_has_no_point_over_a_long_step_and_a_right_one_over_a_short_one(double every, bool any)
+    {
+        var told = 0;
+        for (var phase = 0.02; phase < 1; phase += 0.04)
+            foreach (var kt in new[] { 120d, 140, 160 })
+                foreach (var height in new[] { 1d, 2, 3, 5 })
+                    foreach (var fall in new[] { 0.4, 0.7, 1 })
+                    {
+                        // It floats at a height, sinking half a foot a second, and falls evenly faster from there to the contact.
+                        (double High, double Sink) Air(double t)
+                        {
+                            var down = height - 0.5 * fall;
+                            if (-t >= fall) return (height + 0.5 * (-t - fall), 0.5);
+                            var gone = t + fall;
+                            return (height - 0.5 * gone - down * gone * gone / fall / fall, 0.5 + 2 * down * gone / fall / fall);
+                        }
+                        var m = Told(Land(West, 1300, 14, kt, phase, Air(0).Sink, every: every, change: (i, s) => i >= 0 ? s
+                            : s with { HeightAboveGroundFt = 9 + Air((i + phase) * every).High, VerticalSpeedFpm = -60 * Air((i + phase) * every).Sink }), List(West));
+                        Assert.Equal(240, Value(m, "landing.runway"));
+                        if (m["landing.point"].Value is not { } point) continue;
+                        told++;
+                        Assert.InRange(point, 1150, 1450);
+                    }
+        Assert.Equal(any, told > 0);
     }
 
     [Fact]
@@ -557,6 +590,10 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         }
         // The logbook says the same numbers as the debriefs.
         while (without.FillBook(10).More || with.FillBook(10).More) { }
+        // The goals of the runway are offered once a landing has a value for them.
+        IEnumerable<string> Goals(FlightSession session) => session.Insights(At(3000), TimeZoneInfo.Utc).View!.Coaching.Choices.Where(c => c is "threshold" or "centreline");
+        Assert.Empty(Goals(without));
+        Assert.Equal(["threshold", "centreline"], Goals(with));
         int?[] Numbers(FlightSession session) => session.Insights(At(3000), TimeZoneInfo.Utc).View!.Logbook.Select(l => l.Landing.Number).ToArray();
         Assert.Equal([77, 77, 77, 77, 77, 77, 77, null, null, null], Numbers(without));
         Assert.Equal([83, 83, 83, 77, 77, 77, 77, null, null, null], Numbers(with));

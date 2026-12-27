@@ -53,8 +53,8 @@ public static partial class RunwayMatch
     private const double LengthOffFt = 300, HeadingOffDeg = 2, RollOffDeg = 3;
     /// <summary>A distance shorter than the length by about the displaced thresholds: the positions are the thresholds, not where the runway begins.</summary>
     private const double ThresholdFt = 150;
-    /// <summary>A longer step over the contact has room for a float or a bounce that no sample shows: no point then.</summary>
-    private const double PointSeconds = 1.5;
+    /// <summary>A longer step over the contact has room for a float or a bounce that no sample shows: no point then. The sim sends once a second.</summary>
+    private const double PointSeconds = 1.2;
     /// <summary>
     /// The gear and the tyres give by up to this between the contact and the first sample on the ground, and nothing says by how much.
     /// </summary>
