@@ -1011,6 +1011,7 @@ signs
 sim
 sim's
 since
+single
 sink
 sinking
 site
