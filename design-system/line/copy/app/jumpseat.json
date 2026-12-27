@@ -24,7 +24,7 @@
   "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.",
   "vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.",
   "vAMSYS has you at {to} already.",
-  "vAMSYS offers no jumpseat to {to}. {airlineName} may not serve it.",
+  "wayPoint did not find {to} in vAMSYS's list of airports for a jumpseat.",
   "Open vAMSYS",
   "vAMSYS shows more than one {to}. Pick it in the window and press Submit there.",
   "You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.",
