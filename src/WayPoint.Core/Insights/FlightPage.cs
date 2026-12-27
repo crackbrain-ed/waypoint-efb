@@ -25,8 +25,8 @@ public sealed record FlightPageView(LogRow Flight, UsualView Usual, AccountView 
 /// <param name="Exact">False: it is "about". Null without a place.</param>
 /// <param name="Across">Whole knots, plus from the left.</param>
 /// <param name="Ahead">Whole knots along the runway, plus from ahead.</param>
-/// <param name="PointReason">Why there is no point; null when there is one, and while it is still to come. The same for the side.</param>
-public sealed record PlaceView(string? Runway, string? Planned, double? Point, double? Side, bool? Exact, double? Across, double? Ahead, string? PointReason, string? SideReason);
+/// <param name="PointReason">Why there is no point; null when there is one, and while it is still to come. The same for the side and the wind across.</param>
+public sealed record PlaceView(string? Runway, string? Planned, double? Point, double? Side, bool? Exact, double? Across, double? Ahead, string? PointReason, string? SideReason, string? AcrossReason);
 
 /// <summary>The wind along the way, told and met: plus is from behind.</summary>
 /// <param name="Points">One for each point of the plan. Empty with a <paramref name="Reason"/>.</param>
@@ -54,7 +54,8 @@ public static class FlightPage
         return new(LogbookQueries.Row(row, usual), usual, LogbookQueries.Account(row), row.Landing, row.Score, row.Flight.Gates,
             new(BeforeYouGo.RunwayOf(row), plan?.DestinationRunway, point, side, LogbookQueries.ExactOf(row), AnswerPages.Told(row, MetricKeys.LandingCrosswind),
                 AnswerPages.Told(row, MetricKeys.LandingHeadwind), point is null ? Why(MetricKeys.LandingPoint) : null,
-                side is not null ? null : row.SceneryBeside ? Reasons.SceneryBeside : Why(MetricKeys.LandingCentreline)),
+                side is not null ? null : row.SceneryBeside ? Reasons.SceneryBeside : Why(MetricKeys.LandingCentreline),
+                row.Flight.Metric(MetricKeys.LandingCrosswind) is null ? Why(MetricKeys.LandingCrosswind) : null),
             WeatherSides.Of(row), new([], Average(row, "flight.tailwindPlan"), Average(row, "flight.tailwind"), Answers.WindCompares(row),
                 planUnread ? Reasons.PlanUnread : plan is null ? Reasons.NoPlan : null), null, real, null, null)
         { Waits = row.Flight.Waits, Unread = row.Unread };

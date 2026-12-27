@@ -1272,7 +1272,7 @@ export interface Coaching {
 }
 /** `usual` is null with too few values before it; `outside` without a value or a usual. `before`: the values that count, oldest first. */
 export type MeasureId = 'descent' | 'speed' | 'touchdown' | 'point' | 'centreline' | 'airTime' | 'pushback';
-export interface Measure { id: MeasureId; value: number | null; before: number[]; usual: { from: number; to: number; inside: number; all: number } | null; outside: boolean | null }
+export interface Measure { id: MeasureId; value: number | null; before: number[]; usual: { from: number; to: number; inside: number; all: number } | null; outside: boolean | null; reason: Reason | null }
 /** `onType`: flights on its type before it. `counted`: the measures that have a value and a usual. With `ready` false or `waits` true a null `stoodOut` says nothing yet. */
 export interface UsualOfFlight { onType: number; ready: boolean; counted: number; stoodOut: MeasureId | null; measures: Measure[]; waits: boolean }
 /** Whole minutes, longer than planned is plus; `inside` cuts the air into the wind, the rest and a pause, and `whole` says why it is not cut. */
@@ -1392,7 +1392,7 @@ export interface Seen { id: QuestionId; type: string | null; at: string }
 /** `planned`: the runway of the plan. A reason stands where the value is null and is not still to come. */
 export interface PlaceView {
   runway: string | null; planned: string | null; point: number | null; side: number | null; exact: boolean | null; across: number | null; ahead: number | null;
-  pointReason: Reason | null; sideReason: Reason | null;
+  pointReason: Reason | null; sideReason: Reason | null; acrossReason: Reason | null;
 }
 /** A point of the plan: knots along the way, plus is from behind. `at`: when it was passed. */
 export interface WindPoint { ident: string; nm: number; toldKt: number | null; metKt: number | null; at: string | null }

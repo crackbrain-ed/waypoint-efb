@@ -496,7 +496,8 @@
     "inside": 20,
     "all": 20
    },
-   "outside": false
+   "outside": false,
+   "reason": null
   },
   "form": {
    "last10": {

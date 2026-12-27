@@ -75,7 +75,8 @@
      "inside": 20,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "speed",
@@ -108,7 +109,8 @@
      "inside": 20,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "touchdown",
@@ -141,7 +143,8 @@
      "inside": 20,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "point",
@@ -174,7 +177,8 @@
      "inside": 16,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "centreline",
@@ -207,7 +211,8 @@
      "inside": 20,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "airTime",
@@ -240,7 +245,8 @@
      "inside": 18,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    },
    {
     "id": "pushback",
@@ -273,7 +279,8 @@
      "inside": 20,
      "all": 20
     },
-    "outside": false
+    "outside": false,
+    "reason": null
    }
   ],
   "waits": false
@@ -575,7 +582,8 @@
   "across": -12,
   "ahead": 8,
   "pointReason": null,
-  "sideReason": null
+  "sideReason": null,
+  "acrossReason": null
  },
  "weather": {
   "stormTold": {

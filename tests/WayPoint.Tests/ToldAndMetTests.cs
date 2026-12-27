@@ -228,6 +228,10 @@ public class ToldAndMetTests
         Flown Steep(double extra) => Turned(Fly(s => { at = s.T; Peak(s, 1.414 + extra, 60); }), at, at + 60);
         Is(0, Told(Steep(0), "met.rough", Briefing));
         Is(0, Told(Steep(0), "met.rough", Stretch(at - 60, at + 120, 65)));
+        // The words of the debrief say the same: a gust after the turn is named, not the turn, which was stronger.
+        var both = Turned(Fly(s => { at = s.T; Peak(Peak(s, 1.414, 60).Hold(30), 1.35, 1); }), at, at + 60);
+        Assert.Equal((At(at + 90), 1.35), Strongest(both, Stretch(at - 60, at + 120)) is { } peak ? (peak.At, peak.Sample.PeakG!.Value) : default);
+        Assert.Null(Strongest(Steep(0), Stretch(at - 60, at + 120)));
         // Rough air in the turn is still told, and what lies between is not guessed.
         Is(1, Told(Steep(0.4), "met.rough", Briefing));
         Is("placeUnsure", Told(Steep(0.2), "met.rough", Briefing));
@@ -245,6 +249,9 @@ public class ToldAndMetTests
         // Without the way flown nobody can tell.
         Is("placeUnsure", Told(Fly(s => { at = s.T; Peak(s, 1.4, 8); }).Between(at - 5, at + 12, s => s with { VerticalSpeedFpm = null }), "met.rough", Briefing));
     }
+
+    private static TrackRow? Strongest(Flown flown, BriefingRecord briefing) =>
+        ToldAndMet.Strongest(flown.Rows, flown.Events, briefing.Rough!, PlanOf(flown), FlightFigures.Times(flown.Flight.Stages).TakeOff, flown.Flight.Stages.First(r => r.Stage == S.Approach).NoticedAt);
 
     /// <summary>A turn of 45 degrees of bank at the speed the script flies, and from there on in the new direction.</summary>
     private static Flown Turned(Flown flown, double from, double to)
